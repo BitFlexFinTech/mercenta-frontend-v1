@@ -1,0 +1,319 @@
+```text
+BUILD A NEW FRONTEND for the Mercenta Partners platform: redesign the layout of every screen, and add two
+additional operating models whose screens are mapped onto Mercenta's existing data layer.
+The functionality must NOT change. The design must.
+
+Read the repositories yourself; never ask me to paste files. If a path cannot be read, stop and name it.
+
+════════════════════════════════════════════════════════════════════════
+1. REPOSITORIES
+════════════════════════════════════════════════════════════════════════
+THE PLATFORM AND THE BACKEND — single source of truth for data, types, rules, permissions, and the
+inventory of capabilities that must survive the redesign:
+  https://github.com/BitFlexFinTech/Mercenta.git          (read its DEFAULT BRANCH)
+DESIGN SOURCES for two additional operating models, mapped onto Mercenta's data (section 6):
+  https://github.com/BitFlexFinTech/Dash-1       → BWS: alcohol (beer, wine & spirits)
+  https://github.com/BitFlexFinTech/CAA-TalAg    → TALENT COMMERCE: talent agencies, brand IP, licensing
+Keep their layout cues, density and domain vocabulary. Discard their type files, mock data, store, sidebar,
+shell and record definitions.
+
+════════════════════════════════════════════════════════════════════════
+2. THE REDESIGN RULE — LAYOUT CHANGES, CAPABILITY DOES NOT
+════════════════════════════════════════════════════════════════════════
+The current frontend is cluttered and inconsistent: 20 files hand-roll their own tables, the same kind of data
+renders at four different text sizes, some text is 11px, and at least one screen is a dark full-page design
+embedded inside a light shell. That is what you are fixing.
+
+YOU ARE REDESIGNING, for EVERY screen including the existing CORE screens:
+  layout · information hierarchy · navigation grouping · spacing · typography · table design · form design ·
+  cards · drawers · filters and toolbars · empty / loading / error states · responsive behaviour · density.
+Rethink what leads on each screen and what is secondary. Do not merely re-skin.
+
+YOU ARE NOT CHANGING, on any screen:
+  the data it reads · the actions it performs · the permissions that gate those actions · the rules it
+  enforces · the values it displays · the wording of statuses and enums.
+
+CAPABILITY PARITY IS MANDATORY. For EVERY screen you rebuild:
+  1. Open the existing component that renders it today (find it via the view switch in AdminShell/BrandShell)
+     and list every field it shows, every filter, every sort, every action, every tab/section, and every empty
+     or error state it handles.
+  2. Rebuild the screen so that EVERY item on that list is still reachable. Reorganising is expected — a filter
+     row can become a toolbar, five actions can become a row menu — but nothing may be dropped, and nothing may
+     need more than one click to reach that did not need more before.
+  3. Put the list and its new location in FRONTEND_NOTES.md as a parity table: OLD CAPABILITY → NEW LOCATION.
+     If an item cannot be preserved, do not silently remove it: stop and report it as a blocker.
+Never remove a capability because the new layout looks cleaner without it. Never add a capability the backend
+does not support.
+
+════════════════════════════════════════════════════════════════════════
+3. ONE PLATFORM, ONE SOURCE OF TRUTH, THREE OPERATING MODELS
+════════════════════════════════════════════════════════════════════════
+ONE application. A client, product, purchase order, shipment, invoice or payout exists ONCE and is shared.
+
+MODEL 1 — CORE (the existing platform): the 10 approved Amazon categories in src/types.ts (APPROVED_CATEGORIES)
+  — Home, Baby, Office Products, Health & Personal Care, Kitchen, Consumer Electronics, Automotive, Grocery,
+  Personal Computer, Apparel. Flow: PO → brand decision → compliance gate → shipping (DHL international,
+  Palletline UK) → invoice → payment → reconciliation → payout proposal → HUMAN APPROVAL → Payoneer (Wise
+  secondary). Its screens exist today and MUST BE REDESIGNED under section 2 — same capability, new layout.
+  "CORE" is an internal model name: it is never a navigation label.
+MODEL 2 — BWS (alcohol; design cues from Dash-1): producer → brand hierarchy (one producer may own many brands),
+  import and excise, duty, wet-bond partners, 3PL, ABV and pack data, age gating, alcohol advertising eligibility.
+MODEL 3 — TALENT COMMERCE (licensing-led commerce; design cues from CAA-TalAg): the client is a RIGHTS HOLDER —
+  a talent agency representing people, or a brand IP licensor such as Authentic Brands Group. They bring IP and
+  Mercenta commercialises the licensed product through the chain it already runs. Rights holders, licence scope,
+  royalty splits, creative and storefront approvals, brand-store concepts. Money model is royalties and licence
+  fees — NOT Model A/B.
+
+SEPARATE AXIS — commercial model: Model A (commission) and Model B (buy/resell) set PER CLIENT
+(src/config/commercialModel.ts), applying within CORE and BWS. Never merge A and B figures; never call a Model B
+gross spread a net margin.
+
+SHARED ACROSS ALL THREE: clients, products, purchase orders, shipments, invoices, payments, payouts, deductions,
+compliance documents, contracts, messages, audit trail, advertising.
+
+THE DISCRIMINATOR: each client record carries `vertical: 'core' | 'bws' | 'talent_commerce'`, read from the data
+layer. If that field is missing from src/types.ts, do NOT infer the model from a category string and do NOT
+invent your own field: build the screens and record it in FRONTEND_NOTES.md as a blocker for the filter.
+
+SUPER ADMIN — ONE dashboard over all three models: keep the single aggregate surface (SuperAdminPanel / Company
+Control Centre), redesigned, with filters for vertical, commercial model (A/B), region and status. Never one
+dashboard per model. A brand never sees another brand's rows — that filtering exists in the data layer.
+
+════════════════════════════════════════════════════════════════════════
+4. HOW DATA WORKS
+════════════════════════════════════════════════════════════════════════
+Screens → React Query hooks in src/data/queries.ts → fetchers in src/data/api.ts → demo seed store
+(src/data/demoStore.ts) shaped { data, source } with source currently 'seed'. src/lib/supabase.ts exists but is
+NOT connected. React Query owns loading, error, retry and caching (isLoading, isError, error, refetch).
+RULES: never create a data layer, mock service or fixtures inside a view; never write a fetch, axios call or
+data-loading useEffect; never read environment variables; never branch on live-versus-demo; never "normalise"
+hook results — THE RETURN SHAPES DIFFER PER HOOK (some resolve to { data, source }, others to a bare array) so use
+exactly what each hook declares; never add a dependency, router, component library, state library or chart
+library; no server-side calls — static build only.
+
+════════════════════════════════════════════════════════════════════════
+5. FILES TO READ, IN THIS ORDER — the contract
+════════════════════════════════════════════════════════════════════════
+ 1. src/types.ts                        every entity, status and enum
+ 2. src/data/queries.ts                 the ONLY read surface, with real return types
+ 3. src/data/api.ts                     the ONLY write surface
+ 4. src/data/demoStore.ts               the demo records everything is built on
+ 5. src/context/GlobalStateContext.tsx  useApp(): role, session, canCurrentUserMutate, gate docs, staff actions
+ 6. src/lib/auth/rbac.ts                permission rules — gate UI from these, never hardcode a role check
+ 7. src/components/layout/AdminShell.tsx and BrandShell.tsx   the inventory, and the view switch that tells you
+                                        WHICH component renders each screen today (section 2 requires reading it)
+ 8. the existing component behind each screen you are redesigning — you cannot preserve what you have not read
+ 9. src/config/commercialModel.ts, src/lib/finance/commercialModel.ts, src/config/amazonVendorCodes.ts
+10. docs/DESIGN_SYSTEM.md               current design language (context, not a cage — you are replacing it)
+
+════════════════════════════════════════════════════════════════════════
+6. DATA MAPPING — how the two added models bind to Mercenta's records
+════════════════════════════════════════════════════════════════════════
+  THEIR RECORD (design repos)               → MERCENTA SOURCE OF TRUTH
+  BrandProfile · DistillerManufacturerRecord · BrandRecord · PortfolioBrandRecord
+                                            → client record via useBrands
+  ProductSku · product records · catalogue  → Product via useProducts, useProductsPaginated
+  VendorCentralPoRecord · PurchaseOrder     → PurchaseOrder via usePurchaseOrders, usePurchaseOrdersPaginated
+  FulfilmentOrder · OrderTimelineStep        → Shipment via useShipmentsAll, useShipmentsPaginated
+  ComplianceRecord · compliance documents   → ComplianceDocument via useComplianceDocuments
+  InventoryItemRecord · InventoryRecord     → inventory records via the product/inventory hooks
+  CampaignRecord · CampaignDraft · campaigns, creative
+                                            → AdCampaign via useAdCampaigns; CreativeAsset via useCreativeAssets;
+                                              budgets via useAdSpendBudgets; recommendations via useAdSpendRecommendations
+  ApprovalItem · ApprovalComment · ApprovalHistoryEntry
+                                            → the EXISTING approval surfaces only (ProductSubmission,
+                                              ListingRecommendation, ComplianceDocument verification, PO
+                                              acknowledgement). Never a second approval store.
+  ActivityEvent                             → audit trail via useAuditLogPaginated
+  invoices, payments, payouts, deductions   → useCommissions, useSubscriptions, useShippingMargins, useDeductions
+  contracts, agreements                     → useContracts, useBrandAgreements
+  session, role, permissions                → useApp()
+
+DISCARD ENTIRELY (Mercenta already owns the concept, or has no equivalent):
+  Dash-1: ProductSku · BrandProfile · DistillerManufacturerRecord · CountryProfile · EvidenceRecord ·
+    UkDistributionRecord · AmazonUkListingRecord · OpportunityAssessmentRecord · PortfolioBrandRecord ·
+    BrandOnboardingRecord · ComplianceRecord · ImportExciseRecord · InventoryItemRecord · VendorCentralPoRecord ·
+    PartnerBrandAccount · PartnerAmazonDashboardData · AdminChecklistItem · AiModelOption · AmazonAdFormatSpec ·
+    AmazonAdChannelSpec · CampaignDraft · CampaignRecord
+  CAA-TalAg: BrandRecord · TalentBrandRelationship · PurchaseOrder · FulfilmentOrder · OrderTimelineStep ·
+    InventoryRecord · ApprovalItem · ApprovalComment · ApprovalHistoryEntry · ActivityEvent · RoyaltyStatement ·
+    RoyaltyLineItem · ScoreBreakdown · SourceVerificationStamp · DemoSettings
+
+NO MERCENTA EQUIVALENT YET — render the screen, omit the column, report it: producer as a legal entity ·
+  rights-holder profile · licence or rights scope · royalty statement / line item · excise and duty record ·
+  wet-bond partner · country research dossier · evidence and provenance · product ABV / pack / tasting attributes.
+Keep the design, render only the columns Mercenta supports, list every omission in FRONTEND_NOTES.md with the
+record that would be needed. Never invent a field, status or record to fill a layout.
+
+════════════════════════════════════════════════════════════════════════
+7. THE ADS MANAGER — ONE capability, five entry points, tailored by configuration
+════════════════════════════════════════════════════════════════════════
+Exactly ONE Ads Manager implementation. These five entries open the SAME screen with different scope/configuration:
+  Brand → ads_management 'Ads Management' · Admin → ads_management 'Ads Management' · Admin → amazon_ads 'Ad Spend'
+  · BWS → campaign-studio 'Campaign Studio' · TALENT COMMERCE → campaigns 'Campaigns'
+SHAPE: one AdsManagerView.tsx + one AdsManagerScreen.tsx receiving
+  scope: 'brand' | 'admin' | 'super_admin' · vertical: 'core' | 'bws' | 'talent_commerce' · brandId?: string
+Tailoring in ONE config file (src/next/adsConfig.ts). Never fork the file, never copy-paste layout blocks.
+DATA: useAdCampaigns · useAdSpendBudgets · useAdSpendRecommendations · useCreativeAssets(brandId?, campaignId?)
+ACTIONS: setAdSpendBudget · reviewAdSpendRecommendation · reviewListingRecommendation ·
+  applyListingReviewOverrides · createCreativeAssetAPI · updateCreativeAssetAPI · deleteCreativeAssetAPI ·
+  submitCreativeAssetAPI — every action gated through src/lib/auth/rbac.ts and canCurrentUserMutate.
+  Never hardcode a role check; never show a button the current role cannot use.
+WHO SEES WHAT: BRAND — own brand only, no brand selector. ADMIN — every brand in CORE and BWS, brand selector,
+  full budget control, pause/resume, recommendation review, creative approval; able to run a brand's advertising
+  end to end. SUPER ADMIN — all of that across all three verticals, plus vertical filter and cross-vertical spend.
+  The same screen, never a second one. Admin and super-admin actions go through the existing audit trail.
+TAILORING: CORE — standard table, budgets, recommendations, creative approval. BWS — adds alcohol rules: age
+  gating, 18+ targeting, prohibited/conditional channels, creative compliance line; if Mercenta has no record for a
+  rule, show it unavailable and list it, never invent an eligibility verdict. TALENT COMMERCE — adds rights
+  context: which rights holder the creative draws on, and approval before submission; if no rights record exists,
+  omit the column and list it. Differences appear as extra fields and badges in the same layout.
+
+════════════════════════════════════════════════════════════════════════
+8. THE WRITE SURFACE — the only commands you may call (src/data/api.ts)
+════════════════════════════════════════════════════════════════════════
+Purchase orders: acknowledgePurchaseOrder · updatePurchaseOrderStatus · autoRejectPurchaseOrderOnBehalf ·
+  recordChannelPurchaseOrderHold · authoriseOnBehalfDecisions · withdrawOnBehalfAuthorisation ·
+  draftOnBehalfRejection · approveOnBehalfRejection · createSimulatedPurchaseOrder
+Shipping: createShipmentForPO · attachShipmentEta · attachShipmentAppointment · applyFulfillmentOverride
+Catalog/compliance: submitCatalogItem · pollSubmissionStatus · evaluateBrandCatalogGate · isComplianceGateCleared ·
+  reviewListingRecommendation · applyListingReviewOverrides
+Agreements: acceptBrandAgreement · issueDistributionAgreement · isLogisticsSlaAccepted ·
+  isChargebackIndemnityAccepted · hasSignedDistributionAgreement
+Money: settleBrandPayout · submitCommerceInvoiceToChannel · pushProductInventoryToChannel ·
+  readChannelReceivingSync · recordDisputeOutcome
+Advertising: setAdSpendBudget · reviewAdSpendRecommendation
+Creative: createCreativeAssetAPI · updateCreativeAssetAPI · deleteCreativeAssetAPI · submitCreativeAssetAPI
+Other: logMessage · saveHomepageDraft · publishHomepageContent
+Read each signature first. If a screen needs an action not listed, omit the control and record it.
+
+════════════════════════════════════════════════════════════════════════
+9. SCREEN INVENTORY — exact ids; labels may be refined but must stay recognisable (list every rename)
+════════════════════════════════════════════════════════════════════════
+CORE — ADMIN (28): overview 'Overview' · control_centre 'Control Centre' · work 'Work Management' ·
+  purchase_orders_admin 'Purchase Orders' · logistics 'Logistics Hub' · returns_tracking 'Returns Tracking' ·
+  calendar 'Calendar' · crm 'Brand CRM' · onboarding_pipeline 'Onboarding' · marketing 'Marketing' ·
+  amazon_ads 'Ad Spend' · ads_management 'Ads Management' · brand_intelligence 'Brand Intelligence' ·
+  catalog 'Global Catalog' · fulfillment_track 'Fulfillment Track' · retail_pipeline 'Retail Pipeline' ·
+  billing 'Billing' · contracts_admin 'Contract Cycle' · compliance 'Compliance Approvals' · messages 'Messages' ·
+  helpdesk 'Helpdesk' · monitoring 'Monitoring' · super_admin 'Super Admin' · audit_log 'Audit Log' ·
+  usertour 'Onboarding Tours' · integrations 'Integration Settings' · founder_centre 'Founder Investor Centre' ·
+  partnerships 'Partnerships & Fundraising'
+CORE — BRAND (20): overview 'Dashboard' · purchase_orders 'Purchase Orders' · logistics 'Logistics Hub' ·
+  returns 'Returns' · work 'Tasks & Deadlines' · calendar 'Calendar' · catalog 'Product Catalog' ·
+  commercial_readiness 'Commercial Readiness' · lift_off 'Lift Off' · onboarding 'Onboarding & Legal' ·
+  compliance 'UK Compliance' · contracts 'Contracts' · analytics 'Analytics' · ads_management 'Ads Management' ·
+  market 'Market Intel' · reports 'Reports' · documents 'Documents & Account' · cases 'Support & Cases' ·
+  team 'Support & Team' · settings 'Settings'
+BWS (22): overview 'Overview' · country-discovery 'Country Discovery' · brand-discovery 'Brand Discovery' ·
+  brand-intelligence 'Brand Intelligence' · uk-distribution 'UK Distribution' · amazon-uk 'Amazon UK' ·
+  pitch-targets '1P Pitch Targets' · opportunity-assessment 'Opportunity Assessment' · acquisition-pipeline
+  'Acquisition Pipeline' · brand-portfolio 'Brand Portfolio' · product-catalogue 'Product Catalogue' ·
+  brand-onboarding 'Brand Onboarding' · partner-portal 'Partner Portal' · compliance-regulatory
+  'Compliance & Regulatory' · import-excise 'Import & Excise' · wholesale-distribution 'Wholesale Distribution' ·
+  inventory-fulfilment 'Inventory & Fulfilment' · campaign-studio 'Campaign Studio' · brand-growth 'Brand Growth' ·
+  financials 'Financials' · reports-analytics 'Reports & Analytics' · settings 'Settings'
+TALENT COMMERCE (18): dashboard 'Dashboard' · profile 'Rights Holders' · brands 'Brand Discovery' ·
+  uk-opportunities 'UK Opportunities' · acquisition 'UK Acquisition' · campaigns 'Campaigns' ·
+  brand-stores 'Brand Stores' · concepts 'Product Concepts' · development 'Development' · collections
+  'Collections' · assets 'Assets' · approvals 'Approvals' · purchase-orders 'Purchase Orders' ·
+  fulfilment 'Fulfilment' · inventory 'Inventory' · royalties 'Royalties' · financials 'Financials' ·
+  settings 'Settings'   ('Rights Holders' covers a talent agency's people AND a brand IP licensor such as ABG)
+ONE CAPABILITY, ONE SCREEN: where a BWS or Talent Commerce entry duplicates a CORE screen, link to the existing
+(redesigned) screen, pre-filtered — do not build a second one.
+
+════════════════════════════════════════════════════════════════════════
+10. BOUNDARIES, LOCATION, STACK
+════════════════════════════════════════════════════════════════════════
+NEVER modify, move or delete: src/data/** · src/types.ts · src/config/** · src/lib/** · src/integrations/** ·
+src/services/** · src/lib/supabase.ts · supabase/** · scripts/** · e2e/** · docs/** · .clinerules/** ·
+src/index.css · tailwind.config.js · any existing component you are not replacing · src/modules/** if present.
+You READ the existing components (section 5.8) but you do not edit them: the new frontend lives beside them.
+If you believe a file outside these must change, do not change it — list it in FRONTEND_NOTES.md.
+BUILD IN src/next/ only; mount from ONE new entry point so the new frontend can be switched on beside the old one;
+do not delete the old UI. Branch frontend-redesign from the default branch; never commit to main; never force-push.
+Static build only.
+STACK: Vite + React 19 + TypeScript strict · Tailwind CSS v4 (v4 syntax; no second @import "tailwindcss") ·
+lucide-react icons only · no router (navigation is a view id in state inside one shell) · no state library,
+component library, UI kit, CSS-in-JS or chart library · no new dependency · plain function components, never
+React.FC, never forwardRef · design tokens in src/next/next.css with @theme { … } imported once by the shell.
+
+════════════════════════════════════════════════════════════════════════
+11. FILE SHAPE, AND PREVIEWING
+════════════════════════════════════════════════════════════════════════
+Every screen is two files: XView.tsx (pure presentation, typed props, no import from src/data/, no fetching, no
+business rules) and XScreen.tsx (thin container: call the hooks, pass data/isLoading/isError/refetch down, wire
+buttons to the commands in section 8, under ~40 lines).
+One disposable file src/next/__preview__/PreviewHarness.tsx with hand-written sample props so you can see populated
+states; sample data lives ONLY there; figures obviously illustrative and round (£10,000, not £9,847.31). I delete
+that file when wiring the real hooks.
+
+════════════════════════════════════════════════════════════════════════
+12. BUILD ORDER — stop after phase 3
+════════════════════════════════════════════════════════════════════════
+PHASE 1  The one shell: sidebar, top bar, navigation for CORE (admin + brand), BWS and TALENT COMMERCE with the
+         exact ids, plus the vertical filter on the super-admin surface. Responsive.
+PHASE 2  Three CORE screens REDESIGNED with full capability parity, each with its parity table:
+         a) Brand → purchase_orders (usePurchaseOrders; acknowledgePurchaseOrder, updatePurchaseOrderStatus)
+         b) Brand → logistics       (useShipmentsAll; createShipmentForPO)
+         c) The Ads Manager at scope 'brand' for CORE AND at scope 'admin' for all brands
+PHASE 3  STOP and show me phases 1 and 2 plus the three parity tables. I compare them against the existing
+         screens before you continue.
+PHASE 4  The remaining CORE screens, redesigned one by one, each with its parity table.
+PHASE 5  The BWS screens — design cues from Dash-1, mapped per section 6, campaign-studio routing to the ONE Ads
+         Manager with vertical 'bws'.
+PHASE 6  The TALENT COMMERCE screens — design cues from CAA-TalAg, mapped per section 6, campaigns routing to the
+         ONE Ads Manager with vertical 'talent_commerce'.
+
+════════════════════════════════════════════════════════════════════════
+13. DESIGN BRIEF — a professional operations console, not a marketing site
+════════════════════════════════════════════════════════════════════════
+Neutral calm base: near-white surfaces, near-black text, ONE accent for primary actions and the active nav item
+only; no gradients, glows, patterns or decorative art.
+Type: one sans family, sizes 11/12/14/16/20/24 px only, nothing below 11px; money and quantities in tabular figures.
+Tables: hairline rule above and below the header row; header 11px uppercase, wide letter-spacing, normal weight, low
+contrast; body 14px; 12px vertical padding; numbers right-aligned; hairline between rows; quiet hover; no zebra.
+Cards: 1px hairline border, 8px radius, no shadows except overlays and drawers.
+Density: show more, scroll less; no hero banners or oversized headings inside the app. Put the primary job at the
+top of each screen, secondary detail below or behind a drawer.
+All four states on every list: empty (with the real next action), loading (skeleton), error (with retry), dense
+(100+ rows, paged). Every summary card opens the records behind it.
+Responsive 1440/1024/768/390; below 768px tables become labelled cards.
+Accessibility: visible focus, full keyboard reach, aria-labels on icon buttons, 4.5:1 contrast, no motion that cannot
+be disabled.
+Copy: sentence case, no marketing language inside the app, no invented statistics, never claim an Amazon partnership,
+a guaranteed purchase order or any approval Mercenta does not hold, never present demo data as live.
+
+════════════════════════════════════════════════════════════════════════
+14. DELIVER
+════════════════════════════════════════════════════════════════════════
+Branch frontend-redesign. src/next/FRONTEND_NOTES.md containing:
+  • a CAPABILITY PARITY TABLE per redesigned screen: old capability → new location (section 2);
+  • per screen: hooks used and the exact shape each returns, commands wired;
+  • controls omitted for lack of a Mercenta record, with the record that would be needed;
+  • every field of the design repos with no Mercenta equivalent;
+  • whether `vertical` exists on the client record;
+  • how the Ads Manager's per-vertical configuration is expressed;
+  • every navigation label you changed, with the old and new wording;
+  • any file outside src/next/ you believe needs changing (listed, not changed).
+A short final message: what you built, what you left out, what blocked you.
+
+════════════════════════════════════════════════════════════════════════
+15. SELF-CHECK
+════════════════════════════════════════════════════════════════════════
+1. Every CORE screen has been REDESIGNED — layout, hierarchy, density, states — and none of its capability was lost;
+   the parity table proves it screen by screen.
+2. Mercenta's data layer is the only source; nothing re-implemented; no second store anywhere.
+3. One shell; CORE, BWS and TALENT COMMERCE navigation with the exact ids; ONE super-admin dashboard with a vertical
+   filter; "Core" never appears as a navigation label.
+4. EXACTLY ONE Ads Manager; all five entries open it; tailoring is configuration, not copies; admin can fully manage
+   any brand's ads; super admin across all three verticals; a brand sees only its own.
+5. No View imports from src/data/; nothing outside src/next/ modified except an additive mount point.
+6. Every field, status and id rendered exists in src/types.ts.
+7. No record type from Dash-1 or CAA-TalAg survived; every unmappable field is listed.
+8. One capability, one screen — no second purchase-order, inventory, fulfilment, financials or advertising screen.
+9. Each hook used exactly as declared, with the shape it actually returns.
+10. No new dependency, router, component library or data layer; static build; all four states; tabular money; nothing
+    below 11px; sample data only in the preview harness; `vertical` never inferred from category strings; Model A and
+    B figures never merged.
+```
