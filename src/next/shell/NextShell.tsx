@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
   ArrowUpRight,
@@ -13,17 +13,302 @@ import {
 import { useApp } from '@/context/GlobalStateContext';
 import { useBrands } from '@/data/queries';
 import { navigateProductView, parseProductPath, recordLinkQuery } from '@/lib/runtime/productRoutes';
-import { EmptyStateBlock } from '@/next/components/ConsolePrimitives';
+import { EmptyStateBlock, LoadingRows } from '@/next/components/ConsolePrimitives';
 import {
   SURFACE_CONFIGS,
   groupNavItems,
   visibleNavItemsForSurface,
   type OperatingSurfaceId,
 } from '@/next/navConfig';
-import { AdsManagerScreen } from '@/next/screens/ads/AdsManagerScreen';
-import { BrandLogisticsScreen } from '@/next/screens/brand/BrandLogisticsScreen';
-import { BrandPurchaseOrdersScreen } from '@/next/screens/brand/BrandPurchaseOrdersScreen';
+import type { BwsIntelligenceSection } from '@/next/screens/bws/BwsIntelligenceView';
+import type { BwsPortfolioOpsSection } from '@/next/screens/bws/BwsPortfolioOpsView';
+import type { TalentWorkspaceSection } from '@/next/screens/talent/TalentWorkspaceView';
 import '../next.css';
+
+/* ── LAZY SCREEN IMPORTS ──────────────────────────────────────────────────── */
+
+const AdsManagerScreen = lazy(() =>
+  import('@/next/screens/ads/AdsManagerScreen').then((m) => ({ default: m.AdsManagerScreen }))
+);
+const WorkWorkspaceScreen = lazy(() =>
+  import('@/next/screens/shared/WorkWorkspaceScreen').then((m) => ({
+    default: m.WorkWorkspaceScreen,
+  }))
+);
+
+// Core Brand screens (21)
+const BrandOverviewScreen = lazy(() =>
+  import('@/next/screens/brand/BrandOverviewScreen').then((m) => ({
+    default: m.BrandOverviewScreen,
+  }))
+);
+const BrandPurchaseOrdersScreen = lazy(() =>
+  import('@/next/screens/brand/BrandPurchaseOrdersScreen').then((m) => ({
+    default: m.BrandPurchaseOrdersScreen,
+  }))
+);
+const BrandLogisticsScreen = lazy(() =>
+  import('@/next/screens/brand/BrandLogisticsScreen').then((m) => ({
+    default: m.BrandLogisticsScreen,
+  }))
+);
+const BrandReturnsScreen = lazy(() =>
+  import('@/next/screens/brand/BrandReturnsScreen').then((m) => ({
+    default: m.BrandReturnsScreen,
+  }))
+);
+const BrandCatalogScreen = lazy(() =>
+  import('@/next/screens/brand/BrandCatalogScreen').then((m) => ({
+    default: m.BrandCatalogScreen,
+  }))
+);
+const BrandInventoryScreen = lazy(() =>
+  import('@/next/screens/brand/BrandInventoryScreen').then((m) => ({
+    default: m.BrandInventoryScreen,
+  }))
+);
+const BrandCommercialReadinessScreen = lazy(() =>
+  import('@/next/screens/brand/BrandCommercialReadinessScreen').then((m) => ({
+    default: m.BrandCommercialReadinessScreen,
+  }))
+);
+const BrandLiftOffScreen = lazy(() =>
+  import('@/next/screens/brand/BrandLiftOffScreen').then((m) => ({
+    default: m.BrandLiftOffScreen,
+  }))
+);
+const BrandOnboardingScreen = lazy(() =>
+  import('@/next/screens/brand/BrandOnboardingScreen').then((m) => ({
+    default: m.BrandOnboardingScreen,
+  }))
+);
+const BrandComplianceScreen = lazy(() =>
+  import('@/next/screens/brand/BrandComplianceScreen').then((m) => ({
+    default: m.BrandComplianceScreen,
+  }))
+);
+const BrandContractsScreen = lazy(() =>
+  import('@/next/screens/brand/BrandContractsScreen').then((m) => ({
+    default: m.BrandContractsScreen,
+  }))
+);
+const BrandAnalyticsScreen = lazy(() =>
+  import('@/next/screens/brand/BrandAnalyticsScreen').then((m) => ({
+    default: m.BrandAnalyticsScreen,
+  }))
+);
+const BrandMarketIntelScreen = lazy(() =>
+  import('@/next/screens/brand/BrandMarketIntelScreen').then((m) => ({
+    default: m.BrandMarketIntelScreen,
+  }))
+);
+const BrandReportsScreen = lazy(() =>
+  import('@/next/screens/brand/BrandReportsScreen').then((m) => ({
+    default: m.BrandReportsScreen,
+  }))
+);
+const BrandDocumentsScreen = lazy(() =>
+  import('@/next/screens/brand/BrandDocumentsScreen').then((m) => ({
+    default: m.BrandDocumentsScreen,
+  }))
+);
+const BrandSupportScreen = lazy(() =>
+  import('@/next/screens/brand/BrandSupportScreen').then((m) => ({
+    default: m.BrandSupportScreen,
+  }))
+);
+const BrandTeamMessagesScreen = lazy(() =>
+  import('@/next/screens/brand/BrandTeamMessagesScreen').then((m) => ({
+    default: m.BrandTeamMessagesScreen,
+  }))
+);
+const BrandSettingsScreen = lazy(() =>
+  import('@/next/screens/brand/BrandSettingsScreen').then((m) => ({
+    default: m.BrandSettingsScreen,
+  }))
+);
+
+// Core Admin screens (28)
+const AdminOverviewScreen = lazy(() =>
+  import('@/next/screens/admin/AdminOverviewScreen').then((m) => ({
+    default: m.AdminOverviewScreen,
+  }))
+);
+const ControlCentreScreen = lazy(() =>
+  import('@/next/screens/admin/ControlCentreScreen').then((m) => ({
+    default: m.ControlCentreScreen,
+  }))
+);
+const AdminPurchaseOrdersScreen = lazy(() =>
+  import('@/next/screens/admin/AdminPurchaseOrdersScreen').then((m) => ({
+    default: m.AdminPurchaseOrdersScreen,
+  }))
+);
+const AdminLogisticsScreen = lazy(() =>
+  import('@/next/screens/admin/AdminLogisticsScreen').then((m) => ({
+    default: m.AdminLogisticsScreen,
+  }))
+);
+const AdminReturnsScreen = lazy(() =>
+  import('@/next/screens/admin/AdminReturnsScreen').then((m) => ({
+    default: m.AdminReturnsScreen,
+  }))
+);
+const BrandCrmScreen = lazy(() =>
+  import('@/next/screens/admin/BrandCrmScreen').then((m) => ({
+    default: m.BrandCrmScreen,
+  }))
+);
+const OnboardingPipelineScreen = lazy(() =>
+  import('@/next/screens/admin/OnboardingPipelineScreen').then((m) => ({
+    default: m.OnboardingPipelineScreen,
+  }))
+);
+const MarketingHubScreen = lazy(() =>
+  import('@/next/screens/admin/MarketingHubScreen').then((m) => ({
+    default: m.MarketingHubScreen,
+  }))
+);
+const AdminBrandIntelligenceScreen = lazy(() =>
+  import('@/next/screens/admin/AdminBrandIntelligenceScreen').then((m) => ({
+    default: m.AdminBrandIntelligenceScreen,
+  }))
+);
+const AdminCatalogScreen = lazy(() =>
+  import('@/next/screens/admin/AdminCatalogScreen').then((m) => ({
+    default: m.AdminCatalogScreen,
+  }))
+);
+const FulfillmentTrackScreen = lazy(() =>
+  import('@/next/screens/admin/FulfillmentTrackScreen').then((m) => ({
+    default: m.FulfillmentTrackScreen,
+  }))
+);
+const RetailPipelineScreen = lazy(() =>
+  import('@/next/screens/admin/RetailPipelineScreen').then((m) => ({
+    default: m.RetailPipelineScreen,
+  }))
+);
+const AdminBillingScreen = lazy(() =>
+  import('@/next/screens/admin/AdminBillingScreen').then((m) => ({
+    default: m.AdminBillingScreen,
+  }))
+);
+const AdminContractsScreen = lazy(() =>
+  import('@/next/screens/admin/AdminContractsScreen').then((m) => ({
+    default: m.AdminContractsScreen,
+  }))
+);
+const AdminComplianceScreen = lazy(() =>
+  import('@/next/screens/admin/AdminComplianceScreen').then((m) => ({
+    default: m.AdminComplianceScreen,
+  }))
+);
+const AdminMessagesScreen = lazy(() =>
+  import('@/next/screens/admin/AdminMessagesScreen').then((m) => ({
+    default: m.AdminMessagesScreen,
+  }))
+);
+const AdminHelpdeskScreen = lazy(() =>
+  import('@/next/screens/admin/AdminHelpdeskScreen').then((m) => ({
+    default: m.AdminHelpdeskScreen,
+  }))
+);
+const AdminMonitoringScreen = lazy(() =>
+  import('@/next/screens/admin/AdminMonitoringScreen').then((m) => ({
+    default: m.AdminMonitoringScreen,
+  }))
+);
+const SuperAdminScreen = lazy(() =>
+  import('@/next/screens/admin/SuperAdminScreen').then((m) => ({
+    default: m.SuperAdminScreen,
+  }))
+);
+const AdminAuditLogScreen = lazy(() =>
+  import('@/next/screens/admin/AdminAuditLogScreen').then((m) => ({
+    default: m.AdminAuditLogScreen,
+  }))
+);
+const AdminUsertourScreen = lazy(() =>
+  import('@/next/screens/admin/AdminUsertourScreen').then((m) => ({
+    default: m.AdminUsertourScreen,
+  }))
+);
+const AdminIntegrationsScreen = lazy(() =>
+  import('@/next/screens/admin/AdminIntegrationsScreen').then((m) => ({
+    default: m.AdminIntegrationsScreen,
+  }))
+);
+const FounderInvestorScreen = lazy(() =>
+  import('@/next/screens/admin/FounderInvestorScreen').then((m) => ({
+    default: m.FounderInvestorScreen,
+  }))
+);
+const PartnershipsScreen = lazy(() =>
+  import('@/next/screens/admin/PartnershipsScreen').then((m) => ({
+    default: m.PartnershipsScreen,
+  }))
+);
+
+// BWS Workspace screens
+const BwsIntelligenceScreen = lazy(() =>
+  import('@/next/screens/bws/BwsIntelligenceScreen').then((m) => ({
+    default: m.BwsIntelligenceScreen,
+  }))
+);
+const BwsPortfolioOpsScreen = lazy(() =>
+  import('@/next/screens/bws/BwsPortfolioOpsScreen').then((m) => ({
+    default: m.BwsPortfolioOpsScreen,
+  }))
+);
+
+// Talent Commerce screens
+const TalentApprovalsScreen = lazy(() =>
+  import('@/next/screens/talent/TalentApprovalsScreen').then((m) => ({
+    default: m.TalentApprovalsScreen,
+  }))
+);
+const TalentWorkspaceScreen = lazy(() =>
+  import('@/next/screens/talent/TalentWorkspaceScreen').then((m) => ({
+    default: m.TalentWorkspaceScreen,
+  }))
+);
+
+const BWS_INTEL_SECTIONS = new Set<BwsIntelligenceSection>([
+  'overview',
+  'country-discovery',
+  'brand-discovery',
+  'brand-intelligence',
+  'uk-distribution',
+  'amazon-uk',
+  'pitch-targets',
+  'opportunity-assessment',
+  'acquisition-pipeline',
+]);
+
+const BWS_PORTFOLIO_OPS_SECTIONS = new Set<BwsPortfolioOpsSection>([
+  'brand-portfolio',
+  'partner-portal',
+  'import-excise',
+  'brand-growth',
+  'reports-analytics',
+  'settings',
+]);
+
+const TALENT_WORKSPACE_SECTIONS = new Set<TalentWorkspaceSection>([
+  'dashboard',
+  'profile',
+  'brands',
+  'uk-opportunities',
+  'acquisition',
+  'brand-stores',
+  'concepts',
+  'development',
+  'collections',
+  'assets',
+  'royalties',
+  'settings',
+]);
 
 export interface NextShellProps {
   onOpenLegacy: () => void;
@@ -191,12 +476,27 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
   }
 
   const surfaceCfg = SURFACE_CONFIGS[surface];
+  const adsScope = session?.tier === 'super_admin' ? 'super_admin' : 'admin';
   const showSuperAdminFilterBar =
-    surface !== 'core_brand' && (session?.tier === 'super_admin' || session?.tier === 'admin_staff' || !session);
+    surface !== 'core_brand' &&
+    (session?.tier === 'super_admin' || session?.tier === 'admin_staff' || !session);
 
-  function renderMainContent() {
-    if (surface === 'core_brand') {
-      if (activeViewId === 'purchase_orders') {
+  function renderCoreBrandScreen() {
+    switch (activeViewId) {
+      case 'overview':
+        return (
+          <BrandOverviewScreen
+            onNavigate={(viewId, poNumber) => {
+              setViewBySurface((prev) => ({ ...prev, core_brand: viewId }));
+              navigateProductView(
+                'brand',
+                viewId,
+                poNumber ? recordLinkQuery('po', poNumber) : undefined
+              );
+            }}
+          />
+        );
+      case 'purchase_orders':
         return (
           <BrandPurchaseOrdersScreen
             onOpenLogistics={(poNumber) => {
@@ -205,78 +505,273 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
             }}
           />
         );
-      }
-      if (activeViewId === 'logistics') {
+      case 'logistics':
         return <BrandLogisticsScreen />;
-      }
-      if (activeViewId === 'ads_management') {
+      case 'returns':
+        return (
+          <BrandReturnsScreen
+            onOpenPo={(poNumber) => {
+              setViewBySurface((prev) => ({ ...prev, core_brand: 'purchase_orders' }));
+              navigateProductView('brand', 'purchase_orders', recordLinkQuery('po', poNumber));
+            }}
+            onOpenDeductions={() => selectNavItem('analytics')}
+          />
+        );
+      case 'work':
+        return <WorkWorkspaceScreen scope="brand" initialView="list" onNavigate={selectNavItem} />;
+      case 'calendar':
+        return (
+          <WorkWorkspaceScreen scope="brand" initialView="calendar" onNavigate={selectNavItem} />
+        );
+      case 'catalog':
+        return <BrandCatalogScreen />;
+      case 'inventory':
+        return <BrandInventoryScreen />;
+      case 'commercial_readiness':
+        return <BrandCommercialReadinessScreen />;
+      case 'lift_off':
+        return <BrandLiftOffScreen onOpenCases={() => selectNavItem('cases')} />;
+      case 'onboarding':
+        return <BrandOnboardingScreen onNavigateSettings={() => selectNavItem('settings')} />;
+      case 'compliance':
+        return <BrandComplianceScreen />;
+      case 'contracts':
+        return <BrandContractsScreen />;
+      case 'analytics':
+        return <BrandAnalyticsScreen />;
+      case 'ads_management':
         return <AdsManagerScreen vertical="core" scope="brand" />;
-      }
+      case 'market':
+        return <BrandMarketIntelScreen />;
+      case 'reports':
+        return <BrandReportsScreen />;
+      case 'documents':
+        return <BrandDocumentsScreen />;
+      case 'cases':
+        return <BrandSupportScreen />;
+      case 'team':
+        return <BrandTeamMessagesScreen />;
+      case 'settings':
+        return <BrandSettingsScreen onOpenContracts={() => selectNavItem('contracts')} />;
+      default:
+        return (
+          <EmptyStateBlock
+            title={`Unknown view: ${activeViewId}`}
+            description="Select an available workspace view from the navigation rail."
+            actionLabel="Open Dashboard"
+            onAction={() => selectNavItem('overview')}
+          />
+        );
     }
+  }
 
-    if (
-      surface === 'core_admin' &&
-      (activeViewId === 'ads_management' || activeViewId === 'amazon_ads')
-    ) {
+  function renderCoreAdminScreen() {
+    if (activeNavItem?.superAdminOnly && session?.tier !== 'super_admin') {
       return (
-        <AdsManagerScreen
-          vertical="core"
-          scope="admin"
-          allowedBrandIds={filteredBrandIds}
-        />
-      );
-    }
-
-    if (surface === 'bws' && activeViewId === 'campaign-studio') {
-      return (
-        <AdsManagerScreen
-          vertical="bws"
-          scope="admin"
-          allowedBrandIds={filteredBrandIds}
-        />
-      );
-    }
-
-    if (surface === 'talent_commerce' && activeViewId === 'campaigns') {
-      return (
-        <AdsManagerScreen
-          vertical="talent_commerce"
-          scope="admin"
-          allowedBrandIds={filteredBrandIds}
-        />
-      );
-    }
-
-    return (
-      <div className="space-y-6">
-        <div className="border-b border-zinc-200 pb-4">
-          <div className="text-[11px] font-mono uppercase tracking-[0.06em] text-zinc-500">
-            {surfaceCfg.label} · {activeViewId}
-          </div>
-          <h1 className="mt-1 text-[20px] font-semibold text-zinc-950">
-            {activeNavItem?.label ?? activeViewId}
-          </h1>
-          <p className="mt-1 text-[14px] text-zinc-600">
-            Scheduled for Phases 4–6. Navigation structure and RBAC allowlists are active in Phase 1.
-          </p>
-        </div>
-
         <EmptyStateBlock
-          title={`${activeNavItem?.label ?? activeViewId} is scheduled for Phases 4–6`}
-          description={
-            surface === 'core_brand'
-              ? 'Phases 1–2 implement Purchase Orders, Logistics Hub, and Advertising on this surface.'
-              : 'Phases 1–2 implement the unified Ads Manager across Operations Console, BWS Campaign Studio, and Talent Commerce Campaigns.'
-          }
-          actionLabel={
-            surface === 'core_brand'
-              ? 'Open Purchase Orders'
-              : `Open ${SURFACE_CONFIGS[surface].defaultViewId === 'ads_management' ? 'Ads Manager' : 'Campaigns'}`
-          }
-          onAction={() => selectNavItem(SURFACE_CONFIGS[surface].defaultViewId)}
+          title="Super Admin access required"
+          description={`${activeNavItem.label} is restricted exclusively to Super Admin sessions. Switch Demo actor to Super Admin in the top bar to continue.`}
+          actionLabel="Open Overview"
+          onAction={() => selectNavItem('overview')}
         />
-      </div>
-    );
+      );
+    }
+
+    switch (activeViewId) {
+      case 'overview':
+        return <AdminOverviewScreen onNavigate={selectNavItem} />;
+      case 'control_centre':
+        return <ControlCentreScreen onNavigate={selectNavItem} />;
+      case 'work':
+        return <WorkWorkspaceScreen scope="admin" initialView="list" onNavigate={selectNavItem} />;
+      case 'purchase_orders_admin':
+        return <AdminPurchaseOrdersScreen />;
+      case 'logistics':
+        return <AdminLogisticsScreen onOpenIntegrations={() => selectNavItem('integrations')} />;
+      case 'returns_tracking':
+        return <AdminReturnsScreen />;
+      case 'calendar':
+        return (
+          <WorkWorkspaceScreen scope="admin" initialView="calendar" onNavigate={selectNavItem} />
+        );
+      case 'crm':
+        return <BrandCrmScreen />;
+      case 'onboarding_pipeline':
+        return <OnboardingPipelineScreen />;
+      case 'marketing':
+        return <MarketingHubScreen />;
+      case 'ads_management':
+      case 'amazon_ads':
+        return (
+          <AdsManagerScreen
+            vertical="core"
+            scope={adsScope}
+            allowedBrandIds={filteredBrandIds}
+          />
+        );
+      case 'brand_intelligence':
+        return <AdminBrandIntelligenceScreen />;
+      case 'catalog':
+        return <AdminCatalogScreen />;
+      case 'fulfillment_track':
+        return <FulfillmentTrackScreen />;
+      case 'retail_pipeline':
+        return <RetailPipelineScreen />;
+      case 'billing':
+        return <AdminBillingScreen />;
+      case 'contracts_admin':
+        return <AdminContractsScreen />;
+      case 'compliance':
+        return <AdminComplianceScreen />;
+      case 'messages':
+        return <AdminMessagesScreen />;
+      case 'helpdesk':
+        return <AdminHelpdeskScreen />;
+      case 'monitoring':
+        return <AdminMonitoringScreen />;
+      case 'super_admin':
+        return <SuperAdminScreen onNavigateView={selectNavItem} />;
+      case 'audit_log':
+        return <AdminAuditLogScreen />;
+      case 'usertour':
+        return <AdminUsertourScreen />;
+      case 'integrations':
+        return <AdminIntegrationsScreen />;
+      case 'founder_centre':
+        return <FounderInvestorScreen />;
+      case 'partnerships':
+        return <PartnershipsScreen />;
+      default:
+        return (
+          <EmptyStateBlock
+            title={`Unknown view: ${activeViewId}`}
+            description="Select an available Operations Console view from the navigation rail."
+            actionLabel="Open Overview"
+            onAction={() => selectNavItem('overview')}
+          />
+        );
+    }
+  }
+
+  function renderBwsScreen() {
+    if (BWS_INTEL_SECTIONS.has(activeViewId as BwsIntelligenceSection)) {
+      return (
+        <BwsIntelligenceScreen
+          section={activeViewId as BwsIntelligenceSection}
+          allowedBrandIds={filteredBrandIds}
+          onNavigateView={selectNavItem}
+        />
+      );
+    }
+    if (BWS_PORTFOLIO_OPS_SECTIONS.has(activeViewId as BwsPortfolioOpsSection)) {
+      return (
+        <BwsPortfolioOpsScreen
+          section={activeViewId as BwsPortfolioOpsSection}
+          allowedBrandIds={filteredBrandIds}
+          onNavigateView={selectNavItem}
+        />
+      );
+    }
+    switch (activeViewId) {
+      case 'campaign-studio':
+        return (
+          <AdsManagerScreen
+            vertical="bws"
+            scope={adsScope}
+            allowedBrandIds={filteredBrandIds}
+          />
+        );
+      case 'product-catalogue':
+        return <AdminCatalogScreen />;
+      case 'brand-onboarding':
+        return <OnboardingPipelineScreen />;
+      case 'compliance-regulatory':
+        return <AdminComplianceScreen />;
+      case 'wholesale-distribution':
+        return <AdminPurchaseOrdersScreen />;
+      case 'inventory-fulfilment':
+        return (
+          <AdminLogisticsScreen
+            onOpenIntegrations={() => {
+              setSurface('core_admin');
+              setViewBySurface((prev) => ({ ...prev, core_admin: 'integrations' }));
+              navigateProductView('admin', 'integrations');
+            }}
+          />
+        );
+      case 'financials':
+        return <AdminBillingScreen />;
+      default:
+        return (
+          <EmptyStateBlock
+            title={`Unknown BWS view: ${activeViewId}`}
+            description="Select a valid BWS Workspace section."
+            actionLabel="Open Overview"
+            onAction={() => selectNavItem('overview')}
+          />
+        );
+    }
+  }
+
+  function renderTalentCommerceScreen() {
+    if (TALENT_WORKSPACE_SECTIONS.has(activeViewId as TalentWorkspaceSection)) {
+      return (
+        <TalentWorkspaceScreen
+          section={activeViewId as TalentWorkspaceSection}
+          allowedBrandIds={filteredBrandIds}
+          onNavigateView={selectNavItem}
+        />
+      );
+    }
+    switch (activeViewId) {
+      case 'campaigns':
+        return (
+          <AdsManagerScreen
+            vertical="talent_commerce"
+            scope={adsScope}
+            allowedBrandIds={filteredBrandIds}
+          />
+        );
+      case 'approvals':
+        return (
+          <TalentApprovalsScreen
+            allowedBrandIds={filteredBrandIds}
+            onNavigateView={selectNavItem}
+          />
+        );
+      case 'purchase-orders':
+        return <AdminPurchaseOrdersScreen />;
+      case 'fulfilment':
+        return (
+          <AdminLogisticsScreen
+            onOpenIntegrations={() => {
+              setSurface('core_admin');
+              setViewBySurface((prev) => ({ ...prev, core_admin: 'integrations' }));
+              navigateProductView('admin', 'integrations');
+            }}
+          />
+        );
+      case 'inventory':
+        return <AdminCatalogScreen />;
+      case 'financials':
+        return <AdminBillingScreen />;
+      default:
+        return (
+          <EmptyStateBlock
+            title={`Unknown Talent Commerce view: ${activeViewId}`}
+            description="Select a valid Talent Commerce section."
+            actionLabel="Open Dashboard"
+            onAction={() => selectNavItem('dashboard')}
+          />
+        );
+    }
+  }
+
+  function renderMainContent() {
+    if (surface === 'core_brand') return renderCoreBrandScreen();
+    if (surface === 'core_admin') return renderCoreAdminScreen();
+    if (surface === 'bws') return renderBwsScreen();
+    return renderTalentCommerceScreen();
   }
 
   const sidebarContent = (
@@ -316,21 +811,10 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
                       className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded text-[14px] text-left transition-colors focus-visible:outline-2 focus-visible:outline-[#C2410C] ${
                         isActive
                           ? 'bg-zinc-950 text-white font-medium'
-                          : item.implemented
-                            ? 'text-zinc-900 hover:bg-zinc-100 font-medium'
-                            : 'text-zinc-500 hover:bg-zinc-100/70'
+                          : 'text-zinc-900 hover:bg-zinc-100 font-medium'
                       }`}
                     >
                       <span className="truncate">{item.label}</span>
-                      {item.implemented && (
-                        <span
-                          className={`text-[11px] font-mono shrink-0 ${
-                            isActive ? 'text-zinc-300' : 'text-[#C2410C]'
-                          }`}
-                        >
-                          Live
-                        </span>
-                      )}
                     </button>
                   </li>
                 );
@@ -344,7 +828,9 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
         <div className="px-2 py-1.5 rounded bg-zinc-50 border border-zinc-200">
           <div className="text-[11px] uppercase tracking-[0.06em] text-zinc-500">Session</div>
           <div className="font-medium text-zinc-950 truncate">
-            {session ? `${session.role}${session.tenantId ? ` (${session.tenantId})` : ''}` : 'No active session'}
+            {session
+              ? `${session.role}${session.tenantId ? ` (${session.tenantId})` : ''}`
+              : 'No active session'}
           </div>
         </div>
         <div className="flex items-center gap-1.5">
@@ -393,7 +879,6 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
 
       {/* Main Column */}
       <div className="flex-1 min-w-0 flex flex-col">
-        {/* Unified Top Bar (3 concise zones) */}
         <header className="sticky top-0 z-30 border-b border-zinc-200 bg-white px-4 sm:px-6 py-2.5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             {/* Zone 1: Mobile trigger + Surface Switcher */}
@@ -506,7 +991,7 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
               )}
             </div>
 
-            {/* Zone 3: Preview + Legacy triggers */}
+            {/* Zone 3: Preview trigger */}
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -619,7 +1104,7 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
 
         {/* Main Workspace Container */}
         <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 max-w-[1440px] w-full mx-auto">
-          {renderMainContent()}
+          <Suspense fallback={<LoadingRows rows={6} />}>{renderMainContent()}</Suspense>
         </main>
       </div>
     </div>

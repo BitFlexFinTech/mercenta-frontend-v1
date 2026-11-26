@@ -20,7 +20,7 @@ export interface ComplianceRequirementRow {
   label: string;
   doc?: ComplianceDocument;
   status: string;
-  scope?: 'universal' | 'conditional';
+  scope?: 'universal' | 'category' | 'conditional';
   blockingReason?: string;
   verificationSummary?: string;
   expiryLabel?: string | null;

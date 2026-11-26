@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { ReturnReason, ReturnRecord } from '@/types';
+import type { BrandReturn, ReturnReason } from '@/types';
 import {
   ConsoleTable,
   InlineStatus,
@@ -35,13 +35,13 @@ export function BrandReturnsView({
   onOpenPo,
   onOpenDeductions,
 }: {
-  returns: ReturnRecord[];
+  returns: BrandReturn[];
   onOpenPo: (poNumber: string) => void;
   onOpenDeductions: () => void;
 }) {
   const [search, setSearch] = useState('');
   const [filterMode, setFilterMode] = useState<'all' | 'quality' | 'deducted'>('all');
-  const [selected, setSelected] = useState<ReturnRecord | null>(null);
+  const [selected, setSelected] = useState<BrandReturn | null>(null);
 
   const filtered = returns.filter((r) => {
     if (
@@ -96,7 +96,7 @@ export function BrandReturnsView({
     },
   ];
 
-  const columns: ConsoleColumn<ReturnRecord>[] = [
+  const columns: ConsoleColumn<BrandReturn>[] = [
     {
       key: 'poNumber',
       header: 'PO Ref',
@@ -144,7 +144,7 @@ export function BrandReturnsView({
       align: 'right',
       hideOnMobile: true,
       render: (r) => (
-        <span className="font-mono text-[12px] text-zinc-600">{r.returnedAt.slice(0, 10)}</span>
+        <span className="font-mono text-[12px] text-zinc-600">{r.returnDate.slice(0, 10)}</span>
       ),
     },
   ];
@@ -212,20 +212,20 @@ export function BrandReturnsView({
                 <InlineStatus label={REASON_LABELS[selected.reason]} tone={REASON_TONE[selected.reason]} />
               </div>
               <div>
-                <span className="text-zinc-500 block">Stage</span>
-                <span className="font-mono text-zinc-950">{selected.stage}</span>
+                <span className="text-zinc-500 block">Return date</span>
+                <span className="font-mono text-zinc-950">{selected.returnDate.slice(0, 10)}</span>
               </div>
               <div>
-                <span className="text-zinc-500 block">Return credit / value</span>
+                <span className="text-zinc-500 block">Linked deduction</span>
                 <span className="font-mono text-zinc-950">
-                  {typeof selected.creditAmount === 'number' ? formatGbp(selected.creditAmount, 2) : 'Pending'}
+                  {selected.linkedDeductionId ?? 'None'}
                 </span>
               </div>
             </div>
-            {selected.notes && (
+            {selected.description && (
               <div>
-                <div className="text-[11px] uppercase tracking-[0.06em] text-zinc-500 mb-1">Inspection notes</div>
-                <p className="text-zinc-700">{selected.notes}</p>
+                <div className="text-[11px] uppercase tracking-[0.06em] text-zinc-500 mb-1">Return details</div>
+                <p className="text-zinc-700">{selected.description}</p>
               </div>
             )}
             <div className="flex flex-wrap gap-2 pt-2 border-t border-zinc-200">

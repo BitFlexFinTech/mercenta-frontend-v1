@@ -166,23 +166,38 @@ export function WorkWorkspaceScreen({
       selectedItem={allItemsIncludingDone.find((w) => w.id === selectedId) ?? null}
       onSelectItem={setSelectedId}
       onOpenOwningRecord={openOwningRecord}
-      onResolveManual={(id, note) => resolveWorkItem(id, actor, note)}
-      onReopenManual={(id, note) => reopenWorkItem(id, actor, note)}
-      onSetStatus={(id, status, note) => setWorkItemStatus(id, status, actor, note)}
+      onResolveManual={(id, note) => {
+        try {
+          resolveWorkItem(id, actor, note);
+          return { ok: true };
+        } catch (err) {
+          return { ok: false, error: err instanceof Error ? err.message : 'Unable to resolve work item' };
+        }
+      }}
+      onReopenManual={(id, note) => {
+        reopenWorkItem(id, actor, note);
+        return { ok: true };
+      }}
+      onSetStatus={(id, status) => {
+        try {
+          setWorkItemStatus(id, status, actor);
+          return { ok: true };
+        } catch (err) {
+          return { ok: false, error: err instanceof Error ? err.message : 'Unable to update work status' };
+        }
+      }}
       onCreateTask={(input) =>
-        createWorkItem({
-          title: input.title,
-          detail: input.detail,
-          priority: input.priority,
-          dueDate: input.dueDate || null,
-          source: 'manual',
-          scope,
-          tenantId,
-          actor,
-          entity: { type: 'manual', id: `task-${Date.now()}`, label: 'Manual task' },
-          actionView: 'work',
-          actionLabel: 'Open task',
-        })
+        createWorkItem(
+          {
+            title: input.title,
+            detail: input.detail,
+            priority: input.priority,
+            dueDate: input.dueDate || null,
+            tenantId,
+            actionView: 'work',
+          },
+          actor
+        )
       }
       onRunSweep={() => runReminderSweep(scope, tenantId, actor)}
       onDismissReminder={(id) => dismissReminder(id, actor)}

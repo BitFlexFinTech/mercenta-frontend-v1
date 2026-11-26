@@ -226,7 +226,7 @@ export function MetricStrip({
 
 /* ── STATE INDICATOR (EXPLICIT TEXT LABEL + OPTIONAL COLOR) ───────────────── */
 
-export type SemanticTone = 'neutral' | 'success' | 'warning' | 'danger' | 'info';
+export type SemanticTone = 'neutral' | 'success' | 'warning' | 'danger' | 'info' | 'brass';
 
 const TONE_TEXT: Record<SemanticTone, string> = {
   neutral: 'text-zinc-700',
@@ -234,6 +234,7 @@ const TONE_TEXT: Record<SemanticTone, string> = {
   warning: 'text-amber-800',
   danger: 'text-red-800',
   info: 'text-blue-800',
+  brass: 'text-amber-700',
 };
 
 export function InlineStatus({

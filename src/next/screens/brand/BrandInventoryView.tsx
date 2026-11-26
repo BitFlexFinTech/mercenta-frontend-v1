@@ -20,10 +20,9 @@ import {
   INVENTORY_STATUS_LABELS,
   INVENTORY_UOMS,
   INVENTORY_UOM_LABELS,
-  type DerivedInventoryRecord,
 } from '@/lib/inventory/inventoryRecord';
 import { ASIN_SOURCE_LABELS, ASIN_STATE_LABELS } from '@/lib/catalog/asin';
-import type { InventoryMovement, InventoryMovementType, InventoryUom, Product } from '@/types';
+import type { InventoryMovement, InventoryMovementType, InventoryRecord, InventoryUom, Product } from '@/types';
 
 export interface InventorySummaryTotals {
   products: number;
@@ -39,7 +38,7 @@ export interface BrandInventoryViewProps {
   loading: boolean;
   error: string | null;
   onRetry: () => void;
-  records: DerivedInventoryRecord[];
+  records: InventoryRecord[];
   products: Product[];
   totals?: InventorySummaryTotals;
   derivationBasis: string;
@@ -99,7 +98,7 @@ export function BrandInventoryView({
 
   const selected = records.find((r) => r.sku === selectedSku) ?? null;
 
-  function openManager(r: DerivedInventoryRecord) {
+  function openManager(r: InventoryRecord) {
     setEntryUom(r.uom);
     setSafetyStock(String(r.safetyStock));
     setReason('');
@@ -119,7 +118,7 @@ export function BrandInventoryView({
       ]
     : [];
 
-  const columns: ConsoleColumn<DerivedInventoryRecord>[] = [
+  const columns: ConsoleColumn<InventoryRecord>[] = [
     {
       key: 'product',
       header: 'Product',
@@ -448,7 +447,7 @@ export function BrandInventoryView({
                     <li key={m.id} className="px-3 py-2 flex items-center justify-between gap-3 text-[12px]">
                       <div className="min-w-0">
                         <div className="font-medium text-zinc-950">
-                          {INVENTORY_MOVEMENT_TYPE_LABELS[m.type]} ({m.delta > 0 ? `+${m.delta}` : m.delta} {m.uom})
+                          {INVENTORY_MOVEMENT_TYPE_LABELS[m.type]} ({m.quantityDelta > 0 ? `+${m.quantityDelta}` : m.quantityDelta} {m.enteredUom})
                         </div>
                         <div className="text-zinc-500 truncate">{m.reason}</div>
                       </div>

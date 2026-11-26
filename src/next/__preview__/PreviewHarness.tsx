@@ -10,10 +10,18 @@ import {
   type LogisticsRowItem,
 } from '@/next/screens/brand/BrandLogisticsView';
 import { BrandPurchaseOrdersView } from '@/next/screens/brand/BrandPurchaseOrdersView';
+import { BwsIntelligenceView } from '@/next/screens/bws/BwsIntelligenceView';
+import { TalentApprovalsView } from '@/next/screens/talent/TalentApprovalsView';
 import type { AdCampaign, AdSpendBudget, AdSpendRecommendation, PurchaseOrder } from '@/types';
 import '../next.css';
 
-type PreviewScreen = 'purchase_orders' | 'logistics' | 'ads_brand' | 'ads_admin';
+type PreviewScreen =
+  | 'purchase_orders'
+  | 'logistics'
+  | 'ads_brand'
+  | 'ads_admin'
+  | 'bws_intel'
+  | 'talent_approvals';
 type PreviewStateMode = 'populated' | 'loading' | 'error' | 'empty';
 
 const SAMPLE_POS: PurchaseOrder[] = [
@@ -256,6 +264,8 @@ export function PreviewHarness({ onExit }: { onExit: () => void }) {
             <option value="logistics">2b · Brand Logistics View</option>
             <option value="ads_brand">2c · Ads Manager (Brand Scope)</option>
             <option value="ads_admin">2c · Ads Manager (Portfolio Scope)</option>
+            <option value="bws_intel">5 · BWS Intelligence View</option>
+            <option value="talent_approvals">6 · Talent Commerce Approvals View</option>
           </select>
 
           {screen === 'ads_admin' && (
@@ -387,6 +397,117 @@ export function PreviewHarness({ onExit }: { onExit: () => void }) {
               ok: true,
               message: `Preview recommendation marked ${dec}.`,
             })}
+          />
+        )}
+
+        {screen === 'bws_intel' && (
+          <BwsIntelligenceView
+            section="overview"
+            loading={isLoading}
+            error={isError ? 'Simulated BWS intelligence error.' : null}
+            onRetry={() => setStateMode('populated')}
+            canMutate
+            metrics={[
+              { id: 'b', label: 'Portfolio Brands', value: isEmpty ? '0' : '4' },
+              { id: 'p', label: 'Tracked Prospects', value: isEmpty ? '0' : '12' },
+              { id: 'o', label: 'Opportunities', value: isEmpty ? '0' : '3' },
+              { id: 'v', label: 'PO Volume', value: isEmpty ? '£0' : '£45,000' },
+            ]}
+            countryRows={[]}
+            categoryBenchmarks={[]}
+            opportunityStates={[]}
+            prospects={
+              isEmpty
+                ? []
+                : [
+                    {
+                      id: 'p-1',
+                      brand: 'Sample Producer Co',
+                      category: 'Grocery',
+                      whyInteresting: 'Export-ready line with active UK wholesaler demand.',
+                      totalScore: 84,
+                      tier: 'tier_1',
+                      tierLabel: 'Attack Now',
+                      offerSummary: 'MARKETPLACE ONLY OBSERVED',
+                      rawOfferClass: 'MARKETPLACE_ONLY_OBSERVED',
+                      ukPresence: false,
+                      disqualified: false,
+                      leadDistributor: 'None recorded',
+                      leadContact: 'Head of Export',
+                      wholesaleAvailable: true,
+                      distributorProgramme: false,
+                      outreachStatus: 'not_enrolled',
+                      acquisitionStage: 'not enrolled',
+                      canPrepareOutreach: true,
+                      canApproveOutreach: false,
+                      canSendOutreach: false,
+                      canSimulateResponse: false,
+                      canCreateOpportunity: false,
+                      asins: [],
+                      contacts: [],
+                      distributors: [],
+                    },
+                  ]
+            }
+            selectedProspect={null}
+            onSelectProspect={() => {}}
+            searchQuery=""
+            onSearchQueryChange={() => {}}
+            tierFilter=""
+            onTierFilterChange={() => {}}
+            runningDiscovery={false}
+            statusMessage={null}
+            onRunDiscovery={() => {}}
+            onNavigateSection={() => {}}
+            onOutreachAction={() => {}}
+            onSetOpportunityStage={() => {}}
+          />
+        )}
+
+        {screen === 'talent_approvals' && (
+          <TalentApprovalsView
+            loading={isLoading}
+            error={isError ? 'Simulated approvals fetch error.' : null}
+            onRetry={() => setStateMode('populated')}
+            canMutate
+            activeTab="submissions"
+            onTabChange={() => {}}
+            metrics={[
+              { id: 'sub', label: 'Product Submissions', value: isEmpty ? '0' : '2' },
+              { id: 'lst', label: 'Listing Recommendations', value: isEmpty ? '0' : '5' },
+              { id: 'doc', label: 'Compliance Documents', value: isEmpty ? '0' : '3' },
+              { id: 'po', label: 'PO Ack & Drafts', value: isEmpty ? '0' : '1' },
+            ]}
+            submissions={
+              isEmpty
+                ? []
+                : [
+                    {
+                      id: 'sub-1',
+                      brandId: 'preview-brand',
+                      brandName: 'Sample Brand Ltd',
+                      productName: 'Sample Signature Edition',
+                      sku: 'SKU-100',
+                      asin: 'B0PREVIEW1',
+                      status: 'under_amazon_review',
+                      statusLabel: 'Under Review',
+                      statusTone: 'info',
+                      submittedAt: '2026-11-24',
+                      simulated: true,
+                    },
+                  ]
+            }
+            listings={[]}
+            complianceDocs={[]}
+            purchaseOrders={[]}
+            notice={null}
+            actionError={null}
+            busyId={null}
+            onPollSubmission={() => {}}
+            onReviewListing={() => {}}
+            onReviewCompliance={() => {}}
+            onApprovePoDraft={() => {}}
+            onOpenPurchaseOrders={() => {}}
           />
         )}
       </main>

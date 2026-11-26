@@ -11,11 +11,19 @@ import {
   checkCommercialModelSelection,
 } from '@/config/commercialModel';
 import { fulfillmentTrackLabel, FULFILLMENT_TRACK_HINTS } from '@/config/fulfillmentTrack';
-import { BANKS_BY_COUNTRY } from '@/data/banksByCountry';
 import { APPROVED_CATEGORIES, type BrandProfile, type BrandRegion } from '@/types';
+
+export interface BankDirectoryOption {
+  name: string;
+  swift: string;
+  accountFormat: string;
+  routingLabel?: string;
+  routingExample?: string;
+}
 
 export interface BrandOnboardingViewProps {
   profile: BrandProfile;
+  banksForNation: BankDirectoryOption[];
   logisticsSlaAccepted: boolean;
   chargebackIndemnityAccepted: boolean;
   allGateDocsApproved: boolean;
@@ -51,6 +59,7 @@ const STEPS = [
 
 export function BrandOnboardingView({
   profile,
+  banksForNation,
   logisticsSlaAccepted,
   chargebackIndemnityAccepted,
   allGateDocsApproved,
@@ -192,7 +201,7 @@ export function BrandOnboardingView({
 
   const recommendedTrack =
     profile.workingCapitalAnswer === 'yes' ? 'direct_fulfillment' : 'financed';
-  const banks = profile.nation ? BANKS_BY_COUNTRY[profile.nation] ?? [] : [];
+  const banks = banksForNation;
 
   const canNext =
     (step === 1 &&

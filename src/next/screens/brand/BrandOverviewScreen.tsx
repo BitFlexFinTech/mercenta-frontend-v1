@@ -71,13 +71,13 @@ export function BrandOverviewScreen({
   const msgQ = useMessages();
 
   const scopeBrand = useMemo(() => {
-    const pos = assertBrandScope(posQ.data?.data ?? [], session);
-    const shipments = assertBrandScope(shipQ.data?.data ?? [], session);
-    const docs = assertBrandScope(docsQ.data?.data ?? [], session);
-    const contracts = assertBrandScope(contractsQ.data?.data ?? [], session);
-    const commissions = assertBrandScope(commQ.data?.data ?? [], session);
-    const deductions = assertBrandScope(dedQ.data?.data ?? [], session);
-    const messages = assertBrandScope(msgQ.data?.data ?? [], session);
+    const pos = assertBrandScope(session, posQ.data?.data ?? []);
+    const shipments = assertBrandScope(session, shipQ.data?.data ?? []);
+    const docs = assertBrandScope(session, docsQ.data?.data ?? []);
+    const contracts = assertBrandScope(session, contractsQ.data?.data ?? []);
+    const commissions = assertBrandScope(session, commQ.data?.data ?? []);
+    const deductions = assertBrandScope(session, dedQ.data?.data ?? []);
+    const messages = assertBrandScope(session, msgQ.data?.data ?? []);
     return { pos, shipments, docs, contracts, commissions, deductions, messages };
   }, [posQ.data, shipQ.data, docsQ.data, contractsQ.data, commQ.data, dedQ.data, msgQ.data, session]);
 
@@ -122,14 +122,17 @@ export function BrandOverviewScreen({
     .reduce((s, c) => s + c.netShare, 0);
   const totalPoValue = scopeBrand.pos.reduce((s, p) => s + p.poValue, 0);
   const openPos = scopeBrand.pos.filter((p) => PO_OPEN.has(p.status));
-  const awaitingAck = openPos.filter((p) => p.status === 'received' || poAcknowledgementWindow(p).status === 'due_soon');
+  const awaitingAck = openPos.filter((p) => {
+    const w = poAcknowledgementWindow(p);
+    return p.status === 'received' || (w.actionable && (w.hoursLeft ?? 99) <= 12);
+  });
   const openDeductions = scopeBrand.deductions.filter((d) => d.status === 'open' || d.status === 'disputed');
   const openReturns = demoReturns.filter((r) => r.brandId === tenantId);
-  const openTickets = demoTickets.filter((t) => t.brandId === tenantId && t.status !== 'resolved' && t.status !== 'closed');
+  const openTickets = demoTickets.filter((t) => t.brandId === tenantId && t.status !== 'resolved');
   const unpaidInvoices = demoCommerceInvoices.filter(
     (inv) => inv.brandId === tenantId && invoiceIsOutstanding(inv, demoCommercePayments)
   );
-  const oosProducts = products.filter((p) => !p.available);
+  const oosProducts = products.filter((p) => !p.isAvailable);
 
   const earningsMetrics: MetricItem[] = [
     {
@@ -176,7 +179,7 @@ export function BrandOverviewScreen({
       id: 'deductions-open',
       label: 'Open deductions',
       value: String(openDeductions.length),
-      context: formatGbp(openDeductions.reduce((s, d) => s + d.amount, 0)),
+      context: formatGbp(openDeductions.reduce((s, d) => s + d.amountGbp, 0)),
       onClick: () => onNavigate('analytics'),
     },
     {
@@ -237,7 +240,7 @@ export function BrandOverviewScreen({
           id: po.id,
           poNumber: po.poNumber,
           orderDateLabel: orderDateLabel(po.orderDate),
-          unitCount: po.items.reduce((s, i) => s + i.quantityOrdered, 0),
+          unitCount: po.lineItems.reduce((s, i) => s + i.quantity, 0),
           poValue: po.poValue,
           statusLabel: pres.label,
           statusTone: mapTone(pres.tone),
@@ -260,7 +263,7 @@ export function BrandOverviewScreen({
       complianceGateCleared={gate.cleared}
       complianceSummaryLabel={`${scopeBrand.docs.filter((d) => d.status === 'approved').length} of ${scopeBrand.docs.length} documents approved`}
       complianceDocs={scopeBrand.docs.map((d) => ({
-        label: DOC_LABELS[d.docType] ?? d.docType,
+        label: DOC_LABELS[d.type] ?? d.type,
         present: d.status === 'approved',
         statusLabel: d.status,
       }))}
