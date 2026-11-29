@@ -102,10 +102,34 @@ export function Header({
   onOpenSearch,
   extraActions,
 }: HeaderProps) {
-  const { signOut } = useApp();
+  const { signOut, setEnvironment } = useApp();
   const identity = useSessionIdentity();
   const [profileOpen, setProfileOpen] = useState(false);
   const profileMenuRef = useRef<HTMLDivElement>(null);
+
+  /**
+   * §PHASE A3-2a (2026-11-29) — "EXIT TO SITE" IS NOT THE SAME ACTION AS "SIGN OUT".
+   *
+   * This control's contract — its `title`, and the four specs that drive it
+   * (access-gate, homepage-editor, onboarding-workflow, record-drawer) — is to END
+   * the portal session AND return the visitor to the PUBLIC SITE: `/`, the marketing
+   * homepage. It called `signOut()` alone, and the two intents were
+   * indistinguishable only because sign-out USED to land on `/` as well.
+   *
+   * §PHASE A3-2a separated them. `signOut()` now returns a session-less visitor to
+   * the platform's OWN front door — the sign-in address, D1 — which is right for the
+   * profile menu's "Sign Out", and WRONG for a link whose whole purpose is to leave
+   * for the public site. Without this the four specs above landed on the sign-in
+   * screen and never reached the homepage.
+   *
+   * NOTE FOR §PHASE A3-2b: when the shop-front leaves this store there is no public
+   * site here to exit TO, so this destination must be settled then (either the
+   * control becomes a plain sign-out, or it points at the shop-front's own address).
+   */
+  const exitToSite = () => {
+    signOut();
+    setEnvironment('home');
+  };
 
   useEffect(() => {
     function handler(e: MouseEvent) {
@@ -189,7 +213,7 @@ export function Header({
         <span aria-hidden="true" className="mx-1 h-4 w-px flex-shrink-0 bg-tint" />
         <button
           type="button"
-          onClick={signOut}
+          onClick={exitToSite}
           title="Back to homepage"
           className="flex flex-shrink-0 items-center gap-1.5 rounded-ds-sm px-1.5 py-1 text-ds-label font-medium uppercase tracking-[0.14em] text-muted transition-ds duration-ds-fast hover:bg-tint hover:text-strong"
         >

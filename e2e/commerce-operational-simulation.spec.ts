@@ -200,8 +200,8 @@ test.describe('E4 — operational commerce simulation', () => {
     await page.click('[aria-controls="profile-menu"]');
     await page.getByRole('menuitem', { name: 'Sign Out' }).click();
     await page.waitForTimeout(700);
-    await page.getByRole('button', { name: 'Partner Login' }).first().click();
-    await page.waitForTimeout(700);
+    /* §PHASE A3-2a — signing out now returns to the SIGN-IN address, so the extra
+       “Partner Login” hop is GONE: the demo cards are already on screen. */
     await page.click('text=Mercenta Admin Hub');
     await page.waitForTimeout(1100);
     await page.click('nav[aria-label="Primary"] >> text=Retail Pipeline');

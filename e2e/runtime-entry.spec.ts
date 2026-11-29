@@ -289,7 +289,14 @@ test.describe('§RUNTIME PARITY — entry, addressing and refresh', () => {
     expect(
       await page.evaluate(([key]) => window.sessionStorage.getItem(key), [SESSION_KEY])
     ).toBeNull();
-    await expect(page.getByRole('button', { name: 'Partner Login' }).first()).toBeVisible({
+    /**
+     * §PHASE A3-2a — REPOINTED, NOT WEAKENED. A session-less visitor now lands on
+     * the platform's OWN front door, the sign-in screen, which carries an `<h1>`
+     * rather than the homepage's `Partner Login` button. The contract of this
+     * assertion is unchanged: the refused tenant is NEVER rendered, and the entry
+     * screen IS shown.
+     */
+    await expect(page.getByRole('heading', { name: 'Partner Login' })).toBeVisible({
       timeout: 10000,
     });
 

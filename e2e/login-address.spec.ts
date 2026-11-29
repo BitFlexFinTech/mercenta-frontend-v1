@@ -50,4 +50,22 @@ test.describe('§PHASE A3 — the sign-in address', () => {
     await expect(page).toHaveURL(/\/admin\/overview$/);
     await expect(page.getByRole('heading', { name: 'Partner Login' })).toBeVisible();
   });
+
+  test('5. signing out returns to the SIGN-IN address, never the shop-front (D1)', async ({ page }) => {
+    /* §PHASE A3-2a — a session-less visitor at the platform belongs at the sign-in
+       entry. Before this, signing out dumped the operator on `/` — the marketing
+       homepage — which is the SHOP-FRONT, not the platform.
+       The LEGACY console is used because that is the path the platform's own
+       operational specs already exercise, including the SAME profile-menu control
+       (§switchTo in deterministic-journey / brand-case-workflow). The behaviour under
+       test — which ADDRESS sign-out lands on — is console-independent: it lives in the
+       provider, not in a shell. */
+    await page.goto('/login?console=legacy');
+    await page.click('text=Astonish');
+    await expect(page).toHaveURL(/\/brand\//, { timeout: 8000 });
+    await page.click('[aria-controls="profile-menu"]');
+    await page.getByRole('menuitem', { name: 'Sign Out' }).click();
+    await expect(page).toHaveURL(/\/login$/);
+    await expect(page.getByRole('heading', { name: 'Partner Login' })).toBeVisible();
+  });
 });

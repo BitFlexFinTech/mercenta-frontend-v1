@@ -81,8 +81,8 @@ async function switchTo(page: import('@playwright/test').Page, card: string): Pr
   await page.click('[aria-controls="profile-menu"]');
   await page.getByRole('menuitem', { name: 'Sign Out' }).click();
   await page.waitForTimeout(700);
-  await page.getByRole('button', { name: 'Partner Login' }).first().click();
-  await page.waitForTimeout(700);
+  /* §PHASE A3-2a — signing out now returns to the SIGN-IN address, so the extra
+     “Partner Login” hop is GONE: the demo cards are already on screen. */
   await page.click(`text=${card}`);
   await page.waitForTimeout(1200);
 }

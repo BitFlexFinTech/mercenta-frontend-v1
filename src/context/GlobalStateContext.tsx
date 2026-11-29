@@ -206,9 +206,11 @@ let apiCounter = 100;
  * 4. A PUBLIC address (`/`, `/faq`, …) stays public — `/` IS the marketing
  *    homepage, and a signed-in tab must never turn it into a portal. The session
  *    is retained in memory, so Back/Forward (or any product link) re-enters it.
- *    §PHASE A3's second half (D1 — `/` lands on the sign-in entry, and the
- *    shop-front leaves this store) is the recorded next work: see
- *    `docs/PLATFORM_SPLIT_AND_LAUNCH_PLAN_2026-11-29.md`.
+ *    §PHASE A3-2a (2026-11-29) — SIGNING OUT now returns to the SIGN-IN entry
+ *    rather than to `/`: a session-less visitor at the platform belongs at the
+ *    sign-in address (D1). `/` itself still renders the marketing homepage, and
+ *    the shop-front is still inside this store — that is §PHASE A3-2b, the
+ *    recorded next work: see `docs/PLATFORM_SPLIT_AND_LAUNCH_PLAN_2026-11-29.md`.
  */
 interface InitialRuntime {
   environment: Environment;
@@ -498,7 +500,33 @@ export function AppProvider({ children }: { children: ReactNode }) {
     clearPersistedSession();
     setRole(null);
     setSession(null);
-    setEnvironment('home');
+    /**
+     * §PHASE A3-2a (2026-11-29) — SIGNING OUT RETURNS TO THE SIGN-IN ENTRY.
+     *
+     * It used to send the operator to `/` — the marketing homepage — which is the
+     * SHOP-FRONT, not the platform. A session-less visitor at the platform belongs
+     * at the sign-in address (D1: arriving at the platform means you want to sign
+     * in), and that address has been real and refresh-safe since §PHASE A3-1.
+     * The "back to website" control ON the sign-in screen still goes to `/`; that
+     * link is the ONE deliberate way out to the shop-front.
+     */
+    setEnvironment('login');
+    /**
+     * §PHASE A3-2a — AND THE ADDRESS FOLLOWS, WITHOUT EXCEPTION.
+     *
+     * `syncAddressForEnvironment('login')` deliberately KEEPS a product path in
+     * place. That rule exists for the PRE-SESSION case: an address naming
+     * `/admin/…` shows the sign-in entry AT THAT ADDRESS so the one-click demo
+     * login lands on the requested destination. A SIGN-OUT is the opposite
+     * situation — the visitor has just left the product and has no destination to
+     * preserve — so the sign-in address is written outright. Without this, signing
+     * out left `/brand/overview` in the address bar while showing the sign-in
+     * screen, which is exactly the "address does not match the screen" defect
+     * §PHASE A3-1 exists to remove.
+     */
+    if (typeof window !== 'undefined' && !isLoginPath(window.location.pathname)) {
+      window.history.pushState({ environment: 'login' }, '', LOGIN_PATH);
+    }
   }, [setEnvironment]);
 
   /**
@@ -595,7 +623,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
           clearPersistedSession();
           setSession(null);
           setRole(null);
-          setEnvironment('home');
+          /* §PHASE A3-2a — the stored session is discarded, so the visitor is
+             session-less and belongs at the sign-in entry (fail-closed), not on
+             the shop-front's homepage. */
+          setEnvironment('login');
         }
       );
     },
