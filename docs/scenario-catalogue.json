@@ -761,6 +761,15 @@
       "expects": "The public pages journey renders and behaves as its spec asserts."
     },
     {
+      "id": "spec-public-fixed-dark-surfaces",
+      "capability": "platform",
+      "journey": "public fixed-dark surfaces stay readable",
+      "actor": "public_visitor",
+      "type": "boundary",
+      "spec": "e2e/public-fixed-dark-surfaces.spec.ts",
+      "expects": "On the public homepage's fixed-dark design, every fixed-dark surface is still DARK in BOTH approved appearances — its own painted colour never resolves to the light appearance's surface — and the text on it clears a measured contrast floor (the flow diagram's final step at 4.5:1; the warehouse photo badge and the \"Origin\" bar scrims at 3:1). This is the regression gate for §BATCH 4b: before the fix the step card measured 1:1 (white on paper under text-paper, because cn() joins rather than merges) and the two scrims 1.41:1 and 1.31:1, because the generated alpha-shim layer re-pointed bg-ink/80 at the appearance-reactive --mr-surface."
+    },
+    {
       "id": "spec-rakazo",
       "capability": "platform",
       "journey": "rakazo",
@@ -1219,6 +1228,26 @@
       "spec": "e2e/public-chrome.spec.ts",
       "test": "the footer agrees with them",
       "expects": "The header publishes the owner's nav labels and every footer link uses the SAME label for the same route."
+    },
+    {
+      "id": "pf-public-categories-explained",
+      "capability": "platform",
+      "journey": "platform foundations — the categories page explains every category and shows a picture of each",
+      "actor": "public_visitor",
+      "type": "happy",
+      "spec": "e2e/categories-page.spec.ts",
+      "test": "one card per approved category, each carrying its own explanation",
+      "expects": "The categories page renders one card per APPROVED category (read from the owner, never retyped), each carrying its own explanation and caption, and every category picture decodes from a local file."
+    },
+    {
+      "id": "pf-public-page-standard",
+      "capability": "platform",
+      "journey": "platform foundations — the Retail Infrastructure pages meet the full page standard",
+      "actor": "public_visitor",
+      "type": "happy",
+      "spec": "e2e/public-infrastructure-pages.spec.ts",
+      "test": "opening, labelled illustration, limits and one next step",
+      "expects": "Each of the seven Retail Infrastructure pages renders its own heading, a labelled worked illustration with one labelled stage per stage the owner declares, its own limits and exactly one next step, with no horizontal overflow at 390, and every picture on the page decoding from a local file."
     },
     {
       "id": "pf-design-system-canonical-kit",
@@ -4084,6 +4113,170 @@
       "type": "a11y",
       "spec": "e2e/typography-scale.spec.ts",
       "expects": "The operational type scale is asserted on the RENDERED document, not on the declaration: the workspace page title computes at the ds-page step (20px), the canonical DataTable computes at ds-body (14px) with ds-label (12px) headers, every canonical step that appears on a screen computes at its declared size, and NO text inside <main> falls below the 11px floor on the admin and brand screens."
+    },
+    {
+      "id": "spec-next-console-brand-shell",
+      "capability": "platform",
+      "journey": "redesigned console shell",
+      "actor": "brand_user",
+      "type": "happy",
+      "spec": "e2e/next-console-smoke.spec.ts",
+      "expects": "A brand session reaches the redesigned console, the shell renders with RBAC-aware navigation for four surfaces, and the default console is NOT replaced."
+    },
+    {
+      "id": "spec-next-console-brand-views",
+      "capability": "platform",
+      "journey": "every mounted brand view",
+      "actor": "brand_user",
+      "type": "happy",
+      "spec": "e2e/next-console-smoke.spec.ts",
+      "expects": "Each of the sixteen mounted brand views renders a real screen - none falls back to the not-available placeholder - with zero page errors."
+    },
+    {
+      "id": "spec-next-console-shell-frame",
+      "capability": "platform",
+      "journey": "console shell frame",
+      "actor": "super_admin",
+      "type": "happy",
+      "spec": "e2e/next-console-shell.spec.ts",
+      "expects": "The console FRAME itself: the workspace rail does NOT scroll with the page (the content area and the window are scrolled and the rail is proved not to move, and the window never scrolls), the approved Mercenta lockup renders in the rail, and EACH of the four workspaces shows its OWN menu - BWS shows Country Discovery and not Control Centre, Talent shows Royalties and not Country Discovery, the Operations Console shows Control Centre and not Royalties."
+    },
+    {
+      "id": "spec-next-console-admin-views",
+      "capability": "operations",
+      "journey": "admin operational core",
+      "actor": "mercenta_admin",
+      "type": "happy",
+      "spec": "e2e/next-console-smoke.spec.ts",
+      "expects": "Each mounted admin view renders a real screen, and the portfolio overview shows real content rather than an empty shell."
+    },
+    {
+      "id": "spec-next-console-default-unchanged",
+      "capability": "platform",
+      "journey": "default console unchanged",
+      "actor": "public_visitor",
+      "type": "boundary",
+      "spec": "e2e/next-console-smoke.spec.ts",
+      "expects": "Loading the app with no console parameter renders the EXISTING application, with the new console reachable only through its explicit switch."
+    },
+    {
+      "id": "spec-phase-d-canonical-tables",
+      "capability": "platform",
+      "journey": "canonical table contract",
+      "actor": "super_admin",
+      "type": "boundary",
+      "spec": "e2e/canonical-tables.spec.ts",
+      "expects": "The migrated market-size breakdown AND the migrated product-guidance benchmark render through the canonical DataTable: scoped headers, a real caption, cells measured in the browser at the ds-body step (14px), a row count equal to the count the screen itself declares, and the CSV preview’s own control still opening its panel."
+    },
+    {
+      "id": "pf-public-category-page-own-content",
+      "capability": "platform",
+      "journey": "platform foundations — each approved category has its own page and renders that category's own content",
+      "actor": "public_visitor",
+      "type": "happy",
+      "spec": "e2e/category-pages.spec.ts",
+      "test": "renders its own content",
+      "expects": "Each of the ten /categories/<slug> addresses renders that category's own heading, description, three guide answers, buyer checks, range guidance and questions (all read from src/config/categoryGuides.ts, never retyped), its picture decodes, the page does not overflow and nothing throws."
+    },
+    {
+      "id": "pf-public-category-footer-links",
+      "capability": "platform",
+      "journey": "platform foundations — the footer's ten category names are links to their own pages",
+      "actor": "public_visitor",
+      "type": "happy",
+      "spec": "e2e/category-pages.spec.ts",
+      "test": "the footer names each category as a link to its own page",
+      "expects": "Every category name in the public footer is exactly one real link whose href is that category's own page, read from the category owner (they were plain spans before)."
+    },
+    {
+      "id": "pf-public-category-page-linked-from-index",
+      "capability": "platform",
+      "journey": "platform foundations — a category card on the categories page links through to its own page",
+      "actor": "public_visitor",
+      "type": "happy",
+      "spec": "e2e/category-pages.spec.ts",
+      "test": "a card on /categories links through to its own page",
+      "expects": "The categories page card's heading link carries the category's own address and clicking it opens that category's page (the page, not a 404 or the homepage)."
+    },
+    {
+      "id": "pf-public-category-page-narrow-width",
+      "capability": "platform",
+      "journey": "platform foundations — a category page stays readable and does not overflow at the narrowest supported width",
+      "actor": "public_visitor",
+      "type": "edge",
+      "spec": "e2e/category-pages.spec.ts",
+      "test": "a category page does not overflow at 320px",
+      "expects": "The longest-content category page renders at 320px with no horizontal overflow (measured, not assumed)."
+    },
+    {
+      "id": "pf-public-tracker-no-surface",
+      "capability": "platform",
+      "journey": "public foundations — the hero shipment animation is drawn on the page, not pasted on it",
+      "actor": "public_visitor",
+      "type": "happy",
+      "spec": "e2e/tracker-surface.spec.ts",
+      "test": "no element inside the tracker paints a surface",
+      "expects": "Every element inside the hero tracker computes a background that is transparent, the page's own black, the brand orange or the live green. Any other paint is the grey slab the owner reported three times."
+    },
+    {
+      "id": "pf-public-tracker-readable",
+      "capability": "platform",
+      "journey": "public foundations — every word in the hero animation is readable",
+      "actor": "public_visitor",
+      "type": "happy",
+      "spec": "e2e/tracker-surface.spec.ts",
+      "test": "every word inside the tracker reaches 4.5:1",
+      "expects": "Each text element inside the tracker measures at least 4.5:1 against the colour actually behind it, so no neutral grey step can be used for words."
+    },
+    {
+      "id": "pf-public-tracker-caption-absent",
+      "capability": "platform",
+      "journey": "public foundations — the 'example of the live view' caption is gone from the rendered page",
+      "actor": "public_visitor",
+      "type": "happy",
+      "spec": "e2e/tracker-surface.spec.ts",
+      "test": "caption is gone from the page",
+      "expects": "The rendered homepage contains no 'An example of the live view' sentence (owner request, reported twice)."
+    },
+    {
+      "id": "pf-public-tracker-size",
+      "capability": "platform",
+      "journey": "public foundations — the hero animation is a large showcase and does not push the page sideways",
+      "actor": "public_visitor",
+      "type": "happy",
+      "spec": "e2e/tracker-surface.spec.ts",
+      "test": "the showcase is the larger column",
+      "expects": "At a 1280px window the tracker box is at least 560px wide (it was ~494px at 5 of 12 columns) and the page does not scroll horizontally."
+    },
+    {
+      "id": "pf-public-typography-one-family",
+      "capability": "platform",
+      "journey": "public foundations — one interface typeface across the public site",
+      "actor": "public_visitor",
+      "type": "happy",
+      "spec": "e2e/typography-consistency.spec.ts",
+      "test": "every page sets the same interface family",
+      "expects": "The homepage, the category index, a category page and a content page all compute the SAME interface font for their biggest heading and for prose, and it is the declared family."
+    },
+    {
+      "id": "pf-public-typography-one-mono",
+      "capability": "platform",
+      "journey": "public foundations — one mono face for labels across the public site",
+      "actor": "public_visitor",
+      "type": "happy",
+      "spec": "e2e/typography-consistency.spec.ts",
+      "test": "every page sets the same mono face for labels",
+      "expects": "Label type is the same mono face on every page, so the look cannot drift between surfaces."
+    },
+    {
+      "id": "pf-public-typography-no-dead-fonts",
+      "capability": "platform",
+      "journey": "public foundations — the site downloads only the two font families it uses",
+      "actor": "public_visitor",
+      "type": "edge",
+      "spec": "e2e/typography-consistency.spec.ts",
+      "test": "only the faces the site actually uses are downloaded",
+      "expects": "The homepage requests Plus Jakarta Sans and Geist Mono only; the five ported leftovers (Archivo, Bricolage Grotesque, Geist, Schibsted Grotesk, Source Serif 4) and the never-loaded IBM Plex Mono are not fetched."
     }
   ]
 }

@@ -3,9 +3,9 @@ import {
   ErrorStateBlock,
   InlineStatus,
   MetricStrip,
-  PageHeader,
   type MetricItem,
 } from '@/next/components/ConsolePrimitives';
+import { ConsolePageHeader } from '@/next/components/ConsolePageHeader';
 import { ConsoleProgressTrack, NoticeBanner, SectionCard } from '@/next/components/ConsoleCharts';
 
 export type OnboardingFilter = 'all' | 'initiated' | 'in_progress' | 'completed';
@@ -109,7 +109,7 @@ export function OnboardingPipelineView({
 
   return (
     <div className="space-y-6">
-      <PageHeader
+      <ConsolePageHeader
         title="Onboarding Pipeline"
         description="Canonical onboarding records for brands handed off from qualified acquisition opportunities, partner applications, or manual operator creation."
         meta={
@@ -138,7 +138,7 @@ export function OnboardingPipelineView({
             onAction={filter !== 'all' ? () => onFilterChange('all') : undefined}
           />
         ) : (
-          <div className="divide-y divide-zinc-200">
+          <div className="divide-y divide-hairline-06">
             {rows.map((row) => {
               const isOpen = openId === row.id;
               return (
@@ -150,8 +150,8 @@ export function OnboardingPipelineView({
                     className="w-full flex flex-wrap items-center justify-between gap-3 text-left"
                   >
                     <div className="min-w-0">
-                      <div className="text-[14px] font-semibold text-zinc-950">{row.businessName}</div>
-                      <div className="text-[12px] font-mono text-zinc-500">
+                      <div className="text-ds-body font-semibold text-ink-950">{row.businessName}</div>
+                      <div className="text-ds-label font-mono text-faint">
                         {row.brandId} · {row.originLabel} · {row.stepsDone}/{row.stepsTotal} steps
                         {row.prospectId ? ` · prospect ${row.prospectId}` : ''}
                       </div>
@@ -165,22 +165,22 @@ export function OnboardingPipelineView({
                   </button>
 
                   {isOpen && (
-                    <div className="mt-4 border border-zinc-200 rounded bg-zinc-50/70 p-4 space-y-4">
+                    <div className="mt-4 border border-hairline rounded-ds-sm bg-surface/70 p-4 space-y-4">
                       {row.opportunitySummary && (
-                        <p className="text-[12px] font-mono text-zinc-600">{row.opportunitySummary}</p>
+                        <p className="text-ds-label font-mono text-ink-600">{row.opportunitySummary}</p>
                       )}
-                      <ol className="divide-y divide-zinc-200 border border-zinc-200 rounded bg-white">
+                      <ol className="divide-y divide-hairline-06 border border-hairline rounded-ds-sm bg-surface-raised">
                         {row.steps.map((s) => (
                           <li
                             key={s.id}
                             data-onboarding-step={s.id}
-                            className="px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[13px]"
+                            className="px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-ds-body"
                           >
                             <div>
-                              <span className="font-mono text-[11px] text-zinc-500 mr-2">{s.id}</span>
-                              <span className="text-zinc-900">{s.label}</span>
+                              <span className="font-mono text-ds-micro text-faint mr-2">{s.id}</span>
+                              <span className="text-ink-900">{s.label}</span>
                               {s.completedBy && (
-                                <span className="text-[11px] text-zinc-500 ml-2">by {s.completedBy}</span>
+                                <span className="text-ds-micro text-faint ml-2">by {s.completedBy}</span>
                               )}
                             </div>
                             <div className="flex items-center gap-3">
@@ -199,7 +199,7 @@ export function OnboardingPipelineView({
                                   type="button"
                                   disabled={!canMutate}
                                   onClick={() => onCompleteStep(row.id, s.id)}
-                                  className="px-2.5 py-1 rounded border border-zinc-300 bg-white text-[11px] font-medium hover:bg-zinc-50 disabled:opacity-40"
+                                  className="px-2.5 py-1 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-micro font-medium hover:bg-surface disabled:opacity-40"
                                 >
                                   Complete
                                 </button>
@@ -216,7 +216,7 @@ export function OnboardingPipelineView({
                               type="button"
                               disabled={!canMutate}
                               onClick={() => onAccept(row.id)}
-                              className="px-3 py-1.5 rounded border border-zinc-300 bg-white text-[12px] font-medium disabled:opacity-40"
+                              className="px-3 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label font-medium disabled:opacity-40"
                             >
                               Record acceptance
                             </button>
@@ -226,18 +226,18 @@ export function OnboardingPipelineView({
                               type="button"
                               disabled={!canMutate}
                               onClick={() => onFinishOnboarding(row.id)}
-                              className="px-3.5 py-1.5 rounded bg-[#C2410C] text-white text-[12px] font-medium hover:bg-[#9A3412] disabled:opacity-40"
+                              className="px-3.5 py-1.5 rounded-ds-sm bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)] disabled:opacity-40"
                             >
                               Complete onboarding
                             </button>
                           )}
                         </div>
-                        <span className="text-[11px] font-mono text-zinc-500">
+                        <span className="text-ds-micro font-mono text-faint">
                           {row.id} · initiated {row.initiatedAt.slice(0, 10)} by {row.initiatedBy}
                         </span>
                       </div>
 
-                      <div className="text-[12px]">
+                      <div className="text-ds-label">
                         {row.poRulesAcknowledgedAt ? (
                           <InlineStatus
                             label={`PO rules acknowledged ${row.poRulesAcknowledgedAt.slice(0, 10)}${

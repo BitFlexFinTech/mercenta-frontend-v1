@@ -5,7 +5,7 @@
 > `node scripts/e2e-catalogue.mjs --doc`. The gate `scripts/validate-e2e-scenarios.mjs`
 > fails if this document drifts from the owner.
 
-**Scenarios:** 410 · **Capabilities:** 8
+**Scenarios:** 430 · **Capabilities:** 8
 
 ## The method (the axes that define the space)
 
@@ -30,8 +30,8 @@ A scenario is a cell in the cross-product of an object lifecycle with the axes b
 | founder | 49 |
 | integrations | 10 |
 | onboarding_acquisition | 58 |
-| operations | 47 |
-| platform | 83 |
+| operations | 48 |
+| platform | 102 |
 
 ## Scenarios
 
@@ -230,11 +230,24 @@ A scenario is a cell in the cross-product of an object lifecycle with the axes b
 | pf-design-system-canonical-kit | platform | super_admin | happy | `e2e/design-system.spec.ts` | `canonical kit renders` |
 | pf-design-system-focus-visible | platform | super_admin | a11y | `e2e/design-system.spec.ts` | `focus-visible outline is visible on keyboard focus of a Button` |
 | pf-design-system-no-overflow | platform | super_admin | responsive | `e2e/design-system.spec.ts` | `(no horizontal overflow)` |
+| pf-public-categories-explained | platform | public_visitor | happy | `e2e/categories-page.spec.ts` | `one card per approved category, each carrying its own explanation` |
+| pf-public-category-footer-links | platform | public_visitor | happy | `e2e/category-pages.spec.ts` | `the footer names each category as a link to its own page` |
+| pf-public-category-page-linked-from-index | platform | public_visitor | happy | `e2e/category-pages.spec.ts` | `a card on /categories links through to its own page` |
+| pf-public-category-page-narrow-width | platform | public_visitor | edge | `e2e/category-pages.spec.ts` | `a category page does not overflow at 320px` |
+| pf-public-category-page-own-content | platform | public_visitor | happy | `e2e/category-pages.spec.ts` | `renders its own content` |
 | pf-public-chrome-footer-categories | platform | public_visitor | happy | `e2e/public-chrome.spec.ts` | `the footer carries the five-column shape` |
 | pf-public-cookie-notice-sticky | platform | public_visitor | persistence | `e2e/public-chrome.spec.ts` | `answering the notice STICKS across a reload` |
 | pf-public-header-labels-agree | platform | public_visitor | happy | `e2e/public-chrome.spec.ts` | `the footer agrees with them` |
+| pf-public-page-standard | platform | public_visitor | happy | `e2e/public-infrastructure-pages.spec.ts` | `opening, labelled illustration, limits and one next step` |
 | pf-public-pages-render-shell-noredline | platform | public_visitor | happy | `e2e/public-pages.spec.ts` | `shell and publishes no internal detail` |
 | pf-public-stays-public-with-session | platform | public_visitor | happy | `e2e/runtime-entry.spec.ts` | `is still the public marketing homepage` |
+| pf-public-tracker-caption-absent | platform | public_visitor | happy | `e2e/tracker-surface.spec.ts` | `caption is gone from the page` |
+| pf-public-tracker-no-surface | platform | public_visitor | happy | `e2e/tracker-surface.spec.ts` | `no element inside the tracker paints a surface` |
+| pf-public-tracker-readable | platform | public_visitor | happy | `e2e/tracker-surface.spec.ts` | `every word inside the tracker reaches 4.5:1` |
+| pf-public-tracker-size | platform | public_visitor | happy | `e2e/tracker-surface.spec.ts` | `the showcase is the larger column` |
+| pf-public-typography-no-dead-fonts | platform | public_visitor | edge | `e2e/typography-consistency.spec.ts` | `only the faces the site actually uses are downloaded` |
+| pf-public-typography-one-family | platform | public_visitor | happy | `e2e/typography-consistency.spec.ts` | `every page sets the same interface family` |
+| pf-public-typography-one-mono | platform | public_visitor | happy | `e2e/typography-consistency.spec.ts` | `every page sets the same mono face for labels` |
 | pf-rbac-brand-nav-hidden | platform | brand_user | refusal | `e2e/app-shell.spec.ts` | `Brand — admin-only views hidden; render-side auth intact` |
 | pf-rbac-non-super-nav-hidden | platform | mercenta_admin | refusal | `e2e/app-shell.spec.ts` | `Non-super Admin does not see super-only views in the nav` |
 | pf-rbac-refused-super-view | platform | mercenta_admin | refusal | `e2e/runtime-entry.spec.ts` | `a tier that may not enter an environment is refused (AccessDenied, not the panel)` |
@@ -403,6 +416,11 @@ A scenario is a cell in the cross-product of an object lifecycle with the axes b
 | spec-logistics-wave3 | commerce_logistics | mixed | happy | `e2e/logistics-wave3.spec.ts` | — |
 | spec-mercenta-brain | operations | mixed | happy | `e2e/mercenta-brain.spec.ts` | — |
 | spec-multi-tenant | platform | mixed | happy | `e2e/multi-tenant.spec.ts` | — |
+| spec-next-console-admin-views | operations | mercenta_admin | happy | `e2e/next-console-smoke.spec.ts` | — |
+| spec-next-console-brand-shell | platform | brand_user | happy | `e2e/next-console-smoke.spec.ts` | — |
+| spec-next-console-brand-views | platform | brand_user | happy | `e2e/next-console-smoke.spec.ts` | — |
+| spec-next-console-default-unchanged | platform | public_visitor | boundary | `e2e/next-console-smoke.spec.ts` | — |
+| spec-next-console-shell-frame | platform | super_admin | happy | `e2e/next-console-shell.spec.ts` | — |
 | spec-notifications | operations | mixed | happy | `e2e/notifications.spec.ts` | — |
 | spec-onboarding | onboarding_acquisition | mixed | happy | `e2e/onboarding.spec.ts` | — |
 | spec-onboarding-handoff | onboarding_acquisition | mixed | happy | `e2e/onboarding-handoff.spec.ts` | — |
@@ -412,6 +430,7 @@ A scenario is a cell in the cross-product of an object lifecycle with the axes b
 | spec-outreach-provider-hardening | platform | mixed | happy | `e2e/outreach-provider-hardening.spec.ts` | — |
 | spec-p12-channel-operations | platform | mixed | happy | `e2e/p12-channel-operations.spec.ts` | — |
 | spec-pagination | platform | mixed | happy | `e2e/pagination.spec.ts` | — |
+| spec-phase-d-canonical-tables | platform | super_admin | boundary | `e2e/canonical-tables.spec.ts` | — |
 | spec-po-ack-duties | commerce_logistics | mixed | happy | `e2e/po-ack-duties.spec.ts` | — |
 | spec-po-admin-ack-surface | commerce_logistics | mixed | happy | `e2e/po-admin-ack-surface.spec.ts` | — |
 | spec-po-brand-ack-surface | commerce_logistics | mixed | happy | `e2e/po-brand-ack-surface.spec.ts` | — |
@@ -423,6 +442,7 @@ A scenario is a cell in the cross-product of an object lifecycle with the axes b
 | spec-po-revision-surfaces | commerce_logistics | mixed | happy | `e2e/po-revision-surfaces.spec.ts` | — |
 | spec-proxy-model | platform | mixed | happy | `e2e/proxy-model.spec.ts` | — |
 | spec-public-chrome | platform | mixed | happy | `e2e/public-chrome.spec.ts` | — |
+| spec-public-fixed-dark-surfaces | platform | public_visitor | boundary | `e2e/public-fixed-dark-surfaces.spec.ts` | — |
 | spec-public-pages | platform | mixed | happy | `e2e/public-pages.spec.ts` | — |
 | spec-rakazo | platform | mixed | happy | `e2e/rakazo.spec.ts` | — |
 | spec-record-drawer | platform | mixed | happy | `e2e/record-drawer.spec.ts` | — |

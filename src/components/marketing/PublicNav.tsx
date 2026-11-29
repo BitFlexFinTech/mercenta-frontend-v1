@@ -34,11 +34,26 @@ interface PublicNavProps {
   currentPage: PublicPage;
   onNavigate: (page: PublicPage) => void;
   onOpenPortal: () => void;
+  /**
+   * §OWNER DECISION 2026-11-27 — WHICH SURFACE THE MENU SITS ON.
+   *
+   * `appearance` (the default) is the menu as it has always been: it follows the
+   * light/dark switch, because the marketing pages do. `dark` is for a page whose own
+   * canvas does NOT follow the switch — today only the homepage, whose design renders on
+   * a dark canvas in BOTH appearances (measured: rgb(0,0,0) in brand-dark and
+   * brand-light alike). Without this the light appearance showed a WHITE bar pinned over
+   * a BLACK page, which is what the owner reported as "the colours in the top menu are
+   * wrong". The band tokens are declared once in `src/config/themes.ts` and measured by
+   * `scripts/validate-theme-distinctness.mjs` (muted step 8.53:1 on the band).
+   */
+  surface?: 'appearance' | 'dark';
 }
 
 const NAV_LINKS = PUBLIC_NAV;
 
-export function PublicNav({ currentPage, onNavigate, onOpenPortal }: PublicNavProps) {
+export function PublicNav({ currentPage, onNavigate, onOpenPortal, surface = 'appearance' }: PublicNavProps) {
+  /** True when this menu is drawn on a page that is dark in both appearances. */
+  const onDarkSurface = surface === 'dark';
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [mobileGroup, setMobileGroup] = useState<string | null>(null);
@@ -115,11 +130,15 @@ export function PublicNav({ currentPage, onNavigate, onOpenPortal }: PublicNavPr
           </span>
         </a>
 
-        {/* ── Desktop: nine groups, each a real menu ────────────────────────
+        {/* ── Desktop: seven groups, each a real menu ────────────────────────
             §BATCH 2 (2026-11-21) — the row appears from `xl`, not `lg`. Measured:
-            nine groups plus both utility actions need 1029px, and the 80rem header
-            offers 1062px only at 1280px and above. At `lg` (1024–1279) the row
-            would overflow again, so the drawer carries the same nine groups there. */}
+            nine groups (the count when this was measured) plus both utility actions
+            need 1029px, and the 80rem header offers 1062px only at 1280px and above.
+            At `lg` (1024–1279) the row would overflow again, so the drawer carries the
+            same groups there. §PUBLIC SURFACES BATCH 2 (2026-11-27) removed two groups
+            (Legal and Categories), so the model now declares seven and this row has MORE
+            room than the measurement assumed — the breakpoint is left as measured rather
+            than tightened without a fresh measurement. */}
         <div className="hidden items-center gap-0.5 xl:flex" ref={dropdownRef}>
           {NAV_LINKS.map((item) => {
             const isOpen = openGroup === item.label;
@@ -146,9 +165,10 @@ export function PublicNav({ currentPage, onNavigate, onOpenPortal }: PublicNavPr
                      two new header utility actions pushed this row to 1541px against
                      1062px available inside the 80rem container, so "Partner Login"
                      sat at x=1360 on a 1280px viewport — OFF-SCREEN and unclickable.
-                     Measured fit with the recipe below: 1029px, 33px spare. The row
-                     now appears from `xl` (1280px); below that the drawer carries all
-                     nine groups. The label uses the NAMED 11px floor (`ds-micro`), not
+                     Measured fit with the recipe below: 1029px, 33px spare (measured with
+                     nine groups; the model now declares seven, so the row has more room than
+                     this assumes). The row now appears from `xl` (1280px); below that the
+                     drawer carries all of them. The label uses the NAMED 11px floor (`ds-micro`), not
                      an arbitrary sub-12px size: `validate-typography-scale` forbids any
                      arbitrary micro size, and 11px is the scale's readable floor.
                      Tracking is kept wide because that is the approved Concept 3 label
@@ -219,7 +239,11 @@ export function PublicNav({ currentPage, onNavigate, onOpenPortal }: PublicNavPr
           <button
             onClick={onOpenPortal}
             data-testid="public-nav-request-access"
-            className="ml-1 whitespace-nowrap px-2 py-2 font-mono text-ds-micro uppercase tracking-[0.08em] text-[var(--mr-text-faint)] transition-colors hover:text-[var(--mr-accent)]"
+            className={`ml-1 whitespace-nowrap px-2 py-2 font-mono text-ds-micro uppercase tracking-[0.08em] transition-colors hover:text-[var(--mr-accent)] ${
+              onDarkSurface
+                ? 'text-[var(--mr-band-text-muted)]'
+                : 'text-[var(--mr-text-faint)]'
+            }`}
           >
             Request Partner Access
           </button>

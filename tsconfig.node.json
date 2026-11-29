@@ -1,0 +1,29 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+
+    /* Bundler mode */
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "jsx": "react-jsx",
+
+    /* §BATCH 4 (2026-10-10) — REPOINTED. The `baseUrl`/`paths` mapping and the
+       `scripts/brain-runtime-check.ts` include existed ONLY because that one stray
+       `.ts` imported the app through the `@/` alias. Both the file and the
+       Mercenta Brain it exercised were removed by owner instruction, so the
+       mapping and the include are gone with them. */
+
+    /* Linting */
+    "strict": true,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": ["vite.config.ts", "src/vite-env.d.ts"]
+}

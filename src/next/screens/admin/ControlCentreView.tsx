@@ -1,4 +1,9 @@
 import { Play, ShieldAlert } from 'lucide-react';
+/* §WAVE 3j (§PHASE 4) — the ONE shared panel renderer, and the panel list this view DRAWS.
+   Before this the owner derived ~33 sub-models that no surface ever rendered; the coverage gate
+   (`validate-control-centre-panels.mjs`) now fails if a new one is added and not drawn. */
+import { PanelCard } from '@/next/components/ConsolePanels';
+import { buildControlPanels, panelsForSection } from './controlCentrePanels';
 import {
   ConsoleProgressTrack,
   ConsoleTabs,
@@ -10,11 +15,11 @@ import {
   EmptyStateBlock,
   InlineStatus,
   MetricStrip,
-  PageHeader,
   SlideOverDrawer,
   type MetricItem,
   type SemanticTone,
 } from '@/next/components/ConsolePrimitives';
+import { ConsolePageHeader } from '@/next/components/ConsolePageHeader';
 import type {
   AutomationId,
   AutomationRun,
@@ -114,9 +119,13 @@ export function ControlCentreView({
     count: s.id === 'operations' ? model.counts.overdueWork : undefined,
   }));
 
+  /* §WAVE 3j — the specialised panels for the ACTIVE capability area, built from the same model the
+     cards above read (never a second source), so a sub-model the owner derives is always shown. */
+  const sectionPanels = panelsForSection(buildControlPanels(model), section);
+
   return (
     <div className="space-y-6">
-      <PageHeader
+      <ConsolePageHeader
         title="Control Centre"
         description="Founder operating centre across business, brands, commercial readiness, acquisition, operations, finance, compliance, automation, AI, and audit."
         meta={
@@ -132,7 +141,7 @@ export function ControlCentreView({
             type="button"
             onClick={onRunAllAutomations}
             data-testid="automation-run-all"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50 whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface whitespace-nowrap"
           >
             <Play className="w-3.5 h-3.5" aria-hidden="true" />
             Run all automations
@@ -153,6 +162,32 @@ export function ControlCentreView({
         <div className="lg:col-span-2 space-y-6">
           <MetricStrip items={sectionMetrics} columns={4} />
 
+          {/* §WAVE 3j — every specialised sub-model of the ACTIVE area, drawn through the ONE
+              shared PanelCard. A long list says how many it is showing, so a capped view is never
+              mistaken for the whole set. */}
+          {sectionPanels.length > 0 && (
+            <div className="grid gap-4 lg:grid-cols-2">
+              {sectionPanels.map((panel) => {
+                const all = panel.groups[0]?.rows ?? [];
+                return (
+                  <PanelCard
+                    key={panel.id}
+                    id={panel.id}
+                    title={panel.title}
+                    description={panel.description}
+                    rows={all.slice(0, 12)}
+                    footnote={
+                      all.length > 12
+                        ? `Showing the first 12 of ${all.length} — the full set is in the model.`
+                        : undefined
+                    }
+                  />
+                );
+              })}
+            </div>
+          )}
+
+
           <SectionCard
             title="The single action list lives in Work Management"
             description="Operational tasks and founder-scoped controls are ranked once with explicit WHY reasons in Work Management."
@@ -161,13 +196,13 @@ export function ControlCentreView({
                 type="button"
                 onClick={() => onNavigate('work')}
                 data-testid="control-open-work"
-                className="px-3 py-1.5 rounded-md border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
+                className="px-3 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface"
               >
                 Open Work Management
               </button>
             }
           >
-            <p className="text-[13px] text-zinc-700 font-mono tabular-nums">
+            <p className="text-ds-body text-secondary font-mono tabular-nums">
               {model.counts.openWork} open item(s) · {model.counts.criticalWork} critical ·{' '}
               {model.counts.overdueWork} overdue · {model.counts.approvalsPending} approval(s) pending
             </p>
@@ -179,26 +214,26 @@ export function ControlCentreView({
                 title="Founder intelligence"
                 description="Standing founder questions bound to deterministic canonical owners."
                 actions={
-                  <span className="text-[11px] font-mono text-zinc-500" data-testid="founder-intelligence-status">
+                  <span className="text-ds-micro font-mono text-faint" data-testid="founder-intelligence-status">
                     {model.founderIntelligence.questionCount} questions · AI may only summarise
                   </span>
                 }
               >
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" data-testid="founder-intelligence-questions">
                   {model.founderIntelligence.questions.map((q) => (
-                    <div key={q.id} className="border border-zinc-200 rounded-md p-3">
-                      <div className="text-[13px] font-medium text-zinc-950">{q.question}</div>
-                      <div className="mt-1 text-[12px] text-zinc-600">{q.about}</div>
-                      <div className="mt-1 font-mono text-[11px] text-zinc-500">{q.dataOwner}</div>
+                    <div key={q.id} className="border border-hairline rounded-ds-sm p-3">
+                      <div className="text-ds-body font-medium text-ink-950">{q.question}</div>
+                      <div className="mt-1 text-ds-label text-ink-600">{q.about}</div>
+                      <div className="mt-1 font-mono text-ds-micro text-faint">{q.dataOwner}</div>
                     </div>
                   ))}
                 </div>
-                <div className="mt-3 text-[12px] text-zinc-600 space-y-1">
+                <div className="mt-3 text-ds-label text-ink-600 space-y-1">
                   <p data-testid="founder-intelligence-refusal">
                     Fail-closed proof: “{model.founderIntelligence.exampleRefusal.question}” →{' '}
                     {model.founderIntelligence.exampleRefusal.refusal}. {model.founderIntelligence.exampleRefusal.reason}
                   </p>
-                  <p className="text-[11px] text-zinc-500" data-testid="founder-intelligence-basis">
+                  <p className="text-ds-micro text-faint" data-testid="founder-intelligence-basis">
                     {model.founderIntelligence.basis} {model.founderIntelligence.disclaimer}
                   </p>
                 </div>
@@ -208,23 +243,23 @@ export function ControlCentreView({
                 title="Integrated loop (Phase 12)"
                 description="Forward-only end-to-end acquisition, capital, and operations loop."
                 actions={
-                  <span className="text-[11px] font-mono text-zinc-500" data-testid="control-integrated-loop-status">
+                  <span className="text-ds-micro font-mono text-faint" data-testid="control-integrated-loop-status">
                     {model.integratedLoop.stageCount} stages · forward-only
                   </span>
                 }
               >
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5" data-testid="control-integrated-loop-stages">
                   {model.integratedLoop.stages.map((s, idx) => (
-                    <div key={s.id} className="border border-zinc-200 rounded-md p-3">
-                      <div className="text-[12px] font-semibold text-zinc-950">
+                    <div key={s.id} className="border border-hairline rounded-ds-sm p-3">
+                      <div className="text-ds-label font-semibold text-ink-950">
                         {idx + 1}. {s.label}
                       </div>
-                      <div className="mt-1 text-[12px] text-zinc-600">{s.about}</div>
-                      <div className="mt-1 font-mono text-[11px] text-zinc-500">{s.dataOwner}</div>
+                      <div className="mt-1 text-ds-label text-ink-600">{s.about}</div>
+                      <div className="mt-1 font-mono text-ds-micro text-faint">{s.dataOwner}</div>
                     </div>
                   ))}
                 </div>
-                <p className="mt-3 text-[12px] text-zinc-600" data-testid="control-integrated-loop-refusal">
+                <p className="mt-3 text-ds-label text-ink-600" data-testid="control-integrated-loop-refusal">
                   Fail-closed proof: {model.integratedLoop.exampleRefusal.from} → {model.integratedLoop.exampleRefusal.to} →{' '}
                   {model.integratedLoop.exampleRefusal.refusal}. {model.integratedLoop.exampleRefusal.reason}
                 </p>
@@ -234,32 +269,32 @@ export function ControlCentreView({
                 title="Acquisition intelligence at scale (Phase 10)"
                 description="Dimensions backed only by declared integration providers."
                 actions={
-                  <span className="text-[11px] font-mono text-zinc-500" data-testid="acquisition-intelligence-rule">
+                  <span className="text-ds-micro font-mono text-faint" data-testid="acquisition-intelligence-rule">
                     {model.acquisitionIntelligence.requiresNamedSource && model.acquisitionIntelligence.neverFabricates
                       ? 'Real source required'
                       : 'Rule check pending'}
                   </span>
                 }
               >
-                <p className="text-[12px] text-zinc-600 mb-3" data-testid="control-acquisition-intelligence-dimensions">
+                <p className="text-ds-label text-ink-600 mb-3" data-testid="control-acquisition-intelligence-dimensions">
                   Dimensions: {model.acquisitionIntelligence.dimensions.map((d) => d.label).join(' · ')}
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5" data-testid="control-acquisition-intelligence-sources">
                   {model.acquisitionIntelligence.sources.map((s) => (
-                    <div key={s.id} className="border border-zinc-200 rounded-md p-3">
+                    <div key={s.id} className="border border-hairline rounded-ds-sm p-3">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[13px] font-medium text-zinc-950">{s.label}</span>
+                        <span className="text-ds-body font-medium text-ink-950">{s.label}</span>
                         <InlineStatus
                           label={s.available ? 'Available' : 'Not available'}
                           tone={s.available ? 'success' : 'neutral'}
                         />
                       </div>
-                      <div className="mt-1 font-mono text-[11px] text-zinc-500">{s.providerId}</div>
-                      <div className="mt-1 text-[12px] text-zinc-600">{s.suppliedLabels.join(', ')}</div>
+                      <div className="mt-1 font-mono text-ds-micro text-faint">{s.providerId}</div>
+                      <div className="mt-1 text-ds-label text-ink-600">{s.suppliedLabels.join(', ')}</div>
                     </div>
                   ))}
                 </div>
-                <p className="mt-3 text-[12px] text-zinc-600" data-testid="control-acquisition-intelligence-real">
+                <p className="mt-3 text-ds-label text-ink-600" data-testid="control-acquisition-intelligence-real">
                   Real signals produced: <strong className="font-mono">{model.acquisitionIntelligence.realSignalCount}</strong> ({model.acquisitionIntelligence.availableSourceCount} of {model.acquisitionIntelligence.sources.length} available).
                 </p>
               </SectionCard>
@@ -268,19 +303,19 @@ export function ControlCentreView({
                 title="UK opportunity states at scale (Phase 10)"
                 description="States A–F require an available evidence source; missing sources fail closed."
                 actions={
-                  <span className="text-[11px] font-mono text-zinc-500" data-testid="uk-opportunity-states-rule">
+                  <span className="text-ds-micro font-mono text-faint" data-testid="uk-opportunity-states-rule">
                     States asserted: {model.ukOpportunityStates.realAssertedCount}
                   </span>
                 }
               >
-                <div className="divide-y divide-zinc-200 border border-zinc-200 rounded-md" data-testid="control-uk-opportunity-states-states">
+                <div className="divide-y divide-hairline-06 border border-hairline rounded-ds-sm" data-testid="control-uk-opportunity-states-states">
                   {model.ukOpportunityStates.states.map((st) => (
                     <div key={st.id} className="px-3 py-2.5 flex items-start justify-between gap-4">
                       <div>
-                        <div className="text-[13px] font-medium text-zinc-950">{st.id} — {st.label}</div>
-                        <div className="text-[11px] text-zinc-500">Evidence: {st.evidenceLabels.join(' · ')}</div>
+                        <div className="text-ds-body font-medium text-ink-950">{st.id} — {st.label}</div>
+                        <div className="text-ds-micro text-faint">Evidence: {st.evidenceLabels.join(' · ')}</div>
                       </div>
-                      <span className="font-mono text-[11px] text-zinc-600 shrink-0">
+                      <span className="font-mono text-ds-micro text-ink-600 shrink-0">
                         {st.assertable ? 'Asserted' : st.refusal}
                       </span>
                     </div>
@@ -298,7 +333,7 @@ export function ControlCentreView({
                   <button
                     type="button"
                     onClick={() => onNavigate('crm')}
-                    className="text-[12px] font-medium text-[#C2410C] hover:underline"
+                    className="text-ds-label font-medium text-[var(--mr-accent)] hover:underline"
                   >
                     Open Brand CRM
                   </button>
@@ -313,24 +348,24 @@ export function ControlCentreView({
               <SectionCard title="Brand learning loop & onboarding curriculum">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5" data-testid="learning-loop-stages">
                   {model.learningLoop.stages.map((s) => (
-                    <div key={s.id} className="border border-zinc-200 rounded-md p-3">
-                      <div className="text-[11px] uppercase tracking-[0.06em] text-zinc-500">
+                    <div key={s.id} className="border border-hairline rounded-ds-sm p-3">
+                      <div className="text-ds-micro uppercase tracking-[0.06em] text-faint">
                         {s.label}{s.gate ? ' · gate' : ''}
                       </div>
-                      <div className="mt-1 text-[13px] font-medium text-zinc-950">{s.meaning}</div>
-                      <div className="mt-1 text-[12px] text-zinc-600">{s.action}</div>
+                      <div className="mt-1 text-ds-body font-medium text-ink-950">{s.meaning}</div>
+                      <div className="mt-1 text-ds-label text-ink-600">{s.action}</div>
                     </div>
                   ))}
                 </div>
-                <div className="mt-4 pt-4 border-t border-zinc-200">
-                  <div className="text-[12px] font-semibold text-zinc-950 mb-2">
+                <div className="mt-4 pt-4 border-t border-hairline">
+                  <div className="text-ds-label font-semibold text-ink-950 mb-2">
                     Academy curriculum ({model.onboardingCurriculum.stages.length} stages)
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5" data-testid="curriculum-stages">
                     {model.onboardingCurriculum.stages.map((s) => (
-                      <div key={s.id} className="border border-zinc-200 rounded-md p-2.5">
-                        <div className="text-[12px] font-medium text-zinc-950">{s.order}. {s.label}</div>
-                        <div className="text-[11px] text-zinc-500">{s.topicCount} topic(s)</div>
+                      <div key={s.id} className="border border-hairline rounded-ds-sm p-2.5">
+                        <div className="text-ds-label font-medium text-ink-950">{s.order}. {s.label}</div>
+                        <div className="text-ds-micro text-faint">{s.topicCount} topic(s)</div>
                       </div>
                     ))}
                   </div>
@@ -341,12 +376,12 @@ export function ControlCentreView({
                 title="Shared workflows & tutorial recordings"
                 description={`Served UI version ${model.tutorialRecordings.servedUiVersion} · Current ${model.tutorialRecordings.currentCount} · Pending ${model.tutorialRecordings.pendingCount}`}
               >
-                <ul className="divide-y divide-zinc-200 border border-zinc-200 rounded-md">
+                <ul className="divide-y divide-hairline-06 border border-hairline rounded-ds-sm">
                   {model.tutorialRecordings.recordings.map((t) => (
                     <li key={t.id} className="px-3 py-2.5 flex items-center justify-between gap-3">
                       <div>
-                        <div className="text-[13px] font-medium text-zinc-950">{t.title}</div>
-                        <div className="text-[11px] text-zinc-500 font-mono">
+                        <div className="text-ds-body font-medium text-ink-950">{t.title}</div>
+                        <div className="text-ds-micro text-faint font-mono">
                           {t.workflowLabel} · UI {t.compatibleUiVersion} · v{t.tutorialVersion}
                         </div>
                       </div>
@@ -363,16 +398,16 @@ export function ControlCentreView({
                 title="Credential vault (T-7)"
                 description={`Usable: ${model.credentialVault.usableCount} · Stored: ${model.credentialVault.storedCount} · Store: ${model.credentialVault.durableStore ? 'Durable' : 'In-memory (not durable)'}`}
               >
-                <ul className="divide-y divide-zinc-200 border border-zinc-200 rounded-md" data-testid="control-credential-vault-list">
+                <ul className="divide-y divide-hairline-06 border border-hairline rounded-ds-sm" data-testid="control-credential-vault-list">
                   {model.credentialVault.providers.map((p) => (
                     <li key={p.providerId} className="px-3 py-2.5 flex items-center justify-between gap-3">
                       <div>
-                        <div className="font-mono text-[12px] font-medium text-zinc-950">{p.providerId}</div>
-                        <div className="text-[11px] text-zinc-500">
+                        <div className="font-mono text-ds-label font-medium text-ink-950">{p.providerId}</div>
+                        <div className="text-ds-micro text-faint">
                           {p.authMethod} · fields: {p.secretFieldKeys.length > 0 ? p.secretFieldKeys.join(', ') : '—'}
                         </div>
                       </div>
-                      <span className="font-mono text-[11px] text-zinc-600">{p.usable ? 'Usable' : p.refusal}</span>
+                      <span className="font-mono text-ds-micro text-ink-600">{p.usable ? 'Usable' : p.refusal}</span>
                     </li>
                   ))}
                 </ul>
@@ -386,7 +421,7 @@ export function ControlCentreView({
                 title="Commercial readiness"
                 description="Product readiness routes, missing inputs, and raised commercial work."
                 actions={
-                  <span className="text-[11px] font-mono text-zinc-500" data-testid="commercial-guidance-topics">
+                  <span className="text-ds-micro font-mono text-faint" data-testid="commercial-guidance-topics">
                     {model.commercial.brandGuidanceTopics} guidance topic(s)
                   </span>
                 }
@@ -397,7 +432,7 @@ export function ControlCentreView({
                     description="Products enter commercial assessment from Explore UK Market Fit pre-audits."
                   />
                 ) : (
-                  <ul className="divide-y divide-zinc-200 border border-zinc-200 rounded-md">
+                  <ul className="divide-y divide-hairline-06 border border-hairline rounded-ds-sm">
                     {model.commercial.rows.map((r) => {
                       const tone: SemanticTone =
                         r.route === 'ready'
@@ -414,10 +449,10 @@ export function ControlCentreView({
                           className="px-3 py-3 flex flex-wrap items-center justify-between gap-3"
                         >
                           <div>
-                            <div className="text-[13px] font-medium text-zinc-950">
-                              {r.product} <span className="font-mono text-[11px] text-zinc-500">· {r.routeLabel}</span>
+                            <div className="text-ds-body font-medium text-ink-950">
+                              {r.product} <span className="font-mono text-ds-micro text-faint">· {r.routeLabel}</span>
                             </div>
-                            <div className="text-[12px] text-zinc-600">
+                            <div className="text-ds-label text-ink-600">
                               {r.brandLabel} · owner {r.ownerLabel}
                               {r.missingInputs.length > 0 ? ` · ${r.missingInputs.length} missing` : ''}
                             </div>
@@ -427,7 +462,7 @@ export function ControlCentreView({
                             <button
                               type="button"
                               onClick={() => onOpenCommercialDrawer(r)}
-                              className="text-[12px] font-medium text-[#C2410C] hover:underline"
+                              className="text-ds-label font-medium text-[var(--mr-accent)] hover:underline"
                             >
                               Open
                             </button>
@@ -445,24 +480,24 @@ export function ControlCentreView({
               >
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5" data-testid="localisation-concepts-grid">
                   {model.localisation.concepts.map((c) => (
-                    <div key={c.id} className="border border-zinc-200 rounded-md p-3">
-                      <div className="text-[11px] uppercase tracking-[0.06em] text-zinc-500">{c.label}</div>
-                      <div className="mt-1 text-[12px] text-zinc-900">{c.description}</div>
+                    <div key={c.id} className="border border-hairline rounded-ds-sm p-3">
+                      <div className="text-ds-micro uppercase tracking-[0.06em] text-faint">{c.label}</div>
+                      <div className="mt-1 text-ds-label text-ink-900">{c.description}</div>
                     </div>
                   ))}
                 </div>
-                <div className="mt-4 pt-4 border-t border-zinc-200 grid grid-cols-1 sm:grid-cols-3 gap-2.5" data-testid="amazon-governance-sources">
+                <div className="mt-4 pt-4 border-t border-hairline grid grid-cols-1 sm:grid-cols-3 gap-2.5" data-testid="amazon-governance-sources">
                   {model.amazonGovernance.sources.map((s) => (
-                    <div key={s.id} className="border border-zinc-200 rounded-md p-2.5">
+                    <div key={s.id} className="border border-hairline rounded-ds-sm p-2.5">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-[11px] text-zinc-500">{s.id}</span>
+                        <span className="font-mono text-ds-micro text-faint">{s.id}</span>
                         <InlineStatus
                           label={s.status}
                           tone={s.status === 'verified' ? 'success' : 'warning'}
                         />
                       </div>
-                      <div className="mt-1 text-[12px] font-medium text-zinc-950">{s.label}</div>
-                      <div className="text-[11px] text-zinc-600">{s.governs}</div>
+                      <div className="mt-1 text-ds-label font-medium text-ink-950">{s.label}</div>
+                      <div className="text-ds-micro text-ink-600">{s.governs}</div>
                     </div>
                   ))}
                 </div>
@@ -479,7 +514,7 @@ export function ControlCentreView({
                   <button
                     type="button"
                     onClick={() => onNavigate('crm')}
-                    className="text-[12px] font-medium text-[#C2410C] hover:underline"
+                    className="text-ds-label font-medium text-[var(--mr-accent)] hover:underline"
                   >
                     Open CRM
                   </button>
@@ -487,9 +522,9 @@ export function ControlCentreView({
               >
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
                   {model.acquisition.stages.slice(0, 8).map((st) => (
-                    <div key={st.id} className="border border-zinc-200 rounded-md p-2.5">
-                      <div className="text-[11px] text-zinc-500">{st.label}</div>
-                      <div className="mt-1 font-mono text-[18px] font-semibold text-zinc-950">{st.count}</div>
+                    <div key={st.id} className="border border-hairline rounded-ds-sm p-2.5">
+                      <div className="text-ds-micro text-faint">{st.label}</div>
+                      <div className="mt-1 font-mono text-ds-page font-semibold text-ink-950">{st.count}</div>
                       <div className="mt-1.5">
                         <ConsoleProgressTrack value={Math.round(st.share * 100)} max={100} />
                       </div>
@@ -497,27 +532,27 @@ export function ControlCentreView({
                   ))}
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3" data-testid="control-acquisition-conversion">
-                  <div className="border border-zinc-200 rounded-md p-3">
-                    <div className="text-[11px] uppercase tracking-[0.06em] text-zinc-500">Contacted</div>
-                    <div className="mt-1 font-mono text-[18px] font-semibold text-zinc-950">
+                  <div className="border border-hairline rounded-ds-sm p-3">
+                    <div className="text-ds-micro uppercase tracking-[0.06em] text-faint">Contacted</div>
+                    <div className="mt-1 font-mono text-ds-page font-semibold text-ink-950">
                       {model.acquisitionConversion.counts.contacted}
                     </div>
                   </div>
-                  <div className="border border-zinc-200 rounded-md p-3">
-                    <div className="text-[11px] uppercase tracking-[0.06em] text-zinc-500">Replied</div>
-                    <div className="mt-1 font-mono text-[18px] font-semibold text-zinc-950">
+                  <div className="border border-hairline rounded-ds-sm p-3">
+                    <div className="text-ds-micro uppercase tracking-[0.06em] text-faint">Replied</div>
+                    <div className="mt-1 font-mono text-ds-page font-semibold text-ink-950">
                       {model.acquisitionConversion.counts.replied}
                     </div>
                   </div>
-                  <div className="border border-zinc-200 rounded-md p-3">
-                    <div className="text-[11px] uppercase tracking-[0.06em] text-zinc-500">Engaged</div>
-                    <div className="mt-1 font-mono text-[18px] font-semibold text-zinc-950">
+                  <div className="border border-hairline rounded-ds-sm p-3">
+                    <div className="text-ds-micro uppercase tracking-[0.06em] text-faint">Engaged</div>
+                    <div className="mt-1 font-mono text-ds-page font-semibold text-ink-950">
                       {model.acquisitionConversion.counts.engaged}
                     </div>
                   </div>
-                  <div className="border border-zinc-200 rounded-md p-3">
-                    <div className="text-[11px] uppercase tracking-[0.06em] text-zinc-500">Converted</div>
-                    <div className="mt-1 font-mono text-[18px] font-semibold text-zinc-950">
+                  <div className="border border-hairline rounded-ds-sm p-3">
+                    <div className="text-ds-micro uppercase tracking-[0.06em] text-faint">Converted</div>
+                    <div className="mt-1 font-mono text-ds-page font-semibold text-ink-950">
                       {model.acquisitionConversion.counts.converted}
                     </div>
                   </div>
@@ -539,7 +574,7 @@ export function ControlCentreView({
                     description="Public Explore UK Market Fit assessments appear here for founder triage."
                   />
                 ) : (
-                  <ul className="divide-y divide-zinc-200 border border-zinc-200 rounded-md">
+                  <ul className="divide-y divide-hairline-06 border border-hairline rounded-ds-sm">
                     {model.preAudit.rows.slice(0, 12).map((r) => (
                       <li
                         key={r.assessmentId}
@@ -547,8 +582,8 @@ export function ControlCentreView({
                         className="px-3 py-2.5 flex flex-wrap items-center justify-between gap-3"
                       >
                         <div>
-                          <div className="text-[13px] font-medium text-zinc-950">{r.brand}</div>
-                          <div className="text-[12px] text-zinc-600">
+                          <div className="text-ds-body font-medium text-ink-950">{r.brand}</div>
+                          <div className="text-ds-label text-ink-600">
                             {r.category} · {r.presence} · {r.openQuestions} open question(s)
                           </div>
                         </div>
@@ -561,7 +596,7 @@ export function ControlCentreView({
                             <button
                               type="button"
                               onClick={() => onFeedPreAudit(r.assessmentId)}
-                              className="px-2.5 py-1 rounded bg-[#C2410C] text-white text-[12px] font-medium hover:bg-[#9A3412]"
+                              className="px-2.5 py-1 rounded-ds-sm bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
                             >
                               Feed to acquisition
                             </button>
@@ -569,7 +604,7 @@ export function ControlCentreView({
                             <button
                               type="button"
                               onClick={() => onOpenPreAuditDrawer(r)}
-                              className="text-[12px] font-medium text-[#C2410C] hover:underline"
+                              className="text-ds-label font-medium text-[var(--mr-accent)] hover:underline"
                             >
                               Open
                             </button>
@@ -596,9 +631,9 @@ export function ControlCentreView({
                   { label: 'Cross-tenant', value: model.objectResolution.crossTenant },
                   { label: 'Replays deduped', value: model.objectResolution.replays },
                 ].map((tile) => (
-                  <div key={tile.label} className="border border-zinc-200 rounded-md p-3">
-                    <div className="text-[11px] uppercase tracking-[0.06em] text-zinc-500">{tile.label}</div>
-                    <div className="mt-1 font-mono text-[18px] font-semibold text-zinc-950">{tile.value}</div>
+                  <div key={tile.label} className="border border-hairline rounded-ds-sm p-3">
+                    <div className="text-ds-micro uppercase tracking-[0.06em] text-faint">{tile.label}</div>
+                    <div className="mt-1 font-mono text-ds-page font-semibold text-ink-950">{tile.value}</div>
                   </div>
                 ))}
               </div>
@@ -608,14 +643,14 @@ export function ControlCentreView({
                   description="Unknown or ambiguous cross-tenant objects surface here for founder review."
                 />
               ) : (
-                <ul className="divide-y divide-zinc-200 border border-zinc-200 rounded-md">
+                <ul className="divide-y divide-hairline-06 border border-hairline rounded-ds-sm">
                   {model.objectResolution.unresolved.map((r) => (
                     <li key={r.key} className="px-3 py-2.5 flex items-center justify-between gap-3">
                       <div>
-                        <div className="text-[13px] font-medium text-zinc-950">
+                        <div className="text-ds-body font-medium text-ink-950">
                           Unresolved {r.ref.objectType} “{r.ref.externalId}”
                         </div>
-                        <div className="text-[12px] text-zinc-600">{r.reason}</div>
+                        <div className="text-ds-label text-ink-600">{r.reason}</div>
                       </div>
                       <InlineStatus
                         label={r.outcome === 'cross_tenant' ? 'Cross-tenant' : 'Unknown'}
@@ -635,30 +670,30 @@ export function ControlCentreView({
                 description="Internal capital and financing posture — never exposed to brand tenants."
               >
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-4" data-testid="control-capital-requirement">
-                  <div className="border border-zinc-200 rounded-md p-3">
-                    <div className="text-[11px] uppercase text-zinc-500">Capital needed</div>
-                    <div className="mt-1 font-mono text-[18px] font-semibold text-zinc-950">
+                  <div className="border border-hairline rounded-ds-sm p-3">
+                    <div className="text-ds-micro uppercase text-faint">Capital needed</div>
+                    <div className="mt-1 font-mono text-ds-page font-semibold text-ink-950">
                       {formatGbp(model.capitalRequirement.totalRequiredFundingGbp)}
                     </div>
                   </div>
-                  <div className="border border-zinc-200 rounded-md p-3">
-                    <div className="text-[11px] uppercase text-zinc-500">Advance drawn</div>
-                    <div className="mt-1 font-mono text-[18px] font-semibold text-zinc-950">
+                  <div className="border border-hairline rounded-ds-sm p-3">
+                    <div className="text-ds-micro uppercase text-faint">Advance drawn</div>
+                    <div className="mt-1 font-mono text-ds-page font-semibold text-ink-950">
                       {formatGbp(model.capitalRequirement.totalAdvanceDrawnGbp)}
                     </div>
                   </div>
-                  <div className="border border-zinc-200 rounded-md p-3">
-                    <div className="text-[11px] uppercase text-zinc-500">Utilisation</div>
-                    <div className="mt-1 font-mono text-[18px] font-semibold text-zinc-950">
+                  <div className="border border-hairline rounded-ds-sm p-3">
+                    <div className="text-ds-micro uppercase text-faint">Utilisation</div>
+                    <div className="mt-1 font-mono text-ds-page font-semibold text-ink-950">
                       {model.capitalRequirement.facilityUtilisationPct.toFixed(1)}%
                     </div>
                   </div>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3" data-testid="control-financing-routes">
                   {model.financingRouting.byRoute.map((b) => (
-                    <div key={b.routeId} className="border border-zinc-200 rounded-md p-3">
-                      <div className="text-[11px] uppercase text-zinc-500">{b.label}</div>
-                      <div className="mt-1 font-mono text-[16px] font-semibold text-zinc-950">
+                    <div key={b.routeId} className="border border-hairline rounded-ds-sm p-3">
+                      <div className="text-ds-micro uppercase text-faint">{b.label}</div>
+                      <div className="mt-1 font-mono text-ds-title font-semibold text-ink-950">
                         {b.count} · {formatGbp(b.advanceGbp)}
                       </div>
                     </div>
@@ -671,19 +706,19 @@ export function ControlCentreView({
                 description={`${model.financierLifecycle.candidates.length} candidate(s) · Pitch workspace ${model.pitchWorkspace.readiness.ready ? 'Ready' : 'Missing required sections'}`}
               >
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <ul className="divide-y divide-zinc-200 border border-zinc-200 rounded-md">
+                  <ul className="divide-y divide-hairline-06 border border-hairline rounded-ds-sm">
                     {model.financierLifecycle.candidates.map((c) => (
-                      <li key={c.id} className="px-3 py-2 flex items-center justify-between gap-2 text-[12px]">
-                        <span className="font-medium text-zinc-950">{c.label}</span>
-                        <span className="font-mono text-zinc-600">{c.stageLabel}</span>
+                      <li key={c.id} className="px-3 py-2 flex items-center justify-between gap-2 text-ds-label">
+                        <span className="font-medium text-ink-950">{c.label}</span>
+                        <span className="font-mono text-ink-600">{c.stageLabel}</span>
                       </li>
                     ))}
                   </ul>
-                  <ul className="divide-y divide-zinc-200 border border-zinc-200 rounded-md">
+                  <ul className="divide-y divide-hairline-06 border border-hairline rounded-ds-sm">
                     {model.pitchWorkspace.sections.slice(0, 8).map((s) => (
-                      <li key={s.id} className="px-3 py-2 flex items-center justify-between gap-2 text-[12px]">
-                        <span className="text-zinc-900">{s.label}</span>
-                        <span className="font-mono text-zinc-500">{s.kindLabel}</span>
+                      <li key={s.id} className="px-3 py-2 flex items-center justify-between gap-2 text-ds-label">
+                        <span className="text-ink-900">{s.label}</span>
+                        <span className="font-mono text-faint">{s.kindLabel}</span>
                       </li>
                     ))}
                   </ul>
@@ -699,7 +734,7 @@ export function ControlCentreView({
                 <button
                   type="button"
                   onClick={() => onNavigate('compliance')}
-                  className="text-[12px] font-medium text-[#C2410C] hover:underline"
+                  className="text-ds-label font-medium text-[var(--mr-accent)] hover:underline"
                 >
                   Open Compliance Approvals
                 </button>
@@ -723,8 +758,8 @@ export function ControlCentreView({
                   data-testid="automation-halt-panel"
                   data-halted={halt.halted ? 'true' : 'false'}
                 >
-                  <div className="flex items-start gap-2.5 text-[13px] text-zinc-800" data-testid="automation-halt-state">
-                    <ShieldAlert className="w-4 h-4 text-[#C2410C] shrink-0 mt-0.5" aria-hidden="true" />
+                  <div className="flex items-start gap-2.5 text-ds-body text-ink-800" data-testid="automation-halt-state">
+                    <ShieldAlert className="w-4 h-4 text-[var(--mr-accent)] shrink-0 mt-0.5" aria-hidden="true" />
                     <span>
                       {halt.halted
                         ? `HALTED — ${halt.reason} (${halt.actor}, ${halt.at})`
@@ -735,10 +770,10 @@ export function ControlCentreView({
                     type="button"
                     onClick={onToggleHalt}
                     data-testid="automation-halt-toggle"
-                    className={`px-3 py-1.5 rounded-md text-[12px] font-medium whitespace-nowrap ${
+                    className={`px-3 py-1.5 rounded-ds-sm text-ds-label font-medium whitespace-nowrap ${
                       halt.halted
-                        ? 'border border-zinc-300 bg-white text-zinc-900 hover:bg-zinc-50'
-                        : 'bg-red-700 text-white hover:bg-red-800'
+                        ? 'border border-hairline-strong bg-surface-raised text-ink-900 hover:bg-surface'
+                        : 'bg-state-danger text-on-dark hover:bg-state-danger'
                     }`}
                   >
                     {halt.halted ? 'Resume automation' : 'Halt all automation'}
@@ -750,7 +785,7 @@ export function ControlCentreView({
                 title="Automation catalogue"
                 description="Run, retry, enable/disable, or test simulated provider failures."
               >
-                <div className="divide-y divide-zinc-200 border border-zinc-200 rounded-md" data-testid="automation-table">
+                <div className="divide-y divide-hairline-06 border border-hairline rounded-ds-sm" data-testid="automation-table">
                   {model.automation.map((h) => (
                     <div
                       key={h.id}
@@ -758,13 +793,13 @@ export function ControlCentreView({
                       className="p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
                     >
                       <div>
-                        <div className="text-[13px] font-medium text-zinc-950">{h.name}</div>
-                        <div className="text-[11px] text-zinc-500 font-mono">
+                        <div className="text-ds-body font-medium text-ink-950">{h.name}</div>
+                        <div className="text-ds-micro text-faint font-mono">
                           {h.cadence} · next {h.nextRunAt} ·{' '}
                           <span data-testid={`automation-status-${h.id}`}>{h.status.replace(/_/g, ' ')}</span>
                         </div>
                         {!h.enabled && (
-                          <div className="text-[11px] text-amber-800">Disabled: {h.enabledReason}</div>
+                          <div className="text-ds-micro text-state-warning">Disabled: {h.enabledReason}</div>
                         )}
                       </div>
                       <div className="flex flex-wrap items-center gap-1.5">
@@ -772,7 +807,7 @@ export function ControlCentreView({
                           type="button"
                           onClick={() => onRunAutomation(h.id as AutomationId)}
                           data-testid={`automation-run-${h.id}`}
-                          className="px-2.5 py-1 rounded border border-zinc-300 bg-white text-[11px] font-medium text-zinc-900 hover:bg-zinc-50"
+                          className="px-2.5 py-1 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-micro font-medium text-ink-900 hover:bg-surface"
                         >
                           Run
                         </button>
@@ -781,7 +816,7 @@ export function ControlCentreView({
                           disabled={!h.retryable}
                           onClick={() => h.lastRun && onRetryAutomation(h.lastRun.id)}
                           data-testid={`automation-retry-${h.id}`}
-                          className="px-2.5 py-1 rounded border border-zinc-300 bg-white text-[11px] font-medium text-zinc-900 disabled:opacity-40 hover:bg-zinc-50"
+                          className="px-2.5 py-1 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-micro font-medium text-ink-900 disabled:opacity-40 hover:bg-surface"
                         >
                           Retry
                         </button>
@@ -789,7 +824,7 @@ export function ControlCentreView({
                           type="button"
                           onClick={() => onToggleAutomationEnabled(h.id as AutomationId, h.enabled)}
                           data-testid={`automation-toggle-${h.id}`}
-                          className="px-2.5 py-1 rounded border border-zinc-300 bg-white text-[11px] font-medium text-zinc-900 hover:bg-zinc-50"
+                          className="px-2.5 py-1 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-micro font-medium text-ink-900 hover:bg-surface"
                         >
                           {h.enabled ? 'Disable' : 'Enable'}
                         </button>
@@ -797,7 +832,7 @@ export function ControlCentreView({
                           type="button"
                           onClick={() => onSimulateAutomationFailure(h.id as AutomationId)}
                           data-testid={`automation-simulate-failure-${h.id}`}
-                          className="px-2.5 py-1 rounded border border-zinc-300 bg-white text-[11px] font-medium text-zinc-900 hover:bg-zinc-50"
+                          className="px-2.5 py-1 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-micro font-medium text-ink-900 hover:bg-surface"
                         >
                           Simulate failure
                         </button>
@@ -805,7 +840,7 @@ export function ControlCentreView({
                           type="button"
                           onClick={() => onClearAutomationFailure(h.id as AutomationId)}
                           data-testid={`automation-clear-failure-${h.id}`}
-                          className="px-2.5 py-1 rounded border border-zinc-300 bg-white text-[11px] font-medium text-zinc-900 hover:bg-zinc-50"
+                          className="px-2.5 py-1 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-micro font-medium text-ink-900 hover:bg-surface"
                         >
                           Clear
                         </button>
@@ -813,7 +848,7 @@ export function ControlCentreView({
                           <button
                             type="button"
                             onClick={() => onOpenRunDrawer(h.lastRun)}
-                            className="text-[11px] font-medium text-[#C2410C] hover:underline ml-1"
+                            className="text-ds-micro font-medium text-[var(--mr-accent)] hover:underline ml-1"
                           >
                             Last run
                           </button>
@@ -834,7 +869,7 @@ export function ControlCentreView({
                     description="No automation has stopped at a human approval gate."
                   />
                 ) : (
-                  <ul className="divide-y divide-zinc-200 border border-zinc-200 rounded-md">
+                  <ul className="divide-y divide-hairline-06 border border-hairline rounded-ds-sm">
                     {model.approvals.map((a) => (
                       <li
                         key={a.key}
@@ -842,15 +877,15 @@ export function ControlCentreView({
                         className="px-3 py-2.5 flex items-center justify-between gap-3"
                       >
                         <div>
-                          <div className="text-[13px] font-medium text-zinc-950">
-                            {a.entityId} <span className="font-mono text-[11px] text-zinc-500">· {a.automationId}</span>
+                          <div className="text-ds-body font-medium text-ink-950">
+                            {a.entityId} <span className="font-mono text-ds-micro text-faint">· {a.automationId}</span>
                           </div>
-                          <div className="text-[12px] text-zinc-600">{a.reason} · requested {a.requestedAt}</div>
+                          <div className="text-ds-label text-ink-600">{a.reason} · requested {a.requestedAt}</div>
                         </div>
                         <button
                           type="button"
                           onClick={() => onApproveAutomation(a.key)}
-                          className="px-3 py-1.5 rounded bg-[#C2410C] text-white text-[12px] font-medium hover:bg-[#9A3412]"
+                          className="px-3 py-1.5 rounded-ds-sm bg-[var(--mr-accent)] text-on-dark text-ds-label font-medium hover:bg-[var(--mr-accent-600)]"
                         >
                           Approve
                         </button>
@@ -869,25 +904,25 @@ export function ControlCentreView({
                 description="Deterministic canonical facts first; optional AI narrative clearly labelled."
               >
                 {!brief ? (
-                  <p className="text-[12px] text-zinc-500">Composing brief…</p>
+                  <p className="text-ds-label text-faint">Composing brief…</p>
                 ) : (
                   <div className="space-y-3" data-testid="ai-brief">
-                    <div className="border border-zinc-200 rounded-md p-3 bg-zinc-50/70">
+                    <div className="border border-hairline rounded-ds-sm p-3 bg-surface/70">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[12px] font-semibold text-zinc-950">Narrative</span>
-                        <span className="font-mono text-[11px] text-zinc-600" data-testid="ai-narrative-basis">
+                        <span className="text-ds-label font-semibold text-ink-950">Narrative</span>
+                        <span className="font-mono text-ds-micro text-ink-600" data-testid="ai-narrative-basis">
                           {brief.narrative.basis === 'ai_interpretation' ? 'AI interpretation' : 'Deterministic'}
                         </span>
                       </div>
-                      <p className="mt-1 text-[13px] text-zinc-900" data-testid="ai-narrative">
+                      <p className="mt-1 text-ds-body text-ink-900" data-testid="ai-narrative">
                         {brief.narrative.text}
                       </p>
-                      <p className="mt-1 text-[11px] text-zinc-500">{brief.narrative.reason}</p>
+                      <p className="mt-1 text-ds-micro text-faint">{brief.narrative.reason}</p>
                     </div>
                     {brief.facts.sections.map((s) => (
-                      <div key={s.id} className="border border-zinc-200 rounded-md p-3">
-                        <div className="text-[12px] font-semibold text-zinc-950">{s.title}</div>
-                        <ul className="mt-1 space-y-0.5 text-[12px] text-zinc-700">
+                      <div key={s.id} className="border border-hairline rounded-ds-sm p-3">
+                        <div className="text-ds-label font-semibold text-ink-950">{s.title}</div>
+                        <ul className="mt-1 space-y-0.5 text-ds-label text-secondary">
                           {s.lines.slice(0, 6).map((l, i) => (
                             <li key={i}>{l}</li>
                           ))}
@@ -908,25 +943,25 @@ export function ControlCentreView({
                     value={question}
                     onChange={(e) => onQuestionChange(e.target.value)}
                     aria-label="Ask Mercenta a question"
-                    className="flex-1 min-w-[220px] px-3 py-2 rounded-md border border-zinc-300 text-[13px] text-zinc-950 bg-white focus:outline-none focus:border-zinc-900"
+                    className="flex-1 min-w-[220px] px-3 py-2 rounded-ds-sm border border-hairline-strong text-ds-body text-ink-950 bg-surface-raised focus:outline-none focus:border-ink-900"
                   />
                   <button
                     type="button"
                     disabled={asking}
                     onClick={onAsk}
                     data-testid="ai-ask-submit"
-                    className="px-4 py-2 rounded-md bg-zinc-950 text-white text-[12px] font-medium hover:bg-zinc-800 disabled:opacity-50"
+                    className="px-4 py-2 rounded-ds-sm bg-ink-950 text-strong text-ds-label font-medium hover:bg-ink-800 disabled:opacity-50"
                   >
                     {asking ? 'Asking…' : 'Ask'}
                   </button>
                 </div>
                 {answer && (
-                  <div className="mt-4 border border-zinc-200 rounded-md p-3 space-y-2" data-testid="ai-ask-answer">
-                    <div className="font-mono text-[11px] text-zinc-500" data-testid="ai-ask-intent">
+                  <div className="mt-4 border border-hairline rounded-ds-sm p-3 space-y-2" data-testid="ai-ask-answer">
+                    <div className="font-mono text-ds-micro text-faint" data-testid="ai-ask-intent">
                       {answer.intentLabel} · {answer.narrative.basis}
                     </div>
-                    <p className="text-[13px] font-medium text-zinc-950">{answer.answer}</p>
-                    <ul className="space-y-0.5 text-[12px] text-zinc-700">
+                    <p className="text-ds-body font-medium text-ink-950">{answer.answer}</p>
+                    <ul className="space-y-0.5 text-ds-label text-secondary">
                       {answer.facts.slice(0, 6).map((f, i) => (
                         <li key={i}>{f}</li>
                       ))}
@@ -945,7 +980,7 @@ export function ControlCentreView({
                 <button
                   type="button"
                   onClick={() => onNavigate('audit_log')}
-                  className="text-[12px] font-medium text-[#C2410C] hover:underline"
+                  className="text-ds-label font-medium text-[var(--mr-accent)] hover:underline"
                 >
                   Open full Audit Log
                 </button>
@@ -957,14 +992,14 @@ export function ControlCentreView({
                   description="Attributed founder and automation decisions appear here."
                 />
               ) : (
-                <ul className="divide-y divide-zinc-200 border border-zinc-200 rounded-md">
+                <ul className="divide-y divide-hairline-06 border border-hairline rounded-ds-sm">
                   {model.audit.map((a) => (
                     <li key={a.id} className="px-3 py-2.5 flex items-center justify-between gap-3">
                       <div>
-                        <div className="text-[13px] font-medium text-zinc-950">{a.action.replace(/_/g, ' ')}</div>
-                        <div className="text-[12px] text-zinc-600">{a.reason} · {a.actor}</div>
+                        <div className="text-ds-body font-medium text-ink-950">{a.action.replace(/_/g, ' ')}</div>
+                        <div className="text-ds-label text-ink-600">{a.reason} · {a.actor}</div>
                       </div>
-                      <span className="font-mono text-[11px] text-zinc-500">{a.at}</span>
+                      <span className="font-mono text-ds-micro text-faint">{a.at}</span>
                     </li>
                   ))}
                 </ul>
@@ -981,22 +1016,22 @@ export function ControlCentreView({
                 type="button"
                 onClick={() => onNavigate('integrations')}
                 data-testid="control-open-integrations"
-                className="text-[12px] font-medium text-[#C2410C] hover:underline"
+                className="text-ds-label font-medium text-[var(--mr-accent)] hover:underline"
               >
                 Open
               </button>
             }
           >
             {integrationIssues.length === 0 ? (
-              <p className="text-[12px] text-zinc-600" data-testid="control-integrations-clear">
+              <p className="text-ds-label text-ink-600" data-testid="control-integrations-clear">
                 No provider reporting an error. Modes are managed per provider in Integration Settings.
               </p>
             ) : (
-              <ul className="space-y-2 text-[12px]" data-testid="control-integration-issues">
+              <ul className="space-y-2 text-ds-label" data-testid="control-integration-issues">
                 {integrationIssues.map((i) => (
-                  <li key={i.id} className="border border-red-200 bg-red-50/70 rounded p-2">
-                    <div className="font-medium text-zinc-950">{i.id.replace(/_/g, ' ')} ({i.mode})</div>
-                    <div className="text-red-800">{i.error}</div>
+                  <li key={i.id} className="border border-state-danger/20 bg-state-danger/10 rounded-ds-sm p-2">
+                    <div className="font-medium text-ink-950">{i.id.replace(/_/g, ' ')} ({i.mode})</div>
+                    <div className="text-state-danger">{i.error}</div>
                   </li>
                 ))}
               </ul>
@@ -1004,32 +1039,32 @@ export function ControlCentreView({
           </SectionCard>
 
           <SectionCard title="Automation summary" description={`Scheduler: ${model.scheduler.chosen}`}>
-            <dl className="space-y-1.5 text-[12px]">
+            <dl className="space-y-1.5 text-ds-label">
               <div className="flex justify-between">
-                <dt className="text-zinc-600">Succeeded</dt>
-                <dd className="font-mono text-zinc-950">{model.automationSummary.succeeded}</dd>
+                <dt className="text-ink-600">Succeeded</dt>
+                <dd className="font-mono text-ink-950">{model.automationSummary.succeeded}</dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-zinc-600">Failed</dt>
-                <dd className="font-mono text-zinc-950">{model.automationSummary.failed}</dd>
+                <dt className="text-ink-600">Failed</dt>
+                <dd className="font-mono text-ink-950">{model.automationSummary.failed}</dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-zinc-600">Awaiting approval</dt>
-                <dd className="font-mono text-zinc-950">{model.automationSummary.awaitingApproval}</dd>
+                <dt className="text-ink-600">Awaiting approval</dt>
+                <dd className="font-mono text-ink-950">{model.automationSummary.awaitingApproval}</dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-zinc-600">Not yet run</dt>
-                <dd className="font-mono text-zinc-950">{model.automationSummary.neverRun}</dd>
+                <dt className="text-ink-600">Not yet run</dt>
+                <dd className="font-mono text-ink-950">{model.automationSummary.neverRun}</dd>
               </div>
             </dl>
           </SectionCard>
 
           <SectionCard title="Data provenance">
-            <ul className="space-y-2 text-[12px]">
+            <ul className="space-y-2 text-ds-label">
               {model.dataSources.map((d) => (
                 <li key={d.label}>
-                  <div className="font-medium text-zinc-950">{d.label}</div>
-                  <div className="text-zinc-500">{d.value}</div>
+                  <div className="font-medium text-ink-950">{d.label}</div>
+                  <div className="text-faint">{d.value}</div>
                 </li>
               ))}
             </ul>
@@ -1045,13 +1080,13 @@ export function ControlCentreView({
         testId="control-preaudit-drawer"
       >
         {drawerPreAudit && (
-          <dl className="space-y-2 text-[13px]">
-            <div className="flex justify-between"><dt className="text-zinc-500">Brand</dt><dd>{drawerPreAudit.brand}</dd></div>
-            <div className="flex justify-between"><dt className="text-zinc-500">Website</dt><dd>{drawerPreAudit.website}</dd></div>
-            <div className="flex justify-between"><dt className="text-zinc-500">Category</dt><dd>{drawerPreAudit.category}</dd></div>
-            <div className="flex justify-between"><dt className="text-zinc-500">UK presence</dt><dd>{drawerPreAudit.presence}</dd></div>
-            <div className="flex justify-between"><dt className="text-zinc-500">Qualification</dt><dd>{drawerPreAudit.qualificationLabel}</dd></div>
-            <div className="pt-2 border-t border-zinc-200 text-zinc-700">{drawerPreAudit.recommendedNextStep}</div>
+          <dl className="space-y-2 text-ds-body">
+            <div className="flex justify-between"><dt className="text-faint">Brand</dt><dd>{drawerPreAudit.brand}</dd></div>
+            <div className="flex justify-between"><dt className="text-faint">Website</dt><dd>{drawerPreAudit.website}</dd></div>
+            <div className="flex justify-between"><dt className="text-faint">Category</dt><dd>{drawerPreAudit.category}</dd></div>
+            <div className="flex justify-between"><dt className="text-faint">UK presence</dt><dd>{drawerPreAudit.presence}</dd></div>
+            <div className="flex justify-between"><dt className="text-faint">Qualification</dt><dd>{drawerPreAudit.qualificationLabel}</dd></div>
+            <div className="pt-2 border-t border-hairline text-secondary">{drawerPreAudit.recommendedNextStep}</div>
           </dl>
         )}
       </SlideOverDrawer>
@@ -1064,27 +1099,27 @@ export function ControlCentreView({
         testId="commercial-readiness-drawer"
       >
         {drawerCommercial && (
-          <div className="space-y-4 text-[13px]">
+          <div className="space-y-4 text-ds-body">
             <dl className="space-y-1.5">
-              <div className="flex justify-between"><dt className="text-zinc-500">Brand</dt><dd>{drawerCommercial.brandLabel}</dd></div>
-              <div className="flex justify-between"><dt className="text-zinc-500">Route</dt><dd>{drawerCommercial.routeLabel}</dd></div>
-              <div className="flex justify-between"><dt className="text-zinc-500">Next owner</dt><dd>{drawerCommercial.ownerLabel}</dd></div>
-              <div className="flex justify-between"><dt className="text-zinc-500">Missing inputs</dt><dd className="font-mono">{drawerCommercial.missingInputs.length}</dd></div>
+              <div className="flex justify-between"><dt className="text-faint">Brand</dt><dd>{drawerCommercial.brandLabel}</dd></div>
+              <div className="flex justify-between"><dt className="text-faint">Route</dt><dd>{drawerCommercial.routeLabel}</dd></div>
+              <div className="flex justify-between"><dt className="text-faint">Next owner</dt><dd>{drawerCommercial.ownerLabel}</dd></div>
+              <div className="flex justify-between"><dt className="text-faint">Missing inputs</dt><dd className="font-mono">{drawerCommercial.missingInputs.length}</dd></div>
             </dl>
             {drawerCommercial.unmet.length > 0 && (
               <div>
-                <div className="text-[11px] uppercase tracking-[0.06em] text-zinc-500 mb-1.5">Unmet conditions</div>
+                <div className="text-ds-micro uppercase tracking-[0.06em] text-faint mb-1.5">Unmet conditions</div>
                 <ul className="space-y-1.5">
                   {drawerCommercial.unmet.map((c) => (
-                    <li key={c.id} className="border border-zinc-200 rounded p-2">
-                      <div className="font-medium text-zinc-950">{c.label}</div>
-                      <div className="text-[12px] text-zinc-600">{c.observed}</div>
+                    <li key={c.id} className="border border-hairline rounded-ds-sm p-2">
+                      <div className="font-medium text-ink-950">{c.label}</div>
+                      <div className="text-ds-label text-ink-600">{c.observed}</div>
                     </li>
                   ))}
                 </ul>
               </div>
             )}
-            <p className="text-zinc-700">{drawerCommercial.nextStep}</p>
+            <p className="text-secondary">{drawerCommercial.nextStep}</p>
           </div>
         )}
       </SlideOverDrawer>
@@ -1097,16 +1132,16 @@ export function ControlCentreView({
         testId="control-run-drawer"
       >
         {drawerRun && (
-          <div className="space-y-3 text-[13px]">
+          <div className="space-y-3 text-ds-body">
             <dl className="space-y-1.5">
-              <div className="flex justify-between"><dt className="text-zinc-500">Status</dt><dd className="font-mono">{drawerRun.status}</dd></div>
-              <div className="flex justify-between"><dt className="text-zinc-500">Run date</dt><dd className="font-mono">{drawerRun.at}</dd></div>
-              <div className="flex justify-between"><dt className="text-zinc-500">Attempt</dt><dd className="font-mono">{drawerRun.attempt}</dd></div>
-              <div className="flex justify-between"><dt className="text-zinc-500">Actor</dt><dd className="font-mono">{drawerRun.actor}</dd></div>
-              <div className="flex justify-between"><dt className="text-zinc-500">Evaluated / Raised</dt><dd className="font-mono">{drawerRun.evaluated} / {drawerRun.raised}</dd></div>
+              <div className="flex justify-between"><dt className="text-faint">Status</dt><dd className="font-mono">{drawerRun.status}</dd></div>
+              <div className="flex justify-between"><dt className="text-faint">Run date</dt><dd className="font-mono">{drawerRun.at}</dd></div>
+              <div className="flex justify-between"><dt className="text-faint">Attempt</dt><dd className="font-mono">{drawerRun.attempt}</dd></div>
+              <div className="flex justify-between"><dt className="text-faint">Actor</dt><dd className="font-mono">{drawerRun.actor}</dd></div>
+              <div className="flex justify-between"><dt className="text-faint">Evaluated / Raised</dt><dd className="font-mono">{drawerRun.evaluated} / {drawerRun.raised}</dd></div>
             </dl>
             {drawerRun.notes.length > 0 && (
-              <ul className="border-t border-zinc-200 pt-3 space-y-1 text-[12px] text-zinc-600">
+              <ul className="border-t border-hairline pt-3 space-y-1 text-ds-label text-ink-600">
                 {drawerRun.notes.map((n, i) => (
                   <li key={i}>{n}</li>
                 ))}

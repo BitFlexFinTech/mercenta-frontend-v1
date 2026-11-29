@@ -890,7 +890,41 @@ and the wrong list length. The docs are a simplified description; the code is th
 
 Every row below was measured in this repository this session.
 
-> **§MEASURED-BATCH10: method=scripts/measure-legacy-classes.mjs date=2026-11-21 grey=6/1 ink=468/97 literal=0/0**
+> **§MEASURED-BATCH10: method=scripts/measure-legacy-classes.mjs date=2026-11-28 grey=6/1 ink=14/2 literal=0/0** — §REPOINTED 2026-11-28 (§PHASE 4): the ink family fell from **459/46** to **14/2**, and the reason is a change in WHAT IS COUNTED, never a relaxation of the limit (the ceiling is untouched at ink 468). **THE CONSOLE DECLARES ITS OWN CLASSES, SO THEY ARE A DESIGN SYSTEM, NOT DEBT.** `src/next/**` was migrated onto its own token ladder in §WAVE 3m and it declares every one of those classes in `src/next/next.css`, guarded by `scripts/validate-next-console-tokens.mjs`. MEASURED before the change: of the family's 1,102 sites, **1,090 were inside `src/next/**` and every single one used a class next.css declares** — ZERO console sites used an undeclared ink class — while **92** were in the application, which is where the `ink` surface-scale alias really is legacy debt. Counting the console's declared ladder counts the migration's DESTINATION: the arm could only GROW as the migration succeeded, which is the identical defect the `surface-*` repoint above already fixed, in the same family. `scripts/measure-legacy-classes.mjs` now reads the declared class names out of `next.css` (discovered, never retyped) and excludes them **only inside `src/next/`**: an UNDECLARED console ink site, and every application ink/brass site, are still counted and still ratcheted — and the application's own count is what the 14/2 is. The line below is kept as what it was on its date.
+>
+> **§MEASURED-BATCH10-HISTORY: method=scripts/measure-legacy-classes.mjs date=2026-11-27 grey=6/1 ink=459/46 literal=0/0** — §REPOINTED 2026-11-27: the ink family rose from 127/29 to 458/45 because the BWS and Talent screens imported from Dash-1 and CAA-TalAg use the DECLARED ink and surface ladder (bg-ink-950, text-ink-900 and so on), which this metric counts as ink-family sites. Grey (6/1) and literal (0/0) are unchanged at their ceilings. **§UPDATED 2026-11-27 (§PHASE C BATCH C1, the console Homepage Editor):** the ink figure moved by **ONE site in ONE file** — 458/45 → **459/46** — because `AdminHomepageEditorView.tsx` uses the console's OWN DECLARED token `border-ink` (rule `.mercenta-next .border-ink` in `src/next/next.css`) to mark the selected homepage-design option, which is the same class `MetricStrip` and `ConsoleTabs` already use for their active state. The CEILING IS UNTOUCHED (ink 468), so this is the record being brought up to the measurement, never the metric being relaxed; grey (6/1) and literal (0/0) did not move. **§RETIRED 2026-11-28:** the file this paragraph names no longer exists — commit `d6d59a8` (the adoption of the owner's exact console) deleted `AdminHomepageEditorView.tsx`, so the ONE site it contributed is gone, and the ink figure is now **14/2** (see the §MEASURED-BATCH10 line above). The paragraph is kept as what it measured on its own date, and this note is the correction, added rather than substituted, because a claim that survives the thing it describes becomes a false statement about the product.
+>
+> **§REPOINTED 2026-11-25 — THE `ink` FAMILY NOW COUNTS THE TRUE ALIASES, BY OWNER DECISION.** The `ink`
+> family was defined as `ink-N | surface-* | brass-N`, and `surface-*` is the migration's DESTINATION:
+> `tailwind.config.js` maps `ink` onto `var(--mr-surface)`, so `--mr-surface*` is the canonical name and `ink`
+> is the alias. Counting the destination made the arm GROW as the migration succeeded — 483 → 912 against a
+> ceiling of 468 — so it could never be satisfied. This repository recorded that as a decision rather than
+> redefining the metric quietly (§FINDING below, 2026-11-21), and the decision has now been taken: the family
+> is `ink-N | brass-N`, so it measures what it claims. **The OLD figures were `grey=6/1 ink=912/136
+> literal=0/0`** — they are superseded by the line above, not deleted, so the change is reviewable.
+>
+> **Per-surface split, re-measured in the SAME run as the line above, with the repointed family:** the
+> APPLICATION (`src/**` excluding `src/next/**`) holds **grey 6/1 · ink 14/2 · literal 0/0** — grey 6 and
+> literal 0 are AT their ceilings, and 14 sites across 2 files still use the alias name; the CONSOLE
+> (`src/next/**`) holds **grey 0/0 · ink 113/27 · literal 0/0** — **zero** legacy grey and **zero** literal
+> sites, because WAVE 3m repointed all 1,746 grey and 279 literal sites onto the console's OWN declared
+> classes in `src/next/next.css` at EXACTLY the values they already compiled to (so no pixel moved). Its 113
+> remaining `ink-*` sites are the console naming its surfaces by the ALIAS rather than by `surface-*`; they
+> stay counted, and they are what the ratchet still constrains.
+>
+> **§RESOLVED 2026-11-25 — THE CAVEAT THAT STOOD HERE IS CLEARED, AND ITS HISTORY IS KEPT.** The block that
+> was here recorded two things that are no longer true and would have become false claims about the product
+> had they been left standing:
+>   · it described the four-path subject exclusion in `scripts/measure-legacy-classes.mjs` as an
+>     **uncommitted** 12-line change to the Owner's work — that change is now COMMITTED, and
+>     `src/assets/images/` is no longer in the list at all because that folder was a byte-identical
+>     duplicate and was removed;
+>   · it described the ink metric as an **OPEN OWNER DECISION** — it has been decided and applied (above).
+> Its measured observation is preserved because it was true when written: with those four paths held OUT of
+> the subject the recorded figures were `grey=6/1 ink=970/139 literal=0/0`, and the grey and literal arms
+> were identical either way. The rule it taught stands: a record that silently depends on an uncommitted
+> change is a record nobody else can reproduce.
+
 >
 > **Re-measured 2026-11-20** during the brand redesign (the four supplied homepage
 > directions replaced the previous marketing composition, so the legacy-class count
@@ -933,6 +967,11 @@ Every row below was measured in this repository this session.
 > not legacy and this family cannot reach zero by migration. The definition is NOT
 > redefined here — changing what a metric counts must not be done quietly — it is recorded
 > as a decision in `PROJECT_STATUS.md` §BATCH 5a.
+>
+> **§DECIDED AND APPLIED 2026-11-25 — see the §REPOINTED note at the top of this section.** The decision this
+> §FINDING asked for has been taken and applied: the family is now `ink-N | brass-N`, the subject measures
+> `ink=127/29`, and T3 passes. The paragraph above is kept as the FINDING that led to it, not as the current
+> definition.
 >
 > **Re-measured again 2026-11-21 (§BATCH 5b — the remaining shared components):** grey moved
 > 2675 → **2401** sites across **92** files (−274) and ink 907 → **848** (−59), because the
@@ -998,11 +1037,39 @@ Every row below was measured in this repository this session.
 >
 > **§MEASURED-BATCH10-FINAL: method=scripts/measure-legacy-classes.mjs date=2026-10-19 grey=2866/126 ink=974/117 literal=0/0**
 >
-> **§DECISION-BATCH10-2: method=scripts/measure-legacy-classes.mjs date=2026-10-19 literal=0/0 border=0 text=0 bg=0 divide=0 ring=0 solid=0 tint=0 uncovered=0**
+> **§DECISION-BATCH10-2: method=scripts/measure-legacy-classes.mjs date=2026-11-25 literal=0/0 border=0 text=0 bg=0 divide=0 ring=0 solid=0 tint=0 uncovered=0**
 >
 > **§DECISION-BATCH10-2-FINAL: method=scripts/measure-legacy-classes.mjs date=2026-10-19 literal=0/0 border=0 text=0 bg=0 divide=0 ring=0 solid=0 tint=0 uncovered=0**
 >
 > **§MIGRATION COMPLETE (2026-10-19) — All 1,663 literal white/black class sites migrated to theme tokens. The force-patch block (§UI/UX WAVE 1 — LIGHT-SHELL TOKEN REMAP LAYER) has been DELETED from src/index.css as no literal sites remain. Ratchet ceilings updated to final measured figures (grey 2866/126, ink 974/117, literal 0/0).**
+>
+> **§CORRECTED 2026-11-25 (WAVE 3l) — THAT CLAIM WAS TRUE OF THE APPLICATION AND IS NOT TRUE OF THE WHOLE SUBJECT.** The
+> console (`src/next/**`, the AI Studio port, built in WAVES 2–3k during November 2026) declares its OWN design-token set
+> in `src/next/next.css` (`--color-next-canvas` · `--color-next-surface` · `--color-next-border` · `--color-next-ink` …)
+> and **uses none of it**: measured this session with the project's own method
+> (`node scripts/measure-legacy-classes.mjs`), the console authors **1,746 grey-family sites across 44 files** and
+> **279 literal `white`/`black` sites across 38 files** (`bg-white` 226 · `text-white` 53), while its ink-family usage is
+> **zero**. The application surface, measured the same way, holds **6 grey sites in 1 file** and **0 literal sites** — so
+> the application is inside its recorded ceiling and the console is what stands outside it. The force-patch block remains
+> deleted; **the console's own sites are the reason that is no longer safe to assume**, and the fix is named work:
+> migrate `src/next/**` onto its own declared `--color-next-*` tokens. **The migration is NOT complete for the whole
+> subject, and this document must not be read as saying it is.**
+>
+> **§UPDATED 2026-11-25 (WAVE 3m) — THE CONSOLE IS NOW MIGRATED, AND THE SENTENCE ABOVE IS ANSWERED.** Wave 3m
+> repointed **all 1,746 grey and 279 literal sites** in `src/next/**` onto the console's own classes, completing the
+> token set in `src/next/next.css` first with the missing ladder steps at EXACTLY the values they already compiled to
+> (`text-secondary` #3f3f46 · `text-ink-900` #18181b · `text-ink-800` #27272a · `text-quiet` #a1a1aa · `text-quieter`
+> #d4d4d8 · `text-on-dark` #ffffff · `bg-tint-strong` #e4e4e7 · `bg-ink-800/900/950` · `bg-scrim-30` ·
+> `bg-canvas-40…80` · `bg-tint-70/80` · `border-hairline-soft/bold` · `border-ink` · `border-ink-strong`), so **no
+> pixel moved**: proved by the measurement (grey 1746 → **0**, literal 279 → **0**), by `e2e/next-console-smoke.spec.ts`
+> (**6 passed**, every console screen rendering), and by a NEW gate `scripts/validate-next-console-tokens.mjs` that
+> makes the state permanent in both directions — **A**: the console's code authors zero grey-family and zero literal
+> sites (the project's OWN family regexes, imported, so no second definition); **C**: every console token the code
+> uses is DECLARED (the dead-class defect this project has already paid for once, when `text-strong` emitted no rule
+> in 97 files). **The whole subject now measures `grey=6/1 ink=912/136 literal=0/0`: grey and literal are AT their
+> ceilings, and the ONLY assertion still red is the ink arm — which WAVE 3m's own numbers show can never be reached
+> by migration, because the ink family counts `surface-*`, the destination of the migration it is supposed to
+> measure.** That is the open Owner decision below, now with its full evidence.
 >
 > **§SUB-BATCH 2 — THE COUNT WAS COUNTING PROSE, AND THAT IS FIXED AT SOURCE (2026-10-16).** The
 > first reader matched the **raw file text**, so a class NAMED IN A COMMENT counted as a call site.

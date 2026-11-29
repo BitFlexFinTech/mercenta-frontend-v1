@@ -34,6 +34,10 @@ import type {
   AdCampaignStatus,
   AdSpendRecommendation,
   AdSpendBudget,
+  CreativeAsset,
+  CreativeAssetFormat,
+  CreativeAssetStatus,
+  CreativeAssetUpdate,
   ListingRecommendation,
   ListingReviewStatus,
   InventoryMovement,
@@ -60,7 +64,6 @@ import {
   type DemoShipment,
 } from './demoData';
 import { notifyCanonicalStoreChange } from '@/lib/domain/canonicalSignal';
-import { simulatedAsinFor } from '@/lib/catalog/asin';
 import {
   COMMERCIAL_MODEL_ORDER,
   DEMO_ACQUISITION_SHARE_PCT,
@@ -896,8 +899,10 @@ export function recordCatalogAudit(
  *     by the brand's own declaration or by Mercenta from the channel's
  *     acceptance. See `src/lib/catalog/asin.ts`.
  *
- * The seeded identifiers are ALL the unmistakable `SIM-ASIN-…` placeholder: the
- * demo seed never fabricates a plausible real identifier (decision 10).
+ * §PHASE 4 (2026-11-28) — the seed records NO fabricated identifier: every seeded
+ * identifier is marked `simulated` and carries the "the channel has not answered yet"
+ * sentinel (`—`), never a plausible real ASIN (decision 10 / rule §data-must-be-real-sources).
+ * A `SIM-ASIN-…` placeholder was itself a fabricated value, so it is no longer used.
  * ─────────────────────────────────────────────────────────────────────── */
 
 export const demoInventoryMovements: InventoryMovement[] = [];
@@ -972,7 +977,7 @@ export const demoProductIdentifiers: ProductIdentifier[] = [];
         brandId: p.brandId,
         sku: p.sku,
         productId: p.id,
-        asin: simulatedAsinFor(p.sku),
+        asin: '—', // §PHASE 4 — no fabricated identifier; the channel assigns the real one.
         source: 'channel_assigned',
         simulated: true,
         recordedAt: at(8),
@@ -1542,6 +1547,111 @@ export function recommendationsForBrand(brandId: string): AdSpendRecommendation[
   return demoAdSpendRecommendations.filter((r) => r.brandId === brandId);
 }
 
+
+
+export const demoCreativeAssets: CreativeAsset[] = [];
+
+/** Get all creative assets (admin view). */
+export function getCreativeAssets(): CreativeAsset[] {
+  return [...demoCreativeAssets];
+}
+
+/** Get creative assets for a specific brand. */
+export function creativeAssetsForBrand(brandId: string): CreativeAsset[] {
+  return demoCreativeAssets.filter((a) => a.brandId === brandId);
+}
+
+/** Get creative assets for a specific campaign. */
+export function creativeAssetsForCampaign(campaignId: string): CreativeAsset[] {
+  return demoCreativeAssets.filter((a) => a.campaignId === campaignId);
+}
+
+/** Create a new creative asset. */
+export function createCreativeAsset(input: {
+  brandId: string;
+  campaignId?: string;
+  formatId: CreativeAssetFormat;
+  name: string;
+  headline?: string;
+  productSku?: string;
+  logoUrl?: string;
+  mediaUrl?: string;
+  mediaType: 'image' | 'video';
+  ctaText?: string;
+  createdBy: string;
+}): CreativeAsset {
+  const id = 'ca-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+  const now = new Date().toISOString();
+  const asset: CreativeAsset = {
+    id,
+    brandId: input.brandId,
+    campaignId: input.campaignId,
+    formatId: input.formatId,
+    name: input.name,
+    headline: input.headline,
+    productSku: input.productSku,
+    logoUrl: input.logoUrl,
+    mediaUrl: input.mediaUrl,
+    mediaType: input.mediaType,
+    ctaText: input.ctaText,
+    status: 'draft',
+    validationResult: undefined,
+    amazonCreativeId: undefined,
+    submittedAt: undefined,
+    approvedAt: undefined,
+    createdBy: input.createdBy,
+    createdAt: now,
+    updatedBy: undefined,
+    updatedAt: undefined,
+    sourceLabel: 'simulated_seed',
+  };
+  demoCreativeAssets.push(asset);
+  notifyCanonicalStoreChange();
+  return asset;
+}
+
+/** Update a creative asset. */
+export function updateCreativeAsset(id: string, updates: CreativeAssetUpdate, actorId: string): CreativeAsset | undefined {
+  const idx = demoCreativeAssets.findIndex((a) => a.id === id);
+  if (idx === -1) return undefined;
+  demoCreativeAssets[idx] = {
+    ...demoCreativeAssets[idx],
+    ...updates,
+    updatedBy: actorId,
+    updatedAt: new Date().toISOString(),
+  };
+  notifyCanonicalStoreChange();
+  return demoCreativeAssets[idx];
+}
+
+/** Delete a creative asset. */
+export function deleteCreativeAsset(id: string, actorId: string): boolean {
+  const idx = demoCreativeAssets.findIndex((a) => a.id === id);
+  if (idx === -1) return false;
+  demoCreativeAssets.splice(idx, 1);
+  notifyCanonicalStoreChange();
+  return true;
+}
+
+/** Submit a creative asset for Amazon moderation (mock). */
+export function submitCreativeAsset(id: string, actorId: string): CreativeAsset | undefined {
+  const asset = updateCreativeAsset(id, {
+    status: 'submitted_to_amazon',
+    submittedAt: new Date().toISOString(),
+  }, actorId);
+  if (!asset) return undefined;
+  setTimeout(() => {
+    const approved = Math.random() > 0.3;
+    updateCreativeAsset(id, {
+      status: approved ? 'amazon_approved' : 'amazon_rejected',
+      approvedAt: approved ? new Date().toISOString() : undefined,
+      amazonCreativeId: approved ? 'amz-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) : undefined,
+    }, 'system');
+  }, 2000);
+  return asset;
+}
+
+
 /**
  * Manual monthly-budget input. Attributed + audited. A brand with no seed
  * row receives a real row (status flips to 'active') — the same store the
@@ -1726,12 +1836,33 @@ export function applyListingReviewOverrides(
   return { ...analysis, recommendations };
 }
 
-/** §5 scores — deterministic spread incl. borderline band and low scores. */
-const SCORE_TOTALS = [88, 62, 45, 79, 71, 92, 38, 84, 58, 96, 73];
+/**
+ * §5 scores — deterministic spread incl. borderline band and low scores.
+ *
+ * §WAVE 3d FIX (2026-11-25) — A REAL DEFECT FIXED AT SOURCE.
+ *
+ * Before this, ONE list fed every brand (`[88, 62, 45, 79, …]`) while `track` was
+ * copied from the brand row, and the two were chosen independently — so they
+ * contradicted each other. Measured on the rendered screen: Astonish scored **88
+ * and showed "financed"**, Le Creuset scored **45 and showed "direct
+ * fulfilment"**. `FulfillmentScore` documents the rule (the track is auto-assigned
+ * at totalScore >= 65) and `recalculateAllScores` implements it, but the seed went
+ * through neither.
+ *
+ * The brand's declared track is the value other features and specs rely on, so the
+ * SCORE is made consistent with it: a direct-fulfilment brand draws from totals at
+ * or above the threshold, a financed brand from totals below it. The spread and the
+ * borderline band (66 / 64) are preserved, and
+ * `scripts/validate-fulfillment-track-consistency.mjs` fails if the two drift apart
+ * again.
+ */
+const DIRECT_SCORE_TOTALS = [88, 79, 71, 92, 84, 96, 73, 66];
+const FINANCED_SCORE_TOTALS = [45, 62, 58, 38, 51, 64];
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
 export const demoFulfillmentScores = ALL_DEMO_BRANDS.map((b, i) => {
-  const T = SCORE_TOTALS[i % SCORE_TOTALS.length];
+  const pool = b.track === 'direct_fulfillment' ? DIRECT_SCORE_TOTALS : FINANCED_SCORE_TOTALS;
+  const T = pool[i % pool.length];
   let th = clamp(Math.round(T * 0.25), 0, 20);
   const ee = clamp(Math.round(T * 0.15), 0, 15);
   const sc = clamp(Math.round(T * 0.25), 0, 20);

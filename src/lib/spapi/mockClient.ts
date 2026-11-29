@@ -36,7 +36,6 @@ import type {
   ShipmentRequestPayload,
   ShipmentRequestResult,
 } from './client';
-import { simulatedAsinFor } from '@/lib/catalog/asin';
 import { DEMO_PRODUCTS } from '@/data/demoData';
 import { declaredShipToParty } from '@/config/destinationFc';
 import { channelShipmentLabelsAvailability } from '@/config/shipping';
@@ -441,9 +440,10 @@ export function createMockSpApiClient(_transport?: FetchLike) {
       rejectionReason?: string;
       /**
        * §P8 — the identifier the channel returns when it ACCEPTS the product
-       * (decision 10). While this client is the mock, the value is the
-       * unmistakable `SIM-ASIN-…` placeholder so the platform never fabricates a
-       * plausible-looking identifier.
+       * (decision 10). §PHASE 4 (2026-11-28): this mock returns NO identifier —
+       * `asin` is `undefined` — because a mocked channel has not really assigned an
+       * ASIN, and the platform must never fabricate a plausible-looking one. The real
+       * client populates this field from the channel's own response.
        */
       asin?: string;
       error?: string;
@@ -461,7 +461,8 @@ export function createMockSpApiClient(_transport?: FetchLike) {
         };
       }
       if (st.polls >= 3) {
-        return { ok: true, status: 'live', asin: simulatedAsinFor(submissionId) };
+        // §PHASE 4 — no fabricated identifier. A real ASIN only exists once the channel answers.
+        return { ok: true, status: "live", asin: undefined };
       }
       if (st.polls === 2) return { ok: true, status: 'under_amazon_review' };
       return { ok: true, status: 'submitted' };

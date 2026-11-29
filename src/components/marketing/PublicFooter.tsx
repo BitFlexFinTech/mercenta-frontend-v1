@@ -1,7 +1,6 @@
 import {
   PUBLIC_COOKIE_SETTINGS_LABEL,
   PUBLIC_PROMISE,
-  PUBLIC_NAV,
   PUBLIC_FOOTER_COLUMNS,
   PUBLIC_COMPANY_NUMBER,
   PUBLIC_REGISTERED_OFFICE,
@@ -15,6 +14,13 @@ import { COMPANY_TAX_REGISTRATION } from '@/config/company';
 import { COOKIE_SETTINGS_EVENT } from '@/components/marketing/CookieNotice';
 import { BrandLockup } from '@/components/shared/BrandLockup';
 import { APPROVED_CATEGORIES } from '@/types';
+/**
+ * §PHASE 11 (2026-11-28, owner request) — THE FOOTER'S CATEGORIES ARE NOW LINKS.
+ * They were plain `<span>`s: ten names a visitor could read and not click. Each now links to its OWN page
+ * (`/categories/<slug>`), with the address read from the category owner — no slug is retyped here.
+ */
+import { CATEGORIES_PATH } from '@/lib/seo/publicRoutes';
+import { CATEGORY_PAGE_CONTENT } from '@/config/categoryGuides';
 
 /**
  * §BRAND REDESIGN (2026-11-19) — THE FOOTER, REBUILT TO THE APPROVED SPEC.
@@ -78,20 +84,26 @@ interface PublicFooterProps {
 
 export function PublicFooter({ onNavigate, onOpenPortal }: PublicFooterProps) {
   const linkClass =
-    'text-ds-label text-[var(--mr-text-muted)] hover:text-[var(--mr-accent)] transition-colors cursor-pointer block py-0.5 text-left';
+    'text-ds-label text-[var(--mr-band-text-muted)] hover:text-[var(--mr-accent)] transition-colors cursor-pointer block py-0.5 text-left';
 
   /**
    * §BATCH 2 GATE DEFECT FIXED AT SOURCE (2026-11-21) — EACH DESTINATION IS
    * PUBLISHED ONCE.
    *
-   * MEASURED DEFECT: `PUBLIC_NAV` legitimately offers "Category Specialization"
-   * in TWO groups (Solutions and Categories), so the footer — which renders every
-   * group's children — printed the same link twice. The browser spec
+   * MEASURED DEFECT: the menu offered "Category Specialization" in TWO groups
+   * (Solutions and Categories), so the footer — which renders every group's
+   * children — printed the same link twice. The browser spec
    * `e2e/public-chrome.spec.ts` caught it as a strict-mode violation; the static
    * validator could not, because it collects the referenced ids into a Set and a
    * Set collapses duplicates. A sitemap that lists one destination twice is a real
-   * defect (duplicate content, two tab stops for one page), so the footer now
-   * records what it has already published and skips a repeat.
+   * defect (duplicate content, two tab stops for one page), so the footer records
+   * what it has already published and skips a repeat.
+   *
+   * §PUBLIC SURFACES BATCH 2 (2026-11-27) — the duplicate GROUP is gone: the
+   * "Categories" group was deleted from `PUBLIC_NAV`, so today no group repeats
+   * that destination. The guard STAYS, and is not dead code: it is what stops a
+   * future duplicate from being published silently, which is the only way the
+   * footer can stay an unambiguous sitemap as the menu changes.
    *
    * The HEADER is deliberately unchanged: a menu may offer the same destination in
    * two places without being wrong. Only the footer, whose job is an exhaustive
@@ -100,13 +112,13 @@ export function PublicFooter({ onNavigate, onOpenPortal }: PublicFooterProps) {
   const renderedPages = new Set<string>();
 
   return (
-    <footer className="border-t border-hairline bg-[var(--mr-surface)]">
+    <footer className="border-t border-[var(--mr-band-hairline)] bg-[var(--mr-band-bg)]">
       <div className="mx-auto max-w-7xl px-6 py-14">
         {/* ── Brand column + the navigation groups ─────────────────────────── */}
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,320px)_1fr]">
           <div>
             <BrandLockup className="h-14 w-auto" variant="dark" />
-            <p className="mt-5 text-ds-label leading-relaxed text-[var(--mr-text-muted)]">
+            <p className="mt-5 text-ds-label leading-relaxed text-[var(--mr-band-text-muted)]">
               {PUBLIC_PROMISE}
             </p>
             <button
@@ -122,17 +134,19 @@ export function PublicFooter({ onNavigate, onOpenPortal }: PublicFooterProps) {
               if (column.kind === 'categories') {
                 return (
                   <div key={column.heading}>
-                    <h4 className="mb-3 font-mono text-ds-label uppercase tracking-[0.16em] text-[var(--mr-text-strong)]">
+                    <h4 className="mb-3 font-mono text-ds-label uppercase tracking-[0.16em] text-[var(--mr-band-text)]">
                       {column.heading}
                     </h4>
                     <div>
                       {APPROVED_CATEGORIES.map((cat) => (
-                        <span
+                        <a
                           key={cat}
-                          className="block py-0.5 text-ds-label text-[var(--mr-text-muted)]"
+                          href={`${CATEGORIES_PATH}/${CATEGORY_PAGE_CONTENT[cat].slug}`}
+                          data-category-link={cat}
+                          className="block py-0.5 text-ds-label text-[var(--mr-band-text-muted)] transition-colors hover:text-[var(--mr-band-text)] hover:underline"
                         >
                           {cat}
-                        </span>
+                        </a>
                       ))}
                     </div>
                   </div>
@@ -149,7 +163,7 @@ export function PublicFooter({ onNavigate, onOpenPortal }: PublicFooterProps) {
               if (children.length === 0) return null;
               return (
                 <div key={column.heading}>
-                  <h4 className="mb-3 font-mono text-ds-label uppercase tracking-[0.16em] text-[var(--mr-text-strong)]">
+                  <h4 className="mb-3 font-mono text-ds-label uppercase tracking-[0.16em] text-[var(--mr-band-text)]">
                     {column.heading}
                   </h4>
                   <div>
@@ -176,7 +190,7 @@ export function PublicFooter({ onNavigate, onOpenPortal }: PublicFooterProps) {
                 exact single-source-of-truth violation the model exists to
                 prevent. The model's column is now the only one. */}
             <div>
-              <h4 className="mb-3 font-mono text-ds-label uppercase tracking-[0.16em] text-[var(--mr-text-strong)]">
+              <h4 className="mb-3 font-mono text-ds-label uppercase tracking-[0.16em] text-[var(--mr-band-text)]">
                 Legal
               </h4>
               <div>
@@ -198,7 +212,7 @@ export function PublicFooter({ onNavigate, onOpenPortal }: PublicFooterProps) {
 
         {/* ── Trust and membership positions (6 + 1 reserved for AWRS) ─────── */}
         <div
-          className="mt-14 grid grid-cols-2 gap-px border border-hairline bg-[var(--mr-hairline)] sm:grid-cols-3 lg:grid-cols-7"
+          className="mt-14 grid grid-cols-2 gap-px border border-[var(--mr-band-hairline)] bg-[var(--mr-band-hairline)] sm:grid-cols-3 lg:grid-cols-7"
           data-testid="footer-trust-row"
         >
           {TRUST_POSITIONS.map((pos) => (
@@ -207,15 +221,15 @@ export function PublicFooter({ onNavigate, onOpenPortal }: PublicFooterProps) {
               data-testid={`footer-trust-${pos.id}`}
               className={
                 pos.reserved
-                  ? 'bg-[var(--mr-surface)] px-4 py-5 opacity-60'
-                  : 'bg-[var(--mr-surface)] px-4 py-5'
+                  ? 'bg-[var(--mr-band-bg)] px-4 py-5 opacity-60'
+                  : 'bg-[var(--mr-band-bg)] px-4 py-5'
               }
             >
-              <p className="font-mono text-ds-micro uppercase tracking-[0.14em] text-[var(--mr-text-muted)]">
+              <p className="font-mono text-ds-micro uppercase tracking-[0.14em] text-[var(--mr-band-text-muted)]">
                 {pos.label}
               </p>
               {pos.detail && (
-                <p className="mt-1.5 text-ds-label font-semibold leading-snug text-[var(--mr-text-strong)]">
+                <p className="mt-1.5 text-ds-label font-semibold leading-snug text-[var(--mr-band-text)]">
                   {pos.detail}
                 </p>
               )}
@@ -224,11 +238,11 @@ export function PublicFooter({ onNavigate, onOpenPortal }: PublicFooterProps) {
         </div>
 
         {/* ── Company disclosure ───────────────────────────────────────────── */}
-        <div className="mt-10 border-t border-hairline pt-8">
-          <p className="font-mono text-ds-label uppercase tracking-[0.16em] text-[var(--mr-text-strong)]">
+        <div className="mt-10 border-t border-[var(--mr-band-hairline)] pt-8">
+          <p className="font-mono text-ds-label uppercase tracking-[0.16em] text-[var(--mr-band-text)]">
             {publicCompanyLine()}
           </p>
-          <div className="mt-3 flex flex-col gap-1.5 text-ds-label text-[var(--mr-text-muted)]">
+          <div className="mt-3 flex flex-col gap-1.5 text-ds-label text-[var(--mr-band-text-muted)]">
             <span>
               {PUBLIC_JURISDICTION_LINE} · Company number {PUBLIC_COMPANY_NUMBER}
             </span>
@@ -248,11 +262,11 @@ export function PublicFooter({ onNavigate, onOpenPortal }: PublicFooterProps) {
           </div>
         </div>
 
-        <div className="mt-8 flex flex-col items-center gap-2 border-t border-hairline pt-6 text-center">
-          <p className="font-mono text-ds-micro uppercase tracking-[0.14em] text-[var(--mr-text-muted)]">
+        <div className="mt-8 flex flex-col items-center gap-2 border-t border-[var(--mr-band-hairline)] pt-6 text-center">
+          <p className="font-mono text-ds-micro uppercase tracking-[0.14em] text-[var(--mr-band-text-muted)]">
             Global Brands. UK Distribution. Smarter Growth.
           </p>
-          <p className="font-mono text-ds-micro text-[var(--mr-text-muted)]">
+          <p className="font-mono text-ds-micro text-[var(--mr-band-text-muted)]">
             &copy; {new Date().getFullYear()} Mercenta Partners Ltd. All rights reserved.
           </p>
         </div>

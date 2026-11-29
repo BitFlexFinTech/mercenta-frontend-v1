@@ -1,6 +1,0 @@
-{
-  "name": "Mercenta Partners",
-  "description": "Mercenta Partners operations console across wholesale retail, BWS, and talent commerce.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}

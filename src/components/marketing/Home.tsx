@@ -10,6 +10,7 @@ import {
 import { cn } from '@/utils/cn';
 import { LoadingState } from '@/components/ui';
 import { PRE_AUDIT_TESTIDS } from '@/config/ukMarketFit';
+import { useHomepageContent } from '@/data/queries';
 
 /**
  * §Wave 3 Part 5 — ONE owner for the public routes' Suspense loading state.
@@ -24,6 +25,14 @@ const SUSPENSE_FALLBACK = (
 );
 
 import { resolveRoute } from '@/lib/seo/publicRoutes';
+/**
+ * §PHASE 11 (2026-11-28) — THE TEN CATEGORY PAGES ARE RESOLVED, THEN RENDERED BY THEIR OWN COMPONENT.
+ * A category address is not a content-page id, so it is looked up through the SAME derivation the route
+ * rows were built from (`categoryRouteFor`), never pushed through the content-page map and hoped for.
+ */
+import { categoryRouteFor } from '@/lib/seo/publicRoutes';
+import type { CategoryGuide, CategoryPageContent } from '@/config/categoryGuides';
+import { CategoryPage } from '@/components/marketing/CategoryPage';
 import { applyRouteMetadata, metadataForPublicPage } from '@/lib/seo/routeMetadata';
 import { PrivacyPolicy } from '@/components/marketing/PrivacyPolicy';
 import { TermsOfService } from '@/components/marketing/TermsOfService';
@@ -196,10 +205,15 @@ function renderPublicPageBody(
   return null;
 }
 
-export function Home({ content: c = DEFAULT_HOMEPAGE_CONTENT }: { content?: HomepageContent } = {}) {
+export function Home({ content }: { content?: HomepageContent } = {}) {
   const { setEnvironment } = useApp();
   const { shellMode } = useTheme();
   const [publicView, setPublicView] = useState<PublicPage | null>(null);
+  /* §PHASE 11 — the resolved category page, when the address IS one (`/categories/<slug>`). */
+  const [category, setCategory] = useState<{
+    guide: CategoryGuide;
+    page: CategoryPageContent;
+  } | null>(null);
   // §Phase 15 — an address that names nothing renders the 404 view, not the homepage.
   const [notFound, setNotFound] = useState(false);
 
@@ -207,7 +221,13 @@ export function Home({ content: c = DEFAULT_HOMEPAGE_CONTENT }: { content?: Home
   // path chain that had to be kept in sync with robots.txt/sitemap by hand).
   useEffect(() => {
     const resolved = resolveRoute(window.location.pathname);
-    if (resolved.kind === 'public' && resolved.route.page !== 'home') {
+    /* §PHASE 11 — a category address renders ITS OWN page. Checked first, because a category id must never
+       be pushed through the content-page map: that map returns nothing for it and the visitor would get the
+       honest-404 fallback for a page that exists. */
+    const resolvedCategory = resolved.kind === 'public' ? categoryRouteFor(resolved.path) : null;
+    if (resolvedCategory) {
+      setCategory({ guide: resolvedCategory.guide, page: resolvedCategory.page });
+    } else if (resolved.kind === 'public' && resolved.route.page !== 'home') {
       setPublicView(resolved.route.page as PublicPage);
     } else if (resolved.kind === 'unknown') {
       // §Phase 15 — the SSOT says this address means nothing; show the 404.
@@ -245,10 +265,39 @@ export function Home({ content: c = DEFAULT_HOMEPAGE_CONTENT }: { content?: Home
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   useScrollReveal(!reducedMotion);
 
+  /**
+   * §PHASE 10 — THE PUBLIC HOMEPAGE RENDERS THE PUBLISHED COPY (real defect fixed).
+   *
+   * MEASURED DEFECT. `Home` rendered `DEFAULT_HOMEPAGE_CONTENT` — a constant — and never read what
+   * Super Admin published, so the Homepage Editor's Publish button had NO visible effect on the live
+   * page. The publish path itself was already built and already documented as feeding exactly this
+   * surface: `src/data/api.ts` (§Phase 7E) exposes `fetchHomepageContent` (live = last publish, else
+   * the canonical default) plus the publish-version notifier, and `src/data/queries.ts` composes them
+   * into `useHomepageContent()` — "so an already-mounted public Home refreshes without a page
+   * reload". `Home` simply never called it. This wires the surface to that ONE owner; nothing is
+   * re-derived here.
+   *
+   * PRECEDENCE, deliberately: an EXPLICIT `content` prop still WINS, so the editor's own preview keeps
+   * rendering its draft. With nothing published, `fetchHomepageContent` returns the canonical default,
+   * so the fallback is exactly what it was.
+   */
+  const homepageContentQuery = useHomepageContent();
+  const c: HomepageContent = content ?? homepageContentQuery.data?.live ?? DEFAULT_HOMEPAGE_CONTENT;
+
   // Conditional pages rendered as early return AFTER all hooks.
   // §Phase 15 — an unknown address shows the 404 view (never the homepage).
   if (notFound) {
     return <NotFound onNavigate={() => navigate('home')} onOpenPortal={openPortal} />;
+  }
+  if (category) {
+    return (
+      <CategoryPage
+        guide={category.guide}
+        page={category.page}
+        onNavigate={navigate}
+        onOpenPortal={openPortal}
+      />
+    );
   }
   if (publicView && publicView !== 'home') {
     /* §NAVIGATION REPAIR (2026-11-20) — A PAGE WITH NO CONTENT MUST NEVER BE BLANK.
@@ -277,13 +326,55 @@ export function Home({ content: c = DEFAULT_HOMEPAGE_CONTENT }: { content?: Home
 
   const rv = !reducedMotion ? 'reveal' : '';
 
+  /**
+   * §OWNER DECISION 2026-11-27 — THE MENU MATCHES THE PAGE IT SITS ON (option A).
+   *
+   * MEASURED DEFECT THIS CLOSES. The chrome follows the light/dark appearance, but a
+   * homepage DESIGN does not: Design E renders on its own dark canvas in BOTH
+   * appearances (probe: the design's first section measures rgb(0,0,0) in brand-dark and
+   * brand-light alike). So in the light appearance the menu was a WHITE bar pinned over a
+   * BLACK page — the owner's report, "the colours in the top menu are wrong". The menu's
+   * own text measured a clean 0 runs below the 4.5:1 floor in both appearances, so the
+   * fault was never its palette; it was that palette being the wrong one for the page.
+   *
+   * HOW. Two things, both scoped to this page only:
+   *   · the menu is told which surface it sits on (`surface="dark"`), which is how its
+   *     quiet "Request Partner Access" link gets a legible colour — the ONE element that
+   *     a token override could not reach (diagnosed: it resolved `--mr-text-faint` to the
+   *     light theme's #6B6B6B on the black bar, 3.94:1);
+   *   · the surface and text tokens are re-pointed for the menu's OWN subtree to the four
+   *     band values the footer uses — `--mr-band-*`, declared once in
+   *     `src/config/themes.ts` and pinned by `scripts/validate-theme-distinctness.mjs`
+   *     (white on the band 21:1, the muted step 8.53:1). The menu reads `var(--mr-*)`
+   *     like everything else, so scoping the variables covers its bar, its panel and its
+   *     labels without a second class set.
+   *
+   * SCOPE. Only `Home.tsx` wraps the nav this way. Every other public page keeps the
+   * appearance's chrome, because those pages DO follow it.
+   */
+  const homepageChromeTokens = {
+    '--mr-bg': 'var(--mr-band-bg)',
+    '--mr-text-strong': 'var(--mr-band-text)',
+    '--mr-text-muted': 'var(--mr-band-text-muted)',
+    '--mr-text-faint': 'var(--mr-band-text-muted)',
+    '--mr-hairline': 'var(--mr-band-hairline)',
+    '--mr-surface-overlay': 'var(--mr-band-bg)',
+  } as unknown as import('react').CSSProperties;
+
   return (
     <div
       data-shell-theme={shellMode}
       className="min-h-screen font-plex"
       style={{ backgroundColor: 'var(--mr-bg)' }}
     >
-      <PublicNav currentPage="home" onNavigate={navigate} onOpenPortal={openPortal} />
+      <div style={homepageChromeTokens}>
+        <PublicNav
+          currentPage="home"
+          onNavigate={navigate}
+          onOpenPortal={openPortal}
+          surface="dark"
+        />
+      </div>
 
       {/*
         §BRAND REDESIGN (2026-11-19) — THE HOMEPAGE IS NOW ONE OF FOUR DESIGNS.

@@ -107,7 +107,10 @@ export const PUBLIC_AUDIENCES: readonly PublicAudience[] = [
 /* ── 3. The four 1P Infrastructure services ("what we operate") ───────────────────────────────── */
 
 export interface PublicOutcome {
-  id: 'vendor-of-record' | 'import-compliance' | 'brand-registry' | 'pricing-governance';
+  /* §PHASE 11 — `commercial-growth` is the fifth way, taken from the module the live design already
+     renders (see PUBLIC_OUTCOMES below). It is an OUTCOME id only: it deliberately does NOT join the
+     `PublicLinkPage` union, because it has no page of its own to link to. */
+  id: 'vendor-of-record' | 'import-compliance' | 'brand-registry' | 'pricing-governance' | 'commercial-growth';
   title: string;
   body: string;
 }
@@ -132,6 +135,18 @@ export const PUBLIC_OUTCOMES: readonly PublicOutcome[] = [
     id: 'pricing-governance',
     title: 'Pricing Governance & Channel Integrity',
     body: 'We safeguard your brand equity and retail margins through strict RRP/MAP discipline, range curation, and proactive elimination of unauthorised grey-market erosion. Every deduction explained, every settlement transparent.',
+  },
+  /* §PHASE 11 (2026-11-28, owner request) — THE FIFTH WAY.
+     MEASURED DEFECT THIS CLOSES: the live homepage design renders FIVE modules (its own
+     `INFRASTRUCTURE`: wholesale · shipping · storage · retail-channel operations · commercial growth)
+     under a heading that said "Four ways to work with Mercenta", because this shared list held four.
+     The page contradicted itself. The fifth item below is not invented — it is the fifth module the live
+     page ALREADY displays, brought into the shared list so the heading, the model and every design agree.
+     Same rules as the other four: no figures, no channel named, no programme rule stated as fact. */
+  {
+    id: 'commercial-growth',
+    title: 'Commercial Growth & Range Development',
+    body: 'The range is planned, not assembled: pricing, positioning and the next products are agreed against what the UK market actually rewards, so the account builds a durable position rather than a one-off launch.',
   },
 ] as const;
 
@@ -335,7 +350,7 @@ export const PUBLIC_FAQ: readonly PublicFaqItem[] = [
   },
   {
     q: 'What stops being my job?',
-    a: `Four things. ${PUBLIC_OUTCOMES.map((o) => o.title).join(' · ')}.`,
+    a: `Five things. ${PUBLIC_OUTCOMES.map((o) => o.title).join(' · ')}.`,
   },
   {
     q: 'What stays mine?',
@@ -699,13 +714,14 @@ export const PUBLIC_NAV: readonly PublicNavGroup[] = [
       PUBLIC_LINK.partnerships,
     ],
   },
-  {
-    label: 'Categories',
-    page: PUBLIC_LINK.categorySpecialization.page,
-    children: [
-      PUBLIC_LINK.categorySpecialization,
-    ],
-  },
+  /* §PUBLIC SURFACES BATCH 2 (2026-11-27) — THE "CATEGORIES" GROUP IS DELETED FROM THE MENU.
+     It held ONE child, "Category Specialization", and that same destination is already
+     published by "Solutions" above — so the header offered the identical link in two
+     groups, which is what the owner saw as a duplicate. The PAGE is unchanged and still
+     reachable two ways: through "Solutions" in the header, and through the footer's
+     "Product Categories" column (which renders the ten approved categories from
+     `APPROVED_CATEGORIES`, not from a group). The `Categories` slot in the header was
+     therefore a second name for a link that already had one. */
   {
     label: 'Commercial',
     page: PUBLIC_LINK.commercialTerms.page,
@@ -736,14 +752,15 @@ export const PUBLIC_NAV: readonly PublicNavGroup[] = [
       PUBLIC_LINK.forBrands,
     ],
   },
-  {
-    label: 'Legal',
-    page: PUBLIC_LINK.privacy.page,
-    children: [
-      PUBLIC_LINK.privacy,
-      PUBLIC_LINK.terms,
-    ],
-  },
+  /* §PUBLIC SURFACES BATCH 2 (2026-11-27) — THE "LEGAL" GROUP IS DELETED FROM THE MENU.
+     Legal documents do not belong in a marketing menu: a visitor looking for them looks at
+     the FOOTER, and the header slot pushed a nav row that was already at its width limit.
+     Both pages remain reachable, and are asserted reachable, exactly as before:
+     `PublicFooter` renders its own Legal column from `PUBLIC_LINK.privacy` and
+     `PUBLIC_LINK.terms` plus the cookie-settings control, filtering those two pages out of
+     the model columns so they are never printed twice. `e2e/public-pages.spec.ts` still
+     renders and theme-checks both documents, now resolving their route from their own
+     owner rather than from the menu. */
 ] as const;
 
 /**
@@ -762,45 +779,56 @@ export type PublicFooterColumn =
   | { kind: 'links'; heading: string; links: readonly PublicNavLink[]; withCookieSettings?: boolean }
   | { kind: 'categories'; heading: string };
 
+/**
+ * §PUBLIC SURFACES BATCH 2 (2026-11-27) — A COLUMN IS REFERENCED BY NAME, NEVER BY POSITION.
+ *
+ * WHY THIS CHANGED. Every column below used to be read as `PUBLIC_NAV[0] … PUBLIC_NAV[8]`,
+ * and the comments immediately above record the defect that positional reads have ALREADY
+ * caused once: deleting a group shifted every index, Legal then appeared TWICE, and only
+ * `e2e/public-chrome.spec.ts` caught it. Batch 2 removed TWO groups from the menu (Legal and
+ * Categories), and the repoint above was its PREREQUISITE: with positional reads `PUBLIC_NAV[8]`
+ * would have become `undefined` and the footer would have crashed on EVERY public page.
+ * A SECOND trap replaced the first, and it is sharper: `navGroup()` THROWS at module load for a
+ * name that is not there, so the Legal group and its column had to be removed in the SAME change
+ * (the column is now rendered by the footer directly — see its note below).
+ *
+ * `navGroup()` fails LOUDLY rather than yielding `undefined`, so a future rename is a named
+ * error at first render, not a silently missing column.
+ */
+function navGroup(label: string): PublicNavGroup {
+  const found = PUBLIC_NAV.find((group) => group.label === label);
+  if (!found) {
+    throw new Error(
+      `PUBLIC_NAV has no group named "${label}" — a rename must update PUBLIC_FOOTER_COLUMNS in the same change.`
+    );
+  }
+  return found;
+}
+
+/** One footer link column, read from its menu group BY NAME. */
+function navColumn(label: string): PublicFooterColumn {
+  const group = navGroup(label);
+  return { kind: 'links', heading: group.label, links: group.children };
+}
+
 export const PUBLIC_FOOTER_COLUMNS: readonly PublicFooterColumn[] = [
-  { kind: 'links', heading: PUBLIC_NAV[0].label, links: PUBLIC_NAV[0].children },
-  { kind: 'links', heading: PUBLIC_NAV[1].label, links: PUBLIC_NAV[1].children },
-  { kind: 'links', heading: PUBLIC_NAV[2].label, links: PUBLIC_NAV[2].children },
-  { kind: 'links', heading: PUBLIC_NAV[3].label, links: PUBLIC_NAV[3].children },
-  /**
-   * §BATCH 2 GATE DEFECT FIXED AT SOURCE (2026-11-21) — PUBLIC_NAV[4]
-   * ("Categories") IS NOT A FOOTER COLUMN.
-   *
-   * MEASURED DEFECT: that group's ONLY child is "Category Specialization", which
-   * is already listed under PUBLIC_NAV[2] ("Solutions"). Rendering both groups in
-   * the footer therefore printed the same link twice — one destination, two tab
-   * stops, duplicate content — and `e2e/public-chrome.spec.ts` failed on the
-   * strict-mode violation. The static validator could not see it because it
-   * collects the referenced ids into a Set.
-   *
-   * The approved footer shape is EIGHT link columns plus the ten product
-   * categories; this group's destination is already published by Solutions, so
-   * the footer now renders exactly eight. The HEADER keeps all nine groups — a
-   * menu may surface a destination in two places, a sitemap may not.
-   */
-  { kind: 'links', heading: PUBLIC_NAV[5].label, links: PUBLIC_NAV[5].children },
-  { kind: 'links', heading: PUBLIC_NAV[6].label, links: PUBLIC_NAV[6].children },
-  { kind: 'links', heading: PUBLIC_NAV[7].label, links: PUBLIC_NAV[7].children },
+  navColumn('Platform'),
+  navColumn('Retail Infrastructure'),
+  navColumn('Solutions'),
+  navColumn('Company'),
+  /* The "Categories" group is deliberately NOT a column here — see the §BATCH 2 GATE
+     DEFECT note above: its only child is already published by "Solutions". */
+  navColumn('Commercial'),
+  navColumn('Resources'),
+  navColumn('Explore'),
   { kind: 'categories', heading: 'Product Categories' },
-  /**
-   * §NAVIGATION REPAIR (2026-11-20) — LEGAL IS NOW READ FROM THE MODEL.
-   *
-   * The footer used to index groups 0–8 AND then add a hand-built "Legal" column
-   * out of `PUBLIC_LINK.privacy` / `PUBLIC_LINK.terms`. That worked only while
-   * the model had TEN groups, with Legal at index 9. Deleting the duplicate
-   * "Platform Tools" group left Legal at index 8, so it appeared TWICE — once
-   * from the index and once from the hand-built column.
-   *
-   * `validate-e6-brand-surfaces`' "the header and the footer publish the SAME
-   * label for every shared route" assertion caught it. Legal is now read from its
-   * single owner like every other column, so the two surfaces cannot disagree.
-   */
-  { kind: 'links', heading: PUBLIC_NAV[8].label, links: PUBLIC_NAV[8].children },
+  /* §PUBLIC SURFACES BATCH 2 (2026-11-27) — THE "Legal" COLUMN IS NO LONGER READ FROM A GROUP.
+     The header's Legal group is deleted (see PUBLIC_NAV above), so there is no group left to read
+     it from. Nothing a visitor sees changes: `PublicFooter` has ALWAYS rendered its Legal column
+     directly from `PUBLIC_LINK.privacy`, `PUBLIC_LINK.terms` and the cookie-settings control, and
+     it filters those two pages out of the model columns precisely because that hand-built column
+     already publishes them. A model column here was therefore a second copy of a column that was
+     filtered out at render time — reading it from a menu group was the duplicate. */
 ] as const;
 
 /** The control that re-opens the cookie notice after it has been answered. */
