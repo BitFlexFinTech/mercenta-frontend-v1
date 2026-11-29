@@ -126,7 +126,6 @@ import { declaredShipToParty, destinationLabelForPo } from '@/config/destination
 import { REQUIRED_SUBMISSION_FIELDS } from '@/lib/catalog/productCompleteness';
 import { createSPApiClientForConnection } from '@/lib/spapi';
 import { spApiConnectionCredentials } from '@/integrations/connections';
-import { DEFAULT_HOMEPAGE_CONTENT, normaliseHomepageContent, type HomepageContent } from '@/config/homepageContent';
 import {
   demoAdSpend,
   demoBrands,
@@ -2980,96 +2979,19 @@ export function fetchCatalogSubmissions() {
 }
 
 
-/* ── §12 Homepage content (draft/publish) ───────────────────────────── */
+/* §PHASE A3-2b (2026-11-29) — THE HOMEPAGE-CONTENT CMS IS REMOVED.
+ *
+ * This block was the draft/publish data layer for the PUBLIC marketing homepage
+ * (`fetchHomepageContent` · `saveHomepageDraft` · `publishHomepageContent` and the
+ * live-refresh bridge they used). The shop-front LEFT this store, so there is no
+ * public homepage to edit and no admin Homepage Editor to drive it: the whole
+ * layer, its `homepage_content` reads and writes, and the two config owners behind
+ * it (`src/config/homepageContent.ts`, `src/config/homepageDesign.ts`) are gone.
+ * The `homepage_content` TABLE remains in migration 001 as schema history — a
+ * migration is never rewritten — but nothing in this store reads or writes it. */
 
-const homepageState: { draft: HomepageContent | null; live: HomepageContent | null } = { draft: null, live: null };
 
-/* §Phase 7E — demo-mode live-refresh bridge. The public Home surface (HomeShell)
- * subscribes to this version counter via the same module-level listener pattern
- * TourEngine uses for tour progress. Publishing bumps the version so any mounted
- * consumer re-fetches the live copy through the normal React Query path — no
- * polling, no websockets, no backend, and no change to the content API contract. */
-let homepageLiveVersion = 0;
-const homepageLiveListeners = new Set<() => void>();
 
-export function getHomepageLiveVersion(): number {
-  return homepageLiveVersion;
-}
-
-/** Subscribe to publish events; returns an unsubscribe function. */
-export function subscribeHomepageLive(fn: () => void): () => void {
-  homepageLiveListeners.add(fn);
-  return () => {
-    homepageLiveListeners.delete(fn);
-  };
-}
-
-function notifyHomepageLiveChanged(): void {
-  homepageLiveVersion++;
-  homepageLiveListeners.forEach((fn) => fn());
-}
-
-export async function fetchHomepageContent(): Promise<{
-  live: HomepageContent;
-  draft: HomepageContent | null;
-}> {
-  if (supabase) {
-    const { data, error } = await supabase
-      .from('homepage_content')
-      .select('content')
-      .order('updated_at', { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    if (error) {
-      console.warn('[api] Supabase query failed for "homepage_content", using demo fallback:', error.message);
-    } else if (data?.content) {
-      /**
-       * §UI/UX Wave 2 completion — REAL DEFECT FIXED. This used to return the raw
-       * persisted payload. Migration 001 seeds `homepage_content` as
-       * `'{}'::jsonb`, and `Home` reads the content model UNGUARDED, so a
-       * Supabase-configured deployment rendered the public homepage from `{}`
-       * and threw. The persisted payload is now normalised onto the canonical
-       * model at this single seam, so a partial/legacy row can never produce a
-       * partial render (see `normaliseHomepageContent`).
-       */
-      return {
-        live: normaliseHomepageContent(data.content),
-        draft: homepageState.draft ? normaliseHomepageContent(homepageState.draft) : null,
-      };
-    }
-  }
-  // Seed/demo mode: live copy reflects the last in-session publish, otherwise
-  // the canonical default; drafts are held in session.
-  return {
-    live: structuredClone(homepageState.live ?? DEFAULT_HOMEPAGE_CONTENT),
-    draft: homepageState.draft ? structuredClone(homepageState.draft) : null,
-  };
-}
-
-export async function saveHomepageDraft(content: HomepageContent): Promise<void> {
-  homepageState.draft = structuredClone(content);
-}
-
-/** Publish promotes the draft to live copy. Returns the new live content. */
-export async function publishHomepageContent(
-  content?: HomepageContent
-): Promise<HomepageContent> {
-  const toPublish = content ?? homepageState.draft;
-  if (!toPublish) throw new Error('[api] nothing to publish — save a draft first');
-  homepageState.draft = null;
-  homepageState.live = structuredClone(toPublish);
-  notifyHomepageLiveChanged();
-  if (supabase) {
-    const { error } = await supabase
-      .from('homepage_content')
-      .upsert(
-        { id: '00000000-0000-0000-0000-000000000001', content: toPublish as unknown as Record<string, unknown>, updated_at: new Date().toISOString() },
-        { onConflict: 'id' }
-      );
-    if (error) console.warn('[api] Supabase write failed for "homepage_content", using demo fallback:', error.message);
-  }
-  return structuredClone(toPublish);
-}
 
 
 

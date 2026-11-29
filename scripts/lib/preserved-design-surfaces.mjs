@@ -37,8 +37,10 @@ export const PRESERVED_DESIGN_SURFACES = Object.freeze([
   'src/components/lovable/',
   /** The original Lovable copy (TAGLINE, NAV, INFRASTRUCTURE, CATEGORIES, …). */
   'src/content/',
-  /** The original Lovable Concept 3 homepage module, delivered whole. */
-  'src/components/marketing/home/DesignE.tsx',
+  /* §PHASE A3-2b (2026-11-29) — REPOINTED: the entry for the Lovable Concept 3
+     homepage (`src/components/marketing/home/DesignE.tsx`) is REMOVED with the file.
+     The shop-front — and that homepage with it — left this store, so there is no
+     preserved design source here for a token gate to exclude. */
 ]);
 
 /**

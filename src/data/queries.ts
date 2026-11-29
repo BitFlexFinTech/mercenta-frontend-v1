@@ -30,9 +30,6 @@ import {
   fetchShipmentsPaginated,
   fetchMessagesPaginated,
   fetchAuditLogPaginated,
-  fetchHomepageContent,
-  getHomepageLiveVersion,
-  subscribeHomepageLive,
 } from './api';
 import type { ListQueryOptions } from './api';
 import {
@@ -249,21 +246,9 @@ export function useCanonicalQuerySync(): void {
  * promotes a new live copy, so an already-mounted public Home refreshes
  * without a page reload.
  */
-function useHomepageLiveVersion(): number {
-  const [version, setVersion] = useState(getHomepageLiveVersion());
-  useEffect(() => subscribeHomepageLive(() => setVersion(getHomepageLiveVersion())), []);
-  return version;
-}
-
-/** Live/draft homepage content, keyed by publish version for instant refresh. */
-export function useHomepageContent() {
-  const version = useHomepageLiveVersion();
-  return useQuery({
-    queryKey: ['homepage-content', version],
-    queryFn: fetchHomepageContent,
-    staleTime: STALE_TIME,
-  });
-}
+/* §PHASE A3-2b (2026-11-29) — THE HOMEPAGE-CONTENT HOOK IS REMOVED with the public
+ * homepage it fed. `useHomepageContent` / `useHomepageLiveVersion` existed only for
+ * the public Home surface (`HomeShell`) and the admin Homepage Editor, both gone. */
 
 /* ─────────────────────────────────────────────────────────────────────────────
  * §VERTICAL DEMO DATA (2026-11-28) — BWS and Talent Commerce, ADDITIVE.

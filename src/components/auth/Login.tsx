@@ -1,16 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useApp } from '@/context/GlobalStateContext';
-import { BRAND_NAME } from '@/config/brand';
+import { BRAND_NAME, SHOPFRONT_ORIGIN } from '@/config/brand';
 import { ALL_DEMO_BRANDS, DEMO_LOGIN_BRAND_IDS } from '@/data/demoData';
 import { approvedApplicationBrands } from '@/data/applicationStore';
 import { BrandMark } from '@/components/shared/BrandMark';
 import { cn } from '@/utils/cn';
 import type { Environment, SessionRole } from '@/types';
 import { environmentMode, subscribeEnvironment } from '@/config/environment';
-import { PartnerApplicationForm, ApplicationReceived } from './PartnerApplicationForm';
 import { RealSignIn } from './RealSignIn';
 import {
-  ArrowLeft,
   Building2,
   ShieldCheck,
   ArrowRight,
@@ -76,10 +74,7 @@ const OPS_LOGINS: {
 ];
 
 export function Login() {
-  const { signIn, setEnvironment, activateDemoBrand, activateOnboardingBrand, authMode } =
-    useApp();
-  const [showForm, setShowForm] = useState(false);
-  const [appSubmitted, setAppSubmitted] = useState(false);
+  const { signIn, activateDemoBrand, activateOnboardingBrand, authMode } = useApp();
   const [isDemo, setIsDemo] = useState(() => environmentMode() === 'demo');
   useEffect(() => subscribeEnvironment(() => setIsDemo(environmentMode() === 'demo')), []);
 
@@ -170,26 +165,9 @@ export function Login() {
     );
   }
 
-  if (appSubmitted) {
-    return <ApplicationReceived onBack={() => { setAppSubmitted(false); setShowForm(false); }} />;
-  }
-
-  if (showForm) {
-    return <PartnerApplicationForm onBack={() => setShowForm(false)} onSubmitted={() => setAppSubmitted(true)} />;
-  }
-
   return (
     <div className="min-h-screen bg-surface flex flex-col items-center justify-center px-4 py-10">
       <div className="w-full max-w-4xl">
-        {/* Back to home */}
-        <button
-          onClick={() => setEnvironment('home')}
-          className="flex items-center gap-2 text-xs text-muted hover:text-strong transition-colors mb-8"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          Back to Home
-        </button>
-
         {/* Logo */}
         <div className="text-center mb-8">
           <div className="inline-flex items-center gap-2 mb-3">
@@ -285,17 +263,26 @@ export function Login() {
           })}
         </div>
 
-        {/* Request Partner Access */}
+        {/* Request Partner Access
+            §PHASE A3-2b (2026-11-29) — REPOINTED TO THE SHOP-FRONT. Decision D3
+            places the partner application on the PUBLIC SITE (it is a sales
+            enquiry, and it must keep working while the platform itself is shut —
+            §PHASE A5). This screen used to render the whole application form
+            INLINE, i.e. a second copy of the shop-front's form inside the
+            platform. That inline form is removed with the shop-front; this is now
+            a plain link OUT to the shop-front's own address, which is the ONE place
+            the enquiry is made. */}
         <div className="mt-8 text-center">
-          <button
-            onClick={() => setShowForm(true)}
+          <a
+            href={`${SHOPFRONT_ORIGIN}/`}
             className="inline-flex items-center gap-2 bg-accent-500 hover:bg-accent-600 text-on-accent font-medium px-6 py-3 rounded-ds-md transition-colors"
           >
             <UserPlus className="w-4 h-4" />
             Request Partner Access
-          </button>
+          </a>
           <p className="text-xs text-faint mt-2">
-            Don&apos;t have an account? Apply to distribute through {BRAND_NAME}&apos;s UK wholesale network
+            Don&apos;t have an account? Apply on the {BRAND_NAME} website to distribute through our UK
+            wholesale network
           </p>
         </div>
 

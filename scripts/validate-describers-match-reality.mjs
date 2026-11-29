@@ -62,8 +62,8 @@ test(
   shellsPresent.join(', ')
 );
 test(
-  'the discovery is real: the three live shells exist on disk',
-  ['AdminShell', 'BrandShell', 'HomeShell'].every((s) => shellsPresent.includes(s)),
+  'the discovery is real: the two live shells exist on disk',
+  ['AdminShell', 'BrandShell'].every((s) => shellsPresent.includes(s)),
   shellsPresent.join(', ')
 );
 test(

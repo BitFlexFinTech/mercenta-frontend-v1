@@ -203,14 +203,15 @@ let apiCounter = 100;
  *    refresh, a bookmark or a link lands on the sign-in screen and STAYS there.
  *    `parseProductPath` still returns `null` for it (it is not a product address),
  *    so this case has to be resolved before the product parse below.
- * 4. A PUBLIC address (`/`, `/faq`, …) stays public — `/` IS the marketing
- *    homepage, and a signed-in tab must never turn it into a portal. The session
- *    is retained in memory, so Back/Forward (or any product link) re-enters it.
- *    §PHASE A3-2a (2026-11-29) — SIGNING OUT now returns to the SIGN-IN entry
- *    rather than to `/`: a session-less visitor at the platform belongs at the
- *    sign-in address (D1). `/` itself still renders the marketing homepage, and
- *    the shop-front is still inside this store — that is §PHASE A3-2b, the
- *    recorded next work: see `docs/PLATFORM_SPLIT_AND_LAUNCH_PLAN_2026-11-29.md`.
+ * 4. EVERY OTHER ADDRESS (`/`, or any path that is not a product path) resolves to
+ *    the LOGIN entry, and the address is NORMALISED to `/login` (§PHASE A3-2b,
+ *    2026-11-29). This store serves no public site — the marketing site is the
+ *    shop-front, a different store — so `/` has nothing else to be: the platform's
+ *    front door IS the sign-in screen (decision D1). A RESTORED SESSION IS KEPT IN
+ *    MEMORY, so Back/Forward (or any product link) re-enters it; the stored session
+ *    is re-validated on restore exactly as on every other path.
+ *    §PHASE A3-2a (2026-11-29) — SIGNING OUT also returns here (the sign-in
+ *    address), never to `/`.
  */
 interface InitialRuntime {
   environment: Environment;
@@ -249,10 +250,16 @@ function resolveInitialRuntime(): InitialRuntime {
     return { environment: 'login', session: restored?.session ?? null, role: restored?.role ?? null };
   }
 
+  /**
+   * §PHASE A3-2b (2026-11-29) — EVERY NON-PRODUCT ADDRESS LANDS ON THE SIGN-IN
+   * ENTRY. This store serves no public site, so `/` (or any other unrecognised
+   * address) has nothing else to be: the platform's front door IS the sign-in
+   * screen (D1). A RESTORED SESSION IS KEPT IN MEMORY — so Back/Forward (or a
+   * product link) still re-enters it — and is re-validated on restore exactly as
+   * on every other path. Nothing is fabricated.
+   */
   if (!declared) {
-    return restored
-      ? { environment: 'home', session: restored.session, role: restored.role }
-      : { environment: 'home', session: null, role: null };
+    return { environment: 'login', session: restored?.session ?? null, role: restored?.role ?? null };
   }
   if (restored && canAccessEnvironment(restored.session!.tier, declared.environment)) {
     return { ...restored, environment: declared.environment };
@@ -274,20 +281,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
    * §RUNTIME PARITY (R1) — the ONE writer of the address bar's product prefix.
    *
    * `setEnvironment` is a real navigation now: entering a product environment
-   * writes its address (`/admin/overview`, `/brand/overview`),
-   * keeping the requested view when the address already declares that
-   * environment (a deep link / a refresh). Going home writes `/`, and the login
-   * entry deliberately leaves any product deep link in place so the requested
-   * destination renders after the one-click demo login.
+   * writes its address (`/admin/overview`, `/brand/overview`), keeping the
+   * requested view when the address already declares that environment (a deep
+   * link / a refresh). The login entry writes `/login` unless a product deep link
+   * is in place — the one-click demo login must still land on the requested
+   * destination.
+   *
+   * §PHASE A3-2b (2026-11-29) — the old `'home'` branch (which wrote `/`) is
+   * REMOVED with the environment it served. There is no `'home'` destination any
+   * more: the sign-in entry IS the platform's front door.
    */
   const syncAddressForEnvironment = useCallback((env: Environment) => {
     if (typeof window === 'undefined') return;
-    if (env === 'home') {
-      if (window.location.pathname !== '/') {
-        window.history.pushState({ environment: 'home' }, '', '/');
-      }
-      return;
-    }
     /**
      * §PHASE A3 (2026-11-29) — the sign-in entry HAS an address now, so a refresh
      * returns to the screen the visitor is looking at instead of dropping them on
@@ -318,13 +323,32 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
 
   /**
-   * §RUNTIME PARITY (R2) — remember the session so a refresh returns to the
-   * SAME product environment instead of silently signing the user out. The
-   * value is re-validated on restore (see `sessionPersistence`); a public
-   * entry state is never persisted.
+   * §PHASE A3-2b (2026-11-29) — NORMALISE THE COLD-LOAD ADDRESS TO THE SCREEN IT
+   * SHOWS. A non-product path (`/`, or any address this store does not serve)
+   * shows the sign-in entry, but the address bar used to be left untouched — so
+   * the address and the screen disagreed, and a refresh was the only way to see
+   * which was right. `replaceState` (not `pushState`): this corrects the ENTRY
+   * address, it is not a navigation the visitor should be able to go Back to.
+   * A PRODUCT DEEP LINK IS NEVER TOUCHED — that is the one-click demo login's
+   * whole contract.
    */
   useEffect(() => {
-    if (environment === 'home' || environment === 'login') return;
+    if (typeof window === 'undefined') return;
+    const path = window.location.pathname;
+    if (!isLoginPath(path) && !parseProductPath(path)) {
+      window.history.replaceState({ environment: 'login' }, '', LOGIN_PATH);
+    }
+    /* Runs once on mount: the bootstrap screen was already resolved from this address. */
+  }, []);
+
+  /**
+   * §RUNTIME PARITY (R2) — remember the session so a refresh returns to the
+   * SAME product environment instead of silently signing the user out. The
+   * value is re-validated on restore (see `sessionPersistence`); the sign-in
+   * entry is never persisted.
+   */
+  useEffect(() => {
+    if (environment === 'login') return;
     writePersistedSession(toPersistedSession(environment, session, role));
   }, [environment, session, role]);
 
@@ -338,10 +362,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (typeof window === 'undefined') return;
       const declared = parseProductPath(window.location.pathname);
       if (!declared) {
-        /* §PHASE A3 (2026-11-29) — `/login` is an address now: Back/Forward to it
-           must land on the sign-in entry, not fall through to the marketing
-           homepage. Every other non-product path is unchanged. */
-        setEnvironmentState(isLoginPath(window.location.pathname) ? 'login' : 'home');
+        /* §PHASE A3-2b (2026-11-29) — every non-product path IS the sign-in entry
+           now: `/` and `/login` both land there. The old fall-through to the
+           marketing homepage is removed with the environment it named. */
+        setEnvironmentState('login');
         return;
       }
       const tier = session?.tier ?? null;

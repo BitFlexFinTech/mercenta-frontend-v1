@@ -96,8 +96,6 @@
 .bg-popover\/70{background-color:color-mix(in srgb, var(--mr-surface-overlay) 70%, transparent)}
 .bg-surface-overlay\/70{background-color:color-mix(in srgb, var(--mr-surface-overlay) 70%, transparent)}
 .border-border\/50{border-color:color-mix(in srgb, var(--mr-hairline) 50%, transparent)}
-.border-accent\/60{border-color:color-mix(in srgb, var(--mr-accent) 60%, transparent)}
-.border-stamp\/60{border-color:color-mix(in srgb, var(--mr-state-critical) 60%, transparent)}
 .bg-red-500\/50{background-color:color-mix(in srgb, var(--mr-state-critical) 50%, transparent)}
 .bg-amber-500\/50{background-color:color-mix(in srgb, var(--mr-accent) 50%, transparent)}
 .bg-amber-500\/20{background-color:color-mix(in srgb, var(--mr-accent) 20%, transparent)}
@@ -338,6 +336,7 @@
 .border-accent\/20{border-color:color-mix(in srgb, var(--mr-accent) 20%, transparent)}
 .border-accent\/25{border-color:color-mix(in srgb, var(--mr-accent) 25%, transparent)}
 .border-accent\/50{border-color:color-mix(in srgb, var(--mr-accent) 50%, transparent)}
+.border-accent\/60{border-color:color-mix(in srgb, var(--mr-accent) 60%, transparent)}
 .border-accent\/70{border-color:color-mix(in srgb, var(--mr-accent) 70%, transparent)}
 .border-accent\/80{border-color:color-mix(in srgb, var(--mr-accent) 80%, transparent)}
 .border-accent\/90{border-color:color-mix(in srgb, var(--mr-accent) 90%, transparent)}

@@ -16,9 +16,12 @@
  *   · the formatting of a locale not declared supported is REFUSED and the declared
  *     default is used instead, with the reason noted.
  *
- * It NEVER re-derives a route: the canonical public routes come from the SEO foundation
- * (`src/lib/seo/publicRoutes.ts`), the canonical markets from the acquisition owner, and
- * the canonical suggestions from the localisation owner.
+ * It NEVER re-derives a route: the canonical markets come from the acquisition owner
+ * and the canonical suggestions from the localisation owner. §PHASE A3-2b (2026-11-29)
+ * — REPOINTED: the public route registry it also read is GONE. The shop-front left
+ * this store, so this platform serves NO public route; the hreflang rule below is
+ * therefore kept as the fail-closed statement it always was — every path here is
+ * refused an alternate, because an alternate exists only for an indexable page.
  */
 import {
   COUNTRY_LOCALISATION_SUGGESTIONS,
@@ -46,7 +49,6 @@ import {
   type LocalizedUrlStrategy,
   type MarketMessagingSlot,
 } from '@/config/localisationSeo';
-import { canonicalUrlForPublicPage, PUBLIC_ROUTES, resolveRoute } from '@/lib/seo/publicRoutes';
 import { SOURCE_MARKETS } from '@/lib/intelligence/acquisitionStrategy';
 import { isSupportedLocale } from './resolveLocalisation';
 
@@ -83,29 +85,18 @@ export interface HreflangDecision {
  * `x-default` — which self-references the served default, never an invented page.
  */
 export function buildHreflangAlternates(pathname: string): HreflangDecision {
-  const resolved = resolveRoute(pathname);
-  if (resolved.kind !== 'public') {
-    return {
-      path: resolved.path,
-      public: false,
-      canonicalUrl: null,
-      alternates: [],
-      xDefault: null,
-      refused: 'HREFLANG_ROUTE_NOT_PUBLIC',
-      reason: LOCALISATION_SEO_REFUSALS.routeNotPublic,
-    };
-  }
-  const href = canonicalUrlForPublicPage(resolved.route.page);
-  const alternates: HreflangAlternate[] = SERVED_CONTENT_LOCALES.map((locale) => ({ hreflang: locale, href }));
-  alternates.push({ hreflang: HREFLANG_X_DEFAULT, href });
+  /* §PHASE A3-2b (2026-11-29) — this store serves NO public route, so EVERY path is
+     refused: an alternate is emitted only for an indexable page, and there are none
+     here. The fail-closed rule is unchanged; only its input disappeared. */
+  const path = pathname.split('?')[0]?.split('#')[0] ?? pathname;
   return {
-    path: resolved.path,
-    public: true,
-    canonicalUrl: href,
-    alternates,
-    xDefault: href,
-    refused: null,
-    reason: `${resolved.path} is public, so it carries a self-referencing alternate for each served content locale plus x-default.`,
+    path: path === '' ? '/' : path,
+    public: false,
+    canonicalUrl: null,
+    alternates: [],
+    xDefault: null,
+    refused: 'HREFLANG_ROUTE_NOT_PUBLIC',
+    reason: LOCALISATION_SEO_REFUSALS.routeNotPublic,
   };
 }
 
@@ -180,15 +171,15 @@ export function buildLocalisationSeoSummary(): LocalisationSeoSummary {
       };
     });
 
-  const publicRouteAlternates = PUBLIC_ROUTES.map((r) => {
-    const decision = buildHreflangAlternates(r.path);
-    return {
-      path: r.path,
-      title: r.title,
-      alternates: decision.alternates,
-      xDefault: decision.xDefault ?? '',
-    };
-  });
+  /* §PHASE A3-2b (2026-11-29) — there are NO public routes in this store, so there are
+     no route alternates to summarise. Kept as an EMPTY list (never removed) so the
+     founder surface keeps its shape and states the truth: zero public routes here. */
+  const publicRouteAlternates: {
+    path: string;
+    title: string;
+    alternates: HreflangAlternate[];
+    xDefault: string;
+  }[] = [];
 
   // Prove the fail-closed route rule is live: a private and an unknown path are both refused.
   const refusedNonPublic = ['/admin', '/not-a-real-page'].filter(
