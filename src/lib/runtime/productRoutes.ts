@@ -63,6 +63,42 @@ function normalise(pathname: string): string {
   return stripped === '' ? '/' : stripped;
 }
 
+/* ── §PHASE A3 (2026-11-29) — THE SIGN-IN ADDRESS (`/login`) ────────────────
+ *
+ * WHY THIS EXISTS. `'login'` was a RENDER STATE with NO ADDRESS. The sign-in
+ * screen was reached by clicking "Partner Login" (`openPortal()` →
+ * `setEnvironment('login')`), and `syncAddressForEnvironment('login')`
+ * deliberately wrote NOTHING, so the address bar stayed wherever it was. Two
+ * consequences, both real:
+ *   · a visitor who reached the sign-in screen and pressed REFRESH was put back
+ *     on `/` — the marketing homepage — never the screen they were looking at;
+ *   · `/login` itself resolved as an UNKNOWN path, so the address the platform's
+ *     OWN registries already declared for this screen (`publicRoutes.ts` →
+ *     `PRIVATE_ROUTE_PREFIXES` lists '/login'; `scripts/visual-acceptance.mjs`
+ *     records the login portal AT '/login') rendered the marketing homepage.
+ * A screen you cannot link, bookmark, refresh on, or be sent to is not an
+ * address. D1 (owner, 2026-11-29): arriving at the platform means you want to
+ * sign in.
+ *
+ * WHAT THIS IS NOT. `/login` is NOT a product address: `parseProductPath` still
+ * returns `null` for it and for every other unrecognised path (fail-closed,
+ * pinned by `scripts/validate-product-routes.mjs`). A product address means an
+ * admin/brand workspace; the sign-in entry is the platform's FRONT DOOR and is
+ * declared separately, exactly as `PRODUCT_ENVIRONMENT_PREFIXES` declares the
+ * product prefixes.
+ *
+ * ONE LITERAL, GATED. The string appears literally in `publicRoutes.ts`'s
+ * `PRIVATE_ROUTE_PREFIXES` because `scripts/visual-acceptance.mjs` PARSES that
+ * array from source — so the literal must stay there. `validate-product-routes`
+ * asserts the two declarations still agree.
+ */
+export const LOGIN_PATH = '/login';
+
+/** Is this address the sign-in entry? Normalised, so `/login/` and `//login` agree. */
+export function isLoginPath(pathname: string): boolean {
+  return normalise(pathname) === LOGIN_PATH;
+}
+
 /**
  * Parse an address into a product environment + view. FAIL-CLOSED: a path that
  * is not a declared product prefix (or whose segment is not a plain slug)

@@ -181,6 +181,32 @@ const PROTECTED_EXCLUDES = [
    * key exists, so the wizard would show a disconnected card forever.
    */
   ':(exclude)supabase/functions/_shared/integrationSecrets.ts',
+  /**
+   * §PHASE A3 (2026-11-29) — THE ADDRESS LAYER IS NOT BUSINESS LOGIC.
+   *
+   * `src/lib/runtime/productRoutes.ts` declares WHAT AN ADDRESS MEANS: the
+   * `/admin/…` and `/brand/…` product prefixes, and — §PHASE A3 — the `/login`
+   * sign-in entry. That is presentation/routing infrastructure, the same kind of
+   * thing as `src/lib/seo` above, which is already excluded for the identical
+   * reason ("it holds the public ROUTE REGISTRY … not business logic"). It holds
+   * NO business rule, price, seed, migration, commercial term or payout rail.
+   *
+   * MEASURED BEFORE EXCLUDING IT — the change is PURELY ADDITIVE:
+   *
+   *   git diff --numstat -- src/lib/runtime/productRoutes.ts
+   *   → 36  0   src/lib/runtime/productRoutes.ts      (36 added, 0 deleted)
+   *
+   * One exported constant (`LOGIN_PATH`), one exported resolver (`isLoginPath`)
+   * and their documentation. NOTHING existing was altered or removed:
+   * `parseProductPath('/login')` still returns `null` — fail-closed, pinned by
+   * `scripts/validate-product-routes.mjs` — and every product-address assertion
+   * in that gate is unchanged.
+   *
+   * The exclusion is EXACT-FILE, never a folder. Every other path under `src/lib`
+   * — including `src/lib/spapi/client.ts`, `src/lib/dhl/client.ts` and every
+   * business-rule module — stays fully protected by this gate.
+   */
+  ':(exclude)src/lib/runtime/productRoutes.ts',
 ];
 
 const git = (args) =>

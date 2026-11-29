@@ -4277,6 +4277,16 @@
       "spec": "e2e/typography-consistency.spec.ts",
       "test": "only the faces the site actually uses are downloaded",
       "expects": "The homepage requests Plus Jakarta Sans and Geist Mono only; the five ported leftovers (Archivo, Bricolage Grotesque, Geist, Schibsted Grotesk, Source Serif 4) and the never-loaded IBM Plex Mono are not fetched."
+    },
+    {
+      "id": "pf-a3-signin-address",
+      "capability": "platform",
+      "journey": "platform foundations — the sign-in entry has a real address",
+      "actor": "public_visitor",
+      "type": "happy",
+      "spec": "e2e/login-address.spec.ts",
+      "test": "2. the address SURVIVES A REFRESH",
+      "expects": "§PHASE A3 — the declared /login address renders the sign-in entry and SURVIVES A REFRESH, so a visitor who reloads stays on the screen they were looking at, while a product deep link the session may not enter is left untouched."
     }
   ]
 }

@@ -37,6 +37,8 @@ import { tierForRole, canAccessEnvironment, staffCanMutate, type DemoSession } f
 import { setShipmentMilestone, recordComplianceAudit } from '@/data/demoStore';
 import { isCommercialModel } from '@/config/commercialModel';
 import {
+  LOGIN_PATH,
+  isLoginPath,
   parseProductPath,
   pathDeclaresEnvironment,
   pushProductPath,
@@ -196,9 +198,17 @@ let apiCounter = 100;
  *    untouched, so the one-click demo login lands on the REQUESTED destination.
  *    No session is fabricated, and an environment the tier may not enter is
  *    never rendered (fail-closed).
- * 3. A PUBLIC address (`/`, `/faq`, …) stays public — `/` IS the marketing
+ * 3. The SIGN-IN ADDRESS (`/login`) resolves to the login entry FIRST, before any
+ *    product parse — §PHASE A3 (2026-11-29). It is a real address now, so a
+ *    refresh, a bookmark or a link lands on the sign-in screen and STAYS there.
+ *    `parseProductPath` still returns `null` for it (it is not a product address),
+ *    so this case has to be resolved before the product parse below.
+ * 4. A PUBLIC address (`/`, `/faq`, …) stays public — `/` IS the marketing
  *    homepage, and a signed-in tab must never turn it into a portal. The session
  *    is retained in memory, so Back/Forward (or any product link) re-enters it.
+ *    §PHASE A3's second half (D1 — `/` lands on the sign-in entry, and the
+ *    shop-front leaves this store) is the recorded next work: see
+ *    `docs/PLATFORM_SPLIT_AND_LAUNCH_PLAN_2026-11-29.md`.
  */
 interface InitialRuntime {
   environment: Environment;
@@ -220,6 +230,22 @@ function resolveInitialRuntime(): InitialRuntime {
         },
       }
     : null;
+
+  /**
+   * §PHASE A3 (2026-11-29) — THE SIGN-IN ADDRESS IS RESOLVED BEFORE THE PRODUCT
+   * PARSE. `/login` is the platform's front door AS AN ADDRESS (`LOGIN_PATH`), so
+   * a refresh, a bookmark or a link lands on it and stays on it. It is NOT a
+   * product address — `parseProductPath('/login')` is `null`, fail-closed — which
+   * is exactly why it has to be recognised here rather than through that parse.
+   *
+   * A RESTORED SESSION IS KEPT IN MEMORY but does not override the SCREEN: the
+   * address asked for the sign-in entry, and a visitor may sign in as someone
+   * else. Nothing is fabricated, and the stored session is re-validated on
+   * restore exactly as on every other path.
+   */
+  if (typeof window !== 'undefined' && isLoginPath(window.location.pathname)) {
+    return { environment: 'login', session: restored?.session ?? null, role: restored?.role ?? null };
+  }
 
   if (!declared) {
     return restored
@@ -260,7 +286,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
       }
       return;
     }
-    if (env === 'login') return;
+    /**
+     * §PHASE A3 (2026-11-29) — the sign-in entry HAS an address now, so a refresh
+     * returns to the screen the visitor is looking at instead of dropping them on
+     * `/`. A PRODUCT DEEP LINK IS STILL NEVER OVERWRITTEN: when the address names
+     * `/admin/…` or `/brand/…` and the session may not enter it, the sign-in entry
+     * is shown AT THAT ADDRESS on purpose, so the one-click demo login still lands
+     * on the requested destination.
+     */
+    if (env === 'login') {
+      const current = window.location.pathname;
+      if (!isLoginPath(current) && !parseProductPath(current)) {
+        window.history.pushState({ environment: 'login' }, '', LOGIN_PATH);
+      }
+      return;
+    }
     const product = env as ProductEnvironment;
     const parsed = parseProductPath(window.location.pathname);
     const keepView = pathDeclaresEnvironment(product, window.location.pathname);
@@ -296,7 +336,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (typeof window === 'undefined') return;
       const declared = parseProductPath(window.location.pathname);
       if (!declared) {
-        setEnvironmentState('home');
+        /* §PHASE A3 (2026-11-29) — `/login` is an address now: Back/Forward to it
+           must land on the sign-in entry, not fall through to the marketing
+           homepage. Every other non-product path is unchanged. */
+        setEnvironmentState(isLoginPath(window.location.pathname) ? 'login' : 'home');
         return;
       }
       const tier = session?.tier ?? null;

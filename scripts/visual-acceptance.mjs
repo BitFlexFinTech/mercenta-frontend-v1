@@ -491,10 +491,13 @@ export function discoverInventory() {
      * in the same file — the owner that already declares it — never retyped.
      *
      * HOW IT IS REACHED: by the product's OWN control, clicking “Partner Login”
-     * (`openPortal()` → `setEnvironment('login')`), exactly as a visitor does. The
-     * address bar deliberately stays put (the platform keeps a product deep link in
-     * place across the login entry), so this screen is recorded with its declared
-     * address and the control that reached it.
+     * (`openPortal()` → `setEnvironment('login')`), exactly as a visitor does.
+     * §PHASE A3 (2026-11-29) — REPOINTED, NOT WEAKENED: the address bar no longer
+     * stays put for this entry. The sign-in screen IS an address (`/login`), so
+     * reaching it WRITES that address. The one exception that remains — and the
+     * reason the pass-through existed at all — is a PRODUCT deep link the session
+     * may not enter (`/admin/…`), which is still left in place so the one-click
+     * demo login lands on the requested destination.
      */
     const privatePrefixes = readPrivateRoutePrefixes(publicSrc);
     const loginPath = privatePrefixes ? privatePrefixes.find((p) => p === '/login') : null;

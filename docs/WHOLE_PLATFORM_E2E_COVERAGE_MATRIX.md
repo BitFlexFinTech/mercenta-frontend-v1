@@ -5,7 +5,7 @@
 > `node scripts/e2e-catalogue.mjs --doc`. The gate `scripts/validate-e2e-scenarios.mjs`
 > fails if this document drifts from the owner.
 
-**Scenarios:** 430 · **Capabilities:** 8
+**Scenarios:** 431 · **Capabilities:** 8
 
 ## The method (the axes that define the space)
 
@@ -31,7 +31,7 @@ A scenario is a cell in the cross-product of an object lifecycle with the axes b
 | integrations | 10 |
 | onboarding_acquisition | 58 |
 | operations | 48 |
-| platform | 102 |
+| platform | 103 |
 
 ## Scenarios
 
@@ -217,6 +217,7 @@ A scenario is a cell in the cross-product of an object lifecycle with the axes b
 | op-work-reset-baseline | operations | brand_user | persistence | `e2e/work-layer.spec.ts` | `10. reset restores the deterministic baseline` |
 | op-work-super-admin-founder-console | operations | super_admin | happy | `e2e/work-layer.spec.ts` | `0b. a Super Admin session DOES see the founder console in the same list` |
 | op-work-workspace-architecture | operations | mercenta_admin | happy | `e2e/work-layer.spec.ts` | `1. composes the workspace architecture and renders real work` |
+| pf-a3-signin-address | platform | public_visitor | happy | `e2e/login-address.spec.ts` | `2. the address SURVIVES A REFRESH` |
 | pf-access-gate-admin-sees-application | platform | mercenta_admin | happy | `e2e/access-gate.spec.ts` | `4. Admin sees application` |
 | pf-access-gate-approved-into-onboarding | platform | super_admin | happy | `e2e/access-gate.spec.ts` | `6. Admin approves a partner application` |
 | pf-access-gate-entry | platform | public_visitor | happy | `e2e/access-gate.spec.ts` | `1. Login page shows Partner Login and Request Partner Access` |

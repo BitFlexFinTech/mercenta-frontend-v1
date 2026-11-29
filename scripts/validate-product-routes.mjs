@@ -134,6 +134,41 @@ try {
     publicRoutes.resolveRoute('/carrier/manifest')?.kind !== 'public',
     publicRoutes.resolveRoute('/carrier/manifest')?.kind);
 
+  /* ── §PHASE A3 (2026-11-29) — THE SIGN-IN ADDRESS ──────────────────────────
+   *
+   * `/login` is a DECLARED address that is NOT a product address. BOTH must hold
+   * or the platform's front door is broken:
+   *   · it is recognised as the sign-in entry (`isLoginPath`), and
+   *   · it is NOT a product environment (asserted fail-closed above), so the
+   *     sign-in entry can never be mistaken for a workspace.
+   * And the two declarations of the SAME screen must agree: `publicRoutes.ts`
+   * already listed '/login' before any such address existed, and
+   * `scripts/visual-acceptance.mjs` records the login portal at that path.
+   *
+   * WHY THIS GATE EXISTS AT ALL (§PHASE A3, rule 07). The address was declared in
+   * TWO registries while the RUNTIME never resolved or wrote it, so `/login`
+   * rendered the marketing homepage and a refresh off the sign-in screen lost the
+   * screen. Nothing failed. These assertions make that silence impossible.
+   */
+  check('§PHASE A3: /login is recognised as the sign-in entry (normalised)',
+    routes.isLoginPath('/login') === true &&
+      routes.isLoginPath('/login/') === true &&
+      routes.isLoginPath('//login') === true,
+    `LOGIN_PATH=${routes.LOGIN_PATH}`);
+  check('§PHASE A3: the sign-in address is exactly /login',
+    routes.LOGIN_PATH === '/login', String(routes.LOGIN_PATH));
+  check('§PHASE A3: a non-login address is NOT the sign-in entry (fail-closed)',
+    routes.isLoginPath('/') === false &&
+      routes.isLoginPath('/admin') === false &&
+      routes.isLoginPath('/login/extra') === false &&
+      routes.isLoginPath('/logins') === false);
+  check('§PHASE A3: the SEO private-route registry declares the SAME sign-in address',
+    publicRoutes.PRIVATE_ROUTE_PREFIXES.includes(routes.LOGIN_PATH),
+    publicRoutes.PRIVATE_ROUTE_PREFIXES.join(','));
+  check('§PHASE A3: the sign-in address is never indexable (noindex, fail-closed)',
+    publicRoutes.resolveRoute('/login')?.kind !== 'public',
+    publicRoutes.resolveRoute('/login')?.kind);
+
   /* ── 2. Every nav id has a render branch (no nav item leads to a blank view) ── */
   const navIds = (src) => [...src.matchAll(/\{ id: '([a-z0-9_]+)'/g)].map((m) => m[1]);
   const renderViews = (src) =>
