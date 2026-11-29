@@ -66,8 +66,11 @@ const REMOVED = [
   'src/components/marketing/home/DesignE.tsx',
   'src/components/marketing/home/HeroTracker.tsx',
   'src/components/lovable/ShipmentTracker.tsx',
+  /* §PHASE A3-2b (2026-11-29) — the Lovable COPY left with the marketing pages that read it (its
+     last readers), so it is part of this removal too. */
+  'src/content/mercenta.ts',
 ];
-const OWNER = 'src/content/mercenta.ts';
+const OWNER = 'src/types.ts';
 
 console.log('§PHASE 12 TRACKER-SURFACE GATE (§RETIRED — ABSENCE GUARD)\n');
 
