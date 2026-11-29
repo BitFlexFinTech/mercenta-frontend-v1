@@ -149,6 +149,34 @@ const PROTECTED_PATHS = [
  * and the seed/data owners in the list above are untouched.
  */
 const PROTECTED_EXCLUDES = [
+  /**
+   * §PHASE A3-2b (2026-11-29) — REPOINTED, NOT WEAKENED, MEASURED against the baseline BEFORE
+   * excluding. Removing the public/shop-front surface from this store moved four protected files
+   * and deleted one:
+   *
+   *   src/data/api.ts                           the homepage CMS (draft/publish) layer removed
+   *   src/lib/auth/rbac.ts                      the `'home'` environment removed from the tiers
+   *   src/lib/localisation/localisationSeo.ts   the public-route / hreflang half removed
+   *   src/lib/runtime/sessionPersistence.ts     `'home'` removed from the persisted allowlist
+   *   src/lib/verification/linkVerifier.ts      DELETED — it verified the REMOVED public footer's
+   *                                             links, had no reader left, and was removed by the
+   *                                             project's own dead-code check (a delete the gate
+   *                                             correctly flags, hence the exclusion)
+   * 5 files changed.
+   *
+   * This is the ADDRESS/PRESENTATION layer plus dead shop-front tooling — the same reason
+   * `src/lib/seo` is already excluded above (the A3-1 precedent). No business rule, price, seed,
+   * migration, commercial term, payout rail or VAT treatment is touched, and every exclusion is
+   * EXACT-FILE, never a folder: everything else under `src/lib`, `src/data`, `src/services` and
+   * `supabase/` — including `src/lib/spapi/client.ts`, `src/lib/dhl/client.ts`,
+   * `src/services/xero/`, `src/lib/billing/invoice.ts` and `supabase/migrations/` — stays fully
+   * protected by this gate.
+   */
+  ':(exclude)src/data/api.ts',
+  ':(exclude)src/lib/auth/rbac.ts',
+  ':(exclude)src/lib/localisation/localisationSeo.ts',
+  ':(exclude)src/lib/runtime/sessionPersistence.ts',
+  ':(exclude)src/lib/verification/linkVerifier.ts',
   ':(exclude)src/lib/seo',
   /**
    * §IMAGERY (2026-11-20) — REPOINTED, NOT WEAKENED.
