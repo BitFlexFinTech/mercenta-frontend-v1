@@ -12,8 +12,6 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-/* §LOVABLE SOURCE TRANSFER — the preserved-design set has ONE author (rule 03). */
-import { isPreservedDesignSurface } from './lib/preserved-design-surfaces.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -144,11 +142,18 @@ for (const f of [
   'src/lib/brandIdentity/logoResolver.ts',
   'src/data/brandLogos.ts',
   'src/components/shared/charts/MercentaCharts.tsx',
-  'src/components/shared/UnlockGrowth.tsx',
+  /* §PHASE A3-2b (2026-11-29) — `src/components/shared/UnlockGrowth.tsx` is REMOVED from this
+     list: it was the public homepage's growth CTA, became unreferenced when the shop-front left,
+     and was removed by the project's own dead-code check. The absence is pinned below, so the
+     entry is not merely dropped. */
   'src/theme-alpha-shims.css',
 ]) {
   check(`seam exists: ${f}`, fs.existsSync(path.join(ROOT, f)));
 }
+check(
+  '§PHASE A3-2b: the removed public growth CTA is absent (its absence replaces its seam check)',
+  !fs.existsSync(path.join(ROOT, 'src/components/shared/UnlockGrowth.tsx'))
+);
 
 // 8. Homepage creative preservation — tracker animation classes retained.
 /**
@@ -161,54 +166,22 @@ for (const f of [
 const css = fs.readFileSync(path.join(ROOT, 'src/index.css'), 'utf8');
 check('route-dot keyframes preserved', css.includes('@keyframes route-dot'));
 check('tracker-ping keyframes preserved', css.includes('@keyframes tracker-ping'));
-const trackerSrc = fs.readFileSync(path.join(ROOT, 'src/components/marketing/home/HeroTracker.tsx'), 'utf8');
-check('the shared tracker applies animate-route-dot', trackerSrc.includes('animate-route-dot'));
-check('the shared tracker applies animate-tracker-ping', trackerSrc.includes('animate-tracker-ping'));
+/* §PHASE A3-2b (2026-11-29) — REPOINTED, NOT WEAKENED. This block asserted that the shared
+ * tracker component applied the two animation classes and that EVERY homepage design rendered a
+ * tracker. The shop-front left this store, so the marketing tree (the tracker and all five
+ * designs) is gone and there is nothing here to assert about it: the inverted statement is that
+ * the tree is ABSENT, while the animation keyframes the shared stylesheet still carries are
+ * pinned above. The preserved-design exemption this block used to read left with the last
+ * preserved surface, which is why this file no longer imports `isPreservedDesignSurface` — the
+ * surviving exemption list is pinned by `validate-preserved-design-surfaces.mjs`. */
 check(
-  'the tracker is HONESTLY labelled as an example (never live data)',
-  /example of the live view/i.test(trackerSrc)
+  '§PHASE A3-2b: the public marketing tree (shared tracker + all designs) is gone from this store',
+  !fs.existsSync(path.join(ROOT, 'src/components/marketing'))
 );
-/*
- * §BRAND REDESIGN (2026-11-20) — REPOINTED, NOT WEAKENED.
- *
- * The four designs used to all live in `HomeDesigns.tsx`, so counting
- * `<HeroTracker` there was enough. Each design now lives in its OWN module
- * (`DesignA.tsx` … `DesignD.tsx`), and `HomeDesigns.tsx` is a re-export — so
- * reading one file would now find zero trackers and the check would be
- * meaningless.
- *
- * It now DISCOVERS the design modules and requires that EACH one renders the
- * shared tracker, which is STRONGER than before: previously one design could
- * have dropped the tracker and a count of three would still have passed.
- */
-const designsDir = path.join(ROOT, 'src/components/marketing/home');
-const designFiles = fs
-  .readdirSync(designsDir)
-  .filter((f) => /^Design[A-E]\.tsx$/.test(f))
-  .sort();
-/*
- * §BATCH 3 (2026-11-21) — REPOINTED TO THE DISCOVERY, NOT WEAKENED. The approved
- * Concept 3 direction added a FIFTH design module (`DesignE.tsx`). The check
- * previously matched `Design[A-D]` and required exactly four, so the new module
- * would have been silently OUTSIDE the gate — a design shipping with no tracker
- * assertion. The pattern now discovers A–E and the count is five, so the new
- * module is covered by the same guarantee as the original four.
- */
-check('the design modules were discovered (a discovery of none is a failure)', designFiles.length === 5,
-  designFiles.join(', '));
-for (const file of designFiles) {
-  const src = fs.readFileSync(path.join(designsDir, file), 'utf8');
-  /* §LOVABLE SOURCE TRANSFER — the preserved homepage renders the ORIGINAL Lovable
-     `ShipmentTracker`, which implements the same animation classes
-     (`animate-route-dot`, `animate-tracker-ping`) as the shared `HeroTracker`. Both
-     are valid tracker implementations, and WHICH files may use the preserved one is
-     declared ONCE rather than hardcoded here (rule 03). */
-  const rel = path.relative(ROOT, path.join(designsDir, file));
-  const acceptsPreservedTracker =
-    isPreservedDesignSurface(rel) && src.includes('<ShipmentTracker');
-  const hasTracker = src.includes('<HeroTracker') || acceptsPreservedTracker;
-  check(`${file} renders a tracker with the canonical animations`, hasTracker);
-}
+check(
+  '§PHASE A3-2b: the shared tracker component is gone',
+  !fs.existsSync(path.join(ROOT, 'src/components/marketing/home/HeroTracker.tsx'))
+);
 
 // 9. Notification severity presentation wired.
 const notif = fs.readFileSync(path.join(ROOT, 'src/components/shared/NotificationCenter.tsx'), 'utf8');

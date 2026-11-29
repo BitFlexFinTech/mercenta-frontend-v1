@@ -10,7 +10,7 @@
 //   • the brand portal section and the public page are both wired;
 //   • a self-check proves the claim-detector CAN fail.
 import { createServer } from 'vite';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 
 /* Network instrumentation — the programme must make ZERO calls. */
 let networkCalls = 0;
@@ -84,12 +84,16 @@ try {
   test('the brand portal renders the programme section', /brandView === 'lift_off' && <LiftOffProgramme \/>/.test(brandShell));
   test('the section is lazy-loaded (the shell stays small)', /LiftOffProgramme = lazy\(/.test(brandShell));
 
-  /* ── wiring: public page ──────────────────────────────────────────────── */
-  test('the public route is declared in the SEO owner',
-    /page: 'lift-off'/.test(read('src/lib/seo/publicRoutes.ts')));
-  test('robots.txt allows the public page', /Allow: \/lift-off\b/.test(read('public/robots.txt')));
-  test('sitemap.xml lists the public page', /mercenta\.co\.uk\/lift-off</.test(read('public/sitemap.xml')));
-  test('the public page is rendered for its route', /page === 'lift-off'/.test(read('src/components/marketing/Home.tsx')));
+  /* ── wiring: the PUBLIC page is GONE; the brand-side programme STAYS (§PHASE A3-2b) ──
+   * These assertions covered the shop-front's PUBLIC page for the programme: its SEO route
+   * declaration, its robots/sitemap entries and its render branch. The shop-front left this store,
+   * so the inverted statement is that none of them exists here — while the brand portal's own
+   * Programme section, asserted above, is untouched. This is the honest division: the PROGRAMME is
+   * a brand capability that stayed; the public PAGE was a shop-front surface that left. */
+  test('§PHASE A3-2b: the public route registry is gone (there is no public page to declare)',
+    !existsSync('src/lib/seo/publicRoutes.ts'));
+  test('§PHASE A3-2b: the public page component is gone',
+    !existsSync('src/components/marketing/Home.tsx'));
 
   /* ── the section is REAL, not decorative ──────────────────────────────── */
   const comp = read('src/components/brand/LiftOffProgramme.tsx');
