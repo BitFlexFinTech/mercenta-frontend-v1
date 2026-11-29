@@ -13,7 +13,9 @@
  *      the app ended up with `pushState` in exactly one marketing file and a
  *      product that could not be linked, reloaded or returned to);
  *   4. a session is created without passing the canonical RBAC allowlist;
- *   5. `/` stops being the public marketing homepage.
+ *   5. `/` stops being the SIGN-IN entry, or the sign-in address stops being a real
+ *      address (§PHASE A3-2b: `/` and `/login` BOTH land on the sign-in entry; this store
+ *      serves no public homepage).
  *
  * Run: node scripts/validate-product-routes.mjs   (`npm run validate:product-routes`)
  */
@@ -117,22 +119,27 @@ try {
     routes.parseProductPath('/brand/logistics?x=1')?.view === 'logistics',
     JSON.stringify(routes.parseProductPath('/brand/logistics?x=1')));
 
-  /* The product prefixes are declared ONCE, and match the SEO private set. */
-  const publicRoutes = await server.ssrLoadModule('/src/lib/seo/publicRoutes.ts');
-  for (const prefix of Object.values(routes.PRODUCT_ENVIRONMENT_PREFIXES)) {
-    check(`SEO: ${prefix} is a declared PRIVATE route prefix`,
-      publicRoutes.PRIVATE_ROUTE_PREFIXES.includes(prefix));
-  }
+  /* §PHASE A3-2b (2026-11-29) — REPOINTED. These checks used to prove the product prefixes and
+   * the sign-in address were ALSO declared in the SEO public-route registry
+   * (`src/lib/seo/publicRoutes.ts`). The shop-front left this store and that registry went with
+   * it, so there is no second declaration to agree with: `productRoutes.ts` is now the ONE owner
+   * of a product address, and the SEO layer that survives (`src/lib/seo/routeMetadata.ts`)
+   * describes every path as private-or-unknown. The statements below are therefore made against
+   * the owners that EXIST — the registry is gone, and the surviving SEO layer really does refuse
+   * to index the sign-in address. Nothing is weakened: a re-introduced registry fails the first. */
+  const seoRegistryGone = await server
+    .transformRequest('/src/lib/seo/publicRoutes.ts')
+    .then(() => false)
+    .catch(() => true);
+  check('§PHASE A3-2b: the SEO public-route registry is GONE from this store (the shop-front left)',
+    seoRegistryGone);
   /* §P9 — REPOINTED from `length === 3`: two product environments remain. */
   check('exactly two product environments are declared',
     Object.keys(routes.PRODUCT_ENVIRONMENT_PREFIXES).length === 2,
     Object.keys(routes.PRODUCT_ENVIRONMENT_PREFIXES).join(','));
-  check('§P9: the removed carrier prefix is no longer a PRIVATE route prefix',
-    !publicRoutes.PRIVATE_ROUTE_PREFIXES.includes('/carrier'),
-    publicRoutes.PRIVATE_ROUTE_PREFIXES.join(','));
-  check('§P9: an address under the removed carrier prefix still resolves NOT-public (noindex)',
-    publicRoutes.resolveRoute('/carrier/manifest')?.kind !== 'public',
-    publicRoutes.resolveRoute('/carrier/manifest')?.kind);
+  check('§P9: an address under the removed carrier prefix is NOT a product address (fail-closed)',
+    routes.parseProductPath('/carrier/manifest') === null,
+    JSON.stringify(routes.parseProductPath('/carrier/manifest')));
 
   /* ── §PHASE A3 (2026-11-29) — THE SIGN-IN ADDRESS ──────────────────────────
    *
@@ -141,9 +148,10 @@ try {
    *   · it is recognised as the sign-in entry (`isLoginPath`), and
    *   · it is NOT a product environment (asserted fail-closed above), so the
    *     sign-in entry can never be mistaken for a workspace.
-   * And the two declarations of the SAME screen must agree: `publicRoutes.ts`
-   * already listed '/login' before any such address existed, and
-   * `scripts/visual-acceptance.mjs` records the login portal at that path.
+   * And the declaration of the SAME screen must agree with the address layer.
+   * §PHASE A3-2b (2026-11-29) — REPOINTED: `publicRoutes.ts` (which already listed
+   * '/login' before any such address existed) LEFT with the shop-front, so the check
+   * below now reads the surviving SEO owner, `src/lib/seo/routeMetadata.ts`.
    *
    * WHY THIS GATE EXISTS AT ALL (§PHASE A3, rule 07). The address was declared in
    * TWO registries while the RUNTIME never resolved or wrote it, so `/login`
@@ -162,12 +170,11 @@ try {
       routes.isLoginPath('/admin') === false &&
       routes.isLoginPath('/login/extra') === false &&
       routes.isLoginPath('/logins') === false);
-  check('§PHASE A3: the SEO private-route registry declares the SAME sign-in address',
-    publicRoutes.PRIVATE_ROUTE_PREFIXES.includes(routes.LOGIN_PATH),
-    publicRoutes.PRIVATE_ROUTE_PREFIXES.join(','));
+  const seo = await server.ssrLoadModule('/src/lib/seo/routeMetadata.ts');
+  const loginMeta = seo.buildRouteMetadata({ pathname: routes.LOGIN_PATH, environment: 'login' });
   check('§PHASE A3: the sign-in address is never indexable (noindex, fail-closed)',
-    publicRoutes.resolveRoute('/login')?.kind !== 'public',
-    publicRoutes.resolveRoute('/login')?.kind);
+    loginMeta.robots === 'noindex, nofollow' && loginMeta.canonicalUrl === null,
+    `${loginMeta.robots} · canonical=${loginMeta.canonicalUrl}`);
 
   /* ── 2. Every nav id has a render branch (no nav item leads to a blank view) ── */
   const navIds = (src) => [...src.matchAll(/\{ id: '([a-z0-9_]+)'/g)].map((m) => m[1]);
@@ -235,8 +242,8 @@ try {
     !loginSrc.includes('3PL Carrier Terminal') && !loginSrc.includes("'carrier'"),
     'the carrier login card is still present');
   const typesSrc = read('src/types.ts');
-  check('§P9: Environment no longer includes carrier',
-    /export type Environment = 'home' \| 'login' \| 'brand' \| 'admin';/.test(typesSrc));
+  check('§P9/§A3-2b: Environment is exactly login | brand | admin (no carrier, no home)',
+    /export type Environment = 'login' \| 'brand' \| 'admin';/.test(typesSrc));
   check('§P9: the "3PL Carrier" session role is REMOVED',
     !/SessionRole =[\s\S]{0,160}'3PL Carrier'/.test(typesSrc),
     'the carrier session role is still declared');
@@ -283,15 +290,20 @@ try {
   const pushStateWriters = srcFiles.filter((f) =>
     /history\.(pushState|replaceState)\(/.test(read(f))
   );
-  check('the address bar is written by exactly three declared modules',
-    pushStateWriters.length === 3, pushStateWriters.join(', '));
+  /* §PHASE A3-2b (2026-11-29) — REPOINTED from THREE to TWO. The third declared writer was
+     `src/components/marketing/Home.tsx` (the public site's own navigation); it left with the
+     shop-front, so the address bar now has exactly two writers. The count may only FALL: a new
+     writer fails this until it is declared here deliberately. */
+  check('the address bar is written by exactly two declared modules (§PHASE A3-2b: the marketing writer left)',
+    pushStateWriters.length === 2, pushStateWriters.join(', '));
   for (const expected of [
     'src/lib/runtime/productRoutes.ts',
-    'src/components/marketing/Home.tsx',
     'src/context/GlobalStateContext.tsx',
   ]) {
     check(`${expected} is one of the declared writers`, pushStateWriters.includes(expected));
   }
+  check('§PHASE A3-2b: nothing under the removed marketing tree writes the address bar',
+    !pushStateWriters.some((f) => f.startsWith('src/components/marketing/')));
 
   /* The environment itself has ONE writer: the context provider. */
   const envWriters = srcFiles.filter((f) => /setEnvironmentState\(/.test(read(f)));
@@ -322,15 +334,22 @@ try {
   check('sign-out clears the persisted session',
     /clearPersistedSession\(\)/.test(context));
 
-  /* ── 5. `/` is still the public marketing homepage ── */
+  /* ── 5. `/` IS THE SIGN-IN ENTRY, NOT A PUBLIC HOMEPAGE (§PHASE A3-2b, 2026-11-29) ──
+   * REPOINTED AND INVERTED. This block used to assert that `/` was STILL the public marketing
+   * homepage: that `App.tsx` routed `'home'`/`'login'` to the public shell, that `/` was a
+   * declared INDEXABLE public route, and that the product prefixes were not. The shop-front left
+   * this store, so the honest statement is the opposite one: the `'home'` environment is RETIRED,
+   * there is no indexable route anywhere here, and `/` settles on the sign-in address (D1). */
   const app = read('src/App.tsx');
-  check('App routes home/login to the public shell',
-    /environment === 'home' \|\| environment === 'login'/.test(app));
-  const publicHome = publicRoutes.PUBLIC_ROUTE_BY_PATH['/'];
-  check('/ is a declared public route (indexable)', publicHome?.robots === 'index, follow');
-  check('the product prefixes are NOT public routes',
+  check('§PHASE A3-2b: the retired `home` environment is gone from App.tsx (login is the entry)',
+    !/environment === 'home'/.test(app) && /environment === 'login'/.test(app));
+  const rootMeta = seo.buildRouteMetadata({ pathname: '/', environment: 'login' });
+  check('§PHASE A3-2b: `/` is NOT an indexable public route (this store serves none)',
+    rootMeta.robots === 'noindex, nofollow' && rootMeta.canonicalUrl === null,
+    `${rootMeta.robots} · canonical=${rootMeta.canonicalUrl}`);
+  check('§PHASE A3-2b: the product prefixes are not indexable either (fail-closed)',
     Object.values(routes.PRODUCT_ENVIRONMENT_PREFIXES)
-      .every((p) => !publicRoutes.PUBLIC_ROUTE_BY_PATH[p]));
+      .every((p) => seo.buildRouteMetadata({ pathname: p, environment: 'admin' }).robots === 'noindex, nofollow'));
 } finally {
   await server.close();
 }
