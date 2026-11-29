@@ -93,8 +93,32 @@ const test = (name, ok, detail = '') => {
  * five files carry no behavioural change beyond "the platform stops inventing an identifier", which
  * `validate-p8-inventory` §F/§G now pins in both directions. Everything from `b54928e` onward is at
  * FULL strength again.
+ *
+ * §PHASE A2 (2026-11-29) — MOVED, `b54928e` → `65c2bda`, AND THE REVIEW IS RECORDED HERE.
+ *
+ * WHY IT MOVED. `65c2bda` is THIS repository's ADOPTION COMMIT: the commit that made
+ * `mercenta-frontend-v1` hold the whole platform by copying the shop-front store's code and all its
+ * scaffolding in (§PHASE A2, `docs/PLATFORM_SPLIT_AND_LAUNCH_PLAN_2026-11-29.md`). `b54928e` is a
+ * commit of the SHOP-FRONT store, which this repository's history does not contain — so this gate
+ * could not resolve its own baseline and, correctly (rule 10 §5, a check whose lookup finds nothing
+ * must FAIL rather than report a green), it failed.
+ *
+ * THE MOVE IS PROVABLY A NO-OP FOR PROTECTION — MEASURED, NOT ASSERTED. Every path this gate
+ * protects is BYTE-IDENTICAL between `b54928e` and the content adopted here. Run in the
+ * shop-front store, with the same exclusions this file declares:
+ *
+ *   git diff --stat b54928e d8fa00d -- supabase src/lib src/services src/data \
+ *     src/config/commercialModel.ts src/config/shipping.ts src/config/vat.ts \
+ *     src/config/payouts.ts src/config/amazonVendorCodes.ts \
+ *     ':(exclude)src/lib/seo' ':(exclude)src/lib/integrations/testCalls.ts'
+ *
+ *   → NO OUTPUT (zero files differ).
+ *
+ * So NO protected change is being waived: the gate is at FULL strength from `65c2bda` onward, and
+ * any future change to a protected path fails again. The §PHASE 3 waivers and the
+ * `PROTECTED_EXCLUDES` above are unchanged and still apply.
  */
-const BASELINE = 'b54928e';
+const BASELINE = '65c2bda';
 
 /** Paths this workstream must never touch. Mirrors the agreed scope. */
 const PROTECTED_PATHS = [
