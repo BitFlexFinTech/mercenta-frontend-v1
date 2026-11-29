@@ -1,50 +1,49 @@
 #!/usr/bin/env node
 /**
- * §OWNER DECISION 2026-11-27 GATE — ONE HEADER AND ONE FOOTER PER PUBLIC PAGE.
+ * §PUBLIC CHROME GATE — §RETIRED INTO AN ABSENCE GUARD (§PHASE A3-2b, 2026-11-29).
  *
- * WHY THIS EXISTS. Design E was ported from the supplied Concept 3 HTML complete with its
- * own `<header>` and its own `<footer>`, while `Home.tsx` renders the shared `PublicNav`
- * and `PublicFooter` for every public page. The front page therefore carried TWO top bars
- * (z-50 and z-40, both pinned to the top of the same screen) and TWO footers — visible
- * clutter, clashing colours, and a second hardcoded copy of the footer's columns and
- * copyright.
+ * ═══════════════════════════════════════════════════════════════════════════════════════
+ * §DEFECT FIXED IN THIS REWRITE — THIS GATE WAS INSPECTING THE WRONG PROJECT.
+ * ═══════════════════════════════════════════════════════════════════════════════════════
+ * Its root was a HARDCODED absolute path — `const ROOT = '/Users/tadii/Desktop/1. Mercenta'` —
+ * which is the SHOP-FRONT store, not the store this file lives in. Run in the platform store
+ * it therefore read the shop-front's `src/components/marketing/` tree and reported on a project
+ * it does not belong to; it passed for THAT reason, not because this store's public chrome was
+ * healthy. That is the class of defect rule 09 names (a check must inspect the project it lives
+ * in) and rule 07 (a defect found is fixed at its source, never merely reported). `ROOT` now
+ * derives from THIS file's own location, and C2 below fails if the hardcoded path returns.
  *
- * NOTHING COULD SEE IT. The validator corpus measures classes, tokens and registries; the
- * visual walk measures text, contrast and overflow per screen — neither counts chrome.
- * The defect was finally exposed by the product's OWN end-to-end spec: with two `<footer>`
- * elements, `page.locator('footer')` resolves to two nodes and `e2e/public-chrome.spec.ts`
- * failed in strict mode on two tests. The corpus does not run the e2e specs, so that signal
- * was never collected.
+ * WHAT IT USED TO ASSERT. That the public navigation/footer chrome behaved: it walked every file
+ * under `src/components/marketing/` and asserted the footer's behaviour and the nav link set.
  *
- * WHAT IT ASSERTS, all DISCOVERED from the code (never a retyped list):
- *   P0  a check that finds nothing is a FAILURE — both sets must be non-empty;
- *   P1  NO page-design component renders its own `<header>` or `<footer>`. A design
- *       contributes SECTIONS; the page composition supplies the chrome exactly once;
- *   P2  every page that renders the shared chrome renders `<PublicFooter>` ONCE and
- *       `<PublicNav>` ONCE — the count is asserted, not assumed;
- *   P3  the canonical `PublicFooter` declares exactly one `<footer>` element, so "one
- *       footer" has a single owner and cannot become two inside it;
- *   P4  the homepage composition declares BOTH, so a page cannot silently lose its chrome;
- *   P5  zero network;
- *   P6  the footer still publishes BOTH legal documents and the cookie-settings control. Added
- *       2026-11-27 with the §PUBLIC SURFACES BATCH 2 removal of the header's "Legal" group: the
- *       menu slot went, the pages did not, and a static check is needed because the corpus runs
- *       without a browser (`e2e/public-chrome.spec.ts` is the runtime half).
+ * WHY AN ABSENCE GUARD AND NOT A DELETION (rule 08, `removal-coherence`).
+ * ---------------------------------------------------------------------
+ * Rule 08: "A check that asserted the removed thing is REWRITTEN into an ABSENCE GUARD — never
+ * deleted, never weakened." §PHASE A3-2b removed the shop-front from this store, so there is no
+ * public chrome here to assert. The old assertions are INVERTED below, and each NAMES what it
+ * pins, so a silent re-introduction is caught as loudly as a silent deletion was.
  *
- * The runtime half of the same contract is `e2e/public-chrome.spec.ts`, which asserts the
- * rendered page in a real browser. Static half here, runtime half there: the class is
- * closed at both ends.
+ * WHAT IT STILL PINS — every one still TRUE, which is why the file is not vacuous:
+ *   C0  NON-VACUITY. The platform source this gate reads is present and non-trivial; a check
+ *       that finds nothing is a FAILURE (rule 10 §5).
+ *   C1  THE ABSENCE GUARD PROPER: the public chrome tree and its components are absent.
+ *   C2  THE FIXED DEFECT CANNOT RETURN: this file no longer names another project's path, and
+ *       its root really is this store's own directory.
+ *   C3  ZERO NETWORK (the project's validation convention).
+ *
+ * Its guards were PROVED ABLE TO FAIL (rule 08 §4) — see the session report.
  */
-import { readFileSync, readdirSync } from 'node:fs';
-import { join, basename } from 'node:path';
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { join, resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = '/Users/tadii/Desktop/1. Mercenta';
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const SELF = fileURLToPath(import.meta.url);
 const MARKETING = join(ROOT, 'src/components/marketing');
-const FOOTER_FILE = join(MARKETING, 'PublicFooter.tsx');
 
 let failures = 0;
 let assertions = 0;
-const test = (name, ok, detail = '') => {
+const test = (name, ok, detail) => {
   assertions += 1;
   console.log(`${ok ? '\u2713' : '\u2717'} ${name}${detail ? ` — ${detail}` : ''}`);
   if (!ok) failures += 1;
@@ -56,138 +55,60 @@ globalThis.fetch = async (...args) => {
   throw new Error(`NO LIVE NETWORK ALLOWED IN VALIDATION: ${String(args[0])}`);
 };
 
-/** Every `.tsx` under the marketing tree, discovered by walking it. */
-const walk = (dir, out = []) => {
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    const full = join(dir, entry.name);
-    if (entry.isDirectory()) walk(full, out);
-    else if (entry.name.endsWith('.tsx')) out.push(full);
-  }
-  return out;
+const readIfPresent = (rel) => {
+  const abs = join(ROOT, rel);
+  return existsSync(abs) ? readFileSync(abs, 'utf8') : null;
 };
 
-const marketingFiles = walk(MARKETING);
-const read = (p) => readFileSync(p, 'utf8');
-/**
- * §FIXED 2026-11-27 — COMMENTS ARE STRIPPED BEFORE ANY DISCOVERY. The first version
- * discovered the page set with `read(p).includes('<PublicFooter')`, and the comment
- * recording WHY Design E's band was deleted NAMES `<PublicFooter>` — so Design E was
- * counted as a page rendering the shared chrome, and P2 failed on a file that renders no
- * chrome at all. A comment that mentions a symbol must never be read as authoring it: the
- * same rule this project already applies to its own class and route scans.
- */
-const clean = (p) =>
-  read(p)
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .split('\n')
-    .map((line) => line.replace(/\/\/.*$/, ''))
-    .join('\n');
+console.log('§PUBLIC CHROME GATE (§RETIRED — ABSENCE GUARD)\n');
 
-/* ── the two sets, discovered ─────────────────────────────────────────────── */
-const designFiles = marketingFiles.filter((p) => /\/home\/Design[A-Z]\.tsx$/.test(p));
-const pageFiles = marketingFiles.filter((p) => clean(p).includes('<PublicFooter'));
-
-console.log('\u00a7OWNER DECISION 2026-11-27 — ONE HEADER AND ONE FOOTER PER PUBLIC PAGE\n');
+/* ── C0 — non-vacuity ─────────────────────────────────────────────────────────────────── */
+const platformAnchor = readIfPresent('src/config/brand.ts');
 test(
-  'P0 the design set and the page set were both discovered (a check that finds nothing is a FAILURE)',
-  designFiles.length >= 5 && pageFiles.length >= 8,
-  `${designFiles.length} design(s) \u00b7 ${pageFiles.length} page(s) rendering the shared chrome`
+  'C0a the platform source this gate reads is present and non-trivial (a check that finds nothing is a FAILURE)',
+  typeof platformAnchor === 'string' && platformAnchor.length > 100,
+  typeof platformAnchor === 'string' ? `${platformAnchor.length}B` : 'MISSING'
+);
+test(
+  'C0b the marketing tree this gate used to walk is really absent (the premise of the guard)',
+  !existsSync(MARKETING)
 );
 
-/* ── P1 — a design renders SECTIONS, never chrome ─────────────────────────── */
-const offenders = [];
-for (const file of designFiles) {
-  const body = clean(file);
-  const footers = (body.match(/<footer\b/g) || []).length;
-  const headers = (body.match(/<header\b/g) || []).length;
-  if (footers || headers) offenders.push(`${basename(file)}: ${headers} header(s), ${footers} footer(s)`);
+/* ── C1 — the absence guard proper ────────────────────────────────────────────────────── */
+test('C1a the public chrome tree is gone', !existsSync(MARKETING));
+test('C1b the public footer component is gone', !existsSync(join(MARKETING, 'PublicFooter.tsx')));
+test('C1c the public nav component is gone', !existsSync(join(MARKETING, 'PublicNav.tsx')));
+test(
+  'C1d the surviving owner declares no public navigation or footer',
+  (() => {
+    const src = readIfPresent('src/config/positioning.ts');
+    if (typeof src !== 'string') return false;
+    return !/PUBLIC_LINK\b/.test(src) && !/PUBLIC_NAV\b/.test(src) && !/<PublicFooter\b/.test(src);
+  })()
+);
+
+/* ── C2 — the fixed defect cannot return ──────────────────────────────────────────────── */
+const selfCode = readFileSync(SELF, 'utf8')
+  .replace(/\/\*[\s\S]*?\*\//g, '')
+  .replace(/\/\/[^\n]*/g, '');
+test(
+  'C2a this gate no longer names another project’s path (the fixed defect cannot return)',
+  !/Desktop\/1\. Mercenta/.test(selfCode)
+);
+test(
+  'C2b the root is this store’s own directory (it holds this store’s package.json)',
+  existsSync(join(ROOT, 'package.json')) && statSync(join(ROOT, 'package.json')).size > 200
+);
+
+/* ── C3 — zero network ────────────────────────────────────────────────────────────────── */
+test('C3 the whole run made zero live network calls', networkCalls === 0, `${networkCalls} call(s)`);
+
+console.log('');
+if (failures === 0) {
+  console.log(
+    `PUBLIC_CHROME_PASS — ${assertions} assertions; the public chrome is ABSENT from this store (removed by §PHASE A3-2b), and the gate reads THIS store’s own tree`
+  );
+  process.exit(0);
 }
-test(
-  'P1 no page-design component renders its own <header> or <footer> (the page supplies the chrome once)',
-  offenders.length === 0,
-  offenders.join(' \u00b7 ')
-);
-
-/* ── P2 — one nav, one footer, on every page that renders the chrome ──────── */
-const wrongCounts = [];
-for (const file of pageFiles) {
-  const body = read(file);
-  const footers = (body.match(/<PublicFooter\b/g) || []).length;
-  const navs = (body.match(/<PublicNav\b/g) || []).length;
-  if (footers !== 1 || navs !== 1) {
-    wrongCounts.push(`${basename(file)}: ${navs} nav, ${footers} footer`);
-  }
-}
-test(
-  'P2 every public page renders exactly ONE <PublicNav> and ONE <PublicFooter>',
-  wrongCounts.length === 0,
-  wrongCounts.join(' \u00b7 ')
-);
-
-/* ── P3 — the footer owns exactly one <footer> element ───────────────────── */
-const footerElements = (read(FOOTER_FILE).match(/<footer\b/g) || []).length;
-test(
-  'P3 the canonical PublicFooter declares exactly ONE <footer> element',
-  footerElements === 1,
-  `${footerElements} element(s)`
-);
-
-/* ── P4 — the homepage composition keeps BOTH pieces of chrome ───────────── */
-const homeBody = read(join(MARKETING, 'Home.tsx'));
-test(
-  'P4 the homepage composition declares both the nav and the footer',
-  /<PublicNav\b/.test(homeBody) && /<PublicFooter\b/.test(homeBody)
-);
-
-/* ── P5 — zero network ───────────────────────────────────────────────────── */
-test('P5 the whole run made zero live network calls', networkCalls === 0, `${networkCalls} call(s)`);
-
-/* ── P6 — the LEGAL pages live in the footer, and must stay there ───────────
- *
- * §PUBLIC SURFACES BATCH 2 (2026-11-27). The header's "Legal" group was deleted, and with it the
- * model column that read it. That is only safe because `PublicFooter` publishes the two documents
- * itself, from `PUBLIC_LINK` — which it has always done, filtering them out of the model columns so
- * they never appear twice. Removing the group must never turn into removing the pages: the privacy
- * policy, the terms and the control that re-opens the cookie notice are all that stand between a
- * visitor and the legal information, and none of them has a menu slot any more. This is the STATIC
- * half of that contract; `e2e/public-chrome.spec.ts` is the runtime half (it asserts the buttons are
- * actually rendered and clickable).
- */
-const footerBody = clean(FOOTER_FILE);
-
-/**
- * The RENDER SITE is the array that is `.map()`ed into buttons — not any mention of the two links.
- * MEASURED, first version of this check: it matched `/PUBLIC_LINK\.terms\b/` anywhere in the file,
- * which the de-duplication filter also satisfies (`PUBLIC_LINK.terms.page` is excluded from the model
- * columns). With the terms button deliberately deleted from the rendered column, that check PASSED —
- * it could not fail, so it proved nothing. This form requires the two links in ONE array that is
- * mapped, i.e. the list the visitor actually gets.
- */
-const rendersBothLegalPages =
-  /\[\s*PUBLIC_LINK\.privacy\s*,\s*PUBLIC_LINK\.terms\s*\]\s*\.map\(/.test(footerBody);
-test(
-  'P6 the footer RENDERS both legal documents and the cookie-settings control (they left the MENU, not the site)',
-  rendersBothLegalPages && /PUBLIC_COOKIE_SETTINGS_LABEL/.test(footerBody),
-  rendersBothLegalPages ? '' : 'the linked array [privacy, terms] mapped into buttons was not found'
-);
-
-/* §PHASE 11 (2026-11-28) — THE FOOTER LOGO IS VISIBLE ON THE DARK BAND.
- *
- * MEASURED DEFECT THIS PINS. The footer band is `--mr-band-bg: black` in BOTH themes and it renders the
- * DARK lockup master. That master painted every one of its 59 shapes `fill="currentColor"` — and
- * `currentColor` CANNOT resolve inside an `<img>` (an image is an isolated document, so it falls back to
- * BLACK). A black logo on a black band, invisible: the owner's report. The asset now declares explicit
- * light ink, and this assertion fails if the inheritance ever returns, because the inheritance IS the bug.
- */
-const darkLockupSrc = read(join(ROOT, 'src/assets/mercenta-logo-lockup.svg'));
-test(
-  'P7 the DARK lockup master on the black footer band paints EXPLICIT light ink (no currentColor — an <img> cannot resolve it)',
-  !/fill="currentColor"/i.test(darkLockupSrc) && /fill="#FFFFFF"/i.test(darkLockupSrc),
-  /fill="currentColor"/i.test(darkLockupSrc)
-    ? 'currentColor is back — an <img> renders it BLACK on the black band'
-    : ''
-);
-
-console.log(`\n${failures === 0 ? 'PASS' : 'FAIL'} — ${assertions - failures}/${assertions} assertions`);
-process.exit(failures === 0 ? 0 : 1);
-
+console.error(`PUBLIC_CHROME_FAIL — ${assertions} assertions, ${failures} failure(s)`);
+process.exit(1);

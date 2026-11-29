@@ -39,19 +39,24 @@
  *       the ENOENT crash this file used to produce is exactly what that rule forbids.
  *   H1  THE SURFACE IS GONE: the two files, the `homepage` tab id, the `homepagePanel` prop and
  *       the screen's render of the panel are all absent. This is the absence guard proper.
- *   H2  THE DESIGN CATALOGUE OWNER SURVIVES: `src/config/homepageDesign.ts` still declares the
- *       designs. The editor was removed; the OWNER of the design catalogue was not — so the
- *       capability is dormant, not lost, and a future rebuild has one source of truth to read.
- *   H3  THE LEGACY EDITOR SURVIVES: `src/components/admin/HomepageEditor.tsx` still exists. The
- *       removal took the console SURFACE, not the product's ability to edit the front page.
+ *   H2  THE DESIGN CATALOGUE OWNER IS GONE (§PHASE A3-2b, 2026-11-29). It used to be pinned as
+ *       SURVIVING; the shop-front left this store, and the public homepage's design catalogue
+ *       with it, so the assertion is now inverted and names the path.
+ *   H3  THE LEGACY EDITOR IS GONE (§PHASE A3-2b). The same inversion for
+ *       `src/components/admin/HomepageEditor.tsx`.
  *   H4  ZERO NETWORK (the project's validation convention).
  *
  * Its guards were PROVED ABLE TO FAIL (rule 08 §4) — see the commit message for the mutation.
  */
-import { existsSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+import { join, resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = '/Users/tadii/Desktop/1. Mercenta';
+/* §PHASE A3-2b (2026-11-29) — DEFECT FIXED AT SOURCE. This was the HARDCODED absolute path of
+   the SHOP-FRONT store, not the store this file lives in, so the gate inspected another
+   project's tree and passed for that reason (rule 09: a check must inspect the project it lives
+   in). The root now derives from THIS file's own location. */
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REMOVED = [
   'src/next/screens/admin/AdminHomepageEditorScreen.tsx',
   'src/next/screens/admin/AdminHomepageEditorView.tsx',
@@ -89,10 +94,8 @@ console.log('§PHASE C BATCH C1 — CONSOLE HOMEPAGE EDITOR GATE (§RETIRED — 
 const presentRemoved = REMOVED.filter((rel) => existsSync(join(ROOT, rel)));
 const superView = readIfPresent(SUPER_VIEW);
 const superScreen = readIfPresent(SUPER_SCREEN);
-const designOwner = readIfPresent(DESIGN_OWNER);
-const legacy = readIfPresent(LEGACY_EDITOR);
 const navConfig = readIfPresent(NAV_CONFIG);
-const anchors = { superView, superScreen, designOwner, legacy, navConfig };
+const anchors = { superView, superScreen, navConfig };
 
 test(
   'H0a every source this gate reads is present and non-trivial (a check that finds nothing is a FAILURE)',
@@ -132,20 +135,25 @@ test(
 );
 
 /* ── H2/H3 — what SURVIVED the removal, pinned so a future rebuild has ONE owner ───────── */
+/* ── H2/H3 — FLIPPED BY §PHASE A3-2b (2026-11-29) ────────────────────────────────────────
+ * These two assertions used to require the design catalogue owner and the legacy front-page
+ * editor to SURVIVE. §PHASE A3-2b removed the shop-front from this store, and the Homepage
+ * Editor with it, so both are now required to be ABSENT — with the paths named, so a silent
+ * re-introduction is caught as loudly as a silent deletion was (rule 08). */
 test(
-  'H2 the design catalogue OWNER survives and still declares the designs',
-  typeof designOwner === 'string' &&
-    /HOMEPAGE_DESIGNS\b/.test(designOwner) &&
-    /HOMEPAGE_DESIGN_ORDER\b/.test(designOwner),
-  typeof designOwner === 'string' ? `${designOwner.length}B` : 'MISSING'
+  'H2 the design catalogue owner is GONE (removed with the public homepage by §PHASE A3-2b)',
+  !existsSync(join(ROOT, DESIGN_OWNER)),
+  DESIGN_OWNER
 );
 test(
-  'H2b the design owner is a real module on disk, not a stub',
-  existsSync(join(ROOT, DESIGN_OWNER)) && statSync(join(ROOT, DESIGN_OWNER)).size > 2000
+  'H3 the LEGACY front-page editor is GONE (removed with the public homepage by §PHASE A3-2b)',
+  !existsSync(join(ROOT, LEGACY_EDITOR)),
+  LEGACY_EDITOR
 );
 test(
-  'H3 the LEGACY front-page editor survives — the removal took the console SURFACE, not the capability',
-  typeof legacy === 'string' && legacy.includes('HomepageEditor')
+  'H3b nothing in this store still edits a public homepage (its content model is gone too)',
+  !existsSync(join(ROOT, 'src/components/admin/HomepageEditor.tsx')) &&
+    !existsSync(join(ROOT, 'src/config/homepageContent.ts'))
 );
 
 /* ── H4 — zero network ──────────────────────────────────────────────────────────────────── */

@@ -16,8 +16,9 @@
  * WHAT IT PROVES
  * --------------
  *   1. the declaration RESOLVES and is non-empty (a discovery of none is a FAILURE);
- *   2. the declared set is EXACTLY the reviewed three — it cannot GROW silently, and
- *      adding a path is a deliberate, reviewable act rather than an edit;
+ *   2. the declared set is EXACTLY the reviewed two — it cannot GROW silently, and
+ *      adding a path is a deliberate, reviewable act rather than an edit (§PHASE A3-2b removed
+ *      the third, the Lovable Concept 3 homepage, with the shop-front);
  *   3. every declared path EXISTS (a stale exemption for a deleted directory fails);
  *   4. every consumer IMPORTS the one declaration and holds NO second copy of it;
  *   5. an ABSENCE GUARD: the removed `src/assets/images/` duplicate is still absent
@@ -71,11 +72,14 @@ check(
 const EXPECTED = [
   'src/components/lovable/',
   'src/content/',
-  'src/components/marketing/home/DesignE.tsx',
+  /* §PHASE A3-2b (2026-11-29) — the entry for `src/components/marketing/home/DesignE.tsx` is
+     REMOVED from this pin in the same change as the declaration: the Lovable Concept 3 homepage
+     left with the shop-front, so there is no preserved design source here to exempt. Editing this
+     pin AND the declaration together is exactly the reviewable act this check exists to force. */
 ];
 const actual = [...PRESERVED_DESIGN_SURFACES];
 check(
-  'P2 the preserved-design set is EXACTLY the reviewed three (it cannot grow silently)',
+  'P2 the preserved-design set is EXACTLY the reviewed two (it cannot grow silently)',
   actual.length === EXPECTED.length && EXPECTED.every((e) => actual.includes(e)),
   `declared ${actual.join(' · ')}`
 );

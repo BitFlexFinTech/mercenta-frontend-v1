@@ -181,7 +181,6 @@ const SOCIAL_MARKERS = [
   ['src/components/layout/AdminShell.tsx', /postiz|PostizAdminPanel/i],
   ['src/integrations/registry.ts', /postiz/i],
   ['src/integrations/types.ts', /postiz/i],
-  ['src/config/dataProcessing.ts', /provider: 'postiz'|name: 'Postiz'/],
   ['src/config/operatingCosts.ts', /providerId: 'postiz'|id: 'social'/],
   ['src/config/themes.ts', /mr-feature-social/],
   ['src/lib/statusPresentation.ts', /socialPostStatePresentation|SOCIAL_POST_STATE/],
@@ -203,6 +202,16 @@ for (const [file, pattern] of SOCIAL_MARKERS) {
   test(`§BATCH5 no LIVE Social marker remains in ${file}`,
     !pattern.test(readFileSync(resolve(ROOT, file), 'utf-8')));
 }
+
+/* §PHASE A3-2b (2026-11-29) — REPOINTED. `src/config/dataProcessing.ts` was catalogued in the list
+ * above for its Postiz marker. The FILE itself was removed with the shop-front (it was the public
+ * privacy policy's data-processing register and its only reader was the deleted page), so reading
+ * it crashed this gate with ENOENT — a crash is not a verdict. The marker cannot return through a
+ * file that does not exist, so the honest, stronger guard is that the FILE is absent. */
+test(
+  '§BATCH5 the removed data-processing register is still absent (§PHASE A3-2b)',
+  !existsSync(resolve(ROOT, 'src/config/dataProcessing.ts'))
+);
 
 // ── 2d. §BATCH 2 (2026-10-10) — THE CONSOLIDATION CARD is ABSENT ──────────
 /**
