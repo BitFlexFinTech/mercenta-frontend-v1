@@ -42,15 +42,17 @@ async function openAutomationConsole(page: any) {
  * Switch accounts IN PLACE (no page load), so the fan-out's in-memory delivery ledger
  * survives from the founder's run to the brand's own view — which is exactly what the
  * in-app channel means: the brand reads the message Mercenta sent it.
+ *
+ * §PHASE A3-2a/§A3-2b — REPOINTED. This used to click "Exit to site" (which now
+ * leaves the PLATFORM for the external shop-front) and then the marketing homepage's
+ * "Partner Login" button (which no longer exists). The in-shell path is the profile
+ * menu: Sign Out returns to the SIGN-IN screen, whose demo cards are already there.
  */
 async function switchToBrand(page: any, card: string) {
-  await page.getByRole('button', { name: 'Exit to site' }).first().click();
-  await page.waitForTimeout(800);
-  const heroLogin = page.getByRole('button', { name: 'Partner Login' }).first();
-  if (await heroLogin.isVisible({ timeout: 4000 }).catch(() => false)) {
-    await heroLogin.click();
-    await page.waitForTimeout(500);
-  }
+  await page.click('[aria-controls="profile-menu"]');
+  await page.getByRole('menuitem', { name: 'Sign Out' }).click();
+  await page.waitForTimeout(700);
+  await page.getByRole('heading', { name: 'Partner Login' }).waitFor({ state: 'visible', timeout: 15000 });
   await page.click('text=' + card);
   await page.waitForTimeout(1400);
 }

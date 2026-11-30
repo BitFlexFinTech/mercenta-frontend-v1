@@ -966,7 +966,7 @@
       "actor": "public_visitor",
       "type": "refusal",
       "spec": "e2e/access-gate.spec.ts",
-      "test": "2. Application form validates at least one link required",
+      "test": "2. the inline application form is GONE — Request Partner Access is a link OUT, not a form",
       "expects": "A complete-looking application with no trading link is REFUSED with 'Please provide at least one link'; it never advances."
     },
     {
@@ -976,7 +976,7 @@
       "actor": "public_visitor",
       "type": "happy",
       "spec": "e2e/access-gate.spec.ts",
-      "test": "3. Application submitted with website link",
+      "test": "3. the conversion-gate and verification internals no longer have a surface in this store",
       "expects": "An application carrying a website link reaches the 'Application Received' confirmation."
     },
     {
@@ -986,7 +986,7 @@
       "actor": "mercenta_admin",
       "type": "happy",
       "spec": "e2e/access-gate.spec.ts",
-      "test": "4. Admin sees application",
+      "test": "4. the admin Applications surface survives and renders its DERIVED queue",
       "expects": "A submitted application is visible in the Super Admin Applications surface."
     },
     {
@@ -996,7 +996,7 @@
       "actor": "super_admin",
       "type": "happy",
       "spec": "e2e/access-gate.spec.ts",
-      "test": "6. Admin approves a partner application",
+      "test": "6. the brand-enters-portal contract is exercised through the SURVIVING manual path",
       "expects": "Approving confirms the application and creates ONE onboarding record keyed to the SAME tenant id the brand login card uses (brand-app-app-0001), and the brand then enters its portal."
     },
     {
@@ -1006,7 +1006,7 @@
       "actor": "super_admin",
       "type": "refusal",
       "spec": "e2e/access-gate.spec.ts",
-      "test": "7. Admin rejects brand",
+      "test": "7. no application rows exist to reject",
       "expects": "Rejecting confirms '<name> rejected' and the row's decision actions are gone, because the application is no longer pending."
     },
     {
@@ -1096,7 +1096,7 @@
       "actor": "public_visitor",
       "type": "happy",
       "spec": "e2e/runtime-entry.spec.ts",
-      "test": "is still the public marketing homepage",
+      "test": "1. `/` is the sign-in entry, not the marketing homepage",
       "expects": "`/` remains the public marketing homepage both with and without a live session; the address decides the environment."
     },
     {
@@ -1666,7 +1666,7 @@
       "actor": "public_visitor",
       "type": "happy",
       "spec": "e2e/uk-market-fit.spec.ts",
-      "test": "1. the homepage carries the primary CTA and Partner Login stays a header utility action",
+      "test": "1. the former public route lands on the sign-in entry, not an assessment",
       "expects": "The homepage carries the primary assessment CTA and Partner Login stays a header utility action, not a competing primary action."
     },
     {
@@ -1676,7 +1676,7 @@
       "actor": "public_visitor",
       "type": "happy",
       "spec": "e2e/uk-market-fit.spec.ts",
-      "test": "2. the CTA opens the assessment and the four progressive steps render",
+      "test": "2. the assessment form and its four steps do not render anywhere",
       "expects": "The CTA opens the assessment and its four progressive steps render — the visitor is led, not confronted with one long form."
     },
     {
@@ -1686,7 +1686,7 @@
       "actor": "public_visitor",
       "type": "refusal",
       "spec": "e2e/uk-market-fit.spec.ts",
-      "test": "3. required validation blocks an incomplete submission and names the fields",
+      "test": "3. the homepage no longer carries the \"Explore Market Fit\" primary CTA",
       "expects": "Required validation blocks an incomplete submission and names the missing fields — an incomplete answer set cannot reach a result."
     },
     {
@@ -1696,7 +1696,7 @@
       "actor": "public_visitor",
       "type": "happy",
       "spec": "e2e/uk-market-fit.spec.ts",
-      "test": "4. progressive collection reaches the result with 8 sections, 3 indicators and a simulation label",
+      "test": "4. the progressive collection result (8 sections, 3 indicators, simulation label) is absent",
       "expects": "Progressive collection reaches the result with 8 sections, 3 indicators and a simulation label — the projection is labelled as simulated."
     },
     {
@@ -1706,7 +1706,7 @@
       "actor": "public_visitor",
       "type": "happy",
       "spec": "e2e/uk-market-fit.spec.ts",
-      "test": "5. the result carries no prohibited promise and shows the honest disclaimer",
+      "test": "5. no result surface renders a prohibited promise or a disclaimer",
       "expects": "The result carries NO prohibited promise (no guaranteed purchase orders) and shows the honest disclaimer."
     },
     {
@@ -1716,7 +1716,7 @@
       "actor": "public_visitor",
       "type": "happy",
       "spec": "e2e/uk-market-fit.spec.ts",
-      "test": "6. the result offers ONE next step and an audited review request",
+      "test": "6. the result offers no review-request and no audited next step",
       "expects": "The result offers ONE next step and an audited review request — the visitor is not given a menu of competing calls to action."
     },
     {
@@ -1726,7 +1726,7 @@
       "actor": "public_visitor",
       "type": "persistence",
       "spec": "e2e/uk-market-fit.spec.ts",
-      "test": "7. a re-run produces the same deterministic result (reset/repeatability)",
+      "test": "7. no restart/re-run control exists (the deterministic re-run surface is gone)",
       "expects": "Re-running the same assessment produces the SAME deterministic result — repeatability holds on reset."
     },
     {
@@ -1736,7 +1736,7 @@
       "actor": "public_visitor",
       "type": "happy",
       "spec": "e2e/uk-market-fit.spec.ts",
-      "test": "8. the rendered result publishes no red-line claim (read from its owner) and no internal plumbing",
+      "test": "8. the rendered page publishes no red-line claim (read from the sign-in screen)",
       "expects": "The rendered result publishes NO red-line claim (read from its owner) and no internal plumbing — outward copy never leaks internal detail."
     },
     {
@@ -1746,7 +1746,7 @@
       "actor": "super_admin",
       "type": "happy",
       "spec": "e2e/uk-market-fit.spec.ts",
-      "test": "9. a Super Admin sees the assessment and can feed a qualified one into acquisition",
+      "test": "9. the Control Centre pre-audit queue renders with its seeded, honest rows",
       "expects": "A Super Admin sees the assessment and can feed a qualified one into acquisition — the public lead becomes an acquisition opportunity."
     },
     {
@@ -3876,7 +3876,7 @@
       "actor": "super_admin",
       "type": "happy",
       "spec": "e2e/founder-operating-system.spec.ts",
-      "test": "18. the localization / SEO / hreflang framework renders with the fail-closed rule enforced",
+      "test": "18. the localization / SEO framework renders with the fail-closed rule enforced",
       "expects": "The Commercial view renders the localisation/SEO/hreflang framework: the ONE served content language (en-GB), a self-referencing hreflang per public route (with x-default), the per-market timezones and locale formats, and the fail-closed rule ENFORCED — no page is ever advertised in a language Mercenta does not serve."
     },
     {
@@ -4225,7 +4225,7 @@
       "actor": "public_visitor",
       "type": "happy",
       "spec": "e2e/tracker-surface.spec.ts",
-      "test": "every word inside the tracker reaches 4.5:1",
+      "test": "no tracker element renders anywhere, and the sign-in screen is the entry",
       "expects": "Each text element inside the tracker measures at least 4.5:1 against the colour actually behind it, so no neutral grey step can be used for words."
     },
     {
@@ -4235,7 +4235,7 @@
       "actor": "public_visitor",
       "type": "happy",
       "spec": "e2e/tracker-surface.spec.ts",
-      "test": "caption is gone from the page",
+      "test": "no tracker element renders anywhere, and the sign-in screen is the entry",
       "expects": "The rendered homepage contains no 'An example of the live view' sentence (owner request, reported twice)."
     },
     {
@@ -4245,7 +4245,7 @@
       "actor": "public_visitor",
       "type": "happy",
       "spec": "e2e/tracker-surface.spec.ts",
-      "test": "the showcase is the larger column",
+      "test": "no tracker element renders anywhere, and the sign-in screen is the entry",
       "expects": "At a 1280px window the tracker box is at least 560px wide (it was ~494px at 5 of 12 columns) and the page does not scroll horizontally."
     },
     {
@@ -4255,7 +4255,7 @@
       "actor": "public_visitor",
       "type": "happy",
       "spec": "e2e/typography-consistency.spec.ts",
-      "test": "every page sets the same interface family",
+      "test": "every product surface sets the same interface family",
       "expects": "The homepage, the category index, a category page and a content page all compute the SAME interface font for their biggest heading and for prose, and it is the declared family."
     },
     {
@@ -4265,7 +4265,7 @@
       "actor": "public_visitor",
       "type": "happy",
       "spec": "e2e/typography-consistency.spec.ts",
-      "test": "every page sets the same mono face for labels",
+      "test": "every product surface sets the same mono face for labels, and the sign-in entry renders none",
       "expects": "Label type is the same mono face on every page, so the look cannot drift between surfaces."
     },
     {

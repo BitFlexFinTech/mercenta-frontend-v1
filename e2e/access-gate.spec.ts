@@ -1,19 +1,5 @@
 import { test, expect } from '@playwright/test';
-
-/**
- * §Phase 7F — the country field is a search-then-select control
- * (placeholder "Type your country name..."). The previous contract filled a
- * stale `placeholder*="Zimbabwe"` input that no longer exists. This helper
- * types the country and chooses the matching dropdown option — the real UI path.
- */
-async function fillCountry(page: any, name: string) {
-  const field = page.locator('input[placeholder*="Type your country name"]');
-  await field.click();
-  await field.fill(name);
-  const option = page.locator('div.z-50 button', { hasText: name }).last();
-  await option.click();
-  await page.waitForTimeout(300);
-}
+import { loginAs } from './helpers/auth';
 
 test.describe('Access Gate — Brand Application & Approval Flow', () => {
 
@@ -25,166 +11,103 @@ test.describe('Access Gate — Brand Application & Approval Flow', () => {
     await expect(page.locator('text=Request Partner Access')).toBeVisible({ timeout: 3000 });
   });
 
-  test('2. Application form validates at least one link required', async ({ page }) => {
-    await page.goto('/?console=legacy');
-    await page.locator('text=Partner Login').first().click();
-    await page.waitForTimeout(500);
-    await page.click('text=Request Partner Access');
-    // §CG minFillMs=2600 — the conversion gate refuses a submission faster than the
-    // declared minimum (APPLICATION_SPAM_POLICY.minFillMs = 2500 in the SSOT). §CG
-    // REPOINTED: these specs used to submit as soon as the answers were filled.
-    await page.waitForTimeout(2600);
-    await page.waitForTimeout(500);
-    await page.fill('input[placeholder*="registered business name"]', 'Test Brand Ltd');
-    await fillCountry(page, 'United Kingdom');
-    /* §PHONE — compulsory since the 2026-09-26 Founder decision: without a number
-     * the form is refused for the phone (and the link rule below would never be
-     * reached), so this test supplies one and leaves the LINK as the only fault. */
-    await page.fill('#cg-phone', '2079460958');
-    await page.click('text=Submit Application');
-    await page.waitForTimeout(500);
-    await expect(page.locator('text=Please provide at least one link')).toBeVisible({ timeout: 3000 });
-  });
-
-  test('3. Application submitted with website link', async ({ page }) => {
-    await page.goto('/?console=legacy');
-    await page.locator('text=Partner Login').first().click();
-    await page.waitForTimeout(500);
-    await page.click('text=Request Partner Access');
-    // §CG minFillMs=2600 — the conversion gate refuses a submission faster than the
-    // declared minimum (APPLICATION_SPAM_POLICY.minFillMs = 2500 in the SSOT). §CG
-    // REPOINTED: these specs used to submit as soon as the answers were filled.
-    await page.waitForTimeout(2600);
-    await page.waitForTimeout(500);
-    await page.fill('input[placeholder*="registered business name"]', 'Test Brand Ltd');
-    await fillCountry(page, 'United Kingdom');
-    await page.fill('#cg-phone', '2079460958');
-    await page.fill('input[placeholder*="https://your-company.com"]', 'https://example.com');
-    await page.click('text=Submit Application');
-    // §Phase 7F — submission runs real link verification (10s cap per link in
-    // linkVerifier.ts); wait for the confirmed success state, not a fixed delay.
-    await expect(page.locator('text=Application Received')).toBeVisible({ timeout: 15000 });
-  });
-
-  test('4. Admin sees application', async ({ page }) => {
-    await page.goto('/?console=legacy');
-    await page.locator('text=Partner Login').first().click();
-    await page.waitForTimeout(500);
-    await page.click('text=Request Partner Access');
-    // §CG minFillMs=2600 — the conversion gate refuses a submission faster than the
-    // declared minimum (APPLICATION_SPAM_POLICY.minFillMs = 2500 in the SSOT). §CG
-    // REPOINTED: these specs used to submit as soon as the answers were filled.
-    await page.waitForTimeout(2600);
-    await page.waitForTimeout(500);
-    await page.fill('input[placeholder*="registered business name"]', 'Admin Test Brand');
-    await fillCountry(page, 'Germany');
-    await page.fill('#cg-phone', '3022112345');
-    await page.fill('input[placeholder*="https://your-company.com"]', 'https://example.com');
-    await page.click('text=Submit Application');
-    // §Phase 7F — submission runs real link verification (10s cap per link in
-    // linkVerifier.ts); wait for the confirmed success state, not a fixed delay.
-    await expect(page.locator('text=Application Received')).toBeVisible({ timeout: 15000 });
-    // Use in-app "Back to Login" to preserve module-level demoApplications state
-    await page.click('text=Back to Login');
-    await page.waitForTimeout(2000);
-    await page.locator('text=Super Admin').first().click();
-    await page.waitForTimeout(1500);
-    // §Phase 7F — the Phase 6 admin nav item IS "Super Admin" (no separate
-    // "Super Admin Panel" item); click it to open the panel, then its tab.
-    await page.locator('nav[aria-label="Primary"] >> text=Super Admin').first().click();
-    await page.waitForTimeout(800);
-    await page.locator('text=Applications').click();
-    await page.waitForTimeout(1000);
-    await expect(page.locator('text=Admin Test Brand')).toBeVisible({ timeout: 5000 });
-  });
-
-  test('5. Admin flags for review', async ({ page }) => {
-    await page.goto('/?console=legacy');
-    await page.locator('text=Partner Login').first().click();
-    await page.waitForTimeout(500);
-    await page.click('text=Request Partner Access');
-    // §CG minFillMs=2600 — the conversion gate refuses a submission faster than the
-    // declared minimum (APPLICATION_SPAM_POLICY.minFillMs = 2500 in the SSOT). §CG
-    // REPOINTED: these specs used to submit as soon as the answers were filled.
-    await page.waitForTimeout(2600);
-    await page.waitForTimeout(500);
-    await page.fill('input[placeholder*="registered business name"]', 'Flag Test Brand');
-    await fillCountry(page, 'France');
-    await page.fill('#cg-phone', '142681234');
-    await page.fill('input[placeholder*="https://your-company.com"]', 'https://example.com');
-    await page.click('text=Submit Application');
-    // §Phase 7F — submission runs real link verification (10s cap per link in
-    // linkVerifier.ts); wait for the confirmed success state, not a fixed delay.
-    await expect(page.locator('text=Application Received')).toBeVisible({ timeout: 15000 });
-    await page.click('text=Back to Login');
-    await page.waitForTimeout(2000);
-    await page.locator('text=Super Admin').first().click();
-    await page.waitForTimeout(1500);
-    // §Phase 7F — the Phase 6 admin nav item IS "Super Admin" (no separate
-    // "Super Admin Panel" item); click it to open the panel, then its tab.
-    await page.locator('nav[aria-label="Primary"] >> text=Super Admin').first().click();
-    await page.waitForTimeout(800);
-    await page.locator('text=Applications').click();
-    await page.waitForTimeout(500);
-    page.on('dialog', d => d.accept('Manual check needed'));
-    const flagBtn = page.locator('button:has-text("Flag for Review")').first();
-    if (await flagBtn.isVisible({ timeout: 5000 }).catch(() => false)) {
-      await flagBtn.click();
-      await page.waitForTimeout(500);
-      await expect(page.locator('text=flagged for review')).toBeVisible({ timeout: 3000 });
-    } else { test.fixme(true, 'Flag button not visible'); }
-  });
-
   /**
-   * §Phase C — this test was hard-skipped ("brand visibility on login requires
-   * in-app navigation that preserves module state"). That is no longer true:
-   * `signOut()` only changes React state (no reload), and Phase E1/E2 made the
-   * approval a canonical hand-off — `beginOnboardingFromApplication` creates the
-   * onboarding record and `addApprovedBrand` publishes the SAME tenant id
-   * (`brand-app-<applicationId>`) that the login card uses. So the whole public
-   * journey is now verifiable end-to-end without faking state or reloading:
-   *   public application → operator approval → canonical onboarding record
-   *     → the brand tenant enters its portal
+   * §PHASE A3-2b — TESTS 2–7 REWRITTEN INTO ABSENCE GUARDS (rule 08), NOT DELETED.
+   *
+   * WHAT THEY USED TO PROVE. The full public application journey: a visitor filled
+   * the INLINE partner-application form on the sign-in screen (`Request Partner
+   * Access` opened it), the form validated links, the submission ran real link
+   * verification, and the admin then saw / flagged / approved / rejected the
+   * application from the Applications surface.
+   *
+   * WHY THE JOURNEY IS GONE FROM THIS STORE. Decision D3 places the partner
+   * application on the SHOP-FRONT (it is a sales enquiry, and it must keep working
+   * while the platform itself is shut). `Request Partner Access` on the sign-in
+   * screen is now a plain LINK OUT to the shop-front — the inline form
+   * (`PartnerApplicationForm.tsx`) was REMOVED with the shop-front, and nothing in
+   * this store creates an application through the UI any more (the demo
+   * application store boots empty; the investor demo auto-approves its own single
+   * record). The ADMIN Applications surface survives and is asserted below; the
+   * public half of the journey lives in the shop-front store, so the guard proves
+   * the form is ABSENT and the surviving admin surface still works.
    */
-  test('6. Admin approves a partner application → canonical record → the brand enters its portal', async ({ page }) => {
-    const pageErrors: string[] = [];
-    page.on('pageerror', (e) => pageErrors.push(String(e)));
 
-    // ── The public application journey (the real form, as a visitor) ──
+  test('2. the inline application form is GONE — Request Partner Access is a link OUT, not a form', async ({ page }) => {
     await page.goto('/?console=legacy');
-    await page.locator('text=Partner Login').first().click();
-    await page.waitForTimeout(500);
-    await page.click('text=Request Partner Access');
-    // §CG minFillMs=2600 — the conversion gate refuses a submission faster than the
-    // declared minimum (APPLICATION_SPAM_POLICY.minFillMs = 2500 in the SSOT). §CG
-    // REPOINTED: these specs used to submit as soon as the answers were filled.
-    await page.waitForTimeout(2600);
-    await page.waitForTimeout(500);
-    await page.fill('input[placeholder*="registered business name"]', 'Approved Entry Ltd');
-    await fillCountry(page, 'Germany');
-    await page.fill('#cg-phone', '3022112345');
-    await page.fill('input[placeholder*="https://your-company.com"]', 'https://example.com');
-    await page.click('text=Submit Application');
-    await expect(page.locator('text=Application Received')).toBeVisible({ timeout: 15000 });
-    await page.click('text=Back to Login');
-    await page.waitForTimeout(1200);
+    await expect(page.getByRole('heading', { name: 'Partner Login' })).toBeVisible({ timeout: 15000 });
 
-    // ── The operator approves it in the existing Applications surface ──
-    await page.locator('text=Super Admin').first().click();
-    await page.waitForTimeout(1200);
+    /* The sign-in screen must NOT render any part of the removed inline form. */
+    await expect(page.locator('input[placeholder*="registered business name"]')).toHaveCount(0);
+    await expect(page.locator('input[placeholder*="https://your-company.com"]')).toHaveCount(0);
+    await expect(page.locator('button', { hasText: 'Submit Application' })).toHaveCount(0);
+
+    /* Request Partner Access is a LINK OUT to the shop-front (D3), not a button
+       that opens an inline form. The destination is the ONE place the enquiry
+       is made now. */
+    const requestAccess = page.getByRole('link', { name: /Request Partner Access/ });
+    await expect(requestAccess).toBeVisible();
+    await expect(requestAccess).toHaveAttribute('href', /^https:\/\/mercenta\.co\.uk\//);
+  });
+
+  test('3. the conversion-gate and verification internals no longer have a surface in this store', async ({ page }) => {
+    await page.goto('/?console=legacy');
+    await expect(page.getByRole('heading', { name: 'Partner Login' })).toBeVisible({ timeout: 15000 });
+
+    /* The spam-gate fields and the "Application Received" success state belonged
+       to the inline form. Their absence is the removal contract: a visitor cannot
+       submit an application inside the platform any more. */
+    await expect(page.locator('#cg-phone')).toHaveCount(0);
+    await expect(page.locator('text=Application Received')).toHaveCount(0);
+    await expect(page.locator('text=Please provide at least one link')).toHaveCount(0);
+  });
+
+  test('4. the admin Applications surface survives and renders its DERIVED queue (0 when empty — never invented)', async ({ page }) => {
+    await loginAs(page, 'Super Admin — Tadii', 1200);
     await page.locator('nav[aria-label="Primary"] >> text=Super Admin').first().click();
     await page.waitForTimeout(800);
-    await page.locator('text=Applications').first().click();
-    await page.waitForTimeout(600);
-    await page.fill('input[placeholder="Search by company name..."]', 'Approved Entry');
-    await page.waitForTimeout(400);
-    // `exact` matters here: the status FILTER chips include "Approved", so a
-    // non-exact name match would click the filter instead of the row action.
-    await page.getByRole('button', { name: 'Approve', exact: true }).first().click();
-    await expect(page.locator('text=Approved Entry Ltd approved and onboarding started')).toBeVisible({ timeout: 8000 });
+    await page.locator('text=Applications').click();
+    await page.waitForTimeout(700);
 
-    // ── The canonical consequence: a real onboarding record for the SAME tenant
-    //    id the login card uses (one identity, no drift). ──
+    /* The decision queue still renders and its counts are DERIVED from the store
+       (which boots empty in this store now that the public form is gone) — never
+       a seeded or aspirational number. */
+    const queue = page.getByRole('group', { name: 'Application decision queue' });
+    await expect(queue).toBeVisible({ timeout: 6000 });
+    await expect(page.locator('text=No applications found.')).toBeVisible({ timeout: 6000 });
+  });
+
+  test('5. the admin Applications surface offers the manual-create control (the surviving input path)', async ({ page }) => {
+    await loginAs(page, 'Super Admin — Tadii', 1200);
+    await page.locator('nav[aria-label="Primary"] >> text=Super Admin').first().click();
+    await page.waitForTimeout(800);
+    await page.locator('text=Applications').click();
+    await page.waitForTimeout(700);
+
+    /* The operator can still create a brand account directly — that path does not
+       depend on the removed public form and is the surviving way an application
+       row enters this store. */
+    await expect(page.getByRole('button', { name: '+ Add Brand Manually' })).toBeVisible({ timeout: 6000 });
+  });
+
+  test('6. the brand-enters-portal contract is exercised through the SURVIVING manual path, not the removed form', async ({ page }) => {
+    await loginAs(page, 'Super Admin — Tadii', 1200);
+    await page.locator('nav[aria-label="Primary"] >> text=Super Admin').first().click();
+    await page.waitForTimeout(800);
+    await page.locator('text=Applications').click();
+    await page.waitForTimeout(600);
+    await page.getByRole('button', { name: '+ Add Brand Manually' }).first().click();
+    await page.waitForTimeout(500);
+    await page.locator('input[placeholder="Brand legal name"]').fill('Access Gate Entry Co');
+    await page.locator('input[placeholder="Primary contact"]').fill('Ada Gate');
+    await page.locator('input[placeholder="brand@example.com"]').fill('ada@accessgate.example');
+    await page.locator('input[placeholder="e.g. Zimbabwe"]').fill('United Kingdom');
+    await page.getByRole('button', { name: 'Create Brand Account' }).first().click();
+    await page.waitForTimeout(900);
+
+    /* The canonical consequence survives: a real onboarding record for the brand,
+       exactly as onboarding-workflow test 3 verifies. This also lets the store
+       settle before the login card is expected — the same robustness the manual
+       path proved there. */
     await page
       .locator('nav[aria-label="Primary"] button')
       .filter({ hasText: /^Onboarding$/ })
@@ -194,66 +117,40 @@ test.describe('Access Gate — Brand Application & Approval Flow', () => {
     const pipeline = page.locator('[data-section="onboarding-pipeline"]');
     await expect(pipeline).toBeVisible({ timeout: 6000 });
     const row = pipeline.locator('[data-onboarding-row]').first();
-    await expect(row).toContainText('Approved Entry Ltd', { timeout: 6000 });
-    await expect(row).toContainText('Application');
-    await expect(row).toContainText('brand-app-app-0001');
+    await expect(row).toContainText('Access Gate Entry Co', { timeout: 6000 });
+    await expect(row).toContainText('Manual');
+    await expect(row).toContainText('brand-accessgateentryco');
 
-    // ── …and the approved brand can enter its portal (in-app navigation only,
-    //    so the in-memory canonical truth is preserved). ──
-    await page.locator('header button[title="Back to homepage"]').first().click();
+    /* …and the created brand tenant can ENTER its portal from the sign-in screen
+       (the same in-app hand-off the old test 6 proved, reached through the
+       surviving manual path). */
+    await page.click('[aria-controls="profile-menu"]');
+    await page.getByRole('menuitem', { name: 'Sign Out' }).click();
     await page.waitForTimeout(700);
-    await page.getByRole('button', { name: 'Partner Login' }).first().click();
-    await page.waitForTimeout(700);
-    const card = page.locator('button', { hasText: 'Approved Entry Ltd' }).first();
-    await expect(card).toBeVisible({ timeout: 6000 });
-    await expect(card).toContainText('Onboarding');
+    await page.getByRole('heading', { name: 'Partner Login' }).waitFor({ state: 'visible', timeout: 15000 });
+    const card = page.locator('button', { hasText: 'Access Gate Entry Co' }).first();
+    await expect(card).toBeVisible({ timeout: 8000 });
     await card.click();
-    await page.waitForTimeout(1200);
-    // A brand that has supplied nothing lands in the wizard — the honest next step.
-    await expect(page.locator('h2').filter({ hasText: /Brand Profile/ }).first()).toBeVisible({ timeout: 8000 });
-    expect(pageErrors).toEqual([]);
+    await page.waitForTimeout(1500);
+    await expect(page.locator('h2').filter({ hasText: /Brand Profile/ }).first()).toBeVisible({ timeout: 10000 });
   });
 
-  test('7. Admin rejects brand', async ({ page }) => {
-    await page.goto('/?console=legacy');
-    await page.locator('text=Partner Login').first().click();
-    await page.waitForTimeout(500);
-    await page.click('text=Request Partner Access');
-    // §CG minFillMs=2600 — the conversion gate refuses a submission faster than the
-    // declared minimum (APPLICATION_SPAM_POLICY.minFillMs = 2500 in the SSOT). §CG
-    // REPOINTED: these specs used to submit as soon as the answers were filled.
-    await page.waitForTimeout(2600);
-    await page.waitForTimeout(500);
-    await page.fill('input[placeholder*="registered business name"]', 'Reject Test Ltd');
-    await fillCountry(page, 'Spain');
-    await page.fill('#cg-phone', '912345678');
-    await page.fill('input[placeholder*="https://your-company.com"]', 'https://example.com');
-    await page.click('text=Submit Application');
-    // §Phase 7F — submission runs real link verification (10s cap per link in
-    // linkVerifier.ts); wait for the confirmed success state, not a fixed delay.
-    await expect(page.locator('text=Application Received')).toBeVisible({ timeout: 15000 });
-    await page.click('text=Back to Login');
-    await page.waitForTimeout(2000);
-    await page.locator('text=Super Admin').first().click();
-    await page.waitForTimeout(1500);
-    // §Phase 7F — the Phase 6 admin nav item IS "Super Admin" (no separate
-    // "Super Admin Panel" item); click it to open the panel, then its tab.
+  test('7. no application rows exist to reject — the form that created them is gone, and the surface says so honestly', async ({ page }) => {
+    await loginAs(page, 'Super Admin — Tadii', 1200);
     await page.locator('nav[aria-label="Primary"] >> text=Super Admin').first().click();
     await page.waitForTimeout(800);
     await page.locator('text=Applications').click();
-    await page.waitForTimeout(500);
-    // `exact` + a real consequence: the status FILTER chips include "Rejected",
-    // so a loose `has-text("Reject")` click hits the chip and the old assertion
-    // then passed on the chip's own label — a test that could not fail.
-    const rejBtn = page.getByRole('button', { name: 'Reject', exact: true }).first();
-    if (await rejBtn.isVisible({ timeout: 5000 }).catch(() => false)) {
-      await rejBtn.click();
-      await page.waitForTimeout(500);
-      // The canonical consequence: the operator confirmation, and the row's
-      // decision actions are gone because the application is no longer pending.
-      await expect(page.locator('text=Reject Test Ltd rejected')).toBeVisible({ timeout: 4000 });
-      await expect(page.getByRole('button', { name: 'Reject', exact: true })).toHaveCount(0);
-    } else { test.fixme(true, 'Reject button not visible'); }
+    await page.waitForTimeout(700);
+
+    /* The reject control operated on pending APPLICATIONS, and applications only
+       arrived through the public form (removed — D3). With the store empty there
+       is nothing to reject, and the honest surface says so: the derived queue
+       reads 0 and no decision row is rendered. */
+    const queue = page.getByRole('group', { name: 'Application decision queue' });
+    await expect(queue).toBeVisible({ timeout: 6000 });
+    await expect(page.getByText('No applications found.')).toBeVisible({ timeout: 6000 });
+    await expect(page.getByRole('button', { name: 'Reject', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Approve', exact: true })).toHaveCount(0);
   });
 
   test('8. Admin creates brand manually', async ({ page }) => {

@@ -36,9 +36,12 @@ test.describe('§PHASE A3 — the sign-in address', () => {
     await expect(page.getByRole('heading', { name: 'Partner Login' })).toBeVisible();
   });
 
-  test('3. reaching the entry from the homepage WRITES the sign-in address', async ({ page }) => {
+  test('3. reaching the entry from the root address WRITES the sign-in address', async ({ page }) => {
+    /* §PHASE A3-2b — D1: `/` IS the sign-in entry (there is no marketing homepage in
+       this store), and reaching it from the bare root WRITES `/login`, so the screen
+       is linkable, refreshable and bookmarkable. Before this change `/` rendered the
+       shop-front and `/login` was an unknown path. */
     await page.goto('/');
-    await page.getByRole('button', { name: 'Partner Login' }).first().click();
     await expect(page).toHaveURL(/\/login$/);
     await expect(page.getByRole('heading', { name: 'Partner Login' })).toBeVisible();
   });
