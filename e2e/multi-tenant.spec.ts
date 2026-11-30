@@ -87,6 +87,13 @@ test.describe('Multi-Tenant Isolation', () => {
 
     // Astonish has its own payout rows — and never Tapatío's.
     await loginAs(page, 'Astonish', 1400);
+    /* §A3-2b (2026-11-30) — robustness fix for a parallel-load flake: the third
+       sequential login in this test landed on a dashboard that had not yet settled,
+       so the ledger assertion raced a slow render and failed at 10s. Wait for the
+       canonical brand-dashboard loaded marker first (the same anchor the
+       accessibility spec uses), so the ledger is asserted only once the portal
+       has actually rendered. Nothing about the tenant-scoping assertion changes. */
+    await page.getByTestId('brand-dashboard-loaded').waitFor({ state: 'attached', timeout: 15000 });
     await expect(page.locator('table[data-table="brand-payouts"]')).toBeVisible({ timeout: 10000 });
     expect(await page.locator('text=PO-9003').count()).toBe(0);
     expect(await page.locator('text=PO-9210').count()).toBe(0);
