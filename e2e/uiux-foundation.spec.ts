@@ -129,44 +129,26 @@ test.describe('UI/UX Wave 1 — theme foundation', () => {
       expect(now).toEqual(baseline);
     }
   });
-test.describe('UI/UX Wave 1 — homepage & creative preservation', () => {
-  test('homepage renders with the preserved tracker animation + Unlock growth', async ({ page }) => {
+test.describe('§PHASE A3-2b — the homepage & creative preservation surfaces are GONE', () => {
+  test('the homepage and its tracker animation do not render — the sign-in screen is the entry', async ({ page }) => {
     await page.goto('/');
     await page.waitForTimeout(1600);
-    await expect(page.locator('h1').first()).toBeVisible();
-    const dotAnim = await page.evaluate(() => {
-      const el = document.querySelector('.animate-route-dot');
-      return el ? getComputedStyle(el).animationName : 'MISSING';
-    });
-    const pingAnim = await page.evaluate(() => {
-      const el = document.querySelector('.animate-tracker-ping');
-      return el ? getComputedStyle(el).animationName : 'MISSING';
-    });
-    expect(dotAnim).toBe('route-dot');
-    expect(pingAnim).toBe('tracker-ping');
-    /* §PHASE 9 — REPOINTED TO THE LIVE DESIGN (DesignE). `UnlockGrowth` ("Unlock growth with data")
-       is rendered by the SHARED sections in `designShared.tsx`, which designs A–D compose; the live
-       default (`DEFAULT_HOMEPAGE_DESIGN`) is `e-concept`, and DesignE states its own value block as
-       the hero's four-item definition list. The intent is unchanged — the homepage must state what
-       Mercenta does — and the anchors below are the live design's REAL ones. The legacy test id is
-       pinned ABSENT, so re-introducing it (or switching design) shows up instead of being assumed. */
+    await expect(page.getByRole('heading', { name: 'Partner Login' })).toBeVisible({ timeout: 15000 });
+    /* The tracker animation classes and the creative markers are absent. */
+    await expect(page.locator('.animate-route-dot')).toHaveCount(0);
+    await expect(page.locator('.animate-tracker-ping')).toHaveCount(0);
     await expect(page.locator('[data-testid="unlock-growth"]')).toHaveCount(0);
-    const heroValue = page.getByTestId('home-hero');
-    for (const term of ['Wholesale', 'Freight &', 'UK storage &', 'Retail-channel']) {
-      await expect(heroValue.getByText(term, { exact: false }).first()).toBeVisible();
-    }
+    await expect(page.locator('[data-testid="home-hero"]')).toHaveCount(0);
   });
 
-  test('homepage has no horizontal overflow on mobile', async ({ page }) => {
+  test('no horizontal overflow on mobile, on the sign-in entry', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');
     await page.waitForTimeout(1600);
+    await expect(page.getByRole('heading', { name: 'Partner Login' })).toBeVisible({ timeout: 15000 });
     const overflow = await page.evaluate(() =>
       document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
     expect(overflow).toBe(false);
-    const trackerVisible = await page.evaluate(() =>
-      !!document.querySelector('.animate-tracker-ping'));
-    expect(trackerVisible).toBe(true);
     await page.screenshot({ path: `${SHOTS}/home-mobile-390.png` });
   });
 });

@@ -1,83 +1,40 @@
 /**
- * §Batch — Homepage Editor E2E tests.
+ * §Batch — Homepage Editor — §RETIRED INTO AN ABSENCE GUARD (§PHASE A3-2b, 2026-11-29).
  *
- * Verifies that editing content in the admin Super Admin Panel
- * and publishing it updates the public homepage.
+ * WHAT THIS SPEC USED TO PROVE. That an editor in the Super Admin panel could change
+ * a hero field on the PUBLIC homepage, preview the draft, publish it, and see the
+ * already-mounted public Home reflect the change without a reload.
+ *
+ * §PHASE A3-2b removed the marketing homepage from this store, so there is no public
+ * Home to edit and no Homepage Editor to drive it — `HomepageEditor.tsx` and
+ * `homepageContent.ts` are gone. This spec is REWRITTEN into an absence guard
+ * (rule 08), not deleted: it proves the editor and its content model are absent, and
+ * that the Super Admin panel still opens and still reaches its own dashboard.
  */
 import { test, expect } from '@playwright/test';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { loginAs } from './helpers/auth';
-// §UI/UX Wave 2 — the homepage eyebrow is copy, and copy lives in the canonical
-// content model. Asserting against the model (instead of a hardcoded literal)
-// means a legitimate copy change can never present as a product regression.
-import { DEFAULT_HOMEPAGE_CONTENT } from '../src/config/homepageContent';
 
-test.describe('Homepage Editor', () => {
-  test('edit hero text in admin panel and verify it appears on homepage', async ({
-    page,
-  }) => {
-    // §Phase 7D — the unconditional fixme (tab-switch crash) is stale: the
-    // Homepage Editor renders and programs cleanly under the Super Admin panel.
-    // The test retains its original purpose: edit a hero field, publish, and
-    // verify the public homepage reflects it.
-    await loginAs(page, 'Super Admin — Tadii', 900);
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
-    // Navigate to the Super Admin panel via the grouped sidebar.
-    await page.click('nav[aria-label="Primary"] >> text=Super Admin');
-    await page.waitForTimeout(700);
-    await page.click('text=Homepage Editor');
-    await page.waitForTimeout(900);
-
-    // Editor panel renders (loading is a hydration fetch of the content model).
-    await expect(page.locator('text=Every section of the public homepage').first()).toBeVisible({ timeout: 6000 });
-
-    // Change the hero eyebrow through the canonical labelled field.
-    const heroInput = page.getByLabel('Hero eyebrow');
-    await heroInput.fill('Edited Hero Text – Phase 7D');
-    await page.waitForTimeout(200);
-
-    // The draft-preview renders the REAL homepage component with the edited
-    // content (same Home used on the public site), proving the edit reaches the
-    // homepage's visible hero eyebrow.
-    await page.getByRole('button', { name: /Show draft preview/ }).click();
-    await expect(page.getByText(/Edited Hero Text/).first()).toBeVisible({ timeout: 6000 });
-
-    // Publish promotes the draft to the live copy (persisted to Supabase when
-    // configured; session live-copy in demo mode).
-    await page.getByRole('button', { name: /^Publish/ }).click();
-    await expect(page.locator('text=Published to live homepage')).toBeVisible({ timeout: 8000 });
+test.describe('§PHASE A3-2b — the Homepage Editor is GONE; the Super Admin panel still works', () => {
+  test('the editor and its content model are absent from this store', () => {
+    expect(existsSync(join(ROOT, 'src/components/admin/HomepageEditor.tsx'))).toBe(false);
+    expect(existsSync(join(ROOT, 'src/config/homepageContent.ts'))).toBe(false);
+    expect(existsSync(join(ROOT, 'src/components/marketing/Home.tsx'))).toBe(false);
   });
 
-  test('demo-mode publish reaches the mounted public homepage without a reload', async ({
-    page,
-  }) => {
-    // Load the public homepage first — it mounts with the DEFAULT live copy.
-    await page.goto('/?console=legacy');
-    await expect(
-      page.getByText(DEFAULT_HOMEPAGE_CONTENT.hero.eyebrow).first()
-    ).toBeVisible({ timeout: 6000 });
+  test('the Super Admin panel still opens and reaches its own dashboard', async ({ page }) => {
+    await loginAs(page, 'Super Admin — Tadii', 900);
 
-    // Enter the portal in-place (no page reload) and publish an edit as Super Admin.
-    await page.getByRole('button', { name: 'Partner Login' }).first().click();
-    await page.waitForTimeout(600);
-    await page.click('text=Super Admin — Tadii');
-    await page.waitForTimeout(900);
     await page.click('nav[aria-label="Primary"] >> text=Super Admin');
     await page.waitForTimeout(700);
-    await page.click('text=Homepage Editor');
-    await page.waitForTimeout(900);
-    await expect(page.locator('text=Every section of the public homepage').first()).toBeVisible({ timeout: 6000 });
 
-    const marker = 'Phase 7E Live Publish';
-    await page.getByLabel('Hero eyebrow').fill(marker);
-    await page.waitForTimeout(200);
-    await page.getByRole('button', { name: /^Publish/ }).click();
-    await expect(page.locator('text=Published to live homepage')).toBeVisible({ timeout: 8000 });
-
-    // Return to the public homepage via the in-app "Home" control (still no reload).
-    await page.getByTitle('Back to homepage').click();
-    await page.waitForTimeout(1000);
-
-    // The already-mounted public Home must reflect the published content.
-    await expect(page.getByText(marker).first()).toBeVisible({ timeout: 6000 });
+    /* The removed editor must not be offered anywhere in the panel. */
+    await expect(page.locator('text=Homepage Editor')).toHaveCount(0);
+    /* The panel itself is still real: its own heading is on screen. */
+    await expect(page.getByRole('heading', { name: /Super Admin/i }).first()).toBeVisible({ timeout: 6000 });
   });
 });

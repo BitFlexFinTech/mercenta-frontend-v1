@@ -15,32 +15,32 @@
          one face kept from this block, and it now loads in the single request below. -->
 
     <!-- ── BOOTSTRAP METADATA — BOOTSTRAP ONLY ──────────────────────────────
-         §B7 (2026-09-29). Every value below is the SAME one the route SSOT
-         declares for "/" (`src/lib/seo/publicRoutes.ts` → PUBLIC_ROUTE_BY_PAGE.home),
-         and `scripts/validate-seo-foundation.mjs` FAILS if the two drift apart.
-         The runtime route-metadata layer overwrites title, description,
-         canonical, robots and og:url for every route.
+         §PHASE A3-2b (2026-11-29) — THE SHOP-FRONT LEFT THIS STORE, so this
+         file no longer mirrors a public route SSOT. There is no public route
+         registry here any more (`src/lib/seo/publicRoutes.ts` is gone); the
+         runtime route-metadata layer (`src/lib/seo/routeMetadata.ts`) writes
+         title, description and robots for every address this store serves, and
+         every one of them is `noindex, nofollow` with NO canonical.
 
-         WHAT WAS WRONG. The description was the positioning B3 RETIRED, and
-         `PUBLIC_CATEGORY` ("Retail channel partner") contradicts it. It is now the
-         public-copy owner's own one-sentence promise, so the homepage's search
-         description and its hero cannot describe the business two different ways.
+         The platform stays closed to search engines until the owner opens it
+         (§PHASE A5), so the bootstrap directive is `noindex, nofollow` and there
+         is NO canonical link. `scripts/validate-seo-foundation.mjs` now asserts
+         that state rather than a public-route mirror.
+
+         The description below is the business's own one-sentence description
+         (it is what the company does, not a claim about a page).
     -->
     <meta
       name="description"
       content="Mercenta Partners operates a dedicated UK retail vendor infrastructure — acquiring inventory, managing vendor operations, brand registration, product content, pricing governance and replenishment. We plug in talent IP, international brands and emerging-market producers directly into UK retail. One commercial agreement. Zero operational overhead."
     />
-    <meta name="robots" content="index, follow" />
-    <meta name="googlebot" content="index, follow" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="googlebot" content="noindex, nofollow" />
 
-    <!-- Canonical URL — BOOTSTRAP ONLY. The runtime route-metadata layer
-         (`src/lib/seo/publicRoutes.ts` + `src/lib/seo/routeMetadata.ts`, mounted
-         by `RouteMetadata`) rewrites this element per route, and REMOVES it on a
-         private/unknown path. Never add a second canonical link. -->
-    <link rel="canonical" href="https://mercenta.co.uk/" id="route-canonical" />
 
-    <!-- Open Graph — §B7: the SAME description as the SSOT home description and
-         the SAME title. One page, one description; never a second wording of it. -->
+    <!-- Open Graph — §PHASE A3-2b: the SAME business description and title as the
+         description above. One page, one description; never a second wording of it.
+         There is NO og:url: this store serves no public canonical address. -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Mercenta Partners" />
     <meta property="og:title" content="Mercenta Partners" />
@@ -48,7 +48,6 @@
       property="og:description"
       content="Mercenta Partners operates a dedicated UK retail vendor infrastructure — acquiring inventory, managing vendor operations, brand registration, product content, pricing governance and replenishment. We plug in talent IP, international brands and emerging-market producers directly into UK retail. One commercial agreement. Zero operational overhead."
     />
-    <meta property="og:url" content="https://mercenta.co.uk/" />
     <meta property="og:locale" content="en_GB" />
 
     <!-- Twitter Card / Summary Card -->
@@ -79,21 +78,17 @@
     <!-- Static bootstrap title: main.tsx overrides this with BRAND_NAME at runtime. -->
     <title>Mercenta Partners</title>
 
-    <!-- ── JSON-LD — REWRITTEN IN B7 (2026-09-29) ────────────────────────────
-         WHAT WAS WRONG. These blocks are read by every search engine and AI
-         crawler that consumes structured data, and they published the regulated
-         position, the commercial model, an internal feature inventory (naming the
-         carrier monitor and the supplier set), the supplier names themselves, and
-         a permissions line naming the carrier environment Phase P9 removed.
+    <!-- ── JSON-LD — §PHASE A3-2b (2026-11-29) ───────────────────────────────
+         WHAT CHANGED. This file used to carry three structured-data nodes: an
+         Organization, a WebSite and a WebPage named "Home". The WebSite and
+         WebPage nodes described a PUBLIC marketing site at mercenta.co.uk — a
+         site this store no longer serves (the shop-front is a separate store).
+         Those two nodes are REMOVED. What remains is the ONE node that is true
+         of this store: the Organization, which is the company itself and does
+         not depend on which store serves which page.
 
-         NOW. Each node states only what the platform can evidence in public: who
-         it is, where it operates, the one honest page description and a contact
-         address that exists. The SoftwareApplication node is GONE rather than
-         restated — an internal feature inventory is not a public fact (REMOVE
-         before ADD). `scripts/validate-seo-foundation.mjs` pins EVERY description
-         in this file to the SSOT home description, and
-         `scripts/validate-public-claims.mjs` scans this file for the declared
-         red lines, because a comment in a SHIPPED file is published too.
+         `scripts/validate-public-claims.mjs` still scans this file for the
+         declared red lines, because a comment in a SHIPPED file is published too.
     -->
     <script type="application/ld+json">
     {
@@ -114,30 +109,7 @@
     }
     </script>
 
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "WebSite",
-      "name": "Mercenta Partners",
-      "url": "https://mercenta.co.uk/",
-      "description": "Mercenta Partners operates a dedicated UK retail vendor infrastructure — acquiring inventory, managing vendor operations, brand registration, product content, pricing governance and replenishment. We plug in talent IP, international brands and emerging-market producers directly into UK retail. One commercial agreement. Zero operational overhead."
-    }
-    </script>
 
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "WebPage",
-      "name": "Mercenta Partners — Home",
-      "url": "https://mercenta.co.uk/",
-      "inLanguage": "en-GB",
-      "description": "Mercenta Partners operates a dedicated UK retail vendor infrastructure — acquiring inventory, managing vendor operations, brand registration, product content, pricing governance and replenishment. We plug in talent IP, international brands and emerging-market producers directly into UK retail. One commercial agreement. Zero operational overhead.",
-      "isPartOf": {
-        "@type": "WebSite",
-        "url": "https://mercenta.co.uk/"
-      }
-    }
-    </script>
   </head>
   <body>
     <div id="root"></div>

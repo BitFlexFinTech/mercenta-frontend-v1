@@ -331,9 +331,12 @@ test(
 const layoutFiles = readdirSync(new URL('src/components/layout/', ROOT))
   .filter((f) => f.endsWith('Shell.tsx'))
   .sort();
+/* §PHASE A3-2b (2026-11-29) — REPOINTED: `HomeShell.tsx` left with the marketing
+   homepage it mounted (the sign-in entry is now rendered directly by `App.tsx`), so
+   the shells on disk are exactly THREE. The list is still DISCOVERED from disk. */
 test(
-  `the shells on disk are exactly the four that exist — no carrier shell (found: ${layoutFiles.join(', ')})`,
-  layoutFiles.join(',') === 'AdminShell.tsx,AppShell.tsx,BrandShell.tsx,HomeShell.tsx'
+  `the shells on disk are exactly the three that exist — no carrier shell, no HomeShell (found: ${layoutFiles.join(', ')})`,
+  layoutFiles.join(',') === 'AdminShell.tsx,AppShell.tsx,BrandShell.tsx'
 );
 const archText = read('docs/ARCHITECTURE.md');
 /* The `AppShell` wrapper is deliberately NOT a route branch, so the routing tree omits it — that is a
@@ -352,8 +355,8 @@ test(
   !/─+\s*carrier\s*→/.test(archText.replace(/^>.*$/gm, ''))
 );
 test(
-  'src/types.ts offers exactly home/login/brand/admin — the carrier environment is gone',
-  /export type Environment = 'home' \| 'login' \| 'brand' \| 'admin';/.test(read('src/types.ts'))
+  'src/types.ts offers exactly login/brand/admin — the carrier AND home environments are gone',
+  /export type Environment = 'login' \| 'brand' \| 'admin';/.test(read('src/types.ts'))
 );
 test(
   'rbac.ts states the fact where every session reads it: a carrier never logs into Mercenta',

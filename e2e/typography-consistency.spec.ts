@@ -16,44 +16,66 @@
  *      document pulled eight faces; five were dead weight.
  */
 import { test, expect } from '@playwright/test';
+import { loginAs } from './helpers/auth';
 
-/** Four surfaces that must look like one site: the homepage, the category index, a category page, a content page. */
-const PAGES = ['/', '/categories', '/categories/home', '/how-it-works'];
+/**
+ * §PHASE A3-2b — REPOINTED (rule 08). The four surfaces this spec used to walk were
+ * the shop-front's public pages (`/`, `/categories`, `/categories/home`,
+ * `/how-it-works`) — all REMOVED from this store. The "one site, one typeface"
+ * contract still binds: the surfaces that must look like one site are now the
+ * sign-in entry and the product surfaces a signed-in operator uses. The entry
+ * renders no mono labels (there is nothing to label on the front door), so the
+ * mono-face assertion walks the product surfaces that DO render labels, and the
+ * entry is pinned ABSENT of mono — a label font drifting back onto the front door
+ * is exactly the class of defect this spec exists for.
+ */
 
-const collect = async (page: import('@playwright/test').Page, path: string) => {
-  await page.goto(path, { waitUntil: 'domcontentloaded' });
-  await page.waitForTimeout(400);
-  return page.evaluate(() => {
-    const family = (el: Element | null) => (el ? getComputedStyle(el).fontFamily : 'MISSING');
-    const h1 = document.querySelector('h1');
-    const mono = document.querySelector('[class*="font-mono"]');
-    /* BODY TEXT means prose, not a label: the first paragraph in <main> that is NOT set in the mono face.
-       The first version selected `main p` blindly, so on the category pages it measured a mono eyebrow and
-       reported a "difference" that was its own measurement error. */
-    const p = document.querySelector('main p:not([class*="font-mono"])');
-    return { heading: family(h1), mono: family(mono), bodyText: family(p) };
-  });
-};
+/** Walk the surviving product surfaces (legacy shell), returning their font facts. */
+async function walkSurfaces(page: import('@playwright/test').Page) {
+  await loginAs(page, 'Super Admin — Tadii', 1400);
+  await page.getByTestId('dashboard-loaded').waitFor({ timeout: 12000 });
+  const out: Record<string, unknown>[] = [];
+  const paths = ['/admin/overview', '/admin/logistics', '/admin/integrations'];
+  for (const path of paths) {
+    await page.goto(`${path}?console=legacy`, { waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(400);
+    const r = await page.evaluate(() => {
+      const family = (el: Element | null) => (el ? getComputedStyle(el).fontFamily : 'MISSING');
+      const h1 = document.querySelector('h1');
+      const mono = document.querySelector('[class*="font-mono"]');
+      /* BODY TEXT means prose, not a label: the first paragraph in <main> that is NOT set in the mono face. */
+      const p = document.querySelector('main p:not([class*="font-mono"])');
+      return { heading: family(h1), mono: family(mono), bodyText: family(p) };
+    });
+    out.push({ path, ...r });
+  }
+  return out;
+}
 
 test.describe('Typography — one site, one typeface', () => {
-  test('every page sets the same interface family', async ({ page }) => {
-    const seen: Record<string, unknown>[] = [];
-    for (const path of PAGES) seen.push({ path, ...(await collect(page, path)) });
+  test('every product surface sets the same interface family', async ({ page }) => {
+    const seen = await walkSurfaces(page);
 
     const headingFamilies = [...new Set(seen.map((s) => String(s.heading)))];
     const bodyFamilies = [...new Set(seen.map((s) => String(s.bodyText)))];
 
-    expect(headingFamilies, `headings differ across pages: ${JSON.stringify(seen)}`).toHaveLength(1);
-    expect(bodyFamilies, `body text differs across pages: ${JSON.stringify(seen)}`).toHaveLength(1);
+    expect(headingFamilies, `headings differ across surfaces: ${JSON.stringify(seen)}`).toHaveLength(1);
+    expect(bodyFamilies, `body text differs across surfaces: ${JSON.stringify(seen)}`).toHaveLength(1);
     /* The one family must be the declared one, not merely "the same wrong family everywhere". */
     expect(String(seen[0].heading)).toContain('Plus Jakarta Sans');
   });
 
-  test('every page sets the same mono face for labels', async ({ page }) => {
-    const monoFamilies = new Set<string>();
-    for (const path of PAGES) monoFamilies.add(String((await collect(page, path)).mono));
-    expect([...monoFamilies]).toHaveLength(1);
-    expect([...monoFamilies][0]).toContain('Geist Mono');
+  test('every product surface sets the same mono face for labels, and the sign-in entry renders none', async ({ page }) => {
+    const seen = await walkSurfaces(page);
+    const monoFamilies = [...new Set(seen.map((s) => String(s.mono)))];
+    expect(monoFamilies, `mono faces differ across surfaces: ${JSON.stringify(seen)}`).toHaveLength(1);
+    expect(monoFamilies[0]).toContain('Geist Mono');
+
+    /* §PHASE A3-2b — the sign-in entry must not root a label font of its own. */
+    await page.goto('/login', { waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(400);
+    const entryMono = await page.evaluate(() => !!document.querySelector('[class*="font-mono"]'));
+    expect(entryMono, 'the sign-in entry must render no mono label element').toBe(false);
   });
 
   test('only the faces the site actually uses are downloaded', async ({ page }) => {

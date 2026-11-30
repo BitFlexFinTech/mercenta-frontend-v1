@@ -47,10 +47,15 @@ export interface PersistedSession {
  * A carrier session, role and environment no longer exist, so a STALE persisted
  * value carrying any of them is now REJECTED on restore (fail-closed) instead of
  * being restored into a shell that is gone.
+ *
+ * §PHASE A3-2b (2026-11-29) — `'home'` is removed from the allowlist too: the
+ * public marketing environment left with the shop-front, so a stale persisted
+ * `'home'` session is now refused (fail-closed) rather than restored into a
+ * surface this store no longer serves.
  */
 const TIERS: readonly SessionTier[] = ['brand', 'admin_staff', 'super_admin'];
 const ROLES: readonly SessionRole[] = ['Brand Partner', 'Mercenta Admin', 'Super Admin'];
-const ENVIRONMENTS: readonly Environment[] = ['home', 'login', 'brand', 'admin'];
+const ENVIRONMENTS: readonly Environment[] = ['login', 'brand', 'admin'];
 
 /**
  * Shape + allowlist check for a persisted session.
@@ -100,7 +105,7 @@ export function readPersistedSession(): PersistedSession | null {
   if (tierForRole(parsed.role) !== parsed.tier) return null;
   if (!canAccessEnvironment(parsed.tier, parsed.environment)) return null;
   if (parsed.tier !== 'brand' && parsed.tenantId) return null;
-  if (parsed.environment === 'home' || parsed.environment === 'login') return null;
+  if (parsed.environment === 'login') return null;
 
   return parsed.tenantId ? parsed : { ...parsed, tenantId: undefined };
 }

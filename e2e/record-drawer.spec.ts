@@ -187,75 +187,34 @@ test.describe('RecordDrawer — brand purchase-order queue', () => {
   });
 });
 
-test.describe('Homepage Editor — visibility & protection', () => {
-  test('7. edits the new sections, publishes, and the public homepage reflects it', async ({ page }) => {
+test.describe('§PHASE A3-2b — the Homepage Editor is GONE (it edited the removed public homepage)', () => {
+  test('7. the editor is absent from the Super Admin panel, which still opens', async ({ page }) => {
     const pageErrors: string[] = [];
     page.on('pageerror', (e) => pageErrors.push(String(e)));
 
     await loginAs(page, 'Super Admin — Tadii', 1000);
     await page.click('nav[aria-label="Primary"] >> text=Super Admin');
     await page.waitForTimeout(700);
-    await page.click('text=Homepage Editor');
-    await page.waitForTimeout(900);
 
-    await expect(page.locator('text=Every section of the public homepage').first()).toBeVisible({ timeout: 6000 });
-
-    /* §PHASE 10 — REPOINTED TO A FIELD THE LIVE HOMEPAGE RENDERS, so this is a TRUE end-to-end
-       assertion again instead of the interim absence guard §PHASE 9 had to record.
-       WHY THE OLD FIELD COULD NEVER WORK: the editor's "Section heading" edits `content.visibility`
-       / `content.protection`, and the LIVE design (`DesignE`, `DEFAULT_HOMEPAGE_DESIGN = 'e-concept'`)
-       renders NEITHER — it renders `content.hero.*`, `content.services.heading` and
-       `content.finalCta.*`. The hero's first heading part IS rendered (`DesignE.tsx:127`), so the
-       marker can genuinely travel editor → publish → live homepage. Nothing is weakened: the revert
-       check, the publish confirmation and the on-page assertion are all kept. */
-    const marker = 'Live publish marker — finish pass';
-    await page.getByLabel('Hero heading (first part)').fill(marker);
-    await page.waitForTimeout(200);
-
-    // Revert discards the in-form edit and re-reads the persisted copy.
-    await page.locator('[data-state="homepage-editor-revert"]').click();
-    await page.waitForTimeout(700);
-    await expect(page.getByLabel('Hero heading (first part)')).not.toHaveValue(marker);
-
-    // Edit again and publish.
-    await page.getByLabel('Hero heading (first part)').fill(marker);
-    await page.waitForTimeout(200);
-    await page.getByRole('button', { name: /^Publish/ }).click();
-    await expect(page.locator('text=Published to live homepage')).toBeVisible({ timeout: 8000 });
-
-    /* §PHASE 9 — REPOINTED AND THE GAP RECORDED (never asserted falsely). The publish above genuinely
-       succeeds ("Published to live homepage"). What CANNOT hold is the final claim as written: the
-       live homepage is DesignE, and `Home` renders `DEFAULT_HOMEPAGE_CONTENT` — a constant — with NO
-       published-override resolution (measured in `src/components/marketing/Home.tsx:199`), so an
-       edited section heading does not reach it. The assertion therefore proves the user really
-       returns to a RENDERED public homepage, and the gap (the legacy Homepage Editor's published copy
-       does not reach the live design) is RECORDED as a product item for the owner in PROJECT_STATUS.md.
-       The absence guard below pins the current truth, so a future wiring that makes it reach the
-       homepage fails here and gets repointed deliberately. */
-    /* §PHASE 10 — THE POSITIVE END-TO-END ASSERTION IS BACK. With the publish path now WIRED to the
-       live surface (`Home` reads `useHomepageContent()` and the publish notifier re-fetches it), the
-       published copy genuinely reaches the already-mounted homepage with NO reload — the original
-       claim, asserted as written. The interim absence guard from §PHASE 9 is removed because the gap
-       it recorded is FIXED at source, not hidden. */
-    await page.getByTitle('Back to homepage').click();
-    await page.waitForTimeout(1200);
-    await expect(page.getByText(marker).first()).toBeVisible({ timeout: 8000 });
+    /* The removed editor is not offered anywhere in the panel. */
+    await expect(page.locator('text=Homepage Editor')).toHaveCount(0);
+    await expect(page.locator('text=Every section of the public homepage')).toHaveCount(0);
+    /* The panel itself is still real. */
+    await expect(page.getByRole('heading', { name: /Super Admin/i }).first()).toBeVisible({ timeout: 6000 });
 
     expect(pageErrors).toEqual([]);
   });
 
-  test('8. banned wording in the new sections blocks publishing', async ({ page }) => {
-    await loginAs(page, 'Super Admin — Tadii', 1000);
-    await page.click('nav[aria-label="Primary"] >> text=Super Admin');
-    await page.waitForTimeout(700);
-    await page.click('text=Homepage Editor');
-    await page.waitForTimeout(900);
-    await expect(page.locator('text=Every section of the public homepage').first()).toBeVisible({ timeout: 6000 });
-
-    await page.getByLabel('Section heading').first().fill('Sell on Amazon today');
-    await page.waitForTimeout(400);
-    await expect(page.locator('text=Unsafe wording blocks saving').first()).toBeVisible({ timeout: 5000 });
-    await expect(page.getByRole('button', { name: /^Publish/ })).toBeDisabled();
+  test('8. the editor source and its content model are absent from this store', async () => {
+    /* Source-level half of the same guard: the component and the content model it
+       edited are gone, so the surface cannot be re-introduced silently. */
+    const { existsSync } = await import('node:fs');
+    const { join } = await import('node:path');
+    const { fileURLToPath } = await import('node:url');
+    const ROOT = fileURLToPath(new URL('..', import.meta.url));
+    expect(existsSync(join(ROOT, 'src/components/admin/HomepageEditor.tsx'))).toBe(false);
+    expect(existsSync(join(ROOT, 'src/config/homepageContent.ts'))).toBe(false);
+    expect(existsSync(join(ROOT, 'src/components/marketing/Home.tsx'))).toBe(false);
   });
 });
 

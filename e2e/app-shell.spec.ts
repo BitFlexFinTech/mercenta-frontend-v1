@@ -96,12 +96,14 @@ test.describe('App Shell — role coverage & grouped IA', () => {
     await expect(page.locator('text=Manifest Management')).toHaveCount(0);
 
     await page.goto('/carrier/manifest');
-    /* A removed product address is NOT an address: it resolves to the public site
-       (fail-closed), so the assertion is that the PUBLIC entry renders and no
-       carrier surface exists — not a guessed shell. */
-    await expect(page.getByRole('button', { name: 'Partner Login' }).first()).toBeVisible({
+    /* A removed product address is NOT an address: it fails closed to the SIGN-IN
+       ENTRY (§PHASE A3-2b — `/` and every non-product path land on the platform's own
+       front door), so the assertion is that the sign-in entry renders and no carrier
+       surface exists — never a guessed shell and never a resurrected carrier. */
+    await expect(page.getByRole('heading', { name: 'Partner Login' })).toBeVisible({
       timeout: 10000,
     });
+    await expect(page).toHaveURL(/\/login$/);
     const nav = page.locator('nav[aria-label="Primary"]');
     await expect(nav).toHaveCount(0);
     await expect(page.locator('text=BAK Logistics Hub')).toHaveCount(0);

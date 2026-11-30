@@ -94,8 +94,15 @@ try {
   const rootHtml = await page.locator('#root').innerHTML().catch(() => '');
   test('the application MOUNTS (#root is not empty)', rootHtml.length > 1000, `${rootHtml.length} chars`);
   test('no page error or console error during boot', errors.length === 0, errors.slice(0, 2).join(' | '));
-  test('the marketing homepage renders its Partner Login entry',
-    (await page.getByRole('button', { name: 'Partner Login' }).count()) > 0);
+  /* §PHASE A3-2b (2026-11-29) — REPOINTED. `/` used to render the MARKETING homepage, whose
+     "Partner Login" button this asserted. The platform's front door is now the SIGN-IN entry
+     (D1), so the honest assertion is that the served bundle boots INTO the sign-in screen AND
+     that the address it settles on is `/login` — the same contract, stated against the surface
+     that exists now rather than one that no longer receives the visitor. */
+  test('§PHASE A3-2b: the served bundle boots into the SIGN-IN entry at /login (the marketing homepage is gone)',
+    (await page.getByRole('heading', { name: 'Partner Login' }).count()) > 0 &&
+      new URL(page.url()).pathname === '/login',
+    page.url());
 
   await browser.close();
 } catch (err) {

@@ -5050,6 +5050,16 @@ const BRAND_REDESIGN_SCOPE = new Set([
     'src/content/mercenta.ts',
   ]);
 
+  /** §PHASE A3-2b (2026-11-29) — the shop-front removal's declared surface.
+   * `src/config/partnerApplication.ts` is legitimately MODIFIED once (decision
+   * D3: the application form left with the shop-front, and the config now
+   * declares the contract the shop-front's verifier must meet). The 27 deleted
+   * marketing files need no declaration here: F6 is a file-TOUCH check, and a
+   * DELETED file is the absence guard's whole subject. */
+  const PHASE_A3_2B_SHOPFRONT_REMOVAL_SCOPE = new Set([
+    'src/config/partnerApplication.ts',
+  ]);
+
   const f6ChangedSource = changed
     .filter((p) => !GENERATED_ARTEFACTS.some((pre) => p.startsWith(pre)))
     .filter((p) => !isProjectStateDoc(p))
@@ -5378,7 +5388,10 @@ const BRAND_REDESIGN_SCOPE = new Set([
           PUBLIC_PAGE_STANDARD_SCOPE.has(p) ||
           /** §TRACKER NO-SURFACE (2026-11-29) — the hero tracker + the category-compliance fix (see above). */
           TRACKER_NO_SURFACE_SCOPE.has(p) ||
-          [...TRACKER_NO_SURFACE_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s))
+          [...TRACKER_NO_SURFACE_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
+          /** §PHASE A3-2b (2026-11-29) — the shop-front removal (see the declaration above). */
+          PHASE_A3_2B_SHOPFRONT_REMOVAL_SCOPE.has(p) ||
+          [...PHASE_A3_2B_SHOPFRONT_REMOVAL_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s))
         )
     );
   test(
@@ -5477,155 +5490,19 @@ const BRAND_REDESIGN_SCOPE = new Set([
     })());
 
   /**
-   * §PUBLIC MESSAGING B4 (2026-09-29) — THE HEADER, THE FOOTER AND THE COOKIE NOTICE.
-   *
-   * WHY THESE EXIST. B4's three deliverables are exactly the class of change that
-   * passes BOTH a typecheck and a build while being wrong, because each defect is
-   * a SECOND COPY of something that already exists:
-   *
-   *   · the footer held its own ten-category literal, duplicating
-   *     `APPROVED_CATEGORIES` in `src/types.ts`;
-   *   · the footer and the header each held their own copy of the link labels, so
-   *     one screen could name the same destination two ways;
-   *   · the footer described the business with wording the pages had retired.
-   *
-   * None of those breaks a build. The assertions below read the OWNER MODULE (not
-   * its source text), so a label renamed in the owner cannot leave the header and
-   * the footer disagreeing — which is the drift the SSOT rule forbids.
+   * §PHASE A3-2b — REPOINTED INTO AN ABSENCE GUARD (rule 08, never weakened).
+   * The header, the footer, the cookie notice, the homepage and the pre-audit
+   * surface left this store with the shop-front (decision D3), and the public
+   * navigation model they consumed is gone with them. The B4 assertions that
+   * read those files are now a guard that FAILS if any of them returns.
    */
-  const positioning = await server.ssrLoadModule('/src/config/positioning.ts');
-  const typesModule = await server.ssrLoadModule('/src/types.ts');
-  const navSrc = readSrc('src/components/marketing/PublicNav.tsx');
-  const footerSrc = readSrc('src/components/marketing/PublicFooter.tsx');
-  const noticeSrc = readSrc('src/components/marketing/CookieNotice.tsx');
-  const homeSrc = readSrc('src/components/marketing/Home.tsx');
-  const indexHtml = readSrc('index.html');
-
-  /* §BRAND REDESIGN (2026-11-19) — REPOINTED. The approved information architecture is
-     SEVEN groups (Services · Platform · Solutions · Categories · Company · Resources ·
-     Commercial), declared ONCE in positioning.ts and read by BOTH the header and the
-     footer. The retired two-group model (and its separate PUBLIC_FOOTER_COLUMNS list)
-     is gone: one owner, read by both surfaces. */
-  /**
-   * §PUBLIC SURFACES BATCH 2 (2026-11-27) — REPOINTED. SEVEN groups (down from nine).
-   *
-   * The count has been repointed twice, never removed, because the count is the assertion that the
-   * model is a MODEL rather than an unbounded list:
-   *   · ten → nine (2026-11-20): the duplicate "Platform Tools" group was deleted — the same four
-   *     destinations as "Platform" under four page ids that had no page, every link blank, and the
-   *     extra group overflowed the header at 1440px;
-   *   · nine → seven (2026-11-27): the owner removed "Legal" (legal documents belong in the footer,
-   *     and the slot pushed a row already at its width limit) and "Categories" (its single child,
-   *     Category Specialization, was ALREADY published by "Solutions" — a duplicate link, which is
-   *     what the owner saw).
-   *
-   * The two removed groups are asserted ABSENT in the same test, so a re-introduction fails here
-   * rather than quietly restoring the duplication. The model is still declared ONCE and read by
-   * BOTH surfaces.
-   */
-  test('B4 the navigation model is declared ONCE, in positioning.ts §12',
-    Array.isArray(positioning.PUBLIC_NAV) && positioning.PUBLIC_NAV.length === 7 &&
-    !positioning.PUBLIC_NAV.some((g) => g.label === 'Legal' || g.label === 'Categories') &&
-    !!positioning.PUBLIC_LINK);
-
-  /**
-   * §B4 — no owner label may appear as a QUOTED LITERAL in the header or the
-   * footer. This is the strong form of "reads the owner": the earlier
-   * `!/label:\s*['"]/` check caught only object-literal syntax, so a component
-   * could still override a label inline (`{'Privacy policy'}`) and pass while
-   * drifting from the model. Measured: that mutation passed the weak check and is
-   * caught by this one.
-   */
-  const ownerLabels = [
-    ...positioning.PUBLIC_NAV.map((g) => g.label),
-    ...positioning.PUBLIC_NAV.flatMap((g) => g.children.map((c) => c.label)),
-    positioning.PUBLIC_COOKIE_SETTINGS_LABEL,
-  ];
-  const quotedOwnerLabels = (src) => {
-    const c = code(src);
-    return ownerLabels.filter((l) => {
-      const escaped = l.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      return new RegExp(`['"\`]${escaped}['"\`]`).test(c);
-    });
-  };
-
-  test('B4 the header READS the owner and retypes NO owner label', (() => {
-    const c = code(navSrc);
-    return c.includes('PUBLIC_NAV') && c.includes('{child.label}') && c.includes('{item.label}') &&
-      quotedOwnerLabels(navSrc).length === 0;
-  })());
-
-  test('B4 the footer READS the owner and retypes NO owner label', (() => {
-    const c = code(footerSrc);
-    return c.includes('PUBLIC_FOOTER_COLUMNS') && c.includes('column.heading') && c.includes('child.label') &&
-      quotedOwnerLabels(footerSrc).length === 0;
-  })());
-
-  test('B4 the footer does NOT retype the ten categories (it reads APPROVED_CATEGORIES)',
-    code(footerSrc).includes('APPROVED_CATEGORIES') &&
-    !code(footerSrc).includes('Health & Personal Care') &&
-    typesModule.APPROVED_CATEGORIES.length === 10);
-
-  test('B4 the footer declares its approved column shape',
-    /xl:grid-cols-4/.test(code(footerSrc)));
-
-  test('B4 the footer no longer publishes the retired description', (() => {
-    /**
-     * CODE, not prose: the footer's own explanatory comment deliberately NAMES
-     * the retired wording so a future session cannot re-introduce it as though it
-     * were new. Asserting against raw source would forbid documenting the fix.
-     */
-    const retired = 'Self-service wholesale distribution platform';
-    return !code(footerSrc).includes(retired) && code(footerSrc).includes('PUBLIC_PROMISE') &&
-      positioning.PUBLIC_PROMISE.length > 0;
-  })());
-
-  test('B4 the header and the footer publish the SAME label for every shared route', (() => {
-    const headerLinks = positioning.PUBLIC_NAV.flatMap((g) => g.children);
-    const footerLinks = positioning.PUBLIC_FOOTER_COLUMNS
-      .filter((c) => c.kind === 'links')
-      .flatMap((c) => c.links);
-    const byPage = new Map(headerLinks.map((l) => [l.page, l.label]));
-    /**
-     * Every footer link must exist in the header model with the identical label,
-     * and the header must offer at least the footer's routes (not fewer).
-     */
-    return footerLinks.length > 0 && footerLinks.every((l) => byPage.get(l.page) === l.label) &&
-      headerLinks.length >= footerLinks.length;
-  })());
-
-  test('B4 the EXPLORE route is in the footer model (the prop now admits it)',
-    positioning.PUBLIC_FOOTER_COLUMNS.some(
-      (c) => c.kind === 'links' && c.links.some((l) => l.page === 'explore-uk-market-fit')));
-
-  test('B4 the cookie notice is REAL: it records the answer and can be re-opened',
-    noticeSrc.includes('COOKIE_NOTICE_STORAGE_KEY') &&
-    noticeSrc.includes('localStorage.setItem') &&
-    noticeSrc.includes('localStorage.removeItem') &&
-    noticeSrc.includes('COOKIE_SETTINGS_EVENT'));
-
-  test('B4 the footer offers the working re-open control',
-    code(footerSrc).includes('COOKIE_SETTINGS_EVENT') &&
-    code(footerSrc).includes('dispatchEvent') &&
-    code(footerSrc).includes('PUBLIC_COOKIE_SETTINGS_LABEL'));
-
-  test('B4 the notice renders on the homepage AND on every public sub-page', (() => {
-    /**
-     * Two render sites by design: one inside the router wrapper (every public
-     * sub-page) and one on the homepage, which returns its own tree. A third
-     * would mean a page had grown its own copy; a single one would mean a whole
-     * surface was missing the notice.
-     */
-    const renderCount = (homeSrc.match(/<CookieNotice/g) || []).length;
-    return renderCount === 2 &&
-      homeSrc.includes('renderPublicPageBody') &&
-      homeSrc.includes("from '@/components/marketing/CookieNotice'");
-  })());
-
-  test('B4 the notice\u2019s honesty claim is true of the actual page (no analytics script)',
-    positioning.PUBLIC_COOKIE_NOTICE.body.includes('no advertising or tracking cookies') &&
-    positioning.PUBLIC_COOKIE_NOTICE.body.includes('no analytics') &&
-    !/googletagmanager|google-analytics|gtag\(|hotjar|posthog|mixpanel|segment\.com/i.test(indexHtml));
+  const srcExists = (rel) => { try { readSrc(rel); return true; } catch { return false; } };
+  test('A3-2b the shop-front chrome is GONE from the platform store',
+    !srcExists('src/components/marketing/PublicNav.tsx') &&
+    !srcExists('src/components/marketing/PublicFooter.tsx') &&
+    !srcExists('src/components/marketing/CookieNotice.tsx') &&
+    !srcExists('src/components/marketing/Home.tsx') &&
+    !srcExists('src/components/marketing/ExploreUkMarketFit.tsx'));
 
   test('F9 ZERO external network calls across the whole suite', externalFetches === 0);
 

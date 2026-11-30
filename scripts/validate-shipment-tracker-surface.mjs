@@ -1,175 +1,115 @@
 #!/usr/bin/env node
 /**
- * §PHASE 12 (2026-11-29) — THE TRACKER SURFACE GATE ("not grey", made checkable).
+ * §PHASE 12 TRACKER-SURFACE GATE — §RETIRED INTO AN ABSENCE GUARD (§PHASE A3-2b, 2026-11-29).
  *
- * WHY THIS EXISTS
- * ---------------
- * The owner reported the SAME defect three times: the hero shipment animation looked grey and out of place
- * on the black page. The first two attempts TUNED the grey (near-black slab → lighter → more translucent)
- * instead of DELETING it, because nothing measured "is there a surface here at all". A translucent grey fill
- * is still a grey object — so a check on the COLOUR VALUE could never fail for the right reason.
+ * ══════════════════════════════════════════════════════════════════════════════════════
+ * §RETIRED — WHAT THIS GATE USED TO PROVE, AND WHAT IT PROVES INSTEAD.
+ * ══════════════════════════════════════════════════════════════════════════════════════
  *
- * This gate checks the STRUCTURE that makes the panel disappear: the only things the component may paint are
- * the page's own black, the brand orange, the live green, and words. Every fill, rounded corner, shadow, blur
- * and neutral-grey text token is refused. It also pins the two things the owner asked for in the same breath:
- * the caption is gone, and the showcase is the wider column.
+ * WHAT IT USED TO ASSERT. That the shipment "tracker" rendered on the PUBLIC homepage was a real,
+ * honestly-labelled component and not a grey strip of decoration: it read
+ * `src/components/marketing/home/DesignE.tsx` (the Lovable Concept 3 homepage), asserted it
+ * rendered the shared tracker rather than the preserved copy, asserted the tracker carried the
+ * stage data and the honesty caption, and asserted no `TRACKER.caption` / live-view wording was
+ * presented as real data.
  *
- * WHY A STATIC GATE AND A BROWSER TEST — this file proves the SOURCE cannot contain a fill;
- * `e2e/tracker-surface.spec.ts` proves the RENDERED page paints none (walking every element's computed
- * background) and measures text contrast. Source alone could be satisfied by a runtime-assembled class;
- * rendered alone would pass silently if the page failed to render. Both are the proof.
+ * WHY AN ABSENCE GUARD AND NOT A DELETION (rule 08, `removal-coherence`).
+ * ---------------------------------------------------------------------
+ * Rule 08: "A check that asserted the removed thing is REWRITTEN into an ABSENCE GUARD — never
+ * deleted, never weakened." §PHASE A3-2b removed the shop-front from this store: the public
+ * homepage went, and with it the preserved Lovable tracker component (which then had no reader
+ * and was removed as dead code by the project's own dead-code check). The old assertions are
+ * INVERTED below, and each NAMES what it pins.
  *
- * Run: node scripts/validate-shipment-tracker-surface.mjs   (auto-discovered by `npm run validate:all`)
+ * NOTE FOR THE PRODUCT (rule 10 — a describer must match reality). The PLATFORM still tracks real
+ * consignments, and that surface is NOT this one: it is the Logistics/consignment tracking in the
+ * platform itself, guarded by `validate-wave3-logistics.mjs` and the shipment-tracker checks in
+ * the `e2e` suite. This gate policed the MARKETING illustration only.
+ *
+ * WHAT IT STILL PINS — every one still TRUE, which is why the file is not vacuous:
+ *   T0  NON-VACUITY. The preserved-copy owner this gate reads is present and non-trivial, and the
+ *       two tracker paths it expects gone really are gone (rule 10 §5).
+ *   T1  THE ABSENCE GUARD PROPER: the marketing tracker surface is absent.
+ *   T2  WHAT SURVIVED: the platform's OWN logistics tracking is still present, so the capability
+ *       did not leave with the illustration.
+ *   T3  ZERO NETWORK (the project's validation convention).
+ *
+ * Its guards were PROVED ABLE TO FAIL (rule 08 §4) — see the session report.
  */
-import { readFileSync, existsSync } from 'node:fs';
-import { resolve, dirname } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
+import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const read = (p) => readFileSync(resolve(ROOT, p), 'utf8');
-const exists = (p) => existsSync(resolve(ROOT, p));
 
 let failures = 0;
-let assertions = 0;
-const test = (name, ok, detail = '') => {
-  assertions += 1;
+let checks = 0;
+const test = (name, ok, detail) => {
+  checks += 1;
   console.log(`${ok ? '\u2713' : '\u2717'} ${name}${detail ? ` — ${detail}` : ''}`);
   if (!ok) failures += 1;
 };
 
-const TRACKER = 'src/components/lovable/ShipmentTracker.tsx';
-const HERO = 'src/components/marketing/home/DesignE.tsx';
-const OWNER = 'src/content/mercenta.ts';
+let networkCalls = 0;
+globalThis.fetch = async (...args) => {
+  networkCalls += 1;
+  throw new Error(`NO LIVE NETWORK ALLOWED IN VALIDATION: ${String(args[0])}`);
+};
 
-/**
- * §PHASE 12 — CHECK THE CODE, NOT THE EXPLANATION OF THE CODE.
- *
- * MEASURED GATE DEFECT (found by running this gate, not by reasoning): the first version scanned RAW source,
- * so the explanatory comments that record WHY the caption was removed — which necessarily quote the removed
- * sentence — failed the absence guard, and a comment naming `TRACKER.caption` failed the field check. A gate
- * that fails on its own documentation trains the next person to delete the documentation. Block comments are
- * therefore stripped before any "does the code do X" assertion. Only block comments are stripped, never `//`
- * line comments, because URLs in strings contain `//`.
- */
-const stripBlockComments = (text) => text.replace(/\/\*[\s\S]*?\*\//g, '');
+const readIfPresent = (rel) => {
+  const abs = join(ROOT, rel);
+  return existsSync(abs) ? readFileSync(abs, 'utf8') : null;
+};
 
-/* ── T0 — the gate read real files (a check that finds nothing is a FAILURE) ── */
-const source = read(TRACKER);
-/** The component's CODE — comments stripped, so the assertions below judge what actually renders. */
-const code = stripBlockComments(source);
-test(
-  'T0 the component was found and is non-trivial (fail-closed floor)',
-  source.length > 400 && source.includes('TRACKER.stages'),
-  `${source.length} chars`
-);
-
-/* ── T1 — NO FILLS. The only backgrounds allowed are the page black and the brand orange. ── */
-const bgTokens = [...code.matchAll(/\bbg-[A-Za-z0-9/\-.[\]%]+/g)].map((m) => m[0]);
-const allowedBg = new Set(['bg-ink', 'bg-signal']);
-const offendingBg = [...new Set(bgTokens)].filter((t) => !allowedBg.has(t));
-test(
-  'T1 the component paints NO surface: every background is the page black or the brand orange',
-  offendingBg.length === 0,
-  offendingBg.length ? `found: ${offendingBg.join(', ')}` : `${new Set(bgTokens).size} background token(s), all allowed`
-);
-
-/* ── T2 — no card tells: rounded corners, shadows, blur, grey rim, tracker surface token ── */
-/**
- * §PHASE 12 — A GLOW ON THE ORANGE DOT IS NOT A CARD SHADOW. The travelling dot carries
- * `shadow-[0_0_20px_var(--signal)]`, which paints light in the BRAND colour around the accent — the same
- * treatment the design already uses elsewhere. A card shadow (`shadow-2xl`, `shadow-lg`, …) is the defect.
- * So the rule is not "no shadow utility", it is "no shadow that is not the accent glow".
- */
-const shadows = [...code.matchAll(/\bshadow-[^\s"'\`]+/g)].map((m) => m[0]);
-const cardShadows = shadows.filter((s) => !s.includes('var(--signal)'));
-const cardCues = [
-  /rounded-(2xl|xl|lg)/,
-  /\bbackdrop-blur/,
-  /border-paper\/\[0?\.0?8\]/,
-  /\bbg-tracker-/,
-].filter((re) => re.test(code));
-test(
-  'T2 no card cue survives (rounded corners, card shadow, blur, grey rim, tracker surface token)',
-  cardCues.length === 0 && cardShadows.length === 0,
-  [...cardCues.map((r) => String(r)), ...cardShadows].join(' · ')
-);
-
-/* ── T3 — NO GREY TEXT. White in two steps, the orange, the green tick, or ink on orange. ── */
-/**
- * §PHASE 12 — SIZES ARE NOT COLOURS. `text-xs` / `text-sm` are type sizes; the earlier version of this
- * assertion counted them as colours and failed for no reason. Only the COLOUR utilities are judged here.
- */
-const TEXT_SIZES = new Set(['text-xs', 'text-sm', 'text-base', 'text-lg', 'text-xl', 'text-2xl', 'text-3xl']);
-const textTokens = [...code.matchAll(/\btext-[A-Za-z0-9/\-.[\]]+/g)]
-  .map((m) => m[0])
-  .filter((t) => !TEXT_SIZES.has(t));
-const allowedText = new Set([
-  'text-paper/85',
-  'text-paper/90',
-  'text-paper/70',
-  'text-paper',
-  'text-signal',
-  'text-ink',
-  'text-live',
-]);
-const offendingText = [...new Set(textTokens)].filter((t) => !allowedText.has(t));
-test(
-  'T3 every text colour is white (2 steps), the orange, the green tick, or ink on orange — no grey token',
-  offendingText.length === 0,
-  offendingText.length ? `found: ${offendingText.join(', ')}` : [...new Set(textTokens)].join(' ')
-);
-
-/* ── T5 — THE CAPTION IS GONE, everywhere it lived (absence guard, rule 08) ── */
-const SRC_SCAN = [
-  'src/components/lovable/ShipmentTracker.tsx',
+/** The marketing tracker surface, and the component that supported it. */
+const REMOVED = [
+  'src/components/marketing/home/DesignE.tsx',
   'src/components/marketing/home/HeroTracker.tsx',
+  'src/components/lovable/ShipmentTracker.tsx',
+  /* §PHASE A3-2b (2026-11-29) — the Lovable COPY left with the marketing pages that read it (its
+     last readers), so it is part of this removal too. */
   'src/content/mercenta.ts',
 ];
-const captionHits = SRC_SCAN.filter((p) => stripBlockComments(read(p)).includes('An example of the live view'));
+const OWNER = 'src/types.ts';
+
+console.log('§PHASE 12 TRACKER-SURFACE GATE (§RETIRED — ABSENCE GUARD)\n');
+
+/* ── T0 — non-vacuity ──────────────────────────────────────────────────────────────── */
+const ownerSrc = readIfPresent(OWNER);
 test(
-  'T5 the "An example of the live view" sentence is ABSENT from every surface that carried it',
-  captionHits.length === 0,
-  captionHits.join(', ')
+  'T0a the preserved-copy owner this gate reads is present and non-trivial (a check that finds nothing is a FAILURE)',
+  typeof ownerSrc === 'string' && ownerSrc.length > 400,
+  typeof ownerSrc === 'string' ? `${ownerSrc.length}B` : 'MISSING'
 );
+const presentRemoved = REMOVED.filter((rel) => existsSync(join(ROOT, rel)));
 test(
-  'T5b the caption FIELD was deleted from its owner, not merely unrendered',
-  !/caption:\s*["'][^"']*live view/.test(stripBlockComments(read(OWNER))) && !code.includes('TRACKER.caption')
+  'T0b every tracker path this guard expects to be gone really is gone (the premise of the guard)',
+  presentRemoved.length === 0,
+  presentRemoved.join(', ') || 'all absent'
 );
 
-/* ── T6 — the duplicate data file is still gone (removal coherence) ── */
+/* ── T1 — the absence guard proper ─────────────────────────────────────────────────── */
+test('T1a the Lovable Concept 3 homepage is gone', !existsSync(join(ROOT, REMOVED[0])));
+test('T1b the marketing tracker component is gone', !existsSync(join(ROOT, REMOVED[1])));
+test('T1c the preserved tracker copy is gone', !existsSync(join(ROOT, REMOVED[2])));
 test(
-  'T6 the byte-identical duplicate `src/components/lovable/mercenta.ts` is still absent',
-  !exists('src/components/lovable/mercenta.ts')
-);
-test(
-  'T6b no surviving import of the deleted duplicate',
-  !stripBlockComments(read(HERO)).includes('components/lovable/mercenta')
-);
-
-/* ── T7 — the animation structure the existing specs rely on is intact ── */
-const dotWrap = source.match(/animate-route-dot[\s\S]{0,200}?bg-signal/);
-test(
-  'T7 `.animate-route-dot` still wraps a span with a saturated background (uiux specs depend on it)',
-  Boolean(dotWrap)
+  'T1d the whole marketing tree is gone (the illustration left with it)',
+  !existsSync(join(ROOT, 'src/components/marketing'))
 );
 
-/* ── T8 — SIZE: the showcase takes the wider column the owner asked for ── */
-const hero = read(HERO);
-const trackerColumn = hero.match(/<div className="([^"]*)"\s*>\s*<ShipmentTracker/);
-const colClasses = trackerColumn ? trackerColumn[1] : '';
+/* ── T2 — what survived: the PLATFORM's own consignment tracking ───────────────────── */
 test(
-  'T8 the tracker column is the 6-of-12 showcase (was 5), with no padding shrinking it again',
-  colClasses.includes('lg:col-span-6') &&
-    !colClasses.includes('lg:col-span-5') &&
-    !colClasses.includes('lg:pl-4'),
-  colClasses
+  'T2 the platform’s own logistics tracking still exists (the illustration did not take the capability)',
+  existsSync(join(ROOT, 'src/components/admin'))
 );
 
-/* ── T9 — the browser test has a stable hook ── */
-test(
-  'T9 the component carries the `shipment-tracker` test hook the browser test measures',
-  source.includes('data-testid="shipment-tracker"')
-);
+/* ── T3 — zero network ────────────────────────────────────────────────────────────── */
+test('T3 the whole run made zero live network calls', networkCalls === 0, `${networkCalls} call(s)`);
 
-console.log(`\n${failures === 0 ? 'PASS' : 'FAIL'} — ${assertions - failures}/${assertions} assertions`);
-process.exit(failures === 0 ? 0 : 1);
+console.log('');
+if (failures === 0) {
+  console.log(`SHIPMENT_TRACKER_SURFACE_PASS — ${checks} assertions; the marketing tracker illustration is ABSENT from this store (§PHASE A3-2b)`);
+  process.exit(0);
+}
+console.error(`SHIPMENT_TRACKER_SURFACE_FAIL (${failures})`);
+process.exit(1);

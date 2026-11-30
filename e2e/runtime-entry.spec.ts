@@ -66,28 +66,31 @@ async function dismissTour(page: Page, brandId = 'brand-astonish') {
 }
 
 test.describe('§RUNTIME PARITY — entry, addressing and refresh', () => {
-  test('1. `/` is still the public marketing homepage (with and without a session)', async ({ page }) => {
+  test('1. `/` is the sign-in entry, not the marketing homepage (with and without a session)', async ({ page }) => {
     const errors = await trackErrors(page);
     const externalCalls = watchExternalCalls(page);
 
+    /* §PHASE A3-2b — D1: a session-less visitor at the platform belongs at its OWN
+       front door, the sign-in entry. There is no marketing homepage in this store. */
     await page.goto('/');
-    await expect(page.getByRole('button', { name: 'Partner Login' }).first()).toBeVisible({
+    await expect(page.getByRole('heading', { name: 'Partner Login' })).toBeVisible({
       timeout: 10000,
     });
-    expect(new URL(page.url()).pathname).toBe('/');
+    await expect(page).toHaveURL(/\/login$/);
 
-    // With a LIVE session, `/` must still be the public homepage: the address
-    // decides the environment, and the session is merely retained.
+    // With a LIVE session, `/` must STILL be the sign-in entry: the address decides
+    // the environment, and `/` is not a product address, so it fails closed to the
+    // front door — never the shop-front, never a guessed shell.
     await openLogin(page);
     await page.click('text=Super Admin — Tadii');
     await page.waitForTimeout(1500);
     expect(new URL(page.url()).pathname).toBe('/admin/overview');
 
     await page.goto('/');
-    await expect(page.getByRole('button', { name: 'Partner Login' }).first()).toBeVisible({
+    await expect(page.getByRole('heading', { name: 'Partner Login' })).toBeVisible({
       timeout: 10000,
     });
-    expect(new URL(page.url()).pathname).toBe('/');
+    await expect(page).toHaveURL(/\/login$/);
 
     expect(errors).toEqual([]);
     expect(externalCalls).toEqual([]);
@@ -197,14 +200,16 @@ test.describe('§RUNTIME PARITY — entry, addressing and refresh', () => {
     /**
      * §P9 (programme decision 4) — the removed prefix is NOT a product address, so
      * the address layer resolves it the way it resolves any non-product path: the
-     * PUBLIC site. That is the fail-closed outcome — never a guessed environment,
-     * and never a resurrected carrier shell. (`/carrier/manifest` is additionally
-     * `noindex` at the SEO layer, asserted by `validate-product-routes`.)
+     * SIGN-IN ENTRY (§PHASE A3-2b — this store serves no public homepage, so the
+     * front door is `/login`). That is the fail-closed outcome — never a guessed
+     * environment, and never a resurrected carrier shell. (`/carrier/manifest` is
+     * additionally `noindex` at the SEO layer, asserted by `validate-product-routes`.)
      */
     await page.goto('/carrier/manifest');
-    await expect(page.getByRole('button', { name: 'Partner Login' }).first()).toBeVisible({
+    await expect(page.getByRole('heading', { name: 'Partner Login' })).toBeVisible({
       timeout: 15000,
     });
+    await expect(page).toHaveURL(/\/login$/);
     await expect(page.locator('nav[aria-label="Primary"]')).toHaveCount(0);
     await expect(page.locator('text=Manifest Management')).toHaveCount(0);
     await expect(page.locator('text=BAK Logistics Hub')).toHaveCount(0);

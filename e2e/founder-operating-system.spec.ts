@@ -522,12 +522,14 @@ test.describe('Founder Operating System — Control Centre', () => {
   });
 
   /**
-   * §PHASE 9 — LOCALIZATION / SEO / HREFLANG. The Finance view must render the framework:
-   * the ONE served content language, a self-referencing hreflang per public route, the
-   * per-market timezones, the locale number/date formats and the fail-closed rule — so the
-   * founder can see that no page is ever advertised in a language Mercenta does not serve.
+   * §PHASE 9 + §PHASE A3-2b — LOCALIZATION / SEO (REPOINTED, rule 08). The Finance view
+   * must render the framework: the ONE served content language, the per-market timezones,
+   * the locale number/date formats and the fail-closed rule. §PHASE A3-2b removed the
+   * shop-front from this store, so the framework honestly reports ZERO public routes —
+   * a hreflang alternate requires a public route, and there are none to emit. That
+   * absence is the fail-closed outcome, not a gap.
    */
-  test('18. the localization / SEO / hreflang framework renders with the fail-closed rule enforced', async ({ page }) => {
+  test('18. the localization / SEO framework renders with the fail-closed rule enforced', async ({ page }) => {
     const external = watchForExternalCalls(page);
     const pageErrors = watchForPageErrors(page);
     await openControlCentre(page);
@@ -537,8 +539,14 @@ test.describe('Founder Operating System — Control Centre', () => {
     await expect(served).toBeVisible();
     await expect(served).toContainText('en-GB');
 
+    /* §PHASE A3-2b — REPOINTED, not weakened. The alternates list used to assert
+       `x-default` because public routes existed to carry it. There are no public
+       routes in this store, so the surface must honestly say so and the fail-closed
+       refusal text is what is pinned: no alternate may be emitted without a public
+       route, and with zero public routes the count is zero. */
     const alternates = page.getByTestId('localisation-seo-alt');
-    await expect(alternates).toContainText('x-default');
+    await expect(alternates).toContainText('Public routes (0)');
+    await expect(alternates).toContainText('refused');
 
     await expect(page.getByTestId('localisation-seo-formats')).toContainText('1,234.5');
     await expect(page.getByTestId('localisation-seo-timezones')).toContainText('Europe/London');

@@ -161,9 +161,17 @@ test(
   inventory.problems.length === 0 && inventory.areas.length > 0,
   inventory.problems.length ? inventory.problems.join(' · ') : `${inventory.areas.length} areas`
 );
+/**
+ * §PHASE A3-2b (2026-11-29) — REPOINTED, NOT WEAKENED. The old contract reached the
+ * portal through the marketing homepage's “Partner Login” control. The shop-front is
+ * gone, so the sign-in screen IS the platform's front door: `/` and `/login` both
+ * render it. The assertion keeps every part that matters — the screen exists, it is
+ * declared at `/login`, it is a login-kind area, and the record says how it is
+ * reached — and drops only the control that no longer exists.
+ */
 test(
-  'P4 the login portal is walked, at its declared address, by its own control',
-  !!loginScreen && loginScreen.path === '/login' && /Partner Login/.test(loginArea.how) && loginArea.kind === 'login',
+  'P4 the sign-in screen is walked, at its declared address, as the platform front door',
+  !!loginScreen && loginScreen.path === '/login' && loginArea.kind === 'login' && /front door/.test(loginArea.how),
   loginScreen ? `${loginArea.area} ${loginScreen.path} — ${loginArea.how}` : 'MISSING'
 );
 

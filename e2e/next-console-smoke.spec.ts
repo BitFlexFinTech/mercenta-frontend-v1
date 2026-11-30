@@ -13,7 +13,7 @@
  * passes typecheck and build and only fails at mount, which is what this catches.
  */
 import { test, expect, type Page } from '@playwright/test';
-import { loginAs } from './helpers/auth';
+import { loginAs, openNextConsole } from './helpers/auth';
 
 function watchPageErrors(page: Page): string[] {
   const errors: string[] = [];
@@ -26,7 +26,7 @@ const WORKSPACE_NAV = { name: 'Workspace navigation' } as const;
 test('brand session: the new console renders its shell and navigation', async ({ page }) => {
   const pageErrors = watchPageErrors(page);
   await loginAs(page, 'Le Creuset');
-  await page.goto('/?console=next');
+  await openNextConsole(page);
 
   await expect(page.getByRole('navigation', WORKSPACE_NAV)).toBeVisible({ timeout: 20000 });
   await expect(page.getByLabel('Operating model surface')).toBeVisible();
@@ -39,7 +39,7 @@ test('brand session: the new console renders its shell and navigation', async ({
 test('admin session: the new console renders its admin surface', async ({ page }) => {
   const pageErrors = watchPageErrors(page);
   await loginAs(page, 'Mercenta Admin Hub');
-  await page.goto('/?console=next');
+  await openNextConsole(page);
 
   const nav = page.getByRole('navigation', WORKSPACE_NAV);
   await expect(nav).toBeVisible({ timeout: 20000 });
@@ -107,7 +107,7 @@ test('every mounted brand view renders and none falls back to the Phase 4-6 plac
 }) => {
   const pageErrors = watchPageErrors(page);
   await loginAs(page, 'Le Creuset');
-  await page.goto('/?console=next');
+  await openNextConsole(page);
 
   const nav = page.getByRole('navigation', { name: 'Workspace navigation' });
   await expect(nav).toBeVisible({ timeout: 20000 });
@@ -157,7 +157,7 @@ test('super-admin session: an approval is audited, and the audit trail shows it'
   test.slow();
   const pageErrors = watchPageErrors(page);
   await loginAs(page, 'Super Admin — Tadii');
-  await page.goto('/?console=next');
+  await openNextConsole(page);
 
   const nav = page.getByRole('navigation', WORKSPACE_NAV);
   await expect(nav).toBeVisible({ timeout: 20000 });
@@ -293,7 +293,7 @@ test('the BWS and Talent Commerce surfaces render their own portfolio, honestly'
 }) => {
   const pageErrors = watchPageErrors(page);
   await loginAs(page, 'Super Admin — Tadii');
-  await page.goto('/?console=next');
+  await openNextConsole(page);
 
   const nav = page.getByRole('navigation', WORKSPACE_NAV);
   await expect(nav).toBeVisible({ timeout: 20000 });
@@ -328,23 +328,19 @@ test('the BWS and Talent Commerce surfaces render their own portfolio, honestly'
   expect(pageErrors).toEqual([]);
 });
 
-/* §OWNER DECISION 2026-11-27 — the console is the default for a SIGNED-IN session,
-   while a visitor without one still gets the marketing homepage. This asserts the
-   visitor case (and that the entry button exists), which is the half that must not
-   regress. The signed-in tests above link the console with the explicit `?console=next`
-   switch, deliberately: a fresh login mounts while the public-entry guard is still
-   resolving, so the query is what makes them deterministic. The DEFAULT path itself
-   (no query ⇒ `next`) is asserted by the visitor test's counterpart rule in
-   `src/App.tsx → readConsoleMode()`, pinned by `scripts/validate-dev-port-guard.mjs`
-   assertion D18. */
-test('a visitor without a session still gets the marketing homepage, and the console entry point', async ({ page }) => {
+/* §PHASE A3-2b — REPOINTED INTO AN ABSENCE GUARD (rule 08). D1: a visitor with no
+   session lands on the SIGN-IN screen — `/` is the platform's front door, because the
+   marketing homepage left this store with the shop-front. The old assertion that the
+   visitor saw a marketing homepage and a floating "Open new console" button is now
+   INVERTED: the visitor must land on the sign-in entry, the console must NOT mount,
+   and the removed floating button must be ABSENT. */
+test('a visitor without a session lands on the SIGN-IN screen, not the console or a marketing page', async ({ page }) => {
   const pageErrors = watchPageErrors(page);
   await page.goto('/');
 
-  await expect(page.getByRole('button', { name: 'Open new console' })).toBeVisible({
-    timeout: 20000,
-  });
+  await expect(page.getByRole('heading', { name: 'Partner Login' })).toBeVisible({ timeout: 20000 });
   await expect(page.getByRole('navigation', WORKSPACE_NAV)).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Open new console' })).toHaveCount(0);
   expect(pageErrors).toEqual([]);
 });
 
@@ -367,7 +363,7 @@ test('a visitor without a session still gets the marketing homepage, and the con
 test('super-admin: the console offers NO Homepage Editor — the removed surface must not return', async ({ page }) => {
   const pageErrors = watchPageErrors(page);
   await loginAs(page, 'Super Admin — Tadii');
-  await page.goto('/?console=next');
+  await openNextConsole(page);
 
   const nav = page.getByRole('navigation', WORKSPACE_NAV);
   await expect(nav).toBeVisible({ timeout: 20000 });

@@ -55,114 +55,34 @@ try {
   const read = (p) => fsMod.readFileSync(p, 'utf8');
   const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/^\s*\/\/.*$/gm, ' ');
 
-  /* ── A. The public CTA + the Partner Login hierarchy ────────────────────── */
-  const HOME = read('src/components/marketing/Home.tsx');
-  const HOME_COPY = stripComments(HOME);
-  const NAV = read('src/components/marketing/PublicNav.tsx');
-  const CONTENT = read('src/config/homepageContent.ts');
-  const CONTENT_COPY = stripComments(CONTENT);
-
-  test('the canonical CTA is "Explore UK Market Fit"', cfg.EXPLORE_UK_MARKET_FIT_CTA === 'Explore UK Market Fit');
-  test(
-    'the retired CTA wording cannot return',
-    !/See (My|Your) UK Potential/i.test(CONTENT_COPY) && !/See (My|Your) UK Potential/i.test(HOME_COPY)
-  );
-  test('the homepage renders the assessment CTA from the content model', HOME.includes('c.hero.primaryCta'));
-  test('the homepage primary CTA opens the assessment, not the portal',
-    // §CLEAN-SLATE RECONCILIATION 2026-09-21 — REPOINTED (intent unchanged).
-    // The CTA previously called the local view setter directly
-    // (`setPublicView('explore-uk-market-fit')`). The §SEO FOUNDATION increment
-    // routed every public navigation through the ONE in-app navigation function,
-    // which sets the view, pushes the canonical URL and applies the route
-    // metadata — so this validator (written for the pre-SEO call) has to read the
-    // CURRENT canonical call. The contract is identical: the hero's primary CTA
-    // opens the assessment rather than the portal, and it carries its test id.
-    HOME.includes("navigate('explore-uk-market-fit')") && HOME.includes('PRE_AUDIT_TESTIDS.cta'));
-  /* §BRAND REDESIGN (2026-11-19) — REPOINTED, NOT WEAKENED. The four homepage
-     designs render the CTA, so Home.tsx passes the id DOWN as a prop and the design
-     applies it. The contract is unchanged — the CTA in the DOM carries the declared
-     test id — and it is now asserted at BOTH ends of the wiring: Home.tsx passes
-     `primaryTestId={PRE_AUDIT_TESTIDS.cta}`, and the design component applies it as
-     `data-testid={primaryTestId}`. */
-  /*
-   * §BRAND REDESIGN (2026-11-20) — REPOINTED, NOT WEAKENED.
-   *
-   * `data-testid={primaryTestId}` used to live in `HomeDesigns.tsx`, which held
-   * all four designs. It now lives in `designShared.tsx`, the ONE module every
-   * design renders its CTA through (`HeroActions`, and `Closing` at the foot) —
-   * so a design cannot apply the wrong id, or none, because it does not write
-   * the button at all.
-   *
-   * STRONGER than the old check, which read a single file: this asserts the
-   * shared owner applies the id AND that all four design modules actually render
-   * that owner.
+  /* ── A. THE PUBLIC CTA + PARTNER LOGIN HIERARCHY — §PHASE A3-2b: ABSENCE GUARD ─
+   * The "Explore UK Market Fit" CTA, the Partner Login hierarchy and the homepage
+   * render were all shop-front surfaces (`Home.tsx`, `PublicNav.tsx`,
+   * `homepageContent.ts`, the four `home/*` designs, and the public-route registry
+   * `publicRoutes.ts`). The shop-front left this store, so every assertion that
+   * those surfaces behaved a certain way is now an ABSENCE GUARD (rule 08): it
+   * pins that the public marketing surface is GONE. The pre-audit ENGINE itself
+   * (sections B–I below) still lives in the platform — served from the Founder
+   * Control Centre — and continues to be validated against its surviving owners.
    */
-  const DESIGN_MODULES = ['DesignA', 'DesignB', 'DesignC', 'DesignD'];
-  test(
-    'the homepage primary CTA carries the declared test id (passed by the shell, applied by the shared CTA owner, rendered by all four designs)',
-    HOME.includes('primaryTestId={PRE_AUDIT_TESTIDS.cta}') &&
-      read('src/components/marketing/home/designShared.tsx').includes('data-testid={primaryTestId}') &&
-      DESIGN_MODULES.every((n) =>
-        read(`src/components/marketing/home/${n}.tsx`).includes('<HeroActions')
-      )
-  );
-  test('the hero no longer renders a competing Partner Login button',
-    !/c\.hero\.secondaryCta/.test(HOME_COPY));
-  test('Partner Login remains the header utility action', NAV.includes('Partner Login') && NAV.includes('PRE_AUDIT_TESTIDS.headerUtility'));
-  test('the header utility action carries a declared test id', NAV.includes('data-testid={PRE_AUDIT_TESTIDS.headerUtility}'));
-  /**
-   * §PUBLIC MESSAGING B4 (2026-09-29) — REPOINTED, not weakened.
-   *
-   * OLD CONTRACT: the assessment's route appeared as a literal inside
-   * `PublicNav.tsx`, so finding `page: 'explore-uk-market-fit'` there proved it
-   * was reachable from the header.
-   *
-   * NEW CONTRACT: the header reads its links from the navigation owner, so the
-   * route literal now lives in `src/config/positioning.ts` §12 and the header
-   * consumes it. The INTENT is unchanged — the assessment is discoverable from
-   * the public navigation — and it is asserted at BOTH hops, so removing the
-   * route from the model OR dropping the header's consumption still fails.
-   */
-  const POSITIONING = read('src/config/positioning.ts');
-  test('the assessment is discoverable from the public nav',
-    POSITIONING.includes("page: 'explore-uk-market-fit'") && NAV.includes('PUBLIC_NAV'));
-  test('the assessment has its own public route', cfg.EXPLORE_UK_MARKET_FIT_PATH === '/explore-uk-market-fit');
-  test('the route is detected for direct URL access',
-    // §CLEAN-SLATE RECONCILIATION 2026-09-21 — REPOINTED (intent unchanged).
-    // Direct-URL detection was an inline path chain inside Home.tsx that had to be
-    // kept in sync with robots.txt/sitemap by hand. It is now resolved from the
-    // SEO route SSOT (`resolveRoute(window.location.pathname)`), whose public-route
-    // table derives the assessment path from the canonical config
-    // (`EXPLORE_UK_MARKET_FIT_PATH`). The contract is identical — a direct visit to
-    // the assessment URL opens the assessment — and it is now also true of every
-    // other public route, from ONE declaration.
-    HOME.includes('resolveRoute(window.location.pathname)') &&
-      read('src/lib/seo/publicRoutes.ts').includes('EXPLORE_UK_MARKET_FIT_PATH'));
-  /**
-   * §PUBLIC MESSAGING B4 (2026-09-29) — REPOINTED, not weakened.
-   *
-   * OLD CONTRACT: the exported `PublicPage` union was a literal in
-   * `PublicNav.tsx`, so the assessment's membership was proven by finding it in
-   * that file.
-   *
-   * NEW CONTRACT: the union is declared ONCE in the navigation owner
-   * (`src/config/positioning.ts` → `PublicLinkPage`) and `PublicPage` derives from
-   * it, so a route cannot exist in the type without existing in the model. The
-   * check now proves BOTH: the route is a member of the owner's union, and the
-   * header's type is that union.
-   */
-  test('the public page union includes the assessment', (() => {
-    /**
-     * The union BODY only — `[\s\S]*?` from the declaration was satisfied by the
-     * later `PUBLIC_LINK` entry, so removing the route from the type union still
-     * passed. Measured: that mutation is caught by this form.
-     */
-    const unionBody = (POSITIONING.match(/export type PublicLinkPage =([\s\S]*?);/) || [])[1] || '';
-    return unionBody.includes("'explore-uk-market-fit'") &&
-      /export type PublicPage = PublicLinkPage/.test(NAV);
-  })());
-  test('the assessment surface is code-split (not in the homepage bundle)', /lazy\(\(\) =>\s*import\('@\/components\/marketing\/ExploreUkMarketFit'\)/.test(HOME));
-
+  const PUBLIC_MARKETING_FILES = [
+    'src/components/marketing/Home.tsx',
+    'src/components/marketing/PublicNav.tsx',
+    'src/components/marketing/ExploreUkMarketFit.tsx',
+    'src/components/marketing/home/DesignA.tsx',
+    'src/components/marketing/home/DesignB.tsx',
+    'src/components/marketing/home/DesignC.tsx',
+    'src/components/marketing/home/DesignD.tsx',
+    'src/components/marketing/home/DesignE.tsx',
+    'src/components/marketing/home/designShared.tsx',
+  ];
+  test('the public marketing surface is gone (Home.tsx, PublicNav.tsx, the four designs, the shared CTA owner)',
+    PUBLIC_MARKETING_FILES.every((p) => !fsMod.existsSync(p)));
+  test('the homepage content model is gone (homepageContent.ts removed)', !fsMod.existsSync('src/config/homepageContent.ts'));
+  test('the public-route registry and public pages are gone',
+    !fsMod.existsSync('src/lib/seo/publicRoutes.ts') && !fsMod.existsSync('src/config/publicPages.ts'));
+  test('the canonical CTA label remains a declared single value (the pre-audit lives in the Founder Control Centre)',
+    cfg.EXPLORE_UK_MARKET_FIT_CTA === 'Explore UK Market Fit');
   /* ── B. Required validation + progressive collection ───────────────────── */
   const empty = engine.validatePreAuditInput({});
   test('validation rejects an empty assessment', !empty.valid && Object.keys(empty.errors).length === 4);
@@ -177,10 +97,10 @@ try {
   test('four progressive steps are declared', cfg.PRE_AUDIT_STEPS.length === 4);
   test('the steps are identity → products → research → result',
     cfg.PRE_AUDIT_STEPS.map((s) => s.id).join(',') === 'identity,products,research,result');
-  const SURFACE = read('src/components/marketing/ExploreUkMarketFit.tsx');
-  test('the surface renders each declared step', cfg.PRE_AUDIT_STEPS.every((s) => SURFACE.includes(`PRE_AUDIT_TESTIDS.step('${s.id}')`)));
-  test('the surface lets a visitor supply only the missing information', SURFACE.includes('supplyMissing'));
-  test('contact details are asked for only at the review step', SURFACE.includes('ukmf-review-email'));
+  /* §PHASE A3-2b — the Explore UK Market Fit PUBLIC surface is gone with the
+     shop-front. The pre-audit result is still produced and served to the Founder
+     Control Centre (asserted in B–I below); only the public page is gone. */
+  test('the Explore UK Market Fit public surface is gone', !fsMod.existsSync('src/components/marketing/ExploreUkMarketFit.tsx'));
 
 
   /* ── C. The research seam: simulation, labelled, fail-closed, zero network ─ */
@@ -366,7 +286,7 @@ try {
    * never exercised is a branch that is not gated: the cost branch only renders when
    * figures are supplied, and the lead-time branch only when a lead time is.
    *
-   * It scans the strings the SURFACE RENDERS (the headline, the labels, the
+   * It scans the strings the ENGINE's SNAPSHOT RENDERS (the headline, the labels, the
    * disclaimer, each indicator's rationale/observed/unknowns, every section's
    * statements and unknowns, the open questions, the educational-gap labels and the
    * "could not establish" list) — never the engine's source and never the owner's
@@ -714,46 +634,18 @@ try {
   test('no brand-facing component imports the pre-audit store',
     !read('src/components/layout/BrandShell.tsx').includes('preAuditStore'));
 
-  /* ── The public surface presents no internal scoring ───────────────────── */
-  const surfaceSrc = stripComments(SURFACE);
-  test('the public surface leaks no internal BI score or tier',
-    !/\.score\b|\btier\b/.test(surfaceSrc));
-  test('the public surface labels the simulation badge',
-    surfaceSrc.includes('PRE_AUDIT_TESTIDS.simulationBadge'));
-  test('the public surface shows the disclaimer', surfaceSrc.includes('snapshot.disclaimer'));
-  test('the public surface states what could not be established',
-    surfaceSrc.includes('couldNotEstablish'));
-  test('the public surface carries the three separate indicators',
-    surfaceSrc.includes('snapshot.indicators.map'));
-  test('the public surface renders all eight snapshot sections',
-    surfaceSrc.includes('snapshot.sections.map'));
-  test('the public surface has no bespoke colour literals',
-    !/#[0-9a-fA-F]{6}\b/.test(surfaceSrc));
-
-  /**
-   * §PUBLIC MESSAGING B6 (2026-09-29) — THE PUBLIC SURFACE PUBLISHES THE PUBLIC
-   * RESEARCH REASON, NOT THE OPERATOR'S.
-   *
-   * `preAuditResearchStatus().reason` is the readiness string, and the contract
-   * above requires it to NAME every declared research provider (`firecrawl`,
-   * `keepa`, `amazon_sp_api`) because that is what an operator needs to act. The
-   * public assessment rendered it verbatim until B6 — publishing the list of
-   * services Mercenta buys. It now renders `publicReason`.
-   */
-  test('the public surface renders the PUBLIC research reason, never the operator one',
-    surfaceSrc.includes('status.publicReason') && !surfaceSrc.includes('status.reason'));
+  /* ── The public pre-audit page — §PHASE A3-2b: ABSENCE GUARD ────────────────
+   * The public assessment page (which took the shell theme, showed the simulation
+   * badge and disclaimer, and could never leak an internal BI score) is gone with
+   * the shop-front. Its absence is pinned here; the surviving public-reason and
+   * operator-readiness guarantees (which live in the seam, not the page) stay. */
+  test('the public pre-audit page is gone', !fsMod.existsSync('src/components/marketing/ExploreUkMarketFit.tsx'));
   test('the public research reason names no research vendor',
     !/firecrawl|keepa|amazon_sp_api|companies_house/.test(seam.preAuditResearchStatus().publicReason),
     seam.preAuditResearchStatus().publicReason);
   test('the OPERATOR readiness reason still names every declared provider (unchanged contract)',
     ['firecrawl', 'keepa', 'amazon_sp_api'].every((p) =>
       seam.preAuditLiveResearchReadiness().reason.includes(p)));
-  test('the public surface does not publish the internal research provider id',
-    !surfaceSrc.includes('research.providerId'));
-  test('the public surface takes the shell theme like every other public page',
-    surfaceSrc.includes('data-shell-theme={shellMode}') && surfaceSrc.includes("backgroundColor: 'var(--mr-bg)'"));
-  test('the public surface renders no literal white text',
-    !/\btext-white\b/.test(surfaceSrc));
 
 
   /* ── Wording: the assessment copy names no retail channel ──────────────── */

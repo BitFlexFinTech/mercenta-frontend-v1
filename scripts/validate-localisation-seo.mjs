@@ -2,6 +2,15 @@
 /**
  * §PHASE 9 — THE LOCALIZATION / SEO / HREFLANG GATE.
  *
+ * §PHASE A3-2b (2026-11-29) — REPOINTED, NOT WEAKENED. The shop-front left this store,
+ * so the public route registry this gate used to read (`src/lib/seo/publicRoutes.ts`) is
+ * GONE. The framework it guards — the owner, the resolver, the fail-closed hreflang rule
+ * and the founder summary — survives and is still asserted here. What changed is the
+ * INPUT: this store serves no public route, so every hreflang decision is now a REFUSAL
+ * (an alternate exists only for an indexable page) and the summary reports zero public
+ * routes. Those assertions are INVERTED rather than deleted, so a re-introduced public
+ * page or a fabricated alternate fails this gate loudly.
+ *
  * WHY THIS EXISTS
  * ---------------
  * The row `phase9-localization-seo-hreflang` records the locale presentation conventions
@@ -59,7 +68,6 @@ try {
   const localOwner = await server.ssrLoadModule('/src/config/localisation.ts');
   const res = await server.ssrLoadModule('/src/lib/localisation/localisationSeo.ts');
   const markets = await server.ssrLoadModule('/src/lib/intelligence/acquisitionStrategy.ts');
-  const routes = await server.ssrLoadModule('/src/lib/seo/publicRoutes.ts');
 
   console.log('\n── A. the served content locales + hreflang defaults ──');
   test('at least one served content locale is declared', owner.SERVED_CONTENT_LOCALES.length >= 1);
@@ -111,11 +119,22 @@ try {
 
 
   console.log('\n── D. the hreflang decisions (fail-closed) ──');
+  /**
+   * §PHASE A3-2b (2026-11-29) — INVERTED INTO AN ABSENCE GUARD (rule 08).
+   *
+   * The old contract asserted that `/` — the marketing homepage — carried en-GB and
+   * x-default alternates. The shop-front left this store, so this platform serves NO
+   * public route and NO alternate may be emitted for any path. The positive assertions
+   * cannot be kept honestly (there is no public page to point at), so they are INVERTED
+   * rather than deleted: every path the old contract called public is now REFUSED, and
+   * the fail-closed branch itself is still exercised.
+   */
   const home = res.buildHreflangAlternates('/');
-  test('a public route carries alternates (not refused)', home.public === true && home.refused === null && home.alternates.length >= 2);
-  test('the public alternates include en-GB and x-default', home.alternates.some((a) => a.hreflang === 'en-GB') && home.alternates.some((a) => a.hreflang === 'x-default'));
-  test('x-default self-references the served default (same href)', home.alternates.find((a) => a.hreflang === 'x-default').href === home.alternates.find((a) => a.hreflang === 'en-GB').href);
-  test('every public alternate points at the canonical URL', home.alternates.every((a) => a.href === home.canonicalUrl));
+  test('the address that used to be the public homepage is now REFUSED', home.public === false && home.refused === 'HREFLANG_ROUTE_NOT_PUBLIC' && home.alternates.length === 0 && home.canonicalUrl === null);
+  test('no alternate is emitted for ANY path this store serves', ['/', '/login', '/admin', '/not-a-real-page'].every((p) => {
+    const d = res.buildHreflangAlternates(p);
+    return d.public === false && d.refused === 'HREFLANG_ROUTE_NOT_PUBLIC' && d.alternates.length === 0 && d.xDefault === null;
+  }));
   const admin = res.buildHreflangAlternates('/admin');
   test('a private path is REFUSED with no alternates', admin.public === false && admin.refused === 'HREFLANG_ROUTE_NOT_PUBLIC' && admin.alternates.length === 0);
   const unknown = res.buildHreflangAlternates('/not-a-real-page');
@@ -123,7 +142,7 @@ try {
   test('a served locale is eligible for hreflang', res.evaluateHreflangLocale('en-GB').eligible === true && res.evaluateHreflangLocale('en-GB').refusal === null);
   const frElig = res.evaluateHreflangLocale('fr-FR');
   test('an UNSERVED locale is REFUSED for hreflang', frElig.eligible === false && frElig.refusal === 'HREFLANG_LOCALE_NOT_SERVED');
-  test('no alternate is ever emitted for a language we do not serve', !home.alternates.some((a) => a.hreflang === 'fr-FR' || a.hreflang === 'de-DE'));
+  test('no alternate is ever emitted for a language we do not serve', home.alternates.length === 0 && frElig.eligible === false);
 
   console.log('\n── E. the formatting resolution (fail-closed) ──');
   test('a supported locale resolves explicitly', res.resolveLocaleFormatting('en-US').source === 'explicit' && res.resolveLocaleFormatting('en-US').convention.locale === 'en-US');
@@ -136,8 +155,9 @@ try {
   const summary = res.buildLocalisationSeoSummary();
   test('the summary serves exactly the served content locales', equals(summary.servedContentLocales, [...owner.SERVED_CONTENT_LOCALES]));
   test('the summary proves both private + unknown paths are refused', summary.refusedNonPublic === 2);
-  test('the summary covers every canonical public route', summary.publicRouteCount === routes.PUBLIC_ROUTES.length);
-  test('every summary route carries a self-referencing x-default', summary.publicRouteAlternates.every((r) => r.xDefault && r.xDefault === r.alternates.find((a) => a.hreflang === 'x-default').href));
+  /* §PHASE A3-2b — the summary now reports ZERO public routes (the shop-front is gone),
+     so the count and the alternate list are asserted to be EMPTY rather than vacuous. */
+  test('the summary reports ZERO public routes (this store serves none)', summary.publicRouteCount === 0 && summary.publicRouteAlternates.length === 0);
   test('the summary declares a timezone for the counted markets', summary.markets.length === summary.marketCount && summary.marketCount > 0);
   test('the messaging slots number and each name their owner', summary.messagingSlots.length >= 5 && summary.messagingSlots.every((s) => s.canonicalOwner));
 
@@ -167,10 +187,17 @@ try {
     /localisation-seo/.test(fcc) && /model\.localisationSeo/.test(fcc)
   );
 
-  console.log('\n── J. INTEGRATED into the SEO runtime ──');
+  console.log('\n── J. THE SEO RUNTIME (repointed: the hreflang integration is GONE) ──');
   const rm = read('src/lib/seo/routeMetadata.ts');
-  test('routeMetadata builds its alternates from the ONE resolver', /buildHreflangAlternates/.test(rm));
-  test('routeMetadata applies the alternate links to the document', /applyHreflangAlternates/.test(rm) && /rel="alternate"|setAttribute\('rel', 'alternate'\)/.test(rm));
+  /**
+   * §PHASE A3-2b — ABSENCE GUARD. The old contract asserted routeMetadata built and
+   * applied hreflang alternates from the ONE resolver. Alternates exist only for
+   * indexable pages and this store has none, so the integration was removed with the
+   * public routes. The assertions are INVERTED: the module must NOT reference the
+   * hreflang builder, and it must still be the ONE writer of the fail-closed metadata.
+   */
+  test('routeMetadata no longer builds hreflang alternates (the public routes are gone)', !/buildHreflangAlternates/.test(rm) && !/applyHreflangAlternates/.test(rm));
+  test('routeMetadata still applies the fail-closed metadata and is the ONE writer', /applyRouteMetadata/.test(rm) && /noindex, nofollow/.test(rm));
 
   console.log('\n── K. SELF-CHECK — the gate can fail ──');
   test('the comparison helper ACCEPTS a correct expectation', equals(['a'], ['a']));

@@ -35,10 +35,12 @@ import path from 'node:path';
 export const PRESERVED_DESIGN_SURFACES = Object.freeze([
   /** The original Lovable components and the asset manifests delivered with them. */
   'src/components/lovable/',
-  /** The original Lovable copy (TAGLINE, NAV, INFRASTRUCTURE, CATEGORIES, …). */
-  'src/content/',
-  /** The original Lovable Concept 3 homepage module, delivered whole. */
-  'src/components/marketing/home/DesignE.tsx',
+  /* §PHASE A3-2b (2026-11-29) — REPOINTED. Two entries LEFT with the shop-front: the Lovable
+     Concept 3 homepage (`src/components/marketing/home/DesignE.tsx`) and the Lovable COPY
+     (`src/content/mercenta.ts`, the TAGLINE/NAV/INFRASTRUCTURE text). Both were the public site's
+     source; the last readers of the copy were the marketing pages, so the copy became unreferenced
+     and was removed by the project's own dead-code check. What remains is the Lovable component
+     set that the PLATFORM still renders. */
 ]);
 
 /**

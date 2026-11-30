@@ -63,12 +63,18 @@ async function toQualifiedOpportunity(page: any, brand: string) {
 /**
  * Leave the admin shell and open the login portal WITHOUT a page reload, so the
  * in-memory canonical store (and therefore the new brand tenant) is preserved.
+ *
+ * §PHASE A3-2a/§A3-2b — REPOINTED. This used to click the header's "Back to
+ * homepage" control (which now leaves the PLATFORM for the external shop-front)
+ * and then a "Partner Login" button on the marketing homepage (which no longer
+ * exists here). The in-shell path that preserves the store is the profile menu:
+ * Sign Out returns to the SIGN-IN screen, whose demo cards are already on screen.
  */
 async function backHomeAndOpenLogin(page: any) {
-  await page.locator('header button[title="Back to homepage"]').first().click();
+  await page.click('[aria-controls="profile-menu"]');
+  await page.getByRole('menuitem', { name: 'Sign Out' }).click();
   await page.waitForTimeout(700);
-  await page.getByRole('button', { name: 'Partner Login' }).first().click();
-  await page.waitForTimeout(700);
+  await page.getByRole('heading', { name: 'Partner Login' }).waitFor({ state: 'visible', timeout: 15000 });
 }
 
 const STEPS = ['profile', 'legal_agreements', 'banking', 'carriers', 'compliance'];

@@ -10,9 +10,14 @@
  * declaration each surface actually renders from:
  *   · admin / brand shells → ADMIN_SECTIONS / BRAND_SECTIONS
  *   · the new console      → src/next/navConfig.ts (all four surfaces)
- *   · the public pages     → src/lib/seo/publicRoutes.ts (the SEO route owner)
- * A discovery that returns nothing FAILS (rule 10 §5), and a screen that cannot be
- * reached is recorded as FAIL rather than quietly dropped.
+ *   · the sign-in entry    → src/lib/runtime/productRoutes.ts (LOGIN_PATH)
+ *
+ * §PHASE A3-2b (2026-11-29) — THE SHOP-FRONT IS GONE FROM THIS STORE. The walk used
+ * to read the public pages from `src/lib/seo/publicRoutes.ts`; that owner and its
+ * pages were removed with the shop-front, so the walk now discovers ONLY the
+ * platform's own screens: the two shells, the four console surfaces and the sign-in
+ * entry. A discovery that returns nothing FAILS (rule 10 §5), and a screen that
+ * cannot be reached is recorded as FAIL rather than quietly dropped.
  *
  * WHAT IS RECORDED PER SCREEN, PER APPEARANCE
  *   · the appearance really applied (data-mercenta-theme + computed --mr-bg);
@@ -51,7 +56,9 @@ export const OWNER_FILES = {
   admin: 'src/components/layout/AdminShell.tsx',
   brand: 'src/components/layout/BrandShell.tsx',
   console: 'src/next/navConfig.ts',
-  public: 'src/lib/seo/publicRoutes.ts',
+  /* §PHASE A3-2b — REPOINTED from the removed `src/lib/seo/publicRoutes.ts`. The
+     sign-in address is declared in the module the app navigates by. */
+  entry: 'src/lib/runtime/productRoutes.ts',
 };
 /**
  * §BATCH 4 (2026-11-28) — THE COLOUR DECODER: ONE DEFINITION, TWO CONSUMERS.
@@ -385,59 +392,19 @@ function readConsoleSurfaces(source) {
   return surfaces;
 }
 
-/** Where a named import in `source` comes from (`'@/config/x'`), or null. */
-function importSourceOf(source, name) {
-  for (const m of source.matchAll(/import\s*\{([^}]*)\}\s*from\s*'([^']+)'/g)) {
-    const names = m[1].split(',').map((s) => s.trim());
-    if (names.indexOf(name) !== -1) return m[2];
-  }
-  return null;
-}
-
 /**
- * The public pages the SEO route table declares — BOTH the literal `path: '/x'`
- * entries AND the ones declared through an imported constant. Left unresolved, the
- * pass reported 7 public pages while the app serves 9, which is exactly the
- * "shows 3 when 11 exist" failure of rule 06 §3.
- */
-function readPublicPaths(source, readRel) {
-  const paths = [];
-  const add = (p) => {
-    if (p && p.indexOf('${') === -1 && paths.indexOf(p) === -1) paths.push(p);
-  };
-
-  for (const raw of stripComments(source).match(/path: '(\/[^']*)'/g) || []) {
-    add(/path: '(\/[^']*)'/.exec(raw)[1]);
-  }
-
-  for (const raw of stripComments(source).match(/path: ([A-Z][A-Z0-9_]*)/g) || []) {
-    const name = /path: ([A-Z][A-Z0-9_]*)/.exec(raw)[1];
-    const from = importSourceOf(source, name);
-    if (!from || from.slice(0, 2) !== '@/') continue;
-    const base = 'src/' + from.slice(2);
-    const mod = readRel(base) || readRel(base + '.ts') || readRel(base + '.tsx');
-    if (!mod) continue;
-    const def = new RegExp(`export const ${name} = '([^']+)'`).exec(mod);
-    if (def) add(def[1]);
-  }
-
-  return paths;
-}
-
-/**
- * §BATCH 4 (2026-11-28) — THE PRIVATE ROUTE PREFIXES, read from their own owner.
+ * §PHASE A3-2b (2026-11-29) — THE SIGN-IN ENTRY, read from its surviving owner.
  *
- * `publicRoutes.ts` declares which addresses are PUBLIC (walked as pages) and
- * which are PRIVATE (`PRIVATE_ROUTE_PREFIXES`). The login portal is deliberately
- * private — it must never be indexed — so it was never walked, and the one screen
- * every brand meets before it has any access was the only public-entry screen no
- * capture covered. The prefix list is READ, never retyped; a missing declaration
- * makes discovery FAIL (rule 10 §5) rather than quietly walking fewer screens.
+ * The walk used to read the public pages from `src/lib/seo/publicRoutes.ts` and the
+ * login portal from that file's `PRIVATE_ROUTE_PREFIXES`. The shop-front left this
+ * store, so BOTH are gone. The sign-in address survives as a declared literal in
+ * `src/lib/runtime/productRoutes.ts` (`LOGIN_PATH = '/login'`), the module the app
+ * itself navigates by. It is READ, never retyped; a missing declaration makes
+ * discovery FAIL (rule 10 §5) rather than quietly walking fewer screens.
  */
-function readPrivateRoutePrefixes(source) {
-  const m = /PRIVATE_ROUTE_PREFIXES[^=]*=\s*\[([\s\S]*?)\]/.exec(stripComments(source));
-  if (!m) return null;
-  return (m[1].match(/'([^']+)'/g) || []).map((s) => s.slice(1, -1));
+function readLoginPath(source) {
+  const m = /export const LOGIN_PATH = '([^']+)'/.exec(stripComments(source));
+  return m ? m[1] : null;
 }
 
 const SURFACE_META = {
@@ -466,51 +433,32 @@ export function discoverInventory() {
   const adminSrc = read(OWNER_FILES.admin);
   const brandSrc = read(OWNER_FILES.brand);
   const consoleSrc = read(OWNER_FILES.console);
-  const publicSrc = read(OWNER_FILES.public);
+  const entrySrc = read(OWNER_FILES.entry);
   const areas = [];
 
-  if (publicSrc) {
-    const paths = readPublicPaths(publicSrc, readRel);
-    if (!paths.length) problems.push('public routes: discovery returned NOTHING');
-    areas.push({
-      area: 'public',
-      kind: 'public',
-      how: 'navigated directly, no session',
-      title: 'Public pages',
-      screens: paths.map((p) => ({
-        id: p === '/' ? 'home' : p.replace(/^\//, '').replace(/\//g, '-'),
-        label: p,
-        path: p,
-      })),
-    });
-
-    /**
-     * §BATCH 4 (2026-11-28) — THE LOGIN PORTAL IS WALKED NOW.
-     *
-     * WHERE THE ADDRESS COMES FROM: `/login` is read from `PRIVATE_ROUTE_PREFIXES`
-     * in the same file — the owner that already declares it — never retyped.
-     *
-     * HOW IT IS REACHED: by the product's OWN control, clicking “Partner Login”
-     * (`openPortal()` → `setEnvironment('login')`), exactly as a visitor does.
-     * §PHASE A3 (2026-11-29) — REPOINTED, NOT WEAKENED: the address bar no longer
-     * stays put for this entry. The sign-in screen IS an address (`/login`), so
-     * reaching it WRITES that address. The one exception that remains — and the
-     * reason the pass-through existed at all — is a PRODUCT deep link the session
-     * may not enter (`/admin/…`), which is still left in place so the one-click
-     * demo login lands on the requested destination.
-     */
-    const privatePrefixes = readPrivateRoutePrefixes(publicSrc);
-    const loginPath = privatePrefixes ? privatePrefixes.find((p) => p === '/login') : null;
+  /**
+   * §PHASE A3-2b (2026-11-29) — THE SIGN-IN ENTRY IS THE ONLY SESSION-LESS SCREEN.
+   *
+   * The public-pages area is GONE with the shop-front (rule 08: the walk's public
+   * assertions are INVERTED, not deleted). What remains to walk without a session is
+   * the platform's front door. D1: arriving at the platform means you want to sign in,
+   * so `/` and `/login` both render the sign-in screen.
+   *
+   * WHERE THE ADDRESS COMES FROM: `LOGIN_PATH` in `src/lib/runtime/productRoutes.ts`
+   * — the module the app itself navigates by — never retyped.
+   */
+  if (entrySrc) {
+    const loginPath = readLoginPath(entrySrc);
     if (!loginPath) {
       problems.push(
-        "the login portal: '/login' is no longer declared in PRIVATE_ROUTE_PREFIXES — discovery cannot run (rule 10 §5)"
+        'the sign-in entry: LOGIN_PATH is no longer declared in src/lib/runtime/productRoutes.ts — discovery cannot run (rule 10 §5)'
       );
     } else {
       areas.push({
         area: 'public-entry',
         kind: 'login',
-        how: 'clicked “Partner Login” on the public homepage, no session',
-        title: 'Public entry — the login portal',
+        how: 'the platform front door — `/` and `/login` both render the sign-in screen, no session',
+        title: 'Public entry — the sign-in screen',
         screens: [{ id: 'login', label: loginPath, path: loginPath }],
       });
     }
@@ -558,11 +506,19 @@ export function discoverInventory() {
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const norm = (v) => (v || '').trim().toLowerCase();
 
-/** Open the login portal exactly the way `e2e/helpers/auth.ts` does. */
+/**
+ * Open the sign-in screen. §PHASE A3-2b (2026-11-29) — REPOINTED, NOT WEAKENED.
+ *
+ * The old contract opened the marketing homepage and clicked its “Partner Login”
+ * button. The marketing homepage is GONE: `/` now renders the sign-in screen and
+ * normalises the address to `/login` (D1 — arriving at the platform means you want to
+ * sign in). So the walk navigates to the front door and waits for its heading.
+ */
+const LOGIN_PATH = '/login';
 async function openLogin(page) {
   await page.goto(BASE_URL + '/', { waitUntil: 'domcontentloaded', timeout: 20000 });
-  const hero = page.getByRole('button', { name: 'Partner Login' }).first();
-  if (!(await hero.isVisible({ timeout: 8000 }).catch(() => false))) {
+  const heading = page.getByRole('heading', { name: 'Partner Login' }).first();
+  if (!(await heading.isVisible({ timeout: 8000 }).catch(() => false))) {
     await page.evaluate(() => {
       try {
         window.sessionStorage.clear();
@@ -570,10 +526,9 @@ async function openLogin(page) {
         /* storage unavailable — nothing to clear */
       }
     });
-    await page.goto(BASE_URL + '/', { waitUntil: 'domcontentloaded', timeout: 20000 });
-    await hero.waitFor({ state: 'visible', timeout: 15000 }).catch(() => {});
+    await page.goto(BASE_URL + LOGIN_PATH, { waitUntil: 'domcontentloaded', timeout: 20000 });
+    await heading.waitFor({ state: 'visible', timeout: 12000 }).catch(() => {});
   }
-  await hero.click({ timeout: 8000 });
   await page.waitForTimeout(600);
 }
 
@@ -894,8 +849,10 @@ async function runAppearance(appearance, inventory) {
     for (const screen of area.screens) {
       try {
         if (area.kind === 'public') {
-          await page.goto(BASE_URL + screen.path, { waitUntil: 'domcontentloaded', timeout: 20000 });
-          await page.waitForTimeout(700);
+          /* §PHASE A3-2b — no area has kind 'public' any more (the shop-front is gone).
+             The branch is kept only so an accidentally-declared public area fails loudly
+             instead of silently walking nothing. */
+          throw new Error('a public area was declared, but this store serves no public pages');
         } else if (area.kind === 'shell') {
           /* §FIX 2026-11-27 — THE LEGACY SHELL IS REACHED THROUGH THE CONSOLE'S OWN
              SWITCH, NOT BY A BARE `?console=legacy`.
@@ -925,14 +882,14 @@ async function runAppearance(appearance, inventory) {
           }
           await clickNav(page, LEGACY_NAV, screen.label);
         } else if (area.kind === 'login') {
-          /* §BATCH 4 — the login portal is reached by its OWN control, never by a
-             path guess: “Partner Login” (`openPortal()`) sets the login environment
-             while deliberately leaving the address untouched, exactly as a visitor
-             experiences it. The screen is then captured like any other. */
-          const portal = page.getByRole('button', { name: 'Partner Login' }).first();
-          await portal.waitFor({ state: 'visible', timeout: 12000 });
-          await portal.click({ timeout: 8000 });
-          await page.waitForTimeout(900);
+          /* §PHASE A3-2b (2026-11-29) — REPOINTED, NOT WEAKENED. The old contract
+             reached the portal through the marketing homepage's “Partner Login”
+             button. The shop-front is gone: the sign-in screen IS the platform's
+             front door, so the walk navigates to its declared address (`/login`) and
+             waits for the screen's own heading. */
+          await page.goto(BASE_URL + screen.path, { waitUntil: 'domcontentloaded', timeout: 20000 });
+          await page.getByRole('heading', { name: 'Partner Login' }).first().waitFor({ state: 'visible', timeout: 12000 });
+          await page.waitForTimeout(600);
         } else {
           await clickNav(page, CONSOLE_NAV, screen.label);
         }
@@ -958,10 +915,11 @@ async function runAppearance(appearance, inventory) {
   };
 
   try {
-    /* 1. PUBLIC — no session at all. The login portal (§BATCH 4) is a public-entry
-       screen and is walked in this same guest context, by its own control. */
+    /* 1. NO SESSION — the sign-in screen is the only session-less screen this store
+       serves (§PHASE A3-2b: the public marketing pages are gone). It is walked in the
+       guest context at its declared address. */
     const guest = await openSession(browser, appearance, 'guest', errors);
-    for (const area of inventory.areas.filter((a) => a.kind === 'public' || a.kind === 'login')) {
+    for (const area of inventory.areas.filter((a) => a.kind === 'login')) {
       await walkArea(guest.page, area);
     }
     await guest.context.close();
@@ -973,7 +931,10 @@ async function runAppearance(appearance, inventory) {
     }
     const brandConsole = inventory.areas.filter((a) => a.session === 'brand');
     if (brandConsole.length) {
-      await brand.page.goto(BASE_URL + '/?console=next');
+      /* §PHASE A3-2b — the console is reached at a PRODUCT address, not at `/`. `/` is
+         now the sign-in screen (this store serves no public site), so a bare
+         `/?console=next` would land on the front door and never render the console. */
+      await brand.page.goto(BASE_URL + '/brand/overview?console=next');
       await brand.page.locator(CONSOLE_NAV).first().waitFor({ state: 'visible', timeout: 20000 });
       for (const area of brandConsole) {
         await brand.page.getByRole('tab', { name: area.surface, exact: true }).first().click();
@@ -990,7 +951,9 @@ async function runAppearance(appearance, inventory) {
     }
     const adminConsole = inventory.areas.filter((a) => a.session === 'admin');
     if (adminConsole.length) {
-      await admin.page.goto(BASE_URL + '/?console=next');
+      /* §PHASE A3-2b — the console is reached at a PRODUCT address, not at `/` (see the
+         brand console above). */
+      await admin.page.goto(BASE_URL + '/admin/overview?console=next');
       await admin.page.locator(CONSOLE_NAV).first().waitFor({ state: 'visible', timeout: 20000 });
       for (const area of adminConsole) {
         await admin.page.getByRole('tab', { name: area.surface, exact: true }).first().click();
@@ -1069,11 +1032,11 @@ function writeRecord(inventory, rows) {
     '',
     '## HOW THE PASS WAS RUN',
     '',
-    `- Inventory discovered from: \`${OWNER_FILES.admin}\` · \`${OWNER_FILES.brand}\` · \`${OWNER_FILES.console}\` · \`${OWNER_FILES.public}\``,
+    `- Inventory discovered from: \`${OWNER_FILES.admin}\` · \`${OWNER_FILES.brand}\` · \`${OWNER_FILES.console}\` · \`${OWNER_FILES.entry}\``,
     '- Appearances: **brand-dark** (`#000000` page fill) and **brand-light** (`#FFFFFF` page fill) — the two the app allows.',
     '- Browser: headless Chromium at 1440×900, `prefers-reduced-motion: reduce`, so a capture cannot depend on smooth scrolling.',
-    '- Sessions: none (public **and the login portal**) · **Astonish** (brand) · **Super Admin — Tadii** (admin), and the same two for the new console.',
-    '- The login portal is walked too, reached by its own **Partner Login** control (its declared address `/login` is private, read from the SEO route owner), so the first screen every brand sees is covered.',
+    '- Sessions: none (the sign-in screen only) · **Astonish** (brand) · **Super Admin — Tadii** (admin), and the same two for the new console.',
+    '- The sign-in screen is walked too, at its declared address `/login` (read from `src/lib/runtime/productRoutes.ts`), so the first screen every brand meets is covered. §PHASE A3-2b — the shop-front left this store, so there are no public marketing pages to walk.',
     '- Per screen: the applied appearance (`data-mercenta-theme` + computed `--mr-bg`), uncaught page errors, rendered text',
     '  volume and first heading, horizontal overflow, and whether the screen is an honest placeholder.',
     '- Text contrast uses ONE decoder (`readColor`, exported from `scripts/visual-acceptance.mjs`) that reads every syntax Chromium returns — `rgb()/rgba()`, `oklab()`, `oklch()`, `hsl()`, `hwb()` and `color(srgb …)`. A colour it cannot read is COUNTED and the screen is `WARN`ed — never a silent skip.',

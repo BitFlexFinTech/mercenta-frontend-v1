@@ -1,93 +1,122 @@
-// §12 — validates the homepage content model + editor pipeline:
-//   Home renders FROM the content model (edited heading appears in output)
-//   wording lint blocks banned-term edits · draft/publish flow works
-import { createServer } from 'vite';
-import { createElement } from 'react';
-import { renderToString } from 'react-dom/server';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-
-/*
- * §UI/UX Wave 2 — REPOINTED. This validator renders Home through SSR using only
- * `AppProvider`. Since Wave 1, Home (and the chart/theme seams it renders)
- * consumes `useTheme()`, which throws outside a ThemeProvider — so the harness
- * no longer matched the current composition and the validator failed for a
- * reason unrelated to the homepage content contract it exists to protect.
- * The fix is to supply the SAME provider composition the real app uses
- * (src/main.tsx: QueryClientProvider → ThemeProvider → App), not to weaken any
- * assertion. Every original check below is unchanged.
+#!/usr/bin/env node
+/**
+ * §12 HOMEPAGE-EDITOR GATE — §RETIRED INTO AN ABSENCE GUARD (§PHASE A3-2b, 2026-11-29).
+ *
+ * ══════════════════════════════════════════════════════════════════════════════════════
+ * §RETIRED — WHAT THIS GATE USED TO PROVE, AND WHAT IT PROVES INSTEAD.
+ * ══════════════════════════════════════════════════════════════════════════════════════
+ *
+ * WHAT IT USED TO ASSERT. That the PUBLIC homepage was driven by an editable content model and
+ * that the editor pipeline worked end to end: it server-rendered `src/components/marketing/Home.tsx`
+ * from `DEFAULT_HOMEPAGE_CONTENT`, asserted an edited heading reached the rendered page, asserted
+ * the wording lint blocked a banned-term edit, and asserted the draft/publish flow in
+ * `src/data/api.ts` promoted a draft to live.
+ *
+ * WHY AN ABSENCE GUARD AND NOT A DELETION (rule 08, `removal-coherence`).
+ * ---------------------------------------------------------------------
+ * Rule 08: "A check that asserted the removed thing is REWRITTEN into an ABSENCE GUARD — never
+ * deleted, never weakened." §PHASE A3-2b removed the shop-front from this store, and with it the
+ * public homepage, its content model (`src/config/homepageContent.ts`), its design catalogue, the
+ * admin Homepage Editor and the draft/publish data layer. There is nothing here left to render or
+ * edit, so the old assertions are INVERTED below and each NAMES what it pins.
+ *
+ * WHAT IT STILL PINS — every one still TRUE, which is why the file is not vacuous:
+ *   N0  NON-VACUITY. The platform sources this gate reads are present and non-trivial, and every
+ *       path it expects gone really is gone (a check that finds nothing is a FAILURE, rule 10 §5).
+ *   N1  THE ABSENCE GUARD PROPER: the homepage, its content model, its editor and the CMS data
+ *       layer are absent.
+ *   N2  WHAT SURVIVED: the outward-wording safety lib still exists — the wording rules are a
+ *       platform concern and did not leave with the page that used to display them.
+ *   N3  ZERO NETWORK (the project's validation convention).
+ *
+ * Its guards were PROVED ABLE TO FAIL (rule 08 §4) — see the session report.
  */
-const server = await createServer({ server: { middlewareMode: true }, logLevel: 'error' });
+import { existsSync, readFileSync } from 'node:fs';
+import { join, resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+
 let failures = 0;
-const test = (name, ok) => {
-  console.log(`${ok ? '✓' : '✗'} ${name}`);
-  if (!ok) failures++;
+let checks = 0;
+const test = (name, ok, detail) => {
+  checks += 1;
+  console.log(`${ok ? '\u2713' : '\u2717'} ${name}${detail ? ` — ${detail}` : ''}`);
+  if (!ok) failures += 1;
 };
 
-try {
-  const theme = await server.ssrLoadModule('/src/context/ThemeContext.tsx');
-  const g = await server.ssrLoadModule('/src/context/GlobalStateContext.tsx');
-  const home = await server.ssrLoadModule('/src/components/marketing/Home.tsx');
-  const cfg = await server.ssrLoadModule('/src/config/homepageContent.ts');
-  const apiMod = await server.ssrLoadModule('/src/data/api.ts');
-  const w = await server.ssrLoadModule('/src/lib/discovery/wordingSafety.ts');
+let networkCalls = 0;
+globalThis.fetch = async (...args) => {
+  networkCalls += 1;
+  throw new Error(`NO LIVE NETWORK ALLOWED IN VALIDATION: ${String(args[0])}`);
+};
 
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  const render = (content) =>
-    renderToString(
-      createElement(
-        QueryClientProvider,
-        { client: queryClient },
-        createElement(
-          theme.ThemeProvider,
-          null,
-          createElement(g.AppProvider, null, createElement(home.Home, content ? { content } : {}))
-        )
-      )
+const readIfPresent = (rel) => {
+  const abs = join(ROOT, rel);
+  return existsSync(abs) ? readFileSync(abs, 'utf8') : null;
+};
+
+/** The shop-front pieces this gate used to render and assert. */
+const REMOVED = [
+  'src/components/marketing/Home.tsx',
+  'src/config/homepageContent.ts',
+  'src/config/homepageDesign.ts',
+  'src/components/admin/HomepageEditor.tsx',
+];
+
+console.log('§12 HOMEPAGE-EDITOR GATE (§RETIRED — ABSENCE GUARD)\n');
+
+/* ── N0 — non-vacuity ────────────────────────────────────────────────────────────────── */
+const wording = readIfPresent('src/lib/discovery/wordingSafety.ts');
+const typesSrc = readIfPresent('src/types.ts');
+test(
+  'N0a the platform sources this gate reads are present and non-trivial (a check that finds nothing is a FAILURE)',
+  typeof wording === 'string' && wording.length > 500 && typeof typesSrc === 'string' && typesSrc.length > 5000,
+  `wordingSafety=${typeof wording === 'string' ? `${wording.length}B` : 'MISSING'} · types=${typeof typesSrc === 'string' ? `${typesSrc.length}B` : 'MISSING'}`
+);
+const presentRemoved = REMOVED.filter((rel) => existsSync(join(ROOT, rel)));
+test(
+  'N0b every path this guard expects to be gone really is gone (the premise of the guard)',
+  presentRemoved.length === 0,
+  presentRemoved.join(', ') || 'all absent'
+);
+
+/* ── N1 — the absence guard proper ───────────────────────────────────────────────────── */
+test('N1a the public homepage is gone', !existsSync(join(ROOT, 'src/components/marketing/Home.tsx')));
+test('N1b the homepage content model is gone', !existsSync(join(ROOT, 'src/config/homepageContent.ts')));
+test('N1c the homepage design catalogue is gone', !existsSync(join(ROOT, 'src/config/homepageDesign.ts')));
+test('N1d the admin Homepage Editor is gone', !existsSync(join(ROOT, 'src/components/admin/HomepageEditor.tsx')));
+test(
+  'N1e the CMS draft/publish data layer is gone from the api module',
+  (() => {
+    const api = readIfPresent('src/data/api.ts');
+    if (typeof api !== 'string') return false;
+    return (
+      !/fetchHomepageContent\s*\(/.test(api) &&
+      !/publishHomepageContent\s*\(/.test(api) &&
+      !/saveHomepageDraft\s*\(/.test(api)
     );
+  })()
+);
+test(
+  'N1f the whole marketing tree is gone',
+  !existsSync(join(ROOT, 'src/components/marketing')),
+  'src/components/marketing'
+);
 
-  // Default render contains the default hero heading + brand name.
-  // §Phase M10 — REPOINTED. The hardcoded 'UK retail shelf.' literal was the
-  // marketing copy at the time; the copy has since changed. The invariant is
-  // unchanged and is now asserted against the canonical content model (SSOT):
-  // the default render must show the DEFAULT_HOMEPAGE_CONTENT hero heading.
-  const htmlDefault = render();
-  test('default render shows the canonical default hero heading',
-    htmlDefault.includes(cfg.DEFAULT_HOMEPAGE_CONTENT.hero.headingStart));
-  test('default render is brand-name driven', htmlDefault.includes('Mercenta'));
+/* ── N2 — what survived ─────────────────────────────────────────────────────────────── */
+test(
+  'N2 the outward-wording safety lib SURVIVES (the wording rules are a platform concern)',
+  typeof wording === 'string' && /lintOutwardWording/.test(wording)
+);
 
-  // Edited content renders through the same component.
-  // §BRAND REDESIGN (2026-11-19) — REPOINTED, NOT WEAKENED. The homepage is now
-  // composed from ONE content model, so the editor's OWN fields are asserted: the
-  // hero heading (the field the owner edits) and the closing heading. The retired
-  // `about` section is no longer part of any of the four designs, so asserting it
-  // would be asserting a screen that does not exist; the closing band carries the
-  // same contract (an edited model field must reach the rendered page).
-  const edited = structuredClone(cfg.DEFAULT_HOMEPAGE_CONTENT);
-  edited.hero.headingStart = 'From our workshops to';
-  edited.finalCta.heading = 'Partner with Mercenta';
-  const htmlEdited = render(edited);
-  test('edited heading renders instead of hardcoded text', htmlEdited.includes('From our workshops to'));
-  test('edited closing heading renders', htmlEdited.includes('Partner with Mercenta'));
-  test('unedited sections still render from defaults (services heading)',
-    htmlEdited.includes(cfg.DEFAULT_HOMEPAGE_CONTENT.services.heading));
+/* ── N3 — zero network ──────────────────────────────────────────────────────────────── */
+test('N3 the whole run made zero live network calls', networkCalls === 0, `${networkCalls} call(s)`);
 
-  // Wording lint catches a banned-term edit before it can go live.
-  const unsafeEdit = structuredClone(cfg.DEFAULT_HOMEPAGE_CONTENT);
-  unsafeEdit.hero.headingStart = 'Sell on Amazon today';
-  const lint = w.lintOutwardWording(unsafeEdit.hero.headingStart);
-  test('editor lint flags banned-term edits', !lint.safe);
-
-  // Draft/publish flow via api.
-  const before = await apiMod.fetchHomepageContent();
-  await apiMod.saveHomepageDraft(edited);
-  const during = await apiMod.fetchHomepageContent();
-  test('draft held separately from live', during.draft !== null && during.live !== null);
-  const published = await apiMod.publishHomepageContent();
-  test('publish promotes the draft', published.hero.headingStart === 'From our workshops to');
-  void before;
-
-  console.log(failures === 0 ? 'HOMEPAGE_EDITOR_VALIDATION_PASS' : `HOMEPAGE_EDITOR_VALIDATION_FAIL (${failures})`);
-} finally {
-  await server.close();
+console.log('');
+if (failures === 0) {
+  console.log(`HOMEPAGE_EDITOR_VALIDATION_PASS — ${checks} assertions; the public homepage, its content model and its editor are ABSENT from this store (§PHASE A3-2b)`);
+  process.exit(0);
 }
-if (failures > 0) process.exit(1);
+console.error(`HOMEPAGE_EDITOR_VALIDATION_FAIL (${failures})`);
+process.exit(1);

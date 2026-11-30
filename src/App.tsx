@@ -6,7 +6,12 @@ import { LoadingState } from '@/components/ui';
 import { RouteMetadata } from '@/components/shared/RouteMetadata';
 import { IntegrationsProvider } from '@/integrations/IntegrationsContext';
 
-const HomeShell = lazy(() => import('@/components/layout/HomeShell'));
+/* §PHASE A3-2b (2026-11-29) — the sign-in entry is lazy-loaded DIRECTLY. It used to
+   arrive through `HomeShell`, a shell that also mounted the marketing homepage; with
+   the shop-front gone there is nothing else for that shell to mount. */
+const Login = lazy(() =>
+  import('@/components/auth/Login').then((m) => ({ default: m.Login })),
+);
 const BrandShell = lazy(() => import('@/components/layout/BrandShell'));
 const AdminShell = lazy(() => import('@/components/layout/AdminShell'));
 /* §NEW CONSOLE (AI Studio Phases 1–3, ported 2026-11-25) — the redesigned console
@@ -49,6 +54,10 @@ type ConsoleMode = 'legacy' | 'next' | 'preview';
  * anonymous visitor must still see the marketing homepage (now Design E), not a
  * staff workspace — a visitor has no session, so the console would show them
  * `core_brand` with nothing in it.
+ *
+ * §PHASE A3-2b (2026-11-29) — REPOINTED: the one exception is now the SIGN-IN ENTRY.
+ * This store serves no marketing homepage, so an anonymous visitor lands on the
+ * sign-in screen (D1) rather than a public page, and the console guard is the same.
  */
 function readConsoleMode(): ConsoleMode {
   if (typeof window === 'undefined') return 'next';
@@ -76,18 +85,19 @@ function AppContent() {
   useCanonicalQuerySync();
   const [consoleMode, setConsoleMode] = useState<ConsoleMode>(readConsoleMode);
   /**
-   * §OWNER DECISION 2026-11-27 — a session sees the new console by DEFAULT, but a
-   * visitor without a session still gets the marketing homepage. `consoleRequested`
-   * is how the "Open new console" button (and an explicit `?console=next`) gets a
-   * PUBLIC page past that guard, so the button is never a dead control.
+   * §OWNER DECISION 2026-11-27 — a session sees the new console by DEFAULT, while an
+   * anonymous visitor lands on the sign-in entry. `?console=next` is how an explicit
+   * link gets past that guard (the console smoke tests use it, and a developer uses it
+   * to open the console with no session).
+   *
+   * §PHASE A3-2b (2026-11-29) — the "Open new console" ENTRY BUTTON is removed. It
+   * existed so a visitor on the marketing homepage could reach the console, and there
+   * is no marketing homepage here any more. `consoleWasRequested` is read once from the
+   * address and never changes now, so it is a constant rather than state.
    */
-  const [consoleRequested, setConsoleRequested] = useState(consoleWasRequested);
-  const openConsole = () => {
-    setConsoleRequested(true);
-    setConsoleMode('next');
-  };
-  const isPublicEntry = environment === 'home' || environment === 'login';
-  const showConsole = consoleMode === 'next' && (!isPublicEntry || consoleRequested);
+  const consoleRequested = consoleWasRequested();
+  const isEntry = environment === 'login';
+  const showConsole = consoleMode === 'next' && (!isEntry || consoleRequested);
 
   if (consoleMode === 'preview') {
     return (
@@ -122,29 +132,18 @@ function AppContent() {
     <>
       {/* §SEO FOUNDATION — the ONE writer of the document's route metadata. */}
       <RouteMetadata />
-      {environment === 'home' || environment === 'login' ? (
-        <Suspense fallback={FALLBACK}><HomeShell /></Suspense>
+      {/* §PHASE A3-2b (2026-11-29) — `Environment` is exactly login | brand | admin
+          now, and this branch is exhaustive: the sign-in entry is the platform's
+          front door, and the two authenticated environments sit behind it. No branch
+          is kept for a removed environment, and the old "Open new console" entry
+          button is gone with the marketing homepage it was reached from. */}
+      {environment === 'login' ? (
+        <Suspense fallback={FALLBACK}><Login /></Suspense>
       ) : environment === 'brand' ? (
         <Suspense fallback={FALLBACK}><BrandShell /></Suspense>
-      ) : environment === 'admin' ? (
-        <Suspense fallback={FALLBACK}><AdminShell /></Suspense>
       ) : (
-        /* §P9 (programme decision 4) — this branch used to render CarrierShell.
-           `Environment` is now exactly home | login | brand | admin, and the
-           HomeShell branch above already covers home + login, so admin is the
-           only remaining case. No unreachable fourth branch is kept. */
         <Suspense fallback={FALLBACK}><AdminShell /></Suspense>
       )}
-      {/* §OWNER DECISION 2026-11-27 — this entry point is no longer "temporary":
-          the console is the default for a signed-in session, and this button is
-          what lets a PUBLIC visitor reach it from the marketing homepage. */}
-      <button
-        type="button"
-        onClick={openConsole}
-        className="fixed bottom-4 right-4 z-50 px-3 py-2 text-ds-label font-medium rounded-ds-md border border-hairline bg-surface text-strong shadow-ds-subtle hover:bg-surface-hover"
-      >
-        Open new console
-      </button>
     </>
   );
 }

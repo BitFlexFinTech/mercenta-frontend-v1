@@ -18,40 +18,18 @@ async function openNav(page: import('@playwright/test').Page, label: string) {
   await page.waitForTimeout(700);
 }
 
-async function fillCountry(page: import('@playwright/test').Page, name: string) {
-  const field = page.locator('input[placeholder*="Type your country name"]');
-  await field.click();
-  await field.fill(name);
-  await page.locator('div.z-50 button', { hasText: name }).last().click();
-  await page.waitForTimeout(300);
-}
-
 test.describe('Phase D — status semantics & decision queue', () => {
   test('1. the applications decision queue is derived and drills into the list', async ({ page }) => {
-    // Create one real application so the queue has something true to count.
-    await page.goto('/?console=legacy');
-    await page.locator('text=Partner Login').first().click();
-    await page.waitForTimeout(500);
-    await page.click('text=Request Partner Access');
-    // §CG minFillMs=2600 — the conversion gate refuses a submission faster than the
-    // declared minimum (APPLICATION_SPAM_POLICY.minFillMs = 2500 in the SSOT). §CG
-    // REPOINTED: these specs used to submit as soon as the answers were filled.
-    await page.waitForTimeout(2600);
-    await page.waitForTimeout(500);
-    await page.fill('input[placeholder*="registered business name"]', 'Queue Check Ltd');
-    await fillCountry(page, 'Spain');
-    await page.fill('#cg-phone', '912345678');
-    await page.fill('input[placeholder*="https://your-company.com"]', 'https://example.com');
-    await page.click('text=Submit Application');
-    await expect(page.locator('text=Application Received')).toBeVisible({ timeout: 15000 });
-    await page.click('text=Back to Login');
-    await page.waitForTimeout(1000);
-
-    // Enter the operator shell from the SAME page (no reload) so the in-memory
-    // application store survives — the demo applications are not persisted.
-    await page.locator('text=Super Admin').first().click();
-    await page.waitForTimeout(1200);
-    await openNav(page, 'Super Admin');
+    /* §PHASE A3-2b — REPOINTED (rule 08). This test used to CREATE an application
+       through the public form (removed — D3 puts the partner application on the
+       shop-front), so the queue could count a real pending row. The queue surface
+       survives and its contract is unchanged: counts are DERIVED from the store,
+       never invented. With the public form gone the store boots empty, so the
+       derived truth is 0 — and the drill-down still works on the honest empty
+       state. */
+    await loginAs(page, 'Super Admin — Tadii', 1200);
+    await page.locator('nav[aria-label="Primary"] >> text=Super Admin').first().click();
+    await page.waitForTimeout(800);
     await page.locator('text=Applications').first().click();
     await page.waitForTimeout(700);
 
@@ -59,24 +37,20 @@ test.describe('Phase D — status semantics & decision queue', () => {
     await expect(queue).toBeVisible({ timeout: 6000 });
     const tile = (label: string) => queue.locator('button').filter({ hasText: new RegExp(`^\\d+${label}$`) });
 
-    // Derived counts: "All applications" == "Pending" == 1 (one pending app).
+    // Derived counts: every tile reads 0 because the store holds no applications
+    // in this store (the form that fed it lives on the shop-front now) — a count
+    // of 0 is derived truth, never a hidden or aspirational number.
     await expect(tile('All applications')).toHaveCount(1);
-    await expect((await tile('All applications').locator('div').first().innerText()).trim()).toBe('1');
-    await expect((await tile('Pending').locator('div').first().innerText()).trim()).toBe('1');
-    // A status with no rows reports 0 — never an invented number.
+    await expect((await tile('All applications').locator('div').first().innerText()).trim()).toBe('0');
+    await expect((await tile('Pending').locator('div').first().innerText()).trim()).toBe('0');
     await expect((await tile('Rejected').locator('div').first().innerText()).trim()).toBe('0');
 
-    // The row's status is machine-readable, not colour-only.
-    const badge = page.locator('[data-status="pending"]').first();
-    await expect(badge).toBeVisible();
-    await expect(badge).toHaveAttribute('role', 'status');
-    await expect(badge).toContainText('Pending');
-
-    // Drill-down: selecting a queue tile filters the list (each tile is a control).
+    // Drill-down: selecting a queue tile filters the list (each tile is a control),
+    // and the honest empty state is what the filtered list shows.
     await tile('Pending').click();
     await page.waitForTimeout(300);
     await expect(tile('Pending')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('h3', { hasText: 'Queue Check Ltd' }).first()).toBeVisible();
+    await expect(page.getByText('No applications found.').first()).toBeVisible();
 
     await tile('Rejected').click();
     await page.waitForTimeout(300);

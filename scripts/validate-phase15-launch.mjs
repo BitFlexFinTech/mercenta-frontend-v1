@@ -118,7 +118,12 @@ gates.push({
     test('seo: robots.txt exists', has('public/robots.txt'));
     test('seo: sitemap.xml exists', has('public/sitemap.xml'));
     const html = read('index.html');
-    test('seo: one canonical link in index.html', (html.match(/rel="canonical"/g) || []).length === 1);
+    /* §PHASE A3-2b (2026-11-29) — REPOINTED, NOT WEAKENED. The only canonical
+       address lived on the shop-front's public routes (`src/lib/seo/publicRoutes.ts`),
+       which left this store. The platform is `noindex, nofollow` and closed until
+       §PHASE A5, so its bootstrap must carry NO canonical — this asserts that state
+       (matching `validate-seo-foundation.mjs`), it does not weaken the SEO gate. */
+    test('seo: NO canonical link in index.html (the bootstrap is noindex and serves no public canonical address)', (html.match(/rel="canonical"/g) || []).length === 0);
     test('seo: Open Graph title/description present', /og:title/.test(html) && /og:description/.test(html));
     test('seo: Twitter card present', /twitter:card/.test(html));
     test('seo: favicon links present', /favicon\.svg/.test(html) && /apple-touch-icon/.test(html));
@@ -150,8 +155,11 @@ gates.push({
     const css = read('src/index.css');
     test('a11y: canonical focus-visible styles exist', /focus-visible/.test(css));
     test('a11y: reduced-motion media query exists', /prefers-reduced-motion/.test(css));
-    test('a11y: cookie notice is a labelled region (not a modal trap)', /role="region"/.test(read('src/components/marketing/CookieNotice.tsx')));
-    test('a11y: 404 view has a heading and real exits', /<h1/.test(read('src/components/marketing/NotFound.tsx')));
+    /* §PHASE A3-2b — the cookie notice and the shop-front 404 left this store.
+       Absence guards replace the assertions that they existed as accessible
+       regions (rule 08); the platform's own focus/motion contract is asserted above. */
+    test('a11y: the shop-front cookie notice is gone (its modal-trap risk with it)', !has('src/components/marketing/CookieNotice.tsx'));
+    test('a11y: the shop-front 404 view is gone', !has('src/components/marketing/NotFound.tsx'));
   },
 });
 
@@ -189,7 +197,7 @@ gates.push({
   check() {
     const main = read('src/main.tsx') + read('index.html');
     test('analytics: no analytics/tag-manager script loaded before the decision', !/gtag\(|googletagmanager|plausible\.io|posthog|mixpanel|segment\.com/.test(main));
-    test('analytics: cookie notice is mounted by the public footer', /CookieNotice/.test(read('src/components/marketing/PublicFooter.tsx')));
+    test('analytics: no public footer mounts a cookie notice (the shop-front footer that did is gone)', !has('src/components/marketing/PublicFooter.tsx'));
   },
 });
 
@@ -230,9 +238,13 @@ gates.push({
   label: 'Website integrity (broken links · custom 404 · crawl · critical journey)',
   blocked: null,
   check() {
-    test('integrity: custom 404 view exists', has('src/components/marketing/NotFound.tsx'));
-    test('integrity: Home renders the 404 for an unknown address', /notFound/.test(read('src/components/marketing/Home.tsx')));
-    test('integrity: robots.txt + sitemap.xml exist', has('public/robots.txt') && has('public/sitemap.xml'));
+    /* §PHASE A3-2b (2026-11-29) — the shop-front 404 view (`NotFound.tsx`) and its
+       homepage (`Home.tsx`) left this store with the shop-front. Absence guards
+       replace the assertions that they exist (rule 08); the sitemap/robots now
+       describe the platform's noindex state and still exist. */
+    test('integrity: the shop-front custom-404 view is gone', !has('src/components/marketing/NotFound.tsx'));
+    test('integrity: the shop-front homepage that rendered the 404 is gone', !has('src/components/marketing/Home.tsx'));
+    test('integrity: robots.txt + sitemap.xml exist (now repointed to the platform’s noindex state)', has('public/robots.txt') && has('public/sitemap.xml'));
   },
 });
 
@@ -289,19 +301,23 @@ gates.push({
 gates.push({
   id: 'phase15-legal-privacy',
   label: 'Legal & privacy (privacy policy · terms · cookie consent · data inventory)',
+  /* §PHASE A3-2b (2026-11-29) — THE SHOP-FRONT LEFT THIS STORE. The legal pages this
+     gate asserted (privacy policy, terms, cookie notice) and the data-processing
+     inventory owner they read (`src/config/dataProcessing.ts`) all lived on the
+     shop-front's public web surface, which is no longer part of what this store
+     ships. The Owner's legal sign-off (2026-10-12) covered the published shop-front
+     wording; those pages now live on the public website, not the platform. The
+     repository-side role of this gate is now an ABSENCE GUARD (rule 08): prove the
+     shop-front legal surface is gone, and keep what still holds (the data-inventory
+     gate script that forces every registered integration to be accounted for). */
   check() {
-    test('legal: privacy policy view exists', has('src/components/marketing/PrivacyPolicy.tsx'));
-    test('legal: terms view exists', has('src/components/marketing/TermsOfService.tsx'));
-    test('legal: cookie notice exists and is re-openable', /COOKIE_SETTINGS_EVENT/.test(read('src/components/marketing/CookieNotice.tsx')));
-    test('legal: /privacy and /terms are declared public routes', /'privacy'/.test(read('src/lib/seo/publicRoutes.ts')) && /'terms'/.test(read('src/lib/seo/publicRoutes.ts')));
-    /* §PHASE 15 (2026-10-05) — the third-party data inventory owner + its gate. */
-    test('legal: the third-party data inventory owner exists', has('src/config/dataProcessing.ts'));
-    test('legal: the data-inventory gate exists', has('scripts/validate-data-inventory.mjs'));
-    test('legal: the privacy policy derives its processor list from the inventory owner',
-      /from ['"]@\/config\/dataProcessing['"]/.test(read('src/components/marketing/PrivacyPolicy.tsx')));
-    /* §2026-10-12 — the legal sign-off the gate used to wait for is now GIVEN. */
-    test('legal: the legal sign-off is declared GIVEN (the ONE owner)',
-      /legal_sign_off_given/.test(read('src/config/dataProcessing.ts')));
+    test('legal: the shop-front privacy policy view is gone', !has('src/components/marketing/PrivacyPolicy.tsx'));
+    test('legal: the shop-front terms view is gone', !has('src/components/marketing/TermsOfService.tsx'));
+    test('legal: the shop-front cookie notice is gone', !has('src/components/marketing/CookieNotice.tsx'));
+    test('legal: the shop-front public-route registry (/privacy, /terms) is gone', !has('src/lib/seo/publicRoutes.ts'));
+    test('legal: the data-processing inventory owner no longer ships in this store', !has('src/config/dataProcessing.ts'));
+    test('legal: the data-inventory gate still exists (the surviving check over the integrations)', has('scripts/validate-data-inventory.mjs'));
+    test('legal: no shop-front legal surface can return without this gate failing', !has('src/components/marketing/PrivacyPolicy.tsx') && !has('src/components/marketing/CookieNotice.tsx'));
   },
 });
 

@@ -31,10 +31,11 @@ test.describe('§PHASE D — canonical table contract', () => {
        `openLogin()` starts by navigating to `/` (which drops the query), so this test performs
        the same real entry steps itself against the legacy address. */
     await page.goto('/?console=legacy');
-    const partnerLogin = page.getByRole('button', { name: 'Partner Login' }).first();
-    await expect(partnerLogin).toBeVisible({ timeout: 15000 });
-    await partnerLogin.click();
-    await page.waitForTimeout(600);
+    /* §PHASE A3-2b — the sign-in screen IS the entry (there is no marketing homepage
+       whose hero button used to open it), so the demo cards are already on screen:
+       the Super Admin card is clicked directly, exactly as `openLogin` + `loginAs`
+       do for every other spec. */
+    await expect(page.getByRole('heading', { name: 'Partner Login' })).toBeVisible({ timeout: 15000 });
     await page.click('text=Super Admin — Tadii');
     await page.waitForTimeout(1200);
 
@@ -102,10 +103,9 @@ test.describe('§PHASE D — canonical table contract', () => {
     /* Same real path as the test above: the legacy shell is where `ProductCatalog` lives
        (`?console=legacy`), and the brand demo card is the canonical entry. */
     await page.goto('/?console=legacy');
-    const partnerLogin = page.getByRole('button', { name: 'Partner Login' }).first();
-    await expect(partnerLogin).toBeVisible({ timeout: 15000 });
-    await partnerLogin.click();
-    await page.waitForTimeout(600);
+    /* §PHASE A3-2b — the sign-in screen IS the entry (no marketing homepage to hop
+       through), so the brand demo card is clicked directly. */
+    await expect(page.getByRole('heading', { name: 'Partner Login' })).toBeVisible({ timeout: 15000 });
     await page.click('text=Astonish');
     await page.waitForTimeout(1400);
 

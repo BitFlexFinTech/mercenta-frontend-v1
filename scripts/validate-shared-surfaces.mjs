@@ -256,7 +256,9 @@ check(
 const DROPDOWNS = [
   ['src/components/layout/Header.tsx', 'the shell profile menu'],
   ['src/components/shared/ThemeSelector.tsx', 'the theme menu'],
-  ['src/components/marketing/PublicNav.tsx', 'the public nav dropdown'],
+  /* §PHASE A3-2b (2026-11-29) — REPOINTED: the public nav dropdown
+     (`src/components/marketing/PublicNav.tsx`) LEFT with the shop-front, so the peers are now
+     the two in-platform theme menus. The removal is pinned by `validate-public-chrome`. */
 ];
 /**
  * The ROWS of a menu are asserted inside the menu REGION only: the file also holds
@@ -271,8 +273,11 @@ const DROPDOWNS = [
  * theme-derived surface — and the two requirements that matter still fail
  * independently: the surface must be TRANSLUCENT and it must carry the reference's
  * `backdrop-blur-xl`; and its rows must take a THEME hover, never the near-white
- * legacy shim. The PublicNav dropdown was MEASURED to use an OPAQUE token surface, so
- * it was brought back to the peers' translucent treatment in the same change.
+ * legacy shim.
+ * §PHASE A3-2b (2026-11-29) — the sentence that used to follow ("The PublicNav dropdown was
+ * MEASURED to use an OPAQUE token surface, so it was brought back to the peers' translucent
+ * treatment") is REMOVED: that dropdown left with the shop-front, so it is no longer a peer and
+ * can no longer be described here (rule 10 — a describer must match reality).
  */
 /* §REPOINTED §BATCH 5a (2026-11-21) — `bg-ink-800/70` became `bg-surface-overlay/70`.
    Both name the SAME thing (a translucent, theme-derived surface); the new form is the

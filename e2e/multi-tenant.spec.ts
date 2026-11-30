@@ -128,14 +128,15 @@ test.describe('Multi-Tenant Isolation', () => {
    */
   test('6. the carrier tenant is gone and the carrier console is admin-only', async ({ page }) => {
     /**
-     * §P9 (programme decision 4) — the removed carrier address resolves to the
-     * PUBLIC site (fail-closed: it is not a product address), and no carrier login
-     * exists anywhere.
+     * §P9 (programme decision 4) — the removed carrier address fails CLOSED to the
+     * sign-in entry (§PHASE A3-2b: a non-product path is the platform's own front
+     * door, never a guessed shell), and no carrier login exists anywhere.
      */
     await page.goto('/carrier/manifest');
-    await expect(page.getByRole('button', { name: 'Partner Login' }).first()).toBeVisible({
+    await expect(page.getByRole('heading', { name: 'Partner Login' })).toBeVisible({
       timeout: 15000,
     });
+    await expect(page).toHaveURL(/\/login$/);
     await expect(page.locator('text=3PL Carrier Terminal')).toHaveCount(0);
     await expect(page.locator('text=Manifest Management')).toHaveCount(0);
     await expect(page.locator('nav[aria-label="Primary"]')).toHaveCount(0);

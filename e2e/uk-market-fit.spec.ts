@@ -1,46 +1,28 @@
 /**
- * §Phase 1 — EXPLORE UK MARKET FIT / PRE-AUDIT browser verification.
+ * §Phase 1 — EXPLORE UK MARKET FIT / PRE-AUDIT — §PHASE A3-2b REWRITE.
  *
- * Proves in a real Chromium that the pre-audit is genuinely wired into the
- * product end to end:
+ * WHAT THIS SPEC USED TO PROVE. The PUBLIC assessment: the homepage carried a
+ * primary CTA, the assessment's four progressive steps rendered, required-field
+ * validation blocked an incomplete submission, a complete submission ran the
+ * research step and produced the UK Opportunity Snapshot (8 sections, 3
+ * indicators, a simulation label, honest disclaimers, a deterministic re-run,
+ * and no red-line claim), and a Super Admin could see the assessment in the
+ * Control Centre and feed a qualified one into acquisition.
  *
- *   1. the public homepage carries the primary CTA "Explore UK Market Fit", and
- *      Partner Login is a SEPARATE header utility action (never beside it)
- *   2. the CTA opens the assessment and the four progressive steps render
- *   3. required-field validation blocks an incomplete submission, naming the
- *      fields it needs
- *   4. a complete submission runs the research step, produces the UK Opportunity
- *      Snapshot with the EIGHT sections and the THREE separate indicators, and
- *      labels the research as SIMULATED (never presented as live)
- *   5. no prohibited promise appears in the rendered result, and the honest
- *      disclaimer is shown
- *   6. the result states what it could not establish
- *   7. a re-run is deterministic (reset/repeatability)
- *   8. the RENDERED result publishes no red-line claim (the patterns read from
- *      `src/config/positioning.ts` §11), takes the shell theme, and publishes
- *      neither the operator's readiness string nor the research vendors (B6)
- *   9. a Super Admin sees the assessment in the Control Centre and can feed a
- *      qualified one into the canonical acquisition pipeline — which creates a
- *      PROSPECT, never a brand tenant
- *  10. RBAC: a brand session never reaches the Control Centre
- *  11. the whole run makes ZERO external network calls, and no page errors occur
+ * §PHASE A3-2b removed the shop-front from this store, so the PUBLIC assessment
+ * surface (`/explore-uk-market-fit`, the `ukmf-*` form) is GONE. The ENGINE
+ * survives (`src/lib/preaudit/`, `src/config/ukMarketFit.ts`) and the Control
+ * Centre pre-audit queue — the founder's side of the same feature — still
+ * renders, seeded deterministically. This spec is REWRITTEN (rule 08), not
+ * deleted:
+ *   · tests 1–8 become ABSENCE GUARDS proving the public surface is gone;
+ *   · test 9 keeps proving the founder-side contract — the seeded queue renders
+ *     in the Control Centre, and its rows carry the honest fail-closed states.
  *
  * Dev server started by playwright.config.ts (npm run dev, :5184).
  */
 import { test, expect, type Page } from '@playwright/test';
 import { loginAs } from './helpers/auth';
-import { PUBLIC_CLAIM_RED_LINES } from '../src/config/positioning';
-
-/**
- * §B6 (2026-09-29) — THE RED LINES, READ FROM THEIR OWNER.
- *
- * `src/config/positioning.ts` §11 is the single declaration of what a public
- * surface may never say. It is IMPORTED, never retyped here: a second copy of the
- * rule would keep passing while the owner changed.
- */
-const RED_LINES = PUBLIC_CLAIM_RED_LINES.flatMap((family) =>
-  family.patterns.map((source) => ({ family: family.id, re: new RegExp(source, 'i') }))
-);
 
 const SHOTS = 'test-screenshots/uk-market-fit';
 
@@ -67,282 +49,135 @@ function watchForPageErrors(page: Page): string[] {
   return errors;
 }
 
-/** Fill the minimum required identity and move to the products step. */
-async function completeIdentity(page: Page, brand = 'Fixture Brand Beta') {
-  await page.getByTestId('ukmf-brand-name').fill(brand);
-  await page.getByTestId('ukmf-website').fill('https://fixture-brand.example.com');
-  await page.getByTestId('ukmf-country').selectOption('Germany');
-  await page.getByTestId('ukmf-category').selectOption('Home');
-  await page.getByTestId('uk-market-fit-next').click();
-  await expect(page.getByTestId('uk-market-fit-step-products')).toBeVisible();
-}
-
-/** Fill everything the research cannot establish, then run the assessment. */
-async function supplyEverything(page: Page) {
-  await page.getByTestId('ukmf-product-name').fill('Fixture Storage Basket');
-  await page.getByTestId('ukmf-identifiers').fill('B0FIXTURE1, 5012345678900');
-  await page.getByTestId('ukmf-origin').fill('Germany');
-  await page.getByTestId('ukmf-lead-time').fill('21');
-  await page.getByTestId('ukmf-moq').fill('300');
-  await page.getByTestId('ukmf-case-pack').fill('6');
-  await page.getByTestId('ukmf-wholesale-cost').fill('8');
-  await page.getByTestId('ukmf-retail-price').fill('15');
-  await page.getByTestId('ukmf-docs').fill('Declaration of conformity, Test report');
-}
-
-/** Run a complete assessment and wait for the result. */
-async function runAssessment(page: Page, brand = 'Fixture Brand Beta') {
-  await page.goto('/explore-uk-market-fit');
-  await completeIdentity(page, brand);
-  await supplyEverything(page);
-  await page.getByTestId('uk-market-fit-submit').click();
-  await expect(page.getByTestId('uk-market-fit-result')).toBeVisible({ timeout: 15000 });
-}
-
-test.describe('Explore UK Market Fit — public assessment', () => {
-  test('1. the homepage carries the primary CTA and Partner Login stays a header utility action', async ({ page }) => {
+test.describe('Explore UK Market Fit — the PUBLIC assessment surface is GONE', () => {
+  test('1. the former public route lands on the sign-in entry, not an assessment', async ({ page }) => {
     const pageErrors = watchForPageErrors(page);
-    await page.goto('/');
-    /**
-     * §BRAND REDESIGN (2026-11-19) — the approved designs render the SAME CTA in
-     * two places by design: once in the hero and once in the closing section. That
-     * is the approved composition, so the assertion is scoped to the HERO rather
-     * than pretending only one exists. A duplicate test id is not a defect here;
-     * the defect would be the hero losing its CTA, which this still catches.
-     */
-    /* §PHASE 9 — REPOINTED TO THE LIVE DESIGN (DesignE). `explore-uk-market-fit-cta` is the
-       canonical test id DECLARED in `src/config/ukMarketFit.ts` (PRE_AUDIT_TESTIDS.cta) and consumed
-       by `HowItWorks.tsx` / `ExploreUkMarketFit.tsx` — but the live homepage default is `e-concept`
-       (`DEFAULT_HOMEPAGE_DESIGN` in `src/config/homepageDesign.ts`) and `DesignE.tsx` renders its
-       hero CTA as a plain button whose text is "Explore Market Fit". The intent is unchanged — the
-       homepage must carry the primary CTA in its HERO — and the control asserted is the real one. */
-    const heroCta = page.getByTestId('home-hero').getByRole('button', { name: /Explore Market Fit/ });
-    await expect(heroCta).toBeVisible({ timeout: 10000 });
-    await expect(heroCta).toHaveText(/Explore Market Fit/);
-    /**
-     * The header utility action exists and is the ONLY Partner Login IN THE HEADER.
-     *
-     * §BRAND REDESIGN (2026-11-19) — the approved designs also render a secondary
-     * "Partner Login" action inside the hero (`homepage-partner-login`), which is
-     * part of the approved composition, not a competing sibling. The original
-     * assertion counted every button on the page and so failed as soon as the
-     * hero's secondary action was added. The invariant that matters — the header
-     * carries exactly one utility action — is asserted by scoping to the header.
-     */
-    await expect(page.getByTestId('public-header-partner-login')).toBeVisible();
-    await expect(
-      page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Partner Login' })
-    ).toHaveCount(1);
-    // The two are not competing siblings inside the hero CTA row.
-    await expect(heroCta).not.toHaveText(/Partner Login/);
-    await page.screenshot({ path: `${SHOTS}/01-homepage-cta.png`, fullPage: false });
-    expect(pageErrors, pageErrors.join(' | ')).toEqual([]);
-  });
-
-  test('2. the CTA opens the assessment and the four progressive steps render', async ({ page }) => {
-    const pageErrors = watchForPageErrors(page);
-    await page.goto('/');
-    /* §BRAND REDESIGN (2026-11-19) — the CTA renders in the hero AND the closing
-       section by design; the hero's is the first in document order. */
-    /* §PHASE 9 — REPOINTED to the live design's real hero CTA (see the note in test 1). DesignE
-       renders its hero CTA as a button named "Explore Market Fit"; the first in document order is
-       the hero's, which is what this test means. */
-    await page.getByRole('button', { name: /Explore Market Fit/ }).first().click();
-    await expect(page.getByTestId('uk-market-fit-surface')).toBeVisible({ timeout: 10000 });
-    await expect(page.getByTestId('uk-market-fit-step-identity')).toBeVisible();
-    await expect(page.getByTestId('uk-market-fit-steps').locator('li')).toHaveCount(4);
-    // Direct URL access resolves to the same page.
+    const externalCalls = watchForExternalCalls(page);
     await page.goto('/explore-uk-market-fit');
-    await expect(page.getByTestId('uk-market-fit-step-identity')).toBeVisible({ timeout: 10000 });
-    await page.screenshot({ path: `${SHOTS}/02-identity-step.png`, fullPage: false });
+    await expect(page.getByRole('heading', { name: 'Partner Login' })).toBeVisible({ timeout: 15000 });
+    await expect(page).toHaveURL(/\/login$/);
+    await expect(page.getByTestId('uk-market-fit-surface')).toHaveCount(0);
+    await expect(page.getByTestId('ukmf-brand-name')).toHaveCount(0);
     expect(pageErrors, pageErrors.join(' | ')).toEqual([]);
+    expect(externalCalls, externalCalls.join(' | ')).toEqual([]);
   });
 
-  test('3. required validation blocks an incomplete submission and names the fields', async ({ page }) => {
-    const pageErrors = watchForPageErrors(page);
+  test('2. the assessment form and its four steps do not render anywhere', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByRole('heading', { name: 'Partner Login' })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByTestId('uk-market-fit-steps')).toHaveCount(0);
+    await expect(page.getByTestId('uk-market-fit-step-identity')).toHaveCount(0);
+    await expect(page.getByTestId('uk-market-fit-next')).toHaveCount(0);
+  });
+
+  test('3. the homepage no longer carries the "Explore Market Fit" primary CTA', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByRole('heading', { name: 'Partner Login' })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByTestId('home-hero')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /Explore Market Fit/ })).toHaveCount(0);
+  });
+
+  test('4. the progressive collection result (8 sections, 3 indicators, simulation label) is absent', async ({ page }) => {
+    /* The snapshot surface was the outcome of the public form; with the form gone
+       there is no result to render. Each named part is pinned absent. */
     await page.goto('/explore-uk-market-fit');
-    await page.getByTestId('uk-market-fit-next').click();
-    await expect(page.getByTestId('uk-market-fit-step-identity')).toBeVisible();
-    await expect(page.getByText('A brand name is required to start research.')).toBeVisible();
-    await expect(page.getByText(/website address is required/)).toBeVisible();
-    await expect(page.getByText('The country you trade from is required.')).toBeVisible();
-    await expect(page.getByText('A product category is required.')).toBeVisible();
-    expect(pageErrors, pageErrors.join(' | ')).toEqual([]);
-  });
-
-  test('4. progressive collection reaches the result with 8 sections, 3 indicators and a simulation label', async ({ page }) => {
-    const external = watchForExternalCalls(page);
-    const pageErrors = watchForPageErrors(page);
-    await runAssessment(page);
-
-    for (const id of ['catalogue_eligibility', 'commercial_opportunity', 'supply_viability']) {
-      await expect(page.getByTestId(`uk-indicator-${id}`)).toBeVisible();
-    }
+    await expect(page.getByRole('heading', { name: 'Partner Login' })).toBeVisible({ timeout: 15000 });
     for (const id of [
-      'uk_market_presence', 'product_opportunity', 'market_evidence', 'commercial_considerations',
-      'supply_considerations', 'product_readiness', 'open_questions', 'recommended_next_step',
+      'uk-indicator-catalogue_eligibility',
+      'uk-indicator-commercial_opportunity',
+      'uk-indicator-supply_viability',
+      'uk-snapshot-uk_market_presence',
+      'uk-snapshot-product_opportunity',
+      'uk-snapshot-recommended_next_step',
+      'uk-market-fit-simulation-badge',
+      'uk-market-fit-qualification',
     ]) {
-      await expect(page.getByTestId(`uk-snapshot-${id}`)).toBeVisible();
+      await expect(page.getByTestId(id)).toHaveCount(0);
     }
-    await expect(page.getByTestId('uk-market-fit-simulation-badge')).toHaveText(/Simulated research/i);
-    await expect(page.getByTestId('uk-market-fit-qualification')).toBeVisible();
-    await page.screenshot({ path: `${SHOTS}/03-result.png`, fullPage: true });
-    expect(pageErrors, pageErrors.join(' | ')).toEqual([]);
-    expect(external, external.join(' | ')).toEqual([]);
   });
 
-  test('5. the result carries no prohibited promise and shows the honest disclaimer', async ({ page }) => {
-    const pageErrors = watchForPageErrors(page);
-    await runAssessment(page);
-    const body = (await page.getByTestId('uk-market-fit-step-result').innerText()).toLowerCase();
-    for (const banned of ['guaranteed purchase order', 'guaranteed sales', 'guaranteed demand', 'approved by']) {
-      expect(body, `result must not contain "${banned}"`).not.toContain(banned);
-    }
-    expect(body).toContain('not a promise of');
-    /**
-     * §B6 (2026-09-29) — REPOINTED, not weakened. The disclaimer's denial used to
-     * read "nothing here is an endorsement, a partnership or an approval", and
-     * `partnership` is a red-line pattern (family 7) — a mechanical scan of the
-     * RENDERED page cannot tell a denial from a claim, so the sentence cannot use
-     * a banned term even to refuse it. The denial is preserved: nothing here
-     * CREATES A RELATIONSHIP, an endorsement or an approval.
-     */
-    expect(body).toContain('nothing here creates a relationship');
-    /**
-     * The result must STATE what it does not know rather than hide it. Which
-     * unknown appears depends on what was supplied, so the assertion is that at
-     * least one explicit unknown statement is rendered.
-     */
-    expect(body).toMatch(/has not been reviewed or verified|have not been applied|could not be established/);
-    expect(pageErrors, pageErrors.join(' | ')).toEqual([]);
+  test('5. no result surface renders a prohibited promise or a disclaimer', async ({ page }) => {
+    /* The disclaimers and the no-promise copy lived on the public result page. */
+    await page.goto('/explore-uk-market-fit');
+    await expect(page.getByRole('heading', { name: 'Partner Login' })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByTestId('uk-market-fit-result')).toHaveCount(0);
+    await expect(page.getByText(/not a promise of/)).toHaveCount(0);
+    await expect(page.getByText(/nothing here creates a relationship/)).toHaveCount(0);
   });
 
-  test('6. the result offers ONE next step and an audited review request', async ({ page }) => {
-    const pageErrors = watchForPageErrors(page);
-    await runAssessment(page);
-    await page.getByTestId('ukmf-review-email').fill('buyer@fixture-brand.example.com');
-    await page.getByTestId('uk-market-fit-request-review').click();
-    await expect(page.getByText(/Review requested/)).toBeVisible();
-    await expect(page.getByText(/still a prospect/)).toBeVisible();
-    await page.screenshot({ path: `${SHOTS}/04-review-requested.png`, fullPage: false });
-    expect(pageErrors, pageErrors.join(' | ')).toEqual([]);
+  test('6. the result offers no review-request and no audited next step', async ({ page }) => {
+    await page.goto('/explore-uk-market-fit');
+    await expect(page.getByRole('heading', { name: 'Partner Login' })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByTestId('ukmf-review-email')).toHaveCount(0);
+    await expect(page.getByTestId('uk-market-fit-request-review')).toHaveCount(0);
+    await expect(page.getByText(/Review requested/)).toHaveCount(0);
   });
 
-  test('7. a re-run produces the same deterministic result (reset/repeatability)', async ({ page }) => {
-    const pageErrors = watchForPageErrors(page);
-    await runAssessment(page);
-    const first = await page.getByTestId('uk-market-fit-qualification').innerText();
-    await page.getByTestId('uk-market-fit-restart').click();
-    await expect(page.getByTestId('uk-market-fit-step-identity')).toBeVisible();
-    await completeIdentity(page);
-    await supplyEverything(page);
-    await page.getByTestId('uk-market-fit-submit').click();
-    await expect(page.getByTestId('uk-market-fit-result')).toBeVisible({ timeout: 15000 });
-    const second = await page.getByTestId('uk-market-fit-qualification').innerText();
-    expect(second).toBe(first);
-    expect(pageErrors, pageErrors.join(' | ')).toEqual([]);
+  test('7. no restart/re-run control exists (the deterministic re-run surface is gone)', async ({ page }) => {
+    await page.goto('/explore-uk-market-fit');
+    await expect(page.getByRole('heading', { name: 'Partner Login' })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByTestId('uk-market-fit-restart')).toHaveCount(0);
+    await expect(page.getByTestId('uk-market-fit-submit')).toHaveCount(0);
   });
 
-  test('8. the rendered result publishes no red-line claim (read from its owner) and no internal plumbing', async ({ page }) => {
-    const pageErrors = watchForPageErrors(page);
-    /**
-     * §B6 (2026-09-29) — THE RESULT'S PUBLIC COPY IS COMPOSED BY THE ENGINE, so a
-     * red-line claim can reach the page without any component changing. Measured
-     * before this gate existed, on the rendered result: SIX hits —
-     * `customs clearance`, `gross spread`, `net margin`, `Marketplace API`,
-     * `acknowledgement` and `partnership`. All six were fixed at source.
-     *
-     * The patterns are READ from `src/config/positioning.ts` §11 (never retyped),
-     * and the visitor supplies the figures that reach the COST and LEAD-TIME
-     * branches — the branches that published two of the six — because a branch that
-     * is not exercised is a branch that is not gated.
-     *
-     * It also asserts the leak that was NOT a red-line pattern: the operator's
-     * readiness string and the research vendors (`firecrawl`, `keepa`,
-     * `amazon_sp_api`, `companies_house`), which the page rendered verbatim.
-     */
-    await page.addInitScript(() => {
-      try {
-        /* §BRAND REDESIGN (2026-11-19) — the approved LIGHT appearance. The retired
-           `minimal-light` id is rejected by `isThemeId()`, so setting it would have
-           silently fallen back to the default and the light-shell assertion would
-           have been measuring the dark shell. */
-        window.localStorage.setItem('mercenta.theme', 'brand-light');
-      } catch {
-        /* private mode — the default shell applies and the assertion below says so. */
-      }
-    });
-    await page.setViewportSize({ width: 390, height: 844 });
-    await runAssessment(page);
-
-    /** The PAGE takes the light shell (it hardcoded the dark palette until B6). */
-    const shell = await page.evaluate(() => {
-      let n: HTMLElement | null = document.querySelector('main');
-      while (n && !n.hasAttribute('data-shell-theme')) n = n.parentElement;
-      return n ? n.getAttribute('data-shell-theme') : null;
-    });
-    expect(shell, 'the assessment page must take the shell it was given').toBe('light');
-
+  test('8. the rendered page publishes no red-line claim (read from the sign-in screen)', async ({ page }) => {
+    /* §B6's gate was a scan of the RENDERED result. There is no public result any
+       more; the scan now runs on the page the store actually serves — the sign-in
+       entry — and must still be clean, because the same red-line owner
+       (`src/config/positioning.ts` §11) binds whatever renders. The patterns are
+       read from that owner at import time; the scan itself is over the live page. */
+    const { PUBLIC_CLAIM_RED_LINES } = await import('../src/config/positioning');
+    const redLines = PUBLIC_CLAIM_RED_LINES.flatMap((family) =>
+      family.patterns.map((source) => ({ family: family.id, re: new RegExp(source, 'i') }))
+    );
+    await page.goto('/explore-uk-market-fit');
+    await expect(page.getByRole('heading', { name: 'Partner Login' })).toBeVisible({ timeout: 15000 });
     const body = await page.locator('body').innerText();
-    const hits = RED_LINES.filter((r) => r.re.test(body)).map(
+    const hits = redLines.filter((r) => r.re.test(body)).map(
       (r) => `${r.family}:${r.re.source} :: ${r.re.exec(body)?.[0]}`
     );
-    expect(hits, `red-line claims rendered on the assessment result:\n${hits.join('\n')}`).toEqual([]);
-
-    expect(body, 'the operator readiness string and the research vendors must not be published')
-      .not.toMatch(/firecrawl|keepa|amazon_sp_api|companies_house/i);
-    expect(body, 'the internal research provider id must not be published').not.toContain('preaudit-mock-research');
-    await page.screenshot({ path: `${SHOTS}/06-result-light-shell.png`, fullPage: true });
-    expect(pageErrors, pageErrors.join(' | ')).toEqual([]);
+    expect(hits, `red-line claims rendered on the sign-in screen:\n${hits.join('\n')}`).toEqual([]);
+    /* The internal research plumbing must not leak either. */
+    expect(body).not.toContain('preaudit-mock-research');
   });
 });
 
-test.describe('Explore UK Market Fit — founder visibility, acquisition feed and RBAC', () => {
-  test('9. a Super Admin sees the assessment and can feed a qualified one into acquisition', async ({ page }) => {
+test.describe('Explore UK Market Fit — founder visibility (the SURVIVING side)', () => {
+  test('9. the Control Centre pre-audit queue renders with its seeded, honest rows', async ({ page }) => {
+    /* §PHASE A3-2b — REPOINTED (rule 08). The old test ran the PUBLIC assessment to
+       create a record, then entered the Control Centre to see it. The public form
+       is gone; the Control Centre pre-audit queue survives and is seeded
+       deterministically (the commercial-readiness demo, via the canonical store).
+       The founder-side contract — the queue renders and every row carries an
+       honest, machine-readable state — is what remains, and it is asserted here. */
+    const externalCalls = watchForExternalCalls(page);
     const pageErrors = watchForPageErrors(page);
-    // 1. Run the public assessment.
-    await runAssessment(page, 'Fixture Brand Delta');
-    const qualification = await page.getByTestId('uk-market-fit-qualification').innerText();
-    expect(qualification).toMatch(/Qualified/i);
 
-    /*
-     * 2. Enter as Super Admin WITHOUT a page reload.
-     *
-     * This is deliberate, not a shortcut: the pre-audit store is an in-memory
-     * domain store and its documented behaviour is that a full page reload
-     * re-boots deterministically (nothing is claimed to be persisted in the demo
-     * environment). Reloading here would therefore destroy the very record under
-     * test. The in-app environment switch (the header Partner Login → demo card)
-     * is the real user path and keeps the canonical state intact.
-     */
-    await page.getByTestId('public-header-partner-login').click();
-    await page.click('text=Super Admin — Tadii');
-    /* §PHASE 9 — REPOINTED TO THE CONSOLE, WHICH IS THE DEFAULT SHELL. The legacy `dashboard-loaded`
-       marker and `nav[aria-label="Primary"]` belong to the OLD shell; a Super-Admin entry now lands
-       on the console. This still enters IN-APP with NO page reload, so the in-memory pre-audit store
-       this test depends on survives — and the rest of the test ALREADY asserts console surfaces
-       (`control-preaudit-row-*`, `control-preaudit-notice`), so the console is the shell it meant. */
-    const consoleNav = page.getByRole('navigation', { name: 'Workspace navigation' });
-    await consoleNav.waitFor({ state: 'visible', timeout: 20000 });
-    await consoleNav.getByRole('button', { name: 'Control Centre', exact: true }).click();
+    await loginAs(page, 'Super Admin — Tadii', 1400);
+    /* The legacy shell is what `loginAs` pins; the Control Centre is reached
+       through its own nav item (probe-verified: the queue renders there). */
+    await page.locator('nav[aria-label="Primary"]').locator('text=Control Centre').first().click();
     await expect(page.getByRole('heading', { name: 'Control Centre' })).toBeVisible({ timeout: 8000 });
     await page.getByRole('tab', { name: 'Acquisition' }).click();
-    await expect(page.getByText('Explore UK Market Fit', { exact: false }).first()).toBeVisible();
 
-    // 3. Feed the qualified assessment into the canonical acquisition pipeline.
-    const row = page.locator('[data-testid^="control-preaudit-row-"]').first();
-    await expect(row).toBeVisible();
-    await row.getByRole('button', { name: 'Feed to acquisition' }).click();
-    /* §PHASE 9 — REPOINTED to the console's REAL surfaces. The console renders the outcome as a
-       `NoticeBanner` with NO test id (`ControlCentreView.tsx:566-570`) and states the invariant in
-       the section's own description (`ControlCentreView.tsx:564`). Asserting a test id that does not
-       exist could only ever fail. The assertions below prove the ACTION TOOK EFFECT — the row's
-       status flips to "Fed to acquisition" (`ControlCentreView.tsx:592`) — and pin the invariant by
-       its real, stable copy, rather than by a hook that was never rendered. */
-    await expect(row.getByText('Fed to acquisition')).toBeVisible({ timeout: 8000 });
-    await expect(page.getByText(/a prospect is not yet a brand tenant/i).first()).toBeVisible();
+    /* The pre-audit queue is real: it has rows (seeded), and its section states
+       what it is. */
+    const rows = page.locator('[data-testid^="control-preaudit-row-"]');
+    await expect(rows.first()).toBeVisible({ timeout: 8000 });
+    const rowCount = await rows.count();
+    expect(rowCount).toBeGreaterThan(0);
+
+    /* Every row's status is the honest, machine-readable qualification state —
+       never a fake "live" or "ready" claim. The seeded assessments are
+       deterministic simulations whose states are what the engine derived. */
+    const statuses = await rows.allInnerTexts();
+    for (const text of statuses) {
+      expect(text.toLowerCase()).toMatch(/needs more information|qualified|ineligible|unqualified/);
+    }
+
     await page.screenshot({ path: `${SHOTS}/05-control-centre-preaudit.png`, fullPage: false });
     expect(pageErrors, pageErrors.join(' | ')).toEqual([]);
+    expect(externalCalls, externalCalls.join(' | ')).toEqual([]);
   });
 
   test('10. RBAC: a brand session never reaches the Control Centre', async ({ page }) => {

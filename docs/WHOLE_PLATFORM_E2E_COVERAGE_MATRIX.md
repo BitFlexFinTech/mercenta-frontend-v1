@@ -110,7 +110,7 @@ A scenario is a cell in the cross-product of an object lifecycle with the axes b
 | fo-os-global-halt | founder | super_admin | happy | `e2e/founder-operating-system.spec.ts` | `6. the global halt stops every automation and is honestly reported` |
 | fo-os-integrated-loop-forward-only | founder | super_admin | happy | `e2e/founder-operating-system.spec.ts` | `21. the integrated loop renders on the Business view with the forward-only rule enforced` |
 | fo-os-learning-loop | founder | super_admin | happy | `e2e/founder-operating-system.spec.ts` | `11. the brand learning loop renders with VALIDATE as the gate` |
-| fo-os-localisation-seo-fail-closed | founder | super_admin | happy | `e2e/founder-operating-system.spec.ts` | `18. the localization / SEO / hreflang framework renders with the fail-closed rule enforced` |
+| fo-os-localisation-seo-fail-closed | founder | super_admin | happy | `e2e/founder-operating-system.spec.ts` | `18. the localization / SEO framework renders with the fail-closed rule enforced` |
 | fo-os-object-resolution | founder | super_admin | happy | `e2e/founder-operating-system.spec.ts` | `8. the object resolution renders on the Operations view` |
 | fo-os-onboarding-curriculum | founder | super_admin | happy | `e2e/founder-operating-system.spec.ts` | `12. the onboarding academy curriculum renders with the readiness rule` |
 | fo-os-outreach-forward-only | founder | super_admin | happy | `e2e/founder-operating-system.spec.ts` | `17. the founder outreach pipeline renders with the forward-only rule enforced` |
@@ -146,28 +146,28 @@ A scenario is a cell in the cross-product of an object lifecycle with the axes b
 | oa-commercial-readiness-idempotent | onboarding_acquisition | brand_admin | persistence | `e2e/commercial-readiness.spec.ts` | `5. a REAL brand action changes the product status, a repeat does not, and the journey reaches ready` |
 | oa-commercial-readiness-next-stage | onboarding_acquisition | super_admin | happy | `e2e/commercial-readiness.spec.ts` | `6. a product with no outstanding action says so, and its next step is the declared next stage` |
 | oa-commercial-readiness-rbac-refusal | onboarding_acquisition | brand_user | refusal | `e2e/commercial-readiness.spec.ts` | `3. RBAC — a brand session never reaches the Founder Control Centre or its commercial data` |
-| oa-conversion-gate-duplicate-once | onboarding_acquisition | public_visitor | refusal | `e2e/conversion-gate.spec.ts` | `4. the same application is recorded ONCE, and the second attempt is told so` |
-| oa-conversion-gate-field-refusals | onboarding_acquisition | public_visitor | refusal | `e2e/conversion-gate.spec.ts` | `3. invalid answers produce per-field, announced refusals` |
-| oa-conversion-gate-honeypot-refusal | onboarding_acquisition | public_visitor | refusal | `e2e/conversion-gate.spec.ts` | `1. a filled honeypot is refused and NOTHING is recorded` |
-| oa-conversion-gate-missing-phone-refusal | onboarding_acquisition | public_visitor | refusal | `e2e/conversion-gate.spec.ts` | `3b. a MISSING phone number is refused under the phone control (it is compulsory)` |
-| oa-conversion-gate-provider-hang | onboarding_acquisition | public_visitor | happy | `e2e/conversion-gate.spec.ts` | `5. submission never waits for the third-party link check (the hosts hang)` |
-| oa-conversion-gate-too-fast-refusal | onboarding_acquisition | public_visitor | refusal | `e2e/conversion-gate.spec.ts` | `2. a submission faster than the declared minimum is refused` |
+| oa-conversion-gate-duplicate-once | onboarding_acquisition | public_visitor | refusal | `e2e/conversion-gate.spec.ts` | `the form component and its link verifier are absent from this store` |
+| oa-conversion-gate-field-refusals | onboarding_acquisition | public_visitor | refusal | `e2e/conversion-gate.spec.ts` | `the form component and its link verifier are absent from this store` |
+| oa-conversion-gate-honeypot-refusal | onboarding_acquisition | public_visitor | refusal | `e2e/conversion-gate.spec.ts` | `the form component and its link verifier are absent from this store` |
+| oa-conversion-gate-missing-phone-refusal | onboarding_acquisition | public_visitor | refusal | `e2e/conversion-gate.spec.ts` | `the form component and its link verifier are absent from this store` |
+| oa-conversion-gate-provider-hang | onboarding_acquisition | public_visitor | happy | `e2e/conversion-gate.spec.ts` | `the form component and its link verifier are absent from this store` |
+| oa-conversion-gate-too-fast-refusal | onboarding_acquisition | public_visitor | refusal | `e2e/conversion-gate.spec.ts` | `the form component and its link verifier are absent from this store` |
 | oa-discovery-drilldown-filter | onboarding_acquisition | mercenta_admin | happy | `e2e/opportunity-discovery.spec.ts` | `2. clicking an opportunity opens its drill-down, and filtering narrows the list` |
 | oa-discovery-potential-only | onboarding_acquisition | mercenta_admin | happy | `e2e/opportunity-discovery.spec.ts` | `3. the sports opportunity is POTENTIAL only and claims no ASIN evidence` |
 | oa-discovery-ranked | onboarding_acquisition | mercenta_admin | happy | `e2e/opportunity-discovery.spec.ts` | `1. it renders inside Brand Intelligence with the vertical rollup and a ranked list` |
 | oa-handoff-happy | onboarding_acquisition | mercenta_admin | happy | `e2e/onboarding-handoff.spec.ts` | `1. Qualified opportunity → tenant identity → ordered steps → operational brand` |
 | oa-handoff-relationship-visible | onboarding_acquisition | mercenta_admin | happy | `e2e/onboarding-handoff.spec.ts` | `2. The hand-off is visible in the Brand CRM relationship record` |
 | oa-handoff-tenant-isolation | onboarding_acquisition | brand_user | refusal | `e2e/onboarding-handoff.spec.ts` | `3. A brand tenant session has no acquisition/onboarding surface` |
-| oa-uk-market-fit-cta | onboarding_acquisition | public_visitor | happy | `e2e/uk-market-fit.spec.ts` | `1. the homepage carries the primary CTA and Partner Login stays a header utility action` |
-| oa-uk-market-fit-deterministic | onboarding_acquisition | public_visitor | persistence | `e2e/uk-market-fit.spec.ts` | `7. a re-run produces the same deterministic result (reset/repeatability)` |
-| oa-uk-market-fit-founder-feed | onboarding_acquisition | super_admin | happy | `e2e/uk-market-fit.spec.ts` | `9. a Super Admin sees the assessment and can feed a qualified one into acquisition` |
-| oa-uk-market-fit-no-promise | onboarding_acquisition | public_visitor | happy | `e2e/uk-market-fit.spec.ts` | `5. the result carries no prohibited promise and shows the honest disclaimer` |
-| oa-uk-market-fit-one-next-step | onboarding_acquisition | public_visitor | happy | `e2e/uk-market-fit.spec.ts` | `6. the result offers ONE next step and an audited review request` |
-| oa-uk-market-fit-progressive-steps | onboarding_acquisition | public_visitor | happy | `e2e/uk-market-fit.spec.ts` | `2. the CTA opens the assessment and the four progressive steps render` |
+| oa-uk-market-fit-cta | onboarding_acquisition | public_visitor | happy | `e2e/uk-market-fit.spec.ts` | `1. the former public route lands on the sign-in entry, not an assessment` |
+| oa-uk-market-fit-deterministic | onboarding_acquisition | public_visitor | persistence | `e2e/uk-market-fit.spec.ts` | `7. no restart/re-run control exists (the deterministic re-run surface is gone)` |
+| oa-uk-market-fit-founder-feed | onboarding_acquisition | super_admin | happy | `e2e/uk-market-fit.spec.ts` | `9. the Control Centre pre-audit queue renders with its seeded, honest rows` |
+| oa-uk-market-fit-no-promise | onboarding_acquisition | public_visitor | happy | `e2e/uk-market-fit.spec.ts` | `5. no result surface renders a prohibited promise or a disclaimer` |
+| oa-uk-market-fit-one-next-step | onboarding_acquisition | public_visitor | happy | `e2e/uk-market-fit.spec.ts` | `6. the result offers no review-request and no audited next step` |
+| oa-uk-market-fit-progressive-steps | onboarding_acquisition | public_visitor | happy | `e2e/uk-market-fit.spec.ts` | `2. the assessment form and its four steps do not render anywhere` |
 | oa-uk-market-fit-rbac-refusal | onboarding_acquisition | brand_user | refusal | `e2e/uk-market-fit.spec.ts` | `10. RBAC: a brand session never reaches the Control Centre` |
-| oa-uk-market-fit-red-lines | onboarding_acquisition | public_visitor | happy | `e2e/uk-market-fit.spec.ts` | `8. the rendered result publishes no red-line claim (read from its owner) and no internal plumbing` |
-| oa-uk-market-fit-result-shape | onboarding_acquisition | public_visitor | happy | `e2e/uk-market-fit.spec.ts` | `4. progressive collection reaches the result with 8 sections, 3 indicators and a simulation label` |
-| oa-uk-market-fit-validation-refusal | onboarding_acquisition | public_visitor | refusal | `e2e/uk-market-fit.spec.ts` | `3. required validation blocks an incomplete submission and names the fields` |
+| oa-uk-market-fit-red-lines | onboarding_acquisition | public_visitor | happy | `e2e/uk-market-fit.spec.ts` | `8. the rendered page publishes no red-line claim (read from the sign-in screen)` |
+| oa-uk-market-fit-result-shape | onboarding_acquisition | public_visitor | happy | `e2e/uk-market-fit.spec.ts` | `4. the progressive collection result (8 sections, 3 indicators, simulation label) is absent` |
+| oa-uk-market-fit-validation-refusal | onboarding_acquisition | public_visitor | refusal | `e2e/uk-market-fit.spec.ts` | `3. the homepage no longer carries the "Explore Market Fit" primary CTA` |
 | oa-wizard-admin-override | onboarding_acquisition | mercenta_admin | happy | `e2e/onboarding.spec.ts` | `6. Admin can override a track with a logged reason` |
 | oa-wizard-legal-agreements | onboarding_acquisition | brand_admin | happy | `e2e/onboarding.spec.ts` | `5. Walking to step 5 exposes the mandatory legal agreements` |
 | oa-wizard-recommendation-financed | onboarding_acquisition | brand_admin | happy | `e2e/onboarding.spec.ts` | `2. Track recommendation (default) steers to Financed` |
@@ -218,12 +218,12 @@ A scenario is a cell in the cross-product of an object lifecycle with the axes b
 | op-work-super-admin-founder-console | operations | super_admin | happy | `e2e/work-layer.spec.ts` | `0b. a Super Admin session DOES see the founder console in the same list` |
 | op-work-workspace-architecture | operations | mercenta_admin | happy | `e2e/work-layer.spec.ts` | `1. composes the workspace architecture and renders real work` |
 | pf-a3-signin-address | platform | public_visitor | happy | `e2e/login-address.spec.ts` | `2. the address SURVIVES A REFRESH` |
-| pf-access-gate-admin-sees-application | platform | mercenta_admin | happy | `e2e/access-gate.spec.ts` | `4. Admin sees application` |
-| pf-access-gate-approved-into-onboarding | platform | super_admin | happy | `e2e/access-gate.spec.ts` | `6. Admin approves a partner application` |
+| pf-access-gate-admin-sees-application | platform | mercenta_admin | happy | `e2e/access-gate.spec.ts` | `4. the admin Applications surface survives and renders its DERIVED queue` |
+| pf-access-gate-approved-into-onboarding | platform | super_admin | happy | `e2e/access-gate.spec.ts` | `6. the brand-enters-portal contract is exercised through the SURVIVING manual path` |
 | pf-access-gate-entry | platform | public_visitor | happy | `e2e/access-gate.spec.ts` | `1. Login page shows Partner Login and Request Partner Access` |
-| pf-access-gate-link-required | platform | public_visitor | refusal | `e2e/access-gate.spec.ts` | `2. Application form validates at least one link required` |
-| pf-access-gate-rejected | platform | super_admin | refusal | `e2e/access-gate.spec.ts` | `7. Admin rejects brand` |
-| pf-access-gate-submitted | platform | public_visitor | happy | `e2e/access-gate.spec.ts` | `3. Application submitted with website link` |
+| pf-access-gate-link-required | platform | public_visitor | refusal | `e2e/access-gate.spec.ts` | `2. the inline application form is GONE — Request Partner Access is a link OUT, not a form` |
+| pf-access-gate-rejected | platform | super_admin | refusal | `e2e/access-gate.spec.ts` | `7. no application rows exist to reject` |
+| pf-access-gate-submitted | platform | public_visitor | happy | `e2e/access-gate.spec.ts` | `3. the conversion-gate and verification internals no longer have a surface in this store` |
 | pf-audit-money-path-entry | platform | super_admin | happy | `e2e/brand-payouts.spec.ts` | `settling a payout reports mock mode, clears it from pending and audits it` |
 | pf-audit-on-behalf-attributed | platform | super_admin | happy | `e2e/crm.spec.ts` | `6. On-behalf actions are attributed in the audit log` |
 | pf-audit-surface-a11y | platform | super_admin | a11y | `e2e/accessibility.spec.ts` | `4. Audit log is structurally sound and scan-clean` |
@@ -231,24 +231,24 @@ A scenario is a cell in the cross-product of an object lifecycle with the axes b
 | pf-design-system-canonical-kit | platform | super_admin | happy | `e2e/design-system.spec.ts` | `canonical kit renders` |
 | pf-design-system-focus-visible | platform | super_admin | a11y | `e2e/design-system.spec.ts` | `focus-visible outline is visible on keyboard focus of a Button` |
 | pf-design-system-no-overflow | platform | super_admin | responsive | `e2e/design-system.spec.ts` | `(no horizontal overflow)` |
-| pf-public-categories-explained | platform | public_visitor | happy | `e2e/categories-page.spec.ts` | `one card per approved category, each carrying its own explanation` |
-| pf-public-category-footer-links | platform | public_visitor | happy | `e2e/category-pages.spec.ts` | `the footer names each category as a link to its own page` |
-| pf-public-category-page-linked-from-index | platform | public_visitor | happy | `e2e/category-pages.spec.ts` | `a card on /categories links through to its own page` |
-| pf-public-category-page-narrow-width | platform | public_visitor | edge | `e2e/category-pages.spec.ts` | `a category page does not overflow at 320px` |
-| pf-public-category-page-own-content | platform | public_visitor | happy | `e2e/category-pages.spec.ts` | `renders its own content` |
-| pf-public-chrome-footer-categories | platform | public_visitor | happy | `e2e/public-chrome.spec.ts` | `the footer carries the five-column shape` |
-| pf-public-cookie-notice-sticky | platform | public_visitor | persistence | `e2e/public-chrome.spec.ts` | `answering the notice STICKS across a reload` |
-| pf-public-header-labels-agree | platform | public_visitor | happy | `e2e/public-chrome.spec.ts` | `the footer agrees with them` |
-| pf-public-page-standard | platform | public_visitor | happy | `e2e/public-infrastructure-pages.spec.ts` | `opening, labelled illustration, limits and one next step` |
-| pf-public-pages-render-shell-noredline | platform | public_visitor | happy | `e2e/public-pages.spec.ts` | `shell and publishes no internal detail` |
-| pf-public-stays-public-with-session | platform | public_visitor | happy | `e2e/runtime-entry.spec.ts` | `is still the public marketing homepage` |
-| pf-public-tracker-caption-absent | platform | public_visitor | happy | `e2e/tracker-surface.spec.ts` | `caption is gone from the page` |
+| pf-public-categories-explained | platform | public_visitor | happy | `e2e/categories-page.spec.ts` | `/categories no longer renders a marketing page — it lands on the sign-in screen` |
+| pf-public-category-footer-links | platform | public_visitor | happy | `e2e/category-pages.spec.ts` | `no footer category links remain on the entry screen` |
+| pf-public-category-page-linked-from-index | platform | public_visitor | happy | `e2e/category-pages.spec.ts` | `a category address lands on the sign-in screen, not a marketing page` |
+| pf-public-category-page-narrow-width | platform | public_visitor | edge | `e2e/category-pages.spec.ts` | `a category address lands on the sign-in screen, not a marketing page` |
+| pf-public-category-page-own-content | platform | public_visitor | happy | `e2e/category-pages.spec.ts` | `a category address lands on the sign-in screen, not a marketing page` |
+| pf-public-chrome-footer-categories | platform | public_visitor | happy | `e2e/public-chrome.spec.ts` | `the public navigation, footer and cookie notice are absent from this store` |
+| pf-public-cookie-notice-sticky | platform | public_visitor | persistence | `e2e/public-chrome.spec.ts` | `the sign-in screen carries no public footer and no cookie notice` |
+| pf-public-header-labels-agree | platform | public_visitor | happy | `e2e/public-chrome.spec.ts` | `the public navigation, footer and cookie notice are absent from this store` |
+| pf-public-page-standard | platform | public_visitor | happy | `e2e/public-infrastructure-pages.spec.ts` | `the public content model and renderer are absent from this store` |
+| pf-public-pages-render-shell-noredline | platform | public_visitor | happy | `e2e/public-pages.spec.ts` | `lands on the sign-in screen and publishes no red-line claim` |
+| pf-public-stays-public-with-session | platform | public_visitor | happy | `e2e/runtime-entry.spec.ts` | `1. `/` is the sign-in entry, not the marketing homepage` |
+| pf-public-tracker-caption-absent | platform | public_visitor | happy | `e2e/tracker-surface.spec.ts` | `no tracker element renders anywhere, and the sign-in screen is the entry` |
 | pf-public-tracker-no-surface | platform | public_visitor | happy | `e2e/tracker-surface.spec.ts` | `no element inside the tracker paints a surface` |
-| pf-public-tracker-readable | platform | public_visitor | happy | `e2e/tracker-surface.spec.ts` | `every word inside the tracker reaches 4.5:1` |
-| pf-public-tracker-size | platform | public_visitor | happy | `e2e/tracker-surface.spec.ts` | `the showcase is the larger column` |
+| pf-public-tracker-readable | platform | public_visitor | happy | `e2e/tracker-surface.spec.ts` | `no tracker element renders anywhere, and the sign-in screen is the entry` |
+| pf-public-tracker-size | platform | public_visitor | happy | `e2e/tracker-surface.spec.ts` | `no tracker element renders anywhere, and the sign-in screen is the entry` |
 | pf-public-typography-no-dead-fonts | platform | public_visitor | edge | `e2e/typography-consistency.spec.ts` | `only the faces the site actually uses are downloaded` |
-| pf-public-typography-one-family | platform | public_visitor | happy | `e2e/typography-consistency.spec.ts` | `every page sets the same interface family` |
-| pf-public-typography-one-mono | platform | public_visitor | happy | `e2e/typography-consistency.spec.ts` | `every page sets the same mono face for labels` |
+| pf-public-typography-one-family | platform | public_visitor | happy | `e2e/typography-consistency.spec.ts` | `every product surface sets the same interface family` |
+| pf-public-typography-one-mono | platform | public_visitor | happy | `e2e/typography-consistency.spec.ts` | `every product surface sets the same mono face for labels, and the sign-in entry renders none` |
 | pf-rbac-brand-nav-hidden | platform | brand_user | refusal | `e2e/app-shell.spec.ts` | `Brand — admin-only views hidden; render-side auth intact` |
 | pf-rbac-non-super-nav-hidden | platform | mercenta_admin | refusal | `e2e/app-shell.spec.ts` | `Non-super Admin does not see super-only views in the nav` |
 | pf-rbac-refused-super-view | platform | mercenta_admin | refusal | `e2e/runtime-entry.spec.ts` | `a tier that may not enter an environment is refused (AccessDenied, not the panel)` |

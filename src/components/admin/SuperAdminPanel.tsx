@@ -51,7 +51,6 @@ const SUPER_ADMIN_TABS = [
   { id: 'applications', label: 'Applications', icon: ClipboardList },
   { id: 'accounting', label: 'Accounting', icon: Receipt },
   { id: 'rakazo', label: 'Rakazo', icon: Bot },
-  { id: 'homepage', label: 'Homepage Editor', icon: Layout },
   { id: 'research', label: 'Product Research', icon: Search },
   { id: 'manufacturer', label: 'Manufacturer Sourcing', icon: Factory },
   { id: 'grants', label: 'Grants & Investors', icon: Handshake },
@@ -68,7 +67,6 @@ const SUPER_ADMIN_TABS = [
   { id: 'designsystem', label: 'Design System', icon: Palette },
 ];
 import { EU_MARKET_ENABLED } from '@/config/customs';
-import { HomepageEditor } from './HomepageEditor';
 import { ProductResearchSection } from './ProductResearchSection';
 import { ManufacturerSourcingSection } from './ManufacturerSourcingSection';
 import { GrantsInvestorsSection } from './GrantsInvestorsSection';
@@ -719,10 +717,6 @@ export function SuperAdminPanel() {
 
       {activeTab === 'rakazo' && (
         <RakazoPanel />
-      )}
-
-      {activeTab === 'homepage' && (
-        <HomepageEditor />
       )}
 
       {activeTab === 'research' && (

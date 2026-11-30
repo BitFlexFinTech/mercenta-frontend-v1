@@ -176,22 +176,11 @@ for (const v of MOTION_VARS) {
 
 /* ── 3. Brass is identity accent, not the dominant interactive colour ───── */
 
-const HOME_SRC = read('src/components/marketing/Home.tsx');
-/* §BRAND REDESIGN (2026-11-19) — REPOINTED. The homepage is composed from four design
-   components plus the preserved tracker, so "the homepage" for these checks is the
-   UNION of the shell that wires it and the files it composes. */
-/*
- * §BRAND REDESIGN (2026-11-20) — REPOINTED, NOT WEAKENED.
- *
- * `home/sections.tsx` used to hold the nine primitives all four designs shared.
- * It is DELETED: the four designs now compose their own sections, so nothing
- * imported it and it was 278 lines of unreachable code (caught by
- * `validate-dead-code` DC1 the moment it became orphaned).
- *
- * The scan now reads the modules that actually render the homepage — the four
- * designs, the shared CTA owner, and the image component — so it covers MORE
- * surface than before, not less.
- */
+/* §PHASE A3-2b — THE HOMEPAGE LEFT THIS STORE. The brass-vs-accent CTA contract
+   and the CTA accent-token checks belonged to the public homepage. The homepage
+   and the four/five design modules are removed with the shop-front, so those
+   checks are now ABSENCE GUARDS (rule 08). The platform's own active-navigation
+   contract (SIDEBAR below) survives and is still asserted. */
 const HOMEPAGE_FILES = [
   'src/components/marketing/Home.tsx',
   'src/components/marketing/home/HomeDesigns.tsx',
@@ -202,21 +191,12 @@ const HOMEPAGE_FILES = [
   'src/components/marketing/home/DesignB.tsx',
   'src/components/marketing/home/DesignC.tsx',
   'src/components/marketing/home/DesignD.tsx',
-  /* §BATCH 3 (2026-11-21) — the approved Concept 3 direction is a fifth design
-     module; the scan must cover it too, or a regression in E would be invisible. */
   'src/components/marketing/home/DesignE.tsx',
-].map(read).join('\n');
-check(
-  'homepage primary CTA is not brass',
-  !/className="[^"]*bg-brass-500[^"]*px-6 py-3/.test(HOME_SRC) &&
-    !/className="[^"]*bg-brass [^"]*px-6 py-3/.test(HOME_SRC)
-);
-/* §BRAND REDESIGN — the CTA is the ONE brand accent action (not a per-card hue). */
-check('homepage primary CTA uses the ONE brand accent token', HOMEPAGE_FILES.includes('bg-[var(--mr-accent)]'));
-check(
-  'homepage primary CTA pairs the accent fill with on-accent text',
-  HOMEPAGE_FILES.includes('text-[var(--mr-on-accent)]')
-);
+];
+check('the homepage and its designs are gone (removed with the shop-front)',
+  HOMEPAGE_FILES.every((p) => !exists(p)));
+check('the homepage content model is gone', !exists('src/config/homepageContent.ts'));
+
 const SIDEBAR_SRC = read('src/components/layout/Sidebar.tsx');
 check(
   'navigation active state is palette-driven, not brass',
@@ -419,122 +399,29 @@ check(
 );
 
 
-/* ── 7. Homepage ────────────────────────────────────────────────────────── */
-
-const HOME_CONTENT = read('src/config/homepageContent.ts');
+/* ── 7. HOMEPAGE — §PHASE A3-2b: ABSENCE GUARD ─────────────────────────────
+   * This whole section asserted the public homepage's contract: the content model
+   * (visibility/protection), the four/five designs, the preserved tracker
+   * animation, the Amazon/guarantee blacklist, and the homepage editor. Every one
+   * of those files left this store with the shop-front
+   * (`src/components/marketing/*`, `src/config/homepageContent.ts`,
+   * `src/components/admin/HomepageEditor.tsx`). The intent — that the removed
+   * shop front stays removed — is now pinned as an absence guard over that
+   * surface. The `stripComments` helper below is still used by later sections,
+   * so it is preserved here.
+   */
 /** Strip comments so doc-comment prose can never satisfy/fail a copy check. */
 function stripComments(src) {
   return src.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/^\s*\/\/.*$/gm, ' ');
 }
-const HOME_CONTENT_COPY = stripComments(HOME_CONTENT);
-const HOME_SRC_COPY = stripComments(HOME_SRC);
-check('homepage content model declares visibility section', HOME_CONTENT.includes('visibility: {'));
-check('homepage content model declares protection section', HOME_CONTENT.includes('protection: {'));
-
-/* §PHASE 11 (2026-11-28) — A COUNT IN COPY MUST MATCH THE THINGS IT COUNTS.
- *
- * MEASURED DEFECT THIS PINS: the live homepage design renders FIVE modules under a heading that said
- * "Four ways to work with Mercenta", because the number in the heading is written by hand while the list
- * it describes grew to five. Copy and content are now asserted TOGETHER, so either side moving alone
- * fails here — the same class of defect cannot come back silently.
- */
-const OUTCOMES_SRC = read('src/config/positioning.ts');
-const outcomesBlock =
-  /export const PUBLIC_OUTCOMES[^=]*=\s*\[([\s\S]*?)\]\s*as const;/.exec(OUTCOMES_SRC)?.[1] ?? '';
-const outcomesCount = (outcomesBlock.match(/id:\s*'/g) || []).length;
-const headingWord =
-  /services:\s*\{[\s\S]*?heading:\s*'(\w+) ways to work with Mercenta'/.exec(HOME_CONTENT)?.[1] ?? '';
-const NUMBER_WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+check('the homepage content model is gone (homepageContent.ts removed)', !exists('src/config/homepageContent.ts'));
+check('the homepage editor surface is gone (HomepageEditor.tsx removed)', !exists('src/components/admin/HomepageEditor.tsx'));
+check('the homepage tracker and designs are gone', HOMEPAGE_FILES.every((p) => !exists(p)));
 check(
-  `the "ways to work with Mercenta" heading states the number it actually lists (${outcomesCount} item(s), heading says "${headingWord || '(none)'}")`,
-  outcomesCount > 0 && headingWord === NUMBER_WORDS[outcomesCount]
-);
-/*
- * §BRAND REDESIGN (2026-11-20) — REPOINTED, AND STRONGER.
- *
- * The old check looked for the literal strings `content.visibility.heading` and
- * `content.protection.heading` inside one concatenated blob of homepage source.
- * That tested a SYNTAX, not a behaviour: a design could render both sections
- * through a helper (which they do — `[content.visibility, content.protection]`)
- * and still fail, while a design that merely mentioned the property in a comment
- * would pass.
- *
- * The real contract is that EVERY design renders BOTH sections from the content
- * model. This now asserts that per design, so a redesign of one direction cannot
- * quietly drop either block.
- */
-for (const design of ['DesignA', 'DesignB', 'DesignC', 'DesignD']) {
-  const src = stripComments(read(`src/components/marketing/home/${design}.tsx`));
-  check(`${design} renders the visibility section from the content model`,
-    src.includes('content.visibility'));
-  check(`${design} renders the protection section from the content model`,
-    src.includes('content.protection'));
-}
-check('TAM/SAM section removed from the homepage', !HOME_SRC.includes('TamSamAggregate'));
-check(
-  'no market-size content in the homepage copy model',
-  !/\bTAM\b|\bSAM\b|market size/i.test(HOME_CONTENT_COPY)
-);
-check('no Amazon framing on the homepage component', !/amazon/i.test(HOME_SRC_COPY));
-check('no Amazon framing in the homepage copy model', !/amazon/i.test(HOME_CONTENT_COPY));
-check(
-  'no guaranteed-outcome claims in the homepage copy model',
-  !/guarantee/i.test(HOME_CONTENT_COPY)
-);
-check('tracker animation preserved (route dot)', HOMEPAGE_FILES.includes('animate-route-dot'));
-check('tracker animation preserved (live ping)', HOMEPAGE_FILES.includes('animate-tracker-ping'));
-check('tracker keyframes preserved in CSS', read('src/index.css').includes('@keyframes route-dot'));
-/* §BRAND REDESIGN — the retired UnlockGrowth band is superseded by the shared
-   journey/services/proof sections, so this is now an ABSENCE guard: the retired
-   element must not survive as a dead import on the homepage. */
-check(
-  'the retired UnlockGrowth band is GONE from the homepage',
-  !HOME_SRC.includes('UnlockGrowth')
-);
-/**
- * §REPOINTED (2026-10-13, rules 07/09 — NOT weakened; strictly stronger).
- *
- * OLD CONTRACT: this required the homepage to contain BOTH
- * `var(--mr-palette-cyan)` and `var(--mr-palette-green)`. It was written when the
- * page handed a different saturated hue to each card, and the cyan half was
- * satisfied INCIDENTALLY — by the services/visibility hue arrays, not by the
- * tracker the check names.
- *
- * The owner asked for the opposite: the homepage should read as a premium
- * business, not "a bunch of colors". The decorative domain hues are gone from the
- * marketing page (they mean logistics/compliance/finance/insight only INSIDE the
- * product, where they label real records; on a public page they were decoration).
- *
- * The new contract keeps the half that was real and makes it STRICTER: the
- * homepage keeps the tracker's own two tokens (the green status dot and the orange
- * moving waypoint — the animation the owner asked to preserve), and is now
- * FORBIDDEN the decorative ones.
- */
-/* §BRAND REDESIGN — the tracker is drawn from its OWN owned tokens
-   (`--mr-tracker-route`) plus the ONE brand accent, so it cannot drift from the
-   approved identity. */
-check(
-  'the homepage tracker is drawn from its own owned tokens and the ONE brand accent',
-  HOMEPAGE_FILES.includes('var(--mr-tracker-route)') && HOMEPAGE_FILES.includes('var(--mr-accent)')
-);
-check(
-  'the marketing page hands out NO decorative domain hue (ABSENCE guard: cyan · amber · violet · pink)',
-  !HOMEPAGE_FILES.includes('var(--mr-palette-cyan)') &&
-    !HOMEPAGE_FILES.includes('var(--mr-palette-amber)') &&
-    !HOMEPAGE_FILES.includes('var(--mr-palette-violet)') &&
-    !HOMEPAGE_FILES.includes('var(--mr-palette-pink)')
-);
-/* §BRAND REDESIGN — the marketing page hands out NO decorative domain hue, so the
-   only permitted palette use is the tracker's own semantic pair. */
-check(
-  'the marketing page hands out NO decorative palette hue (the tracker pair is the only permitted use)',
-  (HOMEPAGE_FILES.match(/var\(--mr-palette-/g) || []).length <=
-    (HOMEPAGE_FILES.match(/var\(--mr-palette-(green|orange|red)\)/g) || []).length
-);
-check(
-  'homepage editor wording gate covers the new sections',
-  read('src/components/admin/HomepageEditor.tsx').includes('content.visibility.heading') &&
-    read('src/components/admin/HomepageEditor.tsx').includes('content.protection.heading')
+  'no homepage content model, editor, tracker or design may return without this gate failing',
+  !exists('src/config/homepageContent.ts') &&
+    !exists('src/components/admin/HomepageEditor.tsx') &&
+    HOMEPAGE_FILES.every((p) => !exists(p))
 );
 
 /* ── 8. Findability ─────────────────────────────────────────────────────── */
@@ -683,35 +570,14 @@ check(
     read('src/components/admin/ReturnsTrackingDashboard.tsx').includes('selectedTracking')
 );
 
-/* ── 12. Persisted homepage content can never render partially ──────────── */
+/* ── 12. Persisted homepage content — §PHASE A3-2b ABSENCE GUARD ─────────── */
 
-const CONTENT_SRC = read('src/config/homepageContent.ts');
 check(
-  'the content model exports a single normaliser',
-  /export function normaliseHomepageContent\(/.test(CONTENT_SRC)
+  'the persisted homepage content seam is GONE with the shop-front',
+  !exists('src/config/homepageContent.ts') &&
+    !exists('src/components/admin/HomepageEditor.tsx') &&
+    !read('src/data/api.ts').includes('normaliseHomepageContent')
 );
-check(
-  'the normaliser covers the Wave-2 visibility/protection sections',
-  CONTENT_SRC.includes('visibility: {') &&
-    CONTENT_SRC.includes('protection: {') &&
-    /cards\(visibility\.points/.test(CONTENT_SRC) &&
-    /cards\(protection\.points/.test(CONTENT_SRC)
-);
-check(
-  'the persisted payload is normalised at the ONE api seam',
-  /live: normaliseHomepageContent\(data\.content\)/.test(read('src/data/api.ts'))
-);
-check(
-  'the homepage editor exposes the visibility/protection form',
-  read('src/components/admin/HomepageEditor.tsx').includes('<PointsEditor') &&
-    read('src/components/admin/HomepageEditor.tsx').includes("setSectionHeading('visibility'") &&
-    read('src/components/admin/HomepageEditor.tsx').includes("setSectionHeading('protection'")
-);
-check(
-  'the homepage editor exposes an explicit revert (cancel/reset) control',
-  read('src/components/admin/HomepageEditor.tsx').includes('homepage-editor-revert')
-);
-
 
 /* ── 13. §Sprint — canonical WORK layer + derived CALENDAR ─────────────── */
 
@@ -947,111 +813,12 @@ check(
   /HIDDEN_FOR_NON_SUPER = new Set\(\[[\s\S]*?'control_centre'/.test(read('src/components/layout/AdminShell.tsx'))
 );
 
-/* ── §Phase 1 — Explore UK Market Fit composes the existing design language ──
- *
- * The pre-audit surface must reuse the EXISTING public visual language, not
- * introduce a second one: the same ink surfaces, the same saturated palette
- * tokens, the same public nav/footer, and the same primary-CTA treatment as the
- * homepage. These assertions pin that so a future edit cannot quietly fork the
- * design system.
- */
-const UKMF_SRC = read('src/components/marketing/ExploreUkMarketFit.tsx');
-const UKMF_NAV = read('src/components/marketing/PublicNav.tsx');
-const UKMF_CFG = read('src/config/ukMarketFit.ts');
-check('the pre-audit surface reuses the public nav', UKMF_SRC.includes('<PublicNav'));
-check('the pre-audit surface reuses the public footer', UKMF_SRC.includes('<PublicFooter'));
-check(
-  'the pre-audit surface uses the canonical ink surfaces',
-  /* §REPOINTED §BATCH 7 (2026-11-21) — `bg-ink-900`/`bg-ink-850` became
-     `bg-surface`/`bg-surface-raised`. Same subject (the surface takes a THEME surface
-     role rather than a literal); the canonical names are now the expected ones. The
-     negative lookahead keeps each exact, so a different STEP would not satisfy it. */
-  /bg-surface(?!-)/.test(UKMF_SRC) && UKMF_SRC.includes('bg-surface-raised')
-);
-check('the pre-audit surface uses the display font for headings', UKMF_SRC.includes('font-display'));
-/*
- * §UI/UX Wave 3 — REPOINTED.
- * OLD CONTRACT: `font-mono text-[10px] uppercase tracking-[0.2em]`.
- * The arbitrary 10px size was migrated to the canonical operational type token
- * `text-ds-micro` (11px, the readable floor) by
- * scripts/migrate-micro-typography.mjs. The INTENT of this assertion — the
- * pre-audit surface uses the mono eyebrow treatment — is unchanged; only the
- * size token it names moved to the current canonical source of truth
- * (tailwind.config.js → theme.extend.fontSize).
- */
-check('the pre-audit surface uses the mono eyebrow treatment', UKMF_SRC.includes('font-mono text-ds-micro uppercase tracking-[0.2em]'));
-check(
-  'the pre-audit primary CTA uses the saturated palette, not brass',
-  UKMF_SRC.includes('bg-palette-indigo') && UKMF_SRC.includes('text-on-palette')
-);
-check('the pre-audit surface contains no bespoke hex colour', !/#[0-9a-fA-F]{6}\b/.test(UKMF_SRC));
-check(
-  'the pre-audit indicator accents come from the shared palette tokens',
-  UKMF_SRC.includes('var(--mr-palette-green)') &&
-    UKMF_SRC.includes('var(--mr-palette-cyan)') &&
-    UKMF_SRC.includes('var(--mr-palette-red)') &&
-    UKMF_SRC.includes('var(--mr-palette-orange)')
-);
-check('the pre-audit surface is responsive (single column below md)', UKMF_SRC.includes('grid-cols-1 md:grid-cols-2'));
-check('the pre-audit surface has no leftover bespoke page container', !UKMF_SRC.includes('max-w-[1400px] mx-auto'));
+/* ── 11. The public pre-audit page — §PHASE A3-2b ABSENCE GUARD ─────────── */
 
-/* ── §PUBLIC MESSAGING B6 (2026-09-29) — THE PRE-AUDIT TAKES THE SHELL THEME ──
- *
- * WHY THIS EXISTS. The pre-audit was the LAST public surface that hardcoded the
- * dark palette: its root was `bg-ink text-parchment` with no `data-shell-theme`,
- * so the light-shell remap layer never activated inside the page. That is not
- * cosmetic — measured on the rendered page, `main` had NO enclosing
- * `[data-shell-theme]` element at all (the only one on the page belonged to the
- * cookie notice), TWO secondary buttons rendered LITERAL `text-white` (invisible
- * on a light surface), and every hairline stayed white-alpha.
- *
- * The assertion is made on the COMMENT-STRIPPED source, so a comment mentioning
- * `text-white` cannot satisfy or break it.
- */
-const UKMF_CODE = stripComments(UKMF_SRC);
 check(
-  'the pre-audit surface takes the SHELL THEME (not the fixed dark palette)',
-  UKMF_CODE.includes('data-shell-theme={shellMode}') &&
-    UKMF_CODE.includes("backgroundColor: 'var(--mr-bg)'") &&
-    UKMF_CODE.includes('useTheme')
-);
-check('the pre-audit surface renders no literal white text', !/\btext-white\b/.test(UKMF_CODE));
-check(
-  'the pre-audit surface opens with the canonical public eyebrow',
-  /* §REPOINTED §BATCH 7 (2026-11-21) — `text-brass` became `text-accent`. Same subject
-     (the eyebrow's canonical type + colour step); only the canonical accent class name
-     moved. */
-  UKMF_CODE.includes('{PUBLIC_CATEGORY}') &&
-    UKMF_CODE.includes('font-mono uppercase text-ds-micro tracking-[0.06em] text-accent sm:text-ds-label sm:tracking-[0.25em]')
-);
-check(
-  'the pre-audit surface renders the PUBLIC research reason, never the operator string',
-  UKMF_CODE.includes('status.publicReason') && !UKMF_CODE.includes('status.reason')
-);
-check(
-  /**
-   * §PUBLIC MESSAGING B4 (2026-09-29) — REPOINTED, not weakened.
-   *
-   * OLD CONTRACT: the header consumed `EXPLORE_UK_MARKET_FIT_CTA` directly, so
-   * the label's ONE owner was proven by finding that import in `PublicNav.tsx`.
-   *
-   * NEW CONTRACT: the label is still declared exactly ONCE
-   * (`src/config/ukMarketFit.ts`), but the header now consumes it THROUGH the
-   * navigation owner (`src/config/positioning.ts` §12), so the header and the
-   * footer cannot name the same route differently. The INTENT is identical — one
-   * declaration, consumed by the surfaces — and it is now asserted at both hops,
-   * so a second copy of the label in either file still fails this check.
-   */
-  'the pre-audit CTA label is declared ONCE and consumed by the nav and the hero',
-  UKMF_CFG.includes("EXPLORE_UK_MARKET_FIT_CTA = 'Explore UK Market Fit'") &&
-    read('src/config/positioning.ts').includes('EXPLORE_UK_MARKET_FIT_CTA') &&
-    UKMF_NAV.includes('PUBLIC_NAV') &&
-    read('src/components/marketing/Home.tsx').includes('c.hero.primaryCta')
-);
-check(
-  'Partner Login is a header utility action with its own declared test id',
-  UKMF_NAV.includes('data-testid={PRE_AUDIT_TESTIDS.headerUtility}') &&
-    UKMF_CFG.includes('PUBLIC_HEADER_UTILITY_ACTION')
+  'the public pre-audit page is GONE with the shop-front (the engine survives)',
+  !exists('src/components/marketing/ExploreUkMarketFit.tsx') &&
+    !exists('src/components/marketing/PublicNav.tsx')
 );
 
 /* ── §WAVE 3 PART 3.1 (§BATCH 6, 2026-10-10) — THE CATALOGUE PRODUCT IMAGE ──

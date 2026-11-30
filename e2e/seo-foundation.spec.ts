@@ -23,35 +23,33 @@ async function metaContent(page: import('@playwright/test').Page, name: string) 
 }
 
 test.describe('§SEO FOUNDATION — route metadata', () => {
-  test('1. a direct URL gets its OWN title, canonical and index directive', async ({ page }) => {
+  test('1. no public route is served — a former public path lands on the sign-in entry, noindex, no canonical', async ({ page }) => {
+    /* §PHASE A3-2b — the shop-front left this store, so there is no `/faq`, no public
+       content route at all. The metadata layer rebuilt with NO public-route concept:
+       every non-product path fails closed to the sign-in entry, and the entry is
+       `noindex, nofollow` with NO canonical (nothing here may be indexed). */
     await page.goto('/faq');
-    await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible({ timeout: 12000 });
-
-    await expect(page).toHaveTitle('FAQ — Mercenta Partners');
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
-      'href',
-      'https://mercenta.co.uk/faq'
-    );
-    expect(await metaContent(page, 'robots')).toBe('index, follow');
-    expect(await metaContent(page, 'description')).toContain('brands ask');
-
-    // The homepage canonical must NOT be applied to this route.
-    await expect(page.locator('link[rel="canonical"]')).not.toHaveAttribute('href', 'https://mercenta.co.uk/');
+    await expect(page.getByRole('heading', { name: 'Partner Login' })).toBeVisible({ timeout: 12000 });
+    expect(await metaContent(page, 'robots')).toBe('noindex, nofollow');
+    // The sign-in entry carries NO canonical at all (nothing to index, nothing to
+    // canonicalise to — the old homepage canonical must not be advertised).
+    await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
   });
 
-  test('2. in-app navigation pushes the URL and re-applies the metadata', async ({ page }) => {
-    await page.goto('/');
-    /* §PHASE 9 — REPOINTED to the live design's hero CTA (DesignE renders it as a button named
-       "Explore Market Fit"); the click still drives the REAL in-app navigation this test asserts. */
-    await page.getByRole('button', { name: /Explore Market Fit/ }).first().click();
-    await expect(page.getByTestId('uk-market-fit-surface')).toBeVisible({ timeout: 12000 });
-
-    expect(new URL(page.url()).pathname).toBe('/explore-uk-market-fit');
-    await expect(page).toHaveTitle('Explore UK Market Fit — Mercenta Partners');
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
-      'href',
-      'https://mercenta.co.uk/explore-uk-market-fit'
-    );
+  test('2. in-app navigation pushes the URL and re-applies the private metadata', async ({ page }) => {
+    /* §PHASE A3-2b — REPOINTED (rule 08): the old test navigated from the homepage to
+       a public content page. There is no public content page any more; the in-app
+       navigation contract is now asserted on a PRODUCT view, which is what a signed-in
+       operator actually navigates between — the URL is pushed and the PRIVATE metadata
+       (noindex, no canonical) is re-applied. */
+    await loginAs(page, 'Super Admin — Tadii', 1400);
+    await page.getByTestId('dashboard-loaded').waitFor({ timeout: 12000 });
+    const nav = page.locator('nav[aria-label="Primary"]');
+    await nav.getByRole('button', { name: 'Logistics Hub', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Logistics Hub' })).toBeVisible({ timeout: 12000 });
+    expect(new URL(page.url()).pathname).toBe('/admin/logistics');
+    expect(await metaContent(page, 'robots')).toBe('noindex, nofollow');
+    await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
   });
 
   test('3. an UNKNOWN path is noindex with NO canonical', async ({ page }) => {
@@ -78,12 +76,17 @@ test.describe('§SEO FOUNDATION — route metadata', () => {
     await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
   });
 
-  test('6. every declared public route still renders (no functional regression)', async ({ page }) => {
+  test('6. every former public route now fails closed to the sign-in entry (no public surface)', async ({ page }) => {
+    /* §PHASE A3-2b — the shop-front left this store, so the public routes this test
+       used to walk (`/how-it-works`, `/uk-market-access`, `/for-brands`, `/faq`,
+       `/privacy`, `/terms`, …) are GONE. The absence guard: every former address
+       lands on the sign-in entry with PRIVATE metadata — never a marketing page,
+       never indexable. */
     for (const path of ['/', '/how-it-works', '/uk-market-access', '/for-brands', '/faq', '/privacy', '/terms']) {
       await page.goto(path);
-      await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible({ timeout: 12000 });
-      expect(new URL(page.url()).pathname).toBe(path);
-      expect(await metaContent(page, 'robots')).toBe('index, follow');
+      await expect(page.getByRole('heading', { name: 'Partner Login' })).toBeVisible({ timeout: 12000 });
+      expect(new URL(page.url()).pathname).toBe('/login');
+      expect(await metaContent(page, 'robots')).toBe('noindex, nofollow');
     }
   });
 });

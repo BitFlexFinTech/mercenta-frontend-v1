@@ -21,7 +21,24 @@ export type { PoAckTimeliness };
  * from the old contract `'home' | 'login' | 'brand' | 'admin' | 'carrier'`
  * (matrix `D01-07` / `D10-13`).
  */
-export type Environment = 'home' | 'login' | 'brand' | 'admin';
+/**
+ * §PHASE A3-2b (2026-11-29) — THE `'home'` ENVIRONMENT IS RETIRED.
+ *
+ * This store is the PLATFORM. It has no public marketing site inside it (that is
+ * the shop-front, store `BitFlexFinTech/Mercenta`, served at `mercenta.co.uk`),
+ * so `'home'` — which meant "the marketing homepage" — described a surface this
+ * store does not serve. What is left is the platform's own front door and the
+ * two authenticated environments behind it:
+ *
+ *   login  — the sign-in entry (`/login`; `/` lands here too, D1)
+ *   brand  — the brand portal
+ *   admin  — the operator / Super Admin console
+ *
+ * REPOINTED from `'home' | 'login' | 'brand' | 'admin'`. Removing the member
+ * rather than leaving it unreachable is deliberate: an environment value nothing
+ * can produce is a claim about a screen that does not exist.
+ */
+export type Environment = 'login' | 'brand' | 'admin';
 
 /**
  * §13 — The only valid product categories anywhere a category can be selected

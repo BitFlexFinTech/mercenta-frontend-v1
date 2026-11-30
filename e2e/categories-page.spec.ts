@@ -1,73 +1,40 @@
 /**
- * §PUBLIC SURFACES BATCH 5 (2026-11-27) — THE CATEGORIES PAGE, IN A REAL BROWSER.
+ * §PUBLIC SURFACES BATCH 5 — §RETIRED INTO AN ABSENCE GUARD (§PHASE A3-2b, 2026-11-29).
  *
- * WHY THIS FILE EXISTS. The static gate (`validate-category-guides.mjs`) proves the data is complete
- * and the files exist. Neither of those proves the PAGE works: a card could render without its text, a
- * picture could point at a path the dev server does not serve, and a lazy-loaded image below the fold
- * could be an empty box while every check stayed green. A missing picture is silent by design (the
- * reserved box is painted in the page's own colour), so the only way to catch it is to look.
+ * WHAT THIS SPEC USED TO PROVE. That `/categories` rendered one card per APPROVED
+ * category, each carrying its own explanation and caption, with every picture
+ * decoding (a reserved box is not a picture) — the browser half of the static
+ * `validate-category-guides.mjs` gate.
  *
- * WHAT IT ASSERTS
- *   1. one card per APPROVED category — the count read from the owner, never retyped;
- *   2. each card carries its own explanation and its own caption;
- *   3. every picture DECODES (`naturalWidth > 0`), after scrolling the page so lazy loading fires.
+ * §PHASE A3-2b removed the shop-front from this store, so `/categories` is not a
+ * page here any more. This spec is REWRITTEN into an absence guard (rule 08), not
+ * deleted: it now proves the page is GONE and that the category OWNER that fed it
+ * still lives in the platform, because `APPROVED_CATEGORIES` is a platform fact
+ * (which categories the business may trade in), not a marketing one.
  */
 import { test, expect } from '@playwright/test';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { APPROVED_CATEGORIES } from '../src/types';
-import { CATEGORY_GUIDES } from '../src/config/categoryGuides';
 
-const testIdFor = (category: string) =>
-  `category-guide-${category.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
-test.describe('Categories page — every category explained, with a picture that loads', () => {
-  test('one card per approved category, each carrying its own explanation', async ({ page }) => {
-    const errors: string[] = [];
-    page.on('pageerror', (e) => errors.push(e.message));
-
-    await page.goto('/categories');
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-
-    const cards = page.locator('[data-testid^="category-guide-"]');
-    await expect(cards).toHaveCount(APPROVED_CATEGORIES.length);
-
-    for (const guide of CATEGORY_GUIDES) {
-      const card = page.getByTestId(testIdFor(guide.category));
-      await expect(card).toBeVisible();
-      await expect(card).toContainText(guide.belongs);
-      await expect(card).toContainText(guide.strong);
-      await expect(card).toContainText(guide.caption);
-    }
-
-    expect(errors).toEqual([]);
+test.describe('§PHASE A3-2b — the categories page is GONE; the category owner survives', () => {
+  test('the category-guide owner and its page are absent from this store', () => {
+    expect(existsSync(join(ROOT, 'src/config/categoryGuides.ts'))).toBe(false);
+    expect(existsSync(join(ROOT, 'src/components/marketing/CategoryPage.tsx'))).toBe(false);
   });
 
-  test('every category picture decodes — a reserved box is not a picture', async ({ page }) => {
+  test('the APPROVED category owner still exists and is non-empty', () => {
+    expect(Array.isArray(APPROVED_CATEGORIES)).toBe(true);
+    expect(APPROVED_CATEGORIES.length).toBeGreaterThan(0);
+  });
+
+  test('/categories no longer renders a marketing page — it lands on the sign-in screen', async ({ page }) => {
     await page.goto('/categories');
-
-    /**
-     * Scroll the whole page so lazy loading actually fetches the pictures below the fold. Without
-     * this the assertion would read `naturalWidth === 0` for images that were simply never requested,
-     * and the test would fail (or pass) for the wrong reason.
-     */
-    await page.evaluate(async () => {
-      for (let y = 0; y < document.body.scrollHeight; y += 400) {
-        window.scrollTo(0, y);
-        await new Promise((r) => setTimeout(r, 60));
-      }
-      window.scrollTo(0, 0);
-    });
-    await page.waitForLoadState('networkidle');
-
-    const pictures = await page.evaluate(() =>
-      [...document.querySelectorAll('[data-testid^="category-guide-"] img')].map((img) => ({
-        src: img.getAttribute('src') ?? '',
-        width: (img as HTMLImageElement).naturalWidth,
-      }))
-    );
-
-    expect(pictures).toHaveLength(APPROVED_CATEGORIES.length);
-    expect(pictures.filter((p) => p.width === 0)).toEqual([]);
-    /* Every path must be a LOCAL file — the public site makes no third-party image requests. */
-    expect(pictures.filter((p) => !p.src.startsWith('/imagery/'))).toEqual([]);
+    await expect(page.getByRole('heading', { name: 'Partner Login' })).toBeVisible({ timeout: 15000 });
+    /* The removed page's own marker must not be present anywhere on the screen. */
+    await expect(page.locator('[data-testid^="category-guide-"]')).toHaveCount(0);
   });
 });

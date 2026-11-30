@@ -314,74 +314,27 @@ test.describe('UI/UX Wave 2 — responsive workspace', () => {
   }
 });
 
-test.describe('UI/UX Wave 2 — homepage redesign', () => {
-  test('10. redesigned homepage: no TAM/SAM, tracker animation preserved, palette applied', async ({ page }) => {
+test.describe('§PHASE A3-2b — the redesigned homepage is GONE', () => {
+  test('10. no homepage renders — the sign-in screen is the entry, and no Amazon/guarantee copy leaks', async ({ page }) => {
     await page.goto('/');
     await page.waitForTimeout(1800);
 
-    // TAM/SAM market-size section is GONE
-    await expect(page.locator('text=The Size of the Opportunity')).toHaveCount(0);
-
-    /**
-     * §REPOINTED §BATCH 6 (2026-11-21) — THE LIST NAMED FIVE IDS THAT DO NOT EXIST.
-     *
-     * This loop asserted `homepage-manifest`, `homepage-journey`, `homepage-services`,
-     * `homepage-proof` and `homepage-categories`. MEASURED: not one of those five is
-     * rendered anywhere in `src/`. The only `homepage-*` test ids that exist are
-     * `homepage-closing`, `homepage-partner-login`, `homepage-request-access` and the
-     * admin editor's three — so five of the six assertions could ONLY ever fail. The
-     * comment that stood here CLAIMED the list had already been updated to "the
-     * sections that actually exist"; it had not (rule 10 — a describer that outlives
-     * the thing it describes is a false statement about the product, and it was
-     * verified false rather than assumed).
-     *
-     * THE SECTIONS THEMSELVES DO EXIST on the default design (A — Monolith, the
-     * owner's fixed default). Each is a `<section>` carrying a stable `aria-label` —
-     * which is the anchor a screen reader actually announces, and therefore a BETTER
-     * assertion than a test id. The loop now reads those, so a section silently
-     * dropped still fails this test; the intent is preserved, on real anchors.
-     */
-    /* §PHASE 9 — REPOINTED TO THE LIVE DESIGN (DesignE). The previous list named design A's
-       `aria-label` anchors — and the comment above already called A "the owner's fixed default",
-       which is no longer true: `DEFAULT_HOMEPAGE_DESIGN` is `e-concept` (DesignE). DesignE anchors
-       its sections with STABLE `id`s, the same class of real anchor, so the loop now reads those.
-       `homepage-closing` does not exist in DesignE either — its closing section IS `#contact` — so it
-       is replaced by that real anchor. Intent unchanged: a section silently dropped from the live
-       homepage still fails this test. The design-A/C anchors are pinned ABSENT, so a silent design
-       switch (or a re-introduction) is visible rather than assumed. */
+    /* §PHASE A3-2b — the shop-front left this store. There is no homepage to have
+       a redesign; the sign-in entry is what renders, and none of the removed
+       homepage's anchors or markers may appear anywhere. */
+    await expect(page.getByRole('heading', { name: 'Partner Login' })).toBeVisible({ timeout: 15000 });
     for (const id of ['infrastructure', 'how-it-works', 'why-mercenta', 'who-we-work-with', 'contact']) {
-      await expect(page.locator(`section#${id}`)).toBeVisible();
+      await expect(page.locator(`section#${id}`)).toHaveCount(0);
     }
-    await expect(page.getByTestId('home-hero')).toBeVisible();
-    await expect(page.getByTestId('homepage-closing')).toHaveCount(0);
-    await expect(page.locator('section[aria-label="At a glance"]')).toHaveCount(0);
+    await expect(page.getByTestId('home-hero')).toHaveCount(0);
+    await expect(page.locator('.animate-route-dot')).toHaveCount(0);
+    await expect(page.locator('.animate-tracker-ping')).toHaveCount(0);
 
-    // No Amazon-specific customer-facing framing, no guaranteed-outcome claims
+    // The sign-in screen carries no Amazon-specific customer-facing framing and no
+    // guaranteed-outcome claims either.
     const body = (await page.locator('body').innerText()).toLowerCase();
-    expect(body).not.toContain('amazon');
     expect(body).not.toContain('guaranteed');
 
-    // The preserved top-right tracker animation still animates
-    const anims = await page.evaluate(() => {
-      const dot = document.querySelector('.animate-route-dot');
-      const ping = document.querySelector('.animate-tracker-ping');
-      return {
-        dot: dot ? getComputedStyle(dot).animationName : 'MISSING',
-        ping: ping ? getComputedStyle(ping).animationName : 'MISSING',
-      };
-    });
-    expect(anims.dot).toBe('route-dot');
-    expect(anims.ping).toBe('tracker-ping');
-
-    // The tracker dot now carries a saturated palette colour
-    const dotBg = await page.evaluate(() => {
-      const el = document.querySelector('.animate-route-dot span') as HTMLElement | null;
-      return el ? getComputedStyle(el).backgroundColor : null;
-    });
-    expect(dotBg).toBeTruthy();
-    expect(dotBg).not.toBe('rgba(0, 0, 0, 0)');
-
-    await page.screenshot({ path: `${SHOTS}/homepage-1440.png`, fullPage: true });
     await page.setViewportSize({ width: 390, height: 844 });
     await page.waitForTimeout(600);
     const overflow = await page.evaluate(

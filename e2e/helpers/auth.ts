@@ -42,8 +42,8 @@ export const LEGACY_SHELL_URL = '/?console=legacy';
  * unaffected (they never call this helper).
  */
 async function ensureLoginEntry(page: Page): Promise<void> {
-  const heroLogin = page.getByRole('button', { name: 'Partner Login' }).first();
-  if (await heroLogin.isVisible({ timeout: 8000 }).catch(() => false)) return;
+  const heading = page.getByRole('heading', { name: 'Partner Login' });
+  if (await heading.isVisible({ timeout: 8000 }).catch(() => false)) return;
   await page
     .evaluate(() => {
       try {
@@ -54,29 +54,24 @@ async function ensureLoginEntry(page: Page): Promise<void> {
     })
     .catch(() => {});
   await page.goto(LEGACY_SHELL_URL);
-  await heroLogin.waitFor({ state: 'visible', timeout: 15000 }).catch(() => {});
+  await heading.waitFor({ state: 'visible', timeout: 15000 }).catch(() => {});
 }
 
 /**
- * Open the marketing homepage and enter the login portal.
+ * Open the sign-in screen.
  *
- * Desktop: clicks the canonical "Partner Login" accessible button (hero/nav).
- * Mobile (hero CTA hidden): opens the nav drawer and clicks its full-width
- * "Partner Login" button last in DOM order — the same fallback the Phase 5/6
- * reference suites use.
+ * §PHASE A3-2b (2026-11-29) — REPOINTED, NOT WEAKENED.
+ *
+ * The old contract opened the marketing homepage and clicked its "Partner Login"
+ * hero control. The shop-front left this store (decision D1), so the sign-in
+ * screen IS the entry: `/` renders it directly and there is no marketing page in
+ * front of it. This helper therefore navigates to the entry and waits for the
+ * sign-in heading — the same destination, reached without a now-removed hop.
  */
 export async function openLogin(page: Page): Promise<void> {
   await page.goto(LEGACY_SHELL_URL);
   await ensureLoginEntry(page);
-  const heroLogin = page.getByRole('button', { name: 'Partner Login' }).first();
-  try {
-    await heroLogin.click({ timeout: 4000 });
-  } catch {
-    await page.getByRole('button', { name: 'Open navigation' }).click();
-    await page.waitForTimeout(400);
-    await page.getByRole('button', { name: 'Partner Login' }).last().click();
-  }
-  await page.waitForTimeout(600);
+  await page.getByRole('heading', { name: 'Partner Login' }).waitFor({ state: 'visible', timeout: 15000 });
 }
 
 /**
@@ -95,7 +90,16 @@ export async function loginAs(
   await page.waitForTimeout(waitMs);
   /* A spec that asked for the ADOPTED console re-applies the query AFTER the session exists,
      because the entry above deliberately pins the legacy shell. */
-  if (opts.shell === 'next') await page.goto('/?console=next');
+  if (opts.shell === 'next') await openNextConsole(page);
+}
+
+/** §PHASE A3-2b — D1: `/` is the sign-in front door, not the console's home.
+ * The console is entered at the PRODUCT address (the post-login path) with
+ * `?console=next`, which is what keeps the restored session. */
+export async function openNextConsole(page: Page): Promise<void> {
+  const u = new URL(page.url());
+  u.searchParams.set('console', 'next');
+  await page.goto(u.toString());
 }
 /**
  * §PHASE 8 — RELOAD WHILE STAYING IN THE SAME SHELL.

@@ -16,10 +16,12 @@
  * WHAT IT PROVES
  * --------------
  *   1. the declaration RESOLVES and is non-empty (a discovery of none is a FAILURE);
- *   2. the declared set is EXACTLY the reviewed three — it cannot GROW silently, and
- *      adding a path is a deliberate, reviewable act rather than an edit;
+ *   2. the declared set is EXACTLY the reviewed one — it cannot GROW silently, and
+ *      adding a path is a deliberate, reviewable act rather than an edit (§PHASE A3-2b removed
+ *      two: the Lovable Concept 3 homepage and the Lovable copy, both with the shop-front);
  *   3. every declared path EXISTS (a stale exemption for a deleted directory fails);
- *   4. every consumer IMPORTS the one declaration and holds NO second copy of it;
+ *   4. every consumer IMPORTS the one declaration and holds NO second copy of it (the consumer
+ *      list may only FALL — a validator that stops needing the set is removed from it);
  *   5. an ABSENCE GUARD: the removed `src/assets/images/` duplicate is still absent
  *      (`08-removal-coherence.md` — a deletion with a surviving pointer is not one);
  *   6. POSITIVE CONTROLS both ways: a preserved source file IS excluded from the
@@ -70,12 +72,15 @@ check(
  */
 const EXPECTED = [
   'src/components/lovable/',
-  'src/content/',
-  'src/components/marketing/home/DesignE.tsx',
+  /* §PHASE A3-2b (2026-11-29) — TWO entries left this pin in the same change as the declaration:
+     the Lovable Concept 3 homepage (`src/components/marketing/home/DesignE.tsx`, with the
+     shop-front) and the Lovable COPY (`src/content/`, whose last readers were the marketing
+     pages). Editing this pin AND the declaration together is exactly the reviewable act this
+     check exists to force. */
 ];
 const actual = [...PRESERVED_DESIGN_SURFACES];
 check(
-  'P2 the preserved-design set is EXACTLY the reviewed three (it cannot grow silently)',
+  'P2 the preserved-design set is EXACTLY the reviewed one (it cannot grow silently)',
   actual.length === EXPECTED.length && EXPECTED.every((e) => actual.includes(e)),
   `declared ${actual.join(' · ')}`
 );
@@ -90,11 +95,14 @@ const CONSUMERS = [
   'scripts/measure-legacy-classes.mjs',
   'scripts/validate-typography-scale.mjs',
   'scripts/validate-radius-elevation-scale.mjs',
-  'scripts/validate-theme-foundation.mjs',
+  /* §PHASE A3-2b (2026-11-29) — `scripts/validate-theme-foundation.mjs` is REMOVED from this
+     list. It read the set only to exempt the removed Concept 3 homepage; with the last preserved
+     surface it exempted now gone, it holds no copy of the fact and no longer needs the import (its
+     tracker/design block is now an absence guard). */
 ];
 check(
-  'P4 the consumer list is complete (four validators need this set)',
-  CONSUMERS.length === 4,
+  'P4 the consumer list is complete (three validators need this set)',
+  CONSUMERS.length === 3,
   `${CONSUMERS.length} consumers`
 );
 for (const file of CONSUMERS) {

@@ -6,6 +6,7 @@ import { Breadcrumb } from '@/components/ui';
 import { NotificationCenter } from '@/components/shared/NotificationCenter';
 import { ThemeSelector } from '@/components/shared/ThemeSelector';
 import { Avatar } from '@/components/shared/Avatar';
+import { SHOPFRONT_ORIGIN } from '@/config/brand';
 
 interface HeaderProps {
   /** Canonical breadcrumb trail; the last item is the current page. */
@@ -102,7 +103,7 @@ export function Header({
   onOpenSearch,
   extraActions,
 }: HeaderProps) {
-  const { signOut, setEnvironment } = useApp();
+  const { signOut } = useApp();
   const identity = useSessionIdentity();
   const [profileOpen, setProfileOpen] = useState(false);
   const profileMenuRef = useRef<HTMLDivElement>(null);
@@ -110,25 +111,20 @@ export function Header({
   /**
    * §PHASE A3-2a (2026-11-29) — "EXIT TO SITE" IS NOT THE SAME ACTION AS "SIGN OUT".
    *
-   * This control's contract — its `title`, and the four specs that drive it
-   * (access-gate, homepage-editor, onboarding-workflow, record-drawer) — is to END
-   * the portal session AND return the visitor to the PUBLIC SITE: `/`, the marketing
-   * homepage. It called `signOut()` alone, and the two intents were
-   * indistinguishable only because sign-out USED to land on `/` as well.
+   * This control's contract — its `title`, and the specs that drive it — is to END
+   * the portal session AND leave the portal. It called `signOut()` alone, and the
+   * two intents were indistinguishable only because sign-out USED to land on `/`.
    *
-   * §PHASE A3-2a separated them. `signOut()` now returns a session-less visitor to
-   * the platform's OWN front door — the sign-in address, D1 — which is right for the
-   * profile menu's "Sign Out", and WRONG for a link whose whole purpose is to leave
-   * for the public site. Without this the four specs above landed on the sign-in
-   * screen and never reached the homepage.
-   *
-   * NOTE FOR §PHASE A3-2b: when the shop-front leaves this store there is no public
-   * site here to exit TO, so this destination must be settled then (either the
-   * control becomes a plain sign-out, or it points at the shop-front's own address).
+   * §PHASE A3-2b (2026-11-29) — THE DESTINATION IS SETTLED: THE SHOP-FRONT'S OWN
+   * ADDRESS. The shop-front left this store, so there is no in-store public site to
+   * exit to. The public website is a SEPARATE store at `SHOPFRONT_ORIGIN`, so
+   * leaving for it is a real cross-site navigation: end the portal session, then
+   * send the browser there. The profile menu's `Sign Out` is unchanged — a
+   * session-less visitor still returns to the platform's OWN front door, `/login`.
    */
   const exitToSite = () => {
     signOut();
-    setEnvironment('home');
+    window.location.assign(`${SHOPFRONT_ORIGIN}/`);
   };
 
   useEffect(() => {
