@@ -88,11 +88,28 @@ const LIVE = 'scripts/verify-demo-live.mjs';
 
 console.log('\n§CG — conversion gate (validation · spam protection · submission reliability)\n');
 
-/* ── 1. THE FILES EXIST ───────────────────────────────────────────────────── */
+/* ── 1. THE FILES EXIST — AND THE FORM IS ABSENT (§PHASE A3-2b) ───────────── */
 
-for (const file of [CONFIG, GUARD, STORE, FORM, SPEC]) {
+/**
+ * §PHASE A3-2b — THE FORM LEFT WITH THE SHOP-FRONT.
+ *
+ * The conversion gate's DATA CONTRACT stays in this store: the SSOT
+ * (`partnerApplication.ts`), the pure guard (`applicationGuard.ts`) and the store
+ * (`applicationStore.ts`) are the platform's own records of a partner application.
+ * The FORM that collected them is a shop-front surface and went with the split
+ * (decision D3: "Request Partner Access" stays on the shop-front). So the three
+ * surviving owners are asserted PRESENT and the form is asserted ABSENT — an
+ * absence guard, not a deleted check (rule 08).
+ */
+for (const file of [CONFIG, GUARD, STORE]) {
   check(`the increment ships ${file}`, exists(file));
 }
+check(`§PHASE A3-2b: the form is GONE from this store (it lives on the shop-front)`, !exists(FORM), FORM);
+check(
+  `§PHASE A3-2b: the browser spec survives as an ABSENCE GUARD (it is not deleted)`,
+  exists(SPEC),
+  SPEC
+);
 
 /* ── 2. ONE DECLARATION OF EVERY THRESHOLD ────────────────────────────────── */
 
@@ -132,15 +149,29 @@ check(
   !SRC_FILES.some((rel) => codeOf(rel).includes('COUNTRIES_WITH_CODES')),
   SRC_FILES.filter((rel) => codeOf(rel).includes('COUNTRIES_WITH_CODES')).join(', ')
 );
+/**
+ * §PHASE A3-2b — REPOINTED, NOT WEAKENED. Both checks used to prove the FORM did not
+ * re-type the SSOT's sentence or its description ceiling. The form is gone (decision D3),
+ * so the same two claims are now proved against the WHOLE store: the sentence lives in
+ * the SSOT and nowhere else under `src/`, and the description ceiling is never re-typed
+ * as a bare literal anywhere under `src/`. That is a STRONGER statement than the old
+ * per-file one — it covers every surviving surface, not just the deleted component.
+ */
 check(
-  'the retired inline rule text is GONE from the form (the sentence lives in the SSOT)',
-  !codeOf(FORM).includes('Please provide at least one link so we can verify your brand.') &&
-    configSrc.includes('Please provide at least one link so we can verify your brand.'),
-  'the form still hardcodes the sentence'
+  'the verification sentence lives in the SSOT and is re-typed NOWHERE under src/',
+  configSrc.includes('Please provide at least one link so we can verify your brand.') &&
+    !SRC_FILES.some(
+      (rel) =>
+        rel !== CONFIG && codeOf(rel).includes('Please provide at least one link so we can verify your brand.')
+    ),
+  SRC_FILES.filter((rel) =>
+    codeOf(rel).includes('Please provide at least one link so we can verify your brand.')
+  ).join(', ')
 );
 check(
-  'the description ceiling is not re-typed in the form',
-  !codeOf(FORM).includes('maxLength={200}') && codeOf(FORM).includes('PARTNER_APPLICATION_LIMITS.description.max')
+  'the description ceiling is read from the SSOT, never re-typed as a bare literal',
+  !SRC_FILES.some((rel) => rel !== CONFIG && /maxLength=\{200\}/.test(codeOf(rel))),
+  SRC_FILES.filter((rel) => /maxLength=\{200\}/.test(codeOf(rel))).join(', ')
 );
 
 /* ── 3. THE PURE GUARD, EXERCISED AGAINST THE REAL MODULE ─────────────────── */
@@ -313,9 +344,17 @@ check(
   'NEGATIVE: the guard — not the form — is where the missing phone is refused',
   /issue\('phone', 'missing_phone'\)/.test(codeOf(GUARD))
 );
+/**
+ * §PHASE A3-2b — REPOINTED, NOT WEAKENED. The old check proved the FORM stopped writing a
+ * null phone. The form is gone, so the claim is now proved on the two owners that survive:
+ * the GUARD refuses a missing phone (line 325 above) and the WRITER's input contract is
+ * non-nullable (line 320 above). This adds the third leg — nothing under `src/` may build
+ * a `phone: null` payload — so the retirement cannot be undone by a new surface either.
+ */
 check(
-  'NEGATIVE: the form can no longer write a null phone',
-  !/phone:\s*normalised\.phone \?/.test(codeOf(FORM)) && /phone: `\$\{phoneCode\}/.test(codeOf(FORM))
+  'NEGATIVE: no surface under src/ can build a null phone payload',
+  !SRC_FILES.some((rel) => /phone:\s*null\b/.test(codeOf(rel))),
+  SRC_FILES.filter((rel) => /phone:\s*null\b/.test(codeOf(rel))).join(', ')
 );
 check(
   'the reviewer can READ the compulsory number on the application card',
@@ -512,53 +551,55 @@ check('the ledger is pruned (bounded memory)', /function pruneApplicationAttempt
 check('the store reads the duplicate window from the SSOT', /APPLICATION_SPAM_POLICY\.duplicate\.windowMs/.test(storeCode));
 check('the store exposes the deferred verification patch', /export function updateApplicationLinkStatus/.test(storeCode));
 
-/* ── 6. THE FORM BINDS ALL OF IT ──────────────────────────────────────────── */
+/* ── 6. THE FORM IS GONE — AND WHAT IT DELEGATED TO SURVIVES (§PHASE A3-2b) ── */
 
-const formCode = codeOf(FORM);
-check('the form delegates every rule to the guard', /import[\s\S]{0,120}evaluateApplicationSubmission/.test(readSrc(FORM)) && /evaluateApplicationSubmission\(/.test(formCode));
-check('the form feeds the guard the session budget', /getApplicationAttempts\(/.test(formCode));
-check('the form records EVERY attempt (accepted or refused)', /recordApplicationAttempt\(/.test(formCode));
-check('the form uses the NON-BLOCKING verifier', /verifyLinksNonBlocking\(/.test(formCode));
-check('the old blocking verifier is gone from the form', !/\bverifyLinks\(/.test(formCode) && !/await\s+verifyLinks/.test(formCode));
-check('verification runs AFTER the application exists', formCode.indexOf('submitApplication(') < formCode.indexOf('verifyLinksNonBlocking('));
-check('the submit path cannot leave the button stuck (try / catch / finally)', /\btry\s*\{/.test(formCode) && /\}\s*catch\s*\{/.test(formCode) && /\}\s*finally\s*\{/.test(formCode));
-check('a synchronous ref stops a double submit before React can flush state', /submittingRef\.current\)\s*return/.test(formCode));
-check('the elapsed time comes from the form-mount seam', /renderedAtRef\.current/.test(formCode));
-check('the form does not parse numbers itself (the guard owns NaN)', !/parseInt\(/.test(formCode));
-
-check('the honeypot renders from the SSOT', /APPLICATION_SPAM_POLICY\.honeypot\.fieldName/.test(formCode));
-check('the honeypot is not announced to assistive technology', /data-cg-honeypot[\s\S]{0,200}aria-hidden="true"|aria-hidden="true"[\s\S]{0,200}data-cg-honeypot/.test(formCode));
-check('the honeypot cannot be tabbed to', /tabIndex=\{-1\}/.test(formCode));
-check('the honeypot is not autofilled', /autoComplete="off"/.test(formCode));
-check('the honeypot is positioned off-screen, not display:none', /left:\s*'-9999px'/.test(formCode));
-
-const declaredFields = ['companyName', 'country', 'phone', 'skuCount', 'websiteUrl', 'instagramUrl', 'facebookUrl', 'referralSource', 'description'];
-for (const field of declaredFields) {
-  check(`the form renders the declared refusal for ${field}`, formCode.includes(`<FieldError field="${field}"`));
-}
+/**
+ * §PHASE A3-2b — THE FORM BINDS NOTHING ANY MORE, BECAUSE IT IS NOT HERE.
+ *
+ * This section used to prove the form delegated every rule to the guard, fed it the
+ * session budget, recorded every attempt, used the NON-blocking verifier, ran
+ * verification AFTER the write, could not leave the button stuck, and announced each
+ * per-field refusal exactly once. All of that is a statement about a component that
+ * left with the shop-front (decision D3).
+ *
+ * What is asserted instead, honestly:
+ *   · the form is ABSENT from this store (rule 08 absence guard);
+ *   · the CONTRACT it delegated to is still intact HERE — the guard is pure and the
+ *     store owns the duplicate fail-safe — so the shop-front's form and this store's
+ *     records cannot drift onto different rules.
+ */
+check('the form is GONE from this store (the shop-front owns it)', !exists(FORM), FORM);
+const guardPurityCode = codeOf(GUARD);
 check(
-  'every control is addressable by the gate (data-cg-field)',
-  declaredFields.every((f) => formCode.includes(`data-cg-field="${f}"`)),
-  declaredFields.filter((f) => !formCode.includes(`data-cg-field="${f}"`)).join(', ')
+  'the guard the form delegated to is still PURE (no clock, no store, no network)',
+  !/Date\.now\(|new Date\(|performance\.now\(/.test(guardPurityCode) &&
+    !/localStorage|sessionStorage|fetch\(/.test(guardPurityCode)
 );
-check('every control exposes its invalid state', (formCode.match(/aria-invalid=/g) ?? []).length >= declaredFields.length);
-check('every control points at its own message', (formCode.match(/aria-describedby=/g) ?? []).length >= declaredFields.length);
-check('refusals are announced (role="alert")', /role="alert"/.test(formCode));
 check(
-  'each refusal is announced EXACTLY ONCE (a field refusal is not repeated in the notice)',
-  /blamesAField/.test(formCode) && /setError\(blamesAField \? '' : decision\.message\)/.test(formCode)
+  'the store still owns the duplicate fail-safe the form relied on',
+  /DUPLICATE|duplicate/i.test(codeOf(STORE))
 );
-check('the form-level refusal is separately addressable', /data-cg-notice/.test(formCode));
-check('browser-native validation cannot pre-empt the declared messages', /noValidate/.test(formCode));
+/**
+ * §PHASE A3-2b — REPOINTED, NOT WEAKENED. The NON-blocking verifier the form called
+ * (`src/lib/verification/linkVerifier.ts`) was deleted WITH the form in the same change: it
+ * verified the removed public footer's links and had no reader left, so the project's own
+ * dead-code check removed it. Asserting "it is still exported" would now be a false claim.
+ *
+ * What is asserted instead, honestly:
+ *   · the verifier is ABSENT from this store (absence guard, rule 08);
+ *   · the CONTRACT it had to meet SURVIVES as data in the SSOT, so the shop-front's verifier
+ *     cannot quietly change the promise the platform records.
+ */
 check(
-  'the form is now allowed (and required) to claim the phone is required — §PHONE REPOINTED',
-  /* §REPOINTED §BATCH 7 (2026-11-21) — `text-red-400`/`text-zinc-600` became
-     `text-state-danger`/`text-faint`. The assertion's subject is unchanged (the phone
-     label is marked required in the CRITICAL colour, and no longer marked optional);
-     only the canonical class names it reads moved. */
-  /Phone Number <span className="text-state-danger">\*<\/span>/.test(readSrc(FORM)) &&
-    !/Phone Number <span className="text-faint">\(optional\)<\/span>/.test(readSrc(FORM)),
-  'the label still disagrees with the domain about the phone'
+  '§PHASE A3-2b: the form’s link verifier is GONE from this store',
+  !exists('src/lib/verification/linkVerifier.ts'),
+  'src/lib/verification/linkVerifier.ts'
+);
+check(
+  'the NON-BLOCKING verification promise survives as data in the SSOT',
+  cfg.APPLICATION_VERIFICATION_PROMISE.verificationNeverBlocksSubmission === true &&
+    cfg.APPLICATION_VERIFICATION_PROMISE.verificationIsLive === true &&
+    Number.isFinite(cfg.APPLICATION_VERIFICATION_PROMISE.perLinkTimeoutMs)
 );
 
 /* ── 7. THE TWO REGISTRY ROWS THIS SESSION RECONCILED ─────────────────────── */
@@ -597,41 +638,50 @@ check(
   conversion ? 'the row does not record the compulsory-phone decision' : 'row missing'
 );
 
-/* ── 8. THE BROWSER SPEC AND THE DEPLOYED LIVE LEGS ───────────────────────── */
+/* ── 8. THE BROWSER SPEC IS AN ABSENCE GUARD — THE LIVE LEGS SURVIVE ──────── */
 
+/**
+ * §PHASE A3-2b — THE BROWSER SPEC IS REWRITTEN, NOT DELETED.
+ *
+ * `e2e/conversion-gate.spec.ts` used to drive the form's honeypot, its per-field refusals
+ * and its minimum fill time in a real browser. The form is gone from this store (decision
+ * D3), so the spec cannot drive it. The plan's own instruction is that each spec asserting
+ * the removed surface "becomes an ABSENCE GUARD" — so the spec is kept and converted, and
+ * this gate proves the conversion really happened:
+ *   · the spec EXISTS (it was not silently dropped);
+ *   · it declares itself an absence guard;
+ *   · it no longer drives the removed form (no form-driving helpers survive);
+ *   · the DEPLOYED live script still carries the conversion gate legs — that script runs
+ *     against the SHOP-FRONT deployment, where the form still lives.
+ */
+check('§PHASE A3-2b: the browser spec survives as an absence guard', exists(SPEC), SPEC);
 const specSrc = readSrc(SPEC);
-check('the browser spec drives the honeypot through its declared hook', /data-cg-honeypot/.test(specSrc));
-/* §PHONE — the applicant-visible half of the compulsory-phone contract must be proved
- * in a real browser, not only by the domain gate. */
 check(
-  'the browser spec proves a MISSING phone is refused under the phone control',
-  /data-cg-error="phone"/.test(specSrc) && /#cg-phone/.test(specSrc)
+  '§PHASE A3-2b: the spec declares itself an absence guard',
+  /§RETIRED INTO AN ABSENCE GUARD/i.test(specSrc)
 );
-check('the browser spec reads the declared form-level refusal', /data-cg-notice/.test(specSrc));
-check('the browser spec drives the declared minimum fill time', /§CG minFillMs=\d+/.test(specSrc));
+/* The form-driving HELPERS are the evidence that the spec really drove the form. The
+ * honeypot selector is deliberately NOT in this list: the converted spec still uses it
+ * to prove the honeypot is ABSENT from the screen, which is the opposite of driving it. */
+check(
+  '§PHASE A3-2b: the spec no longer drives the removed form',
+  !/fillRealApplication/.test(specSrc) &&
+    !/botFillsTheHoneypot/.test(specSrc) &&
+    !/openApplicationForm/.test(specSrc) &&
+    !/fillAndSubmit/.test(specSrc)
+);
+check(
+  '§PHASE A3-2b: the spec still proves the applicant can reach the shop-front',
+  /Request Partner Access/.test(specSrc) && /SHOPFRONT|shop-front/i.test(specSrc)
+);
+check('the DEPLOYED live script still carries the conversion gate legs', /§P13\/CG/.test(readSrc(LIVE)));
 
-const SPECS_THAT_SUBMIT = ['e2e/access-gate.spec.ts', 'e2e/status-semantics.spec.ts', SPEC];
-for (const rel of SPECS_THAT_SUBMIT) {
-  const src = readSrc(rel);
-  const marker = src.match(/§CG minFillMs=(\d+)/);
-  check(`${rel} declares the conversion gate's minimum fill time`, Boolean(marker), 'no §CG minFillMs marker');
-  if (!marker) continue;
-  const declared = Number(marker[1]);
-  check(`${rel}: the declared wait is not below the SSOT minimum`, declared >= policy.minFillMs, `${declared} < ${policy.minFillMs}`);
-  /* The wait may be written as the literal or through a named constant — but the
-   * constant MUST equal the declared marker, so the two can never drift apart. */
-  const constant = src.match(/const MIN_FILL_MS = (\d+);/);
-  const usesLiteral = new RegExp(`waitForTimeout\\(${declared}\\b`).test(src);
-  const usesConstant =
-    Boolean(constant) && Number(constant[1]) === declared && /waitForTimeout\(MIN_FILL_MS\)/.test(src);
-  check(
-    `${rel}: the spec really waits that long`,
-    usesLiteral || usesConstant,
-    usesLiteral ? '' : 'no matching waitForTimeout found'
-  );
-}
-
-check('the DEPLOYED live script carries the conversion gate legs', /§P13\/CG/.test(readSrc(LIVE)));
+/* The SSOT minimum fill time survives and is still enforced by the guard. */
+check(
+  'the SSOT minimum fill time survives (the guard still enforces it)',
+  Number.isFinite(policy.minFillMs) && policy.minFillMs > 0,
+  String(policy.minFillMs)
+);
 
 /* ── 9. THE GATE IS REGISTERED (a gate nothing runs is not a gate) ─────────── */
 

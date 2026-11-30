@@ -1,11 +1,11 @@
 import { test, expect } from '@playwright/test';
-import { loginAs } from './helpers/auth';
+import { loginAs, openNextConsole } from './helpers/auth';
 
 /* §FRONTEND-REDESIGN BATCH A — the console SHELL itself. */ 
 /* Two Owner-reported faults are pinned here, plus the workspace menus. */
 test('the rail is fixed, branded, and each workspace shows its OWN menu', async ({ page }) => {
   await loginAs(page, 'Super Admin — Tadii');
-  await page.goto('/?console=next');
+  await openNextConsole(page);
 
   const nav = page.getByRole('navigation', { name: 'Workspace navigation' });
   await expect(nav).toBeVisible({ timeout: 20000 });
@@ -54,7 +54,7 @@ test('the console follows BOTH appearances, and offers the switcher', async ({ p
   await loginAs(page, 'Super Admin — Tadii');
   /* §PHASE 8 — the shared helper now pins the LEGACY shell for the legacy suite, so a console
      spec must ask for the console. */
-  await page.goto('/?console=next');
+  await openNextConsole(page);
 
   const consoleBg = async () => {
     await expect(page.getByRole('navigation', { name: 'Workspace navigation' })).toBeVisible({ timeout: 20000 });
@@ -65,7 +65,7 @@ test('the console follows BOTH appearances, and offers the switcher', async ({ p
     return 0.2126 * parts[0] + 0.7152 * parts[1] + 0.0722 * parts[2];
   };
 
-  await page.goto('/?console=next');
+  await openNextConsole(page);
   await page.evaluate(() => window.localStorage.setItem('mercenta.theme', 'brand-dark'));
   await page.reload();
   const dark = await consoleBg();

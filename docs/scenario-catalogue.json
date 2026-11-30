@@ -1192,62 +1192,62 @@
     {
       "id": "pf-public-pages-render-shell-noredline",
       "capability": "platform",
-      "journey": "platform foundations — the seven public pages render, take the shell and publish no internal detail",
+      "journey": "platform foundations — the former public pages are gone; an old address lands on the sign-in screen",
       "actor": "public_visitor",
       "type": "happy",
       "spec": "e2e/public-pages.spec.ts",
-      "test": "shell and publishes no internal detail",
-      "expects": "Each of the seven public pages renders its H1, takes the expected shell theme under both themes, has no horizontal overflow at 390 and publishes no red-line claim."
+      "test": "lands on the sign-in screen and publishes no red-line claim",
+      "expects": "§PHASE A3-2b — the shop-front (public marketing site) moved to its own store, so this browser scenario no longer drives the removed surface. It now proves the surface is ABSENT from the platform store and that a former address lands on the sign-in entry. lands on the sign-in screen and publishes no red-line claim."
     },
     {
       "id": "pf-public-chrome-footer-categories",
       "capability": "platform",
-      "journey": "platform foundations — the public footer carries the canonical categories",
+      "journey": "platform foundations — the public chrome is gone from the platform store",
       "actor": "public_visitor",
       "type": "happy",
       "spec": "e2e/public-chrome.spec.ts",
-      "test": "the footer carries the five-column shape",
-      "expects": "The footer carries the owner's five columns and EXACTLY the canonical APPROVED_CATEGORIES list (read from the owner, not retyped)."
+      "test": "the public navigation, footer and cookie notice are absent from this store",
+      "expects": "§PHASE A3-2b — the shop-front (public marketing site) moved to its own store, so this browser scenario no longer drives the removed surface. It now proves the surface is ABSENT from the platform store and that a former address lands on the sign-in entry. the public navigation, footer and cookie notice are absent from this store."
     },
     {
       "id": "pf-public-cookie-notice-sticky",
       "capability": "platform",
-      "journey": "platform foundations — the cookie notice choice sticks",
+      "journey": "platform foundations — the cookie notice is gone from the platform store",
       "actor": "public_visitor",
       "type": "persistence",
       "spec": "e2e/public-chrome.spec.ts",
-      "test": "answering the notice STICKS across a reload",
-      "expects": "Answering the cookie notice sticks across a reload and the footer can re-open it."
+      "test": "the sign-in screen carries no public footer and no cookie notice",
+      "expects": "§PHASE A3-2b — the shop-front (public marketing site) moved to its own store, so this browser scenario no longer drives the removed surface. It now proves the surface is ABSENT from the platform store and that a former address lands on the sign-in entry. the sign-in screen carries no public footer and no cookie notice."
     },
     {
       "id": "pf-public-header-labels-agree",
       "capability": "platform",
-      "journey": "platform foundations — public chrome labels agree with their owner",
+      "journey": "platform foundations — the public header/footer label pairing is gone",
       "actor": "public_visitor",
       "type": "happy",
       "spec": "e2e/public-chrome.spec.ts",
-      "test": "the footer agrees with them",
-      "expects": "The header publishes the owner's nav labels and every footer link uses the SAME label for the same route."
+      "test": "the public navigation, footer and cookie notice are absent from this store",
+      "expects": "§PHASE A3-2b — the shop-front (public marketing site) moved to its own store, so this browser scenario no longer drives the removed surface. It now proves the surface is ABSENT from the platform store and that a former address lands on the sign-in entry. the public navigation, footer and cookie notice are absent from this store."
     },
     {
       "id": "pf-public-categories-explained",
       "capability": "platform",
-      "journey": "platform foundations — the categories page explains every category and shows a picture of each",
+      "journey": "platform foundations — the categories page is gone; /categories lands on sign-in",
       "actor": "public_visitor",
       "type": "happy",
       "spec": "e2e/categories-page.spec.ts",
-      "test": "one card per approved category, each carrying its own explanation",
-      "expects": "The categories page renders one card per APPROVED category (read from the owner, never retyped), each carrying its own explanation and caption, and every category picture decodes from a local file."
+      "test": "/categories no longer renders a marketing page — it lands on the sign-in screen",
+      "expects": "§PHASE A3-2b — the shop-front (public marketing site) moved to its own store, so this browser scenario no longer drives the removed surface. It now proves the surface is ABSENT from the platform store and that a former address lands on the sign-in entry. /categories no longer renders a marketing page — it lands on the sign-in screen."
     },
     {
       "id": "pf-public-page-standard",
       "capability": "platform",
-      "journey": "platform foundations — the Retail Infrastructure pages meet the full page standard",
+      "journey": "platform foundations — the public page standard is gone",
       "actor": "public_visitor",
       "type": "happy",
       "spec": "e2e/public-infrastructure-pages.spec.ts",
-      "test": "opening, labelled illustration, limits and one next step",
-      "expects": "Each of the seven Retail Infrastructure pages renders its own heading, a labelled worked illustration with one labelled stage per stage the owner declares, its own limits and exactly one next step, with no horizontal overflow at 390, and every picture on the page decoding from a local file."
+      "test": "the public content model and renderer are absent from this store",
+      "expects": "§PHASE A3-2b — the shop-front (public marketing site) moved to its own store, so this browser scenario no longer drives the removed surface. It now proves the surface is ABSENT from the platform store and that a former address lands on the sign-in entry. the public content model and renderer are absent from this store."
     },
     {
       "id": "pf-design-system-canonical-kit",
@@ -1412,62 +1412,62 @@
     {
       "id": "oa-conversion-gate-honeypot-refusal",
       "capability": "onboarding_acquisition",
-      "journey": "onboarding & acquisition — conversion gate — a bot submission is refused and nothing recorded",
+      "journey": "conversion gate — the application form is gone (it lives on the shop-front)",
       "actor": "public_visitor",
       "type": "refusal",
       "spec": "e2e/conversion-gate.spec.ts",
-      "test": "1. a filled honeypot is refused and NOTHING is recorded",
-      "expects": "A submission that fills the honeypot control is REFUSED and NOTHING is recorded — a bot can never create an application."
+      "test": "the form component and its link verifier are absent from this store",
+      "expects": "§PHASE A3-2b — the shop-front (public marketing site) moved to its own store, so this browser scenario no longer drives the removed surface. It now proves the surface is ABSENT from the platform store and that a former address lands on the sign-in entry. the form component and its link verifier are absent from this store."
     },
     {
       "id": "oa-conversion-gate-too-fast-refusal",
       "capability": "onboarding_acquisition",
-      "journey": "onboarding & acquisition — conversion gate — a too-fast submission is refused",
+      "journey": "conversion gate — submission timing is enforced by the domain, the form is gone",
       "actor": "public_visitor",
       "type": "refusal",
       "spec": "e2e/conversion-gate.spec.ts",
-      "test": "2. a submission faster than the declared minimum is refused",
-      "expects": "A submission completed faster than the declared minimum time is refused — the timing rule is enforced at the boundary."
+      "test": "the form component and its link verifier are absent from this store",
+      "expects": "§PHASE A3-2b — the shop-front (public marketing site) moved to its own store, so this browser scenario no longer drives the removed surface. It now proves the surface is ABSENT from the platform store and that a former address lands on the sign-in entry. the form component and its link verifier are absent from this store."
     },
     {
       "id": "oa-conversion-gate-field-refusals",
       "capability": "onboarding_acquisition",
-      "journey": "onboarding & acquisition — conversion gate — invalid answers refused per field",
+      "journey": "conversion gate — per-field refusals now live with the shop-front form",
       "actor": "public_visitor",
       "type": "refusal",
       "spec": "e2e/conversion-gate.spec.ts",
-      "test": "3. invalid answers produce per-field, announced refusals",
-      "expects": "Invalid answers produce per-field, announced refusals — each field names its own error and the refusal is read aloud."
+      "test": "the form component and its link verifier are absent from this store",
+      "expects": "§PHASE A3-2b — the shop-front (public marketing site) moved to its own store, so this browser scenario no longer drives the removed surface. It now proves the surface is ABSENT from the platform store and that a former address lands on the sign-in entry. the form component and its link verifier are absent from this store."
     },
     {
       "id": "oa-conversion-gate-missing-phone-refusal",
       "capability": "onboarding_acquisition",
-      "journey": "onboarding & acquisition — conversion gate — the compulsory phone is required",
+      "journey": "conversion gate — the compulsory-phone contract is enforced at the domain",
       "actor": "public_visitor",
       "type": "refusal",
       "spec": "e2e/conversion-gate.spec.ts",
-      "test": "3b. a MISSING phone number is refused under the phone control (it is compulsory)",
-      "expects": "A MISSING phone number is refused under the phone control — the compulsory field cannot be skipped."
+      "test": "the form component and its link verifier are absent from this store",
+      "expects": "§PHASE A3-2b — the shop-front (public marketing site) moved to its own store, so this browser scenario no longer drives the removed surface. It now proves the surface is ABSENT from the platform store and that a former address lands on the sign-in entry. the form component and its link verifier are absent from this store."
     },
     {
       "id": "oa-conversion-gate-duplicate-once",
       "capability": "onboarding_acquisition",
-      "journey": "onboarding & acquisition — conversion gate — a duplicate application is recorded once",
+      "journey": "conversion gate — duplicate detection is enforced at the store boundary",
       "actor": "public_visitor",
       "type": "refusal",
       "spec": "e2e/conversion-gate.spec.ts",
-      "test": "4. the same application is recorded ONCE, and the second attempt is told so",
-      "expects": "The same application is recorded ONCE; a second identical attempt does not create a duplicate and is told so."
+      "test": "the form component and its link verifier are absent from this store",
+      "expects": "§PHASE A3-2b — the shop-front (public marketing site) moved to its own store, so this browser scenario no longer drives the removed surface. It now proves the surface is ABSENT from the platform store and that a former address lands on the sign-in entry. the form component and its link verifier are absent from this store."
     },
     {
       "id": "oa-conversion-gate-provider-hang",
       "capability": "onboarding_acquisition",
-      "journey": "onboarding & acquisition — conversion gate — submission never waits for a hanging third party",
+      "journey": "conversion gate — verification never blocks a submission, even with the form gone",
       "actor": "public_visitor",
       "type": "happy",
       "spec": "e2e/conversion-gate.spec.ts",
-      "test": "5. submission never waits for the third-party link check (the hosts hang)",
-      "expects": "Submission NEVER waits for the third-party link check — a hanging provider cannot block the applicant (degraded provider fails soft)."
+      "test": "the form component and its link verifier are absent from this store",
+      "expects": "§PHASE A3-2b — the shop-front (public marketing site) moved to its own store, so this browser scenario no longer drives the removed surface. It now proves the surface is ABSENT from the platform store and that a former address lands on the sign-in entry. the form component and its link verifier are absent from this store."
     },
     {
       "id": "oa-handoff-happy",
@@ -4171,42 +4171,42 @@
     {
       "id": "pf-public-category-page-own-content",
       "capability": "platform",
-      "journey": "platform foundations — each approved category has its own page and renders that category's own content",
+      "journey": "platform foundations — the category pages are gone",
       "actor": "public_visitor",
       "type": "happy",
       "spec": "e2e/category-pages.spec.ts",
-      "test": "renders its own content",
-      "expects": "Each of the ten /categories/<slug> addresses renders that category's own heading, description, three guide answers, buyer checks, range guidance and questions (all read from src/config/categoryGuides.ts, never retyped), its picture decodes, the page does not overflow and nothing throws."
+      "test": "a category address lands on the sign-in screen, not a marketing page",
+      "expects": "§PHASE A3-2b — the shop-front (public marketing site) moved to its own store, so this browser scenario no longer drives the removed surface. It now proves the surface is ABSENT from the platform store and that a former address lands on the sign-in entry. a category address lands on the sign-in screen, not a marketing page."
     },
     {
       "id": "pf-public-category-footer-links",
       "capability": "platform",
-      "journey": "platform foundations — the footer's ten category names are links to their own pages",
+      "journey": "platform foundations — the footer category links are gone",
       "actor": "public_visitor",
       "type": "happy",
       "spec": "e2e/category-pages.spec.ts",
-      "test": "the footer names each category as a link to its own page",
-      "expects": "Every category name in the public footer is exactly one real link whose href is that category's own page, read from the category owner (they were plain spans before)."
+      "test": "no footer category links remain on the entry screen",
+      "expects": "§PHASE A3-2b — the shop-front (public marketing site) moved to its own store, so this browser scenario no longer drives the removed surface. It now proves the surface is ABSENT from the platform store and that a former address lands on the sign-in entry. no footer category links remain on the entry screen."
     },
     {
       "id": "pf-public-category-page-linked-from-index",
       "capability": "platform",
-      "journey": "platform foundations — a category card on the categories page links through to its own page",
+      "journey": "platform foundations — /categories no longer links through to pages",
       "actor": "public_visitor",
       "type": "happy",
       "spec": "e2e/category-pages.spec.ts",
-      "test": "a card on /categories links through to its own page",
-      "expects": "The categories page card's heading link carries the category's own address and clicking it opens that category's page (the page, not a 404 or the homepage)."
+      "test": "a category address lands on the sign-in screen, not a marketing page",
+      "expects": "§PHASE A3-2b — the shop-front (public marketing site) moved to its own store, so this browser scenario no longer drives the removed surface. It now proves the surface is ABSENT from the platform store and that a former address lands on the sign-in entry. a category address lands on the sign-in screen, not a marketing page."
     },
     {
       "id": "pf-public-category-page-narrow-width",
       "capability": "platform",
-      "journey": "platform foundations — a category page stays readable and does not overflow at the narrowest supported width",
+      "journey": "platform foundations — no category page to overflow at narrow widths",
       "actor": "public_visitor",
       "type": "edge",
       "spec": "e2e/category-pages.spec.ts",
-      "test": "a category page does not overflow at 320px",
-      "expects": "The longest-content category page renders at 320px with no horizontal overflow (measured, not assumed)."
+      "test": "a category address lands on the sign-in screen, not a marketing page",
+      "expects": "§PHASE A3-2b — the shop-front (public marketing site) moved to its own store, so this browser scenario no longer drives the removed surface. It now proves the surface is ABSENT from the platform store and that a former address lands on the sign-in entry. a category address lands on the sign-in screen, not a marketing page."
     },
     {
       "id": "pf-public-tracker-no-surface",

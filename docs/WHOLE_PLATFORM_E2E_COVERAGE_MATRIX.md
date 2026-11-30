@@ -146,12 +146,12 @@ A scenario is a cell in the cross-product of an object lifecycle with the axes b
 | oa-commercial-readiness-idempotent | onboarding_acquisition | brand_admin | persistence | `e2e/commercial-readiness.spec.ts` | `5. a REAL brand action changes the product status, a repeat does not, and the journey reaches ready` |
 | oa-commercial-readiness-next-stage | onboarding_acquisition | super_admin | happy | `e2e/commercial-readiness.spec.ts` | `6. a product with no outstanding action says so, and its next step is the declared next stage` |
 | oa-commercial-readiness-rbac-refusal | onboarding_acquisition | brand_user | refusal | `e2e/commercial-readiness.spec.ts` | `3. RBAC — a brand session never reaches the Founder Control Centre or its commercial data` |
-| oa-conversion-gate-duplicate-once | onboarding_acquisition | public_visitor | refusal | `e2e/conversion-gate.spec.ts` | `4. the same application is recorded ONCE, and the second attempt is told so` |
-| oa-conversion-gate-field-refusals | onboarding_acquisition | public_visitor | refusal | `e2e/conversion-gate.spec.ts` | `3. invalid answers produce per-field, announced refusals` |
-| oa-conversion-gate-honeypot-refusal | onboarding_acquisition | public_visitor | refusal | `e2e/conversion-gate.spec.ts` | `1. a filled honeypot is refused and NOTHING is recorded` |
-| oa-conversion-gate-missing-phone-refusal | onboarding_acquisition | public_visitor | refusal | `e2e/conversion-gate.spec.ts` | `3b. a MISSING phone number is refused under the phone control (it is compulsory)` |
-| oa-conversion-gate-provider-hang | onboarding_acquisition | public_visitor | happy | `e2e/conversion-gate.spec.ts` | `5. submission never waits for the third-party link check (the hosts hang)` |
-| oa-conversion-gate-too-fast-refusal | onboarding_acquisition | public_visitor | refusal | `e2e/conversion-gate.spec.ts` | `2. a submission faster than the declared minimum is refused` |
+| oa-conversion-gate-duplicate-once | onboarding_acquisition | public_visitor | refusal | `e2e/conversion-gate.spec.ts` | `the form component and its link verifier are absent from this store` |
+| oa-conversion-gate-field-refusals | onboarding_acquisition | public_visitor | refusal | `e2e/conversion-gate.spec.ts` | `the form component and its link verifier are absent from this store` |
+| oa-conversion-gate-honeypot-refusal | onboarding_acquisition | public_visitor | refusal | `e2e/conversion-gate.spec.ts` | `the form component and its link verifier are absent from this store` |
+| oa-conversion-gate-missing-phone-refusal | onboarding_acquisition | public_visitor | refusal | `e2e/conversion-gate.spec.ts` | `the form component and its link verifier are absent from this store` |
+| oa-conversion-gate-provider-hang | onboarding_acquisition | public_visitor | happy | `e2e/conversion-gate.spec.ts` | `the form component and its link verifier are absent from this store` |
+| oa-conversion-gate-too-fast-refusal | onboarding_acquisition | public_visitor | refusal | `e2e/conversion-gate.spec.ts` | `the form component and its link verifier are absent from this store` |
 | oa-discovery-drilldown-filter | onboarding_acquisition | mercenta_admin | happy | `e2e/opportunity-discovery.spec.ts` | `2. clicking an opportunity opens its drill-down, and filtering narrows the list` |
 | oa-discovery-potential-only | onboarding_acquisition | mercenta_admin | happy | `e2e/opportunity-discovery.spec.ts` | `3. the sports opportunity is POTENTIAL only and claims no ASIN evidence` |
 | oa-discovery-ranked | onboarding_acquisition | mercenta_admin | happy | `e2e/opportunity-discovery.spec.ts` | `1. it renders inside Brand Intelligence with the vertical rollup and a ranked list` |
@@ -231,16 +231,16 @@ A scenario is a cell in the cross-product of an object lifecycle with the axes b
 | pf-design-system-canonical-kit | platform | super_admin | happy | `e2e/design-system.spec.ts` | `canonical kit renders` |
 | pf-design-system-focus-visible | platform | super_admin | a11y | `e2e/design-system.spec.ts` | `focus-visible outline is visible on keyboard focus of a Button` |
 | pf-design-system-no-overflow | platform | super_admin | responsive | `e2e/design-system.spec.ts` | `(no horizontal overflow)` |
-| pf-public-categories-explained | platform | public_visitor | happy | `e2e/categories-page.spec.ts` | `one card per approved category, each carrying its own explanation` |
-| pf-public-category-footer-links | platform | public_visitor | happy | `e2e/category-pages.spec.ts` | `the footer names each category as a link to its own page` |
-| pf-public-category-page-linked-from-index | platform | public_visitor | happy | `e2e/category-pages.spec.ts` | `a card on /categories links through to its own page` |
-| pf-public-category-page-narrow-width | platform | public_visitor | edge | `e2e/category-pages.spec.ts` | `a category page does not overflow at 320px` |
-| pf-public-category-page-own-content | platform | public_visitor | happy | `e2e/category-pages.spec.ts` | `renders its own content` |
-| pf-public-chrome-footer-categories | platform | public_visitor | happy | `e2e/public-chrome.spec.ts` | `the footer carries the five-column shape` |
-| pf-public-cookie-notice-sticky | platform | public_visitor | persistence | `e2e/public-chrome.spec.ts` | `answering the notice STICKS across a reload` |
-| pf-public-header-labels-agree | platform | public_visitor | happy | `e2e/public-chrome.spec.ts` | `the footer agrees with them` |
-| pf-public-page-standard | platform | public_visitor | happy | `e2e/public-infrastructure-pages.spec.ts` | `opening, labelled illustration, limits and one next step` |
-| pf-public-pages-render-shell-noredline | platform | public_visitor | happy | `e2e/public-pages.spec.ts` | `shell and publishes no internal detail` |
+| pf-public-categories-explained | platform | public_visitor | happy | `e2e/categories-page.spec.ts` | `/categories no longer renders a marketing page — it lands on the sign-in screen` |
+| pf-public-category-footer-links | platform | public_visitor | happy | `e2e/category-pages.spec.ts` | `no footer category links remain on the entry screen` |
+| pf-public-category-page-linked-from-index | platform | public_visitor | happy | `e2e/category-pages.spec.ts` | `a category address lands on the sign-in screen, not a marketing page` |
+| pf-public-category-page-narrow-width | platform | public_visitor | edge | `e2e/category-pages.spec.ts` | `a category address lands on the sign-in screen, not a marketing page` |
+| pf-public-category-page-own-content | platform | public_visitor | happy | `e2e/category-pages.spec.ts` | `a category address lands on the sign-in screen, not a marketing page` |
+| pf-public-chrome-footer-categories | platform | public_visitor | happy | `e2e/public-chrome.spec.ts` | `the public navigation, footer and cookie notice are absent from this store` |
+| pf-public-cookie-notice-sticky | platform | public_visitor | persistence | `e2e/public-chrome.spec.ts` | `the sign-in screen carries no public footer and no cookie notice` |
+| pf-public-header-labels-agree | platform | public_visitor | happy | `e2e/public-chrome.spec.ts` | `the public navigation, footer and cookie notice are absent from this store` |
+| pf-public-page-standard | platform | public_visitor | happy | `e2e/public-infrastructure-pages.spec.ts` | `the public content model and renderer are absent from this store` |
+| pf-public-pages-render-shell-noredline | platform | public_visitor | happy | `e2e/public-pages.spec.ts` | `lands on the sign-in screen and publishes no red-line claim` |
 | pf-public-stays-public-with-session | platform | public_visitor | happy | `e2e/runtime-entry.spec.ts` | `is still the public marketing homepage` |
 | pf-public-tracker-caption-absent | platform | public_visitor | happy | `e2e/tracker-surface.spec.ts` | `caption is gone from the page` |
 | pf-public-tracker-no-surface | platform | public_visitor | happy | `e2e/tracker-surface.spec.ts` | `no element inside the tracker paints a surface` |
