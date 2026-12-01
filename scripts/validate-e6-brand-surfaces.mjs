@@ -2272,7 +2272,7 @@ const OPTION_A_TYPECHECK_COVERAGE_SCOPE = new Set([
 /**
  * §PHASE 3 — THE SUPPLY ROUTE + LOGISTICS ESCALATION (2026-10-04).
  *
- * The Founder directed that the platform's 3PL partner is **Delta Fulfillment**
+ * The Founder directed that the platform's 3PL partner is **WePrep**
  * and that the routing to it must be worked out. This phase adds the
  * fulfilment-partner configuration and the deterministic supply-route /
  * fail-closed escalation domain. It touches NO protected path (the DHL+Palletline
@@ -2284,7 +2284,7 @@ const PHASE3_SUPPLY_ROUTE_SCOPE = new Set([
   'src/config/fulfillment.ts',
   'src/lib/fulfillment/',
   /**
-   * §STAGE 2 (2026-10-04) — Delta Fulfillment WIRED IN. The 3PL provider is now
+   * §STAGE 2 (2026-10-04) — WePrep WIRED IN. The 3PL provider is now
    * registered in the Integrations Hub so its mode is authoritative, and its
    * mock-first adapter + both behavioural gates are the phase's surface. A 3PL
    * fulfils, it does not carry — the carrier model stays untouched.

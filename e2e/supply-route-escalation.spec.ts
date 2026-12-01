@@ -6,7 +6,7 @@
  * the running product, on the Mercenta Admin Logistics Hub:
  *
  *   1  the section renders with the operator's own heading;
- *   2  the DECLARED 3PL partner is named (Delta Fulfillment) and is stated to be a
+ *   2  the DECLARED 3PL partner is named (WePrep) and is stated to be a
  *      3PL — it fulfils, it does not carry;
  *   3  the partner's provider mode is stated truthfully (Simulation — never Live);
  *   4  the escalation thresholds are shown as NOT AGREED;
@@ -43,7 +43,7 @@ test.describe('§PHASE 3 Stage 3 — the supply route & 3PL escalation surface',
     await openAdminLogistics(page);
     const partner = page.locator('[data-testid="supply-route-partner"]');
     await expect(partner).toBeVisible({ timeout: 12000 });
-    await expect(partner).toContainText('Delta Fulfillment');
+    await expect(partner).toContainText('WePrep');
     await expect(page.locator(PANEL)).toContainText('3PL — fulfils, does not carry');
   });
 

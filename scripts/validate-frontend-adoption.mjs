@@ -103,6 +103,8 @@ const DECLARED_EDITS = {
     "§WORKSPACE SHELL — `PageHeader` replaced by `ConsolePageHeader`; §PHASE 4 type-scale + radius tokens. Presentation only — no data, layout or behaviour change",
   'screens/admin/BrandCrmView.tsx':
     "§WORKSPACE SHELL — `PageHeader` replaced by `ConsolePageHeader`; §PHASE 4 type-scale + radius tokens. Presentation only — no data, layout or behaviour change",
+  'screens/admin/AdminLogisticsScreen.tsx':
+    "§WEPREP (2026-12-01, owner directive) — the declared 3PL partner is now WePrep: the logistics screen reads the renamed provider id (`modes.weprep`) and labels it (`weprepModeLabel`). Presentation of the same data; no behaviour change",
   'screens/brand/BrandLogisticsScreen.tsx':
     "§WORKSPACE SHELL — `PageHeader` replaced by `ConsolePageHeader`; §PHASE 4 radius tokens. Presentation only — no data, layout or behaviour change",
   'screens/brand/BrandReportsView.tsx':

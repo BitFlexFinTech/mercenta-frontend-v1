@@ -311,12 +311,26 @@ if (baselineOk) {
     'supabase/functions/_shared/proxyRoutes.ts',
     'supabase/functions/spapi/index.ts',
   ];
+  /**
+   * §WEPREP (2026-12-01, owner directive) — NAMED WAIVER, reviewable not implied.
+   * The owner's directive names WePrep (We Prep E-commerce Logistics and Fulfilment
+   * Ltd) as Mercenta's UK 3PL; the declared partner was "Delta Fulfillment". This is
+   * a RENAME across the fulfilment layer: every path below changed ONLY the partner
+   * identity (`delta_fulfillment` → `weprep`, `Delta Fulfillment` → `WePrep`, the
+   * `Delta*` client API identifiers → `WePrep*`) plus the WePrep capability/activation
+   * text in `src/config/fulfillment.ts` (the directive's service list). No migration,
+   * no Edge Function, no price, no seed ROW and no commercial rule changed. Every
+   * OTHER protected path still fails at full strength (grep the renamed files: zero
+   * `delta` identifiers remain outside history).
+   */
+  const WEPREP_WAIVER = ['src/lib/fulfillment/'];
   // `untracked` entries carry git's "?? " prefix — strip it before matching, or the
   // waiver silently misses every new file (a gate that matches nothing is a defect).
   const bare = (p) => p.replace(/^\?\?\s+/, '');
   const waivedBy = (p) => {
     const q = bare(p);
-    return PHASE3_WAIVER.some((w) => (w.endsWith('/') ? q.startsWith(w) : q === w));
+    return PHASE3_WAIVER.some((w) => (w.endsWith('/') ? q.startsWith(w) : q === w)) ||
+      WEPREP_WAIVER.some((w) => (w.endsWith('/') ? q.startsWith(w) : q === w));
   };
   const waived = [...changed, ...deleted, ...untracked].filter(waivedBy);
   for (const p of [...changed]) if (waivedBy(p)) changed.splice(changed.indexOf(p), 1);

@@ -2592,7 +2592,7 @@
     {
       "id": "sl-delta-panel-renders",
       "capability": "commerce_logistics",
-      "journey": "3PL (Delta Fulfillment) — the supply route & escalation surface renders on the admin Logistics Hub",
+      "journey": "3PL (WePrep) — the supply route & escalation surface renders on the admin Logistics Hub",
       "actor": "mercenta_admin",
       "type": "happy",
       "spec": "e2e/supply-route-escalation.spec.ts",
@@ -2602,17 +2602,17 @@
     {
       "id": "sl-delta-partner-named-not-carrier",
       "capability": "commerce_logistics",
-      "journey": "3PL (Delta Fulfillment) — the declared partner is named and is stated to be a 3PL, not a carrier",
+      "journey": "3PL (WePrep) — the declared partner is named and is stated to be a 3PL, not a carrier",
       "actor": "mercenta_admin",
       "type": "happy",
       "spec": "e2e/supply-route-escalation.spec.ts",
       "test": "2. the declared 3PL partner is named and stated as a 3PL (fulfils, does not carry)",
-      "expects": "The declared 3PL partner is named (Delta Fulfillment) and is stated to be a 3PL that FULFILS but does NOT carry — goods still move on DHL and Palletline."
+      "expects": "The declared 3PL partner is named (WePrep) and is stated to be a 3PL that FULFILS but does NOT carry — goods still move on DHL and Palletline."
     },
     {
       "id": "sl-delta-partner-mode-truthful",
       "capability": "commerce_logistics",
-      "journey": "3PL (Delta Fulfillment) — the partner's provider mode is stated truthfully",
+      "journey": "3PL (WePrep) — the partner's provider mode is stated truthfully",
       "actor": "mercenta_admin",
       "type": "refusal",
       "spec": "e2e/supply-route-escalation.spec.ts",
@@ -2622,7 +2622,7 @@
     {
       "id": "sl-delta-thresholds-not-agreed",
       "capability": "commerce_logistics",
-      "journey": "3PL (Delta Fulfillment) — the escalation thresholds are shown as not agreed",
+      "journey": "3PL (WePrep) — the escalation thresholds are shown as not agreed",
       "actor": "mercenta_admin",
       "type": "boundary",
       "spec": "e2e/supply-route-escalation.spec.ts",
@@ -2632,7 +2632,7 @@
     {
       "id": "sl-delta-escalation-fails-closed",
       "capability": "commerce_logistics",
-      "journey": "3PL (Delta Fulfillment) — the escalation decision fails closed to human review",
+      "journey": "3PL (WePrep) — the escalation decision fails closed to human review",
       "actor": "mercenta_admin",
       "type": "refusal",
       "spec": "e2e/supply-route-escalation.spec.ts",
@@ -2642,7 +2642,7 @@
     {
       "id": "sl-delta-unknown-fields-named",
       "capability": "commerce_logistics",
-      "journey": "3PL (Delta Fulfillment) — unrecorded fields are named as unknown, with the derivation stated",
+      "journey": "3PL (WePrep) — unrecorded fields are named as unknown, with the derivation stated",
       "actor": "mercenta_admin",
       "type": "happy",
       "spec": "e2e/supply-route-escalation.spec.ts",
@@ -2652,7 +2652,7 @@
     {
       "id": "sl-delta-no-false-live-claim",
       "capability": "commerce_logistics",
-      "journey": "3PL (Delta Fulfillment) — the panel makes no false live claim",
+      "journey": "3PL (WePrep) — the panel makes no false live claim",
       "actor": "mercenta_admin",
       "type": "refusal",
       "spec": "e2e/supply-route-escalation.spec.ts",
@@ -2662,7 +2662,7 @@
     {
       "id": "sl-delta-no-horizontal-overflow",
       "capability": "commerce_logistics",
-      "journey": "3PL (Delta Fulfillment) — no horizontal overflow at desktop or mobile",
+      "journey": "3PL (WePrep) — no horizontal overflow at desktop or mobile",
       "actor": "mercenta_admin",
       "type": "responsive",
       "spec": "e2e/supply-route-escalation.spec.ts",

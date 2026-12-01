@@ -207,7 +207,7 @@ export function AdminLogisticsScreen({ onOpenIntegrations }: { onOpenIntegration
       partnerName: partner.name,
       partnerRole: partner.role === '3pl' ? '3PL — fulfils, does not carry' : partner.role,
       partnerCapability: partner.capability.label,
-      deltaModeLabel: INTEGRATION_MODE_LABELS[modes.delta_fulfillment],
+      weprepModeLabel: INTEGRATION_MODE_LABELS[modes.weprep],
       maxDirectDaysLabel:
         thresholds.maxDirectDoorToFcDays === null ? 'Not agreed' : String(thresholds.maxDirectDoorToFcDays),
       minPoFreqLabel:
@@ -230,7 +230,7 @@ export function AdminLogisticsScreen({ onOpenIntegrations }: { onOpenIntegration
       reasons: result.reasons,
       unknowns: route.unknowns,
     };
-  }, [shipments, brands, routeConsignmentId, modes.delta_fulfillment]);
+  }, [shipments, brands, routeConsignmentId, modes.weprep]);
 
   const poDocSummaries = useMemo(() => {
     const queue = pos.filter(documentsAwaitingDownload);

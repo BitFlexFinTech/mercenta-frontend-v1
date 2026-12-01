@@ -1,9 +1,9 @@
 /**
- * §PHASE 3 — DELTA FULFILLMENT adapter (live client).
+ * §PHASE 3 — WEPREP adapter (live client).
  *
- * Delta Fulfillment is Mercenta's **3PL partner** (`src/config/fulfillment.ts`).
+ * WePrep is Mercenta's **3PL partner** (`src/config/fulfillment.ts`).
  * A 3PL is a FULFILMENT partner, NOT a carrier: DHL and Palletline move goods,
- * Delta Fulfillment would HOLD and handle them (UK warehousing, an inventory
+ * WePrep would HOLD and handle them (UK warehousing, an inventory
  * buffer, consolidation, pick/pack and the final-mile hand-off). That is why this
  * adapter lives under `src/lib/fulfillment/` and not with the carriers, and why
  * adding it does NOT touch the `CarrierId` list or the DHL+Palletline lane rule.
@@ -13,23 +13,23 @@
  * the connection. This module refuses to run against a disconnected or
  * sandbox-only connection. Transport is injectable for automated tests; in
  * production it POSTs through the server-side Edge Function proxy, which holds the
- * encrypted credentials and calls Delta Fulfillment's API. The wire format is
+ * encrypted credentials and calls WePrep's API. The wire format is
  * deliberately centralised here so only this file changes when the real contract
  * is confirmed.
  */
 import type { FetchLike } from '@/lib/spapi/client';
 
-export interface DeltaFulfillmentCredentials {
-  /** Secret-store reference holding the real Delta Fulfillment credential. */
+export interface WePrepCredentials {
+  /** Secret-store reference holding the real WePrep credential. */
   secretRef: string;
-  /** Delta Fulfillment account/site id (non-secret operational metadata). */
+  /** WePrep account/site id (non-secret operational metadata). */
   accountId?: string;
   /** False while the Integrations connect only completed in sandbox mode. */
   verified: boolean;
 }
 
-/** Inbound lifecycle: goods arriving INTO Delta Fulfillment's UK warehouse. */
-export type DeltaInboundMilestone =
+/** Inbound lifecycle: goods arriving INTO WePrep's UK warehouse. */
+export type WePrepInboundMilestone =
   | 'receipt_created'
   | 'in_transit_to_3pl'
   | 'received_at_3pl'
@@ -37,10 +37,10 @@ export type DeltaInboundMilestone =
   | 'on_hold'
   | 'rejected';
 
-export interface DeltaInboundReceiptInput {
+export interface WePrepInboundReceiptInput {
   /** Internal Mercenta reference (the shipment id / PO number). */
   reference: string;
-  /** Delta Fulfillment warehouse the goods are consigned to, when declared. */
+  /** WePrep warehouse the goods are consigned to, when declared. */
   warehouse?: string;
   /** Number of units (or the unit count on the pallet(s)). */
   units: number;
@@ -48,7 +48,7 @@ export interface DeltaInboundReceiptInput {
   expectedDate?: string;
 }
 
-export interface DeltaInboundReceiptResult {
+export interface WePrepInboundReceiptResult {
   ok: boolean;
   receiptNumber?: string;
   /** 'created' means the inbound receipt note is available. */
@@ -56,9 +56,9 @@ export interface DeltaInboundReceiptResult {
   error?: string;
 }
 
-export interface DeltaInboundReceiptStatusResult {
+export interface WePrepInboundReceiptStatusResult {
   ok: boolean;
-  milestone?: DeltaInboundMilestone;
+  milestone?: WePrepInboundMilestone;
   /** True while the warehouse holds the receipt for review (quarantine / over/short). */
   onHold?: boolean;
   exceptionReason?: string;
@@ -68,7 +68,7 @@ export interface DeltaInboundReceiptStatusResult {
 }
 
 /** The UK inventory buffer held for a SKU (never a channel figure). */
-export interface DeltaInventoryLevelResult {
+export interface WePrepInventoryLevelResult {
   ok: boolean;
   sku?: string;
   onHandUnits?: number;
@@ -78,7 +78,7 @@ export interface DeltaInventoryLevelResult {
 }
 
 /** Outbound lifecycle: goods leaving the 3PL for the channel's fulfilment centre. */
-export type DeltaDispatchMilestone =
+export type WePrepDispatchMilestone =
   | 'dispatch_created'
   | 'allocated'
   | 'picked'
@@ -87,7 +87,7 @@ export type DeltaDispatchMilestone =
   | 'delivered_to_fc'
   | 'exception';
 
-export interface DeltaDispatchInput {
+export interface WePrepDispatchInput {
   /** Internal Mercenta reference (the PO number the dispatch fulfils). */
   reference: string;
   sku: string;
@@ -96,7 +96,7 @@ export interface DeltaDispatchInput {
   destinationFc?: string;
 }
 
-export interface DeltaDispatchResult {
+export interface WePrepDispatchResult {
   ok: boolean;
   dispatchNumber?: string;
   /** 'created' means the pick/pack note + hand-off manifest are available. */
@@ -104,9 +104,9 @@ export interface DeltaDispatchResult {
   error?: string;
 }
 
-export interface DeltaDispatchStatusResult {
+export interface WePrepDispatchStatusResult {
   ok: boolean;
-  milestone?: DeltaDispatchMilestone;
+  milestone?: WePrepDispatchMilestone;
   estimatedDelivery?: string;
   /** True when the warehouse flags an exception requiring Mercenta attention. */
   exception?: boolean;
@@ -114,9 +114,9 @@ export interface DeltaDispatchStatusResult {
   error?: string;
 }
 
-export interface DeltaFulfillmentInvoiceResult {
+export interface WePrepInvoiceResult {
   ok: boolean;
-  /** What Delta Fulfillment charged MERCENTA — never what the brand was charged. */
+  /** What WePrep charged MERCENTA — never what the brand was charged. */
   fulfilmentCostGbp?: number;
   invoiceNumber?: string;
   error?: string;
@@ -131,21 +131,21 @@ const defaultFetch: FetchLike = async (url, init) => {
   return { ok: res.ok, status: res.status, json: () => res.json() };
 };
 
-export function createDeltaFulfillmentClient(
-  getCredentials: () => DeltaFulfillmentCredentials | null,
+export function createWePrepClient(
+  getCredentials: () => WePrepCredentials | null,
   edgeFunctionBase: string,
   transport: FetchLike = defaultFetch
 ) {
-  function requireCredentials(): DeltaFulfillmentCredentials {
+  function requireCredentials(): WePrepCredentials {
     const creds = getCredentials();
     if (!creds) {
       throw new Error(
-        'Delta Fulfillment is not connected. Ask your admin to enable it in Integration Settings.'
+        'WePrep is not connected. Ask your admin to enable it in Integration Settings.'
       );
     }
     if (!creds.verified) {
       throw new Error(
-        'Delta Fulfillment connection is sandbox-only — complete a live connect to book real receipts and dispatches.'
+        'WePrep connection is sandbox-only — complete a live connect to book real receipts and dispatches.'
       );
     }
     return creds;
@@ -155,10 +155,10 @@ export function createDeltaFulfillmentClient(
   return {
     /** Book an inbound receipt and generate the receipt note. */
     async createInboundReceipt(
-      input: DeltaInboundReceiptInput
-    ): Promise<DeltaInboundReceiptResult> {
+      input: WePrepInboundReceiptInput
+    ): Promise<WePrepInboundReceiptResult> {
       const creds = requireCredentials();
-      const res = await transport(`${edgeFunctionBase}/delta-fulfillment/inbound-receipts`, {
+      const res = await transport(`${edgeFunctionBase}/weprep/inbound-receipts`, {
         method: 'POST',
         headers: { 'X-Secret-Ref': creds.secretRef },
         body: { ...input, accountId: creds.accountId },
@@ -179,16 +179,16 @@ export function createDeltaFulfillmentClient(
     /** Read the current inbound milestone for a receipt. */
     async getInboundReceiptStatus(
       receiptNumber: string
-    ): Promise<DeltaInboundReceiptStatusResult> {
+    ): Promise<WePrepInboundReceiptStatusResult> {
       const creds = requireCredentials();
       const res = await transport(
-        `${edgeFunctionBase}/delta-fulfillment/inbound-receipts/${encodeURIComponent(
+        `${edgeFunctionBase}/weprep/inbound-receipts/${encodeURIComponent(
           receiptNumber
         )}`,
         { method: 'GET', headers: { 'X-Secret-Ref': creds.secretRef } }
       );
       const body = (await res.json()) as {
-        milestone?: DeltaInboundMilestone;
+        milestone?: WePrepInboundMilestone;
         onHold?: boolean;
         exceptionReason?: string;
         receivedUnits?: number;
@@ -205,10 +205,10 @@ export function createDeltaFulfillmentClient(
     },
 
     /** Read the UK inventory buffer held for a SKU. */
-    async getInventoryLevel(sku: string): Promise<DeltaInventoryLevelResult> {
+    async getInventoryLevel(sku: string): Promise<WePrepInventoryLevelResult> {
       const creds = requireCredentials();
       const res = await transport(
-        `${edgeFunctionBase}/delta-fulfillment/inventory/${encodeURIComponent(sku)}`,
+        `${edgeFunctionBase}/weprep/inventory/${encodeURIComponent(sku)}`,
         { method: 'GET', headers: { 'X-Secret-Ref': creds.secretRef } }
       );
       const body = (await res.json()) as {
@@ -229,9 +229,9 @@ export function createDeltaFulfillmentClient(
     },
 
     /** Create an outbound dispatch (pick/pack + hand-off) to the channel's FC. */
-    async createDispatch(input: DeltaDispatchInput): Promise<DeltaDispatchResult> {
+    async createDispatch(input: WePrepDispatchInput): Promise<WePrepDispatchResult> {
       const creds = requireCredentials();
-      const res = await transport(`${edgeFunctionBase}/delta-fulfillment/dispatches`, {
+      const res = await transport(`${edgeFunctionBase}/weprep/dispatches`, {
         method: 'POST',
         headers: { 'X-Secret-Ref': creds.secretRef },
         body: { ...input, accountId: creds.accountId },
@@ -250,16 +250,16 @@ export function createDeltaFulfillmentClient(
     },
 
     /** Read the current outbound milestone for a dispatch. */
-    async getDispatchStatus(dispatchNumber: string): Promise<DeltaDispatchStatusResult> {
+    async getDispatchStatus(dispatchNumber: string): Promise<WePrepDispatchStatusResult> {
       const creds = requireCredentials();
       const res = await transport(
-        `${edgeFunctionBase}/delta-fulfillment/dispatches/${encodeURIComponent(
+        `${edgeFunctionBase}/weprep/dispatches/${encodeURIComponent(
           dispatchNumber
         )}`,
         { method: 'GET', headers: { 'X-Secret-Ref': creds.secretRef } }
       );
       const body = (await res.json()) as {
-        milestone?: DeltaDispatchMilestone;
+        milestone?: WePrepDispatchMilestone;
         estimatedDelivery?: string;
         exception?: boolean;
         exceptionReason?: string;
@@ -276,15 +276,15 @@ export function createDeltaFulfillmentClient(
     },
 
     /**
-     * The fulfilment invoice for a dispatch. This is what Delta Fulfillment
+     * The fulfilment invoice for a dispatch. This is what WePrep
      * charged MERCENTA; it is never what the brand was charged.
      */
     async getFulfillmentInvoice(
       dispatchNumber: string
-    ): Promise<DeltaFulfillmentInvoiceResult> {
+    ): Promise<WePrepInvoiceResult> {
       const creds = requireCredentials();
       const res = await transport(
-        `${edgeFunctionBase}/delta-fulfillment/dispatches/${encodeURIComponent(
+        `${edgeFunctionBase}/weprep/dispatches/${encodeURIComponent(
           dispatchNumber
         )}/invoice`,
         { method: 'GET', headers: { 'X-Secret-Ref': creds.secretRef } }
@@ -305,4 +305,4 @@ export function createDeltaFulfillmentClient(
 }
 
 /** Type-identity helper so call sites can name the client shape. */
-export type DeltaFulfillmentClient = ReturnType<typeof createDeltaFulfillmentClient>;
+export type WePrepClient = ReturnType<typeof createWePrepClient>;

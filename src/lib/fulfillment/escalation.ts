@@ -5,9 +5,9 @@
  * WHAT IT DECIDES
  * ---------------
  * Whether a product's route should ship **direct to the channel's fulfilment
- * centre**, or whether a **3PL (Delta Fulfillment) / UK inventory buffer /
+ * centre**, or whether a **3PL (WePrep) / UK inventory buffer /
  * consolidation** route MAY be appropriate — and, when it escalates, it NAMES
- * the declared partner (Delta Fulfillment). See `src/config/fulfillment.ts`.
+ * the declared partner (WePrep). See `src/config/fulfillment.ts`.
  *
  * FAIL CLOSED — THE CARDINAL RULE
  * -------------------------------

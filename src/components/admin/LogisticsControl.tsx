@@ -650,13 +650,13 @@ export function LogisticsControl({
 
       {/* ── §PHASE 3 STAGE 3 — SUPPLY ROUTE & 3PL ESCALATION ─────────────────
           The Phase 3 route model and the fail-closed escalation engine, surfaced
-          for the operator: the declared 3PL partner (Delta Fulfillment), the
+          for the operator: the declared 3PL partner (WePrep), the
           escalation posture, and — per consignment — the derived route and the
           decision. A 3PL fulfils, it does not carry, so this sits beside the
           carrier configuration without changing the carrier model. */}
       <WorkspaceSection
         title="Supply route & 3PL escalation"
-        description="The declared supply route for a consignment and whether a UK inventory buffer / 3PL (Delta Fulfillment) route may be appropriate. Fail-closed: while the escalation thresholds are not agreed, every decision routes to human review and no 3PL is recommended."
+        description="The declared supply route for a consignment and whether a UK inventory buffer / 3PL (WePrep) route may be appropriate. Fail-closed: while the escalation thresholds are not agreed, every decision routes to human review and no 3PL is recommended."
         domain="logistics"
       >
         <SupplyRouteEscalationPanel consignments={routeConsignments} loading={logisticsPending} />

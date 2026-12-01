@@ -5,7 +5,7 @@
  *
  * WHY THIS EXISTS
  * ---------------
- * The Founder directed (2026-10-04) that the platform's 3PL partner is **Delta
+ * The Founder directed (2026-10-04) that the platform's 3PL partner is **WePrep
  * Fulfillment** and that the back-end routing to it must be worked out. Two
  * Phase 3 rows were `not_started`: `phase3-supply-route-profile` and
  * `phase3-logistics-escalation-engine`. This gate DRIVES the shipped modules
@@ -16,11 +16,11 @@
  *     missing component instead of reporting it as unknown;
  *   · the escalation engine stops failing CLOSED — i.e. recommends a 3PL when the
  *     thresholds are NOT AGREED, or when the route/frequency is unknown;
- *   · the escalation stops naming the declared 3PL partner **Delta Fulfillment**;
+ *   · the escalation stops naming the declared 3PL partner **WePrep**;
  *   · a universal maximum-lead-time rule is invented (a real number where the
  *     business has agreed none).
  *
- * §STAGE 2 (2026-10-04) — Delta Fulfillment is now WIRED IN. This gate also fails
+ * §STAGE 2 (2026-10-04) — WePrep is now WIRED IN. This gate also fails
  * if the 3PL provider stops being authoritative in the Integrations Hub (registry
  * card / order / meta), if its provider-mode resolution stops being `simulation`,
  * if the mock-first factory stops returning the MOCK client with no credentials,
@@ -64,7 +64,7 @@ import {
 import {
   FULFILLMENT_PARTNERS, FULFILLMENT_ESCALATION_THRESHOLDS, DECLARED_3PL_PARTNER, getFulfillmentPartner,
 } from '@/config/fulfillment';
-import { createDeltaFulfillmentClientForConnection } from '@/lib/fulfillment/index';
+import { createWePrepClientForConnection } from '@/lib/fulfillment/index';
 import {
   defaultIntegrationMode, INTEGRATION_ORDER, INTEGRATION_META, INTEGRATION_REGISTRY,
 } from '@/integrations/registry';
@@ -98,7 +98,7 @@ const unknownRoute = evaluateLogisticsEscalation({ route: missingTransit, poFreq
 let undeclaredRefused = false;
 try { getFulfillmentPartner('acme_3pl'); } catch { undeclaredRefused = true; }
 
-const deltaSeam = createDeltaFulfillmentClientForConnection({
+const deltaSeam = createWePrepClientForConnection({
   credentials: null, edgeFunctionBase: '/functions/v1',
 });
 
@@ -118,11 +118,11 @@ console.log('__RESULT__' + JSON.stringify({
   partners: FULFILLMENT_PARTNERS, declared: DECLARED_3PL_PARTNER,
   canonicalThresholds: FULFILLMENT_ESCALATION_THRESHOLDS, undeclaredRefused,
   partner: getFulfillmentPartner(DECLARED_3PL_PARTNER),
-  deltaRegistry: !!INTEGRATION_REGISTRY.delta_fulfillment,
-  deltaInOrder: INTEGRATION_ORDER.includes('delta_fulfillment'),
-  deltaMeta: INTEGRATION_META.delta_fulfillment,
-  deltaInitial: INITIAL_INTEGRATIONS.delta_fulfillment,
-  deltaMode: defaultIntegrationMode('delta_fulfillment'),
+  weprepRegistry: !!INTEGRATION_REGISTRY.weprep,
+  weprepInOrder: INTEGRATION_ORDER.includes('weprep'),
+  weprepMeta: INTEGRATION_META.weprep,
+  deltaInitial: INITIAL_INTEGRATIONS.weprep,
+  weprepMode: defaultIntegrationMode('weprep'),
   deltaSeamMode: deltaSeam.mode,
   deltaMethods: Object.keys(deltaSeam.client),
   intlRoute, ukRoute, intlDecision,
@@ -184,15 +184,15 @@ check('an UNKNOWN route is routed to REVIEW even with agreed thresholds',
 check('an UNKNOWN purchase-order frequency is routed to REVIEW',
   r.noFreq.decision === 'review', JSON.stringify(r.noFreq));
 
-/* ── 3. Delta Fulfillment is the declared 3PL partner ───────────────────── */
-check('escalating NAMES the declared 3PL partner (Delta Fulfillment)',
-  r.escalate.decision === 'escalate_to_3pl' && r.escalate.partnerName === 'Delta Fulfillment',
+/* ── 3. WePrep is the declared 3PL partner ───────────────────── */
+check('escalating NAMES the declared 3PL partner (WePrep)',
+  r.escalate.decision === 'escalate_to_3pl' && r.escalate.partnerName === 'WePrep',
   JSON.stringify(r.escalate));
-check('the escalation partner id is delta_fulfillment',
-  r.escalate.partnerId === 'delta_fulfillment', `got ${r.escalate.partnerId}`);
+check('the escalation partner id is weprep',
+  r.escalate.partnerId === 'weprep', `got ${r.escalate.partnerId}`);
 check('a short, frequent route stays DIRECT (no partner)',
   r.direct.decision === 'direct_to_fc' && r.direct.partnerId === null, JSON.stringify(r.direct));
-check('DECLARED_3PL_PARTNER is delta_fulfillment', r.declared === 'delta_fulfillment', `got ${r.declared}`);
+check('DECLARED_3PL_PARTNER is weprep', r.declared === 'weprep', `got ${r.declared}`);
 check('the partner is a 3PL, owned by Mercenta (never the brand)',
   r.partner.role === '3pl' && r.partner.relationshipOwner === 'mercenta', JSON.stringify(r.partner));
 check('an UNDECLARED partner id is REFUSED, never defaulted', r.undeclaredRefused === true);
@@ -209,21 +209,21 @@ check('the engine reads INJECTABLE thresholds (not a hard-coded number)',
   /thresholds\s*:\s*FulfillmentEscalationThresholds/.test(escSrc),
   'the injectable thresholds parameter is missing');
 const cfgSrc = read('src/config/fulfillment.ts');
-check('the config declares Delta Fulfillment as a 3PL',
-  /'delta_fulfillment'/.test(cfgSrc) && /role:\s*'3pl'/.test(cfgSrc));
+check('the config declares WePrep as a 3PL',
+  /'weprep'/.test(cfgSrc) && /role:\s*'3pl'/.test(cfgSrc));
 
-/* ── 6. Delta Fulfillment is wired in as the authoritative 3PL provider ──── */
-check('Delta Fulfillment is registered in the Integrations Hub registry',
-  r.deltaRegistry === true);
-check('delta_fulfillment is in INTEGRATION_ORDER (rendered by the wizard)',
-  r.deltaInOrder === true);
+/* ── 6. WePrep is wired in as the authoritative 3PL provider ──── */
+check('WePrep is registered in the Integrations Hub registry',
+  r.weprepRegistry === true);
+check('weprep is in INTEGRATION_ORDER (rendered by the wizard)',
+  r.weprepInOrder === true);
 check('its Hub meta is logistics + simulation (the authoritative mode)',
-  r.deltaMeta?.category === 'logistics' && r.deltaMeta?.defaultMode === 'simulation',
-  JSON.stringify(r.deltaMeta));
+  r.weprepMeta?.category === 'logistics' && r.weprepMeta?.defaultMode === 'simulation',
+  JSON.stringify(r.weprepMeta));
 check('it starts disconnected (never pre-connected)',
   r.deltaInitial?.status === 'disconnected', JSON.stringify(r.deltaInitial));
 check('the canonical provider-mode resolution is `simulation` (never unknown/not_registered)',
-  r.deltaMode === 'simulation', `got ${r.deltaMode}`);
+  r.weprepMode === 'simulation', `got ${r.weprepMode}`);
 check('the mock-first factory returns the MOCK client with NO credentials',
   r.deltaSeamMode === 'mock', `got ${r.deltaSeamMode}`);
 check('the client seam exposes the 3PL operations (inbound, inventory, dispatch, invoice)',
@@ -231,13 +231,13 @@ check('the client seam exposes the 3PL operations (inbound, inventory, dispatch,
     'getDispatchStatus', 'getFulfillmentInvoice'].every((m) => r.deltaMethods.includes(m)),
   JSON.stringify(r.deltaMethods));
 
-/* ── 7. source guards for the Delta adapter ─────────────────────────────── */
+/* ── 7. source guards for the WePrep adapter ─────────────────────────────── */
 const idxSrc = read('src/lib/fulfillment/index.ts');
 check('the factory refuses a `mock:` secretRef for the live path',
-  /isMockDeltaSecret\(credentials\.secretRef\)/.test(idxSrc));
+  /isMockWePrepSecret\(credentials\.secretRef\)/.test(idxSrc));
 const deltaClientSrc = read('src/lib/fulfillment/client.ts');
-check('the live client talks through the delta-fulfillment Edge Function path',
-  /delta-fulfillment\//.test(deltaClientSrc));
+check('the live client talks through the weprep Edge Function path',
+  /weprep\//.test(deltaClientSrc));
 check('a 3PL fulfils — the adapter imports no carrier lane choice',
   !/from ['"]@\/config\/shipping['"]/.test(deltaClientSrc) &&
     !/chooseCarrier\s*\(/.test(deltaClientSrc));
@@ -265,7 +265,7 @@ check('the surface derives + decides through the ONE domain (no private arithmet
 check('the surface reads the partner + thresholds from the config (no hardcoded name/number)',
   /getFulfillmentPartner\(DECLARED_3PL_PARTNER\)/.test(panelSrc) &&
     /FULFILLMENT_ESCALATION_THRESHOLDS/.test(panelSrc) &&
-    !/'Delta Fulfillment'/.test(panelSrc));
+    !/'WePrep'/.test(panelSrc));
 check('the surface renders the decision, the reasons, the unknowns and the partner mode',
   /data-testid="supply-route-decision"/.test(panelSrc) &&
     /data-testid="supply-route-reasons"/.test(panelSrc) &&

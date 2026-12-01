@@ -73,7 +73,7 @@ export interface AdminRouteEvaluation {
   partnerName: string;
   partnerRole: string;
   partnerCapability: string;
-  deltaModeLabel: string;
+  weprepModeLabel: string;
   maxDirectDaysLabel: string;
   minPoFreqLabel: string;
   thresholdsBasis: string;
@@ -392,7 +392,7 @@ export function AdminLogisticsView({
 
           <SectionCard
             title="Supply route & 3PL escalation"
-            description={`${routeEvaluation.partnerName} (${routeEvaluation.partnerRole}) · ${routeEvaluation.deltaModeLabel}`}
+            description={`${routeEvaluation.partnerName} (${routeEvaluation.partnerRole}) · ${routeEvaluation.weprepModeLabel}`}
           >
             <div className="space-y-3" data-testid="supply-route-escalation">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-ds-label">
