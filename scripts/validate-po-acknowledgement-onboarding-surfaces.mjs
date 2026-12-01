@@ -285,8 +285,11 @@ test(
 );
 test(
   'the wizard passes the acknowledgement EXPLICITLY (never assumed)',
-  /completeOnboarding\(\{ poRulesAcknowledged: guidanceAck \}\)/.test(WIZARD) &&
-    /completeOnboarding: \(opts\?: \{ poRulesAcknowledged\?: boolean \}\) => void/.test(CTX)
+  // §W-2 (2026-12-01) REPOINTED, not weakened: the call became multi-line when it
+  // gained the fulfilment-arrangement field, but the ack is still passed explicitly.
+  /completeOnboarding\(\s*\{\s*poRulesAcknowledged:\s*guidanceAck/.test(WIZARD) &&
+    /fulfillmentArrangement:/.test(WIZARD) &&
+    /completeOnboarding: \(opts\?: \s*\{[\s\S]*?poRulesAcknowledged\?: boolean[\s\S]*?fulfillmentArrangement\?: string[\s\S]*?\}\) => void/.test(CTX)
 );
 test(
   'the wizard’s guidance step is the REQUIRED step that sets it',

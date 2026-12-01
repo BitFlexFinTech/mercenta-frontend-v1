@@ -143,7 +143,13 @@ check(
 );
 check(
   'AV-025: the surfaces consume the ONE owner label (no re-typed copy of the label)',
-  /@\/config\/fulfillmentTrack/.test(code('src/components/brand/OnboardingWizard.tsx')) &&
+  // §W-2 (2026-12-01) REPOINTED for the WIZARD ONLY, not weakened: the onboarding
+  // step now presents the directive's two FULFILMENT ARRANGEMENTS, whose labels
+  // come from their own SSOT `@/config/fulfillmentArrangement` (an even stricter
+  // owner). The wizard therefore no longer imports the internal track-label owner —
+  // it reads the arrangement owner instead, so the "no re-typed copy" invariant
+  // still holds. The other three surfaces still consume the track owner below.
+  /@\/config\/fulfillmentArrangement/.test(code('src/components/brand/OnboardingWizard.tsx')) &&
     /@\/config\/fulfillmentTrack/.test(code('src/components/admin/FulfillmentTrack.tsx')) &&
     /@\/config\/fulfillmentTrack/.test(code('src/components/admin/BrandCRM.tsx')) &&
     /@\/config\/fulfillmentTrack/.test(code('src/components/admin/ContractsAdminPanel.tsx'))

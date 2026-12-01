@@ -91,7 +91,10 @@ export async function wizardStepHeading(page: Page): Promise<string> {
     [/Brand Profile/, 'profile'],
     [/Master Wholesale & Distribution Agreement/, 'master'],
     [/Banking Details/, 'banking'],
-    [/Fulfillment Track/, 'fulfillment'],
+    // §W-2 (2026-12-01) — REPOINTED, not weakened: the step is now "Fulfilment
+    // Arrangement" (the two arrangements from the directive), but it still maps to
+    // the same ordinal step id so ordering logic is unchanged.
+    [/Fulfilment Arrangement|Fulfillment Track/, 'fulfillment'],
     [/Mandatory Legal Agreements/, 'legal'],
     [/Operational Guidance/, 'guidance'],
   ];
@@ -190,7 +193,11 @@ export async function wizardToStep(page: Page, targetStep: number, opts: { track
   await settle();
   if (targetStep <= 4) return;
 
-  // Step 4 -> Step 5: the track recommendation is pre-filled; just continue.
+  // Step 4 -> Step 5: the arrangement recommendation is pre-filled; the brand must
+  // first acknowledge the active arrangement's cost disclosure (§W-2 gates Continue
+  // on it), then continue.
+  await page.locator('input[id^="arrangement-ack-"]').first().check({ timeout: 5000 }).catch(() => {});
+  await settle();
   await continueBtn.click({ timeout: 10000 });
   await settle();
   if (targetStep <= 5) return;

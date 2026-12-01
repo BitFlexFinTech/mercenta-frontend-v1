@@ -324,13 +324,33 @@ if (baselineOk) {
    * `delta` identifiers remain outside history).
    */
   const WEPREP_WAIVER = ['src/lib/fulfillment/'];
+  /**
+   * §W-2 (2026-12-01, owner directive) — NAMED WAIVER, reviewable not implied.
+   * The W-2 slice of the WePrep programme makes the two FULFILMENT ARRANGEMENTS
+   * real in onboarding (Mercenta-managed via WePrep vs brand-managed direct to
+   * Amazon) with cost disclosure, selection recording + audit, and admin
+   * enable/disable/change. EXACTLY two protected paths change, bound to the
+   * directive:
+   *   · `src/data/demoStore.ts`  adds the arrangement-availability + per-brand
+   *     arrangement STORE with audit (new functions; the existing `setBrandTrack`
+   *     and `renameBrand` are preserved byte-for-byte).
+   *   · `src/lib/onboarding/onboardingLifecycle.ts` adds the audited
+   *     `selectFulfillmentArrangement` domain writer (no existing mutator changes).
+   * EVERY other protected path still fails at full strength; new functions only,
+   * no seed/price/migration/commercial-rule change.
+   */
+  const W2_WAIVER = [
+    'src/data/demoStore.ts',
+    'src/lib/onboarding/onboardingLifecycle.ts',
+  ];
   // `untracked` entries carry git's "?? " prefix — strip it before matching, or the
   // waiver silently misses every new file (a gate that matches nothing is a defect).
   const bare = (p) => p.replace(/^\?\?\s+/, '');
   const waivedBy = (p) => {
     const q = bare(p);
     return PHASE3_WAIVER.some((w) => (w.endsWith('/') ? q.startsWith(w) : q === w)) ||
-      WEPREP_WAIVER.some((w) => (w.endsWith('/') ? q.startsWith(w) : q === w));
+      WEPREP_WAIVER.some((w) => (w.endsWith('/') ? q.startsWith(w) : q === w)) ||
+      W2_WAIVER.some((w) => (w.endsWith('/') ? q.startsWith(w) : q === w));
   };
   const waived = [...changed, ...deleted, ...untracked].filter(waivedBy);
   for (const p of [...changed]) if (waivedBy(p)) changed.splice(changed.indexOf(p), 1);

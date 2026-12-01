@@ -24,27 +24,32 @@ test.describe('Onboarding Wizard', () => {
     await expect(page.locator('button', { hasText: 'Continue' }).first()).toBeVisible({ timeout: 2000 });
   });
 
-  test('2. Track recommendation (default) steers to Financed', async ({ page }) => {
+  test('2. Track recommendation (default) steers to Mercenta-managed', async ({ page }) => {
     await freshBrand(page);
     await wizardToStep(page, 4);
-    await expect(page.locator('h2').filter({ hasText: /Fulfillment Track/ }).first()).toBeVisible({ timeout: 6000 });
+    await expect(page.locator('h2').filter({ hasText: /Fulfilment Arrangement/ }).first()).toBeVisible({ timeout: 6000 });
     await expect(page.getByText(/System recommendation:/i).first()).toBeVisible();
-    await expect(page.getByText(/Financed/i).first()).toBeVisible({ timeout: 2000 });
+    await expect(page.getByText(/Mercenta-managed/i).first()).toBeVisible({ timeout: 2000 });
   });
 
-  test('3. Working capital "yes" steers to Brand-direct supply', async ({ page }) => {
+  test('3. Working capital "yes" steers to Brand-managed', async ({ page }) => {
     await freshBrand(page);
     await wizardToStep(page, 4, { track: 'direct' });
     await expect(page.getByText(/System recommendation:/i).first()).toBeVisible({ timeout: 6000 });
-    await expect(page.getByText(/Brand-direct supply/i).first()).toBeVisible({ timeout: 2000 });
+    await expect(page.getByText(/Brand-managed/i).first()).toBeVisible({ timeout: 2000 });
   });
 
-  test('4. Step-4 cards expose both track options', async ({ page }) => {
+  test('4. Step-4 cards expose both arrangements with cost disclosure', async ({ page }) => {
     await freshBrand(page);
     await wizardToStep(page, 4);
-    const directCard = page.locator('button').filter({ hasText: /Brand-direct supply/ }).first();
-    await expect(directCard).toBeVisible({ timeout: 5000 });
-    await expect(page.locator('button').filter({ hasText: /Financed/ }).first()).toBeVisible();
+    await expect(page.locator('button').filter({ hasText: /Mercenta-managed/ }).first()).toBeVisible({ timeout: 5000 });
+    await expect(page.locator('button').filter({ hasText: /Brand-managed/ }).first()).toBeVisible();
+    // Select the Mercenta-managed arrangement: its cost disclosure then shows the
+    // "awaiting WePrep rate card" state (no invented rate) and its acknowledgement
+    // gate appears.
+    await page.locator('button').filter({ hasText: /Mercenta-managed/ }).first().click();
+    await expect(page.getByText(/rate card/i).first()).toBeVisible({ timeout: 4000 });
+    await expect(page.locator('input[id^="arrangement-ack-"]').first()).toBeVisible();
   });
 
   test('5. Walking to step 5 exposes the mandatory legal agreements', async ({ page }) => {

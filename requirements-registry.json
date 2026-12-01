@@ -2,7 +2,7 @@
   "_meta": {
     "project": "Mercenta Partners",
     "description": "Requirements registry",
-    "last_updated": "2026-11-29",
+    "last_updated": "2026-12-01",
     "status_enum": [
       "not_started",
       "built",
@@ -14,7 +14,7 @@
       "removed",
       "complete"
     ],
-    "total_entries": 603,
+    "total_entries": 604,
     "founder_os_sprint": {
       "sprint": "Founder Operating System + Free-First Autonomous Operations (2026-09-19)",
       "added": [
@@ -6932,6 +6932,15 @@
       "source": "src/components/lovable/ShipmentTracker.tsx · src/content/mercenta.ts · src/components/marketing/home/DesignE.tsx · src/components/marketing/home/HeroTracker.tsx · src/components/ads/AdsManagement.tsx · src/index.css · src/next/next.css · tailwind.config.js · index.html · scripts/validate-shipment-tracker-surface.mjs · scripts/validate-category-guides.mjs · e2e/tracker-surface.spec.ts · e2e/typography-consistency.spec.ts",
       "last_verified": "2026-11-29",
       "last_updated": "2026-11-29"
+    },
+    {
+      "id": "weprep-fulfilment-programme",
+      "description": "WEPREP FULFILMENT PROGRAMME (owner directive 2026-12-01) — Mercenta's UK third-party logistics and fulfilment partner is WePrep (We Prep E-commerce Logistics and Fulfilment Ltd). W-1 (2026-12-01): WePrep is the declared 3PL partner (renamed from Delta Fulfillment across the fulfilment layer + gates repointed + audit-first gap analysis docs/WEPREP_GAP_ANALYSIS_2026-12-01.md). W-2 (2026-12-01) DONE: the two fulfilment arrangements (Mercenta-managed via WePrep vs Brand-managed direct to the retail channel) are an audited onboarding selection with cost disclosure (Mercenta-managed carries the 'awaiting WePrep rate card' state — NO invented price), selection recording + audit (`selectFulfillmentArrangement`, canonical timeline event `onboarding_fulfillment_arrangement_selected`), and admin enable/disable/change with actor+reason+audit. Remaining slices W-3 receiving workflow, W-4 pricing structure (actual rates = outstanding INPUT from Mercenta — never invented), W-5 responsibility + chargeback incidents, W-6 approved PO-linked deductions, W-7 disclosures/acknowledgements, W-8 admin controls + reporting. Reuses the existing fulfilment / LogisticsHub / deductions / compliance / audit infrastructure; no rebuild.",
+      "source": "Owner directive 2026-12-01 (Fulfilment, Logistics, WePrep Pricing, Vendor Compliance & Brand Accountability); programme plan docs/PLATFORM_SPLIT_AND_LAUNCH_PLAN_2026-11-29.md + docs/WEPREP_GAP_ANALYSIS_2026-12-01.md",
+      "status": "in_progress",
+      "evidence": "src/config/fulfillmentArrangement.ts (NEW SSOT), src/lib/onboarding/onboardingLifecycle.ts (selectFulfillmentArrangement), src/data/demoStore.ts (availability + per-brand writers), src/components/brand/OnboardingWizard.tsx (arrangement step + acknowledgement), src/context/GlobalStateContext.tsx (pass-through), src/types.ts (fields + event type); gate scripts/validate-w2-fulfillment-arrangements.mjs (18 assertions, mutation-proved). VERIFIED: typecheck 0, lint 0, build ok, corpus 219/0, browser onboarding + fulfilment-tracks 10 passed / 0 failed.",
+      "last_verified": "2026-12-01",
+      "superseded_by": ""
     }
   ]
 }

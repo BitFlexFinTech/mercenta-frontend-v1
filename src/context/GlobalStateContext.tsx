@@ -125,7 +125,11 @@ interface AppState {
 
   brandProfile: BrandProfile;
   setBrandProfile: (profile: BrandProfile) => void;
-  completeOnboarding: (opts?: { poRulesAcknowledged?: boolean }) => void;
+  completeOnboarding: (opts?: {
+    poRulesAcknowledged?: boolean;
+    /** §W-2 — the brand's declared fulfilment arrangement id (recorded + audited). */
+    fulfillmentArrangement?: string;
+  }) => void;
   /** §3 — compliance-gate documents for the active brand; catalog sync blocked until all approved. */
   gateDocs: ComplianceDocument[];
   reviewGateDocument: (
@@ -825,7 +829,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return () => unsubscribe?.();
   }, [refreshLeadsFromProspects]);
 
-  const completeOnboarding = useCallback((opts?: { poRulesAcknowledged?: boolean }) => {
+  const completeOnboarding = useCallback(
+    (opts?: { poRulesAcknowledged?: boolean; fulfillmentArrangement?: string }) => {
     setBrandProfile((prev) => {
       // §3: completing onboarding auto-generates the Distribution Agreement
       // from the template and puts the compliance gate into review.
@@ -881,6 +886,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
             record.id,
             actor,
             'Acknowledged in the onboarding wizard (operational guidance step)'
+          );
+        }
+        /**
+         * §W-2 — the arrangement the brand chose is recorded + audited on the
+         * SAME canonical record (with its cost-disclosure + acknowledgement
+         * wording taken from the arrangement's own config owner). Passed from
+         * the wizard; an arrangement that was never acknowledged never reaches
+         * the record via this path.
+         */
+        if (opts?.fulfillmentArrangement) {
+          onboarding.selectFulfillmentArrangement(
+            record.id,
+            opts.fulfillmentArrangement,
+            actor,
+            'Selected by the brand in the onboarding wizard (fulfilment arrangement step)'
           );
         }
       });

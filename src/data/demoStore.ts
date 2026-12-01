@@ -74,6 +74,7 @@ import {
   type CommercialModel,
   type ResolvedCommercialModel,
 } from '@/config/commercialModel';
+import { FULFILLMENT_ARRANGEMENTS } from '@/config/fulfillmentArrangement';
 
 export type { DemoBrandRow } from './demoData';
 export { ALL_DEMO_BRANDS } from './demoData';
@@ -158,6 +159,117 @@ export function setBrandTrack(
   if (!b) return false;
   b.track = track;
   return true;
+}
+
+/**
+ * §W-2 — ADMIN CONTROL OF THE FULFILMENT ARRANGEMENTS.
+ *
+ * `FULFILLMENT_ARRANGEMENTS` in `src/config/fulfillmentArrangement.ts` declares
+ * the two arrangements and their wording. THIS STORE owns the OPERATIONAL state:
+ * which arrangements admin OFFERS (available to brands) and each brand's chosen
+ * arrangement, both recorded and audited on the ONE audit log.
+ *
+ * INVARIANTS (mirroring `setBrandCommercialModel`):
+ *   · an admin enable/disable requires BOTH an actor and a reason (audited);
+ *   · an unknown arrangement id is REFUSED, never silently defaulted;
+ *   · every write appends a canonical, attributed audit row.
+ */
+
+/** Availability of each arrangement, seeded ALL available (the directive offers both). */
+let demoArrangementAvailability: Record<string, boolean> = Object.fromEntries(
+  FULFILLMENT_ARRANGEMENTS.map((a) => [a.id, true])
+);
+
+/** The per-brand chosen arrangement (id is enough; wording comes from config). */
+let demoBrandArrangements: Record<string, string> = {};
+
+export function getFulfillmentArrangementAvailability(): Record<string, boolean> {
+  return { ...demoArrangementAvailability };
+}
+
+/**
+ * Admin enables/disables an arrangement for onboarding. An operator change
+ * requires an actor and a reason, and is audited.
+ */
+export function setFulfillmentArrangementAvailability(input: {
+  arrangementId: string;
+  available: boolean;
+  actorId: string;
+  reason: string;
+}): { ok: true; availability: Record<string, boolean> } | { ok: false; error: string } {
+  if (!FULFILLMENT_ARRANGEMENTS.some((a) => a.id === input.arrangementId)) {
+    return { ok: false, error: `UNKNOWN_ARRANGEMENT — "${input.arrangementId}" is not declared.` };
+  }
+  if (!input.actorId.trim() || !input.reason.trim()) {
+    return {
+      ok: false,
+      error: 'An operator change to fulfilment-arrangement availability requires both an actor and a reason (audited).',
+    };
+  }
+  demoArrangementAvailability = {
+    ...demoArrangementAvailability,
+    [input.arrangementId]: input.available,
+  };
+  demoAuditLog.push({
+    id: `audit-arrangement-avail-${demoAuditLog.length + 1}`,
+    createdAt: new Date().toISOString(),
+    actorId: input.actorId,
+    action: input.available
+      ? 'fulfillment_arrangement_enabled'
+      : 'fulfillment_arrangement_disabled',
+    entityType: 'fulfillment_arrangement',
+    entityId: input.arrangementId,
+    brandId: '',
+    reason: input.reason,
+    metadata: { available: input.available },
+  });
+  notifyCanonicalStoreChange();
+  return { ok: true, availability: { ...demoArrangementAvailability } };
+}
+
+/** The arrangement id a brand chose (if recorded). */
+export function getBrandFulfillmentArrangement(brandId: string): string | null {
+  return demoBrandArrangements[brandId] ?? null;
+}
+
+/**
+ * Records the arrangement a brand chose (wizard or admin change). An admin
+ * change requires an actor + reason; a brand's own wizard selection is
+ * attributed to the brand session. The internal track is pinned to match.
+ */
+export function setBrandFulfillmentArrangement(input: {
+  brandId: string;
+  arrangementId: string;
+  actorId: string;
+  reason: string;
+}): { ok: true; arrangementId: string } | { ok: false; error: string } {
+  if (!FULFILLMENT_ARRANGEMENTS.some((a) => a.id === input.arrangementId)) {
+    return { ok: false, error: `UNKNOWN_ARRANGEMENT — "${input.arrangementId}" is not declared.` };
+  }
+  if (!input.brandId.trim() || !input.actorId.trim() || !input.reason.trim()) {
+    return {
+      ok: false,
+      error: 'A fulfilment-arrangement change requires a brand, an actor and a reason (audited).',
+    };
+  }
+  const arrangement = FULFILLMENT_ARRANGEMENTS.find((a) => a.id === input.arrangementId)!;
+  demoBrandArrangements = { ...demoBrandArrangements, [input.brandId]: input.arrangementId };
+  // The arrangement pins the internal track (scoring/contracts/payouts read it).
+  const brand = demoBrands.find((b) => b.id === input.brandId);
+  if (brand) brand.track = arrangement.track;
+  demoAuditLog.push({
+    id: `audit-arrangement-${demoAuditLog.length + 1}-${input.brandId}`,
+    createdAt: new Date().toISOString(),
+    actorId: input.actorId,
+    action: 'fulfillment_arrangement_selected',
+    entityType: 'brand_fulfillment_arrangement',
+    entityId: input.brandId,
+    brandId: input.brandId,
+    reason: input.reason,
+    metadata: { arrangementId: input.arrangementId, track: arrangement.track },
+  });
+  notifyCanonicalStoreChange();
+  return { ok: true, arrangementId: input.arrangementId };
 }
 
 export function renameBrand(brandId: string, businessName: string): boolean {

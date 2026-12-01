@@ -4390,6 +4390,8 @@ export type AcquisitionEventType =
   | 'onboarding_step_completed'
   /* §P13 / S8 — the brand acknowledged the channel's PO acknowledgement rule */
   | 'onboarding_po_rules_acknowledged'
+  /* §W-2 (WePrep programme) — the brand declared its fulfilment arrangement */
+  | 'onboarding_fulfillment_arrangement_selected'
   | 'onboarding_completed';
 
 /** A single audited acquisition transition for a canonical prospect. */
@@ -4755,6 +4757,24 @@ export interface BrandOnboarding {
   businessName: string;
   category: string;
   track: FulfillmentTrack;
+  /**
+   * §W-2 (WePrep programme) — THE BRAND'S DECLARED FULFILMENT ARRANGEMENT.
+   *
+   * The onboarding wizard now presents the two ARRANGEMENTS from the directive
+   * ("Mercenta-managed via WePrep" / "Brand-managed direct to Amazon") instead
+   * of the raw internal track keys. This records that choice on the canonical
+   * onboarding record, PROVES when it was made and by whom, and stores the
+   * EXACT cost-disclosure + acknowledgement wording the brand was shown (the
+   * arrangement's own config-owned text at the time) so the record can never be
+   * reconstructed from a later version of the wording. `track` remains the
+   * internal vocabulary the scoring/contracts/payouts read; `fulfillmentArrangement`
+   * is the brand-facing arrangement id.
+   */
+  fulfillmentArrangement?: string;
+  fulfillmentArrangementSelectedAt?: string;
+  fulfillmentArrangementSelectedBy?: string;
+  fulfillmentArrangementCostDisclosure?: string;
+  fulfillmentArrangementAckText?: string;
   status: OnboardingStatus;
   steps: OnboardingStep[];
   /** Provenance — which real entry point this onboarding started from. */

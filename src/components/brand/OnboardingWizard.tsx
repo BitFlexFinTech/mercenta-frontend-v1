@@ -11,7 +11,7 @@ import {
 } from '@/config/commercialModel';
 import { BrandMark } from '@/components/shared/BrandMark';
 import { Button, Input, Select, Checkbox } from '@/components/ui';
-import { fulfillmentTrackLabel, FULFILLMENT_TRACK_HINTS } from '@/config/fulfillmentTrack';
+import { FULFILLMENT_ARRANGEMENTS } from '@/config/fulfillmentArrangement';
 import { BrandGuidance } from '@/components/shared/BrandGuidance';
 import { cn } from '@/utils/cn';
 import type { BrandRegion, FulfillmentTrack, FinancingPartner } from '@/types';
@@ -117,6 +117,11 @@ export function OnboardingWizard({ initialStep = 1 }: { initialStep?: number }) 
     logisticsSla: false,
     chargebackIndemnity: false,
   });
+  // §W-2 — the brand must see AND acknowledge the cost disclosure of the chosen
+  // fulfilment arrangement before continuing. Local UI state only gates the
+  // step; the ACKNOWLEDGEMENT ITSELF is recorded on the canonical onboarding
+  // record by `selectFulfillmentArrangement` at finish (never only here).
+  const [arrangementAck, setArrangementAck] = useState(false);
 
   const update = (field: string, value: string) =>
     setBrandProfile({ ...brandProfile, [field]: value });
@@ -150,7 +155,13 @@ export function OnboardingWizard({ initialStep = 1 }: { initialStep?: number }) 
       );
     if (step === 3)
       return brandProfile.bic && brandProfile.iban && !!brandProfile.workingCapitalAnswer;
-    if (step === 4) return !!brandProfile.fulfillmentTrack && brandProfile.fulfillmentTrack !== 'unassigned';
+    if (step === 4)
+      return (
+        !!brandProfile.fulfillmentTrack &&
+        brandProfile.fulfillmentTrack !== 'unassigned' &&
+        // §W-2 — proceed only after the brand acknowledged the arrangement's cost disclosure.
+        arrangementAck
+      );
     if (step === 5) return legalAgreements.logisticsSla && legalAgreements.chargebackIndemnity;
     if (step === 6) return guidanceAck;
     return true;
@@ -189,7 +200,14 @@ export function OnboardingWizard({ initialStep = 1 }: { initialStep?: number }) 
      * against the brand's onboarding record, attributed and audited. A brand that has
      * not acknowledged cannot claim it: the flag is passed, never assumed.
      */
-    completeOnboarding({ poRulesAcknowledged: guidanceAck });
+    completeOnboarding({
+      poRulesAcknowledged: guidanceAck,
+      // §W-2 — pass the chosen arrangement (the brand's internal track resolves
+      // back to the arrangement id). The canonical record then stores it with
+      // the cost-disclosure + acknowledgement wording and audits it.
+      fulfillmentArrangement:
+        FULFILLMENT_ARRANGEMENTS.find((a) => a.track === brandProfile.fulfillmentTrack)?.id,
+    });
   };
 
   return (
@@ -562,57 +580,73 @@ export function OnboardingWizard({ initialStep = 1 }: { initialStep?: number }) 
 
           {step === 4 && (
             <div className="space-y-4 animate-fade-in">
-              <h2 className="text-base font-semibold text-strong mb-1">Fulfillment Track</h2>
+              <h2 className="text-base font-semibold text-strong mb-1">Fulfilment Arrangement</h2>
               <p className="text-xs text-muted mb-2">
-                Confirm how your goods reach the UK. This is pre-filled with the
-                system's provisional recommendation based on your answers — you can
-                change it. Mercenta may adjust the final track after document review;
-                any change to a signed agreement is issued as a formal amendment,
-                never a silent edit.
+                Choose how your goods reach the retail channel. This is pre-filled with the
+                system's provisional recommendation based on your answers — you can change it.
+                Mercenta may adjust the final arrangement after document review; any change to
+                a signed agreement is issued as a formal amendment, never a silent edit.
               </p>
 
               <div className="bg-state-success/10 border border-state-success/20 rounded-ds-md p-3 text-xs text-muted">
                 System recommendation:{' '}
                 <span className="text-strong font-medium">
-                  {fulfillmentTrackLabel(recommendedTrack)}
+                  {FULFILLMENT_ARRANGEMENTS.find((a) => a.track === recommendedTrack)?.label ?? '-none-'}
                 </span>{' '}
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
-                {(
-                  [
-                    {
-                      value: 'direct_fulfillment',
-                      label: fulfillmentTrackLabel('direct_fulfillment'),
-                      hint: FULFILLMENT_TRACK_HINTS.direct_fulfillment,
-                    },
-                    {
-                      value: 'financed',
-                      label: fulfillmentTrackLabel('financed'),
-                      hint: FULFILLMENT_TRACK_HINTS.financed,
-                    },
-                  ] as const
-                ).map((opt) => (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    onClick={() => update('fulfillmentTrack', opt.value)}
-                    className={cn(
-                      'text-left px-3 py-2.5 rounded-ds-md border transition-colors relative',
-                      brandProfile.fulfillmentTrack === opt.value
-                        ? 'border-accent-500/50 bg-accent-500/10'
-                        : 'border-hairline hover:border-hairline-strong'
-                    )}
-                  >
-                    {recommendedTrack === opt.value && (
-                      <span className="absolute top-1.5 right-1.5 text-ds-micro px-1.5 py-0.5 rounded-ds-sm bg-state-success/10 text-state-success border border-state-success/20">
-                        Recommended
-                      </span>
-                    )}
-                    <span className="block text-xs font-medium text-strong">{opt.label}</span>
-                    <span className="block text-ds-micro text-muted mt-0.5">{opt.hint}</span>
-                  </button>
-                ))}
+              <div className="grid grid-cols-1 gap-2">
+                {FULFILLMENT_ARRANGEMENTS.map((arrangement) => {
+                  const active = brandProfile.fulfillmentTrack === arrangement.track;
+                  return (
+                    <button
+                      key={arrangement.id}
+                      type="button"
+                      onClick={() => {
+                        // Selecting an arrangement also pins its internal track (the
+                        // vocabulary scoring/contracts/payouts read) and resets the ack.
+                        update('fulfillmentTrack', arrangement.track);
+                        setArrangementAck(false);
+                      }}
+                      className={cn(
+                        'text-left px-3 py-2.5 rounded-ds-md border transition-colors relative',
+                        active
+                          ? 'border-accent-500/50 bg-accent-500/10'
+                          : 'border-hairline hover:border-hairline-strong'
+                      )}
+                    >
+                      {recommendedTrack === arrangement.track && (
+                        <span className="absolute top-1.5 right-1.5 text-ds-micro px-1.5 py-0.5 rounded-ds-sm bg-state-success/10 text-state-success border border-state-success/20">
+                          Recommended
+                        </span>
+                      )}
+                      <span className="block text-xs font-medium text-strong">{arrangement.label}</span>
+                      <span className="block text-ds-micro text-muted mt-0.5">{arrangement.hint}</span>
+                      {active && (
+                        <>
+                          <span className="block text-ds-micro text-faint mt-2 border-t border-hairline pt-2 leading-relaxed">
+                            {arrangement.costDisclosure}
+                          </span>
+                          <span className="flex items-center gap-2 mt-2.5">
+                            <input
+                              type="checkbox"
+                              id={`arrangement-ack-${arrangement.id}`}
+                              checked={arrangementAck}
+                              onChange={(e) => setArrangementAck(e.target.checked)}
+                              className="w-3.5 h-3.5 accent-[var(--mr-accent)]"
+                            />
+                            <label
+                              htmlFor={`arrangement-ack-${arrangement.id}`}
+                              className="text-ds-micro text-muted cursor-pointer select-none"
+                            >
+                              {arrangement.acknowledgement}
+                            </label>
+                          </span>
+                        </>
+                      )}
+                    </button>
+                  );
+                })}
               </div>
 
               {/* §Batch-18 — Show regional financing partner when financed track is selected */}

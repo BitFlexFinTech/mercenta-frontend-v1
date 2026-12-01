@@ -5060,6 +5060,22 @@ const BRAND_REDESIGN_SCOPE = new Set([
     'src/config/partnerApplication.ts',
   ]);
 
+  /** §W-2 (2026-12-01) — the WePrep programme's TWO FULFILMENT ARRANGEMENTS in
+   * onboarding. Declared so F5/F5b/F6 can verify the change set: the arrangement
+   * SSOT config (NEW), the canonical BrandOnboarding fields + event type, the audited
+   * `selectFulfillmentArrangement` domain writer, the store's arrangement
+   * availability/per-brand writers, the wizard's arrangement step, and the context's
+   * `completeOnboarding` pass-through. Derived from the gap-analysis slice W-2
+   * (`docs/WEPREP_GAP_ANALYSIS_2026-12-01.md`). */
+  const W2_ARRANGEMENT_SCOPE = new Set([
+    'src/config/fulfillmentArrangement.ts',
+    'src/types.ts',
+    'src/lib/onboarding/onboardingLifecycle.ts',
+    'src/data/demoStore.ts',
+    'src/components/brand/OnboardingWizard.tsx',
+    'src/context/GlobalStateContext.tsx',
+  ]);
+
   const f6ChangedSource = changed
     .filter((p) => !GENERATED_ARTEFACTS.some((pre) => p.startsWith(pre)))
     .filter((p) => !isProjectStateDoc(p))
@@ -5391,7 +5407,10 @@ const BRAND_REDESIGN_SCOPE = new Set([
           [...TRACKER_NO_SURFACE_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
           /** §PHASE A3-2b (2026-11-29) — the shop-front removal (see the declaration above). */
           PHASE_A3_2B_SHOPFRONT_REMOVAL_SCOPE.has(p) ||
-          [...PHASE_A3_2B_SHOPFRONT_REMOVAL_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s))
+          [...PHASE_A3_2B_SHOPFRONT_REMOVAL_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
+          /** §W-2 (2026-12-01) — the two fulfilment arrangements (see the declaration above). */
+          W2_ARRANGEMENT_SCOPE.has(p) ||
+          [...W2_ARRANGEMENT_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s))
         )
     );
   test(

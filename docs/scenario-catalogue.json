@@ -1542,32 +1542,32 @@
     {
       "id": "oa-wizard-recommendation-financed",
       "capability": "onboarding_acquisition",
-      "journey": "onboarding & acquisition — onboarding wizard — the default recommendation steers to Financed",
+      "journey": "onboarding & acquisition — onboarding wizard — the default recommendation steers to Mercenta-managed",
       "actor": "brand_admin",
       "type": "happy",
       "spec": "e2e/onboarding.spec.ts",
-      "test": "2. Track recommendation (default) steers to Financed",
-      "expects": "The default answers produce a System recommendation of the Financed track — the steer is shown, not hidden."
+      "test": "2. Track recommendation (default) steers to Mercenta-managed",
+      "expects": "The default answers produce a System recommendation of the Mercenta-managed fulfilment arrangement — the steer is shown, not hidden."
     },
     {
       "id": "oa-wizard-working-capital-direct",
       "capability": "onboarding_acquisition",
-      "journey": "onboarding & acquisition — onboarding wizard — working capital steers to Brand-direct",
+      "journey": "onboarding & acquisition — onboarding wizard — working capital steers to Brand-managed",
       "actor": "brand_admin",
       "type": "happy",
       "spec": "e2e/onboarding.spec.ts",
-      "test": "steers to Brand-direct supply",
-      "expects": "Declaring working capital present steers the recommendation to Brand-direct supply — a different input yields the other declared track."
+      "test": "3. Working capital \"yes\" steers to Brand-managed",
+      "expects": "Declaring working capital present steers the recommendation to the Brand-managed arrangement — a different input yields the other declared arrangement."
     },
     {
       "id": "oa-wizard-track-options",
       "capability": "onboarding_acquisition",
-      "journey": "onboarding & acquisition — onboarding wizard — both tracks are always offered",
+      "journey": "onboarding & acquisition — onboarding wizard — both arrangements are always offered with their cost disclosure",
       "actor": "brand_admin",
       "type": "happy",
       "spec": "e2e/onboarding.spec.ts",
-      "test": "4. Step-4 cards expose both track options",
-      "expects": "Step 4 exposes BOTH fulfilment-track cards — the recommendation is advice, and the brand can choose either."
+      "test": "4. Step-4 cards expose both arrangements with cost disclosure",
+      "expects": "Step 4 exposes BOTH fulfilment arrangements with their cost disclosure — the recommendation is advice, and the brand can choose either."
     },
     {
       "id": "oa-wizard-legal-agreements",

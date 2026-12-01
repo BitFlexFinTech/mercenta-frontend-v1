@@ -170,10 +170,10 @@ A scenario is a cell in the cross-product of an object lifecycle with the axes b
 | oa-uk-market-fit-validation-refusal | onboarding_acquisition | public_visitor | refusal | `e2e/uk-market-fit.spec.ts` | `3. the homepage no longer carries the "Explore Market Fit" primary CTA` |
 | oa-wizard-admin-override | onboarding_acquisition | mercenta_admin | happy | `e2e/onboarding.spec.ts` | `6. Admin can override a track with a logged reason` |
 | oa-wizard-legal-agreements | onboarding_acquisition | brand_admin | happy | `e2e/onboarding.spec.ts` | `5. Walking to step 5 exposes the mandatory legal agreements` |
-| oa-wizard-recommendation-financed | onboarding_acquisition | brand_admin | happy | `e2e/onboarding.spec.ts` | `2. Track recommendation (default) steers to Financed` |
+| oa-wizard-recommendation-financed | onboarding_acquisition | brand_admin | happy | `e2e/onboarding.spec.ts` | `2. Track recommendation (default) steers to Mercenta-managed` |
 | oa-wizard-step1 | onboarding_acquisition | brand_admin | happy | `e2e/onboarding.spec.ts` | `1. Fresh brand starts onboarding with step 1 visible` |
-| oa-wizard-track-options | onboarding_acquisition | brand_admin | happy | `e2e/onboarding.spec.ts` | `4. Step-4 cards expose both track options` |
-| oa-wizard-working-capital-direct | onboarding_acquisition | brand_admin | happy | `e2e/onboarding.spec.ts` | `steers to Brand-direct supply` |
+| oa-wizard-track-options | onboarding_acquisition | brand_admin | happy | `e2e/onboarding.spec.ts` | `4. Step-4 cards expose both arrangements with cost disclosure` |
+| oa-wizard-working-capital-direct | onboarding_acquisition | brand_admin | happy | `e2e/onboarding.spec.ts` | `3. Working capital "yes" steers to Brand-managed` |
 | oa-workflow-derived-pipeline | onboarding_acquisition | mercenta_admin | happy | `e2e/onboarding-workflow.spec.ts` | `2. The pipeline is derived (0 when empty) and brand sessions cannot reach it` |
 | oa-workflow-manual-creation | onboarding_acquisition | mercenta_admin | happy | `e2e/onboarding-workflow.spec.ts` | `3. Manual creation → canonical record → the brand tenant can enter its portal` |
 | oa-workflow-operational | onboarding_acquisition | mercenta_admin | happy | `e2e/onboarding-workflow.spec.ts` | `1. Admin operates an acquisition-origin onboarding to OPERATIONAL in the pipeline` |

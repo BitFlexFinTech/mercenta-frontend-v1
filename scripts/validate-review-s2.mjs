@@ -73,16 +73,18 @@ try {
       amendment.version === 3 && amendment.fulfillmentTrack === 'financed' &&
       amendment.signatories.length === 0 && amendment.id !== signedContract.id);
 
-  // ── Wizard renders the Fulfillment Track step (step 4 of the 5-step wizard) ──
+  // ── Wizard renders the Fulfilment Arrangement step (step 4 of the 6-step wizard) ──
   const g = await server.ssrLoadModule('/src/context/GlobalStateContext.tsx');
   const w = await server.ssrLoadModule('/src/components/brand/OnboardingWizard.tsx');
   const html = renderToString(
     createElement(g.AppProvider, null, createElement(w.OnboardingWizard, { initialStep: 4 }))
   );
-  test('wizard shows Fulfillment Track selector', html.includes('Fulfillment Track'));
-  /* §Batch 2p (`AV-025`) — REPOINTED: the track's label is now the ONE OWNER's
-     "Brand-direct supply" (never the retail channel's programme name). */
-  test('wizard shows both model options', html.includes('Brand-direct supply') && html.includes('Financed'));
+  test('wizard shows the Fulfilment Arrangement selector', html.includes('Fulfilment Arrangement'));
+  /* §W-2 (2026-12-01) — REPOINTED, not weakened: the step now presents the directive's TWO
+     FULFILMENT ARRANGEMENTS (the arrangement SSOT's labels), so both options are still
+     visible. The old "Brand-direct supply" / "Financed" track cards are gone by design. */
+  test('wizard shows both arrangement options',
+    html.includes('Mercenta-managed') && html.includes('Brand-managed'));
   test('wizard explains amendment-not-silent-edit policy',
     /formal\s+amendment/.test(html));
 
