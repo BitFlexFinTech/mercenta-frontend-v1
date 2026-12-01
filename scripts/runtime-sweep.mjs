@@ -26,13 +26,15 @@ function labelOf(role) {
 async function openLogin(page) {
   await page.goto(BASE + '/', { waitUntil: 'domcontentloaded', timeout: 120000 });
   await page.waitForTimeout(2500);
+  // §A3-2b (2026-11-30) — the shop-front is gone from the platform store, so `/`
+  // IS the sign-in entry and the one-click demo cards are already on screen. The
+  // "Partner Login" hop below only existed for the removed marketing landing; it
+  // is best-effort now and the sweep proceeds to the cards either way.
   const heroLogin = page.getByRole('button', { name: 'Partner Login' }).first();
   try {
-    await heroLogin.click({ timeout: 4000 });
+    await heroLogin.click({ timeout: 2500 });
   } catch {
-    await page.getByRole('button', { name: 'Open navigation' }).click();
-    await page.waitForTimeout(400);
-    await page.getByRole('button', { name: 'Partner Login' }).last().click();
+    /* already on the sign-in entry */
   }
   await page.waitForTimeout(600);
 }
@@ -71,14 +73,14 @@ async function main() {
       // Landing screen crash check
       const crash = async () => (await page.locator('body').innerText()).includes('something went wrong');
 
-      const destinations = await page.locator('nav[aria-label="Primary"] a, nav[aria-label="Primary"] button').allInnerTexts().catch(() => []);
+      const destinations = await page.locator('nav[aria-label="Primary"] a, nav[aria-label="Primary"] button, nav[aria-label="Workspace navigation"] a, nav[aria-label="Workspace navigation"] button').allInnerTexts().catch(() => []);
       const crashedScreens = [];
       if (await crash()) crashedScreens.push('(landing)');
       for (const dest of destinations) {
         const label = dest.replace(/\s+/g, ' ').trim();
         if (!label) continue;
         if (label.includes('Log out') || label.includes('Sign out') || label === 'Home') continue;
-        const el = page.locator('nav[aria-label="Primary"] a, nav[aria-label="Primary"] button').filter({ hasText: label }).first();
+        const el = page.locator('nav[aria-label="Primary"] a, nav[aria-label="Primary"] button, nav[aria-label="Workspace navigation"] a, nav[aria-label="Workspace navigation"] button').filter({ hasText: label }).first();
         try {
           await el.click({ timeout: 3000 });
           await page.waitForTimeout(700);
