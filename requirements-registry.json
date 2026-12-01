@@ -6940,7 +6940,8 @@
       "status": "in_progress",
       "evidence": "src/config/fulfillmentArrangement.ts (NEW SSOT), src/lib/onboarding/onboardingLifecycle.ts (selectFulfillmentArrangement), src/data/demoStore.ts (availability + per-brand writers), src/components/brand/OnboardingWizard.tsx (arrangement step + acknowledgement), src/context/GlobalStateContext.tsx (pass-through), src/types.ts (fields + event type); gate scripts/validate-w2-fulfillment-arrangements.mjs (18 assertions, mutation-proved). VERIFIED: typecheck 0, lint 0, build ok, corpus 219/0, browser onboarding + fulfilment-tracks 10 passed / 0 failed.",
       "last_verified": "2026-12-01",
-      "superseded_by": ""
+      "superseded_by": "",
+      "_disposition": "BUILD · Implemented in the PLATFORM store (mercenta-frontend-v1). W-2 done; W-3..W-8 remain per docs/WEPREP_GAP_ANALYSIS_2026-12-01.md."
     }
   ]
 }
