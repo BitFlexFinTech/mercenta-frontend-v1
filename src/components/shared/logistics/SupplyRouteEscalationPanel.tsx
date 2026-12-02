@@ -2,7 +2,7 @@
  * §PHASE 3 STAGE 3 — THE SUPPLY ROUTE & 3PL ESCALATION PANEL.
  *
  * WHAT IT IS. The operator-facing surface for the Phase 3 model: it states the
- * DECLARED 3PL partner (WePrep) and its live provider mode, the
+ * DECLARED 3PL partner (Delta Fulfillment) and its live provider mode, the
  * escalation posture (the thresholds and their basis), and — for a consignment the
  * operator selects — the DERIVED supply-route profile and the escalation DECISION,
  * with the reasons and every field the records do not hold NAMED as unknown.
@@ -74,7 +74,7 @@ export function SupplyRouteEscalationPanel({
 }: SupplyRouteEscalationPanelProps) {
   const { modes } = useIntegrations();
   const partner = getFulfillmentPartner(DECLARED_3PL_PARTNER);
-  const weprepMode = modes.weprep;
+  const deltaMode = modes.delta_fulfillment;
   const thresholds = FULFILLMENT_ESCALATION_THRESHOLDS;
 
   const [selectedId, setSelectedId] = useState<string>(consignments[0]?.id ?? '');
@@ -104,8 +104,8 @@ export function SupplyRouteEscalationPanel({
           {partner.role === '3pl' ? '3PL — fulfils, does not carry' : partner.role}
         </StatusBadge>
         <span data-testid="supply-route-partner-mode">
-          <StatusBadge tone={weprepMode === 'simulation' ? 'info' : 'neutral'} dataStatus={weprepMode}>
-            {INTEGRATION_MODE_LABELS[weprepMode]}
+          <StatusBadge tone={deltaMode === 'simulation' ? 'info' : 'neutral'} dataStatus={deltaMode}>
+            {INTEGRATION_MODE_LABELS[deltaMode]}
           </StatusBadge>
         </span>
       </div>

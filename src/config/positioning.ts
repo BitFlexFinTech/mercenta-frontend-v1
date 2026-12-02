@@ -10,20 +10,8 @@
  * positioning failure and a competitive one — a public page that explains our
  * operating model hands it to anyone who reads it.
  *
- * This module is the single owner of the public message.
- *
- * §PHASE A3-2b (2026-11-29) — THE PUBLIC PAGES THEMSELVES LEFT THIS STORE. Those
- * pages (and the public navigation, cookie notice and legal pages that read the
- * later sections of this file) are the shop-front, a separate store. What remains
- * here is the MESSAGE the platform's own surfaces still read: the category and
- * promise, the audiences, the capabilities, the market sourcing, the journey, the
- * red lines a public claim may never cross, and the wording rules the compliance
- * and knowledge surfaces consume. The public surfaces that once rendered this
- * copy live in the shop-front store and read their own copy of it.
- *
- * The sentences below state what a public claim may NEVER say, so this module
- * stays READ here even though the pages that displayed it do not.
- * The red-line
+ * This module is the single owner of the public message. Every public surface
+ * reads from here, so the eight pages cannot drift apart again. The red-line
  * DATA in §11 is what `scripts/validate-public-claims.mjs` compiles into a build
  * gate — PENDING: that gate is landed in batch B8, so until it exists this list
  * is the contract and the copy below is the only thing holding it. (The header
@@ -119,11 +107,7 @@ export const PUBLIC_AUDIENCES: readonly PublicAudience[] = [
 /* ── 3. The four 1P Infrastructure services ("what we operate") ───────────────────────────────── */
 
 export interface PublicOutcome {
-  /* §PHASE 11 — `commercial-growth` is the fifth way, taken from the module the live design already
-     renders (see PUBLIC_OUTCOMES below). §PHASE A3-2b (2026-11-29) — REPOINTED: it is an OUTCOME id
-     only. The old note explained that it deliberately did not join the `PublicLinkPage` union
-     because it has no page of its own to link to; that union left with the public pages. */
-  id: 'vendor-of-record' | 'import-compliance' | 'brand-registry' | 'pricing-governance' | 'commercial-growth';
+  id: 'vendor-of-record' | 'import-compliance' | 'brand-registry' | 'pricing-governance';
   title: string;
   body: string;
 }
@@ -148,18 +132,6 @@ export const PUBLIC_OUTCOMES: readonly PublicOutcome[] = [
     id: 'pricing-governance',
     title: 'Pricing Governance & Channel Integrity',
     body: 'We safeguard your brand equity and retail margins through strict RRP/MAP discipline, range curation, and proactive elimination of unauthorised grey-market erosion. Every deduction explained, every settlement transparent.',
-  },
-  /* §PHASE 11 (2026-11-28, owner request) — THE FIFTH WAY.
-     MEASURED DEFECT THIS CLOSES: the live homepage design renders FIVE modules (its own
-     `INFRASTRUCTURE`: wholesale · shipping · storage · retail-channel operations · commercial growth)
-     under a heading that said "Four ways to work with Mercenta", because this shared list held four.
-     The page contradicted itself. The fifth item below is not invented — it is the fifth module the live
-     page ALREADY displays, brought into the shared list so the heading, the model and every design agree.
-     Same rules as the other four: no figures, no channel named, no programme rule stated as fact. */
-  {
-    id: 'commercial-growth',
-    title: 'Commercial Growth & Range Development',
-    body: 'The range is planned, not assembled: pricing, positioning and the next products are agreed against what the UK market actually rewards, so the account builds a durable position rather than a one-off launch.',
   },
 ] as const;
 
@@ -363,7 +335,7 @@ export const PUBLIC_FAQ: readonly PublicFaqItem[] = [
   },
   {
     q: 'What stops being my job?',
-    a: `Five things. ${PUBLIC_OUTCOMES.map((o) => o.title).join(' · ')}.`,
+    a: `Four things. ${PUBLIC_OUTCOMES.map((o) => o.title).join(' · ')}.`,
   },
   {
     q: 'What stays mine?',
@@ -553,3 +525,341 @@ export const PUBLIC_CLAIM_RED_LINES: readonly PublicClaimRedLine[] = [
 /** The number of declared families. The gate refuses a list smaller than this. */
 export const PUBLIC_CLAIM_RED_LINE_FAMILIES = 8;
 
+/* ── 12. The public navigation model ───────────────────────────────────────
+ * WHY THIS EXISTS (B4, 2026-09-29). The header (`PublicNav`) and the footer
+ * (`PublicFooter`) publish the SAME link labels and each held its own literal,
+ * so the two could disagree about what a link is called on one screen. The
+ * footer's `onNavigate` prop did not even admit the Explore route the header
+ * offered. ONE list, read by both, makes that impossible; and because a nav
+ * label is a public string, it belongs here with the rest of them.
+ *
+ * The individual links are declared ONCE as `PUBLIC_LINK` and merely REFERENCED
+ * by the groups and columns below, so a rename is one edit and cannot leave the
+ * header and the footer saying different things.
+ *
+ * The Explore label is NOT retyped: `src/config/ukMarketFit.ts` is the declared
+ * owner of that CTA's wording, exactly as the header already treats it.
+ */
+
+/** Every public route a header or footer link may target. */
+export type PublicLinkPage =
+  | 'home'
+  | 'how-it-works'
+  | 'uk-market-access'
+  | 'for-brands'
+  | 'faq'
+  | 'privacy'
+  | 'terms'
+  | 'explore-uk-market-fit'
+  | 'lift-off'
+  | 'contact'
+  | 'blog'
+  | 'case-studies'
+  | 'guides'
+  | 'categories'
+  | 'pricing'
+  | 'insights'
+  | 'agencies-service-partners'
+  | 'why-mercenta'
+  | 'partnerships'
+  | 'reporting-analytics'
+  | 'new-to-uk-market'
+  | 'scaling-consumer-brands'
+  | 'order-automation'
+  | 'client-portal'
+  | 'listing-health'
+  | 'vendor-of-record'
+  | 'import-compliance'
+  | 'brand-registry'
+  | 'pricing-governance'
+  | 'advertising-search'
+  | 'creative-assets'
+  | 'product-launch'
+  /* §NAVIGATION REPAIR (2026-11-20) — `order-automation-page`,
+     `client-portal-page`, `listing-health-page` and `reporting-analytics-page`
+     were REMOVED from this union in the same change that deleted the duplicate
+     "Platform Tools" navigation group. They were ids with no page behind them,
+     duplicated from the real orders/portal/listing/reporting pages. */
+  | 'institutional-partners'
+  | 'uk-retail-guide';
+
+export interface PublicNavLink {
+  label: string;
+  page: PublicLinkPage;
+}
+
+
+/** The public links, each declared once and referred to everywhere else. */
+export const PUBLIC_LINK = {
+  explore: { label: EXPLORE_UK_MARKET_FIT_CTA, page: 'explore-uk-market-fit' },
+  liftOff: { label: LIFT_OFF_NAME, page: 'lift-off' },
+  howItWorks: { label: 'How It Works', page: 'how-it-works' },
+  ukMarketAccess: { label: 'UK Market Access', page: 'uk-market-access' },
+  forBrands: { label: 'For Brands', page: 'for-brands' },
+  faq: { label: 'FAQ', page: 'faq' },
+  privacy: { label: 'Privacy Policy', page: 'privacy' },
+  terms: { label: 'Terms of Service', page: 'terms' },
+  contact: { label: 'Contact', page: 'contact' },
+  orderAutomation: { label: 'Order Automation', page: 'order-automation' },
+  clientPortal: { label: 'Client Portal', page: 'client-portal' },
+  listingHealth: { label: 'Listing Health Optimisation', page: 'listing-health' },
+  reportingAnalytics: { label: 'Reporting & Analytics', page: 'reporting-analytics' },
+  vendorOfRecord: { label: 'Vendor of Record & Replenishment', page: 'vendor-of-record' },
+  importCompliance: { label: 'UK Import, Compliance & Replenishment', page: 'import-compliance' },
+  brandRegistry: { label: 'Brand Registry, Content & Merchandising', page: 'brand-registry' },
+  pricingGovernance: { label: 'Pricing Governance & Channel Integrity', page: 'pricing-governance' },
+  advertisingSearch: { label: 'Advertising & Search Optimisation', page: 'advertising-search' },
+  creativeAssets: { label: 'Creative Assets & Merchandising', page: 'creative-assets' },
+  productLaunch: { label: 'Product Launch & Catalogue Management', page: 'product-launch' },
+  /* §NAVIGATION REPAIR (2026-11-20) — REMOVED, with every dependent:
+     `orderAutomationPage` / `clientPortalPage` / `listingHealthPage` /
+     `reportingAnalyticsPage`.
+
+     These four existed ONLY to populate the "Platform Tools" navigation group,
+     and they were exact duplicates of the "Platform" group: the same four
+     destinations under four brand-new page ids that had no page behind them.
+     Clicking any of them rendered a completely blank screen — and the same four
+     destinations appeared a second time under "Platform Tools".
+
+     The real pages are reached through `orderAutomation`, `clientPortal`,
+     `listingHealth` and `reportingAnalytics` above. The "Platform Tools" group
+     is deleted from PUBLIC_NAV in the same change, so no pointer survives. */
+
+  enteringUk: { label: 'Brands Entering the UK Market', page: 'new-to-uk-market' },
+  scalingUk: { label: 'Brands Scaling in UK Retail', page: 'scaling-consumer-brands' },
+  institutionalPartners: { label: 'Institutional Partners', page: 'institutional-partners' },
+  categorySpecialization: { label: 'Category Specialization', page: 'categories' },
+  commercialTerms: { label: 'Commercial Terms', page: 'pricing' },
+  whyMercenta: { label: 'Why Mercenta', page: 'why-mercenta' },
+  partnerships: { label: 'Partnerships', page: 'partnerships' },
+  ukRetailGuide: { label: 'UK Retail Guide', page: 'uk-retail-guide' },
+  caseStudies: { label: 'Case Studies', page: 'case-studies' },
+  insights: { label: 'Insights', page: 'insights' },
+  blog: { label: 'Blog', page: 'blog' },
+  guides: { label: 'Guides', page: 'guides' },
+  pricing: { label: 'Commercial Terms', page: 'pricing' },
+  } as const satisfies Record<string, PublicNavLink>;
+
+
+
+
+export interface PublicNavGroup extends PublicNavLink {
+  children: readonly PublicNavLink[];
+}
+
+
+
+/** The header's groups, in order. The footer reuses these labels. */
+export const PUBLIC_NAV: readonly PublicNavGroup[] = [
+  {
+    label: 'Platform',
+    page: PUBLIC_LINK.orderAutomation.page,
+    children: [
+      PUBLIC_LINK.orderAutomation,
+      PUBLIC_LINK.clientPortal,
+      PUBLIC_LINK.listingHealth,
+      PUBLIC_LINK.reportingAnalytics,
+    ],
+  },
+  {
+    label: 'Retail Infrastructure',
+    page: PUBLIC_LINK.vendorOfRecord.page,
+    children: [
+      PUBLIC_LINK.vendorOfRecord,
+      PUBLIC_LINK.importCompliance,
+      PUBLIC_LINK.brandRegistry,
+      PUBLIC_LINK.pricingGovernance,
+      PUBLIC_LINK.advertisingSearch,
+      PUBLIC_LINK.creativeAssets,
+      PUBLIC_LINK.productLaunch,
+    ],
+  },
+  /* §NAVIGATION REPAIR (2026-11-20) — THE "PLATFORM TOOLS" GROUP IS DELETED.
+     It was an exact duplicate of "Platform" above: the same four destinations
+     (Order Automation, Client Portal, Listing Health, Reporting & Analytics)
+     listed a second time under brand-new page ids that had no page. Every one
+     of those links rendered a blank screen, and the menu carried ten groups
+     where nine are wanted. Its four PUBLIC_LINK entries were removed in the
+     same change, so nothing points at them any more. */
+  {
+    label: 'Solutions',
+    page: PUBLIC_LINK.enteringUk.page,
+    children: [
+      PUBLIC_LINK.enteringUk,
+      PUBLIC_LINK.scalingUk,
+      PUBLIC_LINK.institutionalPartners,
+      PUBLIC_LINK.categorySpecialization,
+    ],
+  },
+  {
+    label: 'Company',
+    page: PUBLIC_LINK.whyMercenta.page,
+    children: [
+      PUBLIC_LINK.whyMercenta,
+      PUBLIC_LINK.partnerships,
+    ],
+  },
+  {
+    label: 'Categories',
+    page: PUBLIC_LINK.categorySpecialization.page,
+    children: [
+      PUBLIC_LINK.categorySpecialization,
+    ],
+  },
+  {
+    label: 'Commercial',
+    page: PUBLIC_LINK.commercialTerms.page,
+    children: [
+      PUBLIC_LINK.commercialTerms,
+      PUBLIC_LINK.contact,
+    ],
+  },
+  {
+    label: 'Resources',
+    page: PUBLIC_LINK.faq.page,
+    children: [
+      PUBLIC_LINK.faq,
+      PUBLIC_LINK.insights,
+      PUBLIC_LINK.blog,
+      PUBLIC_LINK.caseStudies,
+      PUBLIC_LINK.guides,
+    ],
+  },
+  {
+    label: 'Explore',
+    page: PUBLIC_LINK.explore.page,
+    children: [
+      PUBLIC_LINK.explore,
+      PUBLIC_LINK.liftOff,
+      PUBLIC_LINK.howItWorks,
+      PUBLIC_LINK.ukMarketAccess,
+      PUBLIC_LINK.forBrands,
+    ],
+  },
+  {
+    label: 'Legal',
+    page: PUBLIC_LINK.privacy.page,
+    children: [
+      PUBLIC_LINK.privacy,
+      PUBLIC_LINK.terms,
+    ],
+  },
+] as const;
+
+/**
+ * The footer's columns, in order. The brand column (logo, promise and the
+ * access CTA) is rendered by the footer itself and is therefore not listed here;
+ * these are the four that follow it, making the declared FIVE-column shape.
+ *
+ * `kind: 'categories'` is not a link list — it renders `APPROVED_CATEGORIES`, so
+ * the ten product categories exist in exactly one place in the codebase rather
+ * than being retyped into the footer (they were, until B4).
+ *
+ * The heading strings are declared here (not in the footer) so the header and
+ * the footer cannot name the same destination two different ways.
+ */
+export type PublicFooterColumn =
+  | { kind: 'links'; heading: string; links: readonly PublicNavLink[]; withCookieSettings?: boolean }
+  | { kind: 'categories'; heading: string };
+
+export const PUBLIC_FOOTER_COLUMNS: readonly PublicFooterColumn[] = [
+  { kind: 'links', heading: PUBLIC_NAV[0].label, links: PUBLIC_NAV[0].children },
+  { kind: 'links', heading: PUBLIC_NAV[1].label, links: PUBLIC_NAV[1].children },
+  { kind: 'links', heading: PUBLIC_NAV[2].label, links: PUBLIC_NAV[2].children },
+  { kind: 'links', heading: PUBLIC_NAV[3].label, links: PUBLIC_NAV[3].children },
+  /**
+   * §BATCH 2 GATE DEFECT FIXED AT SOURCE (2026-11-21) — PUBLIC_NAV[4]
+   * ("Categories") IS NOT A FOOTER COLUMN.
+   *
+   * MEASURED DEFECT: that group's ONLY child is "Category Specialization", which
+   * is already listed under PUBLIC_NAV[2] ("Solutions"). Rendering both groups in
+   * the footer therefore printed the same link twice — one destination, two tab
+   * stops, duplicate content — and `e2e/public-chrome.spec.ts` failed on the
+   * strict-mode violation. The static validator could not see it because it
+   * collects the referenced ids into a Set.
+   *
+   * The approved footer shape is EIGHT link columns plus the ten product
+   * categories; this group's destination is already published by Solutions, so
+   * the footer now renders exactly eight. The HEADER keeps all nine groups — a
+   * menu may surface a destination in two places, a sitemap may not.
+   */
+  { kind: 'links', heading: PUBLIC_NAV[5].label, links: PUBLIC_NAV[5].children },
+  { kind: 'links', heading: PUBLIC_NAV[6].label, links: PUBLIC_NAV[6].children },
+  { kind: 'links', heading: PUBLIC_NAV[7].label, links: PUBLIC_NAV[7].children },
+  { kind: 'categories', heading: 'Product Categories' },
+  /**
+   * §NAVIGATION REPAIR (2026-11-20) — LEGAL IS NOW READ FROM THE MODEL.
+   *
+   * The footer used to index groups 0–8 AND then add a hand-built "Legal" column
+   * out of `PUBLIC_LINK.privacy` / `PUBLIC_LINK.terms`. That worked only while
+   * the model had TEN groups, with Legal at index 9. Deleting the duplicate
+   * "Platform Tools" group left Legal at index 8, so it appeared TWICE — once
+   * from the index and once from the hand-built column.
+   *
+   * `validate-e6-brand-surfaces`' "the header and the footer publish the SAME
+   * label for every shared route" assertion caught it. Legal is now read from its
+   * single owner like every other column, so the two surfaces cannot disagree.
+   */
+  { kind: 'links', heading: PUBLIC_NAV[8].label, links: PUBLIC_NAV[8].children },
+] as const;
+
+/** The control that re-opens the cookie notice after it has been answered. */
+export const PUBLIC_COOKIE_SETTINGS_LABEL = 'Cookie settings';
+
+/* ── 13. The cookie notice ─────────────────────────────────────────────────
+ * WHAT IT MAY SAY — and why it says this and not more.
+ *
+ * A notice that offers an "analytics" or "advertising" choice would be a FALSE
+ * statement: the public site uses neither. Verified this session — `index.html`,
+ * `package.json` and `src/main.tsx` load no analytics, tag-manager, session-
+ * replay or advertising script, and the only thing the public surface writes to
+ * a visitor's device is `mercenta.theme` (ThemeContext) plus this notice's own
+ * dismissal. Both are strictly functional, stay on the device, and are never
+ * shared. A "reject" button that rejected nothing would be the kind of
+ * decorative control this project forbids, so the notice states the truth and
+ * offers the one action that is real.
+ *
+ * The privacy policy is the place for the full picture; this is a notice, not a
+ * policy.
+ */
+export interface PublicCookieNotice {
+  heading: string;
+  body: string;
+  /** The single real action: record that the notice has been read. */
+  acknowledgeLabel: string;
+  /** Where the visitor reads the full picture. */
+  policyLabel: string;
+}
+
+export const PUBLIC_COOKIE_NOTICE: PublicCookieNotice = {
+  heading: 'Cookies on this site',
+  body:
+    'This website sets no advertising or tracking cookies and uses no analytics. Two things are kept on your ' +
+    'own device — the theme you chose and the fact that you have read this notice. Neither leaves your device ' +
+    'or is shared with anyone.',
+  acknowledgeLabel: 'Understood',
+  policyLabel: PUBLIC_LINK.privacy.label,
+};
+
+/** The heading of the notice's region, for assistive technology. */
+export const PUBLIC_COOKIE_NOTICE_REGION = 'Cookie notice';
+
+/* ── 14. The two legal pages' shared facts ─────────────────────────────────
+ * ADDED IN B5 (2026-09-29).
+ *
+ * The privacy policy and the terms are the last two public documents, and until
+ * B5 they were the only public surfaces holding their own copy of the company's
+ * identity: each retyped "Mercenta Partners Ltd", each retyped its contact
+ * address (`privacy@…` / `legal@…`), each dated itself "30 August 2026"
+ * independently, and each hardcoded the dark palette so the light shell was
+ * ignored. A change to the registered name or the domain could therefore leave
+ * the two documents disagreeing with the footer and with each other.
+ *
+ * Both now derive every company fact and both addresses from §7, and share ONE
+ * revision date. That date is the only fact this section adds — it must not
+ * exist twice, which is exactly the drift `publicCompanyLine()` was created to
+ * prevent for the identity.
+ */
+
+/** The revision date shown on both legal documents. One owner; both read it. */
+export const PUBLIC_LEGAL_LAST_UPDATED = '29 September 2026';

@@ -39,24 +39,6 @@ import {
   SupplyRouteEscalationPanel,
   type SupplyRouteConsignment,
 } from '@/components/shared/logistics/SupplyRouteEscalationPanel';
-/** §W-4 — the WePrep rate card panel + the canonical store writer for overrides. */
-import { WeprepRateCardPanel } from '@/components/shared/logistics/WeprepRateCardPanel';
-import { useWeprepRateOverrides, useInboundReceivingRecords } from '@/data/queries';
-import { setWeprepRateOverride } from '@/data/demoStore';
-/** §W-3 — the inbound receiving workflow: the shared panel, the canonical
-    readers/writers and the fail-closed gate predicates. */
-import { InboundReceivingPanel } from '@/components/shared/logistics/InboundReceivingPanel';
-import {
-  authoriseInboundDispatch,
-  authoriseInboundException,
-  inboundDispatchGateReason,
-  openInboundReview,
-  recordReceivingGateRefusal,
-  resolveInboundDiscrepancy,
-  resolveInboundReview,
-  submitWeprepReceivingReport,
-  weprepRoutingForShipment,
-} from '@/data/demoStore';
 import { carrierProviderConfigurations } from '@/lib/shipping/providerConfiguration';
 import { listChannelInstructions } from '@/lib/commerce/channelInstructions';
 import { OPERATIONAL_TRUTH } from '@/config/logisticsGeo';
@@ -134,21 +116,6 @@ export function LogisticsControl({
   // the same pattern as the shipments query above.
   const poQuery = usePurchaseOrders();
   const pos = useMemo(() => poQuery.data?.data ?? [], [poQuery.data]);
-  /* §W-4 — the admin-maintained WePrep rate overrides (re-render on change). */
-  const weprepOverridesQuery = useWeprepRateOverrides();
-  const weprepOverrides = useMemo(
-    () => weprepOverridesQuery.data ?? [],
-    [weprepOverridesQuery.data]
-  );
-  /* §W-3 — the live inbound receiving records (re-render on change), so a
-     receiving transition moves the inspector and the milestone gate at once. */
-  const receivingQuery = useInboundReceivingRecords();
-  const receivingRecords = useMemo(
-    () => receivingQuery.data ?? [],
-    [receivingQuery.data]
-  );
-  const receivingRecordFor = (shipmentId: string) =>
-    receivingRecords.find((r) => r.shipmentId === shipmentId) ?? null;
   /**
    * §Wave 3 Part 5 — ONE LOADING FLAG. While these queries resolved, the band
    * asserted 0 in-transit / "No delays" / "No exceptions" and the list said
@@ -294,20 +261,6 @@ export function LogisticsControl({
         actorId: 'mercenta-admin-logistics',
       });
       if (res.ok && res.to) {
-        /* §W-3 — THE RECEIVING GATE: a WePrep-routed consignment may not move
-           into its destination until its receipt is verified, the discrepancy
-           is resolved, or an authorised exception is recorded. A refusal is
-           surfaced to the operator AND audited. */
-        const gateReason = inboundDispatchGateReason(shipment.id, res.to);
-        if (gateReason) {
-          recordReceivingGateRefusal({
-            shipmentId: shipment.id,
-            actorId: 'mercenta-admin-logistics',
-            reason: gateReason,
-          });
-          setLastCarrierResult((prev) => ({ ...prev, [shipment.id]: gateReason }));
-          return;
-        }
         /* §P9 — the milestone is applied through the CANONICAL writer (the store the
            page itself reads), so the row's own value and status badge move. */
         setShipmentMilestone(shipment.id, res.to);
@@ -554,42 +507,6 @@ export function LogisticsControl({
                       { label: 'Value', value: `£${selectedLeg.value.toLocaleString()}` },
                     ]}
                   />
-                  <div className="border-t border-hairline pt-2.5">
-                    <InboundReceivingPanel
-                      shipmentId={selectedLeg.id}
-                      shipmentReference={selectedLeg.reference}
-                      record={receivingRecordFor(selectedLeg.id)}
-                      routing={weprepRoutingForShipment(selectedLeg.id)}
-                      scope="admin"
-                      actorId="mercenta-admin-logistics"
-                      onSubmitReport={({ reportedUnits, conditionNotes, reportReference, reportSource, reason }) =>
-                        submitWeprepReceivingReport({
-                          shipmentId: selectedLeg.id,
-                          reportedUnits,
-                          conditionNotes,
-                          reportReference,
-                          reportSource,
-                          actorId: 'mercenta-admin-logistics',
-                          reason,
-                        })
-                      }
-                      onOpenReview={(reason) =>
-                        openInboundReview({ shipmentId: selectedLeg.id, actorId: 'mercenta-admin-logistics', reason })
-                      }
-                      onResolveReview={(outcome, reason) =>
-                        resolveInboundReview({ shipmentId: selectedLeg.id, outcome, actorId: 'mercenta-admin-logistics', reason })
-                      }
-                      onResolveDiscrepancy={(reason) =>
-                        resolveInboundDiscrepancy({ shipmentId: selectedLeg.id, actorId: 'mercenta-admin-logistics', reason })
-                      }
-                      onAuthoriseException={(reason) =>
-                        authoriseInboundException({ shipmentId: selectedLeg.id, actorId: 'mercenta-admin-logistics', reason })
-                      }
-                      onAuthoriseDispatch={(reason) =>
-                        authoriseInboundDispatch({ shipmentId: selectedLeg.id, actorId: 'mercenta-admin-logistics', reason })
-                      }
-                    />
-                  </div>
                   <p className="text-ds-micro leading-relaxed text-muted" data-testid="admin-logistics-truth-reason">
                     {selectedLeg.truthReason}
                   </p>
@@ -733,13 +650,13 @@ export function LogisticsControl({
 
       {/* ── §PHASE 3 STAGE 3 — SUPPLY ROUTE & 3PL ESCALATION ─────────────────
           The Phase 3 route model and the fail-closed escalation engine, surfaced
-          for the operator: the declared 3PL partner (WePrep), the
+          for the operator: the declared 3PL partner (Delta Fulfillment), the
           escalation posture, and — per consignment — the derived route and the
           decision. A 3PL fulfils, it does not carry, so this sits beside the
           carrier configuration without changing the carrier model. */}
       <WorkspaceSection
         title="Supply route & 3PL escalation"
-        description="The declared supply route for a consignment and whether a UK inventory buffer / 3PL (WePrep) route may be appropriate. Fail-closed: while the escalation thresholds are not agreed, every decision routes to human review and no 3PL is recommended."
+        description="The declared supply route for a consignment and whether a UK inventory buffer / 3PL (Delta Fulfillment) route may be appropriate. Fail-closed: while the escalation thresholds are not agreed, every decision routes to human review and no 3PL is recommended."
         domain="logistics"
       >
         <SupplyRouteEscalationPanel consignments={routeConsignments} loading={logisticsPending} />
@@ -778,32 +695,6 @@ export function LogisticsControl({
                fabricated here. */
           }}
           scope="admin"
-        />
-      </WorkspaceSection>
-
-      {/* ── §W-4 — WEPREP RATE CARD (admin maintenance) ────────────────────────
-          The real WePrep rate card (transcribed from the supplied SLA — nothing
-          invented) plus the admin-maintained override control. The panel reads
-          the same SSOT the brand sees, and writes overrides through the ONE
-          canonical store writer with an actor + reason, audited. */}
-      <WorkspaceSection
-        title="WePrep rate card"
-        description="The rates WePrep charges Mercenta per the supplied SLA (Mercenta Partners 2026 3PL Rate Card) and any admin-maintained effective-dated overrides. Every figure is sourced; a POA line is on application and never estimated."
-        domain="logistics"
-      >
-        <WeprepRateCardPanel
-          scope="admin"
-          overrides={weprepOverrides}
-          actorId="mercenta-admin-logistics"
-          onRecordOverride={({ lineId, priceGbp, effectiveFrom, reason }) =>
-            setWeprepRateOverride({
-              lineId,
-              priceGbp,
-              effectiveFrom,
-              actorId: 'mercenta-admin-logistics',
-              reason,
-            })
-          }
         />
       </WorkspaceSection>
 
@@ -888,34 +779,6 @@ export function LogisticsControl({
                       aria-label={`Update milestone for ${s.reference}`}
                       onChange={(e) => {
                         const next = e.target.value as ShipmentStatus;
-                        /**
-                         * §W-3 — the receiving gate applies HERE too (the direct
-                         * milestone select is an onward-dispatch action for a
-                         * WePrep-routed consignment); a refusal is logged and
-                         * audited, the milestone never moves.
-                         */
-                        const gateReason = inboundDispatchGateReason(s.id, next);
-                        if (gateReason) {
-                          recordReceivingGateRefusal({
-                            shipmentId: s.id,
-                            actorId: 'mercenta-admin-logistics',
-                            reason: gateReason,
-                          });
-                          addApiLog({
-                            id: `api-${s.id}-${Date.now()}`,
-                            timestamp: new Date().toLocaleTimeString('en-GB', {
-                              hour: '2-digit',
-                              minute: '2-digit',
-                              second: '2-digit',
-                            }),
-                            method: 'PUT',
-                            endpoint: `/v1/shipments/${s.reference}/status`,
-                            payload: { status: next, carrier: s.carrier, refused: gateReason },
-                            status: 409,
-                          });
-                          setLastCarrierResult((prev) => ({ ...prev, [s.id]: gateReason }));
-                          return;
-                        }
                         /**
                          * §P9 — the milestone is applied through the CANONICAL writer,
                          * and the request is recorded in the console's own log, so the

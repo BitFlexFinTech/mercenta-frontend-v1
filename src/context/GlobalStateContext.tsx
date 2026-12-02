@@ -34,11 +34,9 @@ import { tierForRole, canAccessEnvironment, staffCanMutate, type DemoSession } f
 /* §P9 (programme decision 4) — the ONE canonical writer of a consignment's
    milestone. The context delegates to it below so its projection can never
    diverge from the canonical store every query-backed surface reads. */
-import { setShipmentMilestone, recordComplianceAudit } from '@/data/demoStore';
+import { setShipmentMilestone } from '@/data/demoStore';
 import { isCommercialModel } from '@/config/commercialModel';
 import {
-  LOGIN_PATH,
-  isLoginPath,
   parseProductPath,
   pathDeclaresEnvironment,
   pushProductPath,
@@ -125,18 +123,10 @@ interface AppState {
 
   brandProfile: BrandProfile;
   setBrandProfile: (profile: BrandProfile) => void;
-  completeOnboarding: (opts?: {
-    poRulesAcknowledged?: boolean;
-    /** §W-2 — the brand's declared fulfilment arrangement id (recorded + audited). */
-    fulfillmentArrangement?: string;
-  }) => void;
+  completeOnboarding: (opts?: { poRulesAcknowledged?: boolean }) => void;
   /** §3 — compliance-gate documents for the active brand; catalog sync blocked until all approved. */
   gateDocs: ComplianceDocument[];
-  reviewGateDocument: (
-    id: string,
-    status: ComplianceDocument['status'],
-    reason?: string
-  ) => void;
+  reviewGateDocument: (id: string, status: ComplianceDocument['status']) => void;
   generatedAgreement: string;
 
   staff: StaffMember[];
@@ -202,20 +192,9 @@ let apiCounter = 100;
  *    untouched, so the one-click demo login lands on the REQUESTED destination.
  *    No session is fabricated, and an environment the tier may not enter is
  *    never rendered (fail-closed).
- * 3. The SIGN-IN ADDRESS (`/login`) resolves to the login entry FIRST, before any
- *    product parse — §PHASE A3 (2026-11-29). It is a real address now, so a
- *    refresh, a bookmark or a link lands on the sign-in screen and STAYS there.
- *    `parseProductPath` still returns `null` for it (it is not a product address),
- *    so this case has to be resolved before the product parse below.
- * 4. EVERY OTHER ADDRESS (`/`, or any path that is not a product path) resolves to
- *    the LOGIN entry, and the address is NORMALISED to `/login` (§PHASE A3-2b,
- *    2026-11-29). This store serves no public site — the marketing site is the
- *    shop-front, a different store — so `/` has nothing else to be: the platform's
- *    front door IS the sign-in screen (decision D1). A RESTORED SESSION IS KEPT IN
- *    MEMORY, so Back/Forward (or any product link) re-enters it; the stored session
- *    is re-validated on restore exactly as on every other path.
- *    §PHASE A3-2a (2026-11-29) — SIGNING OUT also returns here (the sign-in
- *    address), never to `/`.
+ * 3. A PUBLIC address (`/`, `/faq`, …) stays public — `/` IS the marketing
+ *    homepage, and a signed-in tab must never turn it into a portal. The session
+ *    is retained in memory, so Back/Forward (or any product link) re-enters it.
  */
 interface InitialRuntime {
   environment: Environment;
@@ -238,32 +217,10 @@ function resolveInitialRuntime(): InitialRuntime {
       }
     : null;
 
-  /**
-   * §PHASE A3 (2026-11-29) — THE SIGN-IN ADDRESS IS RESOLVED BEFORE THE PRODUCT
-   * PARSE. `/login` is the platform's front door AS AN ADDRESS (`LOGIN_PATH`), so
-   * a refresh, a bookmark or a link lands on it and stays on it. It is NOT a
-   * product address — `parseProductPath('/login')` is `null`, fail-closed — which
-   * is exactly why it has to be recognised here rather than through that parse.
-   *
-   * A RESTORED SESSION IS KEPT IN MEMORY but does not override the SCREEN: the
-   * address asked for the sign-in entry, and a visitor may sign in as someone
-   * else. Nothing is fabricated, and the stored session is re-validated on
-   * restore exactly as on every other path.
-   */
-  if (typeof window !== 'undefined' && isLoginPath(window.location.pathname)) {
-    return { environment: 'login', session: restored?.session ?? null, role: restored?.role ?? null };
-  }
-
-  /**
-   * §PHASE A3-2b (2026-11-29) — EVERY NON-PRODUCT ADDRESS LANDS ON THE SIGN-IN
-   * ENTRY. This store serves no public site, so `/` (or any other unrecognised
-   * address) has nothing else to be: the platform's front door IS the sign-in
-   * screen (D1). A RESTORED SESSION IS KEPT IN MEMORY — so Back/Forward (or a
-   * product link) still re-enters it — and is re-validated on restore exactly as
-   * on every other path. Nothing is fabricated.
-   */
   if (!declared) {
-    return { environment: 'login', session: restored?.session ?? null, role: restored?.role ?? null };
+    return restored
+      ? { environment: 'home', session: restored.session, role: restored.role }
+      : { environment: 'home', session: null, role: null };
   }
   if (restored && canAccessEnvironment(restored.session!.tier, declared.environment)) {
     return { ...restored, environment: declared.environment };
@@ -285,33 +242,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
    * §RUNTIME PARITY (R1) — the ONE writer of the address bar's product prefix.
    *
    * `setEnvironment` is a real navigation now: entering a product environment
-   * writes its address (`/admin/overview`, `/brand/overview`), keeping the
-   * requested view when the address already declares that environment (a deep
-   * link / a refresh). The login entry writes `/login` unless a product deep link
-   * is in place — the one-click demo login must still land on the requested
-   * destination.
-   *
-   * §PHASE A3-2b (2026-11-29) — the old `'home'` branch (which wrote `/`) is
-   * REMOVED with the environment it served. There is no `'home'` destination any
-   * more: the sign-in entry IS the platform's front door.
+   * writes its address (`/admin/overview`, `/brand/overview`),
+   * keeping the requested view when the address already declares that
+   * environment (a deep link / a refresh). Going home writes `/`, and the login
+   * entry deliberately leaves any product deep link in place so the requested
+   * destination renders after the one-click demo login.
    */
   const syncAddressForEnvironment = useCallback((env: Environment) => {
     if (typeof window === 'undefined') return;
-    /**
-     * §PHASE A3 (2026-11-29) — the sign-in entry HAS an address now, so a refresh
-     * returns to the screen the visitor is looking at instead of dropping them on
-     * `/`. A PRODUCT DEEP LINK IS STILL NEVER OVERWRITTEN: when the address names
-     * `/admin/…` or `/brand/…` and the session may not enter it, the sign-in entry
-     * is shown AT THAT ADDRESS on purpose, so the one-click demo login still lands
-     * on the requested destination.
-     */
-    if (env === 'login') {
-      const current = window.location.pathname;
-      if (!isLoginPath(current) && !parseProductPath(current)) {
-        window.history.pushState({ environment: 'login' }, '', LOGIN_PATH);
+    if (env === 'home') {
+      if (window.location.pathname !== '/') {
+        window.history.pushState({ environment: 'home' }, '', '/');
       }
       return;
     }
+    if (env === 'login') return;
     const product = env as ProductEnvironment;
     const parsed = parseProductPath(window.location.pathname);
     const keepView = pathDeclaresEnvironment(product, window.location.pathname);
@@ -327,32 +272,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
 
   /**
-   * §PHASE A3-2b (2026-11-29) — NORMALISE THE COLD-LOAD ADDRESS TO THE SCREEN IT
-   * SHOWS. A non-product path (`/`, or any address this store does not serve)
-   * shows the sign-in entry, but the address bar used to be left untouched — so
-   * the address and the screen disagreed, and a refresh was the only way to see
-   * which was right. `replaceState` (not `pushState`): this corrects the ENTRY
-   * address, it is not a navigation the visitor should be able to go Back to.
-   * A PRODUCT DEEP LINK IS NEVER TOUCHED — that is the one-click demo login's
-   * whole contract.
-   */
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const path = window.location.pathname;
-    if (!isLoginPath(path) && !parseProductPath(path)) {
-      window.history.replaceState({ environment: 'login' }, '', LOGIN_PATH);
-    }
-    /* Runs once on mount: the bootstrap screen was already resolved from this address. */
-  }, []);
-
-  /**
    * §RUNTIME PARITY (R2) — remember the session so a refresh returns to the
    * SAME product environment instead of silently signing the user out. The
-   * value is re-validated on restore (see `sessionPersistence`); the sign-in
-   * entry is never persisted.
+   * value is re-validated on restore (see `sessionPersistence`); a public
+   * entry state is never persisted.
    */
   useEffect(() => {
-    if (environment === 'login') return;
+    if (environment === 'home' || environment === 'login') return;
     writePersistedSession(toPersistedSession(environment, session, role));
   }, [environment, session, role]);
 
@@ -366,10 +292,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (typeof window === 'undefined') return;
       const declared = parseProductPath(window.location.pathname);
       if (!declared) {
-        /* §PHASE A3-2b (2026-11-29) — every non-product path IS the sign-in entry
-           now: `/` and `/login` both land there. The old fall-through to the
-           marketing homepage is removed with the environment it named. */
-        setEnvironmentState('login');
+        setEnvironmentState('home');
         return;
       }
       const tier = session?.tier ?? null;
@@ -528,33 +451,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     clearPersistedSession();
     setRole(null);
     setSession(null);
-    /**
-     * §PHASE A3-2a (2026-11-29) — SIGNING OUT RETURNS TO THE SIGN-IN ENTRY.
-     *
-     * It used to send the operator to `/` — the marketing homepage — which is the
-     * SHOP-FRONT, not the platform. A session-less visitor at the platform belongs
-     * at the sign-in address (D1: arriving at the platform means you want to sign
-     * in), and that address has been real and refresh-safe since §PHASE A3-1.
-     * The "back to website" control ON the sign-in screen still goes to `/`; that
-     * link is the ONE deliberate way out to the shop-front.
-     */
-    setEnvironment('login');
-    /**
-     * §PHASE A3-2a — AND THE ADDRESS FOLLOWS, WITHOUT EXCEPTION.
-     *
-     * `syncAddressForEnvironment('login')` deliberately KEEPS a product path in
-     * place. That rule exists for the PRE-SESSION case: an address naming
-     * `/admin/…` shows the sign-in entry AT THAT ADDRESS so the one-click demo
-     * login lands on the requested destination. A SIGN-OUT is the opposite
-     * situation — the visitor has just left the product and has no destination to
-     * preserve — so the sign-in address is written outright. Without this, signing
-     * out left `/brand/overview` in the address bar while showing the sign-in
-     * screen, which is exactly the "address does not match the screen" defect
-     * §PHASE A3-1 exists to remove.
-     */
-    if (typeof window !== 'undefined' && !isLoginPath(window.location.pathname)) {
-      window.history.pushState({ environment: 'login' }, '', LOGIN_PATH);
-    }
+    setEnvironment('home');
   }, [setEnvironment]);
 
   /**
@@ -651,10 +548,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
           clearPersistedSession();
           setSession(null);
           setRole(null);
-          /* §PHASE A3-2a — the stored session is discarded, so the visitor is
-             session-less and belongs at the sign-in entry (fail-closed), not on
-             the shop-front's homepage. */
-          setEnvironment('login');
+          setEnvironment('home');
         }
       );
     },
@@ -829,8 +723,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return () => unsubscribe?.();
   }, [refreshLeadsFromProspects]);
 
-  const completeOnboarding = useCallback(
-    (opts?: { poRulesAcknowledged?: boolean; fulfillmentArrangement?: string }) => {
+  const completeOnboarding = useCallback((opts?: { poRulesAcknowledged?: boolean }) => {
     setBrandProfile((prev) => {
       // §3: completing onboarding auto-generates the Distribution Agreement
       // from the template and puts the compliance gate into review.
@@ -888,21 +781,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
             'Acknowledged in the onboarding wizard (operational guidance step)'
           );
         }
-        /**
-         * §W-2 — the arrangement the brand chose is recorded + audited on the
-         * SAME canonical record (with its cost-disclosure + acknowledgement
-         * wording taken from the arrangement's own config owner). Passed from
-         * the wizard; an arrangement that was never acknowledged never reaches
-         * the record via this path.
-         */
-        if (opts?.fulfillmentArrangement) {
-          onboarding.selectFulfillmentArrangement(
-            record.id,
-            opts.fulfillmentArrangement,
-            actor,
-            'Selected by the brand in the onboarding wizard (fulfilment arrangement step)'
-          );
-        }
       });
 
       /**
@@ -937,38 +815,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   /** §3 — admin/staff action: move a gate document to a new status. */
   const reviewGateDocument = useCallback(
-    (id: string, status: ComplianceDocument['status'], reason?: string) => {
-      const reviewed = gateDocs.find((doc) => doc.id === id);
-      setGateDocs((prev) => prev.map((d) => (d.id === id ? { ...d, status } : d)));
-
-      /**
-       * §WAVE 3e FIX (2026-11-25) — A REAL DEFECT FIXED AT SOURCE.
-       *
-       * This command changed the document's status and recorded NOTHING. Found by
-       * driving the new admin compliance screen in a real browser and then opening
-       * the audit trail: an approval of a regulated brand document left no trace at
-       * all, while `src/lib/verification/documentVerification.ts` calls
-       * `recordComplianceAudit` for exactly this and
-       * `src/data/demoStore.ts` documents that "compliance/verification actions are
-       * audited on the platform log" (§M2).
-       *
-       * The fix is HERE, in the command every caller uses, so no caller (this
-       * console or any earlier surface) can decide a document without an audit
-       * record. The reason is the caller's when supplied, and an explicit, truthful
-       * default otherwise.
-       */
-      if (reviewed) {
-        recordComplianceAudit(
-          `compliance.document.${status}`,
-          id,
-          reviewed.brandId,
-          reason ?? `Reviewed in the compliance workspace: ${reviewed.status} → ${status}.`,
-          actingStaffId,
-          { previousStatus: reviewed.status, nextStatus: status }
-        );
-      }
+    (id: string, status: ComplianceDocument['status']) => {
+      let nextDocs: ComplianceDocument[] = [];
+      setGateDocs((prev) => {
+        nextDocs = prev.map((d) => (d.id === id ? { ...d, status } : d));
+        return nextDocs;
+      });
     },
-    [gateDocs, actingStaffId]
+    []
   );
 
   const addStaff = useCallback((member: StaffMember) => {

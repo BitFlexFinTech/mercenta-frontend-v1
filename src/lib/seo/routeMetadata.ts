@@ -19,33 +19,42 @@
  *   arbitrary URL at the homepage.
  * - A private/unknown route REMOVES the canonical link rather than leaving the
  *   bootstrap one in place; a stale canonical is worse than none.
- *
- * §PHASE A3-2b (2026-11-29) — THIS STORE HAS NO PUBLIC ROUTES.
- *
- * This module used to resolve a path against a PUBLIC route registry
- * (`src/lib/seo/publicRoutes.ts`) that carried a title, a description, a canonical
- * URL and hreflang alternates for each marketing page, and it wrote the hreflang
- * alternates the localisation layer resolved. The shop-front LEFT this store, so
- * there are no public pages left to describe: every address this store serves is
- * either an AUTHENTICATED environment or an unrecognised path, and both are
- * `noindex, nofollow` with NO canonical. The public-route half of the old module is
- * removed rather than left resolving against an empty registry, and hreflang —
- * which exists ONLY for indexable pages — goes with it.
  */
 import type { Environment } from '@/types';
 import { BRAND_NAME } from '@/config/brand';
+import {
+  PUBLIC_ROUTE_BY_PAGE,
+  resolveRoute,
+  SITE_ORIGIN,
+  type PublicRoutePage,
+} from './publicRoutes';
+/**
+ * §PHASE 9 — LOCALIZATION / SEO / HREFLANG. A public route also carries its hreflang
+ * alternates, built by the ONE resolver (`src/lib/localisation/localisationSeo.ts`). The
+ * resolver is FAIL-CLOSED: only a served content locale is ever emitted, and a non-public
+ * path carries none. This module never invents an alternate of its own.
+ */
+import { buildHreflangAlternates, type HreflangAlternate } from '@/lib/localisation/localisationSeo';
 
 export type RobotsDirective = 'index, follow' | 'noindex, nofollow';
 
 export interface RouteMetadata {
   /** Where the metadata came from — kept so a surface can explain itself. */
-  kind: 'private' | 'unknown';
+  kind: 'public' | 'private' | 'unknown';
   path: string;
   title: string;
   description: string;
   robots: RobotsDirective;
-  /** No canonical for a private or unknown path — always `null` (fail-closed). */
+  /** Absolute canonical URL, or `null` when the route must not be canonicalised. */
   canonicalUrl: string | null;
+  /**
+   * §PHASE 9 — the hreflang alternates for this route. EMPTY for a private or unknown
+   * path (fail-closed) and for a public route only ever a self-referencing alternate per
+   * SERVED content locale plus `x-default`.
+   */
+  hreflangAlternates: HreflangAlternate[];
+  /** The public view this path maps to (public routes only). */
+  publicPage: PublicRoutePage | null;
   reason: string;
 }
 
@@ -56,45 +65,55 @@ export interface RouteMetadataInput {
 
 const PRIVATE_ENVIRONMENTS: readonly Environment[] = ['brand', 'admin'];
 
-/**
- * Normalise a pathname: drop the query/hash, collapse `//`, strip a trailing slash.
- * Kept here (it moved with the module) so a validator can assert the SAME
- * normalisation the runtime uses.
- */
-export function normalizePath(pathname: string): string {
-  const raw = (pathname.split('?')[0] ?? '').split('#')[0] ?? '';
-  const collapsed = raw.replace(/\/{2,}/g, '/');
-  const stripped = collapsed.replace(/\/+$/, '');
-  return stripped === '' ? '/' : stripped;
-}
-
 export function buildRouteMetadata(input: RouteMetadataInput): RouteMetadata {
-  const path = normalizePath(input.pathname);
+  const resolved = resolveRoute(input.pathname);
 
   if (PRIVATE_ENVIRONMENTS.includes(input.environment)) {
     return {
       kind: 'private',
-      path,
+      path: resolved.path,
       title: `${BRAND_NAME} — Portal`,
       description: `Authenticated Mercenta portal session. This surface is private and is not published to search engines.`,
       robots: 'noindex, nofollow',
       canonicalUrl: null,
+      hreflangAlternates: [],
+      publicPage: null,
       reason: `The active app environment is "${input.environment}" (authenticated), so the document must not be indexed.`,
     };
   }
 
-  /* §PHASE A3-2b — the sign-in entry and any unrecognised path are BOTH `unknown`:
-     this store serves no public page, so nothing here may be indexed or
-     canonicalised. Fail-closed, exactly as an undeclared path always was. */
+  if (resolved.kind === 'public') {
+    const { route } = resolved;
+    return {
+      kind: 'public',
+      path: route.path,
+      title: route.title,
+      description: route.description,
+      robots: route.robots,
+      canonicalUrl: route.path === '/' ? `${SITE_ORIGIN}/` : `${SITE_ORIGIN}${route.path}`,
+      hreflangAlternates: buildHreflangAlternates(route.path).alternates,
+      publicPage: route.page,
+      reason: `${route.path} is a declared public route.`,
+    };
+  }
+
   return {
-    kind: 'unknown',
-    path,
+    kind: resolved.kind,
+    path: resolved.path,
     title: `${BRAND_NAME}`,
     description: `This address is not a published page of the ${BRAND_NAME} platform.`,
     robots: 'noindex, nofollow',
     canonicalUrl: null,
-    reason: `${path} is not a page this store serves, so it must not be indexed or canonicalised to another page.`,
+    hreflangAlternates: [],
+    publicPage: null,
+    reason: resolved.reason,
   };
+}
+
+/** The metadata for a declared public page — used by in-app navigation. */
+export function metadataForPublicPage(page: PublicRoutePage): RouteMetadata {
+  const route = PUBLIC_ROUTE_BY_PAGE[page];
+  return buildRouteMetadata({ pathname: route.path, environment: 'home' });
 }
 
 /* ── DOM application (the ONLY writer of these document tags) ─────────────── */
@@ -110,21 +129,24 @@ function upsertMeta(doc: Document, attr: 'name' | 'property', key: string, conte
 }
 
 /**
- * Remove every element a given meta tag may have created. Used for the canonical
- * mirror (`og:url`) when a route must not be canonicalised: leaving a stale value
- * behind would advertise a page that is not being described.
+ * Write the hreflang alternates for the current route. Idempotent: it removes EVERY
+ * existing alternate link first, so navigating from a page that had alternates to one that
+ * must not (a private/unknown path) never leaves a stale language alternate behind.
  */
-function removeMeta(doc: Document, attr: 'name' | 'property', key: string): void {
-  doc.head.querySelectorAll(`meta[${attr}="${key}"]`).forEach((el) => el.remove());
+function applyHreflangAlternates(doc: Document, alternates: readonly HreflangAlternate[]): void {
+  doc.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach((el) => el.remove());
+  for (const alt of alternates) {
+    const el = doc.createElement('link');
+    el.setAttribute('rel', 'alternate');
+    el.setAttribute('hreflang', alt.hreflang);
+    el.setAttribute('href', alt.href);
+    doc.head.appendChild(el);
+  }
 }
 
 /**
  * Write the metadata into the live document. Idempotent: calling it twice with
  * the same metadata is a no-op in effect, and it never appends duplicates.
- *
- * §PHASE A3-2b — the hreflang alternates are GONE (there is no public route to
- * carry them), and a `null` canonical now REMOVES the `og:url` mirror too instead
- * of pointing it at a site origin this store does not serve.
  */
 export function applyRouteMetadata(meta: RouteMetadata, doc: Document = document): void {
   doc.title = meta.title;
@@ -135,13 +157,14 @@ export function applyRouteMetadata(meta: RouteMetadata, doc: Document = document
   upsertMeta(doc, 'property', 'og:description', meta.description);
   upsertMeta(doc, 'name', 'twitter:title', meta.title);
   upsertMeta(doc, 'name', 'twitter:description', meta.description);
+  applyHreflangAlternates(doc, meta.hreflangAlternates);
 
-  // The canonical link is the bootstrap tag, so there is exactly ONE canonical
-  // element in the document at all times.
+  // The canonical link is the bootstrap tag with a stable id, so there is
+  // exactly ONE canonical element in the document at all times.
   let link = doc.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
   if (meta.canonicalUrl === null) {
     if (link) link.remove();
-    removeMeta(doc, 'property', 'og:url');
+    upsertMeta(doc, 'property', 'og:url', `${SITE_ORIGIN}/`);
     return;
   }
   if (!link) {

@@ -4,7 +4,7 @@
  * WHY THIS FILE EXISTS
  * --------------------
  * The Founder directed (2026-10-04) that the platform's third-party-logistics
- * (3PL) partner is **WePrep**, and that the back-end wiring/routing to
+ * (3PL) partner is **Delta Fulfillment**, and that the back-end wiring/routing to
  * it must be worked out. Until now the platform had NO 3PL partner concept at
  * all: goods move on DHL (international) and Palletline (UK domestic), and the
  * Phase 3 "Logistics Escalation Engine" (`phase3-logistics-escalation-engine`),
@@ -14,7 +14,7 @@
  * WHAT A 3PL IS — AND IS NOT
  * --------------------------
  * A 3PL is a FULFILMENT partner, NOT a carrier. DHL and Palletline MOVE goods;
- * WePrep would HOLD and handle them (UK warehousing, an inventory
+ * Delta Fulfillment would HOLD and handle them (UK warehousing, an inventory
  * buffer, consolidation, pick/pack and the final-mile hand-off). That is why the
  * partner lives HERE and not in the protected `CarrierId` list or the
  * DHL+Palletline lane rule (`src/config/shipping.ts`) — adding a 3PL must never
@@ -37,7 +37,7 @@
  */
 
 /** The ONLY declared 3PL partner today. A future second partner is a config row. */
-export type FulfillmentPartnerId = 'weprep';
+export type FulfillmentPartnerId = 'delta_fulfillment';
 
 export interface FulfillmentPartnerCapability {
   /** One-line, operator-readable statement of what the partner does. */
@@ -68,33 +68,28 @@ export interface FulfillmentPartner {
  * own partner list or its own wording.
  */
 export const FULFILLMENT_PARTNERS: Record<FulfillmentPartnerId, FulfillmentPartner> = {
-  weprep: {
-    id: 'weprep',
-    name: 'WePrep',
+  delta_fulfillment: {
+    id: 'delta_fulfillment',
+    name: 'Delta Fulfillment',
     role: '3pl',
     relationshipOwner: 'mercenta',
     capability: {
-      label: 'Inbound receiving, storage, pick/pack and outbound dispatch to the channel’s fulfilment centre',
+      label: 'UK warehousing, inventory buffer, consolidation and final-mile hand-off',
       services: [
-        'Inbound goods receiving and processing',
-        'Pallet receiving and handling',
-        'Storage and pallet movements (where applicable)',
-        'Picking against wholesale purchase orders',
-        'Packing and preparation',
-        'Outbound dispatch and final-mile hand-off',
-        'Shipping and transportation (as agreed)',
-        'Additional handling and exceptional service charges (as incurred)',
+        'UK warehousing and inventory buffer',
+        'Consolidation across purchase orders',
+        'Pick, pack and the final-mile hand-off to the channel’s fulfilment centre',
       ],
     },
     basis:
-      'Mercenta’s UK third-party logistics and fulfilment partner — We Prep E-commerce Logistics and Fulfilment Ltd (WePrep). WePrep physically receives, inspects, stores, handles and fulfils against Mercenta’s instructions; Mercenta manages the commercial relationships, purchase orders, logistics coordination, operational oversight and financial accountability. A 3PL fulfils — it does not carry: goods still move on DHL (international) and Palletline (UK domestic). WePrep service charges apply per the REAL WePrep rate card supplied by Mercenta (the Mercenta Partners 2026 3PL Rate Card in the WePrep SLA — `src/config/weprepRateCard.ts`, transcribed from `docs/company-documents/Mercenta Partners Ltd SLA.pdf`; nothing is invented). Estimates built from the card are estimates, never confirmed charges.',
+      'Mercenta-declared 3PL partner. A 3PL fulfils — it does not carry. Goods still move on DHL (international) and Palletline (UK domestic); Delta Fulfillment would hold and handle them where the route justifies a UK buffer.',
     activation:
-      'Entering WePrep’s account details in the Integrations Hub activates the already-built adapter — no code change. Until then the route is simulated (mock-first). If WePrep exposes an API/portal/email reporting mechanism, it plugs into the same seam; until one is documented, receiving reports are entered/uploaded manually.',
+      'Entering Delta Fulfillment’s account details in the Integrations Hub activates the already-built adapter — no code change. Until then the route is simulated (mock-first).',
   },
 };
 
 /** The declared 3PL partner (the ONE place a default partner is named). */
-export const DECLARED_3PL_PARTNER: FulfillmentPartnerId = 'weprep';
+export const DECLARED_3PL_PARTNER: FulfillmentPartnerId = 'delta_fulfillment';
 
 /** Look a partner up; an undeclared id is REFUSED, never silently defaulted. */
 export function getFulfillmentPartner(id: FulfillmentPartnerId): FulfillmentPartner {

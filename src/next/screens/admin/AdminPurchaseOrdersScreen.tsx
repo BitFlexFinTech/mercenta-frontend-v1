@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useApp } from '@/context/GlobalStateContext';
 import { useBrands, useCanonicalStoreVersion, useDeductions, usePurchaseOrders } from '@/data/queries';
@@ -90,10 +90,8 @@ export function AdminPurchaseOrdersScreen() {
   const [asnExpiry, setAsnExpiry] = useState('');
   const [asnNotice, setAsnNotice] = useState<string | null>(null);
 
-  const brandName = useCallback(
-    (id: string) => brands.find((b) => b.id === id)?.profile.businessName ?? id,
-    [brands]
-  );
+  const brandName = (id: string) =>
+    brands.find((b) => b.id === id)?.profile.businessName ?? id;
 
   const selectedPo = useMemo(() => pos.find((p) => p.id === selectedPoId) ?? null, [pos, selectedPoId]);
 
@@ -105,7 +103,7 @@ export function AdminPurchaseOrdersScreen() {
     setBehalfRejectNotice(null);
     setProxyNotice(null);
     setAsnNotice(null);
-  }, [selectedPo]);
+  }, [selectedPo?.id]);
 
   const queueMetrics = useMemo(() => {
     const awaiting = pos.filter((p) => poAcknowledgementWindow(p).inQueue);
@@ -178,7 +176,7 @@ export function AdminPurchaseOrdersScreen() {
         statusTone: pres.tone as 'neutral' | 'success' | 'warning' | 'danger' | 'info',
       };
     });
-  }, [pos, statusFilter, simOnly, searchQuery, deductions, brandName]);
+  }, [pos, statusFilter, simOnly, searchQuery, brands, deductions]);
 
   const selectedDetail: AdminPoDetailModel | null = useMemo(() => {
     if (!selectedPo) return null;

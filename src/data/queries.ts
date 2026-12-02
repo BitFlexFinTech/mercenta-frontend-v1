@@ -4,13 +4,11 @@
  */
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import type { OperatingVertical, PaginationParams } from '@/types';
-import { loadVerticalDemoData, type VerticalDemoData } from '@/data/verticalData';
+import type { PaginationParams } from '@/types';
 import {
   fetchAdSpendBudgets,
   fetchAdCampaigns,
   fetchAdSpendRecommendations,
-  fetchCreativeAssets,
   fetchBrands,
   fetchCommissions,
   fetchComplianceDocuments,
@@ -25,13 +23,14 @@ import {
   fetchShipmentsAll,
   fetchSubscriptions,
   fetchBrandAgreements,
-  fetchWeprepRateOverrides,
-  fetchInboundReceivingRecords,
   fetchProductsPaginated,
   fetchPurchaseOrdersPaginated,
   fetchShipmentsPaginated,
   fetchMessagesPaginated,
   fetchAuditLogPaginated,
+  fetchHomepageContent,
+  getHomepageLiveVersion,
+  subscribeHomepageLive,
 } from './api';
 import type { ListQueryOptions } from './api';
 import {
@@ -97,32 +96,6 @@ export function useDeductions() {
   return useQuery({ queryKey: ['deductions'], queryFn: fetchDeductions, staleTime: STALE_TIME });
 }
 
-/**
- * §W-4 — the live WePrep rate overrides (admin-maintained). The rate card
- * baseline is static config; the overrides are operational state that changes,
- * so they flow through React Query and re-render on canonical change.
- */
-export function useWeprepRateOverrides() {
-  return useQuery({
-    queryKey: ['weprep-rate-overrides'],
-    queryFn: fetchWeprepRateOverrides,
-    staleTime: STALE_TIME,
-  });
-}
-
-/**
- * §W-3 — the live inbound receiving records (WePrep intake gate). Flows through
- * React Query and re-renders on canonical change, exactly like the rate
- * overrides.
- */
-export function useInboundReceivingRecords() {
-  return useQuery({
-    queryKey: ['inbound-receiving-records'],
-    queryFn: fetchInboundReceivingRecords,
-    staleTime: STALE_TIME,
-  });
-}
-
 export function useCatalogSubmissions() {
   return useQuery({ queryKey: ['catalog-submissions'], queryFn: fetchCatalogSubmissions, staleTime: STALE_TIME });
 }
@@ -155,17 +128,6 @@ export function useAdSpendRecommendations() {
     staleTime: STALE_TIME,
   });
 }
-
-
-export function useCreativeAssets(brandId?: string, campaignId?: string) {
-  return useQuery({
-    queryKey: ['creative-assets', brandId, campaignId],
-    queryFn: () => fetchCreativeAssets(),
-    staleTime: STALE_TIME,
-  });
-}
-
-
 
 /* ── §Batch-4 — Paginated list hooks ─────────────────────────────── */
 
@@ -274,69 +236,18 @@ export function useCanonicalQuerySync(): void {
  * promotes a new live copy, so an already-mounted public Home refreshes
  * without a page reload.
  */
-/* §PHASE A3-2b (2026-11-29) — THE HOMEPAGE-CONTENT HOOK IS REMOVED with the public
- * homepage it fed. `useHomepageContent` / `useHomepageLiveVersion` existed only for
- * the public Home surface (`HomeShell`) and the admin Homepage Editor, both gone. */
-
-/* ─────────────────────────────────────────────────────────────────────────────
- * §VERTICAL DEMO DATA (2026-11-28) — BWS and Talent Commerce, ADDITIVE.
- *
- * WHY THESE ARE HERE AND NOT IN THE CORE HOOKS ABOVE
- * -------------------------------------------------
- * CORE's records live in the demo store and every hook above reads it. The BWS and
- * Talent records are imported from the owner's own repositories and are deliberately
- * NOT in that store — mixing them would be the leak the owner forbade. These hooks ask
- * `src/data/verticalData.ts` (the ONE resolver) for the caller's OWN vertical, and the
- * resolver loads that module LAZILY, so:
- *
- *   · a CORE session downloads neither vertical's records;
- *   · a BWS session downloads `src/data/bws` and nothing from Talent;
- *   · a Talent session downloads `src/data/talent` and nothing from BWS.
- *
- * A screen must pass the vertical it belongs to. There is no "current vertical" global
- * to get out of step with the session, because the session's surface already carries it.
- * ───────────────────────────────────────────────────────────────────────────── */
-
-/**
- * Load ONE vertical's demo data for a screen that belongs to that vertical.
- * `core` resolves to `{ data: null }` — CORE's records are the hooks above, never
- * another vertical's bundle.
- */
-export function useVerticalDemoData(vertical: OperatingVertical, reloadToken = 0) {
-  const [state, setState] = useState<{
-    loading: boolean;
-    data: VerticalDemoData | null;
-    error: string | null;
-  }>(() => ({ loading: vertical !== 'core', data: vertical === 'core' ? { vertical: 'core', data: null } : null, error: null }));
-
-  useEffect(() => {
-    if (vertical === 'core') {
-      setState({ loading: false, data: { vertical: 'core', data: null }, error: null });
-      return;
-    }
-    let cancelled = false;
-    setState({ loading: true, data: null, error: null });
-    loadVerticalDemoData(vertical)
-      .then((data) => {
-        if (!cancelled) setState({ loading: false, data, error: null });
-      })
-      .catch((err: unknown) => {
-        if (!cancelled) setState({ loading: false, data: null, error: String(err) });
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [vertical, reloadToken]);
-
-  return state;
+function useHomepageLiveVersion(): number {
+  const [version, setVersion] = useState(getHomepageLiveVersion());
+  useEffect(() => subscribeHomepageLive(() => setVersion(getHomepageLiveVersion())), []);
+  return version;
 }
 
-/** The BWS (Beers, Wines & Spirits) demo bundle — `BitFlexFinTech/Dash-1`. */
-export function useBwsDemo(reloadToken = 0) {
-  return useVerticalDemoData('bws', reloadToken);
-}
-
-/** The Talent Commerce demo bundle — `BitFlexFinTech/CAA-TalAg`. */
-export function useTalentDemo() {
-  return useVerticalDemoData('talent_commerce');
+/** Live/draft homepage content, keyed by publish version for instant refresh. */
+export function useHomepageContent() {
+  const version = useHomepageLiveVersion();
+  return useQuery({
+    queryKey: ['homepage-content', version],
+    queryFn: fetchHomepageContent,
+    staleTime: STALE_TIME,
+  });
 }

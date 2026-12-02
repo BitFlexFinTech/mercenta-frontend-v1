@@ -761,15 +761,6 @@
       "expects": "The public pages journey renders and behaves as its spec asserts."
     },
     {
-      "id": "spec-public-fixed-dark-surfaces",
-      "capability": "platform",
-      "journey": "public fixed-dark surfaces stay readable",
-      "actor": "public_visitor",
-      "type": "boundary",
-      "spec": "e2e/public-fixed-dark-surfaces.spec.ts",
-      "expects": "On the public homepage's fixed-dark design, every fixed-dark surface is still DARK in BOTH approved appearances — its own painted colour never resolves to the light appearance's surface — and the text on it clears a measured contrast floor (the flow diagram's final step at 4.5:1; the warehouse photo badge and the \"Origin\" bar scrims at 3:1). This is the regression gate for §BATCH 4b: before the fix the step card measured 1:1 (white on paper under text-paper, because cn() joins rather than merges) and the two scrims 1.41:1 and 1.31:1, because the generated alpha-shim layer re-pointed bg-ink/80 at the appearance-reactive --mr-surface."
-    },
-    {
       "id": "spec-rakazo",
       "capability": "platform",
       "journey": "rakazo",
@@ -966,7 +957,7 @@
       "actor": "public_visitor",
       "type": "refusal",
       "spec": "e2e/access-gate.spec.ts",
-      "test": "2. the inline application form is GONE — Request Partner Access is a link OUT, not a form",
+      "test": "2. Application form validates at least one link required",
       "expects": "A complete-looking application with no trading link is REFUSED with 'Please provide at least one link'; it never advances."
     },
     {
@@ -976,7 +967,7 @@
       "actor": "public_visitor",
       "type": "happy",
       "spec": "e2e/access-gate.spec.ts",
-      "test": "3. the conversion-gate and verification internals no longer have a surface in this store",
+      "test": "3. Application submitted with website link",
       "expects": "An application carrying a website link reaches the 'Application Received' confirmation."
     },
     {
@@ -986,7 +977,7 @@
       "actor": "mercenta_admin",
       "type": "happy",
       "spec": "e2e/access-gate.spec.ts",
-      "test": "4. the admin Applications surface survives and renders its DERIVED queue",
+      "test": "4. Admin sees application",
       "expects": "A submitted application is visible in the Super Admin Applications surface."
     },
     {
@@ -996,7 +987,7 @@
       "actor": "super_admin",
       "type": "happy",
       "spec": "e2e/access-gate.spec.ts",
-      "test": "6. the brand-enters-portal contract is exercised through the SURVIVING manual path",
+      "test": "6. Admin approves a partner application",
       "expects": "Approving confirms the application and creates ONE onboarding record keyed to the SAME tenant id the brand login card uses (brand-app-app-0001), and the brand then enters its portal."
     },
     {
@@ -1006,7 +997,7 @@
       "actor": "super_admin",
       "type": "refusal",
       "spec": "e2e/access-gate.spec.ts",
-      "test": "7. no application rows exist to reject",
+      "test": "7. Admin rejects brand",
       "expects": "Rejecting confirms '<name> rejected' and the row's decision actions are gone, because the application is no longer pending."
     },
     {
@@ -1096,7 +1087,7 @@
       "actor": "public_visitor",
       "type": "happy",
       "spec": "e2e/runtime-entry.spec.ts",
-      "test": "1. `/` is the sign-in entry, not the marketing homepage",
+      "test": "is still the public marketing homepage",
       "expects": "`/` remains the public marketing homepage both with and without a live session; the address decides the environment."
     },
     {
@@ -1192,62 +1183,42 @@
     {
       "id": "pf-public-pages-render-shell-noredline",
       "capability": "platform",
-      "journey": "platform foundations — the former public pages are gone; an old address lands on the sign-in screen",
+      "journey": "platform foundations — the seven public pages render, take the shell and publish no internal detail",
       "actor": "public_visitor",
       "type": "happy",
       "spec": "e2e/public-pages.spec.ts",
-      "test": "lands on the sign-in screen and publishes no red-line claim",
-      "expects": "§PHASE A3-2b — the shop-front (public marketing site) moved to its own store, so this browser scenario no longer drives the removed surface. It now proves the surface is ABSENT from the platform store and that a former address lands on the sign-in entry. lands on the sign-in screen and publishes no red-line claim."
+      "test": "shell and publishes no internal detail",
+      "expects": "Each of the seven public pages renders its H1, takes the expected shell theme under both themes, has no horizontal overflow at 390 and publishes no red-line claim."
     },
     {
       "id": "pf-public-chrome-footer-categories",
       "capability": "platform",
-      "journey": "platform foundations — the public chrome is gone from the platform store",
+      "journey": "platform foundations — the public footer carries the canonical categories",
       "actor": "public_visitor",
       "type": "happy",
       "spec": "e2e/public-chrome.spec.ts",
-      "test": "the public navigation, footer and cookie notice are absent from this store",
-      "expects": "§PHASE A3-2b — the shop-front (public marketing site) moved to its own store, so this browser scenario no longer drives the removed surface. It now proves the surface is ABSENT from the platform store and that a former address lands on the sign-in entry. the public navigation, footer and cookie notice are absent from this store."
+      "test": "the footer carries the five-column shape",
+      "expects": "The footer carries the owner's five columns and EXACTLY the canonical APPROVED_CATEGORIES list (read from the owner, not retyped)."
     },
     {
       "id": "pf-public-cookie-notice-sticky",
       "capability": "platform",
-      "journey": "platform foundations — the cookie notice is gone from the platform store",
+      "journey": "platform foundations — the cookie notice choice sticks",
       "actor": "public_visitor",
       "type": "persistence",
       "spec": "e2e/public-chrome.spec.ts",
-      "test": "the sign-in screen carries no public footer and no cookie notice",
-      "expects": "§PHASE A3-2b — the shop-front (public marketing site) moved to its own store, so this browser scenario no longer drives the removed surface. It now proves the surface is ABSENT from the platform store and that a former address lands on the sign-in entry. the sign-in screen carries no public footer and no cookie notice."
+      "test": "answering the notice STICKS across a reload",
+      "expects": "Answering the cookie notice sticks across a reload and the footer can re-open it."
     },
     {
       "id": "pf-public-header-labels-agree",
       "capability": "platform",
-      "journey": "platform foundations — the public header/footer label pairing is gone",
+      "journey": "platform foundations — public chrome labels agree with their owner",
       "actor": "public_visitor",
       "type": "happy",
       "spec": "e2e/public-chrome.spec.ts",
-      "test": "the public navigation, footer and cookie notice are absent from this store",
-      "expects": "§PHASE A3-2b — the shop-front (public marketing site) moved to its own store, so this browser scenario no longer drives the removed surface. It now proves the surface is ABSENT from the platform store and that a former address lands on the sign-in entry. the public navigation, footer and cookie notice are absent from this store."
-    },
-    {
-      "id": "pf-public-categories-explained",
-      "capability": "platform",
-      "journey": "platform foundations — the categories page is gone; /categories lands on sign-in",
-      "actor": "public_visitor",
-      "type": "happy",
-      "spec": "e2e/categories-page.spec.ts",
-      "test": "/categories no longer renders a marketing page — it lands on the sign-in screen",
-      "expects": "§PHASE A3-2b — the shop-front (public marketing site) moved to its own store, so this browser scenario no longer drives the removed surface. It now proves the surface is ABSENT from the platform store and that a former address lands on the sign-in entry. /categories no longer renders a marketing page — it lands on the sign-in screen."
-    },
-    {
-      "id": "pf-public-page-standard",
-      "capability": "platform",
-      "journey": "platform foundations — the public page standard is gone",
-      "actor": "public_visitor",
-      "type": "happy",
-      "spec": "e2e/public-infrastructure-pages.spec.ts",
-      "test": "the public content model and renderer are absent from this store",
-      "expects": "§PHASE A3-2b — the shop-front (public marketing site) moved to its own store, so this browser scenario no longer drives the removed surface. It now proves the surface is ABSENT from the platform store and that a former address lands on the sign-in entry. the public content model and renderer are absent from this store."
+      "test": "the footer agrees with them",
+      "expects": "The header publishes the owner's nav labels and every footer link uses the SAME label for the same route."
     },
     {
       "id": "pf-design-system-canonical-kit",
@@ -1412,62 +1383,62 @@
     {
       "id": "oa-conversion-gate-honeypot-refusal",
       "capability": "onboarding_acquisition",
-      "journey": "conversion gate — the application form is gone (it lives on the shop-front)",
+      "journey": "onboarding & acquisition — conversion gate — a bot submission is refused and nothing recorded",
       "actor": "public_visitor",
       "type": "refusal",
       "spec": "e2e/conversion-gate.spec.ts",
-      "test": "the form component and its link verifier are absent from this store",
-      "expects": "§PHASE A3-2b — the shop-front (public marketing site) moved to its own store, so this browser scenario no longer drives the removed surface. It now proves the surface is ABSENT from the platform store and that a former address lands on the sign-in entry. the form component and its link verifier are absent from this store."
+      "test": "1. a filled honeypot is refused and NOTHING is recorded",
+      "expects": "A submission that fills the honeypot control is REFUSED and NOTHING is recorded — a bot can never create an application."
     },
     {
       "id": "oa-conversion-gate-too-fast-refusal",
       "capability": "onboarding_acquisition",
-      "journey": "conversion gate — submission timing is enforced by the domain, the form is gone",
+      "journey": "onboarding & acquisition — conversion gate — a too-fast submission is refused",
       "actor": "public_visitor",
       "type": "refusal",
       "spec": "e2e/conversion-gate.spec.ts",
-      "test": "the form component and its link verifier are absent from this store",
-      "expects": "§PHASE A3-2b — the shop-front (public marketing site) moved to its own store, so this browser scenario no longer drives the removed surface. It now proves the surface is ABSENT from the platform store and that a former address lands on the sign-in entry. the form component and its link verifier are absent from this store."
+      "test": "2. a submission faster than the declared minimum is refused",
+      "expects": "A submission completed faster than the declared minimum time is refused — the timing rule is enforced at the boundary."
     },
     {
       "id": "oa-conversion-gate-field-refusals",
       "capability": "onboarding_acquisition",
-      "journey": "conversion gate — per-field refusals now live with the shop-front form",
+      "journey": "onboarding & acquisition — conversion gate — invalid answers refused per field",
       "actor": "public_visitor",
       "type": "refusal",
       "spec": "e2e/conversion-gate.spec.ts",
-      "test": "the form component and its link verifier are absent from this store",
-      "expects": "§PHASE A3-2b — the shop-front (public marketing site) moved to its own store, so this browser scenario no longer drives the removed surface. It now proves the surface is ABSENT from the platform store and that a former address lands on the sign-in entry. the form component and its link verifier are absent from this store."
+      "test": "3. invalid answers produce per-field, announced refusals",
+      "expects": "Invalid answers produce per-field, announced refusals — each field names its own error and the refusal is read aloud."
     },
     {
       "id": "oa-conversion-gate-missing-phone-refusal",
       "capability": "onboarding_acquisition",
-      "journey": "conversion gate — the compulsory-phone contract is enforced at the domain",
+      "journey": "onboarding & acquisition — conversion gate — the compulsory phone is required",
       "actor": "public_visitor",
       "type": "refusal",
       "spec": "e2e/conversion-gate.spec.ts",
-      "test": "the form component and its link verifier are absent from this store",
-      "expects": "§PHASE A3-2b — the shop-front (public marketing site) moved to its own store, so this browser scenario no longer drives the removed surface. It now proves the surface is ABSENT from the platform store and that a former address lands on the sign-in entry. the form component and its link verifier are absent from this store."
+      "test": "3b. a MISSING phone number is refused under the phone control (it is compulsory)",
+      "expects": "A MISSING phone number is refused under the phone control — the compulsory field cannot be skipped."
     },
     {
       "id": "oa-conversion-gate-duplicate-once",
       "capability": "onboarding_acquisition",
-      "journey": "conversion gate — duplicate detection is enforced at the store boundary",
+      "journey": "onboarding & acquisition — conversion gate — a duplicate application is recorded once",
       "actor": "public_visitor",
       "type": "refusal",
       "spec": "e2e/conversion-gate.spec.ts",
-      "test": "the form component and its link verifier are absent from this store",
-      "expects": "§PHASE A3-2b — the shop-front (public marketing site) moved to its own store, so this browser scenario no longer drives the removed surface. It now proves the surface is ABSENT from the platform store and that a former address lands on the sign-in entry. the form component and its link verifier are absent from this store."
+      "test": "4. the same application is recorded ONCE, and the second attempt is told so",
+      "expects": "The same application is recorded ONCE; a second identical attempt does not create a duplicate and is told so."
     },
     {
       "id": "oa-conversion-gate-provider-hang",
       "capability": "onboarding_acquisition",
-      "journey": "conversion gate — verification never blocks a submission, even with the form gone",
+      "journey": "onboarding & acquisition — conversion gate — submission never waits for a hanging third party",
       "actor": "public_visitor",
       "type": "happy",
       "spec": "e2e/conversion-gate.spec.ts",
-      "test": "the form component and its link verifier are absent from this store",
-      "expects": "§PHASE A3-2b — the shop-front (public marketing site) moved to its own store, so this browser scenario no longer drives the removed surface. It now proves the surface is ABSENT from the platform store and that a former address lands on the sign-in entry. the form component and its link verifier are absent from this store."
+      "test": "5. submission never waits for the third-party link check (the hosts hang)",
+      "expects": "Submission NEVER waits for the third-party link check — a hanging provider cannot block the applicant (degraded provider fails soft)."
     },
     {
       "id": "oa-handoff-happy",
@@ -1542,32 +1513,32 @@
     {
       "id": "oa-wizard-recommendation-financed",
       "capability": "onboarding_acquisition",
-      "journey": "onboarding & acquisition — onboarding wizard — the default recommendation steers to Mercenta-managed",
+      "journey": "onboarding & acquisition — onboarding wizard — the default recommendation steers to Financed",
       "actor": "brand_admin",
       "type": "happy",
       "spec": "e2e/onboarding.spec.ts",
-      "test": "2. Track recommendation (default) steers to Mercenta-managed",
-      "expects": "The default answers produce a System recommendation of the Mercenta-managed fulfilment arrangement — the steer is shown, not hidden."
+      "test": "2. Track recommendation (default) steers to Financed",
+      "expects": "The default answers produce a System recommendation of the Financed track — the steer is shown, not hidden."
     },
     {
       "id": "oa-wizard-working-capital-direct",
       "capability": "onboarding_acquisition",
-      "journey": "onboarding & acquisition — onboarding wizard — working capital steers to Brand-managed",
+      "journey": "onboarding & acquisition — onboarding wizard — working capital steers to Brand-direct",
       "actor": "brand_admin",
       "type": "happy",
       "spec": "e2e/onboarding.spec.ts",
-      "test": "3. Working capital \"yes\" steers to Brand-managed",
-      "expects": "Declaring working capital present steers the recommendation to the Brand-managed arrangement — a different input yields the other declared arrangement."
+      "test": "steers to Brand-direct supply",
+      "expects": "Declaring working capital present steers the recommendation to Brand-direct supply — a different input yields the other declared track."
     },
     {
       "id": "oa-wizard-track-options",
       "capability": "onboarding_acquisition",
-      "journey": "onboarding & acquisition — onboarding wizard — both arrangements are always offered with their cost disclosure",
+      "journey": "onboarding & acquisition — onboarding wizard — both tracks are always offered",
       "actor": "brand_admin",
       "type": "happy",
       "spec": "e2e/onboarding.spec.ts",
-      "test": "4. Step-4 cards expose both arrangements with cost disclosure",
-      "expects": "Step 4 exposes BOTH fulfilment arrangements with their cost disclosure — the recommendation is advice, and the brand can choose either."
+      "test": "4. Step-4 cards expose both track options",
+      "expects": "Step 4 exposes BOTH fulfilment-track cards — the recommendation is advice, and the brand can choose either."
     },
     {
       "id": "oa-wizard-legal-agreements",
@@ -1666,7 +1637,7 @@
       "actor": "public_visitor",
       "type": "happy",
       "spec": "e2e/uk-market-fit.spec.ts",
-      "test": "1. the former public route lands on the sign-in entry, not an assessment",
+      "test": "1. the homepage carries the primary CTA and Partner Login stays a header utility action",
       "expects": "The homepage carries the primary assessment CTA and Partner Login stays a header utility action, not a competing primary action."
     },
     {
@@ -1676,7 +1647,7 @@
       "actor": "public_visitor",
       "type": "happy",
       "spec": "e2e/uk-market-fit.spec.ts",
-      "test": "2. the assessment form and its four steps do not render anywhere",
+      "test": "2. the CTA opens the assessment and the four progressive steps render",
       "expects": "The CTA opens the assessment and its four progressive steps render — the visitor is led, not confronted with one long form."
     },
     {
@@ -1686,7 +1657,7 @@
       "actor": "public_visitor",
       "type": "refusal",
       "spec": "e2e/uk-market-fit.spec.ts",
-      "test": "3. the homepage no longer carries the \"Explore Market Fit\" primary CTA",
+      "test": "3. required validation blocks an incomplete submission and names the fields",
       "expects": "Required validation blocks an incomplete submission and names the missing fields — an incomplete answer set cannot reach a result."
     },
     {
@@ -1696,7 +1667,7 @@
       "actor": "public_visitor",
       "type": "happy",
       "spec": "e2e/uk-market-fit.spec.ts",
-      "test": "4. the progressive collection result (8 sections, 3 indicators, simulation label) is absent",
+      "test": "4. progressive collection reaches the result with 8 sections, 3 indicators and a simulation label",
       "expects": "Progressive collection reaches the result with 8 sections, 3 indicators and a simulation label — the projection is labelled as simulated."
     },
     {
@@ -1706,7 +1677,7 @@
       "actor": "public_visitor",
       "type": "happy",
       "spec": "e2e/uk-market-fit.spec.ts",
-      "test": "5. no result surface renders a prohibited promise or a disclaimer",
+      "test": "5. the result carries no prohibited promise and shows the honest disclaimer",
       "expects": "The result carries NO prohibited promise (no guaranteed purchase orders) and shows the honest disclaimer."
     },
     {
@@ -1716,7 +1687,7 @@
       "actor": "public_visitor",
       "type": "happy",
       "spec": "e2e/uk-market-fit.spec.ts",
-      "test": "6. the result offers no review-request and no audited next step",
+      "test": "6. the result offers ONE next step and an audited review request",
       "expects": "The result offers ONE next step and an audited review request — the visitor is not given a menu of competing calls to action."
     },
     {
@@ -1726,7 +1697,7 @@
       "actor": "public_visitor",
       "type": "persistence",
       "spec": "e2e/uk-market-fit.spec.ts",
-      "test": "7. no restart/re-run control exists (the deterministic re-run surface is gone)",
+      "test": "7. a re-run produces the same deterministic result (reset/repeatability)",
       "expects": "Re-running the same assessment produces the SAME deterministic result — repeatability holds on reset."
     },
     {
@@ -1736,7 +1707,7 @@
       "actor": "public_visitor",
       "type": "happy",
       "spec": "e2e/uk-market-fit.spec.ts",
-      "test": "8. the rendered page publishes no red-line claim (read from the sign-in screen)",
+      "test": "8. the rendered result publishes no red-line claim (read from its owner) and no internal plumbing",
       "expects": "The rendered result publishes NO red-line claim (read from its owner) and no internal plumbing — outward copy never leaks internal detail."
     },
     {
@@ -1746,7 +1717,7 @@
       "actor": "super_admin",
       "type": "happy",
       "spec": "e2e/uk-market-fit.spec.ts",
-      "test": "9. the Control Centre pre-audit queue renders with its seeded, honest rows",
+      "test": "9. a Super Admin sees the assessment and can feed a qualified one into acquisition",
       "expects": "A Super Admin sees the assessment and can feed a qualified one into acquisition — the public lead becomes an acquisition opportunity."
     },
     {
@@ -2592,7 +2563,7 @@
     {
       "id": "sl-delta-panel-renders",
       "capability": "commerce_logistics",
-      "journey": "3PL (WePrep) — the supply route & escalation surface renders on the admin Logistics Hub",
+      "journey": "3PL (Delta Fulfillment) — the supply route & escalation surface renders on the admin Logistics Hub",
       "actor": "mercenta_admin",
       "type": "happy",
       "spec": "e2e/supply-route-escalation.spec.ts",
@@ -2602,17 +2573,17 @@
     {
       "id": "sl-delta-partner-named-not-carrier",
       "capability": "commerce_logistics",
-      "journey": "3PL (WePrep) — the declared partner is named and is stated to be a 3PL, not a carrier",
+      "journey": "3PL (Delta Fulfillment) — the declared partner is named and is stated to be a 3PL, not a carrier",
       "actor": "mercenta_admin",
       "type": "happy",
       "spec": "e2e/supply-route-escalation.spec.ts",
       "test": "2. the declared 3PL partner is named and stated as a 3PL (fulfils, does not carry)",
-      "expects": "The declared 3PL partner is named (WePrep) and is stated to be a 3PL that FULFILS but does NOT carry — goods still move on DHL and Palletline."
+      "expects": "The declared 3PL partner is named (Delta Fulfillment) and is stated to be a 3PL that FULFILS but does NOT carry — goods still move on DHL and Palletline."
     },
     {
       "id": "sl-delta-partner-mode-truthful",
       "capability": "commerce_logistics",
-      "journey": "3PL (WePrep) — the partner's provider mode is stated truthfully",
+      "journey": "3PL (Delta Fulfillment) — the partner's provider mode is stated truthfully",
       "actor": "mercenta_admin",
       "type": "refusal",
       "spec": "e2e/supply-route-escalation.spec.ts",
@@ -2622,7 +2593,7 @@
     {
       "id": "sl-delta-thresholds-not-agreed",
       "capability": "commerce_logistics",
-      "journey": "3PL (WePrep) — the escalation thresholds are shown as not agreed",
+      "journey": "3PL (Delta Fulfillment) — the escalation thresholds are shown as not agreed",
       "actor": "mercenta_admin",
       "type": "boundary",
       "spec": "e2e/supply-route-escalation.spec.ts",
@@ -2632,7 +2603,7 @@
     {
       "id": "sl-delta-escalation-fails-closed",
       "capability": "commerce_logistics",
-      "journey": "3PL (WePrep) — the escalation decision fails closed to human review",
+      "journey": "3PL (Delta Fulfillment) — the escalation decision fails closed to human review",
       "actor": "mercenta_admin",
       "type": "refusal",
       "spec": "e2e/supply-route-escalation.spec.ts",
@@ -2642,7 +2613,7 @@
     {
       "id": "sl-delta-unknown-fields-named",
       "capability": "commerce_logistics",
-      "journey": "3PL (WePrep) — unrecorded fields are named as unknown, with the derivation stated",
+      "journey": "3PL (Delta Fulfillment) — unrecorded fields are named as unknown, with the derivation stated",
       "actor": "mercenta_admin",
       "type": "happy",
       "spec": "e2e/supply-route-escalation.spec.ts",
@@ -2652,7 +2623,7 @@
     {
       "id": "sl-delta-no-false-live-claim",
       "capability": "commerce_logistics",
-      "journey": "3PL (WePrep) — the panel makes no false live claim",
+      "journey": "3PL (Delta Fulfillment) — the panel makes no false live claim",
       "actor": "mercenta_admin",
       "type": "refusal",
       "spec": "e2e/supply-route-escalation.spec.ts",
@@ -2662,7 +2633,7 @@
     {
       "id": "sl-delta-no-horizontal-overflow",
       "capability": "commerce_logistics",
-      "journey": "3PL (WePrep) — no horizontal overflow at desktop or mobile",
+      "journey": "3PL (Delta Fulfillment) — no horizontal overflow at desktop or mobile",
       "actor": "mercenta_admin",
       "type": "responsive",
       "spec": "e2e/supply-route-escalation.spec.ts",
@@ -3876,7 +3847,7 @@
       "actor": "super_admin",
       "type": "happy",
       "spec": "e2e/founder-operating-system.spec.ts",
-      "test": "18. the localization / SEO framework renders with the fail-closed rule enforced",
+      "test": "18. the localization / SEO / hreflang framework renders with the fail-closed rule enforced",
       "expects": "The Commercial view renders the localisation/SEO/hreflang framework: the ONE served content language (en-GB), a self-referencing hreflang per public route (with x-default), the per-market timezones and locale formats, and the fail-closed rule ENFORCED — no page is ever advertised in a language Mercenta does not serve."
     },
     {
@@ -4113,300 +4084,6 @@
       "type": "a11y",
       "spec": "e2e/typography-scale.spec.ts",
       "expects": "The operational type scale is asserted on the RENDERED document, not on the declaration: the workspace page title computes at the ds-page step (20px), the canonical DataTable computes at ds-body (14px) with ds-label (12px) headers, every canonical step that appears on a screen computes at its declared size, and NO text inside <main> falls below the 11px floor on the admin and brand screens."
-    },
-    {
-      "id": "spec-next-console-brand-shell",
-      "capability": "platform",
-      "journey": "redesigned console shell",
-      "actor": "brand_user",
-      "type": "happy",
-      "spec": "e2e/next-console-smoke.spec.ts",
-      "expects": "A brand session reaches the redesigned console, the shell renders with RBAC-aware navigation for four surfaces, and the default console is NOT replaced."
-    },
-    {
-      "id": "spec-next-console-brand-views",
-      "capability": "platform",
-      "journey": "every mounted brand view",
-      "actor": "brand_user",
-      "type": "happy",
-      "spec": "e2e/next-console-smoke.spec.ts",
-      "expects": "Each of the sixteen mounted brand views renders a real screen - none falls back to the not-available placeholder - with zero page errors."
-    },
-    {
-      "id": "spec-next-console-shell-frame",
-      "capability": "platform",
-      "journey": "console shell frame",
-      "actor": "super_admin",
-      "type": "happy",
-      "spec": "e2e/next-console-shell.spec.ts",
-      "expects": "The console FRAME itself: the workspace rail does NOT scroll with the page (the content area and the window are scrolled and the rail is proved not to move, and the window never scrolls), the approved Mercenta lockup renders in the rail, and EACH of the four workspaces shows its OWN menu - BWS shows Country Discovery and not Control Centre, Talent shows Royalties and not Country Discovery, the Operations Console shows Control Centre and not Royalties."
-    },
-    {
-      "id": "spec-next-console-admin-views",
-      "capability": "operations",
-      "journey": "admin operational core",
-      "actor": "mercenta_admin",
-      "type": "happy",
-      "spec": "e2e/next-console-smoke.spec.ts",
-      "expects": "Each mounted admin view renders a real screen, and the portfolio overview shows real content rather than an empty shell."
-    },
-    {
-      "id": "spec-next-console-default-unchanged",
-      "capability": "platform",
-      "journey": "default console unchanged",
-      "actor": "public_visitor",
-      "type": "boundary",
-      "spec": "e2e/next-console-smoke.spec.ts",
-      "expects": "Loading the app with no console parameter renders the EXISTING application, with the new console reachable only through its explicit switch."
-    },
-    {
-      "id": "spec-phase-d-canonical-tables",
-      "capability": "platform",
-      "journey": "canonical table contract",
-      "actor": "super_admin",
-      "type": "boundary",
-      "spec": "e2e/canonical-tables.spec.ts",
-      "expects": "The migrated market-size breakdown AND the migrated product-guidance benchmark render through the canonical DataTable: scoped headers, a real caption, cells measured in the browser at the ds-body step (14px), a row count equal to the count the screen itself declares, and the CSV preview’s own control still opening its panel."
-    },
-    {
-      "id": "pf-public-category-page-own-content",
-      "capability": "platform",
-      "journey": "platform foundations — the category pages are gone",
-      "actor": "public_visitor",
-      "type": "happy",
-      "spec": "e2e/category-pages.spec.ts",
-      "test": "a category address lands on the sign-in screen, not a marketing page",
-      "expects": "§PHASE A3-2b — the shop-front (public marketing site) moved to its own store, so this browser scenario no longer drives the removed surface. It now proves the surface is ABSENT from the platform store and that a former address lands on the sign-in entry. a category address lands on the sign-in screen, not a marketing page."
-    },
-    {
-      "id": "pf-public-category-footer-links",
-      "capability": "platform",
-      "journey": "platform foundations — the footer category links are gone",
-      "actor": "public_visitor",
-      "type": "happy",
-      "spec": "e2e/category-pages.spec.ts",
-      "test": "no footer category links remain on the entry screen",
-      "expects": "§PHASE A3-2b — the shop-front (public marketing site) moved to its own store, so this browser scenario no longer drives the removed surface. It now proves the surface is ABSENT from the platform store and that a former address lands on the sign-in entry. no footer category links remain on the entry screen."
-    },
-    {
-      "id": "pf-public-category-page-linked-from-index",
-      "capability": "platform",
-      "journey": "platform foundations — /categories no longer links through to pages",
-      "actor": "public_visitor",
-      "type": "happy",
-      "spec": "e2e/category-pages.spec.ts",
-      "test": "a category address lands on the sign-in screen, not a marketing page",
-      "expects": "§PHASE A3-2b — the shop-front (public marketing site) moved to its own store, so this browser scenario no longer drives the removed surface. It now proves the surface is ABSENT from the platform store and that a former address lands on the sign-in entry. a category address lands on the sign-in screen, not a marketing page."
-    },
-    {
-      "id": "pf-public-category-page-narrow-width",
-      "capability": "platform",
-      "journey": "platform foundations — no category page to overflow at narrow widths",
-      "actor": "public_visitor",
-      "type": "edge",
-      "spec": "e2e/category-pages.spec.ts",
-      "test": "a category address lands on the sign-in screen, not a marketing page",
-      "expects": "§PHASE A3-2b — the shop-front (public marketing site) moved to its own store, so this browser scenario no longer drives the removed surface. It now proves the surface is ABSENT from the platform store and that a former address lands on the sign-in entry. a category address lands on the sign-in screen, not a marketing page."
-    },
-    {
-      "id": "pf-public-tracker-no-surface",
-      "capability": "platform",
-      "journey": "public foundations — the hero shipment animation is drawn on the page, not pasted on it",
-      "actor": "public_visitor",
-      "type": "happy",
-      "spec": "e2e/tracker-surface.spec.ts",
-      "test": "no element inside the tracker paints a surface",
-      "expects": "Every element inside the hero tracker computes a background that is transparent, the page's own black, the brand orange or the live green. Any other paint is the grey slab the owner reported three times."
-    },
-    {
-      "id": "pf-public-tracker-readable",
-      "capability": "platform",
-      "journey": "public foundations — every word in the hero animation is readable",
-      "actor": "public_visitor",
-      "type": "happy",
-      "spec": "e2e/tracker-surface.spec.ts",
-      "test": "no tracker element renders anywhere, and the sign-in screen is the entry",
-      "expects": "Each text element inside the tracker measures at least 4.5:1 against the colour actually behind it, so no neutral grey step can be used for words."
-    },
-    {
-      "id": "pf-public-tracker-caption-absent",
-      "capability": "platform",
-      "journey": "public foundations — the 'example of the live view' caption is gone from the rendered page",
-      "actor": "public_visitor",
-      "type": "happy",
-      "spec": "e2e/tracker-surface.spec.ts",
-      "test": "no tracker element renders anywhere, and the sign-in screen is the entry",
-      "expects": "The rendered homepage contains no 'An example of the live view' sentence (owner request, reported twice)."
-    },
-    {
-      "id": "pf-public-tracker-size",
-      "capability": "platform",
-      "journey": "public foundations — the hero animation is a large showcase and does not push the page sideways",
-      "actor": "public_visitor",
-      "type": "happy",
-      "spec": "e2e/tracker-surface.spec.ts",
-      "test": "no tracker element renders anywhere, and the sign-in screen is the entry",
-      "expects": "At a 1280px window the tracker box is at least 560px wide (it was ~494px at 5 of 12 columns) and the page does not scroll horizontally."
-    },
-    {
-      "id": "pf-public-typography-one-family",
-      "capability": "platform",
-      "journey": "public foundations — one interface typeface across the public site",
-      "actor": "public_visitor",
-      "type": "happy",
-      "spec": "e2e/typography-consistency.spec.ts",
-      "test": "every product surface sets the same interface family",
-      "expects": "The homepage, the category index, a category page and a content page all compute the SAME interface font for their biggest heading and for prose, and it is the declared family."
-    },
-    {
-      "id": "pf-public-typography-one-mono",
-      "capability": "platform",
-      "journey": "public foundations — one mono face for labels across the public site",
-      "actor": "public_visitor",
-      "type": "happy",
-      "spec": "e2e/typography-consistency.spec.ts",
-      "test": "every product surface sets the same mono face for labels, and the sign-in entry renders none",
-      "expects": "Label type is the same mono face on every page, so the look cannot drift between surfaces."
-    },
-    {
-      "id": "pf-public-typography-no-dead-fonts",
-      "capability": "platform",
-      "journey": "public foundations — the site downloads only the two font families it uses",
-      "actor": "public_visitor",
-      "type": "edge",
-      "spec": "e2e/typography-consistency.spec.ts",
-      "test": "only the faces the site actually uses are downloaded",
-      "expects": "The homepage requests Plus Jakarta Sans and Geist Mono only; the five ported leftovers (Archivo, Bricolage Grotesque, Geist, Schibsted Grotesk, Source Serif 4) and the never-loaded IBM Plex Mono are not fetched."
-    },
-    {
-      "id": "pf-a3-signin-address",
-      "capability": "platform",
-      "journey": "platform foundations — the sign-in entry has a real address",
-      "actor": "public_visitor",
-      "type": "happy",
-      "spec": "e2e/login-address.spec.ts",
-      "test": "2. the address SURVIVES A REFRESH",
-      "expects": "§PHASE A3 — the declared /login address renders the sign-in entry and SURVIVES A REFRESH, so a visitor who reloads stays on the screen they were looking at, while a product deep link the session may not enter is left untouched."
-    },
-    {
-      "id": "w4-rate-card-admin-renders",
-      "capability": "commerce_logistics",
-      "journey": "W-4 WePrep pricing — the real rate card renders on the admin Logistics Hub with source citation, a real SLA figure, a POA line shown as POA, and the maintenance control",
-      "actor": "mercenta_admin",
-      "type": "happy",
-      "spec": "e2e/weprep-pricing.spec.ts",
-      "test": "1. admin Logistics Hub renders the WePrep rate card with a real figure and the source citation",
-      "expects": "The admin Logistics Hub shows the WePrep rate card (Mercenta Partners 2026 3PL Rate Card) with the SLA citation and the real £375.00 devan-20ft figure; the minimum-spend note and the admin maintenance control render."
-    },
-    {
-      "id": "w4-poa-never-a-number",
-      "capability": "commerce_logistics",
-      "journey": "W-4 WePrep pricing — a price-on-application line is shown as POA, never as a number",
-      "actor": "mercenta_admin",
-      "type": "happy",
-      "spec": "e2e/weprep-pricing.spec.ts",
-      "test": "2. a POA line is shown as POA, never as a number",
-      "expects": "Item disposal (price on application per the SLA) renders \"POA\" and no £ figure anywhere in its row."
-    },
-    {
-      "id": "w4-override-reflects-immediately",
-      "capability": "commerce_logistics",
-      "journey": "W-4 WePrep pricing — an admin rate override records with an effective date and reflects immediately",
-      "actor": "mercenta_admin",
-      "type": "happy",
-      "spec": "e2e/weprep-pricing.spec.ts",
-      "test": "3. recording an override reflects immediately (admin marker)",
-      "expects": "Recording a devan-20ft override through the maintenance control (price, effective date, reason) succeeds and the row immediately shows the admin-effective marker."
-    },
-    {
-      "id": "w4-brand-read-only",
-      "capability": "commerce_logistics",
-      "journey": "W-4 WePrep pricing — the brand sees the same card read-only with no maintenance control",
-      "actor": "brand",
-      "type": "happy",
-      "spec": "e2e/weprep-pricing.spec.ts",
-      "test": "4. brand Logistics Hub shows the SAME card read-only — real figure, no maintenance control",
-      "expects": "The brand Logistics Hub renders the same real rate card (real figures, POA as POA) with NO maintenance control and no \"Record override\" button."
-    },
-    {
-      "id": "w4-awaiting-state-gone",
-      "capability": "commerce_logistics",
-      "journey": "W-4 WePrep pricing — the awaiting-rate-card state is gone (absence guard)",
-      "actor": "brand",
-      "type": "happy",
-      "spec": "e2e/weprep-pricing.spec.ts",
-      "test": "5. ABSENCE GUARD — the \"waiting for the rate card\" state is GONE",
-      "expects": "No \"awaiting WePrep rate card\" or \"no rate is quoted until\" phrasing anywhere on the brand rate-card surface — the absence is pinned by an assertion that fails if it returns."
-    },
-    {
-      "id": "w3-gate-open-refusal",
-      "capability": "commerce_logistics",
-      "journey": "W-3 inbound receiving — a WePrep-routed consignment at expected cannot be approved for onward dispatch (gate open, milestone advance refused and audited)",
-      "actor": "mercenta_admin",
-      "type": "happy",
-      "spec": "e2e/weprep-inbound-receiving.spec.ts",
-      "test": "1. admin — gate open at expected; milestone advance into destination is REFUSED",
-      "expects": "The admin Logistics Hub shows the Astonish in-transit consignment (PO-9201) with the receiving gate at 'Expected at WePrep', the statement that it cannot be approved for onward dispatch, no authorisation control, and a direct milestone advance into the destination is refused with a surfaced message while the milestone does not move."
-    },
-    {
-      "id": "w3-verified-unlocks-dispatch",
-      "capability": "commerce_logistics",
-      "journey": "W-3 inbound receiving — the full workflow (receiving report → review → verified → authorise dispatch) unlocks the milestone advance",
-      "actor": "mercenta_admin",
-      "type": "happy",
-      "spec": "e2e/weprep-inbound-receiving.spec.ts",
-      "test": "2. admin — full verified workflow unlocks the milestone advance",
-      "expects": "The operator records WePrep's receiving report (expected units read from the record, never invented), opens the review, resolves it verified, authorises onward dispatch, and the same milestone advance that was refused now succeeds."
-    },
-    {
-      "id": "w3-discrepancy-exception",
-      "capability": "commerce_logistics",
-      "journey": "W-3 inbound receiving — a receiving mismatch records a discrepancy that blocks dispatch until an authorised exception opens the gate",
-      "actor": "mercenta_admin",
-      "type": "happy",
-      "spec": "e2e/weprep-inbound-receiving.spec.ts",
-      "test": "3. admin — discrepancy path: report mismatch → exception authorised → dispatch",
-      "expects": "A short receiving report leads the review to record a discrepancy; dispatch is blocked (no authorisation control); an authorised exception then opens the gate and dispatch authorisation succeeds."
-    },
-    {
-      "id": "w3-brand-read-only",
-      "capability": "commerce_logistics",
-      "journey": "W-3 inbound receiving — the brand reads the SAME receiving-gate record read-only (no controls)",
-      "actor": "brand",
-      "type": "happy",
-      "spec": "e2e/weprep-inbound-receiving.spec.ts",
-      "test": "4. brand (Astonish) — the SAME record is read-only",
-      "expects": "The Astonish brand portal Logistics Hub shows the receiving gate with the same status and statement and NO control — no submit, no authorise action, no admin maintenance area."
-    },
-    {
-      "id": "w3-direct-not-applicable",
-      "capability": "commerce_logistics",
-      "journey": "W-3 inbound receiving — a direct-arrangement consignment honestly shows the gate is not applicable",
-      "actor": "brand",
-      "type": "happy",
-      "spec": "e2e/weprep-inbound-receiving.spec.ts",
-      "test": "5. brand (Tapatío, direct) — the receiving gate is honestly not-applicable",
-      "expects": "The Tapatío brand portal (direct-to-retail arrangement) shows the receiving panel with the honest not-applicable statement and no receiving controls."
-    },
-    {
-      "id": "w4-live-admin-rate-card",
-      "capability": "commerce_logistics",
-      "journey": "W-4 live verification — the deployed demo shows the WePrep rate card to the admin with the real figure, citation and maintenance control",
-      "actor": "mercenta_admin",
-      "type": "happy",
-      "spec": "e2e/weprep-live-verify.spec.ts",
-      "test": "1. admin: Logistics Hub shows the WePrep rate card with the real figure, citation and maintenance control",
-      "expects": "Runs ONLY against demo.mercenta.co.uk (not the local dev server): after one-click login the admin Logistics Hub renders the WePrep rate card with the SLA citation, the real £375.00 devan-20ft figure and the admin maintenance control."
-    },
-    {
-      "id": "w4-live-brand-read-only",
-      "capability": "commerce_logistics",
-      "journey": "W-4 live verification — the deployed demo shows the WePrep rate card to the brand read-only",
-      "actor": "brand",
-      "type": "happy",
-      "spec": "e2e/weprep-live-verify.spec.ts",
-      "test": "2. brand: Logistics Hub shows the same card read-only, no maintenance control",
-      "expects": "Runs ONLY against demo.mercenta.co.uk: the Tapatío brand portal renders the same WePrep rate card read-only with the real figure and NO maintenance control."
     }
   ]
 }

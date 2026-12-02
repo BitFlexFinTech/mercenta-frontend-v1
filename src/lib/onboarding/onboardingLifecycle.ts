@@ -40,7 +40,6 @@ import type {
 import { deriveIcpOriginRegion, normalizeBrandKey } from '@/lib/intelligence/prospectPipeline';
 import { PO_ACK_WINDOW_RULE_TEXT } from '@/config/purchaseOrders';
 import { getProspect } from '@/data/prospectStore';
-import { getFulfillmentArrangement } from '@/config/fulfillmentArrangement';
 import * as store from '@/data/acquisitionStore';
 import { getApplicationById } from '@/data/applicationStore';
 import type { AcquisitionActor } from '@/lib/acquisition/outreachLifecycle';
@@ -133,7 +132,6 @@ function pushEvent(
     | 'onboarding_accepted'
     | 'onboarding_step_completed'
     | 'onboarding_po_rules_acknowledged'
-    | 'onboarding_fulfillment_arrangement_selected'
     | 'onboarding_completed',
   prospectId: string,
   brand: string,
@@ -665,88 +663,4 @@ export function beginOnboardingForManualBrand(
   );
 
   return { ok: true, value: onboarding };
-}
-/* ── §W-2 (WePrep programme) — the brand's fulfilment arrangement ─────────── */
-
-export const FULFILLMENT_ARRANGEMENT_SELECTION_ACTION = 'onboarding_fulfillment_arrangement_selected';
-
-/**
- * §W-2 — THE BRAND DECLARES ITS FULFILMENT ARRANGEMENT.
- *
- * WHY THIS EXISTS: the onboarding wizard's fulfilment-arrangement step let the
- * brand pick one of the two ARRANGEMENTS from the directive ("Mercenta-managed
- * via WePrep" / "Brand-managed direct to Amazon"), but the choice lived in
- * LOCAL COMPONENT STATE and reached only the internal track — nothing on the
- * canonical onboarding record proved WHICH arrangement the brand chose, WHEN,
- * or WHAT cost disclosure + acknowledgement it was shown. This is that link.
- *
- * WHAT IS RECORDED: the arrangement id, its selection timestamp + actor, AND
- * the arrangement's own config-owned cost-disclosure + acknowledgement text
- * at the time (never a copy composed here), so the record proves what was
- * shown and cannot be rewritten by a later revision of the wording.
- *
- * INVARIANTS (identical to every other mutator in this module):
- *   · RBAC IN THE DOMAIN — a view-only account is refused, never merely hidden.
- *   · TENANT ISOLATION — a brand-pinned session may only record its OWN record.
- *   · FAIL CLOSED — an undeclared arrangement id is REFUSED, never defaulted.
- *   · IDEMPOTENT — a repeated selection returns the existing record unchanged,
- *     so the audit trail cannot fill with duplicates.
- *   · AUDITED — the platform audit log carries the selection with the real
- *     tenant id (and the acquisition timeline when the record has a prospect).
- */
-export function selectFulfillmentArrangement(
-  onboardingId: string,
-  arrangementId: string,
-  actor: OnboardingActor,
-  note?: string
-): OnboardingResult<BrandOnboarding> {
-  if (!actor.canMutate) return forbidden();
-
-  const arrangement = getFulfillmentArrangement(arrangementId);
-  if (!arrangement) {
-    return {
-      ok: false,
-      error: `UNKNOWN_ARRANGEMENT — "${arrangementId}" is not one of the declared fulfilment arrangements.`,
-    };
-  }
-
-  const onboarding = store.getOnboardingById(onboardingId);
-  if (!onboarding) return { ok: false, error: 'NOT_FOUND — no such onboarding record.' };
-  if (crossTenant(actor, onboarding.brandId)) {
-    return { ok: false, error: `CROSS_TENANT — this session is pinned to another brand tenant.` };
-  }
-
-  const now = nowIso();
-  const updated = store.updateOnboarding(onboardingId, {
-    // The arrangement ALSO pins the internal track it maps to (the vocabulary
-    // scoring/contracts/payouts read). Fail-closed: an arrangement always maps.
-    track: arrangement.track,
-    fulfillmentArrangement: arrangement.id,
-    fulfillmentArrangementSelectedAt: now,
-    fulfillmentArrangementSelectedBy: actor.staffId,
-    // The arrangement's OWN config-owned wording — never a copy written here.
-    fulfillmentArrangementCostDisclosure: arrangement.costDisclosure,
-    fulfillmentArrangementAckText: arrangement.acknowledgement,
-  });
-  if (!updated) return { ok: false, error: 'NOT_FOUND — no such onboarding record.' };
-
-  if (updated.prospectId) {
-    pushEvent(
-      'onboarding_fulfillment_arrangement_selected',
-      updated.prospectId,
-      updated.businessName,
-      actor,
-      `${updated.businessName} selected the ${arrangement.label} fulfilment arrangement (tenant ${updated.brandId})`,
-      note ?? arrangement.costDisclosure
-    );
-  }
-  store.recordOnboardingAudit(
-    FULFILLMENT_ARRANGEMENT_SELECTION_ACTION,
-    updated.id,
-    `Fulfilment arrangement "${arrangement.id}" (${arrangement.label}) selected${note ? ` · ${note}` : ''}`,
-    actor.staffId,
-    updated.brandId
-  );
-
-  return { ok: true, value: updated };
 }

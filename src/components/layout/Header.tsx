@@ -6,7 +6,6 @@ import { Breadcrumb } from '@/components/ui';
 import { NotificationCenter } from '@/components/shared/NotificationCenter';
 import { ThemeSelector } from '@/components/shared/ThemeSelector';
 import { Avatar } from '@/components/shared/Avatar';
-import { SHOPFRONT_ORIGIN } from '@/config/brand';
 
 interface HeaderProps {
   /** Canonical breadcrumb trail; the last item is the current page. */
@@ -16,7 +15,7 @@ interface HeaderProps {
   /** Set when the mobile navigation drawer is open (drives aria-expanded) */
   navOpen?: boolean;
   /** Ref back to the mobile menu toggle (Escape/focus-return). */
-  toggleRef?: RefObject<HTMLButtonElement>;
+  toggleRef?: RefObject<HTMLButtonElement | null>;
   /** Navigate to the account-settings view for the current session */
   onNavSettings?: () => void;
   /** Navigate to the billing/payouts view for the current session */
@@ -108,25 +107,6 @@ export function Header({
   const [profileOpen, setProfileOpen] = useState(false);
   const profileMenuRef = useRef<HTMLDivElement>(null);
 
-  /**
-   * §PHASE A3-2a (2026-11-29) — "EXIT TO SITE" IS NOT THE SAME ACTION AS "SIGN OUT".
-   *
-   * This control's contract — its `title`, and the specs that drive it — is to END
-   * the portal session AND leave the portal. It called `signOut()` alone, and the
-   * two intents were indistinguishable only because sign-out USED to land on `/`.
-   *
-   * §PHASE A3-2b (2026-11-29) — THE DESTINATION IS SETTLED: THE SHOP-FRONT'S OWN
-   * ADDRESS. The shop-front left this store, so there is no in-store public site to
-   * exit to. The public website is a SEPARATE store at `SHOPFRONT_ORIGIN`, so
-   * leaving for it is a real cross-site navigation: end the portal session, then
-   * send the browser there. The profile menu's `Sign Out` is unchanged — a
-   * session-less visitor still returns to the platform's OWN front door, `/login`.
-   */
-  const exitToSite = () => {
-    signOut();
-    window.location.assign(`${SHOPFRONT_ORIGIN}/`);
-  };
-
   useEffect(() => {
     function handler(e: MouseEvent) {
       if (profileMenuRef.current && !profileMenuRef.current.contains(e.target as Node)) {
@@ -209,7 +189,7 @@ export function Header({
         <span aria-hidden="true" className="mx-1 h-4 w-px flex-shrink-0 bg-tint" />
         <button
           type="button"
-          onClick={exitToSite}
+          onClick={signOut}
           title="Back to homepage"
           className="flex flex-shrink-0 items-center gap-1.5 rounded-ds-sm px-1.5 py-1 text-ds-label font-medium uppercase tracking-[0.14em] text-muted transition-ds duration-ds-fast hover:bg-tint hover:text-strong"
         >

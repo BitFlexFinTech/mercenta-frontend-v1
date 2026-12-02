@@ -40,22 +40,15 @@ export function tierForRole(role: SessionRole): SessionTier {
  * `super_admin` the `'carrier'` environment and declared a whole `'3pl'` tier
  * (`['home', 'login', 'carrier']`). Both are removed because the carrier
  * environment no longer exists.
- *
- * §PHASE A3-2b (2026-11-29) — REPOINTED again: `'home'` is removed with the
- * shop-front, so each tier's list no longer names it. The sign-in entry
- * (`'login'`) is reachable by EVERY tier — a session-less or signed-out visitor
- * belongs there — and is handled explicitly in `canAccessEnvironment` below, so
- * it is listed on each tier for completeness and read from one place.
  */
 export const TIER_ENVIRONMENTS: Record<SessionTier, Environment[]> = {
-  brand: ['login', 'brand'],
-  admin_staff: ['login', 'admin'],
-  super_admin: ['login', 'brand', 'admin'],
+  brand: ['home', 'login', 'brand'],
+  admin_staff: ['home', 'login', 'admin'],
+  super_admin: ['home', 'login', 'brand', 'admin'],
 };
 
 export function canAccessEnvironment(tier: SessionTier, env: Environment): boolean {
-  /* The sign-in entry is open to everyone — it is the platform's front door. */
-  if (env === 'login') return true;
+  if (env === 'home' || env === 'login') return true;
   return TIER_ENVIRONMENTS[tier].includes(env);
 }
 

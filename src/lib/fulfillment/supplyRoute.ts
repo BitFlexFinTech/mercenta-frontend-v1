@@ -7,7 +7,7 @@
  * lead time, freight mode, transit estimate, customs + customs buffer, UK final
  * mile, appointment requirement, total expected door-to-FC, safety buffer,
  * planning lead time and variability. It is the input the Logistics Escalation
- * Engine (`./escalation.ts`) reads to decide whether a 3PL (WePrep) /
+ * Engine (`./escalation.ts`) reads to decide whether a 3PL (Delta Fulfillment) /
  * UK inventory buffer may be appropriate.
  *
  * WHAT IT IS NOT

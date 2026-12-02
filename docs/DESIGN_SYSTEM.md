@@ -80,18 +80,6 @@ authors invented one: the measured debt was 1,202 arbitrary sub-12px sizes
 files, plus 644 `text-[11px]`. That is a design-system failure, not 1,202
 individual mistakes.
 
-**§PHASE 4 (2026-11-28) — the CONSOLE was the second wave of the same debt, and it is now
-measured at ZERO.** The adopted console (`src/next/`) was written before the scale existed,
-so it carried **1,379** arbitrary sizes in the 8–20px range across **54 files**
-(`text-[11px]` 291 · `[12px]` 850 · `[13px]` 115 · `[14px]` 95 · `[15px]` 2 · `[16px]` 11 ·
-`[18px]` 9 · `[20px]` 6). Every one was repointed onto the tokens above — **1,379
-replacements, and a re-run is 0 changes** — and the gate now measures **0**. The preserved
-Lovable source is excluded from BOTH the gate and the migration, because that source is the
-delivered design, not product code. Four sizes above 20px (26 / 28 / 30 / 36px display
-figures) remain and are deliberately out of scope: no token exists for them. Mapping an
-off-scale size rounds UP to the next declared step (13px, 15px and 18px each move up one
-step), so a migration can only raise text toward the readable scale, never shrink it.
-
 | Token | Size | Used for |
 |---|---|---|
 | `text-ds-micro` | **11px** (floor) | eyebrows, nav section labels, dense meta, badges |
@@ -152,27 +140,6 @@ while the named steps that existed were consumed almost nowhere — 41, 26 and 2
 the control, container and inline steps respectively, across the whole product. Same defect
 class as the type scale: a scale the product does not render is a scale every author
 invents their own version of.
-
-**§PHASE 4 (2026-11-28) — the CONSOLE was the second wave here too, and it is now measured
-at ZERO.** The adopted console (`src/next/`) carried **767** unnamed radius sites in class
-lists across **52 files** (`rounded` 550 · `rounded-md` 217) — plus **39** more that a
-scanner BLIND SPOT had made invisible to both the gate and the migration, and 3 more
-(below). Both blind spots were real defects and both are fixed at source in
-`scripts/lib/design-scale-scan.mjs`: its `STRING` pattern was single-line, so a class list
-inside a WRAPPED template literal — React's ordinary
-`className={`px-3 rounded-md ${flag ? 'bg-x' : ''}`}` — could not be seen at all; and
-`CLASSISH` recognised `rounded-`/`shadow-` but not the BARE token, so `className="rounded"`
-was never even treated as a class list. Measured before the fix by plain-text grep (which
-uses no scanner): 8 × `rounded-md`, 2 × `rounded-lg`, 2 × `rounded-xl` and 33 bare
-`rounded` were live while the gate reported PASS. Two RAW-TEXT absence guards were added to
-the gate so it holds whatever the scanner does, and a third assertion pins that the scanner
-really does SEE multi-line templates. Also fixed: `rounded-t-[3px]` (a chart bar), which the
-old gate pattern let through because it matched only the BARE arbitrary form. §REPOINTED —
-the console used to declare its OWN local radius values in `src/next/next.css` (6px / 8px /
-10px for the three steps): a SECOND owner, contradicting this ramp. Those declarations are
-REMOVED, so the console renders the canonical radii from the one owner. Measured after:
-**0** unnamed radii in `src/` (non-preserved), **810** class sites repointed across **53**
-files, and a re-run is 0 changes.
 
 > **§OPENSHIP BATCH 3 (2026-10-14) — THE SIZES MOVED ONTO THE REFERENCE'S RADII.**
 > The three named steps now carry OpenShip's measured geometry
@@ -394,7 +361,7 @@ Overview and the Brand dashboard. All cells/rows build on the canonical kit
 | `AttentionPanel` | Scannable exceptions list | Severity-group headings (`<li>` group rows); each item = semantic `StatusBadge` (never colour-only, `data-status`) + title + meta + optional `Review` `Button`; empty list renders an "All clear" success row instead of a blank panel |
 
 Guidance:
-- KPI values use `font-mono` (numeric/data) with the label in muted `text-ds-micro` (11px).
+- KPI values use `font-mono` (numeric/data) with the label in muted `text-[11px]`.
 - Do not add icons to every cell; keep the band dense and scannable.
 - Dashboard sections are `<section aria-label>` elements — do not wrap every
   section in an elevated `Card`.

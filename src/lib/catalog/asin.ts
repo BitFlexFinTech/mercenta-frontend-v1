@@ -94,13 +94,15 @@ export function normaliseAsinInput(value: string): string {
 }
 
 /**
- * §PHASE 4 (2026-11-28, OWNER DECISION) — NO FABRICATED IDENTIFIER.
+ * The clearly-simulated placeholder for a product.
  *
- * `simulatedAsinFor(sku)` used to mint a fake ASIN by concatenating a prefix onto the
- * SKU. It is REMOVED, not renamed: an identifier Mercenta cannot know must be `null` /
- * "—" at the call site, never invented. `isSimulatedAsin` is KEPT because it is a
- * VALIDATOR — it refuses such a value if one ever arrives from outside.
+ * DETERMINISTIC from the SKU (a re-run produces the same value) and
+ * deliberately not a valid shape, so it can never be read as a real identifier.
  */
+export function simulatedAsinFor(sku: string): string {
+  const safe = sku.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  return `${ASIN_SIMULATION_PREFIX}${safe || 'UNKNOWN'}`;
+}
 
 /** A validated identifier, or the refusal to state. */
 export type AsinValidation =

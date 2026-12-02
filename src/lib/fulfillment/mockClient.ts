@@ -1,9 +1,9 @@
 /**
- * §PHASE 3 — MOCK WEPREP client (mock-first policy).
+ * §PHASE 3 — MOCK DELTA FULFILLMENT client (mock-first policy).
  *
  * Implements the EXACT same method signatures and result shapes as the real
  * client in `client.ts`, so every 3PL-routed purchase order is fully demoable
- * with ZERO network calls until real WePrep credentials are
+ * with ZERO network calls until real Delta Fulfillment credentials are
  * configured. Identifiers are unmistakably fake (`MOCK-DLT-…` receipts and
  * dispatches, `SIM-DLT-TRK-…` tracking) and every UI surface consuming this
  * client labels itself as simulated.
@@ -20,20 +20,20 @@
  *      delivered_to_fc;
  *  - every 5th dispatch raises a warehouse EXCEPTION at handed_to_carrier; the
  *    NEXT poll is the retry and reports the exception cleared;
- *  - simulateWePrepTransientFailure(d) makes the NEXT poll fail once;
+ *  - simulateDeltaTransientFailure(d) makes the NEXT poll fail once;
  *  - getInventoryLevel returns a deterministic simulated buffer for a SKU;
  *  - unknown receipts/dispatches fail exactly like the real API would.
  */
-import type { WePrepClient, WePrepInboundMilestone, WePrepDispatchMilestone } from './client';
+import type { DeltaFulfillmentClient, DeltaInboundMilestone, DeltaDispatchMilestone } from './client';
 
-const INBOUND_SEQUENCE: WePrepInboundMilestone[] = [
+const INBOUND_SEQUENCE: DeltaInboundMilestone[] = [
   'receipt_created',
   'in_transit_to_3pl',
   'received_at_3pl',
   'putaway',
 ];
 
-const DISPATCH_SEQUENCE: WePrepDispatchMilestone[] = [
+const DISPATCH_SEQUENCE: DeltaDispatchMilestone[] = [
   'dispatch_created',
   'allocated',
   'picked',
@@ -69,7 +69,7 @@ const dispatches = new Map<string, MockDispatchState>();
 let receiptCounter = 0;
 let dispatchCounter = 0;
 
-export function resetMockWePrepState(): void {
+export function resetMockDeltaState(): void {
   receipts.clear();
   dispatches.clear();
   receiptCounter = 0;
@@ -81,14 +81,14 @@ function delay(ms: number): Promise<void> {
 }
 
 /** Deterministic simulated fulfilment cost — storage + pick/pack, pennies. */
-export function mockWePrepCost(units: number): number {
+export function mockDeltaFulfillmentCost(units: number): number {
   const perUnit = 1.85;
   const storage = 12.5;
   return Math.round((units * perUnit + storage) * 100) / 100;
 }
 
 /** Deterministic simulated UK inventory buffer for a SKU. */
-export function mockWePrepInventoryLevel(sku: string): {
+export function mockDeltaInventoryLevel(sku: string): {
   onHandUnits: number;
   allocatedUnits: number;
   availableUnits: number;
@@ -100,7 +100,7 @@ export function mockWePrepInventoryLevel(sku: string): {
   return { onHandUnits, allocatedUnits, availableUnits: onHandUnits - allocatedUnits };
 }
 
-export function createMockWePrepClient(): WePrepClient {
+export function createMockDeltaFulfillmentClient(): DeltaFulfillmentClient {
   return {
     async createInboundReceipt(input) {
       await delay(170);
@@ -127,7 +127,7 @@ export function createMockWePrepClient(): WePrepClient {
         return {
           ok: false,
           error:
-            'WePrep provider unavailable (simulated transient failure — retry to recover)',
+            'Delta Fulfillment provider unavailable (simulated transient failure — retry to recover)',
         };
       }
       if (st.polls >= INBOUND_SEQUENCE.length) {
@@ -164,7 +164,7 @@ export function createMockWePrepClient(): WePrepClient {
 
     async getInventoryLevel(sku) {
       await delay(120);
-      return { ok: true, sku, ...mockWePrepInventoryLevel(sku) };
+      return { ok: true, sku, ...mockDeltaInventoryLevel(sku) };
     },
 
     async createDispatch(input) {
@@ -195,7 +195,7 @@ export function createMockWePrepClient(): WePrepClient {
         return {
           ok: false,
           error:
-            'WePrep provider unavailable (simulated transient failure — retry to recover)',
+            'Delta Fulfillment provider unavailable (simulated transient failure — retry to recover)',
         };
       }
       if (st.polls >= DISPATCH_SEQUENCE.length) {
@@ -233,7 +233,7 @@ export function createMockWePrepClient(): WePrepClient {
       if (!st) return { ok: false, error: 'Unknown dispatch number (mock)' };
       return {
         ok: true,
-        fulfilmentCostGbp: mockWePrepCost(st.units),
+        fulfilmentCostGbp: mockDeltaFulfillmentCost(st.units),
         invoiceNumber: `MOCK-DLT-INV-${dispatchNumber.slice(-4)}`,
       };
     },
@@ -241,7 +241,7 @@ export function createMockWePrepClient(): WePrepClient {
 }
 
 /** Deterministically make the NEXT dispatch poll fail once (then recover). */
-export function simulateWePrepTransientFailure(dispatchNumber: string): boolean {
+export function simulateDeltaTransientFailure(dispatchNumber: string): boolean {
   const st = dispatches.get(dispatchNumber);
   if (!st) return false;
   st.failNextPoll = true;

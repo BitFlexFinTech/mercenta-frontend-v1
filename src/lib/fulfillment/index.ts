@@ -1,9 +1,9 @@
 /**
  * §PHASE 3 — the fulfilment (3PL) seam's public surface: the deterministic Supply
  * Route Profile, the fail-closed Logistics Escalation Engine, and the mock-first
- * **WePrep** adapter. Import from here.
+ * **Delta Fulfillment** adapter. Import from here.
  *
- * The WePrep adapter follows the SAME mock-first policy as the DHL and Palletline
+ * The Delta adapter follows the SAME mock-first policy as the DHL and Palletline
  * seams: callers NEVER decide mock vs real themselves. When a verified, non-sandbox
  * connection exists in the Integrations wizard the real Edge-Function-backed client
  * is returned; anything else — including a sandbox connection and an explicit
@@ -14,12 +14,12 @@
  */
 import type { FetchLike } from '@/lib/spapi/client';
 import {
-  createWePrepClient,
-  type WePrepClient,
-  type WePrepCredentials,
+  createDeltaFulfillmentClient,
+  type DeltaFulfillmentClient,
+  type DeltaFulfillmentCredentials,
 } from './client';
-import { createMockWePrepClient } from './mockClient';
-import { isMockWePrepSecret } from './transform';
+import { createMockDeltaFulfillmentClient } from './mockClient';
+import { isMockDeltaSecret } from './transform';
 
 export type {
   FreightMode,
@@ -42,60 +42,60 @@ export type {
 export { evaluateLogisticsEscalation } from './escalation';
 
 export type {
-  WePrepClient,
-  WePrepCredentials,
-  WePrepInboundMilestone,
-  WePrepDispatchMilestone,
-  WePrepInboundReceiptInput,
-  WePrepInboundReceiptResult,
-  WePrepInboundReceiptStatusResult,
-  WePrepInventoryLevelResult,
-  WePrepDispatchInput,
-  WePrepDispatchResult,
-  WePrepDispatchStatusResult,
-  WePrepInvoiceResult,
+  DeltaFulfillmentClient,
+  DeltaFulfillmentCredentials,
+  DeltaInboundMilestone,
+  DeltaDispatchMilestone,
+  DeltaInboundReceiptInput,
+  DeltaInboundReceiptResult,
+  DeltaInboundReceiptStatusResult,
+  DeltaInventoryLevelResult,
+  DeltaDispatchInput,
+  DeltaDispatchResult,
+  DeltaDispatchStatusResult,
+  DeltaFulfillmentInvoiceResult,
 } from './client';
 export {
   DELTA_DISPATCH_MILESTONE_TO_STATUS,
-  weprepDispatchMilestoneToShipmentStatus,
+  deltaDispatchMilestoneToShipmentStatus,
   STATUS_TO_DELTA_LABEL,
   DELTA_MOCK_CREDENTIALS,
-  isMockWePrepSecret,
+  isMockDeltaSecret,
 } from './transform';
 export {
-  resetMockWePrepState,
-  simulateWePrepTransientFailure,
+  resetMockDeltaState,
+  simulateDeltaTransientFailure,
   mockDispatchForReference,
-  mockWePrepCost,
-  mockWePrepInventoryLevel,
+  mockDeltaFulfillmentCost,
+  mockDeltaInventoryLevel,
 } from './mockClient';
 
-export interface WePrepConnectionInput {
-  credentials: WePrepCredentials | null;
+export interface DeltaFulfillmentConnectionInput {
+  credentials: DeltaFulfillmentCredentials | null;
   edgeFunctionBase: string;
 }
 
-export function createWePrepClientForConnection(
-  input: WePrepConnectionInput
-): { client: WePrepClient; mode: 'real' | 'mock' } {
+export function createDeltaFulfillmentClientForConnection(
+  input: DeltaFulfillmentConnectionInput
+): { client: DeltaFulfillmentClient; mode: 'real' | 'mock' } {
   const { credentials, edgeFunctionBase } = input;
-  if (credentials && credentials.verified && !isMockWePrepSecret(credentials.secretRef)) {
-    return { client: createWePrepClient(() => credentials, edgeFunctionBase), mode: 'real' };
+  if (credentials && credentials.verified && !isMockDeltaSecret(credentials.secretRef)) {
+    return { client: createDeltaFulfillmentClient(() => credentials, edgeFunctionBase), mode: 'real' };
   }
-  return { client: createMockWePrepClient(), mode: 'mock' };
+  return { client: createMockDeltaFulfillmentClient(), mode: 'mock' };
 }
 
 /** Transport-injectable variant for automated tests. */
-export function createWePrepClientForConnectionWithTransport(
-  input: WePrepConnectionInput,
+export function createDeltaFulfillmentClientForConnectionWithTransport(
+  input: DeltaFulfillmentConnectionInput,
   transport: FetchLike
-): { client: WePrepClient; mode: 'real' | 'mock' } {
+): { client: DeltaFulfillmentClient; mode: 'real' | 'mock' } {
   const { credentials, edgeFunctionBase } = input;
-  if (credentials && credentials.verified && !isMockWePrepSecret(credentials.secretRef)) {
+  if (credentials && credentials.verified && !isMockDeltaSecret(credentials.secretRef)) {
     return {
-      client: createWePrepClient(() => credentials, edgeFunctionBase, transport),
+      client: createDeltaFulfillmentClient(() => credentials, edgeFunctionBase, transport),
       mode: 'real',
     };
   }
-  return { client: createMockWePrepClient(), mode: 'mock' };
+  return { client: createMockDeltaFulfillmentClient(), mode: 'mock' };
 }

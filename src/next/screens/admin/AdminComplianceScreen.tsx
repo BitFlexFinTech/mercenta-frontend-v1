@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useApp } from '@/context/GlobalStateContext';
 import { uploadComplianceDoc } from '@/data/api';
@@ -85,20 +85,17 @@ export function AdminComplianceScreen() {
     [docs, brandNameMap]
   );
 
-  const matchesFilter = useCallback(
-    (d: ComplianceDocRow) => {
-      if (reviewFilter === 'all') return true;
-      if (reviewFilter === 'awaiting') return d.status === 'under_review' || d.status === 'uploaded';
-      if (reviewFilter === 'approved') return d.status === 'approved';
-      return (
-        d.status === 'expired' ||
-        d.status === 'expiring' ||
-        d.status === 'missing' ||
-        d.status === 'rejected'
-      );
-    },
-    [reviewFilter]
-  );
+  const matchesFilter = (d: ComplianceDocRow) => {
+    if (reviewFilter === 'all') return true;
+    if (reviewFilter === 'awaiting') return d.status === 'under_review' || d.status === 'uploaded';
+    if (reviewFilter === 'approved') return d.status === 'approved';
+    return (
+      d.status === 'expired' ||
+      d.status === 'expiring' ||
+      d.status === 'missing' ||
+      d.status === 'rejected'
+    );
+  };
 
   const groups: ComplianceBrandGroup[] = useMemo(() => {
     const map = new Map<string, ComplianceDocRow[]>();
@@ -116,7 +113,7 @@ export function AdminComplianceScreen() {
       pending: brandDocs.filter((x) => x.status === 'under_review' || x.status === 'uploaded').length,
       approved: brandDocs.filter((x) => x.status === 'approved').length,
     }));
-  }, [docRows, brandNameMap, matchesFilter]);
+  }, [docRows, reviewFilter, brandNameMap]);
 
   const metrics = useMemo(
     () => ({

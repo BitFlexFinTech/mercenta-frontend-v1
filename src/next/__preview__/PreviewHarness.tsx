@@ -192,10 +192,7 @@ export function PreviewHarness({ onExit }: { onExit: () => void }) {
   const isError = stateMode === 'error';
   const isEmpty = stateMode === 'empty';
 
-  const logisticsRows = useMemo(
-    () => (isEmpty ? [] : SAMPLE_LOGISTICS_ROWS),
-    [isEmpty]
-  );
+  const logisticsRows = isEmpty ? [] : SAMPLE_LOGISTICS_ROWS;
   const logisticsModel = useMemo(
     () =>
       buildOperationalMap(
@@ -236,32 +233,32 @@ export function PreviewHarness({ onExit }: { onExit: () => void }) {
 
   return (
     <div className="mercenta-next min-h-screen bg-[#FAFAFA] text-[#09090B]">
-      <header className="sticky top-0 z-30 border-b border-hairline bg-surface-raised px-6 py-3 flex flex-wrap items-center justify-between gap-4">
+      <header className="sticky top-0 z-30 border-b border-zinc-200 bg-white px-6 py-3 flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
             onClick={onExit}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ds-label font-medium text-ink-900 hover:bg-surface"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
           >
             <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
             Back to Workspace
           </button>
           <div>
-            <div className="text-ds-body font-semibold text-ink-950">
+            <div className="text-[14px] font-semibold text-zinc-950">
               Pure Presentation Preview Harness
             </div>
-            <div className="text-ds-label text-faint">
+            <div className="text-[12px] text-zinc-500">
               Renders View components offline without data-layer or context dependencies
             </div>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 text-ds-label">
+        <div className="flex flex-wrap items-center gap-2 text-[12px]">
           <select
             aria-label="Select screen to preview"
             value={screen}
             onChange={(e) => setScreen(e.target.value as PreviewScreen)}
-            className="px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ink-950"
+            className="px-2.5 py-1.5 rounded border border-zinc-300 bg-white text-zinc-950"
           >
             <option value="purchase_orders">2a · Brand Purchase Orders View</option>
             <option value="logistics">2b · Brand Logistics View</option>
@@ -276,7 +273,7 @@ export function PreviewHarness({ onExit }: { onExit: () => void }) {
               aria-label="Select vertical policy"
               value={vertical}
               onChange={(e) => setVertical(e.target.value as AdsVertical)}
-              className="px-2.5 py-1.5 rounded-ds-sm border border-hairline-strong bg-surface-raised text-ink-950"
+              className="px-2.5 py-1.5 rounded border border-zinc-300 bg-white text-zinc-950"
             >
               <option value="core">Core Admin</option>
               <option value="bws">BWS Campaign Studio</option>
@@ -284,16 +281,16 @@ export function PreviewHarness({ onExit }: { onExit: () => void }) {
             </select>
           )}
 
-          <div className="inline-flex rounded-ds-sm border border-hairline bg-surface p-0.5">
+          <div className="inline-flex rounded border border-zinc-200 bg-zinc-50 p-0.5">
             {(['populated', 'loading', 'error', 'empty'] as PreviewStateMode[]).map((mode) => (
               <button
                 key={mode}
                 type="button"
                 onClick={() => setStateMode(mode)}
-                className={`px-2.5 py-1 rounded-ds-sm capitalize ${
+                className={`px-2.5 py-1 rounded capitalize ${
                   stateMode === mode
-                    ? 'bg-ink-950 text-strong font-medium'
-                    : 'text-ink-600 hover:text-ink-950'
+                    ? 'bg-zinc-950 text-white font-medium'
+                    : 'text-zinc-600 hover:text-zinc-950'
                 }`}
               >
                 {mode}
@@ -354,17 +351,17 @@ export function PreviewHarness({ onExit }: { onExit: () => void }) {
             acceptedUnshippedPos={[]}
             onDownloadHtml={() => {}}
             renderDocumentQueueSlot={() => (
-              <p className="text-ds-label text-ink-600">
+              <p className="text-[12px] text-zinc-600">
                 Preview slot: PoDocumentQueuePanel renders accepted POs inside the 24h/dispatch window.
               </p>
             )}
             renderDocumentPackSlot={() => (
-              <p className="text-ds-label text-ink-600">
+              <p className="text-[12px] text-zinc-600">
                 Preview slot: PoDocumentPackPanel renders commercial invoice, packing list, and carrier labels.
               </p>
             )}
             providerConfigsSlot={
-              <p className="text-ds-label text-ink-600">
+              <p className="text-[12px] text-zinc-600">
                 Preview slot: DHL Express (simulation), Palletline (simulation).
               </p>
             }
@@ -417,6 +414,8 @@ export function PreviewHarness({ onExit }: { onExit: () => void }) {
               { id: 'v', label: 'PO Volume', value: isEmpty ? '£0' : '£45,000' },
             ]}
             countryRows={[]}
+            categoryBenchmarks={[]}
+            opportunityStates={[]}
             prospects={
               isEmpty
                 ? []
@@ -424,24 +423,29 @@ export function PreviewHarness({ onExit }: { onExit: () => void }) {
                     {
                       id: 'p-1',
                       brand: 'Sample Producer Co',
-                      category: 'Wine',
-                      website: undefined,
-                      description: 'Export-ready producer recorded in the Dash-1 dataset.',
-                      ownershipVerification: 'Companies House record confirmed.',
-                      licensingArrangement: 'Direct brand ownership.',
-                      ukPresenceIndicator: 'Selective Presence',
-                      commercialOpportunityIndicator: 'Primary Focus',
-                      asinCount: 2,
-                      outreach: {
-                        outreachStatus: 'Confirmed',
-                        contactPerson: 'Sample Contact',
-                        contactRole: 'Export Lead',
-                        contactEmail: 'sample@example.com',
-                        lastContacted: '2026-11-18',
-                        nextFollowUp: '2026-11-26',
-                        discussionNotes: 'Sample outreach note.',
-                      },
-                      opportunityStatus: 'High Potential',
+                      category: 'Grocery',
+                      whyInteresting: 'Export-ready line with active UK wholesaler demand.',
+                      totalScore: 84,
+                      tier: 'tier_1',
+                      tierLabel: 'Attack Now',
+                      offerSummary: 'MARKETPLACE ONLY OBSERVED',
+                      rawOfferClass: 'MARKETPLACE_ONLY_OBSERVED',
+                      ukPresence: false,
+                      disqualified: false,
+                      leadDistributor: 'None recorded',
+                      leadContact: 'Head of Export',
+                      wholesaleAvailable: true,
+                      distributorProgramme: false,
+                      outreachStatus: 'not_enrolled',
+                      acquisitionStage: 'not enrolled',
+                      canPrepareOutreach: true,
+                      canApproveOutreach: false,
+                      canSendOutreach: false,
+                      canSimulateResponse: false,
+                      canCreateOpportunity: false,
+                      asins: [],
+                      contacts: [],
+                      distributors: [],
                     },
                   ]
             }
@@ -449,9 +453,14 @@ export function PreviewHarness({ onExit }: { onExit: () => void }) {
             onSelectProspect={() => {}}
             searchQuery=""
             onSearchQueryChange={() => {}}
-            outreachFilter=""
-            onOutreachFilterChange={() => {}}
+            tierFilter=""
+            onTierFilterChange={() => {}}
+            runningDiscovery={false}
+            statusMessage={null}
+            onRunDiscovery={() => {}}
             onNavigateSection={() => {}}
+            onOutreachAction={() => {}}
+            onSetOpportunityStage={() => {}}
           />
         )}
 
@@ -460,31 +469,45 @@ export function PreviewHarness({ onExit }: { onExit: () => void }) {
             loading={isLoading}
             error={isError ? 'Simulated approvals fetch error.' : null}
             onRetry={() => setStateMode('populated')}
-            activeTab="verification"
+            canMutate
+            activeTab="submissions"
             onTabChange={() => {}}
             metrics={[
-              { id: 'b', label: 'Brands', value: isEmpty ? '0' : '3' },
-              { id: 'p', label: 'Products', value: isEmpty ? '0' : '5' },
-              { id: 'r', label: 'Relationships', value: isEmpty ? '0' : '3' },
-              { id: 's', label: 'Verification stamps', value: isEmpty ? '0' : '8' },
+              { id: 'sub', label: 'Product Submissions', value: isEmpty ? '0' : '2' },
+              { id: 'lst', label: 'Listing Recommendations', value: isEmpty ? '0' : '5' },
+              { id: 'doc', label: 'Compliance Documents', value: isEmpty ? '0' : '3' },
+              { id: 'po', label: 'PO Ack & Drafts', value: isEmpty ? '0' : '1' },
             ]}
-            stamps={
+            submissions={
               isEmpty
                 ? []
                 : [
                     {
-                      id: 'brand-1',
-                      subject: 'Sample Brand Ltd',
-                      subjectKind: 'Brand',
-                      tier: 'Primary Source Verified',
-                      tierTone: 'success',
-                      confidence: 'High',
-                      unknownFieldCount: 0,
-                      dateChecked: '2026-11-20',
-                      evidenceSummary: 'Companies House record confirmed.',
+                      id: 'sub-1',
+                      brandId: 'preview-brand',
+                      brandName: 'Sample Brand Ltd',
+                      productName: 'Sample Signature Edition',
+                      sku: 'SKU-100',
+                      asin: 'B0PREVIEW1',
+                      status: 'under_amazon_review',
+                      statusLabel: 'Under Review',
+                      statusTone: 'info',
+                      submittedAt: '2026-11-24',
+                      simulated: true,
                     },
                   ]
             }
+            listings={[]}
+            complianceDocs={[]}
+            purchaseOrders={[]}
+            notice={null}
+            actionError={null}
+            busyId={null}
+            onPollSubmission={() => {}}
+            onReviewListing={() => {}}
+            onReviewCompliance={() => {}}
+            onApprovePoDraft={() => {}}
+            onOpenPurchaseOrders={() => {}}
           />
         )}
       </main>

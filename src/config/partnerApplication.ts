@@ -168,11 +168,7 @@ export const APPLICATION_VERIFICATION_PROMISE = {
    * resolves. The applicant is never blocked on a third-party response.
    */
   verificationNeverBlocksSubmission: true,
-  /**
-   * The per-link ceiling the verifier must honour. §PHASE A3-2b — the verifier and the form
-   * that called it both left with the shop-front (decision D3), so this ceiling is now the
-   * CONTRACT the shop-front's verifier must meet, not a pointer to a file in this store.
-   */
+  /** The per-link ceiling the verifier itself declares (`linkVerifier.ts`). */
   perLinkTimeoutMs: 10_000,
 } as const;
 

@@ -21,24 +21,7 @@ export type { PoAckTimeliness };
  * from the old contract `'home' | 'login' | 'brand' | 'admin' | 'carrier'`
  * (matrix `D01-07` / `D10-13`).
  */
-/**
- * §PHASE A3-2b (2026-11-29) — THE `'home'` ENVIRONMENT IS RETIRED.
- *
- * This store is the PLATFORM. It has no public marketing site inside it (that is
- * the shop-front, store `BitFlexFinTech/Mercenta`, served at `mercenta.co.uk`),
- * so `'home'` — which meant "the marketing homepage" — described a surface this
- * store does not serve. What is left is the platform's own front door and the
- * two authenticated environments behind it:
- *
- *   login  — the sign-in entry (`/login`; `/` lands here too, D1)
- *   brand  — the brand portal
- *   admin  — the operator / Super Admin console
- *
- * REPOINTED from `'home' | 'login' | 'brand' | 'admin'`. Removing the member
- * rather than leaving it unreachable is deliberate: an environment value nothing
- * can produce is a claim about a screen that does not exist.
- */
-export type Environment = 'login' | 'brand' | 'admin';
+export type Environment = 'home' | 'login' | 'brand' | 'admin';
 
 /**
  * §13 — The only valid product categories anywhere a category can be selected
@@ -1193,21 +1176,6 @@ export interface RegionalDossier {
 /** §5 Fulfillment Track */
 export type FulfillmentTrack = 'direct_fulfillment' | 'financed' | 'unassigned';
 
-/**
- * §WAVE 3g (2026-11-25) — THE OPERATING VERTICAL.
- *
- * Mercenta runs three operating models, and until now the platform held NO
- * discriminator for them: the new console's surfaces declared BWS and Talent
- * Commerce views, but nothing in the domain said which vertical a brand belonged
- * to, so those views could only have been built by inventing a domain.
- *
- * This is that discriminator — ONE declaration, read by the surfaces. It is NOT the
- * same thing as a brand's Amazon category (`APPROVED_CATEGORIES`), and it is NOT a
- * commercial model (`commission_agent` / `buy_resell`): a brand has all three
- * independently.
- */
-export type OperatingVertical = 'core' | 'bws' | 'talent_commerce';
-
 export interface FulfillmentScore {
   brandId: string;
   tradingHistoryScore: number; // 0-20: years exporting
@@ -1511,99 +1479,6 @@ export interface AdSpendRecommendation {
   /** Optional brand note attached at decision time. */
   note?: string;
 }
-
-/* ── §Advertising — Creative Assets ───────────────────────────────────── */
-
-export type CreativeAssetStatus =
-  | 'draft'
-  | 'internally_validated'
-  | 'submitted_to_amazon'
-  | 'amazon_approved'
-  | 'amazon_rejected'
-  | 'live_in_use'
-  | 'archived';
-
-export type CreativeAssetFormat =
-  | 'sb-image'
-  | 'sb-logo'
-  | 'sbv-169'
-  | 'sbv-11'
-  | 'sbv-916'
-  | 'sd-1200'
-  | 'sd-sq'
-  | 'sd-300x250'
-  | 'sd-300x600'
-  | 'sd-160x600'
-  | 'sd-728x90'
-  | 'sd-video'
-  | 'sp-main';
-
-export interface CreativeAsset {
-  id: string;
-  brandId: string;
-  campaignId?: string;
-  formatId: CreativeAssetFormat;
-  name: string;
-  headline?: string;
-  productSku?: string;
-  logoUrl?: string;
-  mediaUrl?: string;
-  mediaType: 'image' | 'video';
-  ctaText?: string;
-  status: CreativeAssetStatus;
-  validationResult?: CreativeValidationResult;
-  amazonCreativeId?: string;
-  submittedAt?: string;
-  approvedAt?: string;
-  createdBy: string;
-  createdAt: string;
-  updatedBy?: string;
-  updatedAt?: string;
-  sourceLabel: string; // 'simulated_seed' | 'live_amazon_ads'
-}
-
-/**
- * §CREATIVE ASSETS (2026-11-25) — THE MUTABLE SURFACE, NAMED.
- *
- * The advertising data layer shipped this as `any`, so an unvalidated object could
- * be spread into BOTH the demo store and the Supabase write. Nothing failed,
- * because a wrong key is not an error at runtime — it is a silent no-op. This
- * names the fields a caller may actually change, so a typo or a wrong shape is a
- * compile error instead. Defined here (the types owner) rather than in the data
- * layer, so there is ONE description of the shape.
- */
-export type CreativeAssetUpdate = Partial<
-  Pick<
-    CreativeAsset,
-    | 'campaignId'
-    | 'formatId'
-    | 'name'
-    | 'headline'
-    | 'productSku'
-    | 'logoUrl'
-    | 'mediaUrl'
-    | 'mediaType'
-    | 'ctaText'
-    | 'status'
-    | 'validationResult'
-    | 'amazonCreativeId'
-    | 'submittedAt'
-    | 'approvedAt'
-  >
->;
-
-export interface CreativeValidationResult {
-  isValid: boolean;
-  checks: CreativeValidationCheck[];
-}
-
-export interface CreativeValidationCheck {
-  id: string;
-  label: string;
-  passed: boolean;
-  severity: 'error' | 'warning' | 'info';
-}
-
 
 /* ── §19.1 Deductions / chargebacks ledger ─────────────────────────── */
 
@@ -4390,8 +4265,6 @@ export type AcquisitionEventType =
   | 'onboarding_step_completed'
   /* §P13 / S8 — the brand acknowledged the channel's PO acknowledgement rule */
   | 'onboarding_po_rules_acknowledged'
-  /* §W-2 (WePrep programme) — the brand declared its fulfilment arrangement */
-  | 'onboarding_fulfillment_arrangement_selected'
   | 'onboarding_completed';
 
 /** A single audited acquisition transition for a canonical prospect. */
@@ -4757,24 +4630,6 @@ export interface BrandOnboarding {
   businessName: string;
   category: string;
   track: FulfillmentTrack;
-  /**
-   * §W-2 (WePrep programme) — THE BRAND'S DECLARED FULFILMENT ARRANGEMENT.
-   *
-   * The onboarding wizard now presents the two ARRANGEMENTS from the directive
-   * ("Mercenta-managed via WePrep" / "Brand-managed direct to Amazon") instead
-   * of the raw internal track keys. This records that choice on the canonical
-   * onboarding record, PROVES when it was made and by whom, and stores the
-   * EXACT cost-disclosure + acknowledgement wording the brand was shown (the
-   * arrangement's own config-owned text at the time) so the record can never be
-   * reconstructed from a later version of the wording. `track` remains the
-   * internal vocabulary the scoring/contracts/payouts read; `fulfillmentArrangement`
-   * is the brand-facing arrangement id.
-   */
-  fulfillmentArrangement?: string;
-  fulfillmentArrangementSelectedAt?: string;
-  fulfillmentArrangementSelectedBy?: string;
-  fulfillmentArrangementCostDisclosure?: string;
-  fulfillmentArrangementAckText?: string;
   status: OnboardingStatus;
   steps: OnboardingStep[];
   /** Provenance — which real entry point this onboarding started from. */

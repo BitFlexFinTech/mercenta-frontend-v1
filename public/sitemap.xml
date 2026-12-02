@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- §PHASE A3-2b (2026-11-29) — THE SHOP-FRONT LEFT THIS STORE.
-     This sitemap used to list the whole public website (27 marketing routes).
-     That website is a separate store (`BitFlexFinTech/Mercenta`) served at
-     mercenta.co.uk. THIS store serves the PLATFORM only, and the platform is
-     closed to search engines until the owner opens it (§PHASE A5), so there is
-     no public page to list. The empty set is the honest answer.
-     PINNED by `scripts/validate-seo-foundation.mjs`. -->
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>

@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useApp } from '@/context/GlobalStateContext';
 import { useBrands, usePurchaseOrders, useShipmentsAll } from '@/data/queries';
-import { inboundDispatchGateReason, recordReceivingGateRefusal, setShipmentMilestone } from '@/data/demoStore';
+import { setShipmentMilestone } from '@/data/demoStore';
 import { useIntegrations } from '@/integrations/IntegrationsContext';
 import { resolveProviderMode, INTEGRATION_MODE_LABELS } from '@/integrations/types';
 import { listChannelInstructions } from '@/lib/commerce/channelInstructions';
@@ -78,10 +78,8 @@ export function AdminLogisticsScreen({ onOpenIntegrations }: { onOpenIntegration
     if (shipments.some((s) => s.id === deepLinkShipment)) setSelectedShipmentId(deepLinkShipment);
   }, [deepLinkShipment, shipments]);
 
-  const brandName = useCallback(
-    (id: string) => brands.find((b) => b.id === id)?.profile.businessName ?? id,
-    [brands]
-  );
+  const brandName = (id: string) =>
+    brands.find((b) => b.id === id)?.profile.businessName ?? id;
 
   const poByNumber = useMemo(() => {
     const m = new Map<string, (typeof pos)[number]>();
@@ -136,7 +134,7 @@ export function AdminLogisticsScreen({ onOpenIntegrations }: { onOpenIntegration
         simulatedPo: poByNumber.get(s.poNumber)?.simulated === true,
       };
     });
-  }, [focus, shipments, poByNumber, brandName]);
+  }, [focus, shipments, brands, poByNumber]);
 
   const mapModel = useMemo(
     () =>
@@ -209,7 +207,7 @@ export function AdminLogisticsScreen({ onOpenIntegrations }: { onOpenIntegration
       partnerName: partner.name,
       partnerRole: partner.role === '3pl' ? '3PL — fulfils, does not carry' : partner.role,
       partnerCapability: partner.capability.label,
-      weprepModeLabel: INTEGRATION_MODE_LABELS[modes.weprep],
+      deltaModeLabel: INTEGRATION_MODE_LABELS[modes.delta_fulfillment],
       maxDirectDaysLabel:
         thresholds.maxDirectDoorToFcDays === null ? 'Not agreed' : String(thresholds.maxDirectDoorToFcDays),
       minPoFreqLabel:
@@ -232,7 +230,7 @@ export function AdminLogisticsScreen({ onOpenIntegrations }: { onOpenIntegration
       reasons: result.reasons,
       unknowns: route.unknowns,
     };
-  }, [shipments, brands, routeConsignmentId, modes.weprep, brandName]);
+  }, [shipments, brands, routeConsignmentId, modes.delta_fulfillment]);
 
   const poDocSummaries = useMemo(() => {
     const queue = pos.filter(documentsAwaitingDownload);
@@ -269,7 +267,7 @@ export function AdminLogisticsScreen({ onOpenIntegrations }: { onOpenIntegration
         generatedAt: instruction?.outcome?.documentsGeneratedAt,
       };
     });
-  }, [pos, shipments, brands, products, brandName]);
+  }, [pos, shipments, brands, products]);
 
   const metrics: MetricItem[] = [
     {
@@ -324,31 +322,6 @@ export function AdminLogisticsScreen({ onOpenIntegrations }: { onOpenIntegration
         actorId: 'mercenta-admin-logistics',
       });
       if (res.ok && res.to) {
-        /* §W-3 — the receiving gate: a WePrep-routed consignment may not move
-           into its destination until verified / discrepancy resolved / an
-           authorised exception. Refusal surfaced AND audited. */
-        const gateReason = inboundDispatchGateReason(row.id, res.to);
-        if (gateReason) {
-          recordReceivingGateRefusal({
-            shipmentId: row.id,
-            actorId: 'mercenta-admin-logistics',
-            reason: gateReason,
-          });
-          addApiLog({
-            id: `api-${row.id}-${Date.now()}`,
-            timestamp: new Date().toLocaleTimeString('en-GB', {
-              hour: '2-digit',
-              minute: '2-digit',
-              second: '2-digit',
-            }),
-            method: 'PUT',
-            endpoint: `/v1/shipments/${row.reference}/status`,
-            payload: { status: res.to, refused: gateReason },
-            status: 409,
-          });
-          setLastCarrierResult((prev) => ({ ...prev, [row.id]: gateReason }));
-          return;
-        }
         setShipmentMilestone(row.id, res.to);
         if (res.waybill) {
           addApiLog({
@@ -409,29 +382,6 @@ export function AdminLogisticsScreen({ onOpenIntegrations }: { onOpenIntegration
       busyShipmentId={busyShipmentId}
       lastCarrierResult={lastCarrierResult}
       onUpdateMilestone={(row, next) => {
-        /* §W-3 — the receiving gate applies to the direct milestone select too. */
-        const gateReason = inboundDispatchGateReason(row.id, next);
-        if (gateReason) {
-          recordReceivingGateRefusal({
-            shipmentId: row.id,
-            actorId: 'mercenta-admin-logistics',
-            reason: gateReason,
-          });
-          addApiLog({
-            id: `api-${row.id}-${Date.now()}`,
-            timestamp: new Date().toLocaleTimeString('en-GB', {
-              hour: '2-digit',
-              minute: '2-digit',
-              second: '2-digit',
-            }),
-            method: 'PUT',
-            endpoint: `/v1/shipments/${row.reference}/status`,
-            payload: { status: next, refused: gateReason },
-            status: 409,
-          });
-          setLastCarrierResult((prev) => ({ ...prev, [row.id]: gateReason }));
-          return;
-        }
         if (setShipmentMilestone(row.id, next)) {
           addApiLog({
             id: `api-${row.id}-${Date.now()}`,

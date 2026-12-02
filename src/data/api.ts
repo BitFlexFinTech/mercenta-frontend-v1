@@ -10,7 +10,6 @@
  * or demoStore fixtures directly.
  */
 import { supabase } from '@/lib/supabase';
-import type { CreativeAsset, CreativeAssetFormat, CreativeAssetUpdate } from '@/types';
 /**
  * §P1 — THE ONE SWITCH. The seed fallback is DEMO-ONLY: in `live` this returns
  * an empty array, so a live platform can never serve a fake row. The decision
@@ -126,6 +125,7 @@ import { declaredShipToParty, destinationLabelForPo } from '@/config/destination
 import { REQUIRED_SUBMISSION_FIELDS } from '@/lib/catalog/productCompleteness';
 import { createSPApiClientForConnection } from '@/lib/spapi';
 import { spApiConnectionCredentials } from '@/integrations/connections';
+import { DEFAULT_HOMEPAGE_CONTENT, normaliseHomepageContent, type HomepageContent } from '@/config/homepageContent';
 import {
   demoAdSpend,
   demoBrands,
@@ -154,14 +154,6 @@ import {
   ensureDistributionAgreement as storeEnsureDistributionAgreement,
   demoAdCampaigns,
   demoAdSpendRecommendations,
-  demoCreativeAssets,
-  createCreativeAsset,
-  updateCreativeAsset,
-  deleteCreativeAsset,
-  submitCreativeAsset,
-  getCreativeAssets,
-  creativeAssetsForBrand,
-  creativeAssetsForCampaign,
   setAdSpendBudgetForBrand as storeSetAdSpendBudgetForBrand,
   reviewAdSpendRecommendation as storeReviewAdSpendRecommendation,
   setListingRecommendationReview as storeSetListingRecommendationReview,
@@ -206,8 +198,6 @@ import {
   demoProductSubmissions,
   recordCatalogSubmission,
   recordCommerceAudit,
-  getWeprepRateOverrides,
-  getInboundReceivingRecords,
 } from './demoStore';
 import {
   ensureCommissionPayout,
@@ -2920,24 +2910,6 @@ export function fetchDeductions() {
   return queryOrSeed<import('@/types').Deduction>('deductions', [...demoDeductions]);
 }
 
-/**
- * §W-4 — the live WePrep rate overrides (admin-maintained prices with history
- * and effective dates). The card baseline is owned by
- * `src/config/weprepRateCard.ts`; the store list is the operational state.
- */
-export function fetchWeprepRateOverrides() {
-  return [...getWeprepRateOverrides()];
-}
-
-/**
- * §W-3 — the live inbound receiving records (the WePrep intake gate). The
- * state machine is owned by `src/lib/fulfillment/inboundReceiving.ts`; the
- * store list is the operational state.
- */
-export function fetchInboundReceivingRecords() {
-  return getInboundReceivingRecords();
-}
-
 /** §19.1 — admin opens a dispute against a deduction (status → disputed). */
 export function disputeDeduction(id: string, notes: string) {
   // §7D — write the demo store FIRST (the UI depends on it) and background the
@@ -2999,19 +2971,96 @@ export function fetchCatalogSubmissions() {
 }
 
 
-/* §PHASE A3-2b (2026-11-29) — THE HOMEPAGE-CONTENT CMS IS REMOVED.
- *
- * This block was the draft/publish data layer for the PUBLIC marketing homepage
- * (`fetchHomepageContent` · `saveHomepageDraft` · `publishHomepageContent` and the
- * live-refresh bridge they used). The shop-front LEFT this store, so there is no
- * public homepage to edit and no admin Homepage Editor to drive it: the whole
- * layer, its `homepage_content` reads and writes, and the two config owners behind
- * it (`src/config/homepageContent.ts`, `src/config/homepageDesign.ts`) are gone.
- * The `homepage_content` TABLE remains in migration 001 as schema history — a
- * migration is never rewritten — but nothing in this store reads or writes it. */
+/* ── §12 Homepage content (draft/publish) ───────────────────────────── */
 
+const homepageState: { draft: HomepageContent | null; live: HomepageContent | null } = { draft: null, live: null };
 
+/* §Phase 7E — demo-mode live-refresh bridge. The public Home surface (HomeShell)
+ * subscribes to this version counter via the same module-level listener pattern
+ * TourEngine uses for tour progress. Publishing bumps the version so any mounted
+ * consumer re-fetches the live copy through the normal React Query path — no
+ * polling, no websockets, no backend, and no change to the content API contract. */
+let homepageLiveVersion = 0;
+const homepageLiveListeners = new Set<() => void>();
 
+export function getHomepageLiveVersion(): number {
+  return homepageLiveVersion;
+}
+
+/** Subscribe to publish events; returns an unsubscribe function. */
+export function subscribeHomepageLive(fn: () => void): () => void {
+  homepageLiveListeners.add(fn);
+  return () => {
+    homepageLiveListeners.delete(fn);
+  };
+}
+
+function notifyHomepageLiveChanged(): void {
+  homepageLiveVersion++;
+  homepageLiveListeners.forEach((fn) => fn());
+}
+
+export async function fetchHomepageContent(): Promise<{
+  live: HomepageContent;
+  draft: HomepageContent | null;
+}> {
+  if (supabase) {
+    const { data, error } = await supabase
+      .from('homepage_content')
+      .select('content')
+      .order('updated_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (error) {
+      console.warn('[api] Supabase query failed for "homepage_content", using demo fallback:', error.message);
+    } else if (data?.content) {
+      /**
+       * §UI/UX Wave 2 completion — REAL DEFECT FIXED. This used to return the raw
+       * persisted payload. Migration 001 seeds `homepage_content` as
+       * `'{}'::jsonb`, and `Home` reads the content model UNGUARDED, so a
+       * Supabase-configured deployment rendered the public homepage from `{}`
+       * and threw. The persisted payload is now normalised onto the canonical
+       * model at this single seam, so a partial/legacy row can never produce a
+       * partial render (see `normaliseHomepageContent`).
+       */
+      return {
+        live: normaliseHomepageContent(data.content),
+        draft: homepageState.draft ? normaliseHomepageContent(homepageState.draft) : null,
+      };
+    }
+  }
+  // Seed/demo mode: live copy reflects the last in-session publish, otherwise
+  // the canonical default; drafts are held in session.
+  return {
+    live: structuredClone(homepageState.live ?? DEFAULT_HOMEPAGE_CONTENT),
+    draft: homepageState.draft ? structuredClone(homepageState.draft) : null,
+  };
+}
+
+export async function saveHomepageDraft(content: HomepageContent): Promise<void> {
+  homepageState.draft = structuredClone(content);
+}
+
+/** Publish promotes the draft to live copy. Returns the new live content. */
+export async function publishHomepageContent(
+  content?: HomepageContent
+): Promise<HomepageContent> {
+  const toPublish = content ?? homepageState.draft;
+  if (!toPublish) throw new Error('[api] nothing to publish — save a draft first');
+  homepageState.draft = null;
+  homepageState.live = structuredClone(toPublish);
+  notifyHomepageLiveChanged();
+  if (supabase) {
+    const { error } = await supabase
+      .from('homepage_content')
+      .upsert(
+        { id: '00000000-0000-0000-0000-000000000001', content: toPublish as unknown as Record<string, unknown>, updated_at: new Date().toISOString() },
+        { onConflict: 'id' }
+      );
+    if (error) console.warn('[api] Supabase write failed for "homepage_content", using demo fallback:', error.message);
+  }
+  return structuredClone(toPublish);
+}
 
 
 
@@ -3415,139 +3464,3 @@ export async function pushProductInventoryToChannel(input: {
     ...(input.unitOfMeasure ? { unitOfMeasure: input.unitOfMeasure } : {}),
   });
 }
-
-/* â€“ §Advertising — Creative Assets (simulation) —————— */
-
-export function fetchCreativeAssets() {
-  return queryOrSeed<CreativeAsset>('creative_assets', demoCreativeAssets);
-}
-
-/**
- * §CREATIVE ASSETS (2026-11-25) — camelCase (the app's shape) → the table's own
- * snake_case columns. One map, used by the update path only, so a field can never
- * be written under a name `creative_assets` does not have.
- */
-const CREATIVE_ASSET_COLUMNS: Record<keyof CreativeAssetUpdate, string> = {
-  campaignId: 'campaign_id',
-  formatId: 'format_id',
-  name: 'name',
-  headline: 'headline',
-  productSku: 'product_sku',
-  logoUrl: 'logo_url',
-  mediaUrl: 'media_url',
-  mediaType: 'media_type',
-  ctaText: 'cta_text',
-  status: 'status',
-  validationResult: 'validation_result',
-  amazonCreativeId: 'amazon_creative_id',
-  submittedAt: 'submitted_at',
-  approvedAt: 'approved_at',
-};
-
-export async function createCreativeAssetAPI(
-  input: {
-    brandId: string;
-    campaignId?: string;
-    formatId: CreativeAssetFormat;
-    name: string;
-    headline?: string;
-    productSku?: string;
-    logoUrl?: string;
-    mediaUrl?: string;
-    mediaType: 'image' | 'video';
-    ctaText?: string;
-    createdBy: string;
-  }
-): Promise<{ ok: boolean; asset?: CreativeAsset; error?: string }> {
-  const asset = createCreativeAsset(input);
-  if (asset == null) return { ok: false, error: 'Failed to create creative asset' };
-  if (supabase) {
-    const { error } = await supabase
-      .from('creative_assets')
-      .insert({
-        id: asset.id,
-        brand_id: asset.brandId,
-        campaign_id: asset.campaignId,
-        format_id: asset.formatId,
-        name: asset.name,
-        headline: asset.headline,
-        product_sku: asset.productSku,
-        logo_url: asset.logoUrl,
-        media_url: asset.mediaUrl,
-        media_type: asset.mediaType,
-        cta_text: asset.ctaText,
-        status: asset.status,
-        source_label: asset.sourceLabel,
-        created_by: asset.createdBy,
-        created_at: asset.createdAt,
-      });
-    if (error) console.warn('[api] Supabase write failed for creative_assets, using demo fallback:', error.message);
-  }
-  return { ok: true, asset };
-}
-
-export async function updateCreativeAssetAPI(
-  id: string,
-  updates: CreativeAssetUpdate,
-  actorId: string
-): Promise<{ ok: boolean; asset?: CreativeAsset; error?: string }> {
-  const asset = updateCreativeAsset(id, updates, actorId);
-  if (asset == null) return { ok: false, error: 'Creative asset not found' };
-  if (supabase) {
-    /* §CREATIVE ASSETS (2026-11-25) — THE COLUMN MAP, SO A FIELD CANNOT BE LOST.
-       This write used to spread `updates` straight into the table. The store holds
-       camelCase (`campaignId`, `productSku`, …) and the table is snake_case, so
-       PostgREST silently ignored every such key — the write reported success and
-       changed nothing. The map below is the ONLY translation between the two
-       shapes, and a key with no column is DROPPED rather than sent under a name
-       the table does not have. */
-    const row: Record<string, unknown> = {
-      updated_by: actorId,
-      updated_at: new Date().toISOString(),
-    };
-    for (const [key, value] of Object.entries(updates)) {
-      const column = CREATIVE_ASSET_COLUMNS[key as keyof CreativeAssetUpdate];
-      if (column) row[column] = value;
-    }
-    const { error } = await supabase.from('creative_assets').update(row).eq('id', id);
-    if (error) console.warn('[api] Supabase write failed for creative_assets, using demo fallback:', error.message);
-  }
-  return { ok: true, asset };
-}
-
-export async function deleteCreativeAssetAPI(
-  id: string,
-  actorId: string
-): Promise<{ ok: boolean; error?: string }> {
-  const result = deleteCreativeAsset(id, actorId);
-  if (result == false) return { ok: false, error: 'Creative asset not found' };
-  if (supabase) {
-    const { error } = await supabase
-      .from('creative_assets')
-      .delete()
-      .eq('id', id);
-    if (error) console.warn('[api] Supabase write failed for creative_assets, using demo fallback:', error.message);
-  }
-  return { ok: true };
-}
-
-export async function submitCreativeAssetAPI(
-  id: string,
-  actorId: string
-): Promise<{ ok: boolean; asset?: CreativeAsset; error?: string }> {
-  const asset = submitCreativeAsset(id, actorId);
-  if (asset == null) return { ok: false, error: 'Creative asset not found' };
-  if (supabase) {
-    const { error } = await supabase
-      .from('creative_assets')
-      .update({
-        status: asset.status,
-        submitted_at: asset.submittedAt,
-      })
-      .eq('id', id);
-    if (error) console.warn('[api] Supabase write failed for creative_assets, using demo fallback:', error.message);
-  }
-  return { ok: true, asset };
-}
-
-
