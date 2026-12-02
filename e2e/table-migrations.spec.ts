@@ -90,7 +90,18 @@ test.describe('Phase D — migrated operational tables', () => {
     await expect(cards).toBeVisible({ timeout: 8000 });
     await expect(page.locator('table[data-table="carrier-manifest"]')).toHaveCount(0);
 
-    const select = page.locator('select[aria-label^="Update milestone for"]').first();
+    /**
+     * §W-3 (2026-12-01) — REPOINTED, NOT WEAKENED. The first console select was
+     * previously AM-PO-9200 (Astonish — the Mercenta-managed arrangement). The
+     * W-3 receiving gate now REFUSES a destination advance for a WePrep-routed
+     * consignment whose receiving report is not verified (by design — the W-3
+     * spec proves that refusal). The propagation contract this test asserts —
+     * a milestone select on a phone that WRITES the same record's canonical
+     * status — is unchanged, so it is now exercised on DH-PO-9211 (Tapatío,
+     * the brand-managed direct arrangement, where no receiving gate applies).
+     */
+    const target = 'destination_fc';
+    const select = page.locator('select[aria-label="Update milestone for DH-PO-9211"]');
     await expect(select).toBeVisible();
     await expect(select).toBeEnabled();
 
@@ -99,17 +110,13 @@ test.describe('Phase D — migrated operational tables', () => {
      * `mercenta_hub` ("Mercenta UK Hub"). The hub is removed as a shipment stage,
      * so the canonical pre-live milestone offered here is `destination_fc`.
      */
-    const target = 'destination_fc';
     const label = (await select.locator(`option[value="${target}"]`).innerText()).trim();
     await select.selectOption(target);
     await expect(select).toHaveValue(target);
 
     // The SAME record's canonical status badge now reads the new milestone label
     // (state really propagated; the control was not converted to a static label).
-    const card = cards
-      .locator('li')
-      .filter({ has: page.locator('select[aria-label^="Update milestone for"]') })
-      .first();
+    const card = cards.locator('li').filter({ has: select }).first();
     await expect(card.locator('[data-status]').first()).toContainText(label);
 
     expect(await overflow(page)).toBeLessThanOrEqual(1);

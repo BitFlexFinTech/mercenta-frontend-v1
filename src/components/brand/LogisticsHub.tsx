@@ -38,7 +38,10 @@ import { useEffect, useMemo, useRef, useState, type ComponentType } from 'react'
 import { Badge, Button, Input, LoadingState, StatusBadge } from '@/components/ui';
 import { cn } from '@/utils/cn';
 import { useApp } from '@/context/GlobalStateContext';
-import { useBrands, useCanonicalStoreVersion, usePurchaseOrders, useShipmentsAll, useWeprepRateOverrides } from '@/data/queries';
+import { useBrands, useCanonicalStoreVersion, useInboundReceivingRecords, usePurchaseOrders, useShipmentsAll, useWeprepRateOverrides } from '@/data/queries';
+import { weprepRoutingForShipment } from '@/data/demoStore';
+/** §W-3 — the brand reads the SAME receiving-gate record the operator writes. */
+import { InboundReceivingPanel } from '@/components/shared/logistics/InboundReceivingPanel';
 import { useIntegrations } from '@/integrations/IntegrationsContext';
 import { BRAND_NAME } from '@/config/brand';
 import { OPERATIONAL_TRUTH, freightSemantics } from '@/config/logisticsGeo';
@@ -632,6 +635,14 @@ export function LogisticsHub() {
     () => weprepOverridesQuery.data ?? [],
     [weprepOverridesQuery.data]
   );
+  /* §W-3 — the brand reads the SAME receiving-gate record the operator writes. */
+  const receivingQuery = useInboundReceivingRecords();
+  const receivingRecords = useMemo(
+    () => receivingQuery.data ?? [],
+    [receivingQuery.data]
+  );
+  const receivingRecordFor = (shipmentId: string) =>
+    receivingRecords.find((r) => r.shipmentId === shipmentId) ?? null;
   const { modes, integrations } = useIntegrations();
 
   const [query, setQuery] = useState('');
@@ -1448,6 +1459,16 @@ export function LogisticsHub() {
                         {selected.carrierValidationError}
                       </p>
                     )}
+                  </div>
+
+                  <div className="rounded-ds-md border border-hairline bg-tint p-2.5">
+                    <InboundReceivingPanel
+                      shipmentId={selected.id}
+                      shipmentReference={selected.reference}
+                      record={receivingRecordFor(selected.id)}
+                      routing={weprepRoutingForShipment(selected.id)}
+                      scope="brand"
+                    />
                   </div>
 
                   <div className="flex flex-wrap gap-2">

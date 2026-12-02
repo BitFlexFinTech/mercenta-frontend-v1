@@ -70,6 +70,23 @@ import { notifyCanonicalStoreChange } from '@/lib/domain/canonicalSignal';
  */
 import type { WeprepRateOverride } from '@/lib/fulfillment/weprepPricing';
 import { isWeprepRateLineId } from '@/config/weprepRateCard';
+/**
+ * §W-3 — the inbound receiving workflow's types and rules come from the ONE
+ * domain owner; the STORE holds the live records and applies the transitions.
+ */
+import type {
+  InboundReceivingRecord,
+  InboundReceivingReportSource,
+  InboundReceivingStatus,
+} from '@/lib/fulfillment/inboundReceiving';
+import {
+  INBOUND_RECEIVING_STATUS_LABELS,
+  canAuthoriseDispatch,
+  canTransitionInboundReceiving,
+  dispatchGateSatisfied,
+  expectedUnitsForPo,
+} from '@/lib/fulfillment/inboundReceiving';
+
 import {
   COMMERCIAL_MODEL_ORDER,
   DEMO_ACQUISITION_SHARE_PCT,
@@ -80,7 +97,7 @@ import {
   type CommercialModel,
   type ResolvedCommercialModel,
 } from '@/config/commercialModel';
-import { FULFILLMENT_ARRANGEMENTS } from '@/config/fulfillmentArrangement';
+import { arrangementForTrack, FULFILLMENT_ARRANGEMENTS } from '@/config/fulfillmentArrangement';
 
 export type { DemoBrandRow } from './demoData';
 export { ALL_DEMO_BRANDS } from './demoData';
@@ -360,6 +377,310 @@ export function setWeprepRateOverride(input: {
   notifyCanonicalStoreChange();
   return { ok: true, overrides: [...demoWeprepRateOverrides] };
 }
+
+/* ═══ §W-3 — THE INBOUND RECEIVING WORKFLOW (WePrep intake gate) ═════════════
+ *
+ * A consignment Mercenta fulfils through WePrep (`mercenta_managed_via_weprep`)
+ * cannot be approved for onward dispatch until its receipt is verified, any
+ * discrepancy is resolved, or an authorised exception is recorded. The state
+ * machine and its fail-closed rules live in `src/lib/fulfillment/inboundReceiving.ts`
+ * (the ONE owner); this store holds the live records and applies them.
+ */
+
+/** The live receiving records (never mutated in place — replaced on write). */
+let demoInboundReceiving: InboundReceivingRecord[] = [];
+
+/** Read a copy of the receiving records (callers never hold the live array). */
+export function getInboundReceivingRecords(): InboundReceivingRecord[] {
+  return demoInboundReceiving.map((r) => ({ ...r, history: [...r.history] }));
+}
+
+/** Read one record; null when the consignment is not tracked (fail closed). */
+export function getInboundReceivingRecord(
+  shipmentId: string
+): InboundReceivingRecord | null {
+  const record = demoInboundReceiving.find((r) => r.shipmentId === shipmentId);
+  return record ? { ...record, history: [...record.history] } : null;
+}
+
+/** Reset the receiving records (tests / demo reset — the seed runs at boot). */
+export function resetInboundReceivingRecords(): void {
+  demoInboundReceiving = [];
+  notifyCanonicalStoreChange();
+}
+
+/** Is a consignment routed through WePrep's receiving workflow (fail closed)? */
+export function weprepRoutingForShipment(
+  shipmentId: string
+): 'weprep_routed' | 'direct' | 'unknown' {
+  const shipment = demoShipments.find((s) => s.id === shipmentId);
+  if (!shipment) return 'unknown';
+  const brand = demoBrands.find((b) => b.id === shipment.brandId);
+  if (!brand) return 'unknown';
+  const arrangement = arrangementForTrack(brand.track);
+  return arrangement?.id === 'mercenta_managed_via_weprep' ? 'weprep_routed' : 'direct';
+}
+
+/** The ONE transition engine: legal-transition check → event → audit → signal. */
+function transitionInboundReceiving(input: {
+  shipmentId: string;
+  to: InboundReceivingStatus;
+  actorId: string;
+  reason: string;
+  extra?: Partial<
+    Pick<
+      InboundReceivingRecord,
+      | 'reportedUnits'
+      | 'conditionNotes'
+      | 'reportReference'
+      | 'reportSource'
+      | 'authorisation'
+    >
+  >;
+}): { ok: true; record: InboundReceivingRecord } | { ok: false; error: string } {
+  const record = demoInboundReceiving.find((r) => r.shipmentId === input.shipmentId);
+  if (!record) {
+    return {
+      ok: false,
+      error: `NO_RECEIVING_RECORD — shipment ${input.shipmentId} is not tracked in the WePrep receiving workflow.`,
+    };
+  }
+  if (!canTransitionInboundReceiving(record.status, input.to)) {
+    return {
+      ok: false,
+      error: `ILLEGAL_TRANSITION — ${record.status} → ${input.to} is not a declared receiving transition.`,
+    };
+  }
+  if (!input.actorId.trim() || !input.reason.trim()) {
+    return {
+      ok: false,
+      error: 'Every receiving transition requires both an actor and a reason (audited).',
+    };
+  }
+  const from = record.status;
+  const at = new Date().toISOString();
+  const updated: InboundReceivingRecord = {
+    ...record,
+    ...(input.extra ?? {}),
+    status: input.to,
+    updatedAt: at,
+    history: [
+      ...record.history,
+      { at, from, to: input.to, actorId: input.actorId, reason: input.reason },
+    ],
+  };
+  const idx = demoInboundReceiving.findIndex((r) => r.shipmentId === input.shipmentId);
+  demoInboundReceiving = [
+    ...demoInboundReceiving.slice(0, idx),
+    updated,
+    ...demoInboundReceiving.slice(idx + 1),
+  ];
+  demoAuditLog.push({
+    id: `audit-inbound-receiving-${demoAuditLog.length + 1}`,
+    createdAt: at,
+    actorId: input.actorId,
+    action: 'inbound_receiving_transition',
+    entityType: 'shipment',
+    entityId: input.shipmentId,
+    brandId: demoShipments.find((s) => s.id === input.shipmentId)?.brandId ?? '',
+    reason: input.reason,
+    metadata: { from, to: input.to },
+  });
+  notifyCanonicalStoreChange();
+  return { ok: true, record: updated };
+}
+
+/** Mercenta records WePrep's receiving report (data entry or upload). */
+export function submitWeprepReceivingReport(input: {
+  shipmentId: string;
+  reportedUnits: number;
+  conditionNotes?: string;
+  reportReference?: string;
+  reportSource: InboundReceivingReportSource;
+  actorId: string;
+  reason: string;
+}): { ok: true; record: InboundReceivingRecord } | { ok: false; error: string } {
+  if (!Number.isFinite(input.reportedUnits) || input.reportedUnits < 0) {
+    return { ok: false, error: 'A receiving report requires a non-negative reported unit count.' };
+  }
+  return transitionInboundReceiving({
+    shipmentId: input.shipmentId,
+    to: 'report_submitted',
+    actorId: input.actorId,
+    reason: input.reason,
+    extra: {
+      reportedUnits: input.reportedUnits,
+      conditionNotes: input.conditionNotes?.trim() || null,
+      reportReference: input.reportReference?.trim() || null,
+      reportSource: input.reportSource,
+    },
+  });
+}
+
+/** Mercenta opens its review of the submitted receiving report. */
+export function openInboundReview(input: {
+  shipmentId: string;
+  actorId: string;
+  reason: string;
+}): { ok: true; record: InboundReceivingRecord } | { ok: false; error: string } {
+  return transitionInboundReceiving({
+    shipmentId: input.shipmentId,
+    to: 'under_review',
+    actorId: input.actorId,
+    reason: input.reason,
+  });
+}
+
+/** Mercenta resolves the review: verified, or an open discrepancy recorded. */
+export function resolveInboundReview(input: {
+  shipmentId: string;
+  outcome: 'verified' | 'discrepancy';
+  actorId: string;
+  reason: string;
+}): { ok: true; record: InboundReceivingRecord } | { ok: false; error: string } {
+  return transitionInboundReceiving({
+    shipmentId: input.shipmentId,
+    to: input.outcome,
+    actorId: input.actorId,
+    reason: input.reason,
+  });
+}
+
+/** A recorded discrepancy is resolved back to verified (quantity reconciled). */
+export function resolveInboundDiscrepancy(input: {
+  shipmentId: string;
+  actorId: string;
+  reason: string;
+}): { ok: true; record: InboundReceivingRecord } | { ok: false; error: string } {
+  return transitionInboundReceiving({
+    shipmentId: input.shipmentId,
+    to: 'verified',
+    actorId: input.actorId,
+    reason: input.reason,
+  });
+}
+
+/** An authorised admin accepts the open discrepancy as an exception. */
+export function authoriseInboundException(input: {
+  shipmentId: string;
+  actorId: string;
+  reason: string;
+}): { ok: true; record: InboundReceivingRecord } | { ok: false; error: string } {
+  return transitionInboundReceiving({
+    shipmentId: input.shipmentId,
+    to: 'exception_authorised',
+    actorId: input.actorId,
+    reason: input.reason,
+  });
+}
+
+/**
+ * THE GATE WRITER. Granting onward-dispatch authorisation is REFUSED unless the
+ * receipt is verified or an authorised exception is on record — the ONE place
+ * the acceptance is enforced in the domain.
+ */
+export function authoriseInboundDispatch(input: {
+  shipmentId: string;
+  actorId: string;
+  reason: string;
+}): { ok: true; record: InboundReceivingRecord } | { ok: false; error: string } {
+  const record = demoInboundReceiving.find((r) => r.shipmentId === input.shipmentId);
+  if (!record) {
+    return {
+      ok: false,
+      error: `NO_RECEIVING_RECORD — shipment ${input.shipmentId} is not tracked in the WePrep receiving workflow.`,
+    };
+  }
+  if (!canAuthoriseDispatch(record.status)) {
+    return {
+      ok: false,
+      error: `DISPATCH_GATE_OPEN — ${record.status} is not verified or an authorised exception, so onward dispatch cannot be authorised.`,
+    };
+  }
+  const at = new Date().toISOString();
+  return transitionInboundReceiving({
+    shipmentId: input.shipmentId,
+    to: 'dispatch_authorised',
+    actorId: input.actorId,
+    reason: input.reason,
+    extra: { authorisation: { actorId: input.actorId, reason: input.reason, at } },
+  });
+}
+
+/**
+ * §W-3 — THE ONWARD-DISPATCH GATE REASON, the ONE owner used by every admin
+ * console. A WePrep-routed consignment may move INTO its destination
+ * (`destination_fc`) or live on the channel (`live_amazon`) only when its
+ * receiving gate is satisfied. Returns the refusal reason, or null when the
+ * action may proceed. Fail closed: no record ⇒ refused.
+ */
+export function inboundDispatchGateReason(
+  shipmentId: string,
+  next: string
+): string | null {
+  if (next !== 'destination_fc' && next !== 'live_amazon') return null;
+  if (weprepRoutingForShipment(shipmentId) !== 'weprep_routed') return null;
+  const record = demoInboundReceiving.find((r) => r.shipmentId === shipmentId);
+  if (!record) {
+    return 'onward dispatch refused — no receiving record for a WePrep-routed consignment';
+  }
+  if (!dispatchGateSatisfied(record.status)) {
+    return `onward dispatch refused — receiving gate is “${INBOUND_RECEIVING_STATUS_LABELS[record.status]}”: verify the receipt, resolve any discrepancy, or record an authorised exception first`;
+  }
+  return null;
+}
+
+/**
+ * An audited REFUSAL of an onward-dispatch action for a WePrep-routed
+ * consignment whose receiving gate is open. The refusal is real: the action
+ * never touches the consignment, and the attempt is recorded.
+ */
+export function recordReceivingGateRefusal(input: {
+  shipmentId: string;
+  actorId: string;
+  reason: string;
+}): void {
+  demoAuditLog.push({
+    id: `audit-inbound-receiving-refusal-${demoAuditLog.length + 1}`,
+    createdAt: new Date().toISOString(),
+    actorId: input.actorId,
+    action: 'inbound_dispatch_refused',
+    entityType: 'shipment',
+    entityId: input.shipmentId,
+    brandId: demoShipments.find((s) => s.id === input.shipmentId)?.brandId ?? '',
+    reason: input.reason,
+  });
+  notifyCanonicalStoreChange();
+}
+
+
+/**
+ * §W-3 — BOOT SEED. Consignments routed through WePrep that are STILL IN TRANSIT
+ * open the receiving gate at `expected` (the operator must run the workflow
+ * before any onward-dispatch action succeeds). A consignment already at a
+ * resolved milestone arrived before the workflow applies, so it is not given a
+ * fabricated record. Expected units come from the linked PO's OWN line items.
+ */
+function seedInboundReceivingRecords(): void {
+  for (const shipment of demoShipments) {
+    if (weprepRoutingForShipment(shipment.id) !== 'weprep_routed') continue;
+    if (isResolvedShipmentStatus(shipment.status)) continue;
+    const po = demoPurchaseOrders.find((p) => p.poNumber === shipment.poNumber);
+    demoInboundReceiving.push({
+      shipmentId: shipment.id,
+      expectedUnits: po ? expectedUnitsForPo(po.lineItems) : 0,
+      reportedUnits: null,
+      conditionNotes: null,
+      reportReference: null,
+      reportSource: null,
+      status: 'expected',
+      updatedAt: new Date().toISOString(),
+      authorisation: null,
+      history: [],
+    });
+  }
+}
+seedInboundReceivingRecords();
 
 export function renameBrand(brandId: string, businessName: string): boolean {
   const b = demoBrands.find((x) => x.id === brandId);

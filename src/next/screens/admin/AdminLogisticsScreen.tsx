@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useApp } from '@/context/GlobalStateContext';
 import { useBrands, usePurchaseOrders, useShipmentsAll } from '@/data/queries';
-import { setShipmentMilestone } from '@/data/demoStore';
+import { inboundDispatchGateReason, recordReceivingGateRefusal, setShipmentMilestone } from '@/data/demoStore';
 import { useIntegrations } from '@/integrations/IntegrationsContext';
 import { resolveProviderMode, INTEGRATION_MODE_LABELS } from '@/integrations/types';
 import { listChannelInstructions } from '@/lib/commerce/channelInstructions';
@@ -324,6 +324,31 @@ export function AdminLogisticsScreen({ onOpenIntegrations }: { onOpenIntegration
         actorId: 'mercenta-admin-logistics',
       });
       if (res.ok && res.to) {
+        /* §W-3 — the receiving gate: a WePrep-routed consignment may not move
+           into its destination until verified / discrepancy resolved / an
+           authorised exception. Refusal surfaced AND audited. */
+        const gateReason = inboundDispatchGateReason(row.id, res.to);
+        if (gateReason) {
+          recordReceivingGateRefusal({
+            shipmentId: row.id,
+            actorId: 'mercenta-admin-logistics',
+            reason: gateReason,
+          });
+          addApiLog({
+            id: `api-${row.id}-${Date.now()}`,
+            timestamp: new Date().toLocaleTimeString('en-GB', {
+              hour: '2-digit',
+              minute: '2-digit',
+              second: '2-digit',
+            }),
+            method: 'PUT',
+            endpoint: `/v1/shipments/${row.reference}/status`,
+            payload: { status: res.to, refused: gateReason },
+            status: 409,
+          });
+          setLastCarrierResult((prev) => ({ ...prev, [row.id]: gateReason }));
+          return;
+        }
         setShipmentMilestone(row.id, res.to);
         if (res.waybill) {
           addApiLog({
@@ -384,6 +409,29 @@ export function AdminLogisticsScreen({ onOpenIntegrations }: { onOpenIntegration
       busyShipmentId={busyShipmentId}
       lastCarrierResult={lastCarrierResult}
       onUpdateMilestone={(row, next) => {
+        /* §W-3 — the receiving gate applies to the direct milestone select too. */
+        const gateReason = inboundDispatchGateReason(row.id, next);
+        if (gateReason) {
+          recordReceivingGateRefusal({
+            shipmentId: row.id,
+            actorId: 'mercenta-admin-logistics',
+            reason: gateReason,
+          });
+          addApiLog({
+            id: `api-${row.id}-${Date.now()}`,
+            timestamp: new Date().toLocaleTimeString('en-GB', {
+              hour: '2-digit',
+              minute: '2-digit',
+              second: '2-digit',
+            }),
+            method: 'PUT',
+            endpoint: `/v1/shipments/${row.reference}/status`,
+            payload: { status: next, refused: gateReason },
+            status: 409,
+          });
+          setLastCarrierResult((prev) => ({ ...prev, [row.id]: gateReason }));
+          return;
+        }
         if (setShipmentMilestone(row.id, next)) {
           addApiLog({
             id: `api-${row.id}-${Date.now()}`,

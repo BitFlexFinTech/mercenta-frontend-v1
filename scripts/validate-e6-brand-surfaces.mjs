@@ -5111,6 +5111,23 @@ const BRAND_REDESIGN_SCOPE = new Set([
     'e2e/weprep-pricing.spec.ts',
   ]);
 
+  /** §W-3 (2026-12-01) — the inbound receiving workflow change set: the
+   * receiving-domain owner, the demo-store writers + gate, the query hook, the
+   * shared panel, the two admin consoles (gate enforcement) and the brand hub
+   * (read-only). Declared so F5/F5b/F6 can verify the change set. */
+  const W3_RECEIVING_SCOPE = new Set([
+    'src/lib/fulfillment/inboundReceiving.ts',
+    'src/data/demoStore.ts',
+    'src/data/api.ts',
+    'src/data/queries.ts',
+    'src/components/shared/logistics/InboundReceivingPanel.tsx',
+    'src/components/admin/LogisticsControl.tsx',
+    'src/components/brand/LogisticsHub.tsx',
+    'src/next/screens/admin/AdminLogisticsScreen.tsx',
+    'scripts/validate-w3-inbound-receiving.mjs',
+    'e2e/weprep-inbound-receiving.spec.ts',
+  ]);
+
   const f6ChangedSource = changed
     .filter((p) => !GENERATED_ARTEFACTS.some((pre) => p.startsWith(pre)))
     .filter((p) => !isProjectStateDoc(p))
@@ -5451,7 +5468,10 @@ const BRAND_REDESIGN_SCOPE = new Set([
           [...W4_LINT_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
           /** §W-4 (2026-12-01) — the WePrep pricing change set (see above). */
           W4_PRICING_SCOPE.has(p) ||
-          [...W4_PRICING_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s))
+          [...W4_PRICING_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
+          /** §W-3 (2026-12-01) — the inbound receiving workflow change set (see above). */
+          W3_RECEIVING_SCOPE.has(p) ||
+          [...W3_RECEIVING_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s))
         )
     );
   test(

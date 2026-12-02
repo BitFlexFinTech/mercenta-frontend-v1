@@ -5,7 +5,7 @@
 > `node scripts/e2e-catalogue.mjs --doc`. The gate `scripts/validate-e2e-scenarios.mjs`
 > fails if this document drifts from the owner.
 
-**Scenarios:** 438 · **Capabilities:** 8
+**Scenarios:** 443 · **Capabilities:** 8
 
 ## The method (the axes that define the space)
 
@@ -25,7 +25,7 @@ A scenario is a cell in the cross-product of an object lifecycle with the axes b
 | Capability | Scenarios |
 |---|---|
 | brands_marketing | 3 |
-| commerce_logistics | 135 |
+| commerce_logistics | 140 |
 | finance | 32 |
 | founder | 49 |
 | integrations | 10 |
@@ -468,6 +468,11 @@ A scenario is a cell in the cross-product of an object lifecycle with the axes b
 | spec-work-layer | operations | mixed | happy | `e2e/work-layer.spec.ts` | — |
 | spec-workstream-b-intelligence | operations | mixed | happy | `e2e/workstream-b-intelligence.spec.ts` | — |
 | spec-xero | finance | mixed | happy | `e2e/xero.spec.ts` | — |
+| w3-brand-read-only | commerce_logistics | brand | happy | `e2e/weprep-inbound-receiving.spec.ts` | `4. brand (Astonish) — the SAME record is read-only` |
+| w3-direct-not-applicable | commerce_logistics | brand | happy | `e2e/weprep-inbound-receiving.spec.ts` | `5. brand (Tapatío, direct) — the receiving gate is honestly not-applicable` |
+| w3-discrepancy-exception | commerce_logistics | mercenta_admin | happy | `e2e/weprep-inbound-receiving.spec.ts` | `3. admin — discrepancy path: report mismatch → exception authorised → dispatch` |
+| w3-gate-open-refusal | commerce_logistics | mercenta_admin | happy | `e2e/weprep-inbound-receiving.spec.ts` | `1. admin — gate open at expected; milestone advance into destination is REFUSED` |
+| w3-verified-unlocks-dispatch | commerce_logistics | mercenta_admin | happy | `e2e/weprep-inbound-receiving.spec.ts` | `2. admin — full verified workflow unlocks the milestone advance` |
 | w4-awaiting-state-gone | commerce_logistics | brand | happy | `e2e/weprep-pricing.spec.ts` | `5. ABSENCE GUARD — the "waiting for the rate card" state is GONE` |
 | w4-brand-read-only | commerce_logistics | brand | happy | `e2e/weprep-pricing.spec.ts` | `4. brand Logistics Hub shows the SAME card read-only — real figure, no maintenance control` |
 | w4-live-admin-rate-card | commerce_logistics | mercenta_admin | happy | `e2e/weprep-live-verify.spec.ts` | `1. admin: Logistics Hub shows the WePrep rate card with the real figure, citation and maintenance control` |

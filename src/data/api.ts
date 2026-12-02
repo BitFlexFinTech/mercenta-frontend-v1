@@ -207,6 +207,7 @@ import {
   recordCatalogSubmission,
   recordCommerceAudit,
   getWeprepRateOverrides,
+  getInboundReceivingRecords,
 } from './demoStore';
 import {
   ensureCommissionPayout,
@@ -2926,6 +2927,15 @@ export function fetchDeductions() {
  */
 export function fetchWeprepRateOverrides() {
   return [...getWeprepRateOverrides()];
+}
+
+/**
+ * §W-3 — the live inbound receiving records (the WePrep intake gate). The
+ * state machine is owned by `src/lib/fulfillment/inboundReceiving.ts`; the
+ * store list is the operational state.
+ */
+export function fetchInboundReceivingRecords() {
+  return getInboundReceivingRecords();
 }
 
 /** §19.1 — admin opens a dispute against a deduction (status → disputed). */

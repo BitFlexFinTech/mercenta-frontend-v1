@@ -26,6 +26,7 @@ import {
   fetchSubscriptions,
   fetchBrandAgreements,
   fetchWeprepRateOverrides,
+  fetchInboundReceivingRecords,
   fetchProductsPaginated,
   fetchPurchaseOrdersPaginated,
   fetchShipmentsPaginated,
@@ -105,6 +106,19 @@ export function useWeprepRateOverrides() {
   return useQuery({
     queryKey: ['weprep-rate-overrides'],
     queryFn: fetchWeprepRateOverrides,
+    staleTime: STALE_TIME,
+  });
+}
+
+/**
+ * §W-3 — the live inbound receiving records (WePrep intake gate). Flows through
+ * React Query and re-renders on canonical change, exactly like the rate
+ * overrides.
+ */
+export function useInboundReceivingRecords() {
+  return useQuery({
+    queryKey: ['inbound-receiving-records'],
+    queryFn: fetchInboundReceivingRecords,
     staleTime: STALE_TIME,
   });
 }

@@ -41,8 +41,22 @@ import {
 } from '@/components/shared/logistics/SupplyRouteEscalationPanel';
 /** §W-4 — the WePrep rate card panel + the canonical store writer for overrides. */
 import { WeprepRateCardPanel } from '@/components/shared/logistics/WeprepRateCardPanel';
-import { useWeprepRateOverrides } from '@/data/queries';
+import { useWeprepRateOverrides, useInboundReceivingRecords } from '@/data/queries';
 import { setWeprepRateOverride } from '@/data/demoStore';
+/** §W-3 — the inbound receiving workflow: the shared panel, the canonical
+    readers/writers and the fail-closed gate predicates. */
+import { InboundReceivingPanel } from '@/components/shared/logistics/InboundReceivingPanel';
+import {
+  authoriseInboundDispatch,
+  authoriseInboundException,
+  inboundDispatchGateReason,
+  openInboundReview,
+  recordReceivingGateRefusal,
+  resolveInboundDiscrepancy,
+  resolveInboundReview,
+  submitWeprepReceivingReport,
+  weprepRoutingForShipment,
+} from '@/data/demoStore';
 import { carrierProviderConfigurations } from '@/lib/shipping/providerConfiguration';
 import { listChannelInstructions } from '@/lib/commerce/channelInstructions';
 import { OPERATIONAL_TRUTH } from '@/config/logisticsGeo';
@@ -126,6 +140,15 @@ export function LogisticsControl({
     () => weprepOverridesQuery.data ?? [],
     [weprepOverridesQuery.data]
   );
+  /* §W-3 — the live inbound receiving records (re-render on change), so a
+     receiving transition moves the inspector and the milestone gate at once. */
+  const receivingQuery = useInboundReceivingRecords();
+  const receivingRecords = useMemo(
+    () => receivingQuery.data ?? [],
+    [receivingQuery.data]
+  );
+  const receivingRecordFor = (shipmentId: string) =>
+    receivingRecords.find((r) => r.shipmentId === shipmentId) ?? null;
   /**
    * §Wave 3 Part 5 — ONE LOADING FLAG. While these queries resolved, the band
    * asserted 0 in-transit / "No delays" / "No exceptions" and the list said
@@ -271,6 +294,20 @@ export function LogisticsControl({
         actorId: 'mercenta-admin-logistics',
       });
       if (res.ok && res.to) {
+        /* §W-3 — THE RECEIVING GATE: a WePrep-routed consignment may not move
+           into its destination until its receipt is verified, the discrepancy
+           is resolved, or an authorised exception is recorded. A refusal is
+           surfaced to the operator AND audited. */
+        const gateReason = inboundDispatchGateReason(shipment.id, res.to);
+        if (gateReason) {
+          recordReceivingGateRefusal({
+            shipmentId: shipment.id,
+            actorId: 'mercenta-admin-logistics',
+            reason: gateReason,
+          });
+          setLastCarrierResult((prev) => ({ ...prev, [shipment.id]: gateReason }));
+          return;
+        }
         /* §P9 — the milestone is applied through the CANONICAL writer (the store the
            page itself reads), so the row's own value and status badge move. */
         setShipmentMilestone(shipment.id, res.to);
@@ -517,6 +554,42 @@ export function LogisticsControl({
                       { label: 'Value', value: `£${selectedLeg.value.toLocaleString()}` },
                     ]}
                   />
+                  <div className="border-t border-hairline pt-2.5">
+                    <InboundReceivingPanel
+                      shipmentId={selectedLeg.id}
+                      shipmentReference={selectedLeg.reference}
+                      record={receivingRecordFor(selectedLeg.id)}
+                      routing={weprepRoutingForShipment(selectedLeg.id)}
+                      scope="admin"
+                      actorId="mercenta-admin-logistics"
+                      onSubmitReport={({ reportedUnits, conditionNotes, reportReference, reportSource, reason }) =>
+                        submitWeprepReceivingReport({
+                          shipmentId: selectedLeg.id,
+                          reportedUnits,
+                          conditionNotes,
+                          reportReference,
+                          reportSource,
+                          actorId: 'mercenta-admin-logistics',
+                          reason,
+                        })
+                      }
+                      onOpenReview={(reason) =>
+                        openInboundReview({ shipmentId: selectedLeg.id, actorId: 'mercenta-admin-logistics', reason })
+                      }
+                      onResolveReview={(outcome, reason) =>
+                        resolveInboundReview({ shipmentId: selectedLeg.id, outcome, actorId: 'mercenta-admin-logistics', reason })
+                      }
+                      onResolveDiscrepancy={(reason) =>
+                        resolveInboundDiscrepancy({ shipmentId: selectedLeg.id, actorId: 'mercenta-admin-logistics', reason })
+                      }
+                      onAuthoriseException={(reason) =>
+                        authoriseInboundException({ shipmentId: selectedLeg.id, actorId: 'mercenta-admin-logistics', reason })
+                      }
+                      onAuthoriseDispatch={(reason) =>
+                        authoriseInboundDispatch({ shipmentId: selectedLeg.id, actorId: 'mercenta-admin-logistics', reason })
+                      }
+                    />
+                  </div>
                   <p className="text-ds-micro leading-relaxed text-muted" data-testid="admin-logistics-truth-reason">
                     {selectedLeg.truthReason}
                   </p>
@@ -815,6 +888,34 @@ export function LogisticsControl({
                       aria-label={`Update milestone for ${s.reference}`}
                       onChange={(e) => {
                         const next = e.target.value as ShipmentStatus;
+                        /**
+                         * §W-3 — the receiving gate applies HERE too (the direct
+                         * milestone select is an onward-dispatch action for a
+                         * WePrep-routed consignment); a refusal is logged and
+                         * audited, the milestone never moves.
+                         */
+                        const gateReason = inboundDispatchGateReason(s.id, next);
+                        if (gateReason) {
+                          recordReceivingGateRefusal({
+                            shipmentId: s.id,
+                            actorId: 'mercenta-admin-logistics',
+                            reason: gateReason,
+                          });
+                          addApiLog({
+                            id: `api-${s.id}-${Date.now()}`,
+                            timestamp: new Date().toLocaleTimeString('en-GB', {
+                              hour: '2-digit',
+                              minute: '2-digit',
+                              second: '2-digit',
+                            }),
+                            method: 'PUT',
+                            endpoint: `/v1/shipments/${s.reference}/status`,
+                            payload: { status: next, carrier: s.carrier, refused: gateReason },
+                            status: 409,
+                          });
+                          setLastCarrierResult((prev) => ({ ...prev, [s.id]: gateReason }));
+                          return;
+                        }
                         /**
                          * §P9 — the milestone is applied through the CANONICAL writer,
                          * and the request is recorded in the console's own log, so the

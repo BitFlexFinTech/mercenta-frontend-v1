@@ -4339,6 +4339,56 @@
       "expects": "No \"awaiting WePrep rate card\" or \"no rate is quoted until\" phrasing anywhere on the brand rate-card surface — the absence is pinned by an assertion that fails if it returns."
     },
     {
+      "id": "w3-gate-open-refusal",
+      "capability": "commerce_logistics",
+      "journey": "W-3 inbound receiving — a WePrep-routed consignment at expected cannot be approved for onward dispatch (gate open, milestone advance refused and audited)",
+      "actor": "mercenta_admin",
+      "type": "happy",
+      "spec": "e2e/weprep-inbound-receiving.spec.ts",
+      "test": "1. admin — gate open at expected; milestone advance into destination is REFUSED",
+      "expects": "The admin Logistics Hub shows the Astonish in-transit consignment (PO-9201) with the receiving gate at 'Expected at WePrep', the statement that it cannot be approved for onward dispatch, no authorisation control, and a direct milestone advance into the destination is refused with a surfaced message while the milestone does not move."
+    },
+    {
+      "id": "w3-verified-unlocks-dispatch",
+      "capability": "commerce_logistics",
+      "journey": "W-3 inbound receiving — the full workflow (receiving report → review → verified → authorise dispatch) unlocks the milestone advance",
+      "actor": "mercenta_admin",
+      "type": "happy",
+      "spec": "e2e/weprep-inbound-receiving.spec.ts",
+      "test": "2. admin — full verified workflow unlocks the milestone advance",
+      "expects": "The operator records WePrep's receiving report (expected units read from the record, never invented), opens the review, resolves it verified, authorises onward dispatch, and the same milestone advance that was refused now succeeds."
+    },
+    {
+      "id": "w3-discrepancy-exception",
+      "capability": "commerce_logistics",
+      "journey": "W-3 inbound receiving — a receiving mismatch records a discrepancy that blocks dispatch until an authorised exception opens the gate",
+      "actor": "mercenta_admin",
+      "type": "happy",
+      "spec": "e2e/weprep-inbound-receiving.spec.ts",
+      "test": "3. admin — discrepancy path: report mismatch → exception authorised → dispatch",
+      "expects": "A short receiving report leads the review to record a discrepancy; dispatch is blocked (no authorisation control); an authorised exception then opens the gate and dispatch authorisation succeeds."
+    },
+    {
+      "id": "w3-brand-read-only",
+      "capability": "commerce_logistics",
+      "journey": "W-3 inbound receiving — the brand reads the SAME receiving-gate record read-only (no controls)",
+      "actor": "brand",
+      "type": "happy",
+      "spec": "e2e/weprep-inbound-receiving.spec.ts",
+      "test": "4. brand (Astonish) — the SAME record is read-only",
+      "expects": "The Astonish brand portal Logistics Hub shows the receiving gate with the same status and statement and NO control — no submit, no authorise action, no admin maintenance area."
+    },
+    {
+      "id": "w3-direct-not-applicable",
+      "capability": "commerce_logistics",
+      "journey": "W-3 inbound receiving — a direct-arrangement consignment honestly shows the gate is not applicable",
+      "actor": "brand",
+      "type": "happy",
+      "spec": "e2e/weprep-inbound-receiving.spec.ts",
+      "test": "5. brand (Tapatío, direct) — the receiving gate is honestly not-applicable",
+      "expects": "The Tapatío brand portal (direct-to-retail arrangement) shows the receiving panel with the honest not-applicable statement and no receiving controls."
+    },
+    {
       "id": "w4-live-admin-rate-card",
       "capability": "commerce_logistics",
       "journey": "W-4 live verification — the deployed demo shows the WePrep rate card to the admin with the real figure, citation and maintenance control",
