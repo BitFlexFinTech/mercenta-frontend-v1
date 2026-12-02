@@ -4337,6 +4337,26 @@
       "spec": "e2e/weprep-pricing.spec.ts",
       "test": "5. ABSENCE GUARD — the \"waiting for the rate card\" state is GONE",
       "expects": "No \"awaiting WePrep rate card\" or \"no rate is quoted until\" phrasing anywhere on the brand rate-card surface — the absence is pinned by an assertion that fails if it returns."
+    },
+    {
+      "id": "w4-live-admin-rate-card",
+      "capability": "commerce_logistics",
+      "journey": "W-4 live verification — the deployed demo shows the WePrep rate card to the admin with the real figure, citation and maintenance control",
+      "actor": "mercenta_admin",
+      "type": "happy",
+      "spec": "e2e/weprep-live-verify.spec.ts",
+      "test": "1. admin: Logistics Hub shows the WePrep rate card with the real figure, citation and maintenance control",
+      "expects": "Runs ONLY against demo.mercenta.co.uk (not the local dev server): after one-click login the admin Logistics Hub renders the WePrep rate card with the SLA citation, the real £375.00 devan-20ft figure and the admin maintenance control."
+    },
+    {
+      "id": "w4-live-brand-read-only",
+      "capability": "commerce_logistics",
+      "journey": "W-4 live verification — the deployed demo shows the WePrep rate card to the brand read-only",
+      "actor": "brand",
+      "type": "happy",
+      "spec": "e2e/weprep-live-verify.spec.ts",
+      "test": "2. brand: Logistics Hub shows the same card read-only, no maintenance control",
+      "expects": "Runs ONLY against demo.mercenta.co.uk: the Tapatío brand portal renders the same WePrep rate card read-only with the real figure and NO maintenance control."
     }
   ]
 }

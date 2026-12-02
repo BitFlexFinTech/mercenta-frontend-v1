@@ -5,7 +5,7 @@
 > `node scripts/e2e-catalogue.mjs --doc`. The gate `scripts/validate-e2e-scenarios.mjs`
 > fails if this document drifts from the owner.
 
-**Scenarios:** 436 · **Capabilities:** 8
+**Scenarios:** 438 · **Capabilities:** 8
 
 ## The method (the axes that define the space)
 
@@ -25,7 +25,7 @@ A scenario is a cell in the cross-product of an object lifecycle with the axes b
 | Capability | Scenarios |
 |---|---|
 | brands_marketing | 3 |
-| commerce_logistics | 133 |
+| commerce_logistics | 135 |
 | finance | 32 |
 | founder | 49 |
 | integrations | 10 |
@@ -470,6 +470,8 @@ A scenario is a cell in the cross-product of an object lifecycle with the axes b
 | spec-xero | finance | mixed | happy | `e2e/xero.spec.ts` | — |
 | w4-awaiting-state-gone | commerce_logistics | brand | happy | `e2e/weprep-pricing.spec.ts` | `5. ABSENCE GUARD — the "waiting for the rate card" state is GONE` |
 | w4-brand-read-only | commerce_logistics | brand | happy | `e2e/weprep-pricing.spec.ts` | `4. brand Logistics Hub shows the SAME card read-only — real figure, no maintenance control` |
+| w4-live-admin-rate-card | commerce_logistics | mercenta_admin | happy | `e2e/weprep-live-verify.spec.ts` | `1. admin: Logistics Hub shows the WePrep rate card with the real figure, citation and maintenance control` |
+| w4-live-brand-read-only | commerce_logistics | brand | happy | `e2e/weprep-live-verify.spec.ts` | `2. brand: Logistics Hub shows the same card read-only, no maintenance control` |
 | w4-override-reflects-immediately | commerce_logistics | mercenta_admin | happy | `e2e/weprep-pricing.spec.ts` | `3. recording an override reflects immediately (admin marker)` |
 | w4-poa-never-a-number | commerce_logistics | mercenta_admin | happy | `e2e/weprep-pricing.spec.ts` | `2. a POA line is shown as POA, never as a number` |
 | w4-rate-card-admin-renders | commerce_logistics | mercenta_admin | happy | `e2e/weprep-pricing.spec.ts` | `1. admin Logistics Hub renders the WePrep rate card with a real figure and the source citation` |
