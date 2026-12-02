@@ -151,6 +151,19 @@ const EXCLUDED = [
   // the owner or its resolver, so it can never become a rendered-copy loophole. Every
   // outward-facing surface stays fully linted.
   'src/config/amazonRelationshipGovernance.ts',
+  // §W-4 (2026-12-01) — THE WEPREP RATE CARD, a VERBATIM third-party contract
+  // transcription. `src/config/weprepRateCard.ts` is the ONE transcription of
+  // WePrep's signed SLA ("Mercenta Partners 2026 3PL Rate Card"), including the
+  // supplier's own service name "Amazon removal processing" — a real charge
+  // line in the signed document, not Mercenta copy (the data-must-be-real rule
+  // REQUIRES the source stay accurate; renaming it would falsify the contract).
+  // Same class as the verbatim datasets above (`src/data/bws/`, `brandProspectSeed`).
+  // This is NOT a loophole: every surface that renders a figure from the card
+  // is REQUIRED to render the SLA citation beside it (asserted by
+  // `scripts/validate-w4-weprep-pricing.mjs` — "the panel shows the source
+  // citation"), so the single channel mention is always distinguishable as a
+  // confirmed third-party contractual fact, exactly as the M12 rule requires.
+  'src/config/weprepRateCard.ts',
 ];
 
 function isExcluded(rel) {

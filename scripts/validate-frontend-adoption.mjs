@@ -117,6 +117,35 @@ const DECLARED_EDITS = {
     "the three accent custom properties are defined from the single Mercenta brand accent instead of literal hexes",
   '__preview__/PreviewHarness.tsx':
     "preview props repointed after the BWS and Talent views were wired to their own datasets; no shipped screen affected",
+  /**
+   * §W-4 LINT RECONCILIATION (2026-12-01) — SIX `next` ADOPTED FILES FIXED AT
+   * SOURCE FOR THEIR PRE-EXISTING react-hooks/exhaustive-deps VIOLATIONS.
+   *
+   * MEASURED FIRST: the clean `HEAD` FAILED `npm run lint` (18 errors) while the
+   * W-2 close-out recorded "lint 0" — a false recorded claim and a real
+   * hooks-violation surface (rules 07/09/10). Each file below had either a
+   * missing dependency (a memo/effect using a helper or value not in its dep
+   * array) or an unstable-conditional input to a memo. Each fix is the rule's
+   * own suggested shape: helper lambdas wrapped in `useCallback` over their real
+   * inputs, conditional arrays wrapped in their own `useMemo`, and the review
+   * freshness token replaced by the canonical store version (the sibling
+   * screens' pattern — the review write notifies the canonical store). Behaviour
+   * is unchanged: the memo/effect recomputes when its real inputs change,
+   * exactly as before. Verification: `npm run lint` now exits 0 with zero
+   * problems; `npm run typecheck` 0; full corpus re-run green.
+   */
+  'screens/admin/AdminComplianceScreen.tsx':
+    "§W-4 lint reconciliation — `matchesFilter` wrapped in `useCallback([reviewFilter])` and added to the groups memo deps (`reviewFilter` implied by the callback identity); no behaviour change",
+  'screens/admin/AdminIntegrationsScreen.tsx':
+    "§W-4 lint reconciliation — `matchesFilter` wrapped in `useCallback([integrations, modes])` and added to the summary/visible memos deps (`integrations`/`modes` implied by the callback identity); no behaviour change",
+  'screens/admin/AdminPurchaseOrdersScreen.tsx':
+    "§W-4 lint reconciliation — `brandName` wrapped in `useCallback([brands])` and added to memo deps (`brands` implied); the on-behalf effect now depends on `selectedPo` (the object it uses) instead of `selectedPo?.id`; no behaviour change",
+  'screens/admin/AdminReturnsScreen.tsx':
+    "§W-4 lint reconciliation — `brandName` wrapped in `useCallback([brands])` and added to the rows memo deps (`brands` implied); no behaviour change",
+  'screens/brand/BrandComplianceScreen.tsx':
+    "§W-4 lint reconciliation — `brandsList`/`productsList` (conditional arrays used as memo deps) wrapped in their own `useMemo` over the query result; no behaviour change",
+  'screens/brand/BrandMarketIntelScreen.tsx':
+    "§W-4 lint reconciliation — the `productPerformance` memo's `stamp` freshness token replaced by `useCanonicalStoreVersion()` (the review write notifies the canonical store, so the memo recomputes with the new override exactly as `setStamp` intended); `setStamp` removed with it; no behaviour change",
   'screens/admin/AdminBillingView.tsx':
     "accent hex #C2410C -> var(--mr-accent) only (single brand token); no layout, spacing or behaviour change",
   'screens/admin/AdminBrandIntelligenceView.tsx':

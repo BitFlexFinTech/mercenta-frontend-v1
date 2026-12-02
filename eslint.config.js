@@ -73,6 +73,13 @@ export default tseslint.config(
       'src/lib/shipping/shippingCalculator.ts',
       'src/lib/warehouse/returnsTracking.ts',
       'src/lib/monitoring/sentry.ts',
+      // §W-4 lint reconciliation — `formatGbp` is a shared formatting util
+      // (imported by ten `next` surfaces) exported from the chart components
+      // module, and `ACCOUNT_CHANGE_FIELDS` is a view-shared constant — both
+      // structurally mix component + utility exports by design, like the entries
+      // above, and the rule is a warning (structural noise), not an error.
+      'src/next/components/ConsoleCharts.tsx',
+      'src/next/screens/brand/BrandDocumentsView.tsx',
     ],
     rules: {
       'react-refresh/only-export-components': 'off',

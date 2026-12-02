@@ -4287,6 +4287,56 @@
       "spec": "e2e/login-address.spec.ts",
       "test": "2. the address SURVIVES A REFRESH",
       "expects": "§PHASE A3 — the declared /login address renders the sign-in entry and SURVIVES A REFRESH, so a visitor who reloads stays on the screen they were looking at, while a product deep link the session may not enter is left untouched."
+    },
+    {
+      "id": "w4-rate-card-admin-renders",
+      "capability": "commerce_logistics",
+      "journey": "W-4 WePrep pricing — the real rate card renders on the admin Logistics Hub with source citation, a real SLA figure, a POA line shown as POA, and the maintenance control",
+      "actor": "mercenta_admin",
+      "type": "happy",
+      "spec": "e2e/weprep-pricing.spec.ts",
+      "test": "1. admin Logistics Hub renders the WePrep rate card with a real figure and the source citation",
+      "expects": "The admin Logistics Hub shows the WePrep rate card (Mercenta Partners 2026 3PL Rate Card) with the SLA citation and the real £375.00 devan-20ft figure; the minimum-spend note and the admin maintenance control render."
+    },
+    {
+      "id": "w4-poa-never-a-number",
+      "capability": "commerce_logistics",
+      "journey": "W-4 WePrep pricing — a price-on-application line is shown as POA, never as a number",
+      "actor": "mercenta_admin",
+      "type": "happy",
+      "spec": "e2e/weprep-pricing.spec.ts",
+      "test": "2. a POA line is shown as POA, never as a number",
+      "expects": "Item disposal (price on application per the SLA) renders \"POA\" and no £ figure anywhere in its row."
+    },
+    {
+      "id": "w4-override-reflects-immediately",
+      "capability": "commerce_logistics",
+      "journey": "W-4 WePrep pricing — an admin rate override records with an effective date and reflects immediately",
+      "actor": "mercenta_admin",
+      "type": "happy",
+      "spec": "e2e/weprep-pricing.spec.ts",
+      "test": "3. recording an override reflects immediately (admin marker)",
+      "expects": "Recording a devan-20ft override through the maintenance control (price, effective date, reason) succeeds and the row immediately shows the admin-effective marker."
+    },
+    {
+      "id": "w4-brand-read-only",
+      "capability": "commerce_logistics",
+      "journey": "W-4 WePrep pricing — the brand sees the same card read-only with no maintenance control",
+      "actor": "brand",
+      "type": "happy",
+      "spec": "e2e/weprep-pricing.spec.ts",
+      "test": "4. brand Logistics Hub shows the SAME card read-only — real figure, no maintenance control",
+      "expects": "The brand Logistics Hub renders the same real rate card (real figures, POA as POA) with NO maintenance control and no \"Record override\" button."
+    },
+    {
+      "id": "w4-awaiting-state-gone",
+      "capability": "commerce_logistics",
+      "journey": "W-4 WePrep pricing — the awaiting-rate-card state is gone (absence guard)",
+      "actor": "brand",
+      "type": "happy",
+      "spec": "e2e/weprep-pricing.spec.ts",
+      "test": "5. ABSENCE GUARD — the \"waiting for the rate card\" state is GONE",
+      "expects": "No \"awaiting WePrep rate card\" or \"no rate is quoted until\" phrasing anywhere on the brand rate-card surface — the absence is pinned by an assertion that fails if it returns."
     }
   ]
 }

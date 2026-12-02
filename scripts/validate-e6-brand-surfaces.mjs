@@ -5076,6 +5076,41 @@ const BRAND_REDESIGN_SCOPE = new Set([
     'src/context/GlobalStateContext.tsx',
   ]);
 
+  /** §W-4 (2026-12-01) — the pre-existing lint reconciliation of six adopted
+   * `src/next` screens (react-hooks/exhaustive-deps, fixed at source), declared
+   * so F5/F5b/F6 can verify the change set: same paths as the six
+   * `validate-frontend-adoption` DECLARED_EDITS entries with the same reasons
+   * (see that file's §W-4 LINT RECONCILIATION block). No behaviour change. */
+  const W4_LINT_SCOPE = new Set([
+    'src/next/screens/admin/AdminComplianceScreen.tsx',
+    'src/next/screens/admin/AdminIntegrationsScreen.tsx',
+    'src/next/screens/admin/AdminPurchaseOrdersScreen.tsx',
+    'src/next/screens/admin/AdminReturnsScreen.tsx',
+    'src/next/screens/brand/BrandComplianceScreen.tsx',
+    'src/next/screens/brand/BrandMarketIntelScreen.tsx',
+  ]);
+
+  /** §W-4 (2026-12-01) — the WePrep PRICING change set itself: the rate card
+   * SSOT (with the eslint-config allowlist entry that keeps the verbatim
+   * "Amazon removal processing" SLA line accurate — see lint-wording.mjs), the
+   * pricing domain, the demo-store writers, the query hook, the shared panel
+   * and its two workspaces. Declared so F5/F5b/F6 can verify the change set. */
+  const W4_PRICING_SCOPE = new Set([
+    'eslint.config.js',
+    'src/config/weprepRateCard.ts',
+    'src/lib/fulfillment/weprepPricing.ts',
+    'src/data/demoStore.ts',
+    'src/data/api.ts',
+    'src/data/queries.ts',
+    'src/components/shared/logistics/WeprepRateCardPanel.tsx',
+    'src/components/admin/LogisticsControl.tsx',
+    'src/components/brand/LogisticsHub.tsx',
+    'src/config/fulfillmentArrangement.ts',
+    'src/config/fulfillment.ts',
+    'scripts/validate-w4-weprep-pricing.mjs',
+    'e2e/weprep-pricing.spec.ts',
+  ]);
+
   const f6ChangedSource = changed
     .filter((p) => !GENERATED_ARTEFACTS.some((pre) => p.startsWith(pre)))
     .filter((p) => !isProjectStateDoc(p))
@@ -5410,7 +5445,13 @@ const BRAND_REDESIGN_SCOPE = new Set([
           [...PHASE_A3_2B_SHOPFRONT_REMOVAL_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
           /** §W-2 (2026-12-01) — the two fulfilment arrangements (see the declaration above). */
           W2_ARRANGEMENT_SCOPE.has(p) ||
-          [...W2_ARRANGEMENT_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s))
+          [...W2_ARRANGEMENT_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
+          /** §W-4 (2026-12-01) — the lint reconciliation of the adopted `next` screens (see above). */
+          W4_LINT_SCOPE.has(p) ||
+          [...W4_LINT_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s)) ||
+          /** §W-4 (2026-12-01) — the WePrep pricing change set (see above). */
+          W4_PRICING_SCOPE.has(p) ||
+          [...W4_PRICING_SCOPE].some((s) => s.endsWith('/') && p.startsWith(s))
         )
     );
   test(

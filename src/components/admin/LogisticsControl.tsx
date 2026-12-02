@@ -39,6 +39,10 @@ import {
   SupplyRouteEscalationPanel,
   type SupplyRouteConsignment,
 } from '@/components/shared/logistics/SupplyRouteEscalationPanel';
+/** §W-4 — the WePrep rate card panel + the canonical store writer for overrides. */
+import { WeprepRateCardPanel } from '@/components/shared/logistics/WeprepRateCardPanel';
+import { useWeprepRateOverrides } from '@/data/queries';
+import { setWeprepRateOverride } from '@/data/demoStore';
 import { carrierProviderConfigurations } from '@/lib/shipping/providerConfiguration';
 import { listChannelInstructions } from '@/lib/commerce/channelInstructions';
 import { OPERATIONAL_TRUTH } from '@/config/logisticsGeo';
@@ -116,6 +120,12 @@ export function LogisticsControl({
   // the same pattern as the shipments query above.
   const poQuery = usePurchaseOrders();
   const pos = useMemo(() => poQuery.data?.data ?? [], [poQuery.data]);
+  /* §W-4 — the admin-maintained WePrep rate overrides (re-render on change). */
+  const weprepOverridesQuery = useWeprepRateOverrides();
+  const weprepOverrides = useMemo(
+    () => weprepOverridesQuery.data ?? [],
+    [weprepOverridesQuery.data]
+  );
   /**
    * §Wave 3 Part 5 — ONE LOADING FLAG. While these queries resolved, the band
    * asserted 0 in-transit / "No delays" / "No exceptions" and the list said
@@ -695,6 +705,32 @@ export function LogisticsControl({
                fabricated here. */
           }}
           scope="admin"
+        />
+      </WorkspaceSection>
+
+      {/* ── §W-4 — WEPREP RATE CARD (admin maintenance) ────────────────────────
+          The real WePrep rate card (transcribed from the supplied SLA — nothing
+          invented) plus the admin-maintained override control. The panel reads
+          the same SSOT the brand sees, and writes overrides through the ONE
+          canonical store writer with an actor + reason, audited. */}
+      <WorkspaceSection
+        title="WePrep rate card"
+        description="The rates WePrep charges Mercenta per the supplied SLA (Mercenta Partners 2026 3PL Rate Card) and any admin-maintained effective-dated overrides. Every figure is sourced; a POA line is on application and never estimated."
+        domain="logistics"
+      >
+        <WeprepRateCardPanel
+          scope="admin"
+          overrides={weprepOverrides}
+          actorId="mercenta-admin-logistics"
+          onRecordOverride={({ lineId, priceGbp, effectiveFrom, reason }) =>
+            setWeprepRateOverride({
+              lineId,
+              priceGbp,
+              effectiveFrom,
+              actorId: 'mercenta-admin-logistics',
+              reason,
+            })
+          }
         />
       </WorkspaceSection>
 

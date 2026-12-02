@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useApp } from '@/context/GlobalStateContext';
 import { isCommercialModel } from '@/config/commercialModel';
 import { applyListingReviewOverrides, reviewListingRecommendation } from '@/data/api';
+import { useCanonicalStoreVersion } from '@/data/queries';
 import { getProspects } from '@/data/prospectStore';
 import { analyzeProductListing } from '@/lib/intelligence/listingAnalyzer';
 import type { ListingRecommendation } from '@/types';
@@ -27,7 +28,11 @@ export function BrandMarketIntelScreen() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [stamp, setStamp] = useState(0);
+  // §lint-fix — the review write (`reviewListingRecommendation`) notifies the
+  // canonical store, so the SAME freshness the old `stamp` state provided is
+  // carried by the canonical store version (the sibling screens' pattern:
+  // after a decision the memo recomputes with the new overrides applied).
+  const canonicalVersion = useCanonicalStoreVersion();
 
   const sameCategoryProspects = useMemo(() => {
     const scored = getProspects().filter((p) => !p.disqualified);
@@ -38,8 +43,12 @@ export function BrandMarketIntelScreen() {
   }, [brandCategory]);
 
   const productPerformance = useMemo(
-    () =>
-      products.map((product) => {
+    () => {
+      // §lint-fix — the canonical store version is a REAL freshness dependency:
+      // after a review decision is recorded (which notifies the canonical
+      // store), this memo recomputes so the new override is reflected.
+      void canonicalVersion;
+      return products.map((product) => {
         const raw = analyzeProductListing(product as unknown as Record<string, unknown>, {
           category: brandCategory,
           brandId: tenantId,
@@ -49,8 +58,9 @@ export function BrandMarketIntelScreen() {
           product,
           analysis: tenantId ? applyListingReviewOverrides(raw, tenantId) : raw,
         };
-      }),
-    [products, brandCategory, tenantId, sameCategoryProspects.sameCat.length, stamp]
+      });
+    },
+    [products, brandCategory, tenantId, sameCategoryProspects.sameCat.length, canonicalVersion]
   );
 
   const activeSku =
@@ -82,7 +92,6 @@ export function BrandMarketIntelScreen() {
     } else {
       setNotice(`Recorded: "${rec.title}" marked ${decision}.`);
     }
-    setStamp((s) => s + 1);
   }
 
   return (

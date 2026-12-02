@@ -97,10 +97,16 @@
   offers API/portal/email reports, record the documented mechanism and build the
   adapter behind the existing mock-first seam; otherwise the manual upload/
   data-entry mechanism is the implementation.
-- **Actual WePrep rate card / commercial agreement** — NOT in the repository.
-  This is the directive's own "outstanding dependency for Mercenta to provide":
-  the pricing STRUCTURE is built with no invented numbers, and every figure is
-  labelled "awaiting WePrep rate card from Mercenta" until real rates exist.
+- **Actual WePrep rate card / commercial agreement** — **SUPPLIED by Mercenta on
+  2026-12-01 and NOW IN THE REPOSITORY.** The signed SLA ("Mercenta Partners
+  2026 3PL Rate Card") is held at
+  `docs/company-documents/Mercenta Partners Ltd SLA.pdf`, and every real figure
+  is transcribed into the ONE pricing owner `src/config/weprepRateCard.ts`
+  (citation: the SLA document, §8 Agreed Pricing). W-4 therefore builds with
+  REAL rates — no invented figure, and a POA ("price on application") line is
+  never shown as a number. The pricing STRUCTURE was built before the card
+  arrived with the "awaiting WePrep rate card" state; that state is now
+  retired and gated by an absence guard (never weakened).
 - **Freight terms** — Mercenta's arrangement is Prepaid (TheyPay). Collect/WePay
   is exposed ONLY when Amazon confirms availability AND an admin enables it.
 
@@ -111,7 +117,7 @@
 | **W-1** (this session) | WePrep becomes the declared 3PL partner (rename + capability/activation text per the directive's service list) | platform store typecheck 0 · build ok · corpus 219/0 · supply-route gate repointed and passing · demo redeployed + live-verified |
 | **W-2** | The two fulfilment arrangements in onboarding (Mercenta-managed via WePrep vs brand-managed direct-to-Amazon), with cost disclosure, selection recording + audit, admin enable/disable/change | brand can select either arrangement; the choice is recorded + audited; admin can change it |
 | **W-3** | Inbound receiving workflow: expected shipment → WePrep receiving report (upload/data-entry) → statuses → Mercenta review → dispatch authorisation gate | a shipment cannot be approved for onward dispatch until verification/discrepancy resolution or an authorised exception |
-| **W-4** | WePrep pricing structure: charge lines, admin maintenance with history + effective dates, estimated-vs-actual reconciliation, onboarding disclosure (no invented rates — "awaiting WePrep rate card" state) | admin can maintain rates without code; the rate applicable at shipment time is identifiable; estimates are never presented as confirmed |
+| **W-4** (2026-12-01, rate card supplied) | WePrep pricing structure: charge lines, admin maintenance with history + effective dates, estimated-vs-actual reconciliation, onboarding disclosure (real rates from the supplied "Mercenta Partners 2026 3PL Rate Card" — `src/config/weprepRateCard.ts`; no invented figure) | admin can maintain rates without code; the rate applicable at shipment time is identifiable; estimates are never presented as confirmed |
 | **W-5** | Responsibility allocation + chargeback incident model (categories, consequences, verification status, attribution, dispute) | every incident records responsible party + reason + evidence; no automatic brand chargeback |
 | **W-6** | Deduction-from-brand-payments: itemised, PO-linked, approval-before-recovery, disputed/pending/approved/recovered, audit trail | a deduction cannot recover money without explicit approval |
 | **W-7** | Brand disclosures/acknowledgements with versioning | onboarding cannot complete without the arrangement's disclosures acknowledged |

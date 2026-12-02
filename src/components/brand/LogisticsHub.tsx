@@ -38,7 +38,7 @@ import { useEffect, useMemo, useRef, useState, type ComponentType } from 'react'
 import { Badge, Button, Input, LoadingState, StatusBadge } from '@/components/ui';
 import { cn } from '@/utils/cn';
 import { useApp } from '@/context/GlobalStateContext';
-import { useBrands, useCanonicalStoreVersion, usePurchaseOrders, useShipmentsAll } from '@/data/queries';
+import { useBrands, useCanonicalStoreVersion, usePurchaseOrders, useShipmentsAll, useWeprepRateOverrides } from '@/data/queries';
 import { useIntegrations } from '@/integrations/IntegrationsContext';
 import { BRAND_NAME } from '@/config/brand';
 import { OPERATIONAL_TRUTH, freightSemantics } from '@/config/logisticsGeo';
@@ -73,6 +73,8 @@ import { downloadHtml } from '@/lib/founder/documentExport';
  * CONSOLIDATION posture (programme decision 11).
  */
 import { PoDocumentQueuePanel } from '@/components/shared/logistics/PoDocumentQueuePanel';
+/** §W-4 — the WePrep rate card panel (brand read-only view). */
+import { WeprepRateCardPanel } from '@/components/shared/logistics/WeprepRateCardPanel';
 import { CarrierProviderConfigurationPanel } from '@/components/shared/logistics/CarrierProviderConfigurationPanel';
 import { carrierProviderConfigurations } from '@/lib/shipping/providerConfiguration';
 import { listChannelInstructions } from '@/lib/commerce/channelInstructions';
@@ -623,6 +625,13 @@ export function LogisticsHub() {
    * the message was painted during load and gone once the data arrived).
    */
   const logisticsPending = shipmentsQuery.isPending || posQuery.isPending;
+  /* §W-4 — the admin-maintained WePrep rate overrides (brand reads the same
+     resolved figures the operator maintains; none is invented). */
+  const weprepOverridesQuery = useWeprepRateOverrides();
+  const weprepOverrides = useMemo(
+    () => weprepOverridesQuery.data ?? [],
+    [weprepOverridesQuery.data]
+  );
   const { modes, integrations } = useIntegrations();
 
   const [query, setQuery] = useState('');
@@ -1253,6 +1262,23 @@ export function LogisticsHub() {
             else setWaybillShipment(shipmentId);
           }}
           scope="brand"
+        />
+      </WorkspaceSection>
+
+      {/* ── §W-4 — WEPREP RATE CARD (brand, read-only) ────────────────────────
+          The real WePrep rate card (transcribed from the supplied SLA — nothing
+          invented), shown read-only so the brand sees the same sourced figures
+          the operator maintains. Figures resolve through the same overrides the
+          admin records; a POA line is on application and is never estimated. */}
+      <WorkspaceSection
+        title="WePrep rate card"
+        description="The rates WePrep charges for Mercenta-managed fulfilment, per the supplied SLA (Mercenta Partners 2026 3PL Rate Card). Estimates built from these rates are never confirmed charges."
+        domain="logistics"
+        className="mt-4"
+      >
+        <WeprepRateCardPanel
+          scope="brand"
+          overrides={weprepOverrides}
         />
       </WorkspaceSection>
 

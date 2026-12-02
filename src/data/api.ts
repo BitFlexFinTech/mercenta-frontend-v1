@@ -206,6 +206,7 @@ import {
   demoProductSubmissions,
   recordCatalogSubmission,
   recordCommerceAudit,
+  getWeprepRateOverrides,
 } from './demoStore';
 import {
   ensureCommissionPayout,
@@ -2916,6 +2917,15 @@ export function fetchProducts() {
 
 export function fetchDeductions() {
   return queryOrSeed<import('@/types').Deduction>('deductions', [...demoDeductions]);
+}
+
+/**
+ * §W-4 — the live WePrep rate overrides (admin-maintained prices with history
+ * and effective dates). The card baseline is owned by
+ * `src/config/weprepRateCard.ts`; the store list is the operational state.
+ */
+export function fetchWeprepRateOverrides() {
+  return [...getWeprepRateOverrides()];
 }
 
 /** §19.1 — admin opens a dispute against a deduction (status → disputed). */

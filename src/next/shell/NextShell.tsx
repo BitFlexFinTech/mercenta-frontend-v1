@@ -342,7 +342,7 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
     canCurrentUserMutate,
   } = useApp();
   const brandsQ = useBrands();
-  const brands = brandsQ.data?.data ?? [];
+  const brands = useMemo(() => brandsQ.data?.data ?? [], [brandsQ.data]);
 
   const [surface, setSurface] = useState<OperatingSurfaceId>(() => {
     if (typeof window !== 'undefined') {

@@ -25,6 +25,7 @@ import {
   fetchShipmentsAll,
   fetchSubscriptions,
   fetchBrandAgreements,
+  fetchWeprepRateOverrides,
   fetchProductsPaginated,
   fetchPurchaseOrdersPaginated,
   fetchShipmentsPaginated,
@@ -93,6 +94,19 @@ export function usePurchaseOrders() {
 
 export function useDeductions() {
   return useQuery({ queryKey: ['deductions'], queryFn: fetchDeductions, staleTime: STALE_TIME });
+}
+
+/**
+ * §W-4 — the live WePrep rate overrides (admin-maintained). The rate card
+ * baseline is static config; the overrides are operational state that changes,
+ * so they flow through React Query and re-render on canonical change.
+ */
+export function useWeprepRateOverrides() {
+  return useQuery({
+    queryKey: ['weprep-rate-overrides'],
+    queryFn: fetchWeprepRateOverrides,
+    staleTime: STALE_TIME,
+  });
 }
 
 export function useCatalogSubmissions() {

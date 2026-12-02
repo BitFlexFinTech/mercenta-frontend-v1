@@ -19,8 +19,10 @@
  * module is the ONE owner of the ARRANGEMENT presentation: the label, the hint,
  * the cost disclosure and the acknowledgement wording a brand is shown. A
  * surface never invents its own arrangement terminology, and a figure is never
- * invented — the Mercenta-managed cost disclosure carries the "awaiting WePrep
- * rate card" state until real rates are supplied by Mercenta.
+ * invented — the Mercenta-managed cost disclosure cites the REAL WePrep rate
+ * card supplied by Mercenta (`src/config/weprepRateCard.ts`, transcribed from
+ * `docs/company-documents/Mercenta Partners Ltd SLA.pdf`) and states that
+ * estimates from it are not confirmed charges.
  *
  * FAIL CLOSED — an undeclared arrangement id is REFUSED, never silently mapped.
  */
@@ -52,9 +54,9 @@ export const FULFILLMENT_ARRANGEMENTS: readonly FulfillmentArrangement[] = [
     hint: 'Mercenta handles fulfilment through our UK logistics partner (WePrep); the brand supplies the goods and Mercenta manages the operations.',
     track: 'financed',
     costDisclosure:
-      'Mercenta-managed fulfilment is delivered through WePrep (We Prep E-commerce Logistics and Fulfilment Ltd), Mercenta’s declared UK third-party logistics partner. WePrep service charges are reflected in the costs shown to you. The ACTUAL WePrep rate card is outstanding and will be supplied by Mercenta — no rate is quoted until it is. Until then, no price for this arrangement is shown so that nothing is ever invented.',
+      'Mercenta-managed fulfilment is delivered through WePrep (We Prep E-commerce Logistics and Fulfilment Ltd), Mercenta’s declared UK third-party logistics partner. WePrep service charges apply per the REAL WePrep rate card supplied by Mercenta (the Mercenta Partners 2026 3PL Rate Card in the WePrep SLA — ex VAT, subject to its minimum spend and notes). The full card is shown in the logistics workspace; every figure is sourced from that document and none is invented. Estimates built from the card are estimates, never confirmed charges.',
     acknowledgement:
-      'I understand that Mercenta-managed fulfilment is provided through WePrep, that Mercenta manages the operations, and that actual costs are confirmed only when the WePrep rate card is supplied by Mercenta.',
+      'I understand that Mercenta-managed fulfilment is provided through WePrep, that Mercenta manages the operations, that WePrep service charges apply per the supplied WePrep rate card (Mercenta Partners 2026 3PL Rate Card, ex VAT), and that estimates shown from it are not confirmed charges.',
   },
   {
     id: 'brand_managed_direct_to_amazon',

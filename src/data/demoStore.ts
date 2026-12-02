@@ -64,6 +64,12 @@ import {
   type DemoShipment,
 } from './demoData';
 import { notifyCanonicalStoreChange } from '@/lib/domain/canonicalSignal';
+/**
+ * §W-4 — the admin-maintained WePrep rate override type (history + effective
+ * dates) is owned by the pricing domain; the STORE holds the live list.
+ */
+import type { WeprepRateOverride } from '@/lib/fulfillment/weprepPricing';
+import { isWeprepRateLineId } from '@/config/weprepRateCard';
 import {
   COMMERCIAL_MODEL_ORDER,
   DEMO_ACQUISITION_SHARE_PCT,
@@ -270,6 +276,89 @@ export function setBrandFulfillmentArrangement(input: {
   });
   notifyCanonicalStoreChange();
   return { ok: true, arrangementId: input.arrangementId };
+}
+
+/* ── §W-4 — THE WEPREP RATE-CARD ADMIN OVERRIDES (history + effective dates) ── */
+
+/**
+ * §W-4 — admin-maintained WePrep rate overrides.
+ *
+ * The rate card FIGURES are the config owner (`src/config/weprepRateCard.ts`,
+ * transcribed from the supplied SLA). THIS STORE owns the OPERATIONAL state:
+ * admin-maintained price overrides with an effective-from date and append-only
+ * history, so "the rate applicable at a shipment date" is identifiable while
+ * the card baseline is never mutated.
+ *
+ * INVARIANTS (mirroring `setFulfillmentArrangementAvailability`):
+ *   · an override requires a DECLARED rate-line id (never invented), an actor
+ *     and a reason, and a valid ISO date;
+ *   · the price must be a non-negative number (a POA line stays POA — a null
+ *     price for a POA line is never stored here);
+ *   · history is append-only and EVERY write is audited.
+ */
+
+/** The live override list (never mutated in place — replaced on write). */
+let demoWeprepRateOverrides: WeprepRateOverride[] = [];
+
+/** Read the current override list (a copy — callers never hold the live array). */
+export function getWeprepRateOverrides(): WeprepRateOverride[] {
+  return [...demoWeprepRateOverrides];
+}
+
+/** Reset the override list (tests / demo reset — the card baseline is untouched). */
+export function resetWeprepRateOverrides(): void {
+  demoWeprepRateOverrides = [];
+  notifyCanonicalStoreChange();
+}
+
+/**
+ * Admin maintains a WePrep rate: records a price override for a declared line,
+ * effective from a date, attributed to an actor with a reason, and audited.
+ */
+export function setWeprepRateOverride(input: {
+  lineId: string;
+  priceGbp: number;
+  effectiveFrom: string;
+  actorId: string;
+  reason: string;
+}): { ok: true; overrides: WeprepRateOverride[] } | { ok: false; error: string } {
+  if (!isWeprepRateLineId(input.lineId)) {
+    return { ok: false, error: `UNKNOWN_RATE_LINE — "${input.lineId}" is not a declared WePrep rate line.` };
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.effectiveFrom)) {
+    return { ok: false, error: 'A WePrep rate override requires a valid effective-from date (YYYY-MM-DD).' };
+  }
+  if (!Number.isFinite(input.priceGbp) || input.priceGbp < 0) {
+    return { ok: false, error: 'A WePrep rate override requires a non-negative price in GBP.' };
+  }
+  if (!input.actorId.trim() || !input.reason.trim()) {
+    return {
+      ok: false,
+      error: 'A WePrep rate override requires both an actor and a reason (audited).',
+    };
+  }
+  const override: WeprepRateOverride = {
+    lineId: input.lineId,
+    priceGbp: input.priceGbp,
+    effectiveFrom: input.effectiveFrom,
+    actorId: input.actorId,
+    reason: input.reason,
+    recordedAt: new Date().toISOString(),
+  };
+  demoWeprepRateOverrides = [...demoWeprepRateOverrides, override];
+  demoAuditLog.push({
+    id: `audit-weprep-rate-${demoAuditLog.length + 1}`,
+    createdAt: new Date().toISOString(),
+    actorId: input.actorId,
+    action: 'weprep_rate_override',
+    entityType: 'weprep_rate_line',
+    entityId: input.lineId,
+    brandId: '',
+    reason: input.reason,
+    metadata: { priceGbp: input.priceGbp, effectiveFrom: input.effectiveFrom },
+  });
+  notifyCanonicalStoreChange();
+  return { ok: true, overrides: [...demoWeprepRateOverrides] };
 }
 
 export function renameBrand(brandId: string, businessName: string): boolean {

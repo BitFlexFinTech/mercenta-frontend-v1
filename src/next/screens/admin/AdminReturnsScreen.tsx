@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { demoReturns } from '@/data/demoStore';
 import { useBrands } from '@/data/queries';
 import { returnTrackingStatusPresentation } from '@/lib/statusPresentation';
@@ -35,8 +35,10 @@ export function AdminReturnsScreen() {
     );
   }, [mutationStamp]);
 
-  const brandName = (id: string) =>
-    brands.find((b) => b.id === id)?.profile.businessName ?? id;
+  const brandName = useCallback(
+    (id: string) => brands.find((b) => b.id === id)?.profile.businessName ?? id,
+    [brands]
+  );
 
   const stats = useMemo(
     () => ({
@@ -76,7 +78,7 @@ export function AdminReturnsScreen() {
         statusTone: pres.tone as SemanticTone,
       };
     });
-  }, [allTracking, stageFilter, searchQuery, brands]);
+  }, [allTracking, stageFilter, searchQuery, brandName]);
 
   const selectedRow = useMemo(
     () => rows.find((r) => r.entry.id === selectedId) ?? null,

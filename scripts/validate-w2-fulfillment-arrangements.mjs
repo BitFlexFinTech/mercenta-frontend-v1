@@ -9,8 +9,12 @@
  *   1. The arrangement SSOT declares EXACTLY the two arrangements the directive
  *      names, each mapped to an internal track, with cost disclosure and an
  *      acknowledgement.
- *   2. NO invented price: the Mercenta-managed cost disclosure carries the
- *      "awaiting WePrep rate card" state — a number is never invented.
+ *   2. NO invented price: the Mercenta-managed cost disclosure now names the
+ *      REAL WePrep rate card supplied by Mercenta (Mercenta Partners 2026 3PL
+ *      Rate Card, §W-4) instead of the "awaiting rate card" state — with the
+ *      same guarantee the original check carried: no figure is invented, so the
+ *      disclosure points at the rate card SSOT rather than quoting its own
+ *      number.
  *   3. The onboarding wizard presents the two arrangements (not the raw track
  *      keys), requires the cost-disclosure acknowledgement to proceed, and passes
  *      the chosen arrangement through to `completeOnboarding`.
@@ -54,11 +58,15 @@ check('both arrangements carry a cost disclosure and an acknowledgement',
   (cfg.match(/^    costDisclosure:/gm) || []).length === 2 &&
     (cfg.match(/^    acknowledgement:/gm) || []).length === 2);
 
-// 2. NO invented price — the "awaiting WePrep rate card" state is required.
-check('the Mercenta-managed cost disclosure carries the "awaiting WePrep rate card" state',
-  /mercenta_managed_via_weprep[\s\S]*?rate card[\s\S]*?no rate/.test(cfg));
-check('the cost disclosure never quotes a WePrep price (nothing is invented)',
+// 2. NO invented price — the disclosure now names the REAL supplied rate card
+//    and does NOT revert to quoting its own number or the "awaiting" state.
+check('the Mercenta-managed cost disclosure names the REAL supplied WePrep rate card',
+  /mercenta_managed_via_weprep[\s\S]*?rate card[\s\S]*?2026/.test(cfg) &&
+    /mercenta_managed_via_weprep[\s\S]*?ex VAT/.test(cfg));
+check('the cost disclosure quotes no figure of its own (it points at the rate card SSOT)',
   !/costDisclosure:[\s\S]*?£[\d,]/.test(cfg));
+check('ABSENCE GUARD — the "awaiting WePrep rate card" state is GONE (the card was supplied)',
+  !/awaiting WePrep rate card/.test(cfg) && !/no rate is quoted until/.test(cfg));
 
 // 3. The wizard presents the arrangements and gates on the acknowledgement.
 check('the wizard renders the two arrangements from the SSOT (not raw track keys)',
