@@ -34,6 +34,12 @@ export default defineConfig(() => {
       },
     },
     server: {
+      // §unique-dev-port-per-project (global rule) — THIS STORE OWNS PORT 5184.
+      // Re-pinned 2026-12-02 on the restored 26 Nov state, whose original script
+      // used port 3000 (a port other projects own). strictPort makes a collision
+      // a visible failure, never a silent slide to another port.
+      port: 5184,
+      strictPort: true,
       allowedHosts: true as const,
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.

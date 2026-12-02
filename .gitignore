@@ -6,3 +6,13 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# ── GENERATED ARTEFACTS — NEVER TRACKED (project convention, shop-front store) ──
+# Reproducible outputs of test/export runs, kept on disk but not versioned, so a
+# clean checkpoint is possible after every run.
+test-screenshots/
+forensic-captures/
+playwright-report/
+test-results/
+e2e-report/
+Review Zip/*
