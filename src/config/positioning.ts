@@ -584,7 +584,9 @@ export type PublicLinkPage =
      "Platform Tools" navigation group. They were ids with no page behind them,
      duplicated from the real orders/portal/listing/reporting pages. */
   |'institutional-partners'
-  |'uk-retail-guide';
+  |'uk-retail-guide'
+  |'excise-due-diligence'
+  |'supply-chain-standards';
 
 export interface PublicNavLink {
   label: string;
@@ -602,6 +604,8 @@ export const PUBLIC_LINK = {
   faq: { label:'FAQ', page:'faq' },
   privacy: { label:'Privacy Policy', page:'privacy' },
   terms: { label:'Terms of Service', page:'terms' },
+  exciseDueDiligence: { label:'Excise Due Diligence Policy', page:'excise-due-diligence' },
+  supplyChainStandards: { label:'Supplier & Supply Chain Standards', page:'supply-chain-standards' },
   contact: { label:'Contact', page:'contact' },
   orderAutomation: { label:'Order Automation', page:'order-automation' },
   clientPortal: { label:'Client Portal', page:'client-portal' },
@@ -747,6 +751,8 @@ export const PUBLIC_NAV: readonly PublicNavGroup[] = [
     children: [
       PUBLIC_LINK.privacy,
       PUBLIC_LINK.terms,
+      PUBLIC_LINK.exciseDueDiligence,
+      PUBLIC_LINK.supplyChainStandards,
     ],
   },
 ] as const;

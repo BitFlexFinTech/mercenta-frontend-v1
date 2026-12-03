@@ -57,7 +57,9 @@ export type PublicContentPageId =
   |'case-studies'
   |'guides'
   |'pricing'
-  |'contact';
+  |'contact'
+  |'excise-due-diligence'
+  |'supply-chain-standards';
 
 /** A block of page content: a heading, then paragraphs and/or a bullet list. */
 export interface PublicContentBlock {
@@ -1099,6 +1101,145 @@ const PAGE_UK_RETAIL_GUIDE: PublicContentPage = {
   cta: { label:'Explore UK market fit', to:'explore-uk-market-fit' },
 };
 
+const PAGE_EXCISE_DUE_DILIGENCE: PublicContentPage = {
+  id: "excise-due-diligence",
+  path: "/compliance/excise-due-diligence",
+  navGroup: "Legal",
+  navLabel: "Excise Due Diligence Policy",
+  title: "Excise Due Diligence & Record-Keeping Policy",
+  description:
+    "The due diligence and record-keeping framework Mercenta Partners Ltd applies to the supply and movement of alcohol, aligned with HMRC Excise Notice 2002.",
+  eyebrow: "Legal · Compliance",
+  heading: "Excise due diligence and record-keeping policy",
+  lede:
+    "Mercenta Partners Ltd (Company No. 17457777, UK VAT: GB532445309) carries a compliance responsibility for every alcoholic product it trades. This policy sets out the six controls we operate — from board oversight to six-year digital records — in line with HMRC Excise Notice 2002.",
+  blocks: [
+    {
+      heading: "1. Executive governance and remote director oversight",
+      body: [
+        "Excise compliance is owned at board level. A designated director is accountable for this policy, reviews the due-diligence register quarterly, and approves any exceptional trading decision in writing. Remote oversight runs through the same documented review cycle as office-based decisions, so distance never weakens the control.",
+      ],
+    },
+    {
+      heading: "2. The HMRC FITTED counterparty risk framework",
+      body: [
+        "Every counterparty we trade alcohol with is assessed against the HMRC FITTED framework before the first transaction and re-assessed on a rolling basis: Fit and proper standing, Intent to comply, Trade history, Type of goods, Evidence held, and Due diligence applied. A counterparty that fails any limb is refused.",
+      ],
+    },
+    {
+      heading: "3. Supplier and brand onboarding verification",
+      bullets: [
+        "Live HMRC AWRS register checks on every supplier of alcohol before onboarding.",
+        "Verification of the supplier legal identity, VAT status and trading history.",
+        "Evidence of product provenance and the documentation each product requires.",
+        "Re-verification on a scheduled cycle and on any material change.",
+      ],
+    },
+    {
+      heading: "4. Trade buyer due diligence and verified delivery controls",
+      bullets: [
+        "Buyer identity and trading-status checks before any supply.",
+        "Delivery only to verified destinations, with proof of receipt captured.",
+        "Quantity and product checks at despatch against the approved order.",
+        "Exceptions recorded and escalated, never waived silently.",
+      ],
+    },
+    {
+      heading: "5. Red flag escalation and refusal protocol",
+      body: [
+        "A defined red-flag list — unverified identity, unusual quantities, cash settlement, diversion risk, inconsistent documentation — triggers a documented escalation. Where a risk cannot be resolved, the transaction is refused and the refusal is recorded with its reason.",
+      ],
+    },
+    {
+      heading: "6. Six-year digital record-keeping and audit readiness",
+      body: [
+        "Every due-diligence assessment, approval, transaction record and exception is held in digital form for six years, in line with excise record-keeping expectations, and is available for audit and to HMRC on request. Records are tamper-evident and access is role-restricted.",
+      ],
+    },
+    {
+      heading: "Contracted storage and contact",
+      body: [
+        "Alcoholic products held for supply are stored at our contracted UK 3PL facility in Stowmarket (IP14 5AT) under this policy. Questions about this policy: admin@mercenta.co.uk, telephone +44 20 8058 1441, Mercenta Partners Ltd, 128 City Road, London, EC1V 2NX.",
+      ],
+    },
+  ],
+  cta: { label: "Explore UK market fit", to: "explore-uk-market-fit" },
+};
+
+
+const PAGE_SUPPLY_CHAIN_STANDARDS: PublicContentPage = {
+  id: "supply-chain-standards",
+  path: "/compliance/supply-chain-standards",
+  navGroup: "Legal",
+  navLabel: "Supplier & Supply Chain Standards",
+  title: "Supplier & Supply Chain Standards",
+  description:
+    "The seven-pillar ethical supply chain framework Mercenta Partners Ltd requires of its suppliers, aligned with the UN Guiding Principles and ILO Core Conventions.",
+  eyebrow: "Legal · Compliance",
+  heading: "Supplier and supply chain standards",
+  lede:
+    "Every supplier to Mercenta Partners Ltd must meet this seven-pillar framework. It is aligned with the UN Guiding Principles on Business and Human Rights, the ILO Core Conventions, and the expectations of leading UK retail supply chains, and it is written into our supplier agreements.",
+  blocks: [
+    {
+      heading: "1. Labour rights",
+      bullets: [
+        "Minimum age and young-worker protections, and lawful apprenticeships.",
+        "Zero forced labour and zero modern slavery across the supply chain.",
+        "Migrant-worker protections, fair wages and benefits, and lawful working hours.",
+        "Anti-discrimination and anti-harassment commitments, confidential grievance channels and freedom of association.",
+      ],
+    },
+    {
+      heading: "2. Workplace health and safety",
+      bullets: [
+        "Occupational hygiene and controls for physically demanding work.",
+        "Emergency preparedness, machine safeguarding and sanitation.",
+        "Worker accommodation that meets the applicable standards.",
+      ],
+    },
+    {
+      heading: "3. Environmental responsibility",
+      bullets: [
+        "Energy and emissions reduction, and environmental permits held where required.",
+        "Hazardous-substance controls and responsible water, waste and resource conservation.",
+        "Environmental justice — no community bears an unfair environmental burden for our supply.",
+      ],
+    },
+    {
+      heading: "4. Responsible material and commodity sourcing",
+      bullets: [
+        "Conflict-free minerals and upstream traceability for materials we source.",
+        "Due-diligence records showing the origin of the goods supplied.",
+      ],
+    },
+    {
+      heading: "5. Land and natural resource rights",
+      bullets: [
+        "Free, prior and informed consent where production touches indigenous lands.",
+        "No land-grabbing, and documented, lawful land use.",
+      ],
+    },
+    {
+      heading: "6. Business ethics and integrity",
+      bullets: [
+        "Zero bribery and full compliance with the UK Bribery Act and the US Foreign Corrupt Practices Act.",
+        "Whistleblower protections and supply chain transparency.",
+        "Privacy and data protection, responsible AI, and sanctions and trade compliance.",
+      ],
+    },
+    {
+      heading: "7. Management systems and governance",
+      bullets: [
+        "Designated accountability for this framework in each supplier organisation.",
+        "Due-diligence risk assessments, workforce training and worker feedback loops.",
+        "Timely remediation of any breach, and six-year record retention for audit.",
+      ],
+    },
+  ],
+  cta: { label: "Explore UK market fit", to: "explore-uk-market-fit" },
+};
+
+
 export const PUBLIC_CONTENT_PAGES: readonly PublicContentPage[] = [
   ...PUBLIC_PLATFORM_PAGES,
   /* §NAVIGATION REPAIR (2026-11-20) — the seven "1P Infrastructure" pages that
@@ -1121,6 +1262,8 @@ export const PUBLIC_CONTENT_PAGES: readonly PublicContentPage[] = [
   ...PUBLIC_RESOURCE_PAGES,
   /* §NAVIGATION REPAIR — "UK Retail Guide" sat in Resources with no page. */
   PAGE_UK_RETAIL_GUIDE,
+  PAGE_EXCISE_DUE_DILIGENCE,
+  PAGE_SUPPLY_CHAIN_STANDARDS,
 ];
 
 /** Path → page, for the route resolver. */
