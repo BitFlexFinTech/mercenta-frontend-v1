@@ -1,0 +1,18 @@
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+const ROOT = new URL("..", import.meta.url).pathname;
+const read = (p) => readFileSync(join(ROOT, p), "utf8");
+const publicPages = read("src/config/publicPages.ts");
+const publicRoutes = read("src/lib/seo/publicRoutes.ts");
+const Q = "[\\x27\"]";
+const contentPaths = [...publicPages.matchAll(new RegExp("\\bpath:\\s*" + Q + "([^\\x27\"]+)" + Q, "g"))].map((m) => m[1]);
+const routePaths = [...publicRoutes.matchAll(new RegExp("path:\\s*" + Q + "([^\\x27\"]+)" + Q, "g"))].map((m) => m[1]);
+const EXTRA = ["/explore-uk-market-fit", "/lift-off"];
+const all = [...new Set(["/", ...routePaths, ...EXTRA, ...contentPaths])];
+const site = "https://mercenta.co.uk";
+const robots = ["User-agent: *", "Allow: /", "", "Sitemap: " + site + "/sitemap.xml", ""].join("\n");
+const urls = all.map((p) => { const path = p === "/" ? "" : p; return "  <url>\n    <loc>" + site + path + "</loc>\n  </url>"; });
+const sitemap = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n" + urls.join("\n") + "\n</urlset>\n";
+writeFileSync(join(ROOT, "public/robots.txt"), robots);
+writeFileSync(join(ROOT, "public/sitemap.xml"), sitemap);
+console.log("written", all.length, "paths");

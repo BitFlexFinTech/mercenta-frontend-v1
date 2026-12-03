@@ -10,7 +10,10 @@
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "validate:links": "node scripts/validate-public-links.mjs",
+    "sync:seo": "node scripts/sync-seo-files.mjs",
+    "validate:all": "npm run typecheck && npm run validate:links && npm run build"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
