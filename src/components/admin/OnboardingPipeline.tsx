@@ -45,7 +45,7 @@ export function OnboardingPipeline() {
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
-  const [filter, setFilter] = useState<OnboardingStatus | 'all'>('all');
+  const [filter, setFilter] = useState<OnboardingStatus |'all'>('all');
   void version; // canonical store change signal → re-read the derived rows
 
   const rows = listOnboardingPipeline();
@@ -94,7 +94,7 @@ export function OnboardingPipeline() {
   }
 
   function handleStep(row: OnboardingPipelineRow, stepId: OnboardingStepId) {
-    run(completeOnboardingStep(row.onboarding.id, stepId, actor), `Step completed: ${stepId}.`);
+    run(completeOnboardingStep(row.onboarding.id, stepId, actor),`Step completed: ${stepId}.`);
   }
 
   function handleFinish(row: OnboardingPipelineRow) {
@@ -104,7 +104,7 @@ export function OnboardingPipeline() {
     );
   }
 
-  const filterChips: { key: OnboardingStatus | 'all'; label: string; value: number }[] = [
+  const filterChips: { key: OnboardingStatus |'all'; label: string; value: number }[] = [
     { key: 'all', label: 'All', value: counts.total },
     { key: 'initiated', label: 'Awaiting acceptance', value: counts.initiated },
     { key: 'in_progress', label: 'In progress', value: counts.active },
@@ -130,7 +130,7 @@ export function OnboardingPipeline() {
               data-pipeline-filter={chip.key}
               onClick={() => setFilter(chip.key)}
               className={cn(
-                'px-2 py-1 rounded-ds-sm border transition-colors',
+                'px-2 py-1 border transition-colors',
                 filter === chip.key
                   ? 'bg-accent-500/15 text-accent border-accent/30'
                   : 'text-muted border-hairline hover:text-strong'
@@ -145,7 +145,7 @@ export function OnboardingPipeline() {
         {error && <p className="text-ds-label text-state-danger" data-notice="error">{error}</p>}
 
         <div className="text-ds-micro text-muted" data-section="persistence-status">
-          Persistence:{' '}
+          Persistence:{''}
           <span
             className={cn(
               'font-mono',
@@ -184,10 +184,10 @@ export function OnboardingPipeline() {
                       {row.onboarding.businessName}
                     </span>
                     <span className="block text-ds-micro text-muted font-mono">
-                      {row.onboarding.brandId} · {ORIGIN_LABELS[row.onboarding.origin] ?? row.onboarding.origin} ·{' '}
+                      {row.onboarding.brandId} · {ORIGIN_LABELS[row.onboarding.origin] ?? row.onboarding.origin} ·{''}
                       {row.stepsDone}/{row.stepsTotal} steps
-                      {row.onboarding.prospectId ? ` · prospect ${row.onboarding.prospectId}` : ''}
-                      {row.onboarding.applicationId ? ` · ${row.onboarding.applicationId}` : ''}
+                      {row.onboarding.prospectId ?`· prospect ${row.onboarding.prospectId}`:''}
+                      {row.onboarding.applicationId ?`· ${row.onboarding.applicationId}`:''}
                     </span>
                   </span>
                   <span className="flex items-center gap-2 flex-shrink-0">
@@ -201,7 +201,7 @@ export function OnboardingPipeline() {
                     <ChevronRight
                       className={cn(
                         'w-3.5 h-3.5 text-muted transition-transform',
-                        openId === row.onboarding.id && 'rotate-90'
+                        openId === row.onboarding.id &&'rotate-90'
                       )}
                     />
                   </span>
@@ -240,11 +240,11 @@ function OnboardingDetail({
 }) {
   const o = row.onboarding;
   return (
-    <div className="border border-hairline rounded-ds-md p-3 mb-2 space-y-2" data-section="onboarding-detail">
+    <div className="border border-hairline p-3 mb-2 space-y-2" data-section="onboarding-detail">
       {row.opportunity && (
         <p className="text-ds-micro text-muted">
-          Originating opportunity{' '}
-          <span className="font-mono text-strong">{row.opportunity.id}</span> · stage{' '}
+          Originating opportunity{''}
+          <span className="font-mono text-strong">{row.opportunity.id}</span> · stage{''}
           <span className="capitalize">{row.opportunity.stage}</span> · BI {row.opportunity.biScore}/100 ·
           brand <span className="text-strong">{row.prospectBrand ?? o.businessName}</span>
         </p>
@@ -261,12 +261,12 @@ function OnboardingDetail({
               {s.label}
               {s.completedBy && <span className="text-ds-micro text-faint ml-1.5">by {s.completedBy}</span>}
             </span>
-            {/* The shared Button primitive only forwards `data-state`, so the step
+            {/* The shared Button primitive only forwards`data-state`, so the step
                 identity lives on this wrapper — the machine-readable contract the
                 E2E drives. */}
             <span className="flex items-center gap-2 flex-shrink-0" data-step={s.id}>
               <Badge className={cn('text-ds-micro capitalize', STEP_STYLES[s.status])}>
-                {s.status.replace('_', ' ')}
+                {s.status.replace('_','')}
               </Badge>
               {s.status !== 'done' && o.status !== 'completed' && (
                 <Button
@@ -304,8 +304,8 @@ function OnboardingDetail({
         ) : (
           <p className="text-ds-micro text-state-success">
             Operational brand — tenant {o.brandId}
-            {o.completedAt ? ` (completed ${o.completedAt.slice(0, 10)})` : ''}.
-            {o.acceptedAt ? ` Accepted ${o.acceptedAt.slice(0, 10)}.` : ''}
+            {o.completedAt ?`(completed ${o.completedAt.slice(0, 10)})`:''}.
+            {o.acceptedAt ?`Accepted ${o.acceptedAt.slice(0, 10)}.`:''}
           </p>
         )}
         {/* §P13 / S8 — THE LINK, visible to operations: the brand's acknowledgement of
@@ -317,10 +317,10 @@ function OnboardingDetail({
           <p
             className="text-ds-micro text-state-success/90"
             data-onboarding-po-rules="acknowledged"
-            data-po-rules-text={o.poRulesRuleText ?? ''}
+            data-po-rules-text={o.poRulesRuleText ??''}
           >
             PO acknowledgement rule acknowledged {o.poRulesAcknowledgedAt.slice(0, 10)}
-            {o.poRulesAcknowledgedBy ? ` by ${o.poRulesAcknowledgedBy}` : ''} — the wording shown is recorded on
+            {o.poRulesAcknowledgedBy ?`by ${o.poRulesAcknowledgedBy}`:''} — the wording shown is recorded on
             this record.
           </p>
         ) : o.status !== 'completed' ? (
@@ -330,7 +330,7 @@ function OnboardingDetail({
           </p>
         ) : null}
         <span className="text-ds-micro text-faint">
-          record <span className="font-mono">{o.id}</span> · initiated {o.initiatedAt.slice(0, 10)} by{' '}
+          record <span className="font-mono">{o.id}</span> · initiated {o.initiatedAt.slice(0, 10)} by{''}
           {o.initiatedBy}
         </span>
         {!canMutate && (

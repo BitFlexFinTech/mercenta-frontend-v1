@@ -40,7 +40,7 @@ const gbp = (n: number) =>
 export function OpportunityDiscoveryPanel() {
   const storeVersion = useCanonicalStoreVersion();
   const [prospects, setProspects] = useState<BrandProspect[]>([]);
-  const [vertical, setVertical] = useState<OpportunityVerticalId | ''>('');
+  const [vertical, setVertical] = useState<OpportunityVerticalId |''>('');
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<string | null>(null);
   const [estimate, setEstimate] = useState<Awaited<ReturnType<typeof estimateFromProspect>> | null>(
@@ -73,7 +73,7 @@ export function OpportunityDiscoveryPanel() {
 
   const loadEstimate = async (record: OpportunityRecord) => {
     // §15 — the estimator is the EXISTING engine; this only exposes it here.
-    const prospect = prospects.find((p) => `opp-${p.id}` === record.id);
+    const prospect = prospects.find((p) =>`opp-${p.id}`=== record.id);
     if (!prospect) return;
     setEstimate(await estimateFromProspect(prospect));
   };
@@ -89,11 +89,11 @@ export function OpportunityDiscoveryPanel() {
             <p className="text-ds-label text-muted mt-1">
               The second discovery layer over the same ASIN-level universe: UK brands,
               international brands, sports organisations, distributor channels and network routes.
-              Ranked by estimated PO potential.{' '}
+              Ranked by estimated PO potential.{''}
               <span className="text-faint">{PO_POTENTIAL_FORMULA}</span>
             </p>
           </div>
-          <span className="text-ds-micro text-state-warning/90 border border-amber-400/20 rounded-ds-sm px-2 py-1 whitespace-nowrap">
+          <span className="text-ds-micro text-state-warning/90 border border-amber-400/20 px-2 py-1 whitespace-nowrap">
             {CLAIM_LABELS.estimate}
           </span>
         </div>
@@ -106,9 +106,9 @@ export function OpportunityDiscoveryPanel() {
               <button
                 key={v}
                 type="button"
-                onClick={() => setVertical(vertical === v ? '' : v)}
+                onClick={() => setVertical(vertical === v ?'' : v)}
                 className={cn(
-                  'text-left rounded-ds-md border px-2.5 py-2 transition-colors',
+                  'text-left border px-2.5 py-2 transition-colors',
                   vertical === v
                     ? 'border-emerald-400/40 bg-emerald-500/[0.08]'
                     : 'border-hairline bg-surface-raised hover:bg-tint'
@@ -139,7 +139,7 @@ export function OpportunityDiscoveryPanel() {
           </span>
         </div>
         {/* NOTE: this list is deliberately NOT a <table>. The canonical admin and
-            brand specs locate rows with the generic selector `table tbody tr`; a
+            brand specs locate rows with the generic selector`table tbody tr`; a
             second table on this page silently captured their clicks and broke 19
             pre-existing specs. A labelled grid keeps the pre-existing DOM intact. */}
         <div role="table" aria-label="Ranked opportunities" className="w-full text-xs">
@@ -160,7 +160,7 @@ export function OpportunityDiscoveryPanel() {
               onClick={() => setSelected(r.id)}
               className={cn(
                 'flex border-b cursor-pointer hover:bg-tint',
-                selected === r.id && 'bg-tint'
+                selected === r.id &&'bg-tint'
               )}
             >
               <span className="px-2 py-1 text-muted flex-1 min-w-0 truncate">{r.rank}</span>
@@ -207,7 +207,7 @@ export function OpportunityDiscoveryPanel() {
             {ineligible.map((r) => (
               <div
                 key={r.id}
-                className="flex items-center justify-between gap-2 bg-surface-raised border border-hairline rounded-ds-md px-2 py-1.5"
+                className="flex items-center justify-between gap-2 bg-surface-raised border border-hairline px-2 py-1.5"
               >
                 <div className="min-w-0 flex-1">
                   <span className="text-xs font-medium text-strong">{r.brand}</span>
@@ -225,7 +225,7 @@ export function OpportunityDiscoveryPanel() {
 
       {/* §12 — the sports/team/club vertical, seeded with the first opportunity. */}
       <Card>
-        {/* NOTE: the shared `Card` forwards only children/className/title/subtitle/action,
+        {/* NOTE: the shared`Card`forwards only children/className/title/subtitle/action,
             so the test id lives on an inner element rather than on the frozen primitive. */}
         <div data-testid="sports-opportunities">
         <h3 className="text-xs font-semibold text-strong flex items-center gap-2">
@@ -236,7 +236,7 @@ export function OpportunityDiscoveryPanel() {
           {sports.map((s) => (
             <div
               key={s.id}
-              className="rounded-ds-md border border-hairline p-2.5 text-ds-label cursor-pointer hover:bg-tint"
+              className="border border-hairline p-2.5 text-ds-label cursor-pointer hover:bg-tint"
               onClick={() => setSelected(s.id)}
             >
               <div className="flex items-center justify-between gap-2">
@@ -283,34 +283,34 @@ export function OpportunityDiscoveryPanel() {
               Eligibility: <span className="text-strong">{current.eligibility.reason}</span>
             </p>
             <p className="text-muted">
-              Geography: <span className="text-strong">{current.geography.sourceMarketLabel}</span> →{' '}
+              Geography: <span className="text-strong">{current.geography.sourceMarketLabel}</span> →{''}
               {current.geography.destinationMarket}
             </p>
             <p className="text-muted">
-              Seller evidence:{' '}
+              Seller evidence:{''}
               <span className="text-strong">{AUTHORISATION_LABELS[current.authorisationIndicator]}</span>
             </p>
             <p className="text-muted">
               Distribution: <span className="text-strong">{current.distributionOpportunity}</span>
             </p>
             <p className="text-muted">
-              Existing distributor:{' '}
+              Existing distributor:{''}
               <span className="text-strong">{current.existingDistributorEvidence}</span>
             </p>
             <p className="text-muted">
               Decision-maker: <span className="text-strong">{current.decisionMaker}</span>
             </p>
             <p className="text-muted">
-              Est. PO potential/mo:{' '}
+              Est. PO potential/mo:{''}
               <span className="text-state-success font-mono">{gbp(current.estimatedPoPotentialGbp)}</span>
             </p>
             <p className="text-muted">
-              Mercenta est./mo:{' '}
-              <span className="text-strong font-mono">{gbp(current.estimatedMercentaRevenueGbp)}</span>{' '}
+              Mercenta est./mo:{''}
+              <span className="text-strong font-mono">{gbp(current.estimatedMercentaRevenueGbp)}</span>{''}
               ({current.recommendedCommercialModel})
             </p>
             <p className="text-muted">
-              Claim: <span className="text-state-warning">{CLAIM_LABELS[current.claim]}</span> ·{' '}
+              Claim: <span className="text-state-warning">{CLAIM_LABELS[current.claim]}</span> ·{''}
               <span className="text-muted">{current.estimateLabel}</span>
             </p>
           </div>
@@ -355,7 +355,7 @@ export function OpportunityDiscoveryPanel() {
               variant="tertiary"
               className="text-xs"
               onClick={() => void loadEstimate(current)}
-              disabled={!prospects.some((p) => `opp-${p.id}` === current.id)}
+              disabled={!prospects.some((p) =>`opp-${p.id}`=== current.id)}
             >
               Run the sales estimator on this prospect
             </Button>
@@ -363,7 +363,7 @@ export function OpportunityDiscoveryPanel() {
           {estimate && (
             <p className="text-ds-micro text-muted mt-2 font-mono">
               {estimate.estimateLabel}: {estimate.estimatedMonthlyUnits.low}–
-              {estimate.estimatedMonthlyUnits.high} units/mo · {estimate.confidence} confidence ·{' '}
+              {estimate.estimatedMonthlyUnits.high} units/mo · {estimate.confidence} confidence ·{''}
               {estimate.dataSource}
             </p>
           )}

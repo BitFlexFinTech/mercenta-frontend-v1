@@ -34,25 +34,25 @@
  * rather than re-declared, so the two can never drift apart. A brand can never
  * read another brand's commercial data; ops sees everything.
  */
-import type { CommercialReadinessRecord, CommercialTermValue, RoutingOwner } from '@/types';
+import type { CommercialReadinessRecord, CommercialTermValue, RoutingOwner } from'@/types';
 import {
   COMMERCIAL_READINESS_EVENT_TYPES,
   COMMERCIAL_TERM_FIELDS,
-} from '@/config/commercialReadiness';
-import { emitEvent } from '@/lib/events/eventFeed';
-import { demoToday } from '@/lib/work/workStore';
-import { demoAuditLog } from './demoStore';
+} from'@/config/commercialReadiness';
+import { emitEvent } from'@/lib/events/eventFeed';
+import { demoToday } from'@/lib/work/workStore';
+import { demoAuditLog } from'./demoStore';
 import {
   createPersistenceMirror,
   getDomainRepository,
   MERCENTA_OPS_TENANT,
   type PersistenceStatus,
   type TenantScope,
-} from './domainRepository';
-import { ownerMatchesRoutingScope, type RoutingScope } from './routingStore';
-import { buildCommercialReadinessDemoInputs } from './commercialReadinessSeed';
-import { runCommercialAssessment } from '@/lib/commercial/commercialAssessment';
-import { notifyCanonicalStoreChange } from '@/lib/domain/canonicalSignal';
+} from'./domainRepository';
+import { ownerMatchesRoutingScope, type RoutingScope } from'./routingStore';
+import { buildCommercialReadinessDemoInputs } from'./commercialReadinessSeed';
+import { runCommercialAssessment } from'@/lib/commercial/commercialAssessment';
+import { notifyCanonicalStoreChange } from'@/lib/domain/canonicalSignal';
 
 /** The scope a reader is asking from — the SAME three-way ownership rule. */
 export type CommercialReadinessScope = RoutingScope;
@@ -95,18 +95,18 @@ function notify(): void {
 
 /** The owning tenant id for the persistence port (public → the ops tenant). */
 export function tenantIdForReadiness(owner: RoutingOwner): string {
-  return owner.kind === 'public_session' ? MERCENTA_OPS_TENANT : owner.tenantId;
+  return owner.kind ==='public_session' ? MERCENTA_OPS_TENANT : owner.tenantId;
 }
 
 /* ── Audit (the canonical registry — never a second one) ──────────────────── */
 
 function audit(action: string, recordId: string, reason: string, actor: string, brandId?: string): void {
   demoAuditLog.push({
-    id: `audit-${action}-${recordId}-${demoAuditLog.length}`,
+    id:`audit-${action}-${recordId}-${demoAuditLog.length}`,
     createdAt: demoToday(),
     actorId: actor,
     action,
-    entityType: 'commercial_readiness',
+    entityType:'commercial_readiness',
     entityId: recordId,
     brandId: brandId ?? recordId,
     reason,
@@ -138,7 +138,7 @@ export interface ReadinessWriteResult {
  */
 export function upsertCommercialReadinessRecord(
   record: CommercialReadinessRecord,
-  actor: string = 'system:commercial-readiness'
+  actor: string ='system:commercial-readiness'
 ): ReadinessWriteResult {
   ensureCommercialReadinessDemo();
   const existing = records.find((r) => r.id === record.id);
@@ -182,27 +182,27 @@ export function upsertCommercialReadinessRecord(
     eventType,
     next.id,
     existing
-      ? `Reassessed ${next.productLabel ?? next.id}: route ${existing.route} → ${next.route} (unmet: ${
-          unmet.join(', ') || 'none'
+      ?`Reassessed ${next.productLabel ?? next.id}: route ${existing.route} → ${next.route} (unmet: ${
+          unmet.join(',') ||'none'
         }).`
-      : `Assessed ${next.productLabel ?? next.id}: route ${next.route}; ${next.missingInputs.length} missing input(s), ${next.openQuestions.length} open question(s).`,
+      :`Assessed ${next.productLabel ?? next.id}: route ${next.route}; ${next.missingInputs.length} missing input(s), ${next.openQuestions.length} open question(s).`,
     actor,
     next.productRef ?? undefined
   );
 
   emitEvent({
     type: eventType,
-    severity: 'important',
+    severity:'important',
     title:
-      next.route === 'ready'
-        ? `Commercially ready: ${next.productLabel ?? next.id}`
-        : `Commercial ${next.route.replace('_', ' ')}: ${next.productLabel ?? next.id}`,
+      next.route ==='ready'
+        ?`Commercially ready: ${next.productLabel ?? next.id}`
+        :`Commercial ${next.route.replace('_','')}: ${next.productLabel ?? next.id}`,
     description:
-      next.route === 'ready'
-        ? `Every declared commercial condition is satisfied. Next step: ${next.nextStep}`
-        : `Route ${next.route}. ${next.missingInputs.length} missing input(s). Next step: ${next.nextStep}`,
+      next.route ==='ready'
+        ?`Every declared commercial condition is satisfied. Next step: ${next.nextStep}`
+        :`Route ${next.route}. ${next.missingInputs.length} missing input(s). Next step: ${next.nextStep}`,
     entityId: next.productRef ?? undefined,
-    tenantId: next.owner.kind === 'brand' ? next.owner.tenantId : null,
+    tenantId: next.owner.kind ==='brand' ? next.owner.tenantId : null,
     idempotencyKey: next.routingDecisionId,
     metadata: {
       recordId: next.id,
@@ -319,8 +319,8 @@ export interface TermSubmissionResult {
 }
 
 /** A commercial term value a caller may SUPPLY (source/note are optional). */
-export type CommercialTermSubmission = Pick<CommercialTermValue, 'field' | 'value' | 'basis'> &
-  Partial<Pick<CommercialTermValue, 'source' | 'note'>>;
+export type CommercialTermSubmission = Pick<CommercialTermValue,'field' |'value' |'basis'> &
+  Partial<Pick<CommercialTermValue,'source' |'note'>>;
 
 export function submitCommercialTerms(
   recordId: string,
@@ -330,7 +330,7 @@ export function submitCommercialTerms(
   ensureCommercialReadinessDemo();
   const existing = records.find((r) => r.id === recordId);
   if (!existing) {
-    return { ok: false, record: null, accepted: [], refused: [], ignored: [], reason: `No readiness record ${recordId}.` };
+    return { ok: false, record: null, accepted: [], refused: [], ignored: [], reason:`No readiness record ${recordId}.`};
   }
 
   const accepted: string[] = [];
@@ -341,25 +341,25 @@ export function submitCommercialTerms(
   for (const v of values) {
     const def = COMMERCIAL_TERM_FIELDS.find((f) => f.id === v.field);
     if (!def) {
-      refused.push({ field: String(v.field), reason: 'Not a declared commercial term.' });
+      refused.push({ field: String(v.field), reason:'Not a declared commercial term.' });
       continue;
     }
-    if (v.basis === 'assumed' || v.basis === 'unknown') {
+    if (v.basis ==='assumed' || v.basis ==='unknown') {
       refused.push({
         field: def.id,
-        reason: `A supplied value must state a usable basis; "${v.basis}" is not accepted.`,
+        reason:`A supplied value must state a usable basis;"${v.basis}" is not accepted.`,
       });
       continue;
     }
-    if (v.value === null || v.value === '') {
-      refused.push({ field: def.id, reason: 'No value supplied.' });
+    if (v.value === null || v.value ==='') {
+      refused.push({ field: def.id, reason:'No value supplied.' });
       continue;
     }
     const current = existing.terms.find((t) => t.field === def.id);
     if (current && String(current.value) === String(v.value) && current.basis === v.basis) {
       // A duplicate submission is NOT progress: nothing is written, nothing is
       // emitted and no reassessment is run.
-      ignored.push({ field: def.id, reason: 'Already recorded with the same value and basis.' });
+      ignored.push({ field: def.id, reason:'Already recorded with the same value and basis.' });
       continue;
     }
     const next: CommercialTermValue = {
@@ -368,9 +368,9 @@ export function submitCommercialTerms(
       value: v.value,
       unit: def.unit,
       basis: v.basis,
-      source: v.source ?? `brand submission (${actor})`,
+      source: v.source ??`brand submission (${actor})`,
       observedAt: demoToday(),
-      confidence: v.basis === 'actual' ? 'high' : v.basis === 'observed' ? 'medium' : 'low',
+      confidence: v.basis ==='actual' ?'high' : v.basis ==='observed' ?'medium' :'low',
       note: v.note ?? null,
     };
     const idx = merged.findIndex((t) => t.field === def.id);
@@ -389,9 +389,9 @@ export function submitCommercialTerms(
       ignored,
       reason:
         refused.length > 0
-          ? `Nothing was accepted: ${refused.map((r) => `${r.field} (${r.reason})`).join('; ')}`
-          : `Nothing changed: ${ignored.map((r) => r.field).join(', ')} ${
-              ignored.length === 1 ? 'is' : 'are'
+          ?`Nothing was accepted: ${refused.map((r) =>`${r.field} (${r.reason})`).join(';')}`
+          :`Nothing changed: ${ignored.map((r) => r.field).join(',')} ${
+              ignored.length === 1 ?'is' :'are'
             } already recorded with the same value and basis.`,
     };
   }
@@ -405,8 +405,8 @@ export function submitCommercialTerms(
   audit(
     COMMERCIAL_READINESS_EVENT_TYPES[2] /* commercial_readiness_terms_submitted */,
     updated.id,
-    `Commercial information supplied for ${updated.productLabel ?? updated.id}: ${accepted.join(', ')}${
-      refused.length ? `; refused: ${refused.map((r) => r.field).join(', ')}` : ''
+    `Commercial information supplied for ${updated.productLabel ?? updated.id}: ${accepted.join(',')}${
+      refused.length ?`; refused: ${refused.map((r) => r.field).join(',')}`:''
     }.`,
     actor,
     updated.productRef ?? undefined
@@ -414,11 +414,11 @@ export function submitCommercialTerms(
 
   emitEvent({
     type: COMMERCIAL_READINESS_EVENT_TYPES[2],
-    severity: 'informational',
-    title: `Commercial information supplied: ${updated.productLabel ?? updated.id}`,
-    description: `${actor} supplied ${accepted.join(', ')}. The record is reassessed by the commercial gate.`,
+    severity:'informational',
+    title:`Commercial information supplied: ${updated.productLabel ?? updated.id}`,
+    description:`${actor} supplied ${accepted.join(',')}. The record is reassessed by the commercial gate.`,
     entityId: updated.productRef ?? undefined,
-    tenantId: updated.owner.kind === 'brand' ? updated.owner.tenantId : null,
+    tenantId: updated.owner.kind ==='brand' ? updated.owner.tenantId : null,
     metadata: { recordId: updated.id, accepted, refused, simulated: true },
   });
 
@@ -429,7 +429,7 @@ export function submitCommercialTerms(
     accepted,
     refused,
     ignored,
-    reason: `Recorded ${accepted.length} commercial term(s); ${refused.length} refused, ${ignored.length} unchanged.`,
+    reason:`Recorded ${accepted.length} commercial term(s); ${refused.length} refused, ${ignored.length} unchanged.`,
   };
 }
 

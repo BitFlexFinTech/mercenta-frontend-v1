@@ -49,7 +49,7 @@
  *
  * NO AI, no clock, no randomness, no network: this module is fully deterministic.
  */
-import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from '@/config/localisation';
+import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from'@/config/localisation';
 
 /* ── The languages the platform ACTUALLY serves content in (honest) ────────── */
 
@@ -62,10 +62,10 @@ import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from '@/config/localisation';
 export const SERVED_CONTENT_LOCALES: readonly string[] = ['en-GB'];
 
 /** The hreflang default locale — must be a served content locale. */
-export const HREFLANG_DEFAULT_LOCALE = 'en-GB';
+export const HREFLANG_DEFAULT_LOCALE ='en-GB';
 
 /** The hreflang fallback for a reader in no specific language market. */
-export const HREFLANG_X_DEFAULT = 'x-default';
+export const HREFLANG_X_DEFAULT ='x-default';
 
 /** Pinned: hreflang alternates may only ever be emitted for a SERVED content locale. */
 export const HREFLANG_ONLY_FOR_SERVED_LOCALES = true;
@@ -84,7 +84,7 @@ export const HREFLANG_REQUIRES_PUBLIC_ROUTE = true;
 
 /* ── The localized-URL strategy ────────────────────────────────────────────── */
 
-export type LocalizedUrlStrategyId = 'path_prefix';
+export type LocalizedUrlStrategyId ='path_prefix';
 
 export interface LocalizedUrlStrategy {
   id: LocalizedUrlStrategyId;
@@ -103,12 +103,12 @@ export interface LocalizedUrlStrategy {
  * exists that does not.
  */
 export const LOCALIZED_URL_STRATEGY: LocalizedUrlStrategy = {
-  id: 'path_prefix',
-  label: 'Path prefix (default locale at root)',
+  id:'path_prefix',
+  label:'Path prefix (default locale at root)',
   description:
     'The default locale (en-GB) is served at the path root with no prefix; a future non-default locale would be served under its own language prefix (for example /fr/…). Only the default locale is served today.',
-  defaultLocalePrefix: '',
-  segmentRule: 'A non-default served locale is prefixed with its language subtag, lower-cased (for example "fr" for fr-FR).',
+  defaultLocalePrefix:'',
+  segmentRule:'A non-default served locale is prefixed with its language subtag, lower-cased (for example"fr" for fr-FR).',
 };
 
 /* ── Number / date / time format conventions (separators DERIVED) ───────────── */
@@ -120,13 +120,13 @@ export interface LocaleFormatConvention {
   /** Thousands/group separator, read from Intl.NumberFormat (never hand-typed). */
   groupSeparator: string;
   /** The order day, month and year appear in a short numeric date. */
-  dateOrder: 'dmy' | 'mdy' | 'ymd';
+  dateOrder:'dmy' |'mdy' |'ymd';
   /** Whether times are shown on a 24-hour or 12-hour clock. */
-  timeCycle: '24h' | '12h';
+  timeCycle:'24h' |'12h';
   /** Whether the week is presented as beginning on Monday. */
   weekStartsOnMonday: boolean;
   /** The measurement system a reader in this locale expects. */
-  measurementSystem: 'metric' | 'imperial';
+  measurementSystem:'metric' |'imperial';
   /** A worked number example built from the DERIVED separators. */
   numbersExample: string;
   /** A worked short-date example built from the date order. */
@@ -136,30 +136,30 @@ export interface LocaleFormatConvention {
 /** The non-derivable facts, declared once per locale. */
 interface DeclaredLocaleFormat {
   locale: string;
-  dateOrder: 'dmy' | 'mdy' | 'ymd';
-  timeCycle: '24h' | '12h';
+  dateOrder:'dmy' |'mdy' |'ymd';
+  timeCycle:'24h' |'12h';
   weekStartsOnMonday: boolean;
-  measurementSystem: 'metric' | 'imperial';
+  measurementSystem:'metric' |'imperial';
 }
 
 const DECLARED_LOCALE_FORMATS: readonly DeclaredLocaleFormat[] = [
-  { locale: 'en-GB', dateOrder: 'dmy', timeCycle: '24h', weekStartsOnMonday: true, measurementSystem: 'metric' },
-  { locale: 'en-US', dateOrder: 'mdy', timeCycle: '12h', weekStartsOnMonday: false, measurementSystem: 'imperial' },
-  { locale: 'en-CA', dateOrder: 'ymd', timeCycle: '12h', weekStartsOnMonday: false, measurementSystem: 'metric' },
-  { locale: 'en-ZW', dateOrder: 'dmy', timeCycle: '24h', weekStartsOnMonday: true, measurementSystem: 'metric' },
-  { locale: 'en-ZA', dateOrder: 'dmy', timeCycle: '24h', weekStartsOnMonday: true, measurementSystem: 'metric' },
-  { locale: 'en-NG', dateOrder: 'dmy', timeCycle: '24h', weekStartsOnMonday: true, measurementSystem: 'metric' },
-  { locale: 'en-KE', dateOrder: 'dmy', timeCycle: '24h', weekStartsOnMonday: true, measurementSystem: 'metric' },
-  { locale: 'en-AE', dateOrder: 'dmy', timeCycle: '24h', weekStartsOnMonday: true, measurementSystem: 'metric' },
-  { locale: 'fr-FR', dateOrder: 'dmy', timeCycle: '24h', weekStartsOnMonday: true, measurementSystem: 'metric' },
-  { locale: 'de-DE', dateOrder: 'dmy', timeCycle: '24h', weekStartsOnMonday: true, measurementSystem: 'metric' },
-  { locale: 'es-ES', dateOrder: 'dmy', timeCycle: '24h', weekStartsOnMonday: true, measurementSystem: 'metric' },
-  { locale: 'it-IT', dateOrder: 'dmy', timeCycle: '24h', weekStartsOnMonday: true, measurementSystem: 'metric' },
-  { locale: 'nl-NL', dateOrder: 'dmy', timeCycle: '24h', weekStartsOnMonday: true, measurementSystem: 'metric' },
-  { locale: 'pl-PL', dateOrder: 'dmy', timeCycle: '24h', weekStartsOnMonday: true, measurementSystem: 'metric' },
-  { locale: 'tr-TR', dateOrder: 'dmy', timeCycle: '24h', weekStartsOnMonday: true, measurementSystem: 'metric' },
-  { locale: 'pt-BR', dateOrder: 'dmy', timeCycle: '24h', weekStartsOnMonday: false, measurementSystem: 'metric' },
-  { locale: 'ar-AE', dateOrder: 'dmy', timeCycle: '24h', weekStartsOnMonday: false, measurementSystem: 'metric' },
+  { locale:'en-GB', dateOrder:'dmy', timeCycle:'24h', weekStartsOnMonday: true, measurementSystem:'metric' },
+  { locale:'en-US', dateOrder:'mdy', timeCycle:'12h', weekStartsOnMonday: false, measurementSystem:'imperial' },
+  { locale:'en-CA', dateOrder:'ymd', timeCycle:'12h', weekStartsOnMonday: false, measurementSystem:'metric' },
+  { locale:'en-ZW', dateOrder:'dmy', timeCycle:'24h', weekStartsOnMonday: true, measurementSystem:'metric' },
+  { locale:'en-ZA', dateOrder:'dmy', timeCycle:'24h', weekStartsOnMonday: true, measurementSystem:'metric' },
+  { locale:'en-NG', dateOrder:'dmy', timeCycle:'24h', weekStartsOnMonday: true, measurementSystem:'metric' },
+  { locale:'en-KE', dateOrder:'dmy', timeCycle:'24h', weekStartsOnMonday: true, measurementSystem:'metric' },
+  { locale:'en-AE', dateOrder:'dmy', timeCycle:'24h', weekStartsOnMonday: true, measurementSystem:'metric' },
+  { locale:'fr-FR', dateOrder:'dmy', timeCycle:'24h', weekStartsOnMonday: true, measurementSystem:'metric' },
+  { locale:'de-DE', dateOrder:'dmy', timeCycle:'24h', weekStartsOnMonday: true, measurementSystem:'metric' },
+  { locale:'es-ES', dateOrder:'dmy', timeCycle:'24h', weekStartsOnMonday: true, measurementSystem:'metric' },
+  { locale:'it-IT', dateOrder:'dmy', timeCycle:'24h', weekStartsOnMonday: true, measurementSystem:'metric' },
+  { locale:'nl-NL', dateOrder:'dmy', timeCycle:'24h', weekStartsOnMonday: true, measurementSystem:'metric' },
+  { locale:'pl-PL', dateOrder:'dmy', timeCycle:'24h', weekStartsOnMonday: true, measurementSystem:'metric' },
+  { locale:'tr-TR', dateOrder:'dmy', timeCycle:'24h', weekStartsOnMonday: true, measurementSystem:'metric' },
+  { locale:'pt-BR', dateOrder:'dmy', timeCycle:'24h', weekStartsOnMonday: false, measurementSystem:'metric' },
+  { locale:'ar-AE', dateOrder:'dmy', timeCycle:'24h', weekStartsOnMonday: false, measurementSystem:'metric' },
 ];
 
 /** Read the decimal + group separators straight from the platform's own Intl runtime. */
@@ -167,19 +167,19 @@ function numberSeparators(locale: string): { decimalSeparator: string; groupSepa
   // 1,234,567.5 — a value large enough to group in EVERY locale (some locales only group
   // at five digits, so a 4-digit sample would hide their group separator).
   const parts = new Intl.NumberFormat(locale).formatToParts(1234567.5);
-  const decimalSeparator = parts.find((p) => p.type === 'decimal')?.value ?? '.';
-  const groupSeparator = parts.find((p) => p.type === 'group')?.value ?? ',';
+  const decimalSeparator = parts.find((p) => p.type ==='decimal')?.value ??'.';
+  const groupSeparator = parts.find((p) => p.type ==='group')?.value ??',';
   return { decimalSeparator, groupSeparator };
 }
 
 function numbersExampleFor(decimalSeparator: string, groupSeparator: string): string {
-  return `1${groupSeparator}234${decimalSeparator}5`;
+  return`1${groupSeparator}234${decimalSeparator}5`;
 }
 
-function dateExampleFor(order: 'dmy' | 'mdy' | 'ymd'): string {
-  if (order === 'mdy') return '01/31/2026';
-  if (order === 'ymd') return '2026-01-31';
-  return '31/01/2026';
+function dateExampleFor(order:'dmy' |'mdy' |'ymd'): string {
+  if (order ==='mdy') return'01/31/2026';
+  if (order ==='ymd') return'2026-01-31';
+  return'31/01/2026';
 }
 
 /** Every declared supported locale's format conventions, separators derived from Intl. */
@@ -212,37 +212,37 @@ export const LOCALE_FORMAT_CONVENTIONS: Record<string, LocaleFormatConvention> =
  * reference, not a claim that a country has a single zone.
  */
 export const MARKET_TIMEZONES: Record<string, string> = {
-  GB: 'Europe/London',
-  IE: 'Europe/Dublin',
-  DE: 'Europe/Berlin',
-  FR: 'Europe/Paris',
-  NL: 'Europe/Amsterdam',
-  IT: 'Europe/Rome',
-  ES: 'Europe/Madrid',
-  PL: 'Europe/Warsaw',
-  TR: 'Europe/Istanbul',
-  ZW: 'Africa/Harare',
-  ZA: 'Africa/Johannesburg',
-  KE: 'Africa/Nairobi',
-  NG: 'Africa/Lagos',
-  GH: 'Africa/Accra',
-  MA: 'Africa/Casablanca',
-  AE: 'Asia/Dubai',
-  SA: 'Asia/Riyadh',
-  IN: 'Asia/Kolkata',
-  SG: 'Asia/Singapore',
-  CN: 'Asia/Shanghai',
-  JP: 'Asia/Tokyo',
-  KR: 'Asia/Seoul',
-  VN: 'Asia/Ho_Chi_Minh',
-  ID: 'Asia/Jakarta',
-  US: 'America/New_York',
-  CA: 'America/Toronto',
-  MX: 'America/Mexico_City',
-  BR: 'America/Sao_Paulo',
-  CL: 'America/Santiago',
-  AU: 'Australia/Sydney',
-  NZ: 'Pacific/Auckland',
+  GB:'Europe/London',
+  IE:'Europe/Dublin',
+  DE:'Europe/Berlin',
+  FR:'Europe/Paris',
+  NL:'Europe/Amsterdam',
+  IT:'Europe/Rome',
+  ES:'Europe/Madrid',
+  PL:'Europe/Warsaw',
+  TR:'Europe/Istanbul',
+  ZW:'Africa/Harare',
+  ZA:'Africa/Johannesburg',
+  KE:'Africa/Nairobi',
+  NG:'Africa/Lagos',
+  GH:'Africa/Accra',
+  MA:'Africa/Casablanca',
+  AE:'Asia/Dubai',
+  SA:'Asia/Riyadh',
+  IN:'Asia/Kolkata',
+  SG:'Asia/Singapore',
+  CN:'Asia/Shanghai',
+  JP:'Asia/Tokyo',
+  KR:'Asia/Seoul',
+  VN:'Asia/Ho_Chi_Minh',
+  ID:'Asia/Jakarta',
+  US:'America/New_York',
+  CA:'America/Toronto',
+  MX:'America/Mexico_City',
+  BR:'America/Sao_Paulo',
+  CL:'America/Santiago',
+  AU:'Australia/Sydney',
+  NZ:'Pacific/Auckland',
 };
 
 /* ── Market-specific messaging slots (declared; no invented copy) ──────────── */
@@ -260,13 +260,13 @@ export interface MarketMessagingSlot {
  * NO copy of its own, so there is no second source of market wording to drift.
  */
 export const MARKET_MESSAGING_SLOTS: readonly MarketMessagingSlot[] = [
-  { id: 'display_currency', label: 'Display currency', canonicalOwner: 'src/config/localisation.ts' },
-  { id: 'settlement_currency', label: 'Settlement currency (from commercial terms)', canonicalOwner: 'src/config/commercialModel.ts' },
-  { id: 'number_format', label: 'Number formatting', canonicalOwner: 'src/config/localisationSeo.ts (LOCALE_FORMAT_CONVENTIONS)' },
-  { id: 'date_format', label: 'Date formatting', canonicalOwner: 'src/config/localisationSeo.ts (LOCALE_FORMAT_CONVENTIONS)' },
-  { id: 'timezone', label: 'Time zone', canonicalOwner: 'src/config/localisationSeo.ts (MARKET_TIMEZONES)' },
-  { id: 'payment_rail', label: 'Payment rail', canonicalOwner: 'src/config/payouts.ts' },
-  { id: 'public_promise', label: 'Public promise', canonicalOwner: 'src/config/positioning.ts' },
+  { id:'display_currency', label:'Display currency', canonicalOwner:'src/config/localisation.ts' },
+  { id:'settlement_currency', label:'Settlement currency (from commercial terms)', canonicalOwner:'src/config/commercialModel.ts' },
+  { id:'number_format', label:'Number formatting', canonicalOwner:'src/config/localisationSeo.ts (LOCALE_FORMAT_CONVENTIONS)' },
+  { id:'date_format', label:'Date formatting', canonicalOwner:'src/config/localisationSeo.ts (LOCALE_FORMAT_CONVENTIONS)' },
+  { id:'timezone', label:'Time zone', canonicalOwner:'src/config/localisationSeo.ts (MARKET_TIMEZONES)' },
+  { id:'payment_rail', label:'Payment rail', canonicalOwner:'src/config/payouts.ts' },
+  { id:'public_promise', label:'Public promise', canonicalOwner:'src/config/positioning.ts' },
 ];
 
 /* ── Refusals, basis and the pinned rules ──────────────────────────────────── */
@@ -304,7 +304,7 @@ export const LOCALISATION_SEO_DISCLAIMER =
   const supported = new Set(SUPPORTED_LOCALES);
   for (const locale of SERVED_CONTENT_LOCALES) {
     if (!supported.has(locale)) {
-      throw new Error(`[localisationSeo] served content locale "${locale}" is not a declared supported locale`);
+      throw new Error(`[localisationSeo] served content locale"${locale}" is not a declared supported locale`);
     }
   }
   if (!SERVED_CONTENT_LOCALES.includes(HREFLANG_DEFAULT_LOCALE)) {
@@ -316,31 +316,31 @@ export const LOCALISATION_SEO_DISCLAIMER =
   // Every declared supported locale must carry a format convention (no locale left unformatted).
   for (const locale of SUPPORTED_LOCALES) {
     if (!LOCALE_FORMAT_CONVENTIONS[locale]) {
-      throw new Error(`[localisationSeo] supported locale "${locale}" has no declared format convention`);
+      throw new Error(`[localisationSeo] supported locale"${locale}" has no declared format convention`);
     }
   }
   // Every format convention must name a supported locale and carry distinct separators.
   for (const c of Object.values(LOCALE_FORMAT_CONVENTIONS)) {
     if (!supported.has(c.locale)) {
-      throw new Error(`[localisationSeo] format convention "${c.locale}" is not a declared supported locale`);
+      throw new Error(`[localisationSeo] format convention"${c.locale}" is not a declared supported locale`);
     }
     if (!c.decimalSeparator || !c.groupSeparator) {
-      throw new Error(`[localisationSeo] format convention "${c.locale}" is missing a separator`);
+      throw new Error(`[localisationSeo] format convention"${c.locale}" is missing a separator`);
     }
     if (c.decimalSeparator === c.groupSeparator) {
-      throw new Error(`[localisationSeo] format convention "${c.locale}" uses the same decimal and group separator`);
+      throw new Error(`[localisationSeo] format convention"${c.locale}" uses the same decimal and group separator`);
     }
   }
   // Every declared timezone must be a non-empty IANA-style zone.
   for (const [market, zone] of Object.entries(MARKET_TIMEZONES)) {
     if (!/^[A-Za-z]+\/[A-Za-z_]+(\/[A-Za-z_]+)?$/.test(zone)) {
-      throw new Error(`[localisationSeo] market "${market}" has an invalid IANA timezone "${zone}"`);
+      throw new Error(`[localisationSeo] market"${market}" has an invalid IANA timezone"${zone}"`);
     }
   }
   // Every messaging slot must name a canonical owner (never held here).
   for (const slot of MARKET_MESSAGING_SLOTS) {
     if (!slot.canonicalOwner) {
-      throw new Error(`[localisationSeo] messaging slot "${slot.id}" must name its canonical owner`);
+      throw new Error(`[localisationSeo] messaging slot"${slot.id}" must name its canonical owner`);
     }
   }
 }

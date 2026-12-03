@@ -22,31 +22,31 @@
 
 /** What the platform can express. `configuration_required` = no decision yet. */
 export type VatTreatment =
-  | 'standard'
-  | 'zero_rated'
-  | 'exempt'
-  | 'reverse_charge'
-  | 'configuration_required';
+  |'standard'
+  |'zero_rated'
+  |'exempt'
+  |'reverse_charge'
+  |'configuration_required';
 
 /** The standard UK VAT rate (§9). A rate, not a conclusion about any product. */
 export const UK_STANDARD_VAT_RATE_PCT = 20;
 
 export const VAT_TREATMENT_LABELS: Record<VatTreatment, string> = {
-  standard: 'Standard-rated (UK standard rate)',
-  zero_rated: 'Zero-rated',
-  exempt: 'Exempt',
-  reverse_charge: 'Reverse charge',
-  configuration_required: 'Not configured — no tax figure is computed',
+  standard:'Standard-rated (UK standard rate)',
+  zero_rated:'Zero-rated',
+  exempt:'Exempt',
+  reverse_charge:'Reverse charge',
+  configuration_required:'Not configured — no tax figure is computed',
 };
 
 /** Only a RATED treatment produces a VAT amount. Everything else is explicit. */
 export function isRatedTreatment(treatment: VatTreatment): boolean {
-  return treatment === 'standard';
+  return treatment ==='standard';
 }
 
 /** A treatment that is decided (anything except the unconfigured state). */
 export function isConfiguredTreatment(treatment: VatTreatment): boolean {
-  return treatment !== 'configuration_required';
+  return treatment !=='configuration_required';
 }
 
 export interface VatBreakdown {
@@ -85,12 +85,12 @@ export function computeVat(input: {
 }): VatBreakdown {
   const netGbp = round2(input.netGbp);
 
-  if (input.treatment === 'configuration_required') {
+  if (input.treatment ==='configuration_required') {
     return {
       netGbp,
       vatGbp: 0,
       grossGbp: netGbp,
-      treatment: 'configuration_required',
+      treatment:'configuration_required',
       configured: false,
       basis:
         'No VAT treatment has been decided for this supply, so no tax amount is computed. The net amount is shown unchanged and is NOT a VAT-inclusive or VAT-exclusive determination.',
@@ -105,7 +105,7 @@ export function computeVat(input: {
       treatment: input.treatment,
       ratePct: 0,
       configured: true,
-      basis: `Supplied ${VAT_TREATMENT_LABELS[
+      basis:`Supplied ${VAT_TREATMENT_LABELS[
         input.treatment
       ].toLowerCase()} — no VAT is charged on this supply, so gross equals net.`,
     };
@@ -117,10 +117,10 @@ export function computeVat(input: {
     netGbp,
     vatGbp,
     grossGbp: round2(netGbp + vatGbp),
-    treatment: 'standard',
+    treatment:'standard',
     ratePct,
     configured: true,
-    basis: `Standard-rated at ${ratePct}% — net £${netGbp.toFixed(
+    basis:`Standard-rated at ${ratePct}% — net £${netGbp.toFixed(
       2
     )} + VAT £${vatGbp.toFixed(2)} = gross £${round2(netGbp + vatGbp).toFixed(2)}.`,
   };
@@ -138,9 +138,9 @@ export const DEMO_VAT_ILLUSTRATION: {
   label: string;
   disclaimer: string;
 } = {
-  treatment: 'standard',
+  treatment:'standard',
   ratePct: UK_STANDARD_VAT_RATE_PCT,
-  label: 'Illustrative example — standard UK VAT (20%)',
+  label:'Illustrative example — standard UK VAT (20%)',
   disclaimer:
     'Illustration only. The production VAT treatment of any supply is an external accounting decision and is NOT configured; no real product or service is asserted to be standard-rated.',
 };
@@ -165,5 +165,5 @@ export function resolveVatTreatmentForItem(key?: string | null): VatTreatment {
   if (key && CONFIGURED_VAT_TREATMENT_BY_KEY[key] !== undefined) {
     return CONFIGURED_VAT_TREATMENT_BY_KEY[key];
   }
-  return 'configuration_required';
+  return'configuration_required';
 }

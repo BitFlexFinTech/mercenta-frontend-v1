@@ -70,24 +70,24 @@
  * density scale are guaranteed across every expression.
  */
 
-export type ThemeId = 'brand-dark' | 'brand-light';
+export type ThemeId ='brand-dark' |'brand-light';
 
 /**
  * §BRAND REDESIGN — the approved Mercenta appearance a theme implements.
  * REPOINTED from the retired `OpenShipDesign` (`'light' | 'dim' | 'dark' | 'preserved'`),
  * which described the five-theme OpenShip mapping that no longer exists.
  */
-export type BrandAppearance = 'dark' | 'light';
+export type BrandAppearance ='dark' |'light';
 
-export type ThemeMode = 'light' | 'dark';
+export type ThemeMode ='light' |'dark';
 
 /** How prominently a semantic severity is expressed in a theme (§10). */
 export type SeverityExpression =
-  | 'indicator' // tiny dot / edge marker
-  | 'tint' // subtle surface tint
-  | 'surface' // strong flat semantic surface
-  | 'expressive' // colourful, still professional
-  | 'edge'; // restrained edge + icon
+  |'indicator' // tiny dot / edge marker
+  |'tint' // subtle surface tint
+  |'surface' // strong flat semantic surface
+  |'expressive' // colourful, still professional
+  |'edge'; // restrained edge + icon
 
 export interface ThemeMeta {
   id: ThemeId;
@@ -97,7 +97,7 @@ export interface ThemeMeta {
   /** The approved brand appearance this theme implements. */
   appearance: BrandAppearance;
   /** Per-severity expression mode for this theme. */
-  severity: Record<'critical' | 'warning' | 'info' | 'success', SeverityExpression>;
+  severity: Record<'critical' |'warning' |'info' |'success', SeverityExpression>;
   /** CSS custom properties applied to the document root. */
   vars: Record<string, string>;
   /** Chart visual system (delicate signature: thin strokes, quiet grids). */
@@ -123,28 +123,28 @@ export interface ThemeMeta {
  * are never retyped inside a theme block and cannot drift apart.
  */
 export const BRAND_PALETTE = {
-  black: '#000000',
-  white: '#FFFFFF',
-  orange: '#FF6A00',
+  black:'#000000',
+  white:'#FFFFFF',
+  orange:'#FF6A00',
   /** Derived steps of the orange action (not additional brand colours). */
-  orangeHover: '#E05A00',
-  orangeDeep: '#B34700',
-  orangeLight: '#FF8F40',
-  orangePale: '#FFC499',
-  /** Dark appearance ladder (guidelines: surface #101010). */
-  darkSurface: '#101010',
-  darkBorder: '#2B2B2B',
-  darkMuted: '#A5A5A5',
-  /** Light appearance ladder (guidelines: surface #F4F4F2). */
-  lightSurface: '#F4F4F2',
-  lightBorder: '#DCDCDC',
-  lightMuted: '#666666',
+  orangeHover:'#E55F00',
+  orangeDeep:'#B34700',
+  orangeLight:'#FF8F40',
+  orangePale:'#FFC499',
+  /** Dark appearance ladder (Tailwind zinc scale). */
+  darkSurface:'#09090b',
+  darkBorder:'#27272a',
+  darkMuted:'#a1a1aa',
+  /** Light appearance ladder (Tailwind zinc scale). */
+  lightSurface:'#f4f4f5',
+  lightBorder:'#e4e4e7',
+  lightMuted:'#52525b',
 } as const;
 
-export const THEME_ORDER: readonly ThemeId[] = ['brand-dark', 'brand-light'];
+export const THEME_ORDER: readonly ThemeId[] = ['brand-light','brand-dark'];
 
-/** §BRAND REDESIGN — the approved default first-load experience is DARK. */
-export const DEFAULT_THEME: ThemeId = 'brand-dark';
+/** Light mode default per Phase 1 design system lock; dark mode toggled via .dark on <html>. */
+export const DEFAULT_THEME: ThemeId ='brand-light';
 
 /** Convenience helpers consumed by ThemeContext and validators. */
 export function isThemeId(value: string): value is ThemeId {
@@ -156,44 +156,44 @@ export function themeMode(id: ThemeId): ThemeMode {
 }
 
 export function isDarkTheme(id: ThemeId): boolean {
-  return THEMES[id].mode === 'dark';
+  return THEMES[id].mode ==='dark';
 }
 
 export const THEMES: Record<ThemeId, ThemeMeta> = {
   'brand-dark': {
-    id: 'brand-dark',
-    label: 'Mercenta Dark',
+    id:'brand-dark',
+    label:'Mercenta Dark',
     description:
       'Default. The approved Mercenta identity on black: a #000000 page, #101010 surfaces, white type and the #FF6A00 accent. Separation is carried by hairlines and surface steps.',
-    mode: 'dark',
-    appearance: 'dark',
+    mode:'dark',
+    appearance:'dark',
     severity: {
-      critical: 'indicator',
-      warning: 'indicator',
-      info: 'indicator',
-      success: 'indicator',
+      critical:'indicator',
+      warning:'indicator',
+      info:'indicator',
+      success:'indicator',
     },
     vars: {
       '--mr-bg': BRAND_PALETTE.black,
       '--mr-bg-deep': BRAND_PALETTE.black,
       '--mr-surface': BRAND_PALETTE.darkSurface,
-      '--mr-surface-raised': '#141414',
-      '--mr-surface-overlay': '#1A1A1A',
-      '--mr-surface-hover': '#1F1F1F',
-      '--mr-surface-tint': '#161616',
+      '--mr-surface-raised':'#141414',
+      '--mr-surface-overlay':'#1A1A1A',
+      '--mr-surface-hover':'#1F1F1F',
+      '--mr-surface-tint':'#161616',
       '--mr-hairline': BRAND_PALETTE.darkBorder,
-      '--mr-hairline-strong': '#3D3D3D',
+      '--mr-hairline-strong':'#3D3D3D',
       '--mr-text-strong': BRAND_PALETTE.white,
-      '--mr-text': '#E8E8E8',
+      '--mr-text':'#E8E8E8',
       '--mr-text-active': BRAND_PALETTE.white,
-      '--mr-text-200': '#D4D4D4',
+      '--mr-text-200':'#D4D4D4',
       '--mr-on-accent': BRAND_PALETTE.black,
       '--mr-text-muted': BRAND_PALETTE.darkMuted,
       /* §BRAND IDENTITY — was #7A7A7A, which measured 4.43:1 on #101010 and
          4.29:1 on the #141414 raised surface: BELOW the WCAG AA floor of 4.5:1
          for the 11px labels and timestamps that use it. #858585 measures 5.20:1
          on #101010 and 4.72:1 on #141414. */
-      '--mr-text-faint': '#858585',
+      '--mr-text-faint':'#858585',
       '--mr-text-soft': BRAND_PALETTE.white,
       '--mr-accent': BRAND_PALETTE.orange,
       '--mr-accent-300': BRAND_PALETTE.orangePale,
@@ -209,13 +209,13 @@ export const THEMES: Record<ThemeId, ThemeMeta> = {
       '--mr-state-critical': BRAND_PALETTE.orange,
       '--mr-state-warning': BRAND_PALETTE.orangeLight,
       '--mr-state-info': BRAND_PALETTE.darkMuted,
-      '--mr-state-success': '#E8E8E8',
-      '--mr-state-muted': '#7A7A7A',
+      '--mr-state-success':'#E8E8E8',
+      '--mr-state-muted':'#7A7A7A',
       '--mr-feature-intel': BRAND_PALETTE.darkMuted,
       '--mr-feature-orders': BRAND_PALETTE.orange,
-      '--mr-feature-finance': '#D4D4D4',
+      '--mr-feature-finance':'#D4D4D4',
       '--mr-feature-compliance': BRAND_PALETTE.orangeLight,
-      '--mr-feature-ops': '#8A8A8A',
+      '--mr-feature-ops':'#8A8A8A',
       /* §BRAND IDENTITY — `text-on-fill` was referenced by tailwind.config.js but
          never declared, so it resolved to an undefined variable. Declared here so
          the contract is complete. (The retired Social feature's token is gone with
@@ -223,22 +223,22 @@ export const THEMES: Record<ThemeId, ThemeMeta> = {
       '--mr-on-fill': BRAND_PALETTE.black,
       '--mr-exp-cyan': BRAND_PALETTE.darkMuted,
       '--mr-exp-coral': BRAND_PALETTE.orange,
-      '--mr-focus': 'rgba(255,106,0,0.60)',
-      '--mr-shadow-subtle': 'none',
-      '--mr-shadow-raised': '0 6px 20px rgba(0,0,0,0.55)',
-      '--mr-shadow-overlay': '0 18px 48px rgba(0,0,0,0.70)',
-      '--mr-scrollbar': '#333333',
-      '--mr-overlay-tint': 'rgba(0,0,0,0.72)',
+      '--mr-focus':'rgba(255,106,0,0.60)',
+      '--mr-shadow-subtle':'none',
+      '--mr-shadow-raised':'0 6px 20px rgba(0,0,0,0.55)',
+      '--mr-shadow-overlay':'0 18px 48px rgba(0,0,0,0.70)',
+      '--mr-scrollbar':'#333333',
+      '--mr-overlay-tint':'rgba(0,0,0,0.72)',
       '--mr-card-border': BRAND_PALETTE.darkBorder,
-      '--mr-card-nested': '#161616',
-      '--mr-hover-tint': 'rgba(255,255,255,0.05)',
-      '--mr-card-border-hover': '#3D3D3D',
+      '--mr-card-nested':'#161616',
+      '--mr-hover-tint':'rgba(255,255,255,0.05)',
+      '--mr-card-border-hover':'#3D3D3D',
       '--mr-tracker-route': BRAND_PALETTE.darkMuted,
       '--mr-tracker-dot': BRAND_PALETTE.orange,
       '--mr-tracker-live': BRAND_PALETTE.orange,
       /* §BRAND IDENTITY (2026-11-20) — THE EIGHT DOMAIN TOKENS ARE NOW A
          SINGLE-HUE BRAND RAMP. The NAMES are historical (hundreds of call sites
-         and the `PaletteDomain` type depend on them); the VALUES are all inside
+         and the`PaletteDomain`type depend on them); the VALUES are all inside
          the approved identity: orange steps plus neutral steps. Charts and
          pipeline stages stay distinguishable by LIGHTNESS STEP, not by an
          unrelated hue. Nothing here is blue, green, pink, purple or teal. */
@@ -248,24 +248,24 @@ export const THEMES: Record<ThemeId, ThemeMeta> = {
       '--mr-palette-amber': BRAND_PALETTE.orangeHover,
       '--mr-palette-orange': BRAND_PALETTE.orange,
       /* A saturated orange step, not a grey: the token name is historical, but a
-         desaturated value would make `pink` indistinguishable from `violet`. */
-      '--mr-palette-pink': '#FF9E5C',
-      '--mr-palette-violet': '#8A8A8A',
+         desaturated value would make`pink`indistinguishable from`violet`. */
+      '--mr-palette-pink':'#FF9E5C',
+      '--mr-palette-violet':'#8A8A8A',
       '--mr-palette-red': BRAND_PALETTE.orangeDeep,
       '--mr-on-palette': BRAND_PALETTE.black,
-      '--mr-accent-image': 'none',
-      '--mr-accent-image-hover': 'none',
+      '--mr-accent-image':'none',
+      '--mr-accent-image-hover':'none',
       '--mr-btn-bg': BRAND_PALETTE.orange,
       '--mr-btn-bg-hover': BRAND_PALETTE.orangeHover,
       '--mr-btn-text': BRAND_PALETTE.black,
-      '--mr-motion-fast': '140ms',
-      '--mr-motion-base': '240ms',
-      '--mr-motion-slow': '420ms',
-      '--mr-ease-standard': 'cubic-bezier(0.2, 0, 0, 1)',
-      '--mr-ease-emphasized': 'cubic-bezier(0.2, 0.9, 0.1, 1)',
-      '--mr-density-row': '40px',
-      '--mr-density-gap': '10px',
-      '--mr-density-pad': '14px',
+      '--mr-motion-fast':'140ms',
+      '--mr-motion-base':'240ms',
+      '--mr-motion-slow':'420ms',
+      '--mr-ease-standard':'cubic-bezier(0.2, 0, 0, 1)',
+      '--mr-ease-emphasized':'cubic-bezier(0.2, 0.9, 0.1, 1)',
+      '--mr-density-row':'40px',
+      '--mr-density-gap':'10px',
+      '--mr-density-pad':'14px',
     },
     chart: {
       /* §BRAND IDENTITY — a single-hue brand ramp. Series stay separable by
@@ -278,25 +278,25 @@ export const THEMES: Record<ThemeId, ThemeMeta> = {
         BRAND_PALETTE.orangeDeep,
         '#B8B8B8',
       ],
-      grid: 'rgba(255,255,255,0.07)',
-      axis: '#7A7A7A',
+      grid:'rgba(255,255,255,0.07)',
+      axis:'#7A7A7A',
       strokeWidth: 1.5,
       ring: 11,
     },
   },
 
   'brand-light': {
-    id: 'brand-light',
-    label: 'Mercenta Light',
+    id:'brand-light',
+    label:'Mercenta Light',
     description:
       'The approved Mercenta identity on white: a #FFFFFF page, #F4F4F2 surfaces, black type and the #FF6A00 accent.',
-    mode: 'light',
-    appearance: 'light',
+    mode:'light',
+    appearance:'light',
     severity: {
-      critical: 'indicator',
-      warning: 'indicator',
-      info: 'indicator',
-      success: 'indicator',
+      critical:'indicator',
+      warning:'indicator',
+      info:'indicator',
+      success:'indicator',
     },
     vars: {
       '--mr-bg': BRAND_PALETTE.white,
@@ -307,62 +307,59 @@ export const THEMES: Record<ThemeId, ThemeMeta> = {
       '--mr-surface-hover': BRAND_PALETTE.lightSurface,
       '--mr-surface-tint': BRAND_PALETTE.lightSurface,
       '--mr-hairline': BRAND_PALETTE.lightBorder,
-      '--mr-hairline-strong': '#BFBFBF',
+      '--mr-hairline-strong':'#BFBFBF',
       '--mr-text-strong': BRAND_PALETTE.black,
-      '--mr-text': '#333333',
+      '--mr-text':'#333333',
       '--mr-text-active': BRAND_PALETTE.black,
-      '--mr-text-200': '#1A1A1A',
+      '--mr-text-200':'#1A1A1A',
       '--mr-on-accent': BRAND_PALETTE.black,
       '--mr-text-muted': BRAND_PALETTE.lightMuted,
       /* §BRAND IDENTITY — was #8A8A8A, which measured 3.45:1 on white: far
          BELOW the WCAG AA floor of 4.5:1 for the 11px labels that use it.
          #6B6B6B measures 5.33:1 on #FFFFFF and 4.85:1 on the #F4F4F2 surface. */
-      '--mr-text-faint': '#6B6B6B',
+      '--mr-text-faint':'#6B6B6B',
       '--mr-text-soft': BRAND_PALETTE.white,
       '--mr-accent': BRAND_PALETTE.orange,
-      /* §BRAND IDENTITY — the 300/400 steps are used as TEXT (`text-brass-300`
-         badge labels), not only as tints. On white the pale steps measured
-         1.54:1 (#FFC499) and 2.29:1 (#FF8F40) — unreadable. They now carry deep,
-         legible steps; the pale LOOK of a tint is preserved by the `/opacity`
-         form (the shim mixes the base toward transparent), so `bg-brass-300/15`
-         is still a pale wash while the text is readable. */
+      /* §BRAND IDENTITY — the 300/400 steps are used as TEXT (`text-accent-300`
+         badge labels), not only as tints. On white they carry deep, legible
+         steps while`bg-accent-300/15`stays a pale wash. */
       '--mr-accent-300': BRAND_PALETTE.orangeDeep,
-      '--mr-accent-400': '#C45100',
+      '--mr-accent-400':'#C45100',
       '--mr-accent-600': BRAND_PALETTE.orangeHover,
       '--mr-accent-700': BRAND_PALETTE.orangeDeep,
       /* §BRAND IDENTITY (2026-11-20) — STATUS INSIDE THE APPROVED PALETTE.
          On white the ramp steps deeper so contrast holds: critical is a deep
          orange, warning a strong orange, info a neutral grey, success a
-         near-black "solid / complete" tone. Meaning is carried by intensity,
+         near-black"solid / complete" tone. Meaning is carried by intensity,
          fill weight, text and icon — never by an unrelated hue. */
       '--mr-state-critical': BRAND_PALETTE.orangeDeep,
       /* §BRAND IDENTITY — was `orangeHover` (#E05A00), which measured 3.73:1 as
          text on white: below the 4.5:1 floor for the 12px badge labels that use
          it. #C45100 measures 4.72:1. Critical stays the deeper #B34700 (5.46:1)
          so the two states remain distinguishable. */
-      '--mr-state-warning': '#C45100',
+      '--mr-state-warning':'#C45100',
       '--mr-state-info': BRAND_PALETTE.lightMuted,
-      '--mr-state-success': '#333333',
-      '--mr-state-muted': '#8A8A8A',
+      '--mr-state-success':'#333333',
+      '--mr-state-muted':'#8A8A8A',
       '--mr-feature-intel': BRAND_PALETTE.lightMuted,
       '--mr-feature-orders': BRAND_PALETTE.orange,
-      '--mr-feature-finance': '#333333',
+      '--mr-feature-finance':'#333333',
       '--mr-feature-compliance': BRAND_PALETTE.orangeDeep,
-      '--mr-feature-ops': '#8A8A8A',
+      '--mr-feature-ops':'#8A8A8A',
       /* §BRAND IDENTITY — declared so the tailwind contract is complete. */
       '--mr-on-fill': BRAND_PALETTE.black,
-      '--mr-exp-cyan': '#8A8A8A',
+      '--mr-exp-cyan':'#8A8A8A',
       '--mr-exp-coral': BRAND_PALETTE.orange,
-      '--mr-focus': 'rgba(255,106,0,0.50)',
-      '--mr-shadow-subtle': 'none',
-      '--mr-shadow-raised': '0 1px 3px rgba(0,0,0,0.10), 0 1px 2px -1px rgba(0,0,0,0.10)',
-      '--mr-shadow-overlay': '0 16px 40px rgba(0,0,0,0.10), 0 4px 8px rgba(0,0,0,0.06)',
-      '--mr-scrollbar': '#BFBFBF',
-      '--mr-overlay-tint': 'rgba(0,0,0,0.50)',
+      '--mr-focus':'rgba(255,106,0,0.50)',
+      '--mr-shadow-subtle':'none',
+      '--mr-shadow-raised':'0 1px 3px rgba(0,0,0,0.10), 0 1px 2px -1px rgba(0,0,0,0.10)',
+      '--mr-shadow-overlay':'0 16px 40px rgba(0,0,0,0.10), 0 4px 8px rgba(0,0,0,0.06)',
+      '--mr-scrollbar':'#BFBFBF',
+      '--mr-overlay-tint':'rgba(0,0,0,0.50)',
       '--mr-card-border': BRAND_PALETTE.lightBorder,
       '--mr-card-nested': BRAND_PALETTE.lightSurface,
-      '--mr-hover-tint': 'rgba(0,0,0,0.04)',
-      '--mr-card-border-hover': '#BFBFBF',
+      '--mr-hover-tint':'rgba(0,0,0,0.04)',
+      '--mr-card-border-hover':'#BFBFBF',
       '--mr-tracker-route': BRAND_PALETTE.lightMuted,
       '--mr-tracker-dot': BRAND_PALETTE.orange,
       '--mr-tracker-live': BRAND_PALETTE.orange,
@@ -375,26 +372,26 @@ export const THEMES: Record<ThemeId, ThemeMeta> = {
       '--mr-palette-amber': BRAND_PALETTE.orangeHover,
       '--mr-palette-orange': BRAND_PALETTE.orange,
       /* A saturated orange step, not a grey: the token name is historical, but a
-         desaturated value would make `pink` indistinguishable from `violet`. */
-      '--mr-palette-pink': '#FF9E5C',
+         desaturated value would make`pink`indistinguishable from`violet`. */
+      '--mr-palette-pink':'#FF9E5C',
       '--mr-palette-violet': BRAND_PALETTE.lightMuted,
       '--mr-palette-red': BRAND_PALETTE.orangeDeep,
       /* §BRAND IDENTITY — black on orange. White on #FF6A00 fails contrast
          (≈2.9:1); black on the same fill is ≈7.4:1. Meaning must stay legible. */
       '--mr-on-palette': BRAND_PALETTE.black,
-      '--mr-accent-image': 'none',
-      '--mr-accent-image-hover': 'none',
+      '--mr-accent-image':'none',
+      '--mr-accent-image-hover':'none',
       '--mr-btn-bg': BRAND_PALETTE.orange,
       '--mr-btn-bg-hover': BRAND_PALETTE.orangeHover,
       '--mr-btn-text': BRAND_PALETTE.black,
-      '--mr-motion-fast': '140ms',
-      '--mr-motion-base': '240ms',
-      '--mr-motion-slow': '420ms',
-      '--mr-ease-standard': 'cubic-bezier(0.2, 0, 0, 1)',
-      '--mr-ease-emphasized': 'cubic-bezier(0.2, 0.9, 0.1, 1)',
-      '--mr-density-row': '40px',
-      '--mr-density-gap': '10px',
-      '--mr-density-pad': '14px',
+      '--mr-motion-fast':'140ms',
+      '--mr-motion-base':'240ms',
+      '--mr-motion-slow':'420ms',
+      '--mr-ease-standard':'cubic-bezier(0.2, 0, 0, 1)',
+      '--mr-ease-emphasized':'cubic-bezier(0.2, 0.9, 0.1, 1)',
+      '--mr-density-row':'40px',
+      '--mr-density-gap':'10px',
+      '--mr-density-pad':'14px',
     },
     chart: {
       /* §BRAND IDENTITY — single-hue brand ramp; separable by lightness step. */
@@ -406,8 +403,8 @@ export const THEMES: Record<ThemeId, ThemeMeta> = {
         BRAND_PALETTE.orangePale,
         '#8A8A8A',
       ],
-      grid: 'rgba(0,0,0,0.08)',
-      axis: '#8A8A8A',
+      grid:'rgba(0,0,0,0.08)',
+      axis:'#8A8A8A',
       strokeWidth: 1.5,
       ring: 11,
     },
@@ -420,26 +417,26 @@ export const THEME_VAR_NAMES: readonly string[] =
 /* ══════════════════════════════════════════════════════════════════════════
    §UI/UX Wave 2 — DOMAIN → SATURATED PALETTE BINDING (single source of truth).
 
-   Every component that needs to say "this is the ORDERS area", "this is
-   FINANCE", "this is the COMPLIANCE stage" resolves the colour HERE. No
+   Every component that needs to say"this is the ORDERS area","this is
+   FINANCE","this is the COMPLIANCE stage" resolves the colour HERE. No
    component may hardcode a palette hex or invent a domain colour, exactly as
    no component may define its own theme.
 
-   `var(--mr-palette-*)` is used rather than the literal hex so the value stays
-   theme-reactive (six expressions of one design system). `on` is the canonical
+   `var(--mr-palette-*)`is used rather than the literal hex so the value stays
+   theme-reactive (six expressions of one design system).`on`is the canonical
    text/icon colour to place ON the solid fill.
    ══════════════════════════════════════════════════════════════════════════ */
 
 /** The eight canonical operational domains the palette expresses. */
 export type PaletteDomain =
-  | 'orders'
-  | 'intelligence'
-  | 'finance'
-  | 'compliance'
-  | 'logistics'
-  | 'communications'
-  | 'catalogue'
-  | 'risk';
+  |'orders'
+  |'intelligence'
+  |'finance'
+  |'compliance'
+  |'logistics'
+  |'communications'
+  |'catalogue'
+  |'risk';
 
 export interface DomainColour {
   /** Solid saturated fill / accent stroke. */
@@ -449,14 +446,14 @@ export interface DomainColour {
 }
 
 export const DOMAIN_COLOURS: Record<PaletteDomain, DomainColour> = {
-  orders: { solid: 'var(--mr-palette-indigo)', on: 'var(--mr-on-palette)' },
-  intelligence: { solid: 'var(--mr-palette-cyan)', on: 'var(--mr-on-palette)' },
-  finance: { solid: 'var(--mr-palette-green)', on: 'var(--mr-on-palette)' },
-  compliance: { solid: 'var(--mr-palette-amber)', on: 'var(--mr-on-palette)' },
-  logistics: { solid: 'var(--mr-palette-orange)', on: 'var(--mr-on-palette)' },
-  communications: { solid: 'var(--mr-palette-pink)', on: 'var(--mr-on-palette)' },
-  catalogue: { solid: 'var(--mr-palette-violet)', on: 'var(--mr-on-palette)' },
-  risk: { solid: 'var(--mr-palette-red)', on: 'var(--mr-on-palette)' },
+  orders: { solid:'var(--mr-palette-indigo)', on:'var(--mr-on-palette)' },
+  intelligence: { solid:'var(--mr-palette-cyan)', on:'var(--mr-on-palette)' },
+  finance: { solid:'var(--mr-palette-green)', on:'var(--mr-on-palette)' },
+  compliance: { solid:'var(--mr-palette-amber)', on:'var(--mr-on-palette)' },
+  logistics: { solid:'var(--mr-palette-orange)', on:'var(--mr-on-palette)' },
+  communications: { solid:'var(--mr-palette-pink)', on:'var(--mr-on-palette)' },
+  catalogue: { solid:'var(--mr-palette-violet)', on:'var(--mr-on-palette)' },
+  risk: { solid:'var(--mr-palette-red)', on:'var(--mr-on-palette)' },
 };
 
 /**
@@ -464,23 +461,23 @@ export const DOMAIN_COLOURS: Record<PaletteDomain, DomainColour> = {
  * palette. Used by the navigation rail so a section's colour is chosen once.
  */
 export const SECTION_PALETTE: Record<string, PaletteDomain> = {
-  Overview: 'orders',
-  Brands: 'communications',
-  Catalogue: 'catalogue',
-  Commerce: 'orders',
-  Finance: 'finance',
-  Logistics: 'logistics',
-  Compliance: 'compliance',
-  Communications: 'communications',
-  Support: 'communications',
-  Monitoring: 'intelligence',
-  Administration: 'intelligence',
-  Integrations: 'catalogue',
-  Insights: 'intelligence',
-  Account: 'intelligence',
+  Overview:'orders',
+  Brands:'communications',
+  Catalogue:'catalogue',
+  Commerce:'orders',
+  Finance:'finance',
+  Logistics:'logistics',
+  Compliance:'compliance',
+  Communications:'communications',
+  Support:'communications',
+  Monitoring:'intelligence',
+  Administration:'intelligence',
+  Integrations:'catalogue',
+  Insights:'intelligence',
+  Account:'intelligence',
 };
 
 /** Resolve a section label to its palette domain (fallback: orders). */
 export function sectionDomain(label: string): PaletteDomain {
-  return SECTION_PALETTE[label] ?? 'orders';
+  return SECTION_PALETTE[label] ??'orders';
 }

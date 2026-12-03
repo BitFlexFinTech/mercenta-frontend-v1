@@ -32,19 +32,19 @@ import {
   useMemo,
   useState,
   type ReactNode,
-} from 'react';
+} from'react';
 import type {
   IntegrationId,
   IntegrationMode,
   IntegrationHealth,
   IntegrationsMap,
-} from './types';
-import { INITIAL_INTEGRATIONS, modeForState } from './types';
-import { probeServerSecrets, type ServerSecretPresence } from './serverSecrets';
-import { INTEGRATION_REGISTRY, integrationMeta } from './registry';
-import { rememberIntegrations } from './connections';
+} from'./types';
+import { INITIAL_INTEGRATIONS, modeForState } from'./types';
+import { probeServerSecrets, type ServerSecretPresence } from'./serverSecrets';
+import { INTEGRATION_REGISTRY, integrationMeta } from'./registry';
+import { rememberIntegrations } from'./connections';
 
-const STORAGE_KEY = 'mercenta.integrations.v1';
+const STORAGE_KEY ='mercenta.integrations.v1';
 
 export interface ConnectRequest {
   integrationId: IntegrationId;
@@ -127,11 +127,11 @@ export function IntegrationsProvider({
   const [integrations, setIntegrations] = useState<IntegrationsMap>(() => {
     if (initialState) return { ...INITIAL_INTEGRATIONS, ...initialState };
     /* §PHASE B (2026-10-13) — REPOINTED: the three "auto-connect from a VITE_*
-       key" blocks that used to live here are REMOVED. They read `import.meta.env` in the
-       BROWSER, and Vite inlines every `VITE_*` value into the public bundle, so
+       key" blocks that used to live here are REMOVED. They read`import.meta.env`in the
+       BROWSER, and Vite inlines every`VITE_*`value into the public bundle, so
        they only worked by shipping the provider's key to every visitor. They also
-       marked a provider `connected` (sandbox: false) on nothing more than a
-       variable being set — the exact "never claim a provider is live when it is
+       marked a provider`connected`(sandbox: false) on nothing more than a
+       variable being set — the exact"never claim a provider is live when it is
        merely configured" failure the business model forbids.
 
        A server-held key is now reported as a HINT only (`serverSecrets`), and a
@@ -194,7 +194,7 @@ export function IntegrationsProvider({
       ...prev,
       [req.integrationId]: {
         ...prev[req.integrationId],
-        status: 'connecting',
+        status:'connecting',
         provider: req.provider,
         error: undefined,
         disabled: false,
@@ -205,7 +205,7 @@ export function IntegrationsProvider({
   const failConnect = useCallback((id: IntegrationId, error: string) => {
     setIntegrations((prev) => ({
       ...prev,
-      [id]: { ...prev[id], status: 'needs_attention', error },
+      [id]: { ...prev[id], status:'needs_attention', error },
     }));
   }, []);
 
@@ -216,10 +216,10 @@ export function IntegrationsProvider({
         ...prev,
         [id]: {
           ...prev[id],
-          status: 'connected',
+          status:'connected',
           connectedAt: now,
           lastVerifiedAt: now,
-          metadata: { ...prev[id].metadata, ...metadata, sandbox: 'true' },
+          metadata: { ...prev[id].metadata, ...metadata, sandbox:'true' },
           sandbox: true,
           disabled: false,
           error: undefined,
@@ -237,13 +237,13 @@ export function IntegrationsProvider({
         ...prev,
         [id]: {
           ...prev[id],
-          status: 'connected',
+          status:'connected',
           connectedAt: now,
           lastVerifiedAt: now,
           provider,
           sandbox: false,
           disabled: false,
-          metadata: { ...prev[id].metadata, ...metadata, verified: 'live-test-call' },
+          metadata: { ...prev[id].metadata, ...metadata, verified:'live-test-call' },
           error: undefined,
         },
       }));
@@ -259,7 +259,7 @@ export function IntegrationsProvider({
         ...prev,
         [id]: {
           ...prev[id],
-          status: 'code_received',
+          status:'code_received',
           provider,
           lastVerifiedAt: now,
           sandbox: false,
@@ -267,7 +267,7 @@ export function IntegrationsProvider({
           metadata: {
             ...prev[id].metadata,
             codePreview,
-            note: 'Authorization code received — token exchange pending Edge Function deployment.',
+            note:'Authorization code received — token exchange pending Edge Function deployment.',
           },
           error: undefined,
         },
@@ -289,15 +289,15 @@ export function IntegrationsProvider({
         ...prev,
         [id]: {
           ...prev[id],
-          status: 'disconnected',
+          status:'disconnected',
           provider,
           sandbox: undefined,
           disabled: false,
           metadata: {
             ...prev[id].metadata,
             ...metadata,
-            mode: 'no-live-endpoint',
-            verified: 'not-applicable-no-api',
+            mode:'no-live-endpoint',
+            verified:'not-applicable-no-api',
           },
           error: undefined,
         },
@@ -321,10 +321,10 @@ export function IntegrationsProvider({
   const setMode = useCallback((id: IntegrationId, mode: IntegrationMode) => {
     setIntegrations((prev) => {
       const cur = prev[id];
-      if (mode === 'disabled') {
+      if (mode ==='disabled') {
         return { ...prev, [id]: { ...cur, disabled: true, error: undefined } };
       }
-      if (mode === 'simulation') {
+      if (mode ==='simulation') {
         return { ...prev, [id]: { ...cur, disabled: false, sandbox: true } };
       }
       return { ...prev, [id]: { ...cur, disabled: false } };
@@ -372,7 +372,7 @@ export function IntegrationsProvider({
         ...prev,
         [id]: {
           ...cur,
-          status: 'needs_attention',
+          status:'needs_attention',
           error,
           health: {
             ...base,

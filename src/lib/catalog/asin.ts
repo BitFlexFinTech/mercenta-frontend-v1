@@ -36,7 +36,7 @@
  *
  * Zero imports beyond types; zero side effects.
  */
-import type { AsinSource, AsinState } from '@/types';
+import type { AsinSource, AsinState } from'@/types';
 
 /** The channel's identifier length. */
 export const ASIN_LENGTH = 10;
@@ -48,11 +48,11 @@ export const ASIN_PATTERN = /^[A-Z0-9]{10}$/;
  * The unmistakable simulation prefix. It is intentionally NOT a valid shape, so
  * a placeholder can never be confused with a real identifier.
  */
-export const ASIN_SIMULATION_PREFIX = 'SIM-ASIN-';
+export const ASIN_SIMULATION_PREFIX ='SIM-ASIN-';
 
 /** The refusal codes the domain returns (stated, never silently coerced). */
 export const ASIN_REFUSALS = {
-  shape: 'ASIN_SHAPE — a channel identifier is 10 alphanumeric characters.',
+  shape:'ASIN_SHAPE — a channel identifier is 10 alphanumeric characters.',
   placeholder:
     'ASIN_PLACEHOLDER — a simulated placeholder cannot be supplied as a real identifier.',
   requiresExistingListing:
@@ -80,12 +80,12 @@ export const ASIN_RULE_SOURCE =
 
 /** TRUE when a value has the channel's identifier shape. */
 export function isAsinShape(value: string | undefined | null): boolean {
-  return typeof value === 'string' && ASIN_PATTERN.test(value.trim().toUpperCase());
+  return typeof value ==='string' && ASIN_PATTERN.test(value.trim().toUpperCase());
 }
 
 /** TRUE when a value is the unmistakable simulation placeholder. */
 export function isSimulatedAsin(value: string | undefined | null): boolean {
-  return typeof value === 'string' && value.trim().toUpperCase().startsWith(ASIN_SIMULATION_PREFIX);
+  return typeof value ==='string' && value.trim().toUpperCase().startsWith(ASIN_SIMULATION_PREFIX);
 }
 
 /** Normalise what a human typed (trim + upper case) — never invents characters. */
@@ -100,8 +100,8 @@ export function normaliseAsinInput(value: string): string {
  * deliberately not a valid shape, so it can never be read as a real identifier.
  */
 export function simulatedAsinFor(sku: string): string {
-  const safe = sku.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
-  return `${ASIN_SIMULATION_PREFIX}${safe || 'UNKNOWN'}`;
+  const safe = sku.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+  return`${ASIN_SIMULATION_PREFIX}${safe ||'UNKNOWN'}`;
 }
 
 /** A validated identifier, or the refusal to state. */
@@ -120,7 +120,7 @@ export function validateBrandAsin(
   rawValue: string,
   productExistsOnChannel: boolean
 ): AsinValidation {
-  const value = normaliseAsinInput(rawValue ?? '');
+  const value = normaliseAsinInput(rawValue ??'');
   if (!productExistsOnChannel) return { ok: false, error: ASIN_REFUSALS.requiresExistingListing };
   if (!value) return { ok: false, error: ASIN_REFUSALS.shape };
   if (isSimulatedAsin(value)) return { ok: false, error: ASIN_REFUSALS.placeholder };
@@ -130,7 +130,7 @@ export function validateBrandAsin(
 
 /** A channel identifier the seam returned — accepted only in a legitimate shape. */
 export function validateChannelAsin(rawValue: string): AsinValidation {
-  const value = normaliseAsinInput(rawValue ?? '');
+  const value = normaliseAsinInput(rawValue ??'');
   if (!value) return { ok: false, error: ASIN_REFUSALS.shape };
   // The seam may legitimately return its own simulated placeholder while the
   // provider is mocked; anything else must be the channel's real shape.
@@ -150,7 +150,7 @@ export function canReplaceIdentifier(
   incoming: AsinSource
 ): boolean {
   if (!existing) return true;
-  if (existing.source === 'channel_assigned' && incoming === 'brand_declared') return false;
+  if (existing.source ==='channel_assigned' && incoming ==='brand_declared') return false;
   return true;
 }
 
@@ -159,19 +159,19 @@ export function deriveAsinState(
   identifier: { asin: string } | undefined,
   hasSubmissionAwaitingResult: boolean
 ): AsinState {
-  if (identifier) return 'assigned';
-  return hasSubmissionAwaitingResult ? 'pending_channel' : 'none';
+  if (identifier) return'assigned';
+  return hasSubmissionAwaitingResult ?'pending_channel' :'none';
 }
 
 /** Human labels for the derived state (single source for UI copy). */
 export const ASIN_STATE_LABELS: Record<AsinState, string> = {
-  none: 'No identifier yet',
-  pending_channel: 'Pending the channel’s acceptance',
-  assigned: 'Identifier recorded',
+  none:'No identifier yet',
+  pending_channel:'Pending the channel’s acceptance',
+  assigned:'Identifier recorded',
 };
 
 /** Human labels for the source (single source for UI copy). */
 export const ASIN_SOURCE_LABELS: Record<AsinSource, string> = {
-  brand_declared: 'Supplied by the brand (listing already on the channel)',
-  channel_assigned: 'Populated by Mercenta from the channel’s acceptance',
+  brand_declared:'Supplied by the brand (listing already on the channel)',
+  channel_assigned:'Populated by Mercenta from the channel’s acceptance',
 };

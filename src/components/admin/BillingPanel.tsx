@@ -35,7 +35,7 @@ export function BillingPanel() {
   }, [deductionsQuery.data]);
 
   /* §Sprint — real filtering over the same rows (no second data source). */
-  const [focus, setFocus] = useState<'all' | 'subscriptions' | 'commissions' | 'deductions'>('all');
+  const [focus, setFocus] = useState<'all' |'subscriptions' |'commissions' |'deductions'>('all');
   const allBrands = useMemo(() => brandsQuery.data?.data ?? [], [brandsQuery.data]);
   const visibleBrands = useMemo(
     () =>
@@ -79,7 +79,7 @@ export function BillingPanel() {
       value: '£' + periodTotals.invoiced.toFixed(2),
       size: 'hero',
       tone: 'info',
-      statusText: allBrands.length + ' brands',
+      statusText: allBrands.length +' brands',
       context: 'Subscription + commission subtotal, Aug 2026',
       domain: 'finance',
       onOpen: () => setFocus('all'),
@@ -112,7 +112,7 @@ export function BillingPanel() {
       label: 'Deductions',
       value: '£' + periodTotals.deductions.toFixed(2),
       tone: periodTotals.deductions > 0 ? 'warning' : 'success',
-      statusText: deductionTotals.rows.length + ' posted',
+      statusText: deductionTotals.rows.length +' posted',
       context: 'Chargebacks netted against the remittance',
       domain: 'compliance',
       onOpen: () => setFocus('deductions'),
@@ -124,7 +124,7 @@ export function BillingPanel() {
   return (
     <WorkspaceFrame className="space-y-4">
       <DemoBanner />
-      {!stripeLive && (<div className="bg-state-warning/10 border border-state-warning/20 rounded-ds-md p-3 text-ds-label text-state-warning flex items-start gap-2"><FlaskConical className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" /><span>Stripe runs in <strong>(Mock) mode</strong> &mdash; subscription ids are simulated (<code>mock:sub-&hellip;</code>) and nothing is billed. Stripe is never a payout rail.</span></div>)}
+      {!stripeLive && (<div className="bg-state-warning/10 border border-state-warning/20 p-3 text-ds-label text-state-warning flex items-start gap-2"><FlaskConical className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" /><span>Stripe runs in <strong>(Mock) mode</strong> &mdash; subscription ids are simulated (<code>mock:sub-&hellip;</code>) and nothing is billed. Stripe is never a payout rail.</span></div>)}
 
       {/* §Sprint — workspace header + interactive metric band over the SAME
           canonical billing functions; the metric tiles are real drill-downs
@@ -144,7 +144,7 @@ export function BillingPanel() {
           <SegmentedControl
             ariaLabel="Billing focus"
             active={focus}
-            onSelect={(v) => setFocus(v as 'all' | 'subscriptions' | 'commissions' | 'deductions')}
+            onSelect={(v) => setFocus(v as'all' |'subscriptions' |'commissions' |'deductions')}
             items={[
               { id: 'all', label: 'All brands', count: allBrands.length },
               { id: 'subscriptions', label: 'Subscriptions', count: periodTotals.activeSubs },
@@ -177,11 +177,11 @@ export function BillingPanel() {
               <div className="flex items-center justify-between text-ds-label"><span className="text-muted">Invoice</span><span className="font-mono text-strong">&pound;{inv.subtotalGbp.toFixed(2)} <span className="text-muted text-ds-micro">{inv.number}</span></span></div>
               <div className="flex items-center justify-between text-ds-label"><span className="text-muted">Shipping</span><span className={cn('font-mono', marginTotal >= 0 ? 'text-state-success' : 'text-state-danger')}>&pound;{marginTotal.toFixed(2)}</span></div>
               <div className="flex items-center justify-between text-ds-label"><span className="text-muted">Deductions</span><span className="font-mono text-state-danger">&pound;{deductionsTotal.toFixed(2)}</span></div>
-              {inv.notes.length > 0 && <p className="text-ds-micro text-faint">{inv.notes.join(' &middot; ')}</p>}
+              {inv.notes.length > 0 && <p className="text-ds-micro text-faint">{inv.notes.join(' &middot;')}</p>}
             </div>
             <div className="px-4 py-2 border-t border-hairline flex justify-end">
               <Button variant="ghost" className="text-ds-micro" disabled={brandComms.length === 0}
-                onClick={function() { downloadCsv('commission-'.concat(b.id).concat('.csv'), ['PO','Gross','Commission','Status'], brandComms.map(function(c) { return [c.purchaseOrderId, String(c.poValue), String(c.commissionAmount), c.status]; })); }}>Export CSV</Button>
+                onClick={function() { downloadCsv('commission-'.concat(b.id).concat('.csv'), ['PO', 'Gross', 'Commission', 'Status'], brandComms.map(function(c) { return [c.purchaseOrderId, String(c.poValue), String(c.commissionAmount), c.status]; })); }}>Export CSV</Button>
             </div>
           </Card>);
         })}
@@ -193,8 +193,8 @@ export function BillingPanel() {
           const brandLineItems = brandComms.map(function(c) { return ({ poNumber: c.purchaseOrderId, grossValue: c.poValue, commission: c.commissionAmount, deductions: deductionTotals.rows.filter(function(d) { return d.brandId === b.id && d.purchaseOrderId === c.purchaseOrderId; }).map(function(d) { return ({ type: d.type, amountGbp: d.amountGbp }); }), }); });
           const stmt = generateRemittanceStatement({ brandName: b.profile.businessName, periodStart: '2026-08-01', periodEnd: '2026-08-31', statementNumber: 'RS-2026-08-' + b.id.slice(0, 8), lines: brandLineItems });
           const empty = stmt.lines.length === 0;
-          return (<div key={b.id} className="flex items-center justify-between bg-tint border border-hairline rounded-ds-md px-4 py-2.5">
-            <div><div className="text-xs font-medium text-strong">{b.profile.businessName}</div><div className="text-ds-micro text-muted font-mono">{stmt.statementNumber} &middot; net paid <span className={empty ? 'text-faint' : 'text-state-success'}>&pound;{stmt.netPaid.toFixed(2)}</span>{empty && ' &middot; no settled POs'}</div></div>
+          return (<div key={b.id} className="flex items-center justify-between bg-tint border border-hairline px-4 py-2.5">
+            <div><div className="text-xs font-medium text-strong">{b.profile.businessName}</div><div className="text-ds-micro text-muted font-mono">{stmt.statementNumber} &middot; net paid <span className={empty ? 'text-faint' : 'text-state-success'}>&pound;{stmt.netPaid.toFixed(2)}</span>{empty &&' &middot; no settled POs'}</div></div>
             <Button variant="ghost" className="text-ds-label text-accent" disabled={empty}
               onClick={function() { const w = window.open('', '_blank'); if (w) { w.document.write(stmt.html); w.document.close(); } }}>View statement</Button>
           </div>);})}

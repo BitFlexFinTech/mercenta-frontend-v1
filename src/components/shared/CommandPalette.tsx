@@ -37,8 +37,8 @@ export function CommandPalette({
   open,
   onClose,
   groups,
-  placeholder = 'Search records, destinations…',
-  testId = 'command-palette',
+  placeholder ='Search records, destinations…',
+  testId ='command-palette',
 }: {
   open: boolean;
   onClose: () => void;
@@ -59,7 +59,7 @@ export function CommandPalette({
         items: n
           ? g.items.filter(
               (i) =>
-                i.label.toLowerCase().includes(n) || (i.meta ?? '').toLowerCase().includes(n)
+                i.label.toLowerCase().includes(n) || (i.meta ??'').toLowerCase().includes(n)
             )
           : g.items,
       }))
@@ -123,7 +123,7 @@ export function CommandPalette({
         aria-modal="true"
         aria-label="Search and navigate"
         data-testid={testId}
-        className="animate-rise relative w-full max-w-xl overflow-hidden rounded-ds-lg border border-hairline-strong bg-surface shadow-ds-overlay"
+        className="animate-rise relative w-full max-w-xl overflow-hidden border border-hairline-strong bg-surface shadow-ds-overlay"
       >
         <div className="flex items-center gap-2.5 border-b border-hairline px-3.5 py-2.5">
           <Search className="h-4 w-4 flex-shrink-0 text-muted" aria-hidden="true" />
@@ -137,13 +137,13 @@ export function CommandPalette({
             aria-controls={`${testId}-results`}
             aria-activedescendant={
               orderedItems[activeIndex]
-                ? `${testId}-item-${orderedItems[activeIndex].id}`
+                ?`${testId}-item-${orderedItems[activeIndex].id}`
                 : undefined
             }
             className="w-full bg-transparent text-sm text-strong placeholder-faint outline-none"
             data-testid={`${testId}-input`}
           />
-          <kbd className="hidden flex-shrink-0 rounded-ds-sm border border-hairline-strong px-1.5 py-0.5 font-mono text-ds-micro text-muted sm:block">
+          <kbd className="hidden flex-shrink-0 border border-hairline-strong px-1.5 py-0.5 font-mono text-ds-micro text-muted sm:block">
             ESC
           </kbd>
         </div>
@@ -208,7 +208,7 @@ export function CommandPalette({
         <div className="flex items-center justify-between border-t border-hairline px-3.5 py-1.5">
           <span className="font-mono text-ds-micro text-faint">↑↓ navigate · ⏎ open</span>
           <span className="font-mono text-ds-micro text-faint" data-testid={`${testId}-count`}>
-            {totalItems} result{totalItems === 1 ? '' : 's'}
+            {totalItems} result{totalItems === 1 ?'' : 's'}
           </span>
         </div>
       </div>

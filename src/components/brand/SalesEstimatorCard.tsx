@@ -79,7 +79,7 @@ export function SalesEstimatorCard() {
   return (
     <Card title="Retail-Channel Sales Estimator">
       <p className="text-ds-label text-muted mb-3">
-        Enter what you know about the product. You get an{' '}
+        Enter what you know about the product. You get an{''}
         <strong className="text-muted">estimated</strong> sales range and the Mercenta economics
         under your agreed commercial model ({COMMERCIAL_MODELS[model].label}).
       </p>
@@ -109,7 +109,7 @@ export function SalesEstimatorCard() {
         />
       </div>
 
-      <div className="rounded-ds-md border border-hairline p-3" data-testid="sales-estimate-result">
+      <div className="border border-hairline p-3" data-testid="sales-estimate-result">
         <div className="flex items-center gap-2 mb-2">
           <Calculator className="w-3.5 h-3.5 text-accent-400" />
           <span className="text-xs font-medium text-strong">Estimated monthly sales</span>
@@ -133,13 +133,13 @@ export function SalesEstimatorCard() {
           <div>
             <p className="text-muted">Revenue / month</p>
             <p className="text-state-success">
-              {gbp(estimate.estimatedMonthlyRevenueGbp.low)} –{' '}
+              {gbp(estimate.estimatedMonthlyRevenueGbp.low)} –{''}
               {gbp(estimate.estimatedMonthlyRevenueGbp.high)}
             </p>
           </div>
         </div>
         <p className="text-ds-micro text-muted mt-2">
-          Midpoint revenue {gbp(estimate.estimatedMonthlyRevenueGbp.mid)}/month ·{' '}
+          Midpoint revenue {gbp(estimate.estimatedMonthlyRevenueGbp.mid)}/month ·{''}
           {gbp(estimate.estimatedAnnualRevenueGbp.mid)}/year. {estimate.confidenceReason}
         </p>
       </div>
@@ -152,7 +152,7 @@ export function SalesEstimatorCard() {
           </p>
         ))}
         <p className="text-ds-micro text-faint">
-          Data providers: {providerModes.map((p) => `${p.provider} → ${p.mode}`).join(' · ')} — no live
+          Data providers: {providerModes.map((p) =>`${p.provider} → ${p.mode}`).join(' ·')} — no live
           data connection is claimed or used.
         </p>
       </div>
@@ -164,14 +164,14 @@ export function SalesEstimatorCard() {
         </Button>
         {bornToRun && (
           <div
-            className="mt-2 rounded-ds-md border border-hairline p-3 text-ds-label"
+            className="mt-2 border border-hairline p-3 text-ds-label"
             data-testid="born-to-run-result"
           >
             <p className="text-xs font-medium text-strong mb-1">Launch modelling — simulation only</p>
             <p className="text-muted font-mono">
               New to the retail channel: {bornToRun.newToAmazon ? 'yes' : 'no'} · projected initial
               demand {bornToRun.projectedInitialMonthlyOrders} orders/month · suggested first
-              quantity {bornToRun.suggestedLaunchQuantity} units · estimated launch revenue{' '}
+              quantity {bornToRun.suggestedLaunchQuantity} units · estimated launch revenue{''}
               {gbp(bornToRun.estimatedLaunchRevenueGbp)}
             </p>
             <p className="text-muted font-mono mt-1">{bornToRun.economics.formula}</p>

@@ -24,7 +24,7 @@ export function SalesAnalytics({ onNavigate }: { onNavigate?: (view: string) => 
   const poQuery = usePurchaseOrders();
   const pos = useMemo(() => assertBrandScope(session, poQuery.data?.data ?? []), [session, poQuery.data]);
   const [drillCard, setDrillCard] = useState<string | null>(null);
-  const [chartTab, setChartTab] = useState<'revenue' | 'volume'>('revenue');
+  const [chartTab, setChartTab] = useState<'revenue' |'volume'>('revenue');
   const accepted = useMemo(() => pos.filter((p) =>
     ['accepted', 'ready_to_fulfil', 'shipped', 'delivered'].includes(p.status)), [pos]);
   const totalValue = useMemo(() => accepted.reduce((s, p) => s + p.poValue, 0), [accepted]);
@@ -62,12 +62,12 @@ export function SalesAnalytics({ onNavigate }: { onNavigate?: (view: string) => 
   }, [accepted]);
   const statusDist = useMemo(() =>
     (['received', 'accepted', 'shipped', 'delivered', 'rejected'] as const).map((s) => ({
-      name: s.replace(/_/g, ' '), count: pos.filter((p) => p.status === s).length,
+      name: s.replace(/_/g,''), count: pos.filter((p) => p.status === s).length,
     })), [pos]);
   const maxStatus = Math.max(1, ...statusDist.map((x) => x.count));
 
   /* §Wave 3 Part 5 — while the purchase-order query resolves, `.data` is
-     undefined so `pos` is [] and this report rendered its EMPTY version
+     undefined so`pos`is [] and this report rendered its EMPTY version
      ("No POs yet for …") and a board of zeroed metrics. Measured in a real
      browser with a slow data source. */
   if (poQuery.isPending) {
@@ -76,7 +76,7 @@ export function SalesAnalytics({ onNavigate }: { onNavigate?: (view: string) => 
         <WorkspaceHeader
           eyebrow="BRAND PORTAL · ANALYTICS"
           title="Sales Analytics"
-          description={`Loading revenue & performance for ${brandProfile.businessName || 'your brand'}`}
+          description={`Loading revenue & performance for ${brandProfile.businessName ||'your brand'}`}
         />
         <Card title="Sales Analytics">
           <LoadingState rows={5} label="Loading your sales analytics…" />
@@ -91,10 +91,10 @@ export function SalesAnalytics({ onNavigate }: { onNavigate?: (view: string) => 
         <WorkspaceHeader
           eyebrow="BRAND PORTAL · ANALYTICS"
           title="Sales Analytics"
-          description={`Revenue & performance for ${brandProfile.businessName || 'your brand'}`}
+          description={`Revenue & performance for ${brandProfile.businessName ||'your brand'}`}
         />
         <Card title="Sales Analytics">
-          <p className="text-xs text-faint">No POs yet for {brandProfile.businessName || 'your brand'}</p>
+          <p className="text-xs text-faint">No POs yet for {brandProfile.businessName ||'your brand'}</p>
         </Card>
         {/* §Phase G1 — the deductions ledger is independent of PO volume, so it
             renders (with its own honest empty state) on every tenant. */}
@@ -107,19 +107,19 @@ return (
       <WorkspaceHeader
         eyebrow="BRAND PORTAL · ANALYTICS"
         title="Sales Analytics"
-        description={`Revenue & performance for ${brandProfile.businessName || 'your brand'}`}
+        description={`Revenue & performance for ${brandProfile.businessName ||'your brand'}`}
       />
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <MetricCard label="Revenue" value={"\u00a3" + (totalValue / 1000).toFixed(0) + "k"} trend={accepted.length + " POs"} trendUp icon={<DollarSign className="w-4 h-4" />} onClick={() => setDrillCard("rev")} />
+        <MetricCard label="Revenue" value={"\u00a3" + (totalValue / 1000).toFixed(0) +"k"} trend={accepted.length +" POs"} trendUp icon={<DollarSign className="w-4 h-4" />} onClick={() => setDrillCard("rev")} />
         <MetricCard label="Avg Order" value={"\u00a3" + avgOrder.toLocaleString()} trend="Per PO" trendUp={avgOrder > 5000} icon={<TrendingUp className="w-4 h-4" />} onClick={() => setDrillCard("avg")} />
-        <MetricCard label="Units Shipped" value={totalUnits.toLocaleString()} trend={skuCount + " SKUs"} trendUp icon={<Package className="w-4 h-4" />} onClick={() => setDrillCard("units")} />
+        <MetricCard label="Units Shipped" value={totalUnits.toLocaleString()} trend={skuCount +" SKUs"} trendUp icon={<Package className="w-4 h-4" />} onClick={() => setDrillCard("units")} />
         <MetricCard label="Active SKUs" value={String(skuCount)} trend="Distinct" trendUp={skuCount > 2} icon={<BarChart3 className="w-4 h-4" />} onClick={() => setDrillCard("units")} />
       </div>
 
-      <Card title={chartTab === "revenue" ? "Monthly Revenue Trend" : "Monthly Volume Trend"}
+      <Card title={chartTab ==="revenue" ?"Monthly Revenue Trend" :"Monthly Volume Trend"}
         action={<div className="flex gap-1">{( ["revenue","volume"] as const).map((t) => (
-          <button key={t} onClick={() => setChartTab(t)} className={"px-2.5 py-1 rounded-ds-sm text-ds-micro font-medium transition-colors " + (chartTab === t ? "bg-accent-500/20 text-accent-400" : "text-muted hover:text-strong")}>{t === "revenue" ? "Revenue" : "Volume"}</button>
+          <button key={t} onClick={() => setChartTab(t)} className={"px-2.5 py-1 text-ds-micro font-medium transition-colors" + (chartTab === t ?"bg-accent-500/20 text-accent-400" :"text-muted hover:text-strong")}>{t ==="revenue" ?"Revenue" :"Volume"}</button>
         ))}</div>}>
         <div className="h-[280px]" onClick={() => setDrillCard("monthly")}>
           <ResponsiveContainer width="100%" height="100%">
@@ -130,9 +130,9 @@ return (
               </defs>
               <CartesianGrid {...CHART.gridProps} />
               <XAxis dataKey="month" {...CHART.axisProps} />
-              <YAxis {...CHART.axisProps} tickFormatter={(v: any) => chartTab === "revenue" ? "\u00a3" + (v / 1000).toFixed(0) + "k" : String(v)} />
-              <Tooltip contentStyle={CHART_TT} formatter={(v: any) => [chartTab === "revenue" ? "\u00a3" + v.toLocaleString() : v.toLocaleString() + " units", chartTab === "revenue" ? "Revenue" : "Volume"]} />
-              <Area type="monotone" dataKey={chartTab === "revenue" ? "revenue" : "volume"} stroke={chartTab === "revenue" ? CHART.palette[0] : CHART.palette[2]} strokeWidth={CHART.strokeWidth} fill={"url(#" + (chartTab === "revenue" ? "revG" : "volG") + ")"} activeDot={{ r: 4 }} />
+              <YAxis {...CHART.axisProps} tickFormatter={(v: any) => chartTab ==="revenue" ?"\u00a3" + (v / 1000).toFixed(0) +"k" : String(v)} />
+              <Tooltip contentStyle={CHART_TT} formatter={(v: any) => [chartTab ==="revenue" ?"\u00a3" + v.toLocaleString() : v.toLocaleString() +" units", chartTab ==="revenue" ?"Revenue" :"Volume"]} />
+              <Area type="monotone" dataKey={chartTab ==="revenue" ?"revenue" :"volume"} stroke={chartTab ==="revenue" ? CHART.palette[0] : CHART.palette[2]} strokeWidth={CHART.strokeWidth} fill={"url(#" + (chartTab ==="revenue" ?"revG" :"volG") +")"} activeDot={{ r: 4 }} />
             </AreaChart>
           </ResponsiveContainer>
         </div>
@@ -169,13 +169,13 @@ function MetricCard({ label, value, trend, trendUp, icon, onClick }: {
 }) {
   return (
     <button type="button" onClick={onClick} disabled={!onClick} className="w-full text-left disabled:cursor-default">
-      <Card className={"p-4 " + (onClick ? "cursor-pointer ds-card-interactive" : "")}>
+      <Card className={"p-4" + (onClick ?"cursor-pointer ds-card-interactive" :"")}>
         <div className="flex items-start justify-between mb-2">
           <span className="text-ds-micro text-muted font-medium">{label}</span>
-          <div className="w-7 h-7 rounded-ds-md bg-tint flex items-center justify-center text-muted">{icon}</div>
+          <div className="w-7 h-7 bg-tint flex items-center justify-center text-muted">{icon}</div>
         </div>
         <div className="text-lg font-bold text-strong tracking-tight">{value}</div>
-        <div className={"flex items-center gap-1 text-ds-micro mt-0.5 " + (trendUp !== undefined ? (trendUp ? "text-state-success" : "text-muted") : "")}>
+        <div className={"flex items-center gap-1 text-ds-micro mt-0.5" + (trendUp !== undefined ? (trendUp ?"text-state-success" :"text-muted") :"")}>
           {trendUp !== undefined && (trendUp ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />)}
           {trend}
         </div>
@@ -190,35 +190,35 @@ function DrillModal({ card, onClose, data, onNavigate }: {
   data: { totalValue: number; totalUnits: number; avgOrder: number; skuCount: number; monthlyData: any[]; skuStats: any[]; accepted: any[] };
   onNavigate?: (view: string) => void;
 }) {
-  const title = card.startsWith("sku:") ? "SKU Detail" : card.startsWith("status:") ? "Status: " + card.slice(7) : card === "rev" ? "Revenue Breakdown" : card === "avg" ? "Average Order" : card === "monthly" ? "Monthly Data" : "Details";
+  const title = card.startsWith("sku:") ?"SKU Detail" : card.startsWith("status:") ?"Status:" + card.slice(7) : card ==="rev" ?"Revenue Breakdown" : card ==="avg" ?"Average Order" : card ==="monthly" ?"Monthly Data" :"Details";
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-surface-hover" onClick={onClose}>
-      <div className="bg-surface-raised border border-hairline rounded-ds-lg p-5 w-[540px] max-h-[80vh] overflow-y-auto shadow-ds-overlay" onClick={(e) => e.stopPropagation()}>
+      <div className="bg-surface-raised border border-hairline p-5 w-[540px] max-h-[80vh] overflow-y-auto shadow-ds-overlay" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-sm font-semibold text-strong">{title}</h3>
           <button onClick={onClose} className="text-muted hover:text-strong"><X className="w-4 h-4" /></button>
         </div>
-        {card === "rev" && (
+        {card ==="rev" && (
           <div className="space-y-3">
             <p className="text-xs text-muted">Revenue across {data.accepted.length} fulfilled POs</p>
             <div className="grid grid-cols-2 gap-3">
-              <div className="bg-surface rounded-ds-md p-3"><p className="text-ds-micro text-muted">Total Revenue</p><p className="text-lg font-semibold text-strong font-mono">\u00a3{data.totalValue.toLocaleString()}</p></div>
-              <div className="bg-surface rounded-ds-md p-3"><p className="text-ds-micro text-muted">Avg per PO</p><p className="text-lg font-semibold text-strong font-mono">\u00a3{data.avgOrder.toLocaleString()}</p></div>
-              <div className="bg-surface rounded-ds-md p-3"><p className="text-ds-micro text-muted">Units</p><p className="text-lg font-semibold text-strong font-mono">{data.totalUnits.toLocaleString()}</p></div>
-              <div className="bg-surface rounded-ds-md p-3"><p className="text-ds-micro text-muted">SKUs</p><p className="text-lg font-semibold text-strong font-mono">{data.skuCount}</p></div>
+              <div className="bg-surface p-3"><p className="text-ds-micro text-muted">Total Revenue</p><p className="text-lg font-semibold text-strong font-mono">\u00a3{data.totalValue.toLocaleString()}</p></div>
+              <div className="bg-surface p-3"><p className="text-ds-micro text-muted">Avg per PO</p><p className="text-lg font-semibold text-strong font-mono">\u00a3{data.avgOrder.toLocaleString()}</p></div>
+              <div className="bg-surface p-3"><p className="text-ds-micro text-muted">Units</p><p className="text-lg font-semibold text-strong font-mono">{data.totalUnits.toLocaleString()}</p></div>
+              <div className="bg-surface p-3"><p className="text-ds-micro text-muted">SKUs</p><p className="text-lg font-semibold text-strong font-mono">{data.skuCount}</p></div>
             </div>
             <button onClick={() => { onClose(); onNavigate?.("purchase_orders"); }} className="text-ds-micro text-accent-400 hover:text-accent-300 flex items-center gap-1">View all POs <ArrowUpRight className="w-3 h-3" /></button>
           </div>
         )}
-        {(card === "units" || card === "monthly") && (
+        {(card ==="units" || card ==="monthly") && (
           <div className="space-y-2">
-            <p className="text-xs text-muted">{card === "units" ? "SKU-level breakdown" : "Monthly trend data"}</p>
+            <p className="text-xs text-muted">{card ==="units" ?"SKU-level breakdown" :"Monthly trend data"}</p>
             <div className="max-h-60 overflow-y-auto space-y-1">
-              {(card === "units" ? data.skuStats : data.monthlyData).map((item: any, i: number) => (
+              {(card ==="units" ? data.skuStats : data.monthlyData).map((item: any, i: number) => (
                 <div key={i} className="flex items-center justify-between text-xs border-b border-hairline py-1.5">
                   <span className="text-strong">{item.name || item.month}</span>
-                  <span className="text-muted font-mono">{card === "units" ? item.units + "u \u00b7 \u00a3" + item.revenue.toLocaleString() : "\u00a3" + item.revenue.toLocaleString() + " \u00b7 " + item.volume.toLocaleString() + "u"}</span>
+                  <span className="text-muted font-mono">{card ==="units" ? item.units +"u \u00b7 \u00a3" + item.revenue.toLocaleString() :"\u00a3" + item.revenue.toLocaleString() +" \u00b7" + item.volume.toLocaleString() +"u"}</span>
                 </div>
               ))}
             </div>
@@ -228,11 +228,11 @@ function DrillModal({ card, onClose, data, onNavigate }: {
           const sku = data.skuStats.find((x: any) => x.name === card.slice(4));
           if (!sku) return <p className="text-xs text-faint">SKU not found.</p>;
           return (<div className="grid grid-cols-2 gap-3">
-            <div className="bg-surface rounded-ds-md p-3"><p className="text-ds-micro text-muted">Units</p><p className="text-lg font-semibold text-strong font-mono">{sku.units.toLocaleString()}</p></div>
-            <div className="bg-surface rounded-ds-md p-3"><p className="text-ds-micro text-muted">Revenue</p><p className="text-lg font-semibold text-strong font-mono">\u00a3{sku.revenue.toLocaleString()}</p></div>
+            <div className="bg-surface p-3"><p className="text-ds-micro text-muted">Units</p><p className="text-lg font-semibold text-strong font-mono">{sku.units.toLocaleString()}</p></div>
+            <div className="bg-surface p-3"><p className="text-ds-micro text-muted">Revenue</p><p className="text-lg font-semibold text-strong font-mono">\u00a3{sku.revenue.toLocaleString()}</p></div>
           </div>);
         })()}
-        {card === "avg" && <div className="bg-surface rounded-ds-md p-4 text-center"><p className="text-ds-micro text-muted">Average Order Value</p><p className="text-3xl font-bold text-accent-400 font-mono mt-1">\u00a3{data.avgOrder.toLocaleString()}</p><p className="text-ds-micro text-faint mt-2">Based on {data.accepted.length} fulfilled POs</p></div>}
+        {card ==="avg" && <div className="bg-surface p-4 text-center"><p className="text-ds-micro text-muted">Average Order Value</p><p className="text-3xl font-bold text-accent-400 font-mono mt-1">\u00a3{data.avgOrder.toLocaleString()}</p><p className="text-ds-micro text-faint mt-2">Based on {data.accepted.length} fulfilled POs</p></div>}
       </div>
     </div>
   );
@@ -241,7 +241,7 @@ function DrillModal({ card, onClose, data, onNavigate }: {
 const CHART_TT = {
   background: 'var(--mr-surface-overlay)',
   border: '1px solid var(--mr-hairline)',
-  borderRadius: '8px',
+  borderRadius: '0px',
   fontSize: '11px',
   color: 'var(--mr-text)',
 };

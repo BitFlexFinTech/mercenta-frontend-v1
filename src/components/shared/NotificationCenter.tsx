@@ -72,7 +72,7 @@ function useTenantScope(): string | null {
 
 export interface NotificationItem {
   id: string;
-  kind: 'po' | 'contract' | 'compliance' | 'deduction' | 'score' | 'submission' | 'shipment' | 'commerce' | 'work' | 'documents';
+  kind: 'po' |'contract' |'compliance' |'deduction' |'score' |'submission' |'shipment' |'commerce' |'work' |'documents';
   title: string;
   detail: string;
   /**
@@ -82,7 +82,7 @@ export interface NotificationItem {
    * and which could not be used, with its reason). Absent = no second line.
    */
   meta?: string;
-  severity: 'high' | 'medium';
+  severity: 'high' |'medium';
   /**
    * §BATCH 7 (Part 4.1a) — WHERE THIS NOTICE LEADS: the RECORD it is about.
    *
@@ -130,10 +130,10 @@ function useNotifications(): NotificationItem[] {
          */
         .filter((p) => poAcknowledgementWindow(p).inQueue)
         .map((p) => ({
-          id: `po-${p.id}`,
+          id:`po-${p.id}`,
           kind: 'po' as const,
-          title: `PO ${p.poNumber} awaiting action`,
-          detail: `${brandName(p.brandId)} · £${p.poValue.toLocaleString()} · ${p.status.replace(/_/g, ' ')}`,
+          title:`PO ${p.poNumber} awaiting action`,
+          detail:`${brandName(p.brandId)} · £${p.poValue.toLocaleString()} · ${p.status.replace(/_/g,'')}`,
           severity: 'high' as const,
           record: { kind: 'po', view: poTarget, id: p.poNumber },
         }))
@@ -144,10 +144,10 @@ function useNotifications(): NotificationItem[] {
         ? pos
             .filter((p) => p.acknowledgedAt && ['accepted', 'ready_to_fulfil'].includes(p.status))
             .map((p) => ({
-              id: `po-ack-${p.id}`,
+              id:`po-ack-${p.id}`,
               kind: 'po' as const,
-              title: `PO ${p.poNumber} acknowledged by brand`,
-              detail: `${brandName(p.brandId)} · £${p.poValue.toLocaleString()} · lines: ${p.lineItems.filter((l) => l.ackStatus === 'accepted' || l.ackStatus === 'backordered').length}/${p.lineItems.length} accepted`,
+              title:`PO ${p.poNumber} acknowledged by brand`,
+              detail:`${brandName(p.brandId)} · £${p.poValue.toLocaleString()} · lines: ${p.lineItems.filter((l) => l.ackStatus === 'accepted' || l.ackStatus === 'backordered').length}/${p.lineItems.length} accepted`,
               severity: 'medium' as const,
               record: { kind: 'po', view: poTarget, id: p.poNumber },
             }))
@@ -157,10 +157,10 @@ function useNotifications(): NotificationItem[] {
       pos
         .filter((p) => p.status === 'rejected')
         .map((p) => ({
-          id: `po-rej-${p.id}`,
+          id:`po-rej-${p.id}`,
           kind: 'po' as const,
-          title: `PO ${p.poNumber} was REJECTED`,
-          detail: `${brandName(p.brandId)} · £${p.poValue.toLocaleString()} · all lines rejected`,
+          title:`PO ${p.poNumber} was REJECTED`,
+          detail:`${brandName(p.brandId)} · £${p.poValue.toLocaleString()} · all lines rejected`,
           severity: 'high' as const,
           record: { kind: 'po', view: poTarget, id: p.poNumber },
         }))
@@ -170,10 +170,10 @@ function useNotifications(): NotificationItem[] {
         .map((c) => ({ c, urgency: renewalUrgency(c.renewalDate, new Date().toISOString()) }))
         .filter(({ urgency }) => urgency !== 'ok')
         .map(({ c, urgency }) => ({
-          id: `contract-${c.id}`,
+          id:`contract-${c.id}`,
           kind: 'contract' as const,
-          title: `Contract ${c.type.replace(/_/g, ' ')} ${urgency === 'expired' ? 'EXPIRED' : `renews ≤ ${urgency.replace('d', '')} days`}`,
-          detail: `${brandName(c.brandId)} · renews ${c.renewalDate}`,
+          title:`Contract ${c.type.replace(/_/g,'')} ${urgency === 'expired' ? 'EXPIRED' :`renews ≤ ${urgency.replace('d','')} days`}`,
+          detail:`${brandName(c.brandId)} · renews ${c.renewalDate}`,
           severity:
             urgency === 'expired' || urgency === '7d'
               ? ('high' as const)
@@ -201,10 +201,10 @@ function useNotifications(): NotificationItem[] {
         ? scores
             .filter((s) => !s.manualOverride && isBorderline(s.totalScore))
             .map((s) => ({
-              id: `score-${s.brandId}`,
+              id:`score-${s.brandId}`,
               kind: 'score' as const,
-              title: `Fulfillment score borderline (${s.totalScore})`,
-              detail: `${brandName(s.brandId)} · held for manual review`,
+              title:`Fulfillment score borderline (${s.totalScore})`,
+              detail:`${brandName(s.brandId)} · held for manual review`,
               severity: 'medium' as const,
               /** That brand's scorecard row on Fulfillment Track, by brand id. */
               record: { kind: 'score', view: 'fulfillment_track', id: s.brandId },
@@ -232,10 +232,10 @@ function useNotifications(): NotificationItem[] {
         : pos
             .filter(documentsAwaitingDownload)
             .map((p) => ({
-              id: `docs-${p.id}`,
+              id:`docs-${p.id}`,
               kind: 'documents' as const,
-              title: `Shipping documents ready — ${p.poNumber}`,
-              detail: `${brandName(p.brandId)} · download & print before dispatch`,
+              title:`Shipping documents ready — ${p.poNumber}`,
+              detail:`${brandName(p.brandId)} · download & print before dispatch`,
               severity: 'medium' as const,
               /**
                * §BATCH 7 (Part 4.1a) — the record is the PURCHASE ORDER whose
@@ -251,7 +251,7 @@ function useNotificationsRest(brandName: (id: string) => string): NotificationIt
   const tenantId = useTenantScope();
   const { session } = useApp();
   const isBrandSession = session?.tier === 'brand';
-  const shipTarget = isBrandSession ? 'logistics' : 'logistics'; // both brand+admin use 'logistics' view
+  const shipTarget = isBrandSession ? 'logistics' : 'logistics'; // both brand+admin use'logistics' view
   /** §Phase E5 (G7) — where the operational commerce surface lives per session. */
   const commerceTarget = isBrandSession ? 'purchase_orders' : 'retail_pipeline';
   /**
@@ -273,7 +273,7 @@ function useNotificationsRest(brandName: (id: string) => string): NotificationIt
   const shipments = inScope(useShipmentsAll().data?.data ?? []);
 
   /* §Sprint — the canonical work layer, scoped by the session's own tier. */
-  const workScope: 'admin' | 'brand' = isBrandSession ? 'brand' : 'admin';
+  const workScope: 'admin' |'brand' = isBrandSession ? 'brand' : 'admin';
   const workItems = useWorkItems(workScope, tenantId);
 
   /**
@@ -326,10 +326,10 @@ function useNotificationsRest(brandName: (id: string) => string): NotificationIt
       submissions
         .filter((s) => s.status === 'rejected')
         .map((s) => ({
-          id: `sub-${s.id}`,
+          id:`sub-${s.id}`,
           kind: 'submission' as const,
           title: 'Rejected catalog submission needs human',
-          detail: `${s.productName} · ${s.rejectionReason ?? 'no reason recorded'}`,
+          detail:`${s.productName} · ${s.rejectionReason ?? 'no reason recorded'}`,
           severity: 'medium' as const,
           /**
            * §BATCH 7 (Part 4.1a) — was one of the five that did NOTHING. The
@@ -343,12 +343,12 @@ function useNotificationsRest(brandName: (id: string) => string): NotificationIt
       deductions
         .filter((d) => d.status === 'open' || d.status === 'disputed')
         .map((d) => ({
-          id: `ded-${d.id}`,
+          id:`ded-${d.id}`,
           kind: 'deduction' as const,
-          title: `Deduction −£${d.amountGbp.toFixed(2)} ${d.status}`,
+          title:`Deduction −£${d.amountGbp.toFixed(2)} ${d.status}`,
           // §Phase E6 (G4) — truthful provenance from the canonical `Deduction`
           // flag (never inferred from text). Non-simulated rows are unchanged.
-          detail: `${brandName(d.brandId)} · ${d.purchaseOrderId} · ${d.reason}${d.simulated ? ' · (sim)' : ''}`,
+          detail:`${brandName(d.brandId)} · ${d.purchaseOrderId} · ${d.reason}${d.simulated ? ' · (sim)' :''}`,
           severity: d.status === 'open' ? ('high' as const) : ('medium' as const),
           /**
            * §BATCH 7 (Part 4.1a) — was one of the five that did NOTHING. The
@@ -362,9 +362,9 @@ function useNotificationsRest(brandName: (id: string) => string): NotificationIt
       complianceDocs
         .filter((d) => d.status === 'under_review' || d.status === 'uploaded')
         .map((d) => ({
-          id: `comp-${d.id}`,
+          id:`comp-${d.id}`,
           kind: 'compliance' as const,
-          title: `Compliance doc awaiting review (${d.type.replace(/_/g, ' ')})`,
+          title:`Compliance doc awaiting review (${d.type.replace(/_/g,'')})`,
           detail: brandName(d.brandId),
           severity: 'medium' as const,
           /**
@@ -382,10 +382,10 @@ function useNotificationsRest(brandName: (id: string) => string): NotificationIt
         ? shipments
             .filter((s) => s.status === 'factory_intake' || s.status === 'sea_transit')
             .map((s) => ({
-              id: `ship-${s.id}`,
+              id:`ship-${s.id}`,
               kind: 'shipment' as const,
-              title: `ASN filed for ${s.poNumber}`,
-              detail: `${brandName(s.brandId)} · ${s.carrier} · ${s.status.replace(/_/g, ' ')} · £${s.value.toLocaleString()}`,
+              title:`ASN filed for ${s.poNumber}`,
+              detail:`${brandName(s.brandId)} · ${s.carrier} · ${s.status.replace(/_/g,'')} · £${s.value.toLocaleString()}`,
               severity: 'medium' as const,
               /** The consignment itself, opened in the Logistics Hub inspector. */
               record: { kind: 'shipment', view: shipTarget, id: s.id },
@@ -396,10 +396,10 @@ function useNotificationsRest(brandName: (id: string) => string): NotificationIt
       commerceInvoices
         .filter((i) => i.status === 'issued' && !paidInvoiceIds.has(i.id))
         .map((i) => ({
-          id: `commerce-pay-${i.id}`,
+          id:`commerce-pay-${i.id}`,
           kind: 'commerce' as const,
-          title: `Simulated invoice ${i.number} awaiting payment`,
-          detail: `${brandName(i.brandId)} · £${i.subtotalGbp.toFixed(2)} · (sim) — no live payment provider contacted`,
+          title:`Simulated invoice ${i.number} awaiting payment`,
+          detail:`${brandName(i.brandId)} · £${i.subtotalGbp.toFixed(2)} · (sim) — no live payment provider contacted`,
           severity: 'medium' as const,
           /** The invoice record itself, on the surface that lists receivables. */
           record: isBrandSession
@@ -419,10 +419,10 @@ function useNotificationsRest(brandName: (id: string) => string): NotificationIt
       simulatedPos
         .filter((p) => p.status === 'delivered' && !invoicedPoIds.has(p.id))
         .map((p) => ({
-          id: `commerce-inv-${p.id}`,
+          id:`commerce-inv-${p.id}`,
           kind: 'commerce' as const,
-          title: `Simulated PO ${p.poNumber} delivered — invoice outstanding`,
-          detail: `${brandName(p.brandId)} · £${p.poValue.toFixed(2)} · (sim)`,
+          title:`Simulated PO ${p.poNumber} delivered — invoice outstanding`,
+          detail:`${brandName(p.brandId)} · £${p.poValue.toFixed(2)} · (sim)`,
           severity: 'medium' as const,
           /** The purchase order the outstanding invoice was raised against. */
           record: { kind: 'po', view: commerceTarget, id: p.poNumber },
@@ -440,10 +440,10 @@ function useNotificationsRest(brandName: (id: string) => string): NotificationIt
       workItems
         .filter((w) => WORK_NOTIFY_SOURCES.has(w.source))
         .map((w) => ({
-          id: `work-${w.id}`,
+          id:`work-${w.id}`,
           kind: 'work' as const,
           title: w.title,
-          detail: `${w.detail} · ${WORK_SOURCE_LABELS[w.source]}${w.dueDate ? ` · due ${w.dueDate}` : ''}`,
+          detail:`${w.detail} · ${WORK_SOURCE_LABELS[w.source]}${w.dueDate ?`· due ${w.dueDate}`:''}`,
           severity: w.priority === 'critical' ? ('high' as const) : ('medium' as const),
           /** The work item itself — the work workspace opens its drawer. */
           record: { kind: 'work', view: 'work', id: w.id },
@@ -467,7 +467,7 @@ function useNotificationsRest(brandName: (id: string) => string): NotificationIt
         id: view.delivery.id,
         kind: 'po' as const,
         title: view.delivery.subject,
-        detail: `${brandName(view.delivery.brandId)} · ${PO_ACK_CHANNEL_LABELS[view.delivery.channel]} · ${view.delivery.stage}h reminder · sent by Mercenta`,
+        detail:`${brandName(view.delivery.brandId)} · ${PO_ACK_CHANNEL_LABELS[view.delivery.channel]} · ${view.delivery.stage}h reminder · sent by Mercenta`,
         meta: poAckReminderChannelDetail(view),
         severity: view.delivery.finalStage ? ('high' as const) : ('medium' as const),
         /**
@@ -563,14 +563,14 @@ export function NotificationCenter({ onNavigate }: { onNavigate?: (view: string)
 
   const ariaSummary = items.length === 0
     ? 'Notifications — all clear'
-    : `Notifications — ${highCount} critical, ${mediumCount} follow-up`;
+    :`Notifications — ${highCount} critical, ${mediumCount} follow-up`;
 
   return (
     <div className="relative" data-testid="notification-center">
       <button
         type="button"
         className={cn(
-          'relative flex h-9 w-9 items-center justify-center rounded-ds-md transition-colors hover:bg-tint',
+          'relative flex h-9 w-9 items-center justify-center transition-colors hover:bg-tint',
           items.length === 0
             ? 'text-muted hover:text-strong'
             : highCount > 0
@@ -586,7 +586,7 @@ export function NotificationCenter({ onNavigate }: { onNavigate?: (view: string)
         {items.length > 0 && (
           <span
             className={cn(
-              'absolute -top-0.5 -right-0.5 min-w-[14px] h-[14px] rounded-full text-ds-micro font-bold flex items-center justify-center px-0.5',
+              'absolute -top-0.5 -right-0.5 min-w-[14px] h-[14px] text-ds-micro font-bold flex items-center justify-center px-0.5',
               highCount > 0 ? 'bg-state-danger text-strong' : 'bg-state-warning text-on-fill'
             )}
           >
@@ -602,13 +602,13 @@ export function NotificationCenter({ onNavigate }: { onNavigate?: (view: string)
             id="notification-panel"
             role="dialog"
             aria-label={ariaSummary}
-            className="ds-card absolute right-0 top-9 z-50 w-[380px] overflow-hidden rounded-ds-lg border bg-surface shadow-ds-overlay"
+            className="ds-card absolute right-0 top-9 z-50 w-[380px] overflow-hidden border bg-surface shadow-ds-overlay"
           >
             <div className="flex items-center justify-between px-4 py-3 border-b border-hairline">
               <span className="text-xs font-semibold text-strong">Needs attention</span>
               <span
                 className={cn(
-                  'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-ds-micro font-medium border',
+                  'inline-flex items-center gap-1 px-2 py-0.5 text-ds-micro font-medium border',
                   items.length === 0
                     ? 'bg-state-success/10 border-state-success/20 text-state-success'
                     : highCount > 0
@@ -618,7 +618,7 @@ export function NotificationCenter({ onNavigate }: { onNavigate?: (view: string)
               >
                 {items.length === 0
                   ? 'All clear'
-                  : `${highCount} critical · ${mediumCount} follow-up`}
+                  :`${highCount} critical · ${mediumCount} follow-up`}
               </span>
             </div>
             <div className="max-h-[420px] overflow-y-auto divide-y divide-hairline-06" data-testid="notification-list">
@@ -652,7 +652,7 @@ export function NotificationCenter({ onNavigate }: { onNavigate?: (view: string)
                     <span
                       aria-hidden="true"
                       className={cn(
-                        'mt-0.5 w-4 h-4 rounded-full flex items-center justify-center',
+                        'mt-0.5 w-4 h-4 flex items-center justify-center',
                         tone === 'critical' ? 'bg-state-danger/10 text-state-danger' : 'bg-state-warning/10 text-state-warning'
                       )}
                     >

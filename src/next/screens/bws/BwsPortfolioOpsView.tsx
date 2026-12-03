@@ -369,14 +369,14 @@ export function BwsPortfolioOpsView({
               <button
                 type="button"
                 onClick={() => onExportCsv('pos')}
-                className="px-3.5 py-2 rounded-md border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
+                className="px-3.5 py-2 border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
               >
                 Export POs CSV
               </button>
               <button
                 type="button"
                 onClick={() => onExportCsv('commissions')}
-                className="px-3.5 py-2 rounded-md bg-zinc-950 text-white text-[12px] font-medium hover:bg-zinc-800"
+                className="px-3.5 py-2 bg-zinc-950 text-white text-[12px] font-medium hover:bg-zinc-800"
               >
                 Export Commissions CSV
               </button>
@@ -385,7 +385,7 @@ export function BwsPortfolioOpsView({
             <button
               type="button"
               onClick={() => onNavigateView('campaign-studio')}
-              className="px-3.5 py-2 rounded-md bg-[#C2410C] text-white text-[12px] font-medium hover:bg-[#9A3412]"
+              className="px-3.5 py-2 bg-[#FF6A00] text-white text-[12px] font-medium hover:bg-[#E55F00]"
             >
               Open Campaign Studio
             </button>
@@ -424,7 +424,7 @@ export function BwsPortfolioOpsView({
                     aria-label="Select partner brand"
                     value={selectedBrandId}
                     onChange={(e) => onSelectBrandId(e.target.value)}
-                    className="px-3 py-1.5 rounded-md border border-zinc-300 bg-white text-[14px] text-zinc-950"
+                    className="px-3 py-1.5 border border-zinc-300 bg-white text-[14px] text-zinc-950"
                   >
                     {brands.map((b) => (
                       <option key={b.id} value={b.id}>
@@ -654,7 +654,7 @@ export function BwsPortfolioOpsView({
                   onSelectDrawerBrand(null);
                   onNavigateView('partner-portal');
                 }}
-                className="px-3.5 py-2 rounded-md bg-zinc-950 text-white text-[12px] font-medium"
+                className="px-3.5 py-2 bg-zinc-950 text-white text-[12px] font-medium"
               >
                 Open in Partner Portal
               </button>
@@ -664,7 +664,7 @@ export function BwsPortfolioOpsView({
                   onSelectDrawerBrand(null);
                   onNavigateView('product-catalogue');
                 }}
-                className="px-3.5 py-2 rounded-md border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900"
+                className="px-3.5 py-2 border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900"
               >
                 View Catalogue
               </button>

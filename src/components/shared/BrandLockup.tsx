@@ -26,7 +26,7 @@ export function BrandLockup({
 }: {
   className?: string;
   alt?: string;
-  variant?: 'dark' | 'light';
+  variant?: 'dark' |'light';
 }) {
   /* §SAFE READ — `useOptionalTheme` returns null outside the provider, so an
      export/harness path cannot crash. The documented default is brand-dark. */
@@ -35,7 +35,7 @@ export function BrandLockup({
   return (
     <img
       src={isDark ? lockupDark : lockupLight}
-      alt={alt ?? `${BRAND_NAME} — Global Brands. UK Distribution. Smarter Growth.`}
+      alt={alt ??`${BRAND_NAME} — Global Brands. UK Distribution. Smarter Growth.`}
       className={className}
     />
   );

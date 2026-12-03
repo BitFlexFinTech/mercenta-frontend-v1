@@ -23,26 +23,26 @@
  * every action carries the exact CTA + destination so the founder never has to
  * hunt for the screen that performs it.
  */
-import { demoApplications } from '@/data/applicationStore';
-import { getLaunchRecords } from '@/data/launchStore';
-import { companyComplianceTasks } from '@/data/companyStore';
-import { googleSetupTasks } from '@/data/googleStore';
-import { getProspects } from '@/data/prospectStore';
-import { FOUNDER_PARTNER_TARGETS, FUNDRAISING_PLAN, partnershipMetrics } from '@/config/partnerships';
-import { LAUNCH_PLATFORMS } from '@/config/launchPlatforms';
-import { TRADE_PROGRAMMES } from '@/lib/intelligence/acquisitionStrategy';
-import { rankOpportunities } from '@/lib/intelligence/opportunityDiscovery';
+import { demoApplications } from'@/data/applicationStore';
+import { getLaunchRecords } from'@/data/launchStore';
+import { companyComplianceTasks } from'@/data/companyStore';
+import { googleSetupTasks } from'@/data/googleStore';
+import { getProspects } from'@/data/prospectStore';
+import { FOUNDER_PARTNER_TARGETS, FUNDRAISING_PLAN, partnershipMetrics } from'@/config/partnerships';
+import { LAUNCH_PLATFORMS } from'@/config/launchPlatforms';
+import { TRADE_PROGRAMMES } from'@/lib/intelligence/acquisitionStrategy';
+import { rankOpportunities } from'@/lib/intelligence/opportunityDiscovery';
 import {
   FOUNDER_FUNDING_OPPORTUNITIES,
   FUNDING_OPPORTUNITY_TYPE_LABELS,
   FUNDING_STAGE_LABELS,
   fundingPipelineSummary,
   getFundingPipeline,
-} from '@/lib/founder/fundingPipeline';
-import { costProtectionState } from '@/lib/costs/usageLog';
-import { operatingCostSummary } from '@/lib/costs/costSummary';
+} from'@/lib/founder/fundingPipeline';
+import { costProtectionState } from'@/lib/costs/usageLog';
+import { operatingCostSummary } from'@/lib/costs/costSummary';
 
-export type CommandBand = 'now' | 'today' | 'week';
+export type CommandBand ='now' |'today' |'week';
 
 /**
  * §28 — the deterministic factors the founder queue ranks on. Declared ONCE so
@@ -51,55 +51,55 @@ export type CommandBand = 'now' | 'today' | 'week';
  * arithmetic over fields the underlying stores already carry.
  */
 export type CommandFactorId =
-  | 'urgency'
-  | 'operational_risk'
-  | 'commercial_potential'
-  | 'po_potential'
-  | 'relationship_readiness'
-  | 'funding_relevance'
-  | 'founder_approval_required'
-  | 'next_action_available';
+  |'urgency'
+  |'operational_risk'
+  |'commercial_potential'
+  |'po_potential'
+  |'relationship_readiness'
+  |'funding_relevance'
+  |'founder_approval_required'
+  |'next_action_available';
 
 export const COMMAND_FACTORS: Record<CommandFactorId, { label: string; max: number; basis: string }> = {
   urgency: {
-    label: 'Urgency',
+    label:'Urgency',
     max: 48,
-    basis: 'Time band (NOW / TODAY / THIS WEEK) + the action priority.',
+    basis:'Time band (NOW / TODAY / THIS WEEK) + the action priority.',
   },
   operational_risk: {
-    label: 'Operational risk',
+    label:'Operational risk',
     max: 12,
-    basis: 'An operational surface (POs, logistics, integrations, compliance) at high or urgent priority.',
+    basis:'An operational surface (POs, logistics, integrations, compliance) at high or urgent priority.',
   },
   commercial_potential: {
-    label: 'Commercial potential',
+    label:'Commercial potential',
     max: 15,
-    basis: 'Canonical opportunity score (0-100) of the stored prospect — an estimate.',
+    basis:'Canonical opportunity score (0-100) of the stored prospect — an estimate.',
   },
   po_potential: {
-    label: 'PO potential',
+    label:'PO potential',
     max: 15,
-    basis: 'Canonical estimated PO potential per month for that opportunity — an estimate.',
+    basis:'Canonical estimated PO potential per month for that opportunity — an estimate.',
   },
   relationship_readiness: {
-    label: 'Relationship readiness',
+    label:'Relationship readiness',
     max: 8,
-    basis: 'Partner/route pipeline stage (a route with nothing started needs the founder first).',
+    basis:'Partner/route pipeline stage (a route with nothing started needs the founder first).',
   },
   funding_relevance: {
-    label: 'Funding relevance',
+    label:'Funding relevance',
     max: 12,
-    basis: 'Funding-pipeline stage (a route near review/submission is worth more of the founder’s day).',
+    basis:'Funding-pipeline stage (a route near review/submission is worth more of the founder’s day).',
   },
   founder_approval_required: {
-    label: 'Founder approval required',
+    label:'Founder approval required',
     max: 12,
-    basis: 'A recorded approval is the gate that unblocks the next stage.',
+    basis:'A recorded approval is the gate that unblocks the next stage.',
   },
   next_action_available: {
-    label: 'Next action available',
+    label:'Next action available',
     max: 5,
-    basis: 'A real CTA with a valid destination exists for this item.',
+    basis:'A real CTA with a valid destination exists for this item.',
   },
 };
 
@@ -124,7 +124,7 @@ export interface CommandWhy {
 export interface CommandAction {
   id: string;
   band: CommandBand;
-  priority: 'urgent' | 'high' | 'normal';
+  priority:'urgent' |'high' |'normal';
   title: string;
   detail: string;
   /** The exact next action, e.g. "Approve outreach". */
@@ -145,7 +145,7 @@ export interface CommandAction {
   signals?: {
     commercialPotential?: number;
     poPotentialGbp?: number;
-    relationshipStage?: 'not_approached' | 'approached' | 'in_discussion' | 'agreed';
+    relationshipStage?:'not_approached' |'approached' |'in_discussion' |'agreed';
     fundingStage?: string;
     approvalRequired?: boolean;
   };
@@ -156,7 +156,7 @@ export interface CommandAction {
 }
 
 export interface CommandSection {
-  id: 'opportunities' | 'fundraising' | 'operations' | 'finance' | 'ai_cost';
+  id:'opportunities' |'fundraising' |'operations' |'finance' |'ai_cost';
   label: string;
   description: string;
   actions: CommandAction[];
@@ -190,9 +190,9 @@ function byPriority(a: CommandAction, b: CommandAction): number {
 const BAND_URGENCY: Record<CommandBand, number> = { now: 30, today: 16, week: 6 };
 const PRIORITY_URGENCY: Record<CommandAction['priority'], number> = { urgent: 18, high: 9, normal: 3 };
 /** Surfaces where a non-normal action is an operational risk, not just work. */
-const OPERATIONAL_VIEWS: readonly string[] = ['purchase_orders_admin', 'logistics', 'integrations'];
+const OPERATIONAL_VIEWS: readonly string[] = ['purchase_orders_admin','logistics','integrations'];
 
-const RELATIONSHIP_POINTS: Record<'not_approached' | 'approached' | 'in_discussion' | 'agreed', number> = {
+const RELATIONSHIP_POINTS: Record<'not_approached' |'approached' |'in_discussion' |'agreed', number> = {
   not_approached: 8,
   approached: 6,
   in_discussion: 4,
@@ -212,7 +212,7 @@ const FUNDING_POINTS: Record<string, number> = {
   founder_approval: 12,
 };
 
-const humanise = (value: string): string => value.replace(/_/g, ' ');
+const humanise = (value: string): string => value.replace(/_/g,'');
 const gbp = (n: number): string => n.toLocaleString('en-GB', { maximumFractionDigits: 2 });
 
 /**
@@ -233,23 +233,23 @@ function commandWhy(a: CommandAction): CommandWhy {
     Math.min(COMMAND_FACTORS.urgency.max, BAND_URGENCY[a.band] + PRIORITY_URGENCY[a.priority])
   );
 
-  if (OPERATIONAL_VIEWS.includes(a.navView) && a.priority !== 'normal') {
+  if (OPERATIONAL_VIEWS.includes(a.navView) && a.priority !=='normal') {
     factor(
       'operational_risk',
       `${a.category ?? a.navView} at ${a.priority} priority`,
-      a.priority === 'urgent' ? COMMAND_FACTORS.operational_risk.max : 6
+      a.priority ==='urgent' ? COMMAND_FACTORS.operational_risk.max : 6
     );
   }
 
-  if (a.category === 'Compliance' && a.priority !== 'normal') {
+  if (a.category ==='Compliance' && a.priority !=='normal') {
     factor(
       'operational_risk',
-      a.dueDate ? `compliance deadline ${a.dueDate}` : 'compliance deadline on record',
-      a.priority === 'urgent' ? COMMAND_FACTORS.operational_risk.max : 6
+      a.dueDate ?`compliance deadline ${a.dueDate}`:'compliance deadline on record',
+      a.priority ==='urgent' ? COMMAND_FACTORS.operational_risk.max : 6
     );
   }
 
-  if (typeof a.signals?.commercialPotential === 'number') {
+  if (typeof a.signals?.commercialPotential ==='number') {
     const bounded = Math.max(0, Math.min(100, a.signals.commercialPotential));
     factor(
       'commercial_potential',
@@ -258,14 +258,14 @@ function commandWhy(a: CommandAction): CommandWhy {
     );
   }
 
-  if (typeof a.signals?.poPotentialGbp === 'number' && a.signals.poPotentialGbp > 0) {
+  if (typeof a.signals?.poPotentialGbp ==='number' && a.signals.poPotentialGbp > 0) {
     const v = a.signals.poPotentialGbp;
     factor(
       'po_potential',
       `£${gbp(v)} estimated PO potential/month (canonical derivation — an estimate)`,
       v >= 5000 ? COMMAND_FACTORS.po_potential.max : v >= 1000 ? 10 : 5
     );
-  } else if (typeof a.valueGbp === 'number' && a.valueGbp > 0) {
+  } else if (typeof a.valueGbp ==='number' && a.valueGbp > 0) {
     const v = a.valueGbp;
     factor(
       'po_potential',
@@ -300,12 +300,12 @@ function commandWhy(a: CommandAction): CommandWhy {
 
   factor(
     'next_action_available',
-    `"${a.cta}" → ${a.navView}${a.navTab ? ` → tab ${a.navTab}` : ''}`,
+    `"${a.cta}" → ${a.navView}${a.navTab ?`→ tab ${a.navTab}`:''}`,
     a.cta.length > 3 && a.navView.length > 3 ? COMMAND_FACTORS.next_action_available.max : 0
   );
 
   const score = factors.reduce((n, f) => n + f.points, 0);
-  return { factors, score, summary: factors.map((f) => `${f.label} ${f.points}`).join(' + ') + ` = ${score}` };
+  return { factors, score, summary: factors.map((f) =>`${f.label} ${f.points}`).join(' +') +`= ${score}`};
 }
 
 /**
@@ -347,61 +347,61 @@ export function buildCommandCentre(input: CommandCentreInput = {}): CommandCentr
   for (const t of companyComplianceTasks(now)) {
     const priority = t.priority;
     actions.push({
-      id: `company-${t.id}`,
-      band: priority === 'urgent' ? 'now' : priority === 'high' ? 'today' : 'week',
+      id:`company-${t.id}`,
+      band: priority ==='urgent' ?'now' : priority ==='high' ?'today' :'week',
       priority,
       title: t.title,
       detail: t.detail,
       cta: t.cta,
-      navView: 'super_admin',
-      navTab: 'company',
+      navView:'super_admin',
+      navTab:'company',
       dueDate: t.dueDate,
-      category: 'Compliance',
+      category:'Compliance',
     });
   }
 
   /* ── Google setup (googleStore) ──────────────────────────────────────── */
   for (const t of googleSetupTasks()) {
     actions.push({
-      id: `google-${t.id}`,
-      band: t.priority === 'high' ? 'today' : 'week',
-      priority: t.priority === 'high' ? 'high' : 'normal',
+      id:`google-${t.id}`,
+      band: t.priority ==='high' ?'today' :'week',
+      priority: t.priority ==='high' ?'high' :'normal',
       title: t.title,
       detail: t.detail,
       cta: t.cta,
-      navView: 'super_admin',
-      navTab: 'google',
-      category: 'Integrations',
+      navView:'super_admin',
+      navTab:'google',
+      category:'Integrations',
     });
   }
 
   /* ── AI spend protection ────────────────────────────────────────────── */
   const protection = costProtectionState(now);
-  if (protection.state !== 'normal') {
+  if (protection.state !=='normal') {
     actions.push({
-      id: 'ai-cost-protection',
-      band: protection.state === 'exceeded' ? 'now' : 'today',
-      priority: protection.state === 'exceeded' ? 'urgent' : 'high',
-      title: `AI spend ceiling ${protection.state === 'exceeded' ? 'reached' : 'approaching'}`,
+      id:'ai-cost-protection',
+      band: protection.state ==='exceeded' ?'now' :'today',
+      priority: protection.state ==='exceeded' ?'urgent' :'high',
+      title:`AI spend ceiling ${protection.state ==='exceeded' ?'reached' :'approaching'}`,
       detail: protection.reason,
-      cta: 'Review AI cost',
-      navView: 'super_admin',
-      navTab: 'costs',
-      category: 'AI cost',
+      cta:'Review AI cost',
+      navView:'super_admin',
+      navTab:'costs',
+      category:'AI cost',
     });
   }
 
   /* ── integration failures handed in by the shell ─────────────────────── */
   for (const issue of input.integrationIssues ?? []) {
     actions.push({
-      id: `integration-${issue.id}`,
-      band: 'now',
-      priority: 'urgent',
-      title: `${issue.name} reported an error`,
+      id:`integration-${issue.id}`,
+      band:'now',
+      priority:'urgent',
+      title:`${issue.name} reported an error`,
       detail: issue.error,
-      cta: 'Review integration',
-      navView: 'integrations',
-      category: 'Integrations',
+      cta:'Review integration',
+      navView:'integrations',
+      category:'Integrations',
     });
   }
 
@@ -425,16 +425,16 @@ export function buildCommandCentre(input: CommandCentreInput = {}): CommandCentr
    * console no longer emits a duplicate. */
 
   /* ── brand applications awaiting a decision ──────────────────────────── */
-  for (const app of demoApplications.filter((a) => a.status === 'pending')) {
+  for (const app of demoApplications.filter((a) => a.status ==='pending')) {
     actions.push({
-      id: `application-${app.id}`,
-      band: 'today',
-      priority: 'high',
-      title: `Brand application — ${app.companyName}`,
-      detail: `${app.country} · ${app.category} · awaiting a decision.`,
-      cta: 'Review application',
-      navView: 'super_admin',
-      navTab: 'applications',
+      id:`application-${app.id}`,
+      band:'today',
+      priority:'high',
+      title:`Brand application — ${app.companyName}`,
+      detail:`${app.country} · ${app.category} · awaiting a decision.`,
+      cta:'Review application',
+      navView:'super_admin',
+      navTab:'applications',
       region: app.country,
       category: app.category,
     });
@@ -442,37 +442,37 @@ export function buildCommandCentre(input: CommandCentreInput = {}): CommandCentr
 
   /* ── launch centre ───────────────────────────────────────────────────── */
   for (const record of getLaunchRecords()) {
-    if (record.profileStatus === 'submitted') continue;
+    if (record.profileStatus ==='submitted') continue;
     const platform = LAUNCH_PLATFORMS.find((p) => p.id === record.platformId);
     if (!platform) continue;
     actions.push({
-      id: `launch-${record.platformId}`,
-      band: 'week',
-      priority: 'normal',
-      title: `${platform.name}: ${
-        record.profileStatus === 'prepared' ? 'prepared — awaiting submission' : 'profile not prepared'
+      id:`launch-${record.platformId}`,
+      band:'week',
+      priority:'normal',
+      title:`${platform.name}: ${
+        record.profileStatus ==='prepared' ?'prepared — awaiting submission' :'profile not prepared'
       }`,
-      detail: `Account ${record.accountStatus}. Verify the requirements on the platform before submitting.`,
-      cta: record.profileStatus === 'prepared' ? 'Submit or modify' : 'Prepare profile',
-      navView: 'super_admin',
-      navTab: 'launch',
-      category: 'Launch',
+      detail:`Account ${record.accountStatus}. Verify the requirements on the platform before submitting.`,
+      cta: record.profileStatus ==='prepared' ?'Submit or modify' :'Prepare profile',
+      navView:'super_admin',
+      navTab:'launch',
+      category:'Launch',
     });
   }
 
   /* ── partnership / trade targets not yet approached ──────────────────── */
   for (const target of FOUNDER_PARTNER_TARGETS) {
-    if (target.stage !== 'not_approached') continue;
+    if (target.stage !=='not_approached') continue;
     actions.push({
-      id: `partner-${target.id}`,
-      band: 'week',
-      priority: 'normal',
-      title: `Plan the approach — ${target.name}`,
-      detail: `${target.objective} (prospective route — no relationship exists).`,
-      cta: 'Prepare approach',
-      navView: 'partnerships',
+      id:`partner-${target.id}`,
+      band:'week',
+      priority:'normal',
+      title:`Plan the approach — ${target.name}`,
+      detail:`${target.objective} (prospective route — no relationship exists).`,
+      cta:'Prepare approach',
+      navView:'partnerships',
       region: target.market,
-      category: 'Partnerships',
+      category:'Partnerships',
     });
   }
 /* ── §27/§28 — opportunities: canonical PO-potential ranking ──────────── */
@@ -480,18 +480,18 @@ export function buildCommandCentre(input: CommandCentreInput = {}): CommandCentr
   const opportunityActions: CommandAction[] = rankedOpportunities.map((o) => {
     const poPotential = o.estimatedPoPotentialGbp;
     return {
-      id: `prospect-${o.id}`,
-      band: poPotential >= 5000 ? 'today' : 'week',
-      priority: poPotential >= 5000 ? 'high' : 'normal',
-      title: `Opportunity — ${o.brand}`,
-      detail: `Estimated PO potential £${o.estimatedPoPotentialGbp.toLocaleString('en-GB', {
+      id:`prospect-${o.id}`,
+      band: poPotential >= 5000 ?'today' :'week',
+      priority: poPotential >= 5000 ?'high' :'normal',
+      title:`Opportunity — ${o.brand}`,
+      detail:`Estimated PO potential £${o.estimatedPoPotentialGbp.toLocaleString('en-GB', {
         maximumFractionDigits: 2,
       })}/month · opportunity score ${o.opportunityScore} · rank #${o.rank} of the canonical PO-potential ranking · ${o.category} · ${
-        o.geography.countries.join(', ') || 'country not recorded'
+        o.geography.countries.join(',') ||'country not recorded'
       }. ${o.estimateLabel}`,
       cta: o.recommendedCta,
-      navView: 'brand_intelligence',
-      region: o.geography.countries.join(', '),
+      navView:'brand_intelligence',
+      region: o.geography.countries.join(','),
       category: o.category,
       signals: { commercialPotential: o.opportunityScore, poPotentialGbp: poPotential },
     };
@@ -507,21 +507,21 @@ export function buildCommandCentre(input: CommandCentreInput = {}): CommandCentr
   const targetOrder = (t: (typeof FOUNDER_PARTNER_TARGETS)[number]): number =>
     FOUNDER_PARTNER_TARGETS.indexOf(t);
 
-  const bestEmbassy = FOUNDER_PARTNER_TARGETS.filter((t) => t.programme === 'british_embassy')
+  const bestEmbassy = FOUNDER_PARTNER_TARGETS.filter((t) => t.programme ==='british_embassy')
     .map((t) => ({ t, reach: prospectsInMarket(t.market) }))
     .sort((a, b) => b.reach - a.reach || targetOrder(a.t) - targetOrder(b.t))[0];
 
   if (bestEmbassy) {
     actions.push({
-      id: 'relationship-embassy',
-      band: 'week',
-      priority: 'normal',
-      title: `Best embassy introduction route — ${bestEmbassy.t.market}`,
-      detail: `${bestEmbassy.t.objective} ${bestEmbassy.reach} canonical prospect(s) are recorded in that market. This is a prospective route — no relationship exists.`,
-      cta: 'Prepare the approach',
-      navView: 'partnerships',
+      id:'relationship-embassy',
+      band:'week',
+      priority:'normal',
+      title:`Best embassy introduction route — ${bestEmbassy.t.market}`,
+      detail:`${bestEmbassy.t.objective} ${bestEmbassy.reach} canonical prospect(s) are recorded in that market. This is a prospective route — no relationship exists.`,
+      cta:'Prepare the approach',
+      navView:'partnerships',
       region: bestEmbassy.t.market,
-      category: 'Partnerships',
+      category:'Partnerships',
       signals: { relationshipStage: bestEmbassy.t.stage },
     });
   }
@@ -533,33 +533,33 @@ export function buildCommandCentre(input: CommandCentreInput = {}): CommandCentr
   if (bestProgramme) {
     const programme = TRADE_PROGRAMMES[bestProgramme.t.programme!];
     actions.push({
-      id: 'relationship-trade-programme',
-      band: 'week',
-      priority: 'normal',
-      title: `Best trade programme route — ${programme.label}`,
-      detail: `${programme.potentialValue} ${bestProgramme.reach} canonical prospect(s) are tagged to this programme. This is a prospective route — no relationship exists.`,
-      cta: 'Prepare the approach',
-      navView: 'partnerships',
+      id:'relationship-trade-programme',
+      band:'week',
+      priority:'normal',
+      title:`Best trade programme route — ${programme.label}`,
+      detail:`${programme.potentialValue} ${bestProgramme.reach} canonical prospect(s) are tagged to this programme. This is a prospective route — no relationship exists.`,
+      cta:'Prepare the approach',
+      navView:'partnerships',
       region: bestProgramme.t.market,
-      category: 'Partnerships',
+      category:'Partnerships',
       signals: { relationshipStage: bestProgramme.t.stage },
     });
   }
 
   /* The honest gap: no investor target exists yet, so nothing can be ranked. */
   actions.push({
-    id: 'founder-investor-route',
-    band: 'today',
-    priority: 'high',
-    title: `Investor route — ${FUNDRAISING_PLAN.targetGbp.toLocaleString('en-GB', {
-      style: 'currency',
-      currency: 'GBP',
+    id:'founder-investor-route',
+    band:'today',
+    priority:'high',
+    title:`Investor route — ${FUNDRAISING_PLAN.targetGbp.toLocaleString('en-GB', {
+      style:'currency',
+      currency:'GBP',
       maximumFractionDigits: 0,
     })} plan, ${FUNDRAISING_PLAN.committedGbp} committed`,
-    detail: `No investor target is recorded yet, so there is nothing to rank: record the investor routes first. Plan only — no investment has been committed. This is a prospective route — no relationship exists.`,
-    cta: 'Open Partnerships Centre',
-    navView: 'partnerships',
-    category: 'Fundraising',
+    detail:`No investor target is recorded yet, so there is nothing to rank: record the investor routes first. Plan only — no investment has been committed. This is a prospective route — no relationship exists.`,
+    cta:'Open Partnerships Centre',
+    navView:'partnerships',
+    category:'Fundraising',
   });
 
   /* Funding routes: ONE item per real opportunity that still needs the founder. */
@@ -571,16 +571,16 @@ export function buildCommandCentre(input: CommandCentreInput = {}): CommandCentr
     const awaitingApproval = fundingSummary.awaitingFounderApproval.includes(opp.id);
     const needsRecording = fundingSummary.approvedNotYetSubmitted.includes(opp.id);
     actions.push({
-      id: `funding-route-${opp.id}`,
-      band: awaitingApproval || needsRecording ? 'today' : 'week',
-      priority: awaitingApproval || needsRecording ? 'high' : 'normal',
-      title: `${FUNDING_OPPORTUNITY_TYPE_LABELS[opp.opportunityType]} — ${opp.organisation}`,
-      detail: `${opp.geography} · pipeline stage ${FUNDING_STAGE_LABELS[entry.stage]}. Next: ${entry.nextAction} Mercenta submits nothing — verify the current requirements on the programme site.`,
-      cta: awaitingApproval ? 'Review & approve' : needsRecording ? 'Record your submission' : 'Open the pipeline',
-      navView: 'super_admin',
-      navTab: 'grants',
+      id:`funding-route-${opp.id}`,
+      band: awaitingApproval || needsRecording ?'today' :'week',
+      priority: awaitingApproval || needsRecording ?'high' :'normal',
+      title:`${FUNDING_OPPORTUNITY_TYPE_LABELS[opp.opportunityType]} — ${opp.organisation}`,
+      detail:`${opp.geography} · pipeline stage ${FUNDING_STAGE_LABELS[entry.stage]}. Next: ${entry.nextAction} Mercenta submits nothing — verify the current requirements on the programme site.`,
+      cta: awaitingApproval ?'Review & approve' : needsRecording ?'Record your submission' :'Open the pipeline',
+      navView:'super_admin',
+      navTab:'grants',
       region: opp.geography,
-      category: 'Fundraising',
+      category:'Fundraising',
       signals: { fundingStage: entry.stage, approvalRequired: awaitingApproval },
     });
   }
@@ -589,30 +589,30 @@ export function buildCommandCentre(input: CommandCentreInput = {}): CommandCentr
   const costs = operatingCostSummary(now);
   const financeActions: CommandAction[] = [
     {
-      id: 'finance-contribution',
-      band: 'week',
-      priority: 'normal',
-      title: `Gross contribution ${costs.contribution.grossGbp.toLocaleString('en-GB', { style: 'currency', currency: 'GBP' })} (provisional)`,
-      detail: `Monthly cost base £${costs.monthlyTotalGbp.toFixed(2)} against revenue from the canonical stores. Pricing inputs still require founder approval.`,
-      cta: 'Open costs',
-      navView: 'super_admin',
-      navTab: 'costs',
-      category: 'Finance',
+      id:'finance-contribution',
+      band:'week',
+      priority:'normal',
+      title:`Gross contribution ${costs.contribution.grossGbp.toLocaleString('en-GB', { style:'currency', currency:'GBP' })} (provisional)`,
+      detail:`Monthly cost base £${costs.monthlyTotalGbp.toFixed(2)} against revenue from the canonical stores. Pricing inputs still require founder approval.`,
+      cta:'Open costs',
+      navView:'super_admin',
+      navTab:'costs',
+      category:'Finance',
     },
   ];
   actions.push(...financeActions);
 
   /* ── AI cost summary (ranked like everything else the founder sees) ───── */
   const aiCostAction: CommandAction = {
-    id: 'ai-cost-summary',
-    band: protection.state === 'normal' ? 'week' : 'today',
-    priority: protection.state === 'normal' ? 'normal' : 'high',
-    title: `AI usage £${costs.ai.monthlySpendGbp.toFixed(2)} of £${costs.ai.ceilingMonthlyGbp} ceiling (${costs.ai.calls} calls)`,
+    id:'ai-cost-summary',
+    band: protection.state ==='normal' ?'week' :'today',
+    priority: protection.state ==='normal' ?'normal' :'high',
+    title:`AI usage £${costs.ai.monthlySpendGbp.toFixed(2)} of £${costs.ai.ceilingMonthlyGbp} ceiling (${costs.ai.calls} calls)`,
     detail: protection.reason,
-    cta: 'Open AI cost',
-    navView: 'super_admin',
-    navTab: 'costs',
-    category: 'AI cost',
+    cta:'Open AI cost',
+    navView:'super_admin',
+    navTab:'costs',
+    category:'AI cost',
   };
   actions.push(aiCostAction);
 
@@ -620,56 +620,56 @@ export function buildCommandCentre(input: CommandCentreInput = {}): CommandCentr
 
   const sections: CommandSection[] = [
     {
-      id: 'opportunities',
-      label: 'Opportunities',
-      description: 'Highest-potential brands and channels, ranked from the canonical prospect store.',
+      id:'opportunities',
+      label:'Opportunities',
+      description:'Highest-potential brands and channels, ranked from the canonical prospect store.',
       actions: opportunityActions,
     },
     {
-      id: 'fundraising',
-      label: 'Fundraising & partnerships',
-      description: 'Prospective programme and partner routes — no relationship is claimed.',
+      id:'fundraising',
+      label:'Fundraising & partnerships',
+      description:'Prospective programme and partner routes — no relationship is claimed.',
       actions: [
-        ...actions.filter((a) => a.navView === 'partnerships' || a.id.startsWith('funding-route-')),
+        ...actions.filter((a) => a.navView ==='partnerships' || a.id.startsWith('funding-route-')),
         {
-          id: 'fundraising-summary',
-          band: 'week',
-          priority: 'normal',
-          title: `${metrics.targetsTotal - metrics.approached} of ${metrics.targetsTotal} partner routes not yet approached`,
-          detail: 'Fundraising and partnership routes are tracked in the Partnerships Centre.',
-          cta: 'Open Partnerships Centre',
-          navView: 'partnerships',
-          category: 'Fundraising',
+          id:'fundraising-summary',
+          band:'week',
+          priority:'normal',
+          title:`${metrics.targetsTotal - metrics.approached} of ${metrics.targetsTotal} partner routes not yet approached`,
+          detail:'Fundraising and partnership routes are tracked in the Partnerships Centre.',
+          cta:'Open Partnerships Centre',
+          navView:'partnerships',
+          category:'Fundraising',
         },
       ],
     },
     {
-      id: 'operations',
-      label: 'Operations',
-      description: 'POs, shipments and applications that need a decision.',
+      id:'operations',
+      label:'Operations',
+      description:'POs, shipments and applications that need a decision.',
       actions: actions.filter(
-        (a) => ['purchase_orders_admin', 'logistics'].includes(a.navView) || a.navTab === 'applications'
+        (a) => ['purchase_orders_admin','logistics'].includes(a.navView) || a.navTab ==='applications'
       ),
     },
     {
-      id: 'finance',
-      label: 'Finance',
-      description: 'Revenue, cost and contribution position.',
+      id:'finance',
+      label:'Finance',
+      description:'Revenue, cost and contribution position.',
       actions: financeActions,
     },
     {
-      id: 'ai_cost',
-      label: 'AI cost',
-      description: 'Runtime usage, ceilings and the cost-protection state.',
+      id:'ai_cost',
+      label:'AI cost',
+      description:'Runtime usage, ceilings and the cost-protection state.',
       actions: [aiCostAction],
     },
   ];
 
   /* §28 — the same objects get their WHY + rank, then the bands read in rank order. */
   const queue = rankQueue(actions);
-  const nowBand = actions.filter((a) => a.band === 'now').sort(byRank);
-  const todayBand = actions.filter((a) => a.band === 'today').sort(byRank);
-  const weekBand = actions.filter((a) => a.band === 'week').sort(byRank);
+  const nowBand = actions.filter((a) => a.band ==='now').sort(byRank);
+  const todayBand = actions.filter((a) => a.band ==='today').sort(byRank);
+  const weekBand = actions.filter((a) => a.band ==='week').sort(byRank);
 
   return {
     now: nowBand,

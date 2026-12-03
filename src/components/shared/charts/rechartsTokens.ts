@@ -8,9 +8,9 @@
  * axis, stroke width and series palette match the canonical Mercenta chart
  * system exactly. NEW charts must use ./MercentaCharts, never recharts.
  */
-import { useMemo } from 'react';
-import { useTheme } from '@/context/ThemeContext';
-import { THEMES } from '@/config/themes';
+import { useMemo } from'react';
+import { useTheme } from'@/context/ThemeContext';
+import { THEMES } from'@/config/themes';
 
 export function useRechartsTokens() {
   const { theme } = useTheme();
@@ -23,7 +23,7 @@ export function useRechartsTokens() {
       strokeWidth: meta.strokeWidth,
       /** recharts props — the canonical delicate grid. */
       gridProps: {
-        strokeDasharray: '3 3',
+        strokeDasharray:'3 3',
         stroke: meta.grid,
         vertical: false,
       },

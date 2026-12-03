@@ -46,7 +46,7 @@ import {
 } from '@/data/googleStore';
 import { ExternalLink, FolderPlus, Link2, PlayCircle } from 'lucide-react';
 
-const GOOGLE_EDGE_BASE = '/functions/v1/google';
+const GOOGLE_EDGE_BASE ='/functions/v1/google';
 
 export function GoogleSetupWizard() {
   const { session } = useApp();
@@ -65,7 +65,7 @@ export function GoogleSetupWizard() {
   const googleMode = resolveProviderMode(modes, 'google');
   const googleSimulationSafe = isProviderSimulationSafe(googleMode);
   const canRunSetup = googleSimulationSafe || googleMode === 'live';
-  const actorId = 'super-admin:founder';
+  const actorId ='super-admin:founder';
 
   useEffect(() => {
     ensureGoogleStore();
@@ -80,7 +80,7 @@ export function GoogleSetupWizard() {
   /** Record the public client id, then open Google's REAL authorization page. */
   const connectGoogle = () => {
     setMessage('');
-    const clientId = clientIdDraft.trim() || oauth.clientId || '';
+    const clientId = clientIdDraft.trim() || oauth.clientId ||'';
     const saved = setGoogleClientId({ clientId, actorId });
     if (!saved.ok) {
       setMessage(saved.error ?? 'The client id was not recorded.');
@@ -89,8 +89,8 @@ export function GoogleSetupWizard() {
     const params = new URLSearchParams({
       [GOOGLE_OAUTH.clientIdParam]: clientId,
       ...GOOGLE_OAUTH.extraParams,
-      scope: GOOGLE_SCOPES.join(' '),
-      state: `google:${Date.now()}`,
+      scope: GOOGLE_SCOPES.join(''),
+      state:`google:${Date.now()}`,
       redirect_uri: window.location.origin + GOOGLE_OAUTH.redirectPath,
     });
     const popup = window.open(
@@ -113,7 +113,7 @@ export function GoogleSetupWizard() {
         refresh();
         return;
       }
-      recordGoogleCodeReceived({ actorId, codePreview: `${code.slice(0, 6)}…` });
+      recordGoogleCodeReceived({ actorId, codePreview:`${code.slice(0, 6)}…`});
       setMessage(
         'Authorization code received. It is NOT connected yet: the token exchange must run server-side, and no token is ever stored in the browser.'
       );
@@ -141,8 +141,8 @@ export function GoogleSetupWizard() {
       const saved = saveGoogleSetupRun({ steps, mode: mode === 'real' ? 'live' : 'simulation', actorId });
       setMessage(
         mode === 'real'
-          ? `Live run complete: ${saved.created}/${saved.steps.length} items created.`
-          : `SIMULATED run complete: ${saved.created}/${saved.steps.length} items created in the simulated Drive. Nothing was created in Google.`
+          ?`Live run complete: ${saved.created}/${saved.steps.length} items created.`
+          :`SIMULATED run complete: ${saved.created}/${saved.steps.length} items created in the simulated Drive. Nothing was created in Google.`
       );
     } catch (err) {
       setMessage(err instanceof Error ? err.message : 'The Google workspace setup failed.');
@@ -185,19 +185,19 @@ const capabilitySteps = run?.steps.filter((s) => s.capabilityTest) ?? [];
           </Badge>
         </div>
         <div className="grid gap-2 sm:grid-cols-4 mt-4 text-ds-label">
-          <div className="rounded-ds-md border border-hairline bg-surface-raised px-2.5 py-2">
+          <div className="border border-hairline bg-surface-raised px-2.5 py-2">
             <p className="text-ds-micro text-muted">Account type</p>
             <p className="text-sm font-bold text-strong">Personal</p>
           </div>
-          <div className="rounded-ds-md border border-hairline bg-surface-raised px-2.5 py-2">
+          <div className="border border-hairline bg-surface-raised px-2.5 py-2">
             <p className="text-ds-micro text-muted">OAuth client id</p>
             <p className="text-sm font-bold text-strong">{oauth.clientId ? 'recorded' : 'not entered'}</p>
           </div>
-          <div className="rounded-ds-md border border-hairline bg-surface-raised px-2.5 py-2">
+          <div className="border border-hairline bg-surface-raised px-2.5 py-2">
             <p className="text-ds-micro text-muted">Connection</p>
             <p className="text-sm font-bold text-strong" data-testid="google-connection-state">{oauth.state}</p>
           </div>
-          <div className="rounded-ds-md border border-hairline bg-surface-raised px-2.5 py-2">
+          <div className="border border-hairline bg-surface-raised px-2.5 py-2">
             <p className="text-ds-micro text-muted">Audit entries</p>
             <p className="text-sm font-bold text-strong">{auditCount}</p>
           </div>
@@ -216,7 +216,7 @@ const capabilitySteps = run?.steps.filter((s) => s.capabilityTest) ?? [];
         <div className="grid gap-2 sm:grid-cols-2">
           <Input
             label={GOOGLE_OAUTH.clientIdLabel}
-            value={clientIdDraft || oauth.clientId || ''}
+            value={clientIdDraft || oauth.clientId ||''}
             onChange={(e) => setClientIdDraft(e.target.value)}
             placeholder="xxxxxxxx.apps.googleusercontent.com"
           />
@@ -289,30 +289,30 @@ const capabilitySteps = run?.steps.filter((s) => s.capabilityTest) ?? [];
               ? googleSimulationSafe
                 ? 'Runs against the SIMULATED Google client — nothing is created in Google.'
                 : 'Runs against the connected Google APIs.'
-              : `Google resolves '${String(googleMode)}' — not simulation-safe and not live, so setup is blocked.`}
+              :`Google resolves'${String(googleMode)}' — not simulation-safe and not live, so setup is blocked.`}
           </span>
         </div>
 
         {run ? (
           <div className="mt-3">
             <div className="grid gap-2 sm:grid-cols-4 text-ds-label">
-              <div className="rounded-ds-md border border-hairline bg-surface-raised px-2.5 py-2">
+              <div className="border border-hairline bg-surface-raised px-2.5 py-2">
                 <p className="text-ds-micro text-muted">Created</p>
                 <p className="text-sm font-bold text-strong" data-testid="google-run-created">
                   {run.created}/{run.steps.length}
                 </p>
               </div>
-              <div className="rounded-ds-md border border-hairline bg-surface-raised px-2.5 py-2">
+              <div className="border border-hairline bg-surface-raised px-2.5 py-2">
                 <p className="text-ds-micro text-muted">Failed</p>
                 <p className="text-sm font-bold text-strong">{run.failed}</p>
               </div>
-              <div className="rounded-ds-md border border-hairline bg-surface-raised px-2.5 py-2">
+              <div className="border border-hairline bg-surface-raised px-2.5 py-2">
                 <p className="text-ds-micro text-muted">Capability tests</p>
                 <p className="text-sm font-bold text-strong">
                   {run.capabilityTestsPassed}/{run.capabilityTestsTotal}
                 </p>
               </div>
-              <div className="rounded-ds-md border border-hairline bg-surface-raised px-2.5 py-2">
+              <div className="border border-hairline bg-surface-raised px-2.5 py-2">
                 <p className="text-ds-micro text-muted">Mode</p>
                 <p className="text-sm font-bold text-strong" data-testid="google-run-mode">
                   {run.mode}
@@ -321,17 +321,17 @@ const capabilitySteps = run?.steps.filter((s) => s.capabilityTest) ?? [];
             </div>
             <p className="text-ds-micro text-muted mt-2">
               Last run {new Date(run.ranAt).toLocaleString()} · {run.skipped} skipped
-              {run.mode === 'simulation' ? ' · SIMULATED — no Google file was created' : ''}
+              {run.mode === 'simulation' ? ' · SIMULATED — no Google file was created' :''}
             </p>
             <ul className="mt-3 space-y-1 max-h-72 overflow-y-auto" data-testid="google-setup-steps">
               {run.steps.map((s) => (
                 <li
                   key={s.itemId}
-                  className="flex items-center justify-between gap-2 rounded-ds-md border border-hairline bg-surface-raised px-2.5 py-1.5"
+                  className="flex items-center justify-between gap-2 border border-hairline bg-surface-raised px-2.5 py-1.5"
                   data-testid="google-setup-step"
                 >
                   <span className="text-ds-label text-strong">
-                    {s.name} <span className="text-faint">· {s.kind}{s.capabilityTest ? ' · capability test' : ''}</span>
+                    {s.name} <span className="text-faint">· {s.kind}{s.capabilityTest ? ' · capability test' :''}</span>
                   </span>
                   <span className="flex items-center gap-2">
                     {s.attempts > 1 && <span className="text-ds-micro text-faint">retried</span>}
@@ -355,7 +355,7 @@ const capabilitySteps = run?.steps.filter((s) => s.capabilityTest) ?? [];
             </ul>
             {capabilitySteps.length > 0 && (
               <p className="text-ds-micro text-muted mt-2">
-                Capability proof: {capabilitySteps.map((s) => s.kind).join(' · ')}
+                Capability proof: {capabilitySteps.map((s) => s.kind).join(' ·')}
               </p>
             )}
           </div>
@@ -373,8 +373,8 @@ const capabilitySteps = run?.steps.filter((s) => s.capabilityTest) ?? [];
           <ul className="mt-2 space-y-0.5">
             {GOOGLE_WORKSPACE_PLAN.map((p) => (
               <li key={p.id} className="text-ds-micro text-muted">
-                {p.kind === 'folder' ? '📁' : p.kind === 'sheet' ? '📊' : p.kind === 'doc' ? '📄' : p.kind === 'slides' ? '🖼' : '📅'}{' '}
-                {p.parent ? `${p.parent} / ` : ''}
+                {p.kind === 'folder' ? '📁' : p.kind === 'sheet' ? '📊' : p.kind === 'doc' ? '📄' : p.kind === 'slides' ? '🖼' : '📅'}{''}
+                {p.parent ?`${p.parent} /`:''}
                 {p.name} — {p.purpose}
               </li>
             ))}

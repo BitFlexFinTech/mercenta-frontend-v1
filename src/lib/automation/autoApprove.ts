@@ -10,13 +10,13 @@
  *      human review (batched into the digest).
  */
 
-import { isBorderline, assignTrack, type FulfillmentScoreLike } from './scoringBridge';
+import { isBorderline, assignTrack, type FulfillmentScoreLike } from'./scoringBridge';
 
 export const AUTO_APPROVE_THRESHOLD_GBP =
   // Re-exported placeholder — single source stays in config/commercial.ts.
   10_000;
 
-export type CommissionStatus = 'accrued' | 'invoiced' | 'paid';
+export type CommissionStatus ='accrued' |'invoiced' |'paid';
 
 export interface AutoApprovalDecision {
   autoApproved: boolean;
@@ -28,19 +28,19 @@ export function shouldAutoApproveCommission(commissionAmountGbp: number): AutoAp
   if (commissionAmountGbp < AUTO_APPROVE_THRESHOLD_GBP) {
     return {
       autoApproved: true,
-      reason: `commission £${commissionAmountGbp.toFixed(2)} below £${AUTO_APPROVE_THRESHOLD_GBP.toLocaleString()} auto-approve threshold`,
+      reason:`commission £${commissionAmountGbp.toFixed(2)} below £${AUTO_APPROVE_THRESHOLD_GBP.toLocaleString()} auto-approve threshold`,
     };
   }
   return {
     autoApproved: false,
-    reason: `commission £${commissionAmountGbp.toFixed(2)} at/above threshold — held for admin approval`,
+    reason:`commission £${commissionAmountGbp.toFixed(2)} at/above threshold — held for admin approval`,
   };
 }
 
 export interface TrackAssignment {
   brandId: string;
-  action: 'applied' | 'held_for_review';
-  track?: 'direct_fulfillment' | 'financed' | 'unassigned';
+  action:'applied' |'held_for_review';
+  track?:'direct_fulfillment' |'financed' |'unassigned';
   totalScore: number;
   reason: string;
 }
@@ -55,18 +55,18 @@ export function applyAutoTrackAssignments(
       if (isBorderline(s.totalScore)) {
         return {
           brandId: s.brandId,
-          action: 'held_for_review',
+          action:'held_for_review',
           totalScore: s.totalScore,
-          reason: `score ${s.totalScore} in 55–74 borderline band — held for review`,
+          reason:`score ${s.totalScore} in 55–74 borderline band — held for review`,
         };
       }
       const track = assignTrack(s.totalScore);
       return {
         brandId: s.brandId,
-        action: 'applied',
+        action:'applied',
         track,
         totalScore: s.totalScore,
-        reason: `score ${s.totalScore} outside band — ${track} applied immediately`,
+        reason:`score ${s.totalScore} outside band — ${track} applied immediately`,
       };
     });
 }

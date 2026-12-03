@@ -10,13 +10,13 @@
  * A `mock:` secret ref is never forwarded to a live transport.
  */
 
-import { createDhlClient, type DhlClient, type DhlCredentials, type FetchLike } from './client';
-import { createMockDhlClient } from './mockClient';
-import { isMockDhlSecret } from './transform';
+import { createDhlClient, type DhlClient, type DhlCredentials, type FetchLike } from'./client';
+import { createMockDhlClient } from'./mockClient';
+import { isMockDhlSecret } from'./transform';
 
-export type { DhlClient, DhlMilestone, DhlCredentials } from './client';
-export { MILESTONE_TO_STATUS, milestoneToShipmentStatus, DHL_MOCK_CREDENTIALS } from './transform';
-export { resetMockDhlState, simulateDhlTransientFailure, mockWaybillForReference } from './mockClient';
+export type { DhlClient, DhlMilestone, DhlCredentials } from'./client';
+export { MILESTONE_TO_STATUS, milestoneToShipmentStatus, DHL_MOCK_CREDENTIALS } from'./transform';
+export { resetMockDhlState, simulateDhlTransientFailure, mockWaybillForReference } from'./mockClient';
 
 export interface DhlConnectionInput {
   credentials: DhlCredentials | null;
@@ -24,8 +24,8 @@ export interface DhlConnectionInput {
 }
 
 export function createDhlClientForConnection(input: DhlConnectionInput): {
-  client: Pick<DhlClient, 'createShipment' | 'getShipmentStatus' | 'requestPickup'> | DhlClient;
-  mode: 'real' | 'mock';
+  client: Pick<DhlClient,'createShipment' |'getShipmentStatus' |'requestPickup'> | DhlClient;
+  mode:'real' |'mock';
 } {
   const { credentials, edgeFunctionBase } = input;
   if (
@@ -35,17 +35,17 @@ export function createDhlClientForConnection(input: DhlConnectionInput): {
   ) {
     return {
       client: createDhlClient(() => credentials, edgeFunctionBase),
-      mode: 'real',
+      mode:'real',
     };
   }
-  return { client: createMockDhlClient() as unknown as DhlClient, mode: 'mock' };
+  return { client: createMockDhlClient() as unknown as DhlClient, mode:'mock' };
 }
 
 /** Transport-injectable variant for automated tests. */
 export function createDhlClientForConnectionWithTransport(
   input: DhlConnectionInput,
   transport: FetchLike
-): { client: DhlClient; mode: 'real' | 'mock' } {
+): { client: DhlClient; mode:'real' |'mock' } {
   const { credentials, edgeFunctionBase } = input;
   if (
     credentials &&
@@ -54,8 +54,8 @@ export function createDhlClientForConnectionWithTransport(
   ) {
     return {
       client: createDhlClient(() => credentials, edgeFunctionBase, transport),
-      mode: 'real',
+      mode:'real',
     };
   }
-  return { client: createMockDhlClient() as unknown as DhlClient, mode: 'mock' };
+  return { client: createMockDhlClient() as unknown as DhlClient, mode:'mock' };
 }

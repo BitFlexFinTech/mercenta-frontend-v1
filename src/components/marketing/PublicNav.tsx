@@ -116,9 +116,9 @@ export function PublicNav({ currentPage, onNavigate, onOpenPortal }: PublicNavPr
         </a>
 
         {/* ── Desktop: nine groups, each a real menu ────────────────────────
-            §BATCH 2 (2026-11-21) — the row appears from `xl`, not `lg`. Measured:
+            §BATCH 2 (2026-11-21) — the row appears from`xl`, not`lg`. Measured:
             nine groups plus both utility actions need 1029px, and the 80rem header
-            offers 1062px only at 1280px and above. At `lg` (1024–1279) the row
+            offers 1062px only at 1280px and above. At`lg`(1024–1279) the row
             would overflow again, so the drawer carries the same nine groups there. */}
         <div className="hidden items-center gap-0.5 xl:flex" ref={dropdownRef}>
           {NAV_LINKS.map((item) => {
@@ -144,20 +144,20 @@ export function PublicNav({ currentPage, onNavigate, onOpenPortal }: PublicNavPr
                   /* §BATCH 2 OVERFLOW FIXED AT SOURCE (2026-11-21) — MEASURED, NOT GUESSED.
                      The Concept 3 restyle (mono uppercase, wide tracking) plus the
                      two new header utility actions pushed this row to 1541px against
-                     1062px available inside the 80rem container, so "Partner Login"
+                     1062px available inside the 80rem container, so"Partner Login"
                      sat at x=1360 on a 1280px viewport — OFF-SCREEN and unclickable.
                      Measured fit with the recipe below: 1029px, 33px spare. The row
-                     now appears from `xl` (1280px); below that the drawer carries all
+                     now appears from`xl`(1280px); below that the drawer carries all
                      nine groups. The label uses the NAMED 11px floor (`ds-micro`), not
-                     an arbitrary sub-12px size: `validate-typography-scale` forbids any
+                     an arbitrary sub-12px size:`validate-typography-scale`forbids any
                      arbitrary micro size, and 11px is the scale's readable floor.
                      Tracking is kept wide because that is the approved Concept 3 label
                      treatment. */
-                  className="flex items-center gap-0.5 whitespace-nowrap rounded-ds-sm px-0.5 py-2 font-mono text-ds-micro uppercase tracking-[0.08em] text-[var(--mr-text-muted)] transition-colors hover:text-[var(--mr-text-strong)]"
+                  className="flex items-center gap-0.5 whitespace-nowrap px-0.5 py-2 font-mono text-ds-micro uppercase tracking-[0.08em] text-[var(--mr-text-muted)] transition-colors hover:text-[var(--mr-text-strong)]"
                 >
                   {item.label}
                   <ChevronDown
-                    className={cn('h-2.5 w-2.5 transition-transform', isOpen && 'rotate-180')}
+                    className={cn('h-2.5 w-2.5 transition-transform', isOpen &&'rotate-180')}
                     aria-hidden="true"
                   />
                 </button>
@@ -170,14 +170,14 @@ export function PublicNav({ currentPage, onNavigate, onOpenPortal }: PublicNavPr
                        TRANSLUCENT, blurred treatment (a theme surface at partial
                        opacity over the page behind it), but now reads that
                        surface from the theme token instead of the legacy
-                       `ink` alias. `validate-shared-surfaces` requires both
+                       `ink`alias.`validate-shared-surfaces`requires both
                        properties, so the token form keeps the contract intact. */
                     className="absolute left-0 top-full mt-2 w-64 border border-[var(--mr-hairline)] bg-[var(--mr-surface-overlay)]/95 backdrop-blur-xl py-2 shadow-ds-overlay"
                   >
                     {item.children.map((child, i) => (
                       <a
                         key={child.page}
-                        href={pathForPublicPage(child.page) ?? `/${child.page}`}
+                        href={pathForPublicPage(child.page) ??`/${child.page}`}
                         role="menuitem"
                         ref={(el) => {
                           itemRefs.current[i] = el;
@@ -208,7 +208,7 @@ export function PublicNav({ currentPage, onNavigate, onOpenPortal }: PublicNavPr
               solid accent action (it is the primary conversion for a returning
               partner); Request Partner Access is the quieter secondary action so
               the header keeps one clear hierarchy. Both are rendered as buttons
-              so the keyboard path and the `onOpenPortal` contract are unchanged. */}
+              so the keyboard path and the`onOpenPortal`contract are unchanged. */}
           <button
             onClick={onOpenPortal}
             data-testid={PRE_AUDIT_TESTIDS.headerUtility}
@@ -308,7 +308,7 @@ export function PublicNav({ currentPage, onNavigate, onOpenPortal }: PublicNavPr
               {activeMobile.children.map((child) => (
                 <a
                   key={child.page}
-                  href={pathForPublicPage(child.page) ?? `/${child.page}`}
+                  href={pathForPublicPage(child.page) ??`/${child.page}`}
                   onClick={(e) => {
                     e.preventDefault();
                     handleNav(child.page);

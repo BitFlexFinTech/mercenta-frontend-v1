@@ -53,14 +53,14 @@ import type {
   ChannelPoOrderStatus,
   LineAckStatus,
   PurchaseOrderStatus,
-} from '@/types';
+} from'@/types';
 import {
   CHANNEL_ITEM_CONFIRMATION_STATUSES,
   CHANNEL_PO_ORDER_STATES,
   CHANNEL_PO_ORDER_STATUSES,
-} from '@/types';
-import type { PoChannelState } from '@/config/purchaseOrders';
-import type { ChannelPurchaseOrderStatus } from '@/lib/spapi/client';
+} from'@/types';
+import type { PoChannelState } from'@/config/purchaseOrders';
+import type { ChannelPurchaseOrderStatus } from'@/lib/spapi/client';
 
 /* ══════════════════════════════════════════════════════════════════════════
  * 1. FORWARD — Mercenta's status → the channel's own words
@@ -83,23 +83,23 @@ import type { ChannelPurchaseOrderStatus } from '@/lib/spapi/client';
  * added without a row here fails the typecheck AND the module-load guard below.
  */
 export const PO_CHANNEL_STATE_BY_STATUS: Record<PurchaseOrderStatus, PoChannelState> = {
-  received: 'new',
-  under_review: 'new',
-  accepted: 'acknowledged',
-  ready_to_fulfil: 'acknowledged',
-  shipped: 'acknowledged',
-  rejected: 'closed',
-  delivered: 'closed',
+  received:'new',
+  under_review:'new',
+  accepted:'acknowledged',
+  ready_to_fulfil:'acknowledged',
+  shipped:'acknowledged',
+  rejected:'closed',
+  delivered:'closed',
 };
 
 /** The channel's own `purchaseOrderState` for a normalised channel state. */
 export const CHANNEL_ORDER_STATE_BY_CHANNEL_STATE: Record<
-  Exclude<PoChannelState, 'unknown'>,
+  Exclude<PoChannelState,'unknown'>,
   ChannelPoOrderState
 > = {
-  new: 'New',
-  acknowledged: 'Acknowledged',
-  closed: 'Closed',
+  new:'New',
+  acknowledged:'Acknowledged',
+  closed:'Closed',
 };
 /**
  * THE REVERSE OF `CHANNEL_ORDER_STATE_BY_CHANNEL_STATE`: the raw channel value read
@@ -109,17 +109,17 @@ export const CHANNEL_ORDER_STATE_BY_CHANNEL_STATE: Record<
  */
 export const CHANNEL_STATE_BY_CHANNEL_ORDER_STATE: Record<
   ChannelPoOrderState,
-  Exclude<PoChannelState, 'unknown'>
+  Exclude<PoChannelState,'unknown'>
 > = {
-  New: 'new',
-  Acknowledged: 'acknowledged',
-  Closed: 'closed',
+  New:'new',
+  Acknowledged:'acknowledged',
+  Closed:'closed',
 };
 
 /** The normalised channel position for the channel's own `purchaseOrderState`. */
 export function channelStateForChannelOrderState(
   orderState: ChannelPoOrderState
-): Exclude<PoChannelState, 'unknown'> {
+): Exclude<PoChannelState,'unknown'> {
   return CHANNEL_STATE_BY_CHANNEL_ORDER_STATE[orderState];
 }
 
@@ -127,12 +127,12 @@ export function channelStateForChannelOrderState(
 
 /** The channel's own `purchaseOrderStatus` for a normalised channel state. */
 export const CHANNEL_ORDER_STATUS_BY_CHANNEL_STATE: Record<
-  Exclude<PoChannelState, 'unknown'>,
+  Exclude<PoChannelState,'unknown'>,
   ChannelPoOrderStatus
 > = {
-  new: 'OPEN',
-  acknowledged: 'OPEN',
-  closed: 'CLOSED',
+  new:'OPEN',
+  acknowledged:'OPEN',
+  closed:'CLOSED',
 };
 
 /** The channel's own order values for ONE of Mercenta's lifecycle statuses. */
@@ -152,7 +152,7 @@ export const PO_CHANNEL_ORDER_VOCABULARY_BY_STATUS: Record<
   PoChannelOrderVocabulary
 > = Object.fromEntries(
   (Object.keys(PO_CHANNEL_STATE_BY_STATUS) as PurchaseOrderStatus[]).map((status) => {
-    const state = PO_CHANNEL_STATE_BY_STATUS[status] as Exclude<PoChannelState, 'unknown'>;
+    const state = PO_CHANNEL_STATE_BY_STATUS[status] as Exclude<PoChannelState,'unknown'>;
     return [
       status,
       {
@@ -171,14 +171,14 @@ export const PO_CHANNEL_ORDER_VOCABULARY_BY_STATUS: Record<
  * where the order stands, so no channel action may be derived from it.
  */
 export function channelStateForStatus(status: PurchaseOrderStatus | string): PoChannelState {
-  if (!Object.prototype.hasOwnProperty.call(PO_CHANNEL_STATE_BY_STATUS, status)) return 'unknown';
+  if (!Object.prototype.hasOwnProperty.call(PO_CHANNEL_STATE_BY_STATUS, status)) return'unknown';
   return PO_CHANNEL_STATE_BY_STATUS[status as PurchaseOrderStatus];
 }
 
 /** TRUE when the value is one of Mercenta's declared lifecycle statuses. */
 export function isPurchaseOrderStatus(value: unknown): value is PurchaseOrderStatus {
   return (
-    typeof value === 'string' && Object.prototype.hasOwnProperty.call(PO_CHANNEL_STATE_BY_STATUS, value)
+    typeof value ==='string' && Object.prototype.hasOwnProperty.call(PO_CHANNEL_STATE_BY_STATUS, value)
   );
 }
 
@@ -204,17 +204,17 @@ export function poChannelOrderVocabularyForStatus(
  * from it would be an invention. The caller is told the candidates.
  */
 export const MERCENTA_STATUSES_BY_CHANNEL_STATE: Record<
-  Exclude<PoChannelState, 'unknown'>,
+  Exclude<PoChannelState,'unknown'>,
   readonly PurchaseOrderStatus[]
 > = (() => {
-  const out: Record<Exclude<PoChannelState, 'unknown'>, PurchaseOrderStatus[]> = {
+  const out: Record<Exclude<PoChannelState,'unknown'>, PurchaseOrderStatus[]> = {
     new: [],
     acknowledged: [],
     closed: [],
   };
   for (const status of Object.keys(PO_CHANNEL_STATE_BY_STATUS) as PurchaseOrderStatus[]) {
     const state = PO_CHANNEL_STATE_BY_STATUS[status];
-    if (state !== 'unknown') out[state].push(status);
+    if (state !=='unknown') out[state].push(status);
   }
   return out;
 })();
@@ -222,26 +222,26 @@ export const MERCENTA_STATUSES_BY_CHANNEL_STATE: Record<
 /** The channel's own `purchaseOrderState` values a `purchaseOrderStatus` can accompany. */
 export const CHANNEL_STATES_BY_CHANNEL_ORDER_STATUS: Record<
   ChannelPoOrderStatus,
-  readonly Exclude<PoChannelState, 'unknown'>[]
+  readonly Exclude<PoChannelState,'unknown'>[]
 > = {
   /** `OPEN` covers both the un-acknowledged and the acknowledged position (S4). */
-  OPEN: ['new', 'acknowledged'],
+  OPEN: ['new','acknowledged'],
   CLOSED: ['closed'],
 };
 
 /** TRUE when the value is one of the channel's documented `purchaseOrderState` values. */
 export function isChannelOrderState(value: unknown): value is ChannelPoOrderState {
-  return typeof value === 'string' && (CHANNEL_PO_ORDER_STATES as readonly string[]).includes(value);
+  return typeof value ==='string' && (CHANNEL_PO_ORDER_STATES as readonly string[]).includes(value);
 }
 
 /** TRUE when the value is one of the channel's documented `purchaseOrderStatus` values. */
 export function isChannelOrderStatus(value: unknown): value is ChannelPoOrderStatus {
-  return typeof value === 'string' && (CHANNEL_PO_ORDER_STATUSES as readonly string[]).includes(value);
+  return typeof value ==='string' && (CHANNEL_PO_ORDER_STATUSES as readonly string[]).includes(value);
 }
 
 /** The Mercenta statuses a normalised channel state covers (empty when unknown). */
 export function mercentaStatusesForChannelState(state: PoChannelState): readonly PurchaseOrderStatus[] {
-  if (state === 'unknown' || !(state in MERCENTA_STATUSES_BY_CHANNEL_STATE)) return [];
+  if (state ==='unknown' || !(state in MERCENTA_STATUSES_BY_CHANNEL_STATE)) return [];
   return MERCENTA_STATUSES_BY_CHANNEL_STATE[state];
 }
 
@@ -277,7 +277,7 @@ export interface ChannelOrderReadResolution {
  */
 export function resolveChannelOrderRead(read: ChannelOrderReadInput): ChannelOrderReadResolution {
   const fail = (reason: string): ChannelOrderReadResolution => ({
-    channelState: 'unknown',
+    channelState:'unknown',
     candidates: [],
     resolved: false,
     ambiguous: false,
@@ -293,12 +293,12 @@ export function resolveChannelOrderRead(read: ChannelOrderReadInput): ChannelOrd
     );
   }
 
-  let statesFromState: readonly Exclude<PoChannelState, 'unknown'>[] | null = null;
+  let statesFromState: readonly Exclude<PoChannelState,'unknown'>[] | null = null;
   if (state) {
     if (!isChannelOrderState(state)) {
       return fail(
-        `The channel read reported an undocumented purchaseOrderState "${state}" — it is not one of the declared channel values (${CHANNEL_PO_ORDER_STATES.join(
-          ', '
+        `The channel read reported an undocumented purchaseOrderState"${state}" — it is not one of the declared channel values (${CHANNEL_PO_ORDER_STATES.join(
+          ','
         )}), so no Mercenta status is read from it (fail-closed).`
       );
     }
@@ -311,12 +311,12 @@ export function resolveChannelOrderRead(read: ChannelOrderReadInput): ChannelOrd
     statesFromState = [channelStateForChannelOrderState(state)];
   }
 
-  let statesFromStatus: readonly Exclude<PoChannelState, 'unknown'>[] | null = null;
+  let statesFromStatus: readonly Exclude<PoChannelState,'unknown'>[] | null = null;
   if (status) {
     if (!isChannelOrderStatus(status)) {
       return fail(
-        `The channel read reported an undocumented purchaseOrderStatus "${status}" — it is not one of the declared channel values (${CHANNEL_PO_ORDER_STATUSES.join(
-          ', '
+        `The channel read reported an undocumented purchaseOrderStatus"${status}" — it is not one of the declared channel values (${CHANNEL_PO_ORDER_STATUSES.join(
+          ','
         )}), so no Mercenta status is read from it (fail-closed).`
       );
     }
@@ -327,27 +327,27 @@ export function resolveChannelOrderRead(read: ChannelOrderReadInput): ChannelOrd
     const agreed = statesFromState.filter((s) => statesFromStatus.includes(s));
     if (agreed.length === 0) {
       return fail(
-        `The channel read contradicts itself: purchaseOrderState "${state}" and purchaseOrderStatus "${status}" do not describe the same order position, so no Mercenta status is read from it (fail-closed).`
+        `The channel read contradicts itself: purchaseOrderState"${state}" and purchaseOrderStatus"${status}" do not describe the same order position, so no Mercenta status is read from it (fail-closed).`
       );
     }
     const candidates = agreed.flatMap((s) => MERCENTA_STATUSES_BY_CHANNEL_STATE[s]);
     return {
-      channelState: agreed.length === 1 ? agreed[0] : 'unknown',
+      channelState: agreed.length === 1 ? agreed[0] :'unknown',
       candidates,
       resolved: true,
       ambiguous: candidates.length > 1 || agreed.length > 1,
-      reason: '',
+      reason:'',
     };
   }
 
-  const states = (statesFromState ?? statesFromStatus) as readonly Exclude<PoChannelState, 'unknown'>[];
+  const states = (statesFromState ?? statesFromStatus) as readonly Exclude<PoChannelState,'unknown'>[];
   const candidates = states.flatMap((s) => MERCENTA_STATUSES_BY_CHANNEL_STATE[s]);
   return {
-    channelState: states.length === 1 ? states[0] : 'unknown',
+    channelState: states.length === 1 ? states[0] :'unknown',
     candidates,
     resolved: true,
     ambiguous: candidates.length > 1,
-    reason: '',
+    reason:'',
   };
 }
 
@@ -382,22 +382,22 @@ export const CHANNEL_LINE_VOCABULARY_BY_ACK_STATUS: Record<LineAckStatus, Channe
   unacknowledged: {
     itemConfirmationStatus: null,
     mercentaSubState: false,
-    note: 'No acknowledgement decision has been recorded, so the channel has received no confirmation for this line — nothing is sent, and an empty confirmation is never transmitted as one.',
+    note:'No acknowledgement decision has been recorded, so the channel has received no confirmation for this line — nothing is sent, and an empty confirmation is never transmitted as one.',
   },
   accepted: {
-    itemConfirmationStatus: 'ACCEPTED',
+    itemConfirmationStatus:'ACCEPTED',
     mercentaSubState: false,
-    note: 'The line is accepted at the acknowledged quantity — the channel’s own `ACCEPTED` (S5).',
+    note:'The line is accepted at the acknowledged quantity — the channel’s own`ACCEPTED`(S5).',
   },
   rejected: {
-    itemConfirmationStatus: 'REJECTED',
+    itemConfirmationStatus:'REJECTED',
     mercentaSubState: false,
-    note: 'The line is rejected with a real reason code — the channel’s own `REJECTED` (S5).',
+    note:'The line is rejected with a real reason code — the channel’s own`REJECTED`(S5).',
   },
   backordered: {
-    itemConfirmationStatus: 'ACCEPTED',
+    itemConfirmationStatus:'ACCEPTED',
     mercentaSubState: true,
-    note: 'The channel’s confirmation vocabulary has NO backorder value (S4/S5), but the acknowledgement must cover backordered items too (S2), so the line is confirmed as the channel’s `ACCEPTED` and Mercenta’s own word "backordered" is never put on the wire.',
+    note:'The channel’s confirmation vocabulary has NO backorder value (S4/S5), but the acknowledgement must cover backordered items too (S2), so the line is confirmed as the channel’s`ACCEPTED`and Mercenta’s own word"backordered" is never put on the wire.',
   },
 };
 
@@ -409,12 +409,12 @@ export const CHANNEL_LINE_VOCABULARY_BY_ACK_STATUS: Record<LineAckStatus, Channe
  * why the reverse line map below refuses to read one per-line status from it.
  */
 export const CHANNEL_AGGREGATE_STATUS_BY_DECISION: Record<
-  'accepted' | 'partially_accepted' | 'rejected',
+  'accepted' |'partially_accepted' |'rejected',
   ChannelItemConfirmationStatus
 > = {
-  accepted: 'ACCEPTED',
-  partially_accepted: 'PARTIALLY_ACCEPTED',
-  rejected: 'REJECTED',
+  accepted:'ACCEPTED',
+  partially_accepted:'PARTIALLY_ACCEPTED',
+  rejected:'REJECTED',
 };
 
 /** The channel's per-line confirmation status for a Mercenta line decision. */
@@ -438,8 +438,8 @@ export function channelItemConfirmationStatusFor(
 export function mercentaAckStatusesForChannelConfirmation(
   status: ChannelItemConfirmationStatus
 ): readonly LineAckStatus[] {
-  if (status === 'REJECTED') return ['rejected'];
-  if (status === 'ACCEPTED') return ['accepted', 'backordered'];
+  if (status ==='REJECTED') return ['rejected'];
+  if (status ==='ACCEPTED') return ['accepted','backordered'];
   return [];
 }
 
@@ -448,7 +448,7 @@ export function isChannelItemConfirmationStatus(
   value: unknown
 ): value is ChannelItemConfirmationStatus {
   return (
-    typeof value === 'string' && (CHANNEL_ITEM_CONFIRMATION_STATUSES as readonly string[]).includes(value)
+    typeof value ==='string' && (CHANNEL_ITEM_CONFIRMATION_STATUSES as readonly string[]).includes(value)
   );
 }
 
@@ -468,7 +468,7 @@ export function isChannelItemConfirmationStatus(
  * vocabulary ever changes, the typecheck fails and this table must be corrected
  * rather than silently drifting.
  */
-export type SeamChannelPoStatus = 'open' | 'acknowledged' | 'received' | 'closed' | 'cancelled';
+export type SeamChannelPoStatus ='open' |'acknowledged' |'received' |'closed' |'cancelled';
 
 type SeamStatusIsCanonical = SeamChannelPoStatus extends ChannelPurchaseOrderStatus['status']
   ? ChannelPurchaseOrderStatus['status'] extends SeamChannelPoStatus
@@ -489,16 +489,16 @@ export const SEAM_CHANNEL_STATUS_MAP: Record<
   SeamChannelPoStatus,
   { channelState: PoChannelState; rawOrderStates: readonly ChannelPoOrderState[] }
 > = {
-  open: { channelState: 'new', rawOrderStates: ['New'] },
-  acknowledged: { channelState: 'acknowledged', rawOrderStates: ['Acknowledged'] },
-  received: { channelState: 'closed', rawOrderStates: ['Closed'] },
-  closed: { channelState: 'closed', rawOrderStates: ['Closed'] },
-  cancelled: { channelState: 'closed', rawOrderStates: ['Closed'] },
+  open: { channelState:'new', rawOrderStates: ['New'] },
+  acknowledged: { channelState:'acknowledged', rawOrderStates: ['Acknowledged'] },
+  received: { channelState:'closed', rawOrderStates: ['Closed'] },
+  closed: { channelState:'closed', rawOrderStates: ['Closed'] },
+  cancelled: { channelState:'closed', rawOrderStates: ['Closed'] },
 };
 
 /** The normalised channel state for the seam's own status word (fail closed). */
 export function channelStateForSeamStatus(status: string): PoChannelState {
-  if (!Object.prototype.hasOwnProperty.call(SEAM_CHANNEL_STATUS_MAP, status)) return 'unknown';
+  if (!Object.prototype.hasOwnProperty.call(SEAM_CHANNEL_STATUS_MAP, status)) return'unknown';
   return SEAM_CHANNEL_STATUS_MAP[status as SeamChannelPoStatus].channelState;
 }
 
@@ -520,11 +520,11 @@ export const PO_CHANNEL_VOCABULARY_ATTRIBUTION = {
    * rendered to a user stays channel-neutral, like every other outward-facing
    * value in this platform (`npm run validate:wording`).
    */
-  source: 'S4/S5 — the retail channel’s own vendor retail-procurement developer documentation',
+  source:'S4/S5 — the retail channel’s own vendor retail-procurement developer documentation',
   verifiedAgainstChannel: true,
   attributionNote:
-    'The retail channel’s purchase-order and line statuses are its own vocabulary, documented in its vendor ' +
-    'procurement API. Mercenta translates between that vocabulary and its own internal statuses in ONE place, ' +
+    'The retail channel’s purchase-order and line statuses are its own vocabulary, documented in its vendor' +
+    'procurement API. Mercenta translates between that vocabulary and its own internal statuses in ONE place,' +
     'in both directions, and never sends one side’s word as the other’s.',
 } as const;
 
@@ -542,18 +542,18 @@ export const PO_CHANNEL_VOCABULARY_ATTRIBUTION = {
  */
 for (const status of Object.keys(PO_CHANNEL_STATE_BY_STATUS) as PurchaseOrderStatus[]) {
   const state = PO_CHANNEL_STATE_BY_STATUS[status];
-  if (state === 'unknown') {
+  if (state ==='unknown') {
     throw new Error(
-      `[poChannelVocabulary] Mercenta status "${status}" maps to the channel state "unknown". Every lifecycle ` +
+      `[poChannelVocabulary] Mercenta status"${status}" maps to the channel state"unknown". Every lifecycle`+
         `status must name a real channel position, so no integration has to guess.`
     );
   }
   if (
-    !CHANNEL_ORDER_STATE_BY_CHANNEL_STATE[state as Exclude<PoChannelState, 'unknown'>] ||
-    !CHANNEL_ORDER_STATUS_BY_CHANNEL_STATE[state as Exclude<PoChannelState, 'unknown'>]
+    !CHANNEL_ORDER_STATE_BY_CHANNEL_STATE[state as Exclude<PoChannelState,'unknown'>] ||
+    !CHANNEL_ORDER_STATUS_BY_CHANNEL_STATE[state as Exclude<PoChannelState,'unknown'>]
   ) {
     throw new Error(
-      `[poChannelVocabulary] the channel state "${state}" has no declared purchaseOrderState / ` +
+      `[poChannelVocabulary] the channel state"${state}" has no declared purchaseOrderState /`+
         `purchaseOrderStatus counterpart. Both directions must be declared, or the mapping is one-way.`
     );
   }
@@ -562,7 +562,7 @@ for (const status of Object.keys(PO_CHANNEL_STATE_BY_STATUS) as PurchaseOrderSta
 for (const status of CHANNEL_PO_ORDER_STATUSES) {
   if (!CHANNEL_STATES_BY_CHANNEL_ORDER_STATUS[status]?.length) {
     throw new Error(
-      `[poChannelVocabulary] the channel's purchaseOrderStatus "${status}" resolves to no channel state, so a ` +
+      `[poChannelVocabulary] the channel's purchaseOrderStatus"${status}" resolves to no channel state, so a`+
         `read carrying it could never be interpreted (fail-closed would swallow a real value).`
     );
   }
@@ -572,13 +572,13 @@ for (const ackStatus of Object.keys(CHANNEL_LINE_VOCABULARY_BY_ACK_STATUS) as Li
   const line = CHANNEL_LINE_VOCABULARY_BY_ACK_STATUS[ackStatus];
   if (line.mercentaSubState && line.itemConfirmationStatus === null) {
     throw new Error(
-      `[poChannelVocabulary] line decision "${ackStatus}" is marked as Mercenta's own sub-state but declares no ` +
+      `[poChannelVocabulary] line decision"${ackStatus}" is marked as Mercenta's own sub-state but declares no`+
         `channel confirmation — a sub-state must still be sent to the channel as something.`
     );
   }
   if (line.itemConfirmationStatus !== null && !isChannelItemConfirmationStatus(line.itemConfirmationStatus)) {
     throw new Error(
-      `[poChannelVocabulary] line decision "${ackStatus}" maps to "${line.itemConfirmationStatus}", which is not ` +
+      `[poChannelVocabulary] line decision"${ackStatus}" maps to"${line.itemConfirmationStatus}", which is not`+
         `one of the channel's documented confirmation values — an invented channel word is never sent.`
     );
   }

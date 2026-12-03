@@ -141,7 +141,7 @@ export function BrandDocumentsView({
                   <button
                     type="button"
                     onClick={() => onDownloadAgreement(c)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50 shrink-0"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50 shrink-0"
                   >
                     <Download className="w-3.5 h-3.5" aria-hidden="true" />
                     Download
@@ -152,7 +152,7 @@ export function BrandDocumentsView({
               {remittance && (
                 <div className="flex items-center justify-between gap-3 py-2 text-[12px]">
                   <div className="flex items-center gap-2 min-w-0">
-                    <FileText className="w-4 h-4 text-[#C2410C] shrink-0" aria-hidden="true" />
+                    <FileText className="w-4 h-4 text-[#FF6A00] shrink-0" aria-hidden="true" />
                     <span className="font-medium text-zinc-950 truncate">
                       Remittance {remittance.statementNumber} · Net {formatGbp(remittance.netPaid, 2)}
                     </span>
@@ -160,7 +160,7 @@ export function BrandDocumentsView({
                   <button
                     type="button"
                     onClick={onDownloadRemittance}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50 shrink-0"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50 shrink-0"
                   >
                     <Download className="w-3.5 h-3.5" aria-hidden="true" />
                     Download
@@ -181,7 +181,7 @@ export function BrandDocumentsView({
               <select
                 value={field}
                 onChange={(e) => setField(e.target.value as AccountChangeField)}
-                className="w-full px-2.5 py-1.5 rounded border border-zinc-300 bg-white text-zinc-950"
+                className="w-full px-2.5 py-1.5 border border-zinc-300 bg-white text-zinc-950"
               >
                 {ACCOUNT_CHANGE_FIELDS.map((f) => (
                   <option key={f} value={f}>
@@ -195,7 +195,7 @@ export function BrandDocumentsView({
               <input
                 value={requestedValue}
                 onChange={(e) => setRequestedValue(e.target.value)}
-                className="w-full px-2.5 py-1.5 rounded border border-zinc-300 bg-white text-zinc-950"
+                className="w-full px-2.5 py-1.5 border border-zinc-300 bg-white text-zinc-950"
               />
             </label>
             <label className="block space-y-1">
@@ -204,14 +204,14 @@ export function BrandDocumentsView({
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 placeholder="Reason for Mercenta verification team…"
-                className="w-full px-2.5 py-1.5 rounded border border-zinc-300 bg-white text-zinc-950"
+                className="w-full px-2.5 py-1.5 border border-zinc-300 bg-white text-zinc-950"
               />
             </label>
             <button
               type="button"
               disabled={!requestedValue.trim() || !reason.trim()}
               onClick={submitForm}
-              className="px-4 py-1.5 rounded bg-[#C2410C] text-white font-medium hover:bg-[#9A3412] disabled:opacity-40"
+              className="px-4 py-1.5 bg-[#FF6A00] text-white font-medium hover:bg-[#E55F00] disabled:opacity-40"
             >
               Submit Change Request
             </button>

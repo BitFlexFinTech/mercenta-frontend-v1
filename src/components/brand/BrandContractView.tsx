@@ -21,7 +21,7 @@ function UrgencyBadge({ renewalDate, now }: { renewalDate: string; now: string }
     '30d': 'bg-state-warning/10 text-state-warning border-state-warning/20',
     '60d': 'bg-state-info/10 text-state-info border-state-info/20',
   };
-  const label = urgency === 'expired' ? 'Expired' : `Renews in ≤ ${urgency.replace('d', '')} days`;
+  const label = urgency === 'expired' ? 'Expired' :`Renews in ≤ ${urgency.replace('d','')} days`;
   return <Badge className={cn('text-ds-micro', map[urgency])}>{label}</Badge>;
 }
 
@@ -59,7 +59,7 @@ export function BrandContractView() {
   /** Render the real clause-block contract for a given agreement record. */
   const renderAgreement = (contract: (typeof contracts)[number]) =>
     buildDistributionAgreement({
-      businessName: brandProfile.businessName || 'Brand',
+      businessName: brandProfile.businessName ||'Brand',
       commissionRate: contract.commissionRate,
       monthlyFee: contract.monthlyFee,
       category: 'Home',
@@ -75,7 +75,7 @@ export function BrandContractView() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `distribution-agreement-${contract.version}.txt`;
+    a.download =`distribution-agreement-${contract.version}.txt`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -104,10 +104,10 @@ export function BrandContractView() {
           <div className="flex items-start justify-between gap-4 mb-3">
             <div>
               <h3 className="text-sm font-semibold text-strong capitalize">
-                {c.type.replace(/_/g, ' ')} — v{c.version}
+                {c.type.replace(/_/g,'')} — v{c.version}
               </h3>
               <p className="text-ds-label text-muted mt-0.5">
-                Effective {c.effectiveDate || '—'} · Renews {c.renewalDate || '—'}
+                Effective {c.effectiveDate ||'—'} · Renews {c.renewalDate ||'—'}
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -137,7 +137,7 @@ export function BrandContractView() {
             <div>
               <div className="text-ds-micro text-faint font-medium mb-1">Track</div>
               <div className="text-sm capitalize text-strong">
-                {c.fulfillmentTrack.replace(/_/g, ' ')}
+                {c.fulfillmentTrack.replace(/_/g,'')}
               </div>
             </div>
           </div>
@@ -160,10 +160,10 @@ export function BrandContractView() {
             <div className="flex items-center justify-between px-5 py-4 border-b border-hairline">
               <div>
                 <h3 className="text-sm font-semibold text-strong capitalize">
-                  {viewing.type.replace(/_/g, ' ')} — v{viewing.version}
+                  {viewing.type.replace(/_/g,'')} — v{viewing.version}
                 </h3>
                 <p className="text-ds-micro text-muted mt-0.5">
-                  Generated from the {viewing.fulfillmentTrack.replace(/_/g, ' ')} clause set
+                  Generated from the {viewing.fulfillmentTrack.replace(/_/g,'')} clause set
                 </p>
               </div>
               <button onClick={() => setViewingId(null)} className="text-muted hover:text-strong">

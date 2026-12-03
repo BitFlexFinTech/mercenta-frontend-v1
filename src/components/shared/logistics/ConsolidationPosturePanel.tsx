@@ -15,11 +15,11 @@
  * this panel is guarded by `scripts/validate-logistics-providers.mjs` (§9a) and
  * `e2e/logistics-providers.spec.ts`.
  */
-import { StatusBadge } from '@/components/ui';
+import { StatusBadge } from'@/components/ui';
 import {
   CONSOLIDATION_POSTURE,
   consignmentPurchaseOrders,
-} from '@/lib/shipping/consolidation';
+} from'@/lib/shipping/consolidation';
 
 export interface ConsolidationPosturePanelProps {
   /** The consignment's own purchase order, when one is in scope. */
@@ -44,11 +44,11 @@ export function ConsolidationPosturePanel({ poNumber }: ConsolidationPosturePane
 
       {declared && (
         <p className="text-ds-micro leading-relaxed text-muted" data-testid="consolidation-declared">
-          This consignment declares{' '}
-          <span className="font-mono text-strong">{declared.poNumbers.join(', ')}</span> —{' '}
+          This consignment declares{''}
+          <span className="font-sans tabular-nums font-medium text-strong">{declared.poNumbers.join(',')}</span> —{''}
           {declared.grouped
-            ? 'a grouped consignment (1..n purchase orders).'
-            : 'one purchase order today; the model accepts 1..n.'}
+            ?'a grouped consignment (1..n purchase orders).'
+            :'one purchase order today; the model accepts 1..n.'}
         </p>
       )}
 

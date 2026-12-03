@@ -109,7 +109,7 @@ export function BrandContractsView({
             e.stopPropagation();
             onOpenContract(c.id);
           }}
-          className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
+          className="inline-flex items-center gap-1 px-2.5 py-1 border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
         >
           <Eye className="w-3.5 h-3.5" aria-hidden="true" />
           Open
@@ -158,7 +158,7 @@ export function BrandContractsView({
               <button
                 type="button"
                 onClick={() => onDownloadContract(viewingContract)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
               >
                 <Download className="w-3.5 h-3.5" aria-hidden="true" />
                 Download text copy
@@ -166,7 +166,7 @@ export function BrandContractsView({
               <button
                 type="button"
                 onClick={onCloseContract}
-                className="px-3.5 py-1.5 rounded bg-[#C2410C] text-white text-[12px] font-medium hover:bg-[#9A3412]"
+                className="px-3.5 py-1.5 bg-[#FF6A00] text-white text-[12px] font-medium hover:bg-[#E55F00]"
               >
                 Done
               </button>
@@ -174,7 +174,7 @@ export function BrandContractsView({
           )
         }
       >
-        <pre className="whitespace-pre-wrap font-mono text-[12px] leading-relaxed text-zinc-800 bg-zinc-50 border border-zinc-200 rounded p-4">
+        <pre className="whitespace-pre-wrap font-mono text-[12px] leading-relaxed text-zinc-800 bg-zinc-50 border border-zinc-200 p-4">
           {viewingText}
         </pre>
       </SlideOverDrawer>

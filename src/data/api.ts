@@ -9,24 +9,24 @@
  * consume data through these functions, never by touching supabase client
  * or demoStore fixtures directly.
  */
-import { supabase } from '@/lib/supabase';
+import { supabase } from'@/lib/supabase';
 /**
  * §P1 — THE ONE SWITCH. The seed fallback is DEMO-ONLY: in `live` this returns
  * an empty array, so a live platform can never serve a fake row. The decision
  * lives in `src/config/environment.ts`, not here.
  */
-import { seedFallback } from '@/config/environment';
-import { evaluateComplianceGate, latestDocumentsByType } from '@/lib/compliance';
-import { submitDocumentForVerification } from '@/lib/verification/documentVerification';
-import { validateCarrierForShipment } from '@/lib/shipping/carrierRouting';
-import { ackStatusTransitionRefusal, backOrderBlockedReason } from '@/lib/commerce/backorderGate';
+import { seedFallback } from'@/config/environment';
+import { evaluateComplianceGate, latestDocumentsByType } from'@/lib/compliance';
+import { submitDocumentForVerification } from'@/lib/verification/documentVerification';
+import { validateCarrierForShipment } from'@/lib/shipping/carrierRouting';
+import { ackStatusTransitionRefusal, backOrderBlockedReason } from'@/lib/commerce/backorderGate';
 /**
  * §BATCH 2a (`AV-020b`) — the backorder replenishment target is Mercenta's OWN
  * operational target, declared with its attribution in `src/config/deductions.ts`.
  * No retail-channel source states a restock deadline, so nothing here may claim
  * one.
  */
-import { BACKORDER_RESTOCK_TARGET } from '@/config/deductions';
+import { BACKORDER_RESTOCK_TARGET } from'@/config/deductions';
 /**
  * §P13 — the acknowledgement WINDOW's assertions are consumed at the domain
  * boundary: the writer refuses what the documented rule refuses and records the
@@ -47,14 +47,14 @@ import {
   poChannelHoldWarning,
   poNeedsAutoRejection,
   poOnBehalfRejectionDraft,
-} from '@/lib/commerce/poAcknowledgementWindow';
+} from'@/lib/commerce/poAcknowledgementWindow';
 /**
  * §BATCH 2j (`AV-009`) — the COMPLETENESS of an acknowledgement has ONE owner: it states
  * the channel's documented completeness rule, derives which lines a submission leaves
  * undecided, and produces the ONE statement the brand is told. The writer asks it before
  * anything is written and never re-types the rule.
  */
-import { poAcknowledgementCompleteness } from '@/lib/commerce/poAcknowledgementCompleteness';
+import { poAcknowledgementCompleteness } from'@/lib/commerce/poAcknowledgementCompleteness';
 /**
  * §DEFECT FIXED AT SOURCE (owner-reported, 2026-09-30) — WHO MAY DECIDE A BRAND'S ORDER has
  * ONE owner (`poOnBehalfAuthority.ts`): it derives whether the brand authorised Mercenta to
@@ -63,13 +63,13 @@ import { poAcknowledgementCompleteness } from '@/lib/commerce/poAcknowledgementC
 import {
   onBehalfDecisionRefusal,
   poOnBehalfAuthority,
-} from '@/lib/commerce/poOnBehalfAuthority';
+} from'@/lib/commerce/poOnBehalfAuthority';
 /**
  * §BATCH 2c (`AV-024`) — the DERIVED revision position of a purchase order (whether
  * the channel has cancelled it, and whether the brand's acknowledgement answers an
  * EARLIER version of the order). One owner; the writer asks it, never re-derives.
  */
-import { poRevisionState } from '@/lib/commerce/poRevisions';
+import { poRevisionState } from'@/lib/commerce/poRevisions';
 /**
  * §BATCH 2d (`AV-008` / `AV-023`) — the acknowledgement ↔ invoice unit-price match
  * rule has ONE owner (`invoicePriceMatch.ts`): the price ceiling this writer enforces,
@@ -81,37 +81,37 @@ import {
   ackPriceCeilingRefusal,
   ackPriceDivergence,
   ackPriceDivergenceWarning,
-} from '@/lib/commerce/invoicePriceMatch';
+} from'@/lib/commerce/invoicePriceMatch';
 import {
   PO_ACK_AUTO_REJECT_REASON,
   PO_ACK_SYSTEM_ACTOR_ID,
   PO_ACK_UPDATE_WINDOW_HOURS,
   PO_ON_BEHALF_AUTHORITY_RULE_TEXT,
   PO_ON_HOLD_REJECT_RULE_TEXT,
-} from '@/config/purchaseOrders';
-import { issueChannelInstruction, instructionLineFor } from '@/lib/commerce/channelInstructions';
+} from'@/config/purchaseOrders';
+import { issueChannelInstruction, instructionLineFor } from'@/lib/commerce/channelInstructions';
 import {
   ingestChannelPurchaseOrders as ingestChannelPurchaseOrdersFromChannel,
   type ChannelIngestionResult,
-} from '@/lib/commerce/channelPurchaseOrderIngestion';
-import type { ChannelPurchaseOrderReadResult } from '@/lib/spapi/client';
+} from'@/lib/commerce/channelPurchaseOrderIngestion';
+import type { ChannelPurchaseOrderReadResult } from'@/lib/spapi/client';
 /** §P12 — the four owners the channel-operation entry points delegate to. */
 import {
   readChannelReceivingStatus,
   type ChannelReceivingSyncResult,
-} from '@/lib/commerce/channelReceivingSync';
+} from'@/lib/commerce/channelReceivingSync';
 import {
   submitInvoiceToChannel,
   type ChannelInvoiceSubmissionRecord,
-} from '@/lib/commerce/channelInvoiceSubmission';
+} from'@/lib/commerce/channelInvoiceSubmission';
 import {
   pushInventoryToChannel,
   type ChannelInventoryPushRecord,
-} from '@/lib/inventory/channelInventoryPush';
-import { deriveShipmentEta, etaWindowKindFor } from '@/lib/logistics/shipmentEta';
-import { deriveDeliveryAppointment } from '@/lib/shipping/deliveryAppointment';
-import type { DemoShipment } from '@/data/demoData';
-import type { DeliveryAppointment, PoChannelHoldStatement, ShipmentEta } from '@/types';
+} from'@/lib/inventory/channelInventoryPush';
+import { deriveShipmentEta, etaWindowKindFor } from'@/lib/logistics/shipmentEta';
+import { deriveDeliveryAppointment } from'@/lib/shipping/deliveryAppointment';
+import type { DemoShipment } from'@/data/demoData';
+import type { DeliveryAppointment, PoChannelHoldStatement, ShipmentEta } from'@/types';
 /**
  * §BATCH 2j (`AV-010b`) — the declared channel hold vocabulary, imported as a VALUE because
  * a statement is VALIDATED against it before it is recorded (an undeclared state is refused,
@@ -119,13 +119,13 @@ import type { DeliveryAppointment, PoChannelHoldStatement, ShipmentEta } from '@
  * vocabulary — the same rule that puts `CHANNEL_PO_ORDER_STATES` and `PO_REJECTION_CODES`
  * there.
  */
-import { PO_CHANNEL_HOLD_STATES } from '@/types';
-import { originForBrand } from '@/config/logisticsGeo';
-import { declaredShipToParty, destinationLabelForPo } from '@/config/destinationFc';
-import { REQUIRED_SUBMISSION_FIELDS } from '@/lib/catalog/productCompleteness';
-import { createSPApiClientForConnection } from '@/lib/spapi';
-import { spApiConnectionCredentials } from '@/integrations/connections';
-import { DEFAULT_HOMEPAGE_CONTENT, normaliseHomepageContent, type HomepageContent } from '@/config/homepageContent';
+import { PO_CHANNEL_HOLD_STATES } from'@/types';
+import { originForBrand } from'@/config/logisticsGeo';
+import { declaredShipToParty, destinationLabelForPo } from'@/config/destinationFc';
+import { REQUIRED_SUBMISSION_FIELDS } from'@/lib/catalog/productCompleteness';
+import { createSPApiClientForConnection } from'@/lib/spapi';
+import { spApiConnectionCredentials } from'@/integrations/connections';
+import { DEFAULT_HOMEPAGE_CONTENT, normaliseHomepageContent, type HomepageContent } from'@/config/homepageContent';
 import {
   demoAdSpend,
   demoBrands,
@@ -161,14 +161,14 @@ import {
   /** §P12 — the canonical commerce invoice ledger and the stock movement ledger. */
   demoCommerceInvoices,
   getInventoryMovements,
-} from './demoStore';
-import { COMMISSION_RATE_PLACEHOLDER, MONTHLY_FEE_PLACEHOLDER_GBP } from '@/config/commercial';
+} from'./demoStore';
+import { COMMISSION_RATE_PLACEHOLDER, MONTHLY_FEE_PLACEHOLDER_GBP } from'@/config/commercial';
 import {
   createPayoutClient,
   normalisePayoutTrack,
   resolveCommissionRatePct,
   settleCommission,
-} from '@/lib/billing/payouts';
+} from'@/lib/billing/payouts';
 import type {
   AdSpendBudget,
   AdCampaign,
@@ -186,7 +186,7 @@ import type {
   ShippingMargin,
   BrandAgreement,
   BrandAgreementType,
-} from '@/types';
+} from'@/types';
 import {
   demoAuditLog,
   demoShippingMargins,
@@ -198,16 +198,16 @@ import {
   demoProductSubmissions,
   recordCatalogSubmission,
   recordCommerceAudit,
-} from './demoStore';
+} from'./demoStore';
 import {
   ensureCommissionPayout,
   evaluatePayoutEligibility,
   markPayoutFailed,
   markPayoutSettled,
   markPayoutSubmitted,
-} from '@/lib/finance/financialReconciliation';
+} from'@/lib/finance/financialReconciliation';
 
-export type DataSource = 'supabase' | 'seed';
+export type DataSource ='supabase' |'seed';
 
 /* ── ID translation layer ──────────────────────────────────────────── */
 /* Frontend uses string IDs (e.g. "brand-astonish") while Supabase uses
@@ -263,37 +263,37 @@ function _translateRows<T>(rows: T[]): T[] {
 async function queryOrSeed<T>(
   table: string,
   seed: T[],
-  select = '*'
+  select ='*'
 ): Promise<{ data: T[]; source: DataSource }> {
-  if (!supabase) return { data: seedFallback(seed), source: 'seed' };
+  if (!supabase) return { data: seedFallback(seed), source:'seed' };
   await _ensureBrandIdMap();
   const { data, error } = await supabase.from(table).select(select);
   if (error) {
-    console.warn(`[api] Supabase query failed for "${table}", using demo fallback:`, error.message);
-    return { data: seedFallback(seed), source: 'seed' };
+    console.warn(`[api] Supabase query failed for"${table}", using demo fallback:`, error.message);
+    return { data: seedFallback(seed), source:'seed' };
   }
   const rows = (data ?? []) as T[];
-  return { data: _translateRows(rows), source: 'supabase' };
+  return { data: _translateRows(rows), source:'supabase' };
 }
 
 /* ── Brands — custom query maps Supabase columns to DemoBrandRow shape ── */
 export async function fetchBrands(): Promise<{ data: DemoBrandRow[]; source: DataSource }> {
-  if (!supabase) return { data: seedFallback(demoBrands), source: 'seed' };
+  if (!supabase) return { data: seedFallback(demoBrands), source:'seed' };
   await _ensureBrandIdMap();
   const { data, error } = await supabase.from('brands').select('*');
   if (error) {
-    console.warn('[api] Supabase query failed for "brands", using demo fallback:', error.message);
-    return { data: seedFallback(demoBrands), source: 'seed' };
+    console.warn('[api] Supabase query failed for"brands", using demo fallback:', error.message);
+    return { data: seedFallback(demoBrands), source:'seed' };
   }
   const mapped: DemoBrandRow[] = (data ?? []).map((row: Record<string, unknown>) => ({
     id: (row.legacy_demo_id as string) ?? (row.id as string),
-    category: (row.category as string) ?? '',
-    track: (row.fulfillment_track as 'direct_fulfillment' | 'financed') ?? 'financed',
-    contractStatus: (row.contract_status as string) ?? (row.lifecycle_stage as string) ?? 'draft',
-    profile: { businessName: (row.business_name as string) ?? (row.name as string) ?? '' },
+    category: (row.category as string) ??'',
+    track: (row.fulfillment_track as'direct_fulfillment' |'financed') ??'financed',
+    contractStatus: (row.contract_status as string) ?? (row.lifecycle_stage as string) ??'draft',
+    profile: { businessName: (row.business_name as string) ?? (row.name as string) ??'' },
     nation: (row.nation as string) ?? (row.country as string) ?? undefined,
   }));
-  return { data: mapped, source: 'supabase' };
+  return { data: mapped, source:'supabase' };
 }
 
 export async function fetchBrand(id: string): Promise<DemoBrandRow | null> {
@@ -329,7 +329,7 @@ export async function fetchComplianceForBrand(brandId: string): Promise<Complian
 /** §Batch-5 — Check if the brand has a signed distribution agreement contract. */
 export function hasSignedDistributionAgreement(brandId: string): boolean {
   const contract = demoContracts.find(
-    (c) => c.brandId === brandId && c.type === 'distribution_agreement' && (c.status === 'signed' || c.status === 'active')
+    (c) => c.brandId === brandId && c.type ==='distribution_agreement' && (c.status ==='signed' || c.status ==='active')
   );
   return !!contract;
 }
@@ -346,8 +346,8 @@ export function hasSignedDistributionAgreement(brandId: string): boolean {
 export async function evaluateBrandCatalogGate(brandId: string) {
   const docs = await fetchComplianceForBrand(brandId);
   const hasAgreement = hasSignedDistributionAgreement(brandId);
-  const logisticsSlaAccepted = storeHasAcceptedAgreement(brandId, 'logistics_sla');
-  const chargebackIndemnityAccepted = storeHasAcceptedAgreement(brandId, 'chargeback_indemnity');
+  const logisticsSlaAccepted = storeHasAcceptedAgreement(brandId,'logistics_sla');
+  const chargebackIndemnityAccepted = storeHasAcceptedAgreement(brandId,'chargeback_indemnity');
   // NOTE: category is deliberately `undefined` (base documents) — passing it
   // would shift every following argument. Unchanged from the fixed version.
   return evaluateComplianceGate(
@@ -377,7 +377,7 @@ export interface CatalogSubmissionResult {
   /** Present when the SP-API client accepted the submission (mock or real). */
   submissionId?: string;
   /** Which client handled it — 'mock' until real credentials are configured. */
-  mode?: 'mock' | 'real';
+  mode?:'mock' |'real';
   /** §Phase E3 — TRUE whenever no live provider could have been reached. */
   simulated?: boolean;
   /** §Phase E3 — the canonical submission record created by this call. */
@@ -404,12 +404,12 @@ export async function submitCatalogItem(
   // list is the ONE canonical definition, shared with the completeness that the
   // brand is shown BEFORE submitting — the two can no longer disagree.
   const missingFields = REQUIRED_SUBMISSION_FIELDS.filter(
-    (f) => product[f] === undefined || product[f] === null || product[f] === ''
+    (f) => product[f] === undefined || product[f] === null || product[f] ===''
   );
   if (missingFields.length > 0) {
     return {
       ok: false,
-      reason: `Missing required fields: ${missingFields.join(', ')}`,
+      reason:`Missing required fields: ${missingFields.join(',')}`,
       missing: [...missingFields],
     };
   }
@@ -419,7 +419,7 @@ export async function submitCatalogItem(
   if (!evaluation.cleared) {
     return {
       ok: false,
-      reason: 'COMPLIANCE_GATE_BLOCKED',
+      reason:'COMPLIANCE_GATE_BLOCKED',
       missing: evaluation.missing,
       blocking: evaluation.blocking,
     };
@@ -432,23 +432,23 @@ export async function submitCatalogItem(
     // Mock-first: the resolver returns real credentials ONLY when a verified
     // non-sandbox connection with a vault secret-ref is stored by the wizard.
     credentials: spApiConnectionCredentials(),
-    edgeFunctionBase: '/functions/v1/spapi',
+    edgeFunctionBase:'/functions/v1/spapi',
   });
   const spResult = await client.submitCatalogItem(product);
   if (!spResult.ok) {
-    return { ok: false, reason: spResult.error ?? 'SP-API submission failed' };
+    return { ok: false, reason: spResult.error ??'SP-API submission failed' };
   }
 
   // §Phase E3 — truthful provenance: 'mock' means NO live call occurred.
-  const simulated = mode === 'mock';
-  const sku = typeof product.sku === 'string' ? product.sku : '';
+  const simulated = mode ==='mock';
+  const sku = typeof product.sku ==='string' ? product.sku :'';
   const submission = sku
     ? recordCatalogSubmission({
         brandId,
-        productId: typeof product.id === 'string' ? product.id : `prd-${brandId}-${sku}`,
-        productName: typeof product.name === 'string' ? product.name : sku,
+        productId: typeof product.id ==='string' ? product.id :`prd-${brandId}-${sku}`,
+        productName: typeof product.name ==='string' ? product.name : sku,
         sku,
-        submissionId: spResult.submissionId ?? '',
+        submissionId: spResult.submissionId ??'',
         mode,
         simulated,
       })
@@ -471,7 +471,7 @@ export async function pollSubmissionStatus(submissionId: string): Promise<{
 }> {
   const { client } = createSPApiClientForConnection({
     credentials: spApiConnectionCredentials(),
-    edgeFunctionBase: '/functions/v1/spapi',
+    edgeFunctionBase:'/functions/v1/spapi',
   });
   return client.getSubmissionStatus(submissionId);
 }
@@ -490,7 +490,7 @@ export async function fetchSpApiPurchaseOrders(
 ): Promise<ChannelPurchaseOrderReadResult> {
   const { client } = createSPApiClientForConnection({
     credentials: spApiConnectionCredentials(),
-    edgeFunctionBase: '/functions/v1/spapi',
+    edgeFunctionBase:'/functions/v1/spapi',
   });
   return client.fetchPurchaseOrders(sinceIso);
 }
@@ -514,7 +514,7 @@ export async function ingestChannelPurchaseOrders(input: {
 }): Promise<ChannelIngestionResult> {
   const { client, mode } = createSPApiClientForConnection({
     credentials: spApiConnectionCredentials(),
-    edgeFunctionBase: '/functions/v1/spapi',
+    edgeFunctionBase:'/functions/v1/spapi',
   });
   const since = input.sinceIso ?? new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
   return ingestChannelPurchaseOrdersFromChannel({
@@ -544,7 +544,7 @@ export async function acceptBrandAgreement(
       agreement_type: agreementType,
       accepted_at: record.acceptedAt,
       version,
-    }, { onConflict: 'brand_id,agreement_type' });
+    }, { onConflict:'brand_id,agreement_type' });
   }
   return record;
 }
@@ -568,38 +568,38 @@ export function issueDistributionAgreement(input: {
   effectiveDate?: string;
   renewalDate?: string;
 }): Contract {
-  const effectiveDate = input.effectiveDate ?? '2026-09-01';
-  const renewalDate = input.renewalDate ?? '2027-09-01';
+  const effectiveDate = input.effectiveDate ??'2026-09-01';
+  const renewalDate = input.renewalDate ??'2027-09-01';
   const contract = storeEnsureDistributionAgreement({
     brandId: input.brandId,
     signatoryName: input.signatoryName,
     signatoryEmail: input.signatoryEmail,
     commissionRate: input.commissionRate ?? COMMISSION_RATE_PLACEHOLDER,
     monthlyFee: input.monthlyFee ?? MONTHLY_FEE_PLACEHOLDER_GBP,
-    fulfillmentTrack: input.fulfillmentTrack ?? 'direct_fulfillment',
+    fulfillmentTrack: input.fulfillmentTrack ??'direct_fulfillment',
     effectiveDate,
     renewalDate,
   });
   demoAuditLog.push({
-    id: `audit-contract-issued-${input.brandId}`,
+    id:`audit-contract-issued-${input.brandId}`,
     createdAt: new Date().toISOString(),
-    actorId: 'staff-001',
-    action: 'distribution_agreement_issued',
-    entityType: 'contract',
+    actorId:'staff-001',
+    action:'distribution_agreement_issued',
+    entityType:'contract',
     entityId: contract.id,
     brandId: input.brandId,
-    reason: `Distribution agreement ${contract.id} issued (${contract.status}) — commission ${contract.commissionRate}%, monthly fee £${contract.monthlyFee}.`,
+    reason:`Distribution agreement ${contract.id} issued (${contract.status}) — commission ${contract.commissionRate}%, monthly fee £${contract.monthlyFee}.`,
   });
   notifyCanonicalStoreChange();
   return contract;
 }
 
 export async function isLogisticsSlaAccepted(brandId: string): Promise<boolean> {
-  return storeHasAcceptedAgreement(brandId, 'logistics_sla');
+  return storeHasAcceptedAgreement(brandId,'logistics_sla');
 }
 
 export async function isChargebackIndemnityAccepted(brandId: string): Promise<boolean> {
-  return storeHasAcceptedAgreement(brandId, 'chargeback_indemnity');
+  return storeHasAcceptedAgreement(brandId,'chargeback_indemnity');
 }
 export function fetchSubscriptions() {
   return queryOrSeed('subscriptions', demoSubscriptions);
@@ -620,12 +620,12 @@ export function fetchCommissions() {
  * `acct_…` value only ever appears when a verified non-mock secret is supplied,
  * so a simulated transfer can never look like a live one.
  */
-export const MOCK_CONNECT_DESTINATION = 'acct_mock_XX-PENDING-STRIPE-CONNECT';
+export const MOCK_CONNECT_DESTINATION ='acct_mock_XX-PENDING-STRIPE-CONNECT';
 
 export interface SettlePayoutResult {
   ok: boolean;
   /** Which implementation actually ran — reported so no UI can claim "live". */
-  mode: 'mock' | 'real';
+  mode:'mock' |'real';
   transferId?: string;
   netShareGbp?: number;
   error?: string;
@@ -647,12 +647,12 @@ export interface SettlePayoutResult {
  */
 export async function settleBrandPayout(
   commissionId: string,
-  actorId = 'admin',
+  actorId ='admin',
   credentials: { secretRef: string; verified: boolean } | null = null
 ): Promise<SettlePayoutResult> {
   const commission = getCommission(commissionId);
   if (!commission) {
-    return { ok: false, mode: 'mock', error: `commission ${commissionId} not found` };
+    return { ok: false, mode:'mock', error:`commission ${commissionId} not found`};
   }
 
   // ── §M6 — THE CANONICAL ELIGIBILITY GATE ────────────────────────────────
@@ -663,12 +663,12 @@ export async function settleBrandPayout(
   const eligibility = evaluatePayoutEligibility(commissionId);
   const payoutRecord = eligibility.payout ?? ensureCommissionPayout(commission, eligibility.reconciliation);
   if (!eligibility.eligible) {
-    const blockedReason = eligibility.blockers.join('; ');
+    const blockedReason = eligibility.blockers.join(';');
     // A refusal may only mark the payout as blocked while it is still in the
     // pre-submission states. A settled/submitted payout is NEVER downgraded by a
     // later refusal (that would corrupt the money record).
-    if (payoutRecord.state === 'pending' || payoutRecord.state === 'eligible' || payoutRecord.state === 'failed') {
-      payoutRecord.state = 'pending';
+    if (payoutRecord.state ==='pending' || payoutRecord.state ==='eligible' || payoutRecord.state ==='failed') {
+      payoutRecord.state ='pending';
     }
     payoutRecord.blockedReason = blockedReason;
     recordCommerceAudit(
@@ -679,13 +679,13 @@ export async function settleBrandPayout(
       actorId,
       { commissionId, blockers: eligibility.blockers, payoutState: payoutRecord.state }
     );
-    return { ok: false, mode: 'mock', error: `PAYOUT_BLOCKED — ${blockedReason}` };
+    return { ok: false, mode:'mock', error:`PAYOUT_BLOCKED — ${blockedReason}`};
   }
   markPayoutSubmitted(commissionId);
 
   const { data: brands } = await fetchBrands();
   const fulfillmentTrack = normalisePayoutTrack(
-    brands.find((b) => b.id === commission.brandId)?.track ?? 'financed'
+    brands.find((b) => b.id === commission.brandId)?.track ??'financed'
   );
   const client = createPayoutClient(credentials);
   const ratePct = resolveCommissionRatePct({
@@ -716,7 +716,7 @@ export async function settleBrandPayout(
   if (!result.ok) {
     // §M6 — a declined/failed payout is recorded as FAILED, stays unpaid, and is
     // retryable. Nothing is marked paid.
-    const failureReason = result.error ?? 'payout refused';
+    const failureReason = result.error ??'payout refused';
     markPayoutFailed(commissionId, failureReason);
     recordCommerceAudit(
       'brand_payout_failed',
@@ -729,17 +729,17 @@ export async function settleBrandPayout(
     return { ok: false, mode: client.mode, error: failureReason };
   }
 
-  markPayoutSettled(commissionId, result.transferId ?? '', client.mode);
+  markPayoutSettled(commissionId, result.transferId ??'', client.mode);
 
   const reason = result.netShareGbp !== undefined
-    ? `simulated brand payout — net £${result.netShareGbp.toFixed(2)} via transfer ${result.transferId} (${client.mode})`
-    : `simulated brand payout via transfer ${result.transferId} (${client.mode})`;
+    ?`simulated brand payout — net £${result.netShareGbp.toFixed(2)} via transfer ${result.transferId} (${client.mode})`
+    :`simulated brand payout via transfer ${result.transferId} (${client.mode})`;
   const audit: AuditLogEntry = {
-    id: `audit-payout-${commission.id}`,
+    id:`audit-payout-${commission.id}`,
     createdAt: new Date().toISOString(),
     actorId,
-    action: 'commission_payout_settled',
-    entityType: 'commission',
+    action:'commission_payout_settled',
+    entityType:'commission',
     entityId: commission.id,
     brandId: commission.brandId,
     reason,
@@ -753,8 +753,8 @@ export async function settleBrandPayout(
       paymentId: eligibility.reconciliation?.paymentId ?? null,
       purchaseOrderNumber: commission.purchaseOrderId,
       destinationId: eligibility.destination?.id ?? null,
-      destinationVerified: eligibility.destination?.status === 'verified',
-      vatTreatment: eligibility.reconciliation?.fact.vatTreatment ?? 'configuration_required',
+      destinationVerified: eligibility.destination?.status ==='verified',
+      vatTreatment: eligibility.reconciliation?.fact.vatTreatment ??'configuration_required',
       vatConfigured: eligibility.reconciliation?.fact.vatConfigured ?? false,
     },
   };
@@ -773,9 +773,9 @@ export async function settleBrandPayout(
           reason: audit.reason,
           metadata: audit.metadata,
         });
-        if (res.error) console.warn('[api] Supabase write failed for "audit_log" (payout):', res.error.message);
+        if (res.error) console.warn('[api] Supabase write failed for"audit_log" (payout):', res.error.message);
       } catch (err) {
-        console.warn('[api] Supabase write failed for "audit_log" (payout):', err);
+        console.warn('[api] Supabase write failed for"audit_log" (payout):', err);
       }
     })();
   }
@@ -819,9 +819,9 @@ export async function setAdSpendBudget(
   if (supabase) {
     const { error } = await supabase
       .from('ad_spend_budgets')
-      .upsert({ brand_id: brandId, monthly_budget_gbp: monthlyBudgetGbp, status: 'active' })
+      .upsert({ brand_id: brandId, monthly_budget_gbp: monthlyBudgetGbp, status:'active' })
       .eq('brand_id', brandId);
-    if (error) console.warn('[api] Supabase write failed for "ad_spend_budgets", using demo fallback:', error.message);
+    if (error) console.warn('[api] Supabase write failed for"ad_spend_budgets", using demo fallback:', error.message);
   }
   return result;
 }
@@ -832,7 +832,7 @@ export async function setAdSpendBudget(
  */
 export async function reviewAdSpendRecommendation(
   id: string,
-  decision: 'approved' | 'amended' | 'rejected',
+  decision:'approved' |'amended' |'rejected',
   opts: { amendedBudgetGbp?: number; note?: string; actorId?: string } = {}
 ): Promise<{ ok: boolean; recommendation?: AdSpendRecommendation; error?: string }> {
   const result = storeReviewAdSpendRecommendation(id, decision, opts);
@@ -846,7 +846,7 @@ export async function reviewAdSpendRecommendation(
         amended_budget_gbp: result.recommendation.amendedBudgetGbp,
       })
       .eq('id', id);
-    if (error) console.warn('[api] Supabase write failed for "ad_spend_recommendations", using demo fallback:', error.message);
+    if (error) console.warn('[api] Supabase write failed for"ad_spend_recommendations", using demo fallback:', error.message);
   }
   return result;
 }
@@ -860,7 +860,7 @@ export async function reviewAdSpendRecommendation(
 export async function reviewListingRecommendation(
   brandId: string,
   recommendationId: string,
-  action: 'approved' | 'edited' | 'rejected',
+  action:'approved' |'edited' |'rejected',
   opts: { editedCopy?: string; note?: string; actorId?: string } = {}
 ): Promise<{ ok: boolean; error?: string }> {
   const result = storeSetListingRecommendationReview(brandId, recommendationId, action, opts);
@@ -873,7 +873,7 @@ export async function reviewListingRecommendation(
         status: action,
         edited_copy: opts.editedCopy,
       });
-    if (error) console.warn('[api] Supabase write failed for "listing_recommendation_reviews", using demo fallback:', error.message);
+    if (error) console.warn('[api] Supabase write failed for"listing_recommendation_reviews", using demo fallback:', error.message);
   }
   return { ok: result.ok, error: result.error };
 }
@@ -910,17 +910,17 @@ export async function updatePurchaseOrderStatus(
   status: PurchaseOrder['status'],
   rejectionReason?: string
 ): Promise<{ ok: boolean; po?: PurchaseOrder; error?: string }> {
-  if (status === 'rejected' && !(rejectionReason ?? '').trim()) {
-    return { ok: false, error: 'A rejection reason is required.' };
+  if (status ==='rejected' && !(rejectionReason ??'').trim()) {
+    return { ok: false, error:'A rejection reason is required.' };
   }
   const po = setPurchaseOrderStatus(id, status, rejectionReason);
-  if (!po) return { ok: false, error: `Unknown purchase order: ${id}` };
+  if (!po) return { ok: false, error:`Unknown purchase order: ${id}`};
   if (supabase) {
     const { error } = await supabase
       .from('purchase_orders')
       .update({ status, rejection_reason: rejectionReason })
       .eq('id', id);
-    if (error) console.warn('[api] Supabase write failed for "purchase_orders", using demo fallback:', error.message);
+    if (error) console.warn('[api] Supabase write failed for"purchase_orders", using demo fallback:', error.message);
   }
   return { ok: true, po };
 }
@@ -985,21 +985,21 @@ function ackSubmissionRefusal(
 ): string | null {
   for (const line of po.lineItems) {
     const ack = lineAcks.find((a) => a.sku === line.sku);
-    if (!ack || ack.ackStatus === 'unacknowledged') continue;
+    if (!ack || ack.ackStatus ==='unacknowledged') continue;
 
-    if (ack.ackStatus === 'rejected' && !ack.rejectionCode) {
-      return `Line ${line.sku} is rejected — a rejection reason code is required.`;
+    if (ack.ackStatus ==='rejected' && !ack.rejectionCode) {
+      return`Line ${line.sku} is rejected — a rejection reason code is required.`;
     }
-    if (ack.ackStatus === 'backordered' && !ack.scheduledShipDate) {
-      return `Line ${line.sku} is backordered — a scheduled ship date is required.`;
+    if (ack.ackStatus ==='backordered' && !ack.scheduledShipDate) {
+      return`Line ${line.sku} is backordered — a scheduled ship date is required.`;
     }
 
     const qty = ack.acknowledgedQty ?? line.quantity;
     if (qty > line.quantity) {
-      return `Line ${line.sku}: acknowledged quantity (${qty}) cannot exceed ordered quantity (${line.quantity}).`;
+      return`Line ${line.sku}: acknowledged quantity (${qty}) cannot exceed ordered quantity (${line.quantity}).`;
     }
-    if (ack.ackStatus !== 'rejected' && qty <= 0) {
-      return `Line ${line.sku}: acknowledged quantity must be at least 1.`;
+    if (ack.ackStatus !=='rejected' && qty <= 0) {
+      return`Line ${line.sku}: acknowledged quantity must be at least 1.`;
     }
   }
 
@@ -1037,7 +1037,7 @@ export function acknowledgePurchaseOrder(
   timeliness?: import('@/types').PoAckTimeliness;
 } {
   const po = demoPurchaseOrders.find((p) => p.id === poId);
-  if (!po) return { ok: false, error: `Unknown purchase order: ${poId}` };
+  if (!po) return { ok: false, error:`Unknown purchase order: ${poId}`};
 
   /**
    * §BATCH 2b (`AV-006`) — A SECOND SUBMISSION IS AN AMENDMENT, NOT A DUPLICATE.
@@ -1080,7 +1080,7 @@ export function acknowledgePurchaseOrder(
     return {
       ok: false,
       error:
-        `The retail channel has CANCELLED order ${po.poNumber}, so it cannot be acknowledged. The cancellation ` +
+        `The retail channel has CANCELLED order ${po.poNumber}, so it cannot be acknowledged. The cancellation`+
         `stands until the channel reinstates the order, and no shipment may be derived from it.`,
     };
   }
@@ -1097,10 +1097,10 @@ export function acknowledgePurchaseOrder(
    */
   for (const line of po.lineItems) {
     const ack = lineAcks.find((a) => a.sku === line.sku);
-    if (!ack || ack.ackStatus === 'unacknowledged') continue;
+    if (!ack || ack.ackStatus ==='unacknowledged') continue;
 
     const backOrderReason = backOrderBlockedReason(line);
-    if (ack.ackStatus === 'backordered' && backOrderReason) {
+    if (ack.ackStatus ==='backordered' && backOrderReason) {
       return { ok: false, error: backOrderReason };
     }
     const transitionRefusal = ackStatusTransitionRefusal(line, ack.ackStatus);
@@ -1147,7 +1147,7 @@ export function acknowledgePurchaseOrder(
    */
   const allLinesRejected = po.lineItems.every((line) => {
     const ack = lineAcks.find((a) => a.sku === line.sku);
-    return !ack || ack.ackStatus === 'unacknowledged' || ack.ackStatus === 'rejected';
+    return !ack || ack.ackStatus ==='unacknowledged' || ack.ackStatus ==='rejected';
   });
   const holdRejection = holdRejectionPermitted(po, allLinesRejected, now);
 
@@ -1200,7 +1200,7 @@ export function acknowledgePurchaseOrder(
     return {
       ok: false,
       error:
-        `PO ${po.poNumber} has already been acknowledged — this submission changes nothing, so it is refused as a ` +
+        `PO ${po.poNumber} has already been acknowledged — this submission changes nothing, so it is refused as a`+
         `duplicate. Change the acknowledged quantity, cost price or schedule to submit an update.`,
     };
   }
@@ -1269,8 +1269,8 @@ export function acknowledgePurchaseOrder(
   const updateWindow = isAmendment ? poAmendmentWindow(po, decidedAt) : null;
   const timeliness: import('@/types').PoAckTimeliness = updateWindow
     ? updateWindow.open
-      ? 'on_time'
-      : 'late'
+      ?'on_time'
+      :'late'
     : poAckTimeliness(po, decidedAt);
   const decidedAtIso = decidedAt.toISOString();
 
@@ -1278,21 +1278,21 @@ export function acknowledgePurchaseOrder(
     const ack = lineAcks.find((a) => a.sku === line.sku);
 
     // §Batch-3 — omitted acknowledgment = implicit rejection
-    if (!ack || ack.ackStatus === 'unacknowledged') {
+    if (!ack || ack.ackStatus ==='unacknowledged') {
       const historyEntry: import('@/types').AckHistoryEntry = {
         acknowledgedAt: decidedAtIso,
-        ackStatus: 'rejected',
+        ackStatus:'rejected',
         acknowledgedQty: 0,
-        rejectionCode: 'TemporarilyUnavailable',
+        rejectionCode:'TemporarilyUnavailable',
         unitPrice: line.unitPrice,
         timeliness,
         amended: isAmendment,
         withinUpdateWindow: updateWindow?.open ?? false,
       };
       line.ackHistory = [...(line.ackHistory ?? []), historyEntry];
-      line.ackStatus = 'rejected';
+      line.ackStatus ='rejected';
       line.acknowledgedQty = 0;
-      line.rejectionCode = 'TemporarilyUnavailable';
+      line.rejectionCode ='TemporarilyUnavailable';
       warnings.push(`Line ${line.sku} was not explicitly acknowledged — implicitly rejected (TemporarilyUnavailable).`);
       continue;
     }
@@ -1320,7 +1320,7 @@ export function acknowledgePurchaseOrder(
     const historyEntry: import('@/types').AckHistoryEntry = {
       acknowledgedAt: decidedAtIso,
       ackStatus: ack.ackStatus,
-      acknowledgedQty: ack.ackStatus === 'rejected' ? 0 : qty,
+      acknowledgedQty: ack.ackStatus ==='rejected' ? 0 : qty,
       rejectionCode: ack.rejectionCode,
       scheduledShipDate: ack.scheduledShipDate,
       unitPrice: ack.unitPrice ?? line.unitPrice,
@@ -1332,14 +1332,14 @@ export function acknowledgePurchaseOrder(
 
     // Keep current-state fields for backward compatibility
     line.ackStatus = ack.ackStatus;
-    line.acknowledgedQty = ack.ackStatus === 'rejected' ? 0 : qty;
+    line.acknowledgedQty = ack.ackStatus ==='rejected' ? 0 : qty;
     if (ack.scheduledShipDate) line.scheduledShipDate = ack.scheduledShipDate;
     if (ack.rejectionCode) line.rejectionCode = ack.rejectionCode;
 
     // §BATCH 2a (`AV-020b`) — Mercenta's OWN replenishment target (Mercenta's own
     // operational target, NOT a channel rule), set at scheduledShipDate + 30d.
-    if (ack.ackStatus === 'backordered' && ack.scheduledShipDate) {
-      const restockDeadline = new Date(ack.scheduledShipDate + 'T00:00:00Z');
+    if (ack.ackStatus ==='backordered' && ack.scheduledShipDate) {
+      const restockDeadline = new Date(ack.scheduledShipDate +'T00:00:00Z');
       restockDeadline.setUTCDate(restockDeadline.getUTCDate() + BACKORDER_RESTOCK_TARGET.days);
       line.backorderRestockDeadline = restockDeadline.toISOString().slice(0, 10);
     }
@@ -1388,9 +1388,9 @@ export function acknowledgePurchaseOrder(
   // §all-or-line-item-complete — acknowledgment must be all-or-line-item-complete:
   // every line must be accepted, rejected, or backordered (no unacknowledged lines).
   const anyAccepted = po.lineItems.some(
-    (l) => l.ackStatus === 'accepted' || l.ackStatus === 'backordered'
+    (l) => l.ackStatus ==='accepted' || l.ackStatus ==='backordered'
   );
-  setPurchaseOrderStatus(poId, anyAccepted ? 'accepted' : 'rejected');
+  setPurchaseOrderStatus(poId, anyAccepted ?'accepted' :'rejected');
 
   /**
    * §P4 — THE BRAND'S DECISION BECOMES AN INSTRUCTION TO MERCENTA.
@@ -1415,7 +1415,7 @@ export function acknowledgePurchaseOrder(
    */
   let instructionId: string | undefined;
   const issued = issueChannelInstruction({
-    type: 'po_acknowledgement',
+    type:'po_acknowledgement',
     brandId: po.brandId,
     purchaseOrderId: po.id,
     poNumber: po.poNumber,
@@ -1427,11 +1427,11 @@ export function acknowledgePurchaseOrder(
   // §Batch-0.5 — audit log with clear attribution: brand self-action vs admin on behalf
   const brand = demoBrands.find((b) => b.id === po.brandId);
   const brandName = brand?.profile.businessName ?? po.brandId;
-  const acceptedLines = po.lineItems.filter((l) => l.ackStatus === 'accepted' || l.ackStatus === 'backordered');
-  const rejectedLines = po.lineItems.filter((l) => l.ackStatus === 'rejected');
-  const actorLabel = actorStaffId ? `${actorStaffId} (admin on behalf of ${brandName})` : `${brandName} (self)`;
+  const acceptedLines = po.lineItems.filter((l) => l.ackStatus ==='accepted' || l.ackStatus ==='backordered');
+  const rejectedLines = po.lineItems.filter((l) => l.ackStatus ==='rejected');
+  const actorLabel = actorStaffId ?`${actorStaffId} (admin on behalf of ${brandName})`:`${brandName} (self)`;
   demoAuditLog.push({
-    id: `audit-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    id:`audit-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     createdAt: new Date().toISOString(),
     actorId: actorStaffId ?? po.brandId,
     /**
@@ -1439,8 +1439,8 @@ export function acknowledgePurchaseOrder(
      * query for "what was acknowledged" and one for "what was later changed" can
      * never return the same record.
      */
-    action: isAmendment ? 'purchase_order_amended' : 'purchase_order_acknowledged',
-    entityType: 'purchase_order',
+    action: isAmendment ?'purchase_order_amended' :'purchase_order_acknowledged',
+    entityType:'purchase_order',
     entityId: po.id,
     brandId: po.brandId,
     /**
@@ -1449,36 +1449,36 @@ export function acknowledgePurchaseOrder(
      * request and the ASN filing.
      */
     reason:
-      `${actorLabel}: ${acceptedLines.length}/${po.lineItems.length} lines accepted/backordered, ` +
-      `${rejectedLines.length} rejected — ${isAmendment ? 'UPDATE' : 'decision'} issued to Mercenta as an INSTRUCTION` +
-      `${instructionId ? ` (${instructionId})` : ''}. Mercenta performs the channel action. ` +
+      `${actorLabel}: ${acceptedLines.length}/${po.lineItems.length} lines accepted/backordered,`+
+      `${rejectedLines.length} rejected — ${isAmendment ?'UPDATE' :'decision'} issued to Mercenta as an INSTRUCTION`+
+      `${instructionId ?`(${instructionId})`:''}. Mercenta performs the channel action.`+
       (isAmendment
-        ? `Timeliness: ${timeliness} against the ${PO_ACK_UPDATE_WINDOW_HOURS}-hour update window ` +
-          `(closes ${updateWindow?.deadline ?? 'unreadable'}).`
-        : `Timeliness: ${timeliness} against the 24-hour acknowledgement window (deadline ${window.deadline ?? 'unreadable'}).`) +
+        ?`Timeliness: ${timeliness} against the ${PO_ACK_UPDATE_WINDOW_HOURS}-hour update window`+
+          `(closes ${updateWindow?.deadline ??'unreadable'}).`
+        :`Timeliness: ${timeliness} against the 24-hour acknowledgement window (deadline ${window.deadline ??'unreadable'}).`) +
       /**
        * §BATCH 2j (`AV-009`) — the audit trail states, IN WORDS, that the submission was
        * incomplete, so "why was this line rejected" is answerable from the record alone
        * rather than only from the line's status.
        */
       (completeness.missing.length > 0
-        ? ` The acknowledgement omitted ${completeness.missing.length} of ${po.lineItems.length} lines ` +
-          `(${completeness.missing.join(', ')}), which the channel implicitly rejects — the lines are recorded on the order.`
-        : '') +
+        ?`The acknowledgement omitted ${completeness.missing.length} of ${po.lineItems.length} lines`+
+          `(${completeness.missing.join(',')}), which the channel implicitly rejects — the lines are recorded on the order.`
+        :'') +
       /**
        * §BATCH 2c (`AV-024`) — the audit trail states, in words, that this decision
        * answered a CHANNEL-ISSUED revision rather than the brand changing its own
        * mind. The record is then unambiguous without diffing history.
        */
       (answeringChannelRevision
-        ? ` This decision answers channel revision ${revisionState.revisionNumber} of the order.`
-        : ''),
+        ?`This decision answers channel revision ${revisionState.revisionNumber} of the order.`
+        :''),
     metadata: {
       actorLabel,
       acceptedLines: acceptedLines.map((l) => l.sku),
       rejectedLines: rejectedLines.map((l) => l.sku),
       instructionId,
-      direction: 'brand → Mercenta → retail channel',
+      direction:'brand → Mercenta → retail channel',
       /** §P13 — how the decision met the channel's 24-hour window. */
       timeliness,
       acknowledgementDeadline: window.deadline,
@@ -1558,19 +1558,19 @@ export function autoRejectPurchaseOrderOnBehalf(
   timeliness?: import('@/types').PoAckTimeliness;
 } {
   const po = demoPurchaseOrders.find((p) => p.id === poId);
-  if (!po) return { ok: false, error: `Unknown purchase order: ${poId}` };
+  if (!po) return { ok: false, error:`Unknown purchase order: ${poId}`};
 
   const window = poAcknowledgementWindow(po, now);
-  if (po.acknowledgedAt || window.channelState !== 'new') {
+  if (po.acknowledgedAt || window.channelState !=='new') {
     return { ok: true, alreadyAcknowledged: true };
   }
   if (!window.autoRejectDue) {
     return {
       ok: false,
       error:
-        `PO ${po.poNumber}: the on-behalf rejection is not due yet — Mercenta performs the channel-required ` +
-        `rejection at the final notification stage (${window.autoRejectAt ?? 'unreadable'}), and the brand may ` +
-        `still decide until ${window.deadline ?? 'unreadable'}.`,
+        `PO ${po.poNumber}: the on-behalf rejection is not due yet — Mercenta performs the channel-required`+
+        `rejection at the final notification stage (${window.autoRejectAt ??'unreadable'}), and the brand may`+
+        `still decide until ${window.deadline ??'unreadable'}.`,
     };
   }
 
@@ -1578,15 +1578,15 @@ export function autoRejectPurchaseOrderOnBehalf(
   for (const line of po.lineItems) {
     const historyEntry: import('@/types').AckHistoryEntry = {
       acknowledgedAt: at,
-      ackStatus: 'rejected',
+      ackStatus:'rejected',
       acknowledgedQty: 0,
       rejectionCode: PO_ACK_AUTO_REJECT_REASON,
       unitPrice: line.acknowledgedUnitPrice ?? line.unitPrice,
       /** §P13 — Mercenta's own action, performed for the brand under the rule. */
-      timeliness: 'on_behalf',
+      timeliness:'on_behalf',
     };
     line.ackHistory = [...(line.ackHistory ?? []), historyEntry];
-    line.ackStatus = 'rejected';
+    line.ackStatus ='rejected';
     line.acknowledgedQty = 0;
     line.rejectionCode = PO_ACK_AUTO_REJECT_REASON;
   }
@@ -1602,14 +1602,14 @@ export function autoRejectPurchaseOrderOnBehalf(
      * published wording, "Vendors must reject any purchase order that is on hold
      * past the 24-hour time limit." — is recorded here, not in brand-visible text.
      */
-    `The 24-hour acknowledgement window closed without the brand's decision, so Mercenta performed the retail ` +
+    `The 24-hour acknowledgement window closed without the brand's decision, so Mercenta performed the retail`+
       `channel's documented rejection (${PO_ACK_AUTO_REJECT_REASON}) on the brand's behalf.`
   );
 
   let instructionId: string | undefined;
   if (po.lineItems.length > 0) {
     const issued = issueChannelInstruction({
-      type: 'po_acknowledgement',
+      type:'po_acknowledgement',
       brandId: po.brandId,
       purchaseOrderId: po.id,
       poNumber: po.poNumber,
@@ -1621,32 +1621,32 @@ export function autoRejectPurchaseOrderOnBehalf(
   }
 
   demoAuditLog.push({
-    id: `audit-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    id:`audit-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     createdAt: at,
     actorId: PO_ACK_SYSTEM_ACTOR_ID,
-    action: 'purchase_order_auto_rejected',
-    entityType: 'purchase_order',
+    action:'purchase_order_auto_rejected',
+    entityType:'purchase_order',
     entityId: po.id,
     brandId: po.brandId,
     reason:
-      `${PO_ACK_SYSTEM_ACTOR_ID}: PO ${po.poNumber} was not acknowledged inside the 24-hour window, so Mercenta ` +
-      `issued the channel-required rejection on the brand's behalf at the final notification stage ` +
-      `(${window.autoRejectAt}), before the limit (${window.deadline}). Automatic action, ATTRIBUTED to Mercenta ` +
-      `and issued to the channel as an INSTRUCTION${instructionId ? ` (${instructionId})` : ''}.`,
+      `${PO_ACK_SYSTEM_ACTOR_ID}: PO ${po.poNumber} was not acknowledged inside the 24-hour window, so Mercenta`+
+      `issued the channel-required rejection on the brand's behalf at the final notification stage`+
+      `(${window.autoRejectAt}), before the limit (${window.deadline}). Automatic action, ATTRIBUTED to Mercenta`+
+      `and issued to the channel as an INSTRUCTION${instructionId ?`(${instructionId})`:''}.`,
     metadata: {
-      timeliness: 'on_behalf',
+      timeliness:'on_behalf',
       rejectionCode: PO_ACK_AUTO_REJECT_REASON,
-      actorLabel: `${PO_ACK_SYSTEM_ACTOR_ID} (automatic, on behalf of ${po.brandId})`,
+      actorLabel:`${PO_ACK_SYSTEM_ACTOR_ID} (automatic, on behalf of ${po.brandId})`,
       autoRejectAt: window.autoRejectAt,
       acknowledgementDeadline: window.deadline,
       rejectedLines: po.lineItems.map((l) => l.sku),
       instructionId,
-      direction: 'brand (no decision) → Mercenta → retail channel',
+      direction:'brand (no decision) → Mercenta → retail channel',
     },
   });
 
   notifyCanonicalStoreChange();
-  return { ok: true, instructionId, timeliness: 'on_behalf' };
+  return { ok: true, instructionId, timeliness:'on_behalf' };
 }
 
 /* ── §BATCH 2j (`AV-010b`) — RECORDING THE CHANNEL'S HOLD STATEMENT ────────── */
@@ -1690,28 +1690,28 @@ export function recordChannelPurchaseOrderHold(
   }
 ): { ok: boolean; error?: string; written?: boolean; state?: PoChannelHoldStatement } {
   const po = demoPurchaseOrders.find((p) => p.id === poId);
-  if (!po) return { ok: false, error: `Unknown purchase order: ${poId}` };
+  if (!po) return { ok: false, error:`Unknown purchase order: ${poId}`};
 
   if (!(PO_CHANNEL_HOLD_STATES as readonly string[]).includes(state)) {
     return {
       ok: false,
       error:
-        `"${String(state)}" is not one of the declared channel hold states ` +
-        `(${PO_CHANNEL_HOLD_STATES.join(', ')}) — an undeclared statement is refused rather than recorded (fail-closed).`,
+        `"${String(state)}" is not one of the declared channel hold states`+
+        `(${PO_CHANNEL_HOLD_STATES.join(',')}) — an undeclared statement is refused rather than recorded (fail-closed).`,
     };
   }
   if (!options?.recordedBy) {
     return {
       ok: false,
-      error: 'A hold statement must be attributed, so the recording identity is required.',
+      error:'A hold statement must be attributed, so the recording identity is required.',
     };
   }
   if (options.simulated !== true) {
     return {
       ok: false,
       error:
-        'Refused: no live channel read can carry a hold statement yet — the channel’s order read has no hold ' +
-        'field, and no source the platform holds documents one. Only a statement recorded from the simulated ' +
+        'Refused: no live channel read can carry a hold statement yet — the channel’s order read has no hold' +
+        'field, and no source the platform holds documents one. Only a statement recorded from the simulated' +
         'channel path, labelled as simulated, can be recorded today.',
     };
   }
@@ -1725,16 +1725,16 @@ export function recordChannelPurchaseOrderHold(
 
   const duty = poChannelHoldDuty(po, at);
   demoAuditLog.push({
-    id: `audit-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    id:`audit-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     createdAt: at,
     actorId: options.recordedBy,
-    action: 'purchase_order_channel_hold_recorded',
-    entityType: 'purchase_order',
+    action:'purchase_order_channel_hold_recorded',
+    entityType:'purchase_order',
     entityId: po.id,
     brandId: po.brandId,
     reason:
-      `${options.recordedBy}: the retail channel's hold statement for PO ${po.poNumber} was recorded as ` +
-      `"${state}" (${duty.stateLabel}). SIMULATED channel statement — no live channel call was made. ` +
+      `${options.recordedBy}: the retail channel's hold statement for PO ${po.poNumber} was recorded as`+
+      `"${state}" (${duty.stateLabel}). SIMULATED channel statement — no live channel call was made.`+
       `${duty.statement} ${PO_ON_HOLD_REJECT_RULE_TEXT}`,
     metadata: {
       poNumber: po.poNumber,
@@ -1778,40 +1778,40 @@ export function authoriseOnBehalfDecisions(
   }
 ): { ok: boolean; error?: string; written?: boolean } {
   const po = demoPurchaseOrders.find((p) => p.id === poId);
-  if (!po) return { ok: false, error: `Unknown purchase order: ${poId}` };
+  if (!po) return { ok: false, error:`Unknown purchase order: ${poId}`};
   if (!options?.recordedBy) {
-    return { ok: false, error: 'An authorisation must be attributed, so the recording identity is required.' };
+    return { ok: false, error:'An authorisation must be attributed, so the recording identity is required.' };
   }
   if (!options?.note || !options.note.trim()) {
     return {
       ok: false,
       error:
-        'An authorisation must state the brand’s words (or the instruction being recorded), because the record is ' +
+        'An authorisation must state the brand’s words (or the instruction being recorded), because the record is' +
         'what proves Mercenta was authorised. A blank note is refused.',
     };
   }
-  if (po.decisionAuthorisation?.state === 'granted') {
+  if (po.decisionAuthorisation?.state ==='granted') {
     return { ok: true, written: false };
   }
 
   const at = new Date(options.now ?? new Date()).toISOString();
   po.decisionAuthorisation = {
-    state: 'granted',
+    state:'granted',
     recordedBy: options.recordedBy,
     grantedAt: at,
     note: options.note.trim(),
   };
 
   demoAuditLog.push({
-    id: `audit-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    id:`audit-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     createdAt: at,
     actorId: options.recordedBy,
-    action: 'po_on_behalf_authorised',
-    entityType: 'purchase_order',
+    action:'po_on_behalf_authorised',
+    entityType:'purchase_order',
     entityId: po.id,
     brandId: po.brandId,
     reason:
-      `${options.recordedBy}: the brand authorised Mercenta to decide PO ${po.poNumber} on its behalf — ` +
+      `${options.recordedBy}: the brand authorised Mercenta to decide PO ${po.poNumber} on its behalf —`+
       `“${options.note.trim()}”. ${PO_ON_BEHALF_AUTHORITY_RULE_TEXT}`,
     metadata: { poNumber: po.poNumber, authorisedAt: at },
   });
@@ -1830,39 +1830,39 @@ export function withdrawOnBehalfAuthorisation(
   options: { withdrawnBy: string; reason: string; now?: Date | string | number }
 ): { ok: boolean; error?: string; written?: boolean } {
   const po = demoPurchaseOrders.find((p) => p.id === poId);
-  if (!po) return { ok: false, error: `Unknown purchase order: ${poId}` };
+  if (!po) return { ok: false, error:`Unknown purchase order: ${poId}`};
   if (!options?.withdrawnBy) {
-    return { ok: false, error: 'A withdrawal must be attributed, so the acting identity is required.' };
+    return { ok: false, error:'A withdrawal must be attributed, so the acting identity is required.' };
   }
   if (!options?.reason || !options.reason.trim()) {
     return {
       ok: false,
-      error: 'A withdrawal requires a reason. Mercenta never removes a brand’s instruction without one.',
+      error:'A withdrawal requires a reason. Mercenta never removes a brand’s instruction without one.',
     };
   }
-  if (!po.decisionAuthorisation || po.decisionAuthorisation.state !== 'granted') {
-    return { ok: false, error: `PO ${po.poNumber} carries no authorisation to withdraw.` };
+  if (!po.decisionAuthorisation || po.decisionAuthorisation.state !=='granted') {
+    return { ok: false, error:`PO ${po.poNumber} carries no authorisation to withdraw.`};
   }
 
   const at = new Date(options.now ?? new Date()).toISOString();
   po.decisionAuthorisation = {
     ...po.decisionAuthorisation,
-    state: 'withdrawn',
+    state:'withdrawn',
     withdrawnAt: at,
     withdrawnBy: options.withdrawnBy,
   };
 
   demoAuditLog.push({
-    id: `audit-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    id:`audit-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     createdAt: at,
     actorId: options.withdrawnBy,
-    action: 'po_on_behalf_authorisation_withdrawn',
-    entityType: 'purchase_order',
+    action:'po_on_behalf_authorisation_withdrawn',
+    entityType:'purchase_order',
     entityId: po.id,
     brandId: po.brandId,
     reason:
-      `${options.withdrawnBy}: the authorisation for Mercenta to decide PO ${po.poNumber} was WITHDRAWN — ` +
-      `${options.reason.trim()}. The grant is retained in the record; Mercenta may now act only inside the ` +
+      `${options.withdrawnBy}: the authorisation for Mercenta to decide PO ${po.poNumber} was WITHDRAWN —`+
+      `${options.reason.trim()}. The grant is retained in the record; Mercenta may now act only inside the`+
       `closing window, and only to record the rejection the channel requires.`,
     metadata: { poNumber: po.poNumber, withdrawnAt: at },
   });
@@ -1912,13 +1912,13 @@ export function draftOnBehalfRejection(
   created?: boolean;
 } {
   const po = demoPurchaseOrders.find((p) => p.id === poId);
-  if (!po) return { ok: false, error: `Unknown purchase order: ${poId}` };
+  if (!po) return { ok: false, error:`Unknown purchase order: ${poId}`};
 
   const draft = poOnBehalfRejectionDraft(po, now);
   if (!draft.available) {
     return {
       ok: false,
-      error: draft.refusal ?? `PO ${po.poNumber}: no on-behalf rejection draft is due.`,
+      error: draft.refusal ??`PO ${po.poNumber}: no on-behalf rejection draft is due.`,
     };
   }
 
@@ -1940,19 +1940,19 @@ export function draftOnBehalfRejection(
   };
 
   demoAuditLog.push({
-    id: `audit-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    id:`audit-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     createdAt: at,
     actorId: PO_ACK_SYSTEM_ACTOR_ID,
-    action: 'purchase_order_on_behalf_draft_created',
-    entityType: 'purchase_order',
+    action:'purchase_order_on_behalf_draft_created',
+    entityType:'purchase_order',
     entityId: po.id,
     brandId: po.brandId,
     reason:
-      `${PO_ACK_SYSTEM_ACTOR_ID}: PO ${po.poNumber} reached the final notification stage ` +
-      `(${draft.autoRejectAt}) without the brand's decision, so Mercenta drafted the retail channel's required ` +
-      `rejection (${draft.rejectionCode}) for the brand to approve — draft ${draft.draftId}. Nothing has been ` +
-      `performed: the draft executes only on the brand's approval.` +
-      (standing ? ` Supersedes draft ${standing.id}, whose content no longer matches the purchase order.` : ''),
+      `${PO_ACK_SYSTEM_ACTOR_ID}: PO ${po.poNumber} reached the final notification stage`+
+      `(${draft.autoRejectAt}) without the brand's decision, so Mercenta drafted the retail channel's required`+
+      `rejection (${draft.rejectionCode}) for the brand to approve — draft ${draft.draftId}. Nothing has been`+
+      `performed: the draft executes only on the brand's approval.`+
+      (standing ?`Supersedes draft ${standing.id}, whose content no longer matches the purchase order.`:''),
     metadata: {
       draftId: draft.draftId,
       digest: draft.digest,
@@ -1962,7 +1962,7 @@ export function draftOnBehalfRejection(
       acknowledgementDeadline: draft.acknowledgementDeadline,
       draftedFor: po.brandId,
       lines: draft.lines.map((l) => l.sku),
-      direction: 'Mercenta drafts → brand approves → Mercenta performs the channel action',
+      direction:'Mercenta drafts → brand approves → Mercenta performs the channel action',
     },
   });
 
@@ -2022,19 +2022,19 @@ export function approveOnBehalfRejection(
   timeliness?: import('@/types').PoAckTimeliness;
 } {
   const po = demoPurchaseOrders.find((p) => p.id === poId);
-  if (!po) return { ok: false, error: `Unknown purchase order: ${poId}` };
+  if (!po) return { ok: false, error:`Unknown purchase order: ${poId}`};
 
   /** TENANT ISOLATION — fail closed on a cross-tenant approval. */
   if (approval.actorBrandId && approval.actorBrandId !== po.brandId) {
     return {
       ok: false,
-      error: `PO ${po.poNumber} belongs to another tenant — an on-behalf approval for it is refused.`,
+      error:`PO ${po.poNumber} belongs to another tenant — an on-behalf approval for it is refused.`,
     };
   }
 
   /** IDEMPOTENT — a recorded decision is never re-decided. */
   const window = poAcknowledgementWindow(po, now);
-  if (po.acknowledgedAt || window.channelState !== 'new') {
+  if (po.acknowledgedAt || window.channelState !=='new') {
     return { ok: true, alreadyAcknowledged: true, draftId: po.onBehalfDraft?.id };
   }
 
@@ -2042,7 +2042,7 @@ export function approveOnBehalfRejection(
   if (!draft.available) {
     return {
       ok: false,
-      error: draft.refusal ?? `PO ${po.poNumber}: no on-behalf rejection is Mercenta's to perform.`,
+      error: draft.refusal ??`PO ${po.poNumber}: no on-behalf rejection is Mercenta's to perform.`,
     };
   }
 
@@ -2051,7 +2051,7 @@ export function approveOnBehalfRejection(
     return {
       ok: false,
       error:
-        `PO ${po.poNumber}: no on-behalf draft is on record, so an approval is refused — Mercenta produces the ` +
+        `PO ${po.poNumber}: no on-behalf draft is on record, so an approval is refused — Mercenta produces the`+
         `draft first (\`draftOnBehalfRejection\`) and the brand approves the draft it was shown.`,
     };
   }
@@ -2059,7 +2059,7 @@ export function approveOnBehalfRejection(
     return {
       ok: false,
       error:
-        `PO ${po.poNumber}: the draft on record (${record.id}) no longer matches the purchase order as it stands ` +
+        `PO ${po.poNumber}: the draft on record (${record.id}) no longer matches the purchase order as it stands`+
         `now (${draft.draftId}) — the current draft must be reviewed before it is approved.`,
     };
   }
@@ -2067,7 +2067,7 @@ export function approveOnBehalfRejection(
     return {
       ok: false,
       error:
-        `PO ${po.poNumber}: the approval names draft ${approval.draftId}, but the draft on record is ${record.id} ` +
+        `PO ${po.poNumber}: the approval names draft ${approval.draftId}, but the draft on record is ${record.id}`+
         `— an approval may only approve the draft it was shown.`,
     };
   }
@@ -2087,28 +2087,28 @@ export function approveOnBehalfRejection(
   const approverId = approval.actorStaffId ?? po.brandId;
   const approverLabel =
     approval.actorLabel ??
-    (adminOverride ? approval.actorStaffId! : `${po.brandId} (brand self-approval)`);
+    (adminOverride ? approval.actorStaffId! :`${po.brandId} (brand self-approval)`);
   record.approvedBy = approverId;
   record.approvedAt = at;
   if (adminOverride) record.approvedByAdmin = true;
 
   demoAuditLog.push({
-    id: `audit-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    id:`audit-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     createdAt: at,
     actorId: approverId,
-    action: 'purchase_order_on_behalf_rejection_approved',
-    entityType: 'purchase_order',
+    action:'purchase_order_on_behalf_rejection_approved',
+    entityType:'purchase_order',
     entityId: po.id,
     brandId: po.brandId,
     reason:
-      `${approverLabel}${adminOverride ? ' (Mercenta, attributed admin override)' : ''}: approved on-behalf ` +
-      `rejection draft ${record.id} for PO ${po.poNumber}, so Mercenta performed the retail channel's required ` +
-      `rejection (${record.rejectionCode}) on the brand's behalf` +
-      `${performed.instructionId ? ` as INSTRUCTION ${performed.instructionId}` : ''}. The approved draft is bound ` +
-      `to its content address (${record.digest}); the action itself is attributed to the writer's own audit entry. ` +
+      `${approverLabel}${adminOverride ?' (Mercenta, attributed admin override)' :''}: approved on-behalf`+
+      `rejection draft ${record.id} for PO ${po.poNumber}, so Mercenta performed the retail channel's required`+
+      `rejection (${record.rejectionCode}) on the brand's behalf`+
+      `${performed.instructionId ?`as INSTRUCTION ${performed.instructionId}`:''}. The approved draft is bound`+
+      `to its content address (${record.digest}); the action itself is attributed to the writer's own audit entry.`+
       (draft.brandMayStillDecide
-        ? `Approved INSIDE the 24-hour window, before the limit (${draft.acknowledgementDeadline}).`
-        : `Approved after the 24-hour window closed (${draft.acknowledgementDeadline}) — the documented action past the limit is a rejection.`),
+        ?`Approved INSIDE the 24-hour window, before the limit (${draft.acknowledgementDeadline}).`
+        :`Approved after the 24-hour window closed (${draft.acknowledgementDeadline}) — the documented action past the limit is a rejection.`),
     metadata: {
       draftId: record.id,
       digest: record.digest,
@@ -2120,8 +2120,8 @@ export function approveOnBehalfRejection(
       acknowledgementDeadline: record.acknowledgementDeadline,
       brandMayStillDecide: draft.brandMayStillDecide,
       rejectedLines: draft.lines.map((l) => l.sku),
-      timeliness: 'on_behalf',
-      direction: 'brand approves → Mercenta performs → retail channel',
+      timeliness:'on_behalf',
+      direction:'brand approves → Mercenta performs → retail channel',
     },
   });
 
@@ -2130,7 +2130,7 @@ export function approveOnBehalfRejection(
     ok: true,
     draftId: record.id,
     instructionId: performed.instructionId,
-    timeliness: 'on_behalf',
+    timeliness:'on_behalf',
   };
 }
 
@@ -2191,7 +2191,7 @@ export interface AsnDetail {
 }
 
 /** Categories where lot + expiry data are mandatory on the ASN. */
-const LOT_REQUIRED_CATEGORIES = ['Grocery', 'Health & Personal Care'];
+const LOT_REQUIRED_CATEGORIES = ['Grocery','Health & Personal Care'];
 
 /*
  * §P11 — REMOVED: "Create PO" (admin on-behalf purchase-order creation).
@@ -2232,13 +2232,13 @@ export function createSimulatedPurchaseOrder(
   actorStaffId?: string
 ): { ok: true; po: PurchaseOrder; created: boolean } | { ok: false; error: string } {
   if (lineItems.length === 0) {
-    return { ok: false, error: 'A purchase order needs at least one line.' };
+    return { ok: false, error:'A purchase order needs at least one line.' };
   }
 
   const brand = demoBrands.find((b) => b.id === brandId);
   const brandName = brand?.profile.businessName ?? brandId;
   const deterministicKey = originProductId ?? lineItems[0].sku;
-  const poNumber = `PO-SIM-${brandId}-${deterministicKey}`.toUpperCase();
+  const poNumber =`PO-SIM-${brandId}-${deterministicKey}`.toUpperCase();
 
   const existing = demoPurchaseOrders.find((p) => p.poNumber === poNumber);
   if (existing) return { ok: true, po: existing, created: false };
@@ -2246,10 +2246,10 @@ export function createSimulatedPurchaseOrder(
   const now = new Date();
   const totalValue = lineItems.reduce((a, l) => a + l.unitPrice * l.quantity, 0);
   const po: PurchaseOrder = {
-    id: `po-sim-${brandId}-${deterministicKey}`,
+    id:`po-sim-${brandId}-${deterministicKey}`,
     brandId,
     poNumber,
-    status: 'received',
+    status:'received',
     poValue: Math.round(totalValue * 100) / 100,
     commissionRate: 0.07,
     commissionAmount: Math.round(totalValue * 0.07 * 100) / 100,
@@ -2263,25 +2263,25 @@ export function createSimulatedPurchaseOrder(
       unitPrice: l.unitPrice,
       commodityCode: l.commodityCode,
     })),
-    mode: 'simulation',
+    mode:'simulation',
     simulated: true,
     originProductId,
   };
   demoPurchaseOrders.push(po);
 
   const actorLabel = actorStaffId
-    ? `${actorStaffId} (admin on behalf of ${brandName})`
-    : `${brandName} (self)`;
+    ?`${actorStaffId} (admin on behalf of ${brandName})`
+    :`${brandName} (self)`;
   demoAuditLog.push({
-    id: `audit-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    id:`audit-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     createdAt: now.toISOString(),
     actorId: actorStaffId ?? brandId,
-    action: 'po_created',
-    entityType: 'purchase_order',
+    action:'po_created',
+    entityType:'purchase_order',
     entityId: po.id,
     brandId,
-    reason: `${actorLabel}: SIMULATED PO ${poNumber} created for ${brandName} — ${lineItems.length} line(s), GBP ${po.poValue.toFixed(2)}. No email sent; no live provider contacted.`,
-    metadata: { actorLabel, lineCount: lineItems.length, poValue: po.poValue, mode: 'simulation', simulated: true },
+    reason:`${actorLabel}: SIMULATED PO ${poNumber} created for ${brandName} — ${lineItems.length} line(s), GBP ${po.poValue.toFixed(2)}. No email sent; no live provider contacted.`,
+    metadata: { actorLabel, lineCount: lineItems.length, poValue: po.poValue, mode:'simulation', simulated: true },
   });
   notifyCanonicalStoreChange();
   return { ok: true, po, created: true };
@@ -2308,12 +2308,12 @@ export function createShipmentForPO(
 ): { ok: boolean; shipmentId?: string; warnings: string[]; deductionId?: string; error?: string } {
   const warnings: string[] = [];
   const po = demoPurchaseOrders.find((p) => p.id === poId);
-  if (!po) return { ok: false, warnings, error: `Unknown purchase order: ${poId}` };
+  if (!po) return { ok: false, warnings, error:`Unknown purchase order: ${poId}`};
   if (actingBrandId && po.brandId !== actingBrandId) {
     return {
       ok: false,
       warnings,
-      error: `Purchase order ${po.poNumber} does not belong to this brand — a shipment can only be derived from your own eligible PO.`,
+      error:`Purchase order ${po.poNumber} does not belong to this brand — a shipment can only be derived from your own eligible PO.`,
     };
   }
 
@@ -2336,7 +2336,7 @@ export function createShipmentForPO(
     return {
       ok: false,
       warnings,
-      error: `The retail channel has CANCELLED ${po.poNumber}, so no shipment may be derived from it.`,
+      error:`The retail channel has CANCELLED ${po.poNumber}, so no shipment may be derived from it.`,
     };
   }
   if (revisionState.acknowledgementStale) {
@@ -2344,9 +2344,9 @@ export function createShipmentForPO(
       ok: false,
       warnings,
       error:
-        `The retail channel changed ${po.poNumber} after it was acknowledged (now revision ` +
-        `${revisionState.revisionNumber}). The acknowledgement answers an earlier version of the order, so no ` +
-        `shipment may be derived from it until the acknowledgement is updated — the updated purchase order is the ` +
+        `The retail channel changed ${po.poNumber} after it was acknowledged (now revision`+
+        `${revisionState.revisionNumber}). The acknowledgement answers an earlier version of the order, so no`+
+        `shipment may be derived from it until the acknowledgement is updated — the updated purchase order is the`+
         `one that must be fulfilled.`,
     };
   }
@@ -2360,11 +2360,11 @@ export function createShipmentForPO(
     return { ok: false, warnings, error: carrierCheck.error };
   }
 
-  if (po.status !== 'accepted' && po.status !== 'ready_to_fulfil') {
-    return { ok: false, warnings, error: `PO ${po.poNumber} is not in an accepted state.` };
+  if (po.status !=='accepted' && po.status !=='ready_to_fulfil') {
+    return { ok: false, warnings, error:`PO ${po.poNumber} is not in an accepted state.`};
   }
   if (!asn.cartons.length) {
-    return { ok: false, warnings, error: 'An ASN requires at least one carton.' };
+    return { ok: false, warnings, error:'An ASN requires at least one carton.' };
   }
   /**
    * §BATCH 2n (`AV-016`) — the ASN's pallet structure, WHEN DECLARED, must PARTITION
@@ -2386,7 +2386,7 @@ export function createShipmentForPO(
           return {
             ok: false,
             warnings,
-            error: `The ASN pallet structure is inconsistent: carton ${cartonNumber} is not assigned to exactly one pallet.`,
+            error:`The ASN pallet structure is inconsistent: carton ${cartonNumber} is not assigned to exactly one pallet.`,
           };
         }
         assigned.add(cartonNumber);
@@ -2396,12 +2396,12 @@ export function createShipmentForPO(
       return {
         ok: false,
         warnings,
-        error: `The ASN pallet structure is incomplete: ${asn.cartons.length - assigned.size} carton(s) are on no pallet.`,
+        error:`The ASN pallet structure is incomplete: ${asn.cartons.length - assigned.size} carton(s) are on no pallet.`,
       };
     }
   }
   if (!asn.shipDate) {
-    return { ok: false, warnings, error: 'An ASN requires a ship date.' };
+    return { ok: false, warnings, error:'An ASN requires a ship date.' };
   }
 
   // Lot + expiry mandatory for perishable/regulated categories.
@@ -2418,7 +2418,7 @@ export function createShipmentForPO(
 
   // Validate ASN quantities against ACKNOWLEDGED quantities (fallback ordered).
   for (const line of po.lineItems) {
-    if (line.ackStatus === 'rejected') continue;
+    if (line.ackStatus ==='rejected') continue;
     const expected = line.acknowledgedQty ?? line.quantity;
     const shipped = asn.cartons
       .filter((c) => c.sku === line.sku)
@@ -2427,7 +2427,7 @@ export function createShipmentForPO(
       return {
         ok: false,
         warnings,
-        error: `Line ${line.sku}: ASN ships ${shipped} but only ${expected} were acknowledged — reduce the carton contents.`,
+        error:`Line ${line.sku}: ASN ships ${shipped} but only ${expected} were acknowledged — reduce the carton contents.`,
       };
     }
     if (shipped < expected) {
@@ -2437,17 +2437,17 @@ export function createShipmentForPO(
     }
   }
 
-  const shipmentId = `shipment-${po.id}`;
+  const shipmentId =`shipment-${po.id}`;
   if (!demoShipments.some((s) => s.id === shipmentId)) {
     demoShipments.push({
       id: shipmentId,
       brandId: po.brandId,
       poNumber: po.poNumber,
       carrier: asn.carrier,
-      reference: `${asn.carrier.slice(0, 2).toUpperCase()}-${po.poNumber}`,
-      title: `${(brand?.profile.businessName ?? 'Brand').split(' ')[0]} — ${po.poNumber}`,
+      reference:`${asn.carrier.slice(0, 2).toUpperCase()}-${po.poNumber}`,
+      title:`${(brand?.profile.businessName ??'Brand').split('')[0]} — ${po.poNumber}`,
       value: po.poValue,
-      status: 'factory_intake',
+      status:'factory_intake',
       /** §Logistics-map — placeholder 'Origin depot' replaced by the brand's declared nation. */
       origin: originForBrand(brand),
       /**
@@ -2468,12 +2468,12 @@ export function createShipmentForPO(
       exception: false,
     });
   }
-  setPurchaseOrderStatus(poId, 'ready_to_fulfil');
+  setPurchaseOrderStatus(poId,'ready_to_fulfil');
 
   // Shortfall → automatic open shortage-claim Deduction (module linkage).
   let deductionId: string | undefined;
   const shortfalls = po.lineItems
-    .filter((l) => l.ackStatus !== 'rejected')
+    .filter((l) => l.ackStatus !=='rejected')
     .map((l) => ({
       sku: l.sku,
       short:
@@ -2487,11 +2487,11 @@ export function createShipmentForPO(
     const ded = createDeductionInStore({
       brandId: po.brandId,
       purchaseOrderId: po.poNumber,
-      type: 'shortage_claim',
+      type:'shortage_claim',
       amountGbp: Math.round(value * 100) / 100,
-      reason: `ASN shortfall: ${shortfalls.map((f) => `${f.sku} −${f.short}`).join(', ')}.`,
-      status: 'open',
-      evidenceNotes: 'Auto-created from ASN-vs-acknowledged quantity validation.',
+      reason:`ASN shortfall: ${shortfalls.map((f) =>`${f.sku} −${f.short}`).join(',')}.`,
+      status:'open',
+      evidenceNotes:'Auto-created from ASN-vs-acknowledged quantity validation.',
       date: new Date().toISOString().slice(0, 10),
     });
     deductionId = ded.id;
@@ -2499,16 +2499,16 @@ export function createShipmentForPO(
 
   // §Batch-0.5 — audit log with clear attribution
   const brandNameCreate = brand?.profile.businessName ?? po.brandId;
-  const actorLabelCreate = actorStaffId ? `${actorStaffId} (admin on behalf of ${brandNameCreate})` : `${brandNameCreate} (self)`;
+  const actorLabelCreate = actorStaffId ?`${actorStaffId} (admin on behalf of ${brandNameCreate})`:`${brandNameCreate} (self)`;
   demoAuditLog.push({
-    id: `audit-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    id:`audit-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     createdAt: new Date().toISOString(),
     actorId: actorStaffId ?? po.brandId,
-    action: 'asn_filed',
-    entityType: 'purchase_order',
+    action:'asn_filed',
+    entityType:'purchase_order',
     entityId: po.id,
     brandId: po.brandId,
-    reason: `${actorLabelCreate}: ASN filed for PO ${po.poNumber} via ${asn.carrier} — ${asn.cartons.reduce((a, c) => a + c.quantity, 0)} units across ${asn.cartons.length} cartons${shortfalls.length > 0 ? `, ${shortfalls.length} shortfall(s) → deduction ${deductionId}` : ''}`,
+    reason:`${actorLabelCreate}: ASN filed for PO ${po.poNumber} via ${asn.carrier} — ${asn.cartons.reduce((a, c) => a + c.quantity, 0)} units across ${asn.cartons.length} cartons${shortfalls.length > 0 ?`, ${shortfalls.length} shortfall(s) → deduction ${deductionId}`:''}`,
     metadata: { actorLabel: actorLabelCreate, carrier: asn.carrier, cartonCount: asn.cartons.length, unitCount: asn.cartons.reduce((a, c) => a + c.quantity, 0), shortfallCount: shortfalls.length, deductionId },
   });
 
@@ -2549,12 +2549,12 @@ export function attachShipmentEta(shipment: DemoShipment): DemoShipment & { eta:
   const po = demoPurchaseOrders.find((p) => p.poNumber === shipment.poNumber);
   const windowKind = etaWindowKindFor(po?.freightTerm ?? null);
   const windowEnd =
-    windowKind === 'delivery' ? (po?.deliveryWindowEnd ?? null) : (po?.shipWindowEnd ?? null);
+    windowKind ==='delivery' ? (po?.deliveryWindowEnd ?? null) : (po?.shipWindowEnd ?? null);
   return {
     ...shipment,
     eta: deriveShipmentEta({
       status: shipment.status,
-      stage: (po?.status ?? '') as string,
+      stage: (po?.status ??'') as string,
       windowEnd,
       windowKind,
       delayed: shipment.delayed,
@@ -2628,7 +2628,7 @@ export async function applyFulfillmentOverride(
   brandId: string,
   track: FulfillmentTrack,
   reason: string,
-  actorId = 'admin'
+  actorId ='admin'
 ): Promise<ApplyOverrideResult> {
   if (!reason.trim()) throw new Error('[api] override requires a reason');
 
@@ -2639,19 +2639,19 @@ export async function applyFulfillmentOverride(
       .update({ track, manual_override: true, override_reason: reason })
       .eq('brand_id', brandUuid);
     if (updErr) {
-      console.warn('[api] Supabase write failed for "fulfillment_scores", using demo fallback:', updErr.message);
+      console.warn('[api] Supabase write failed for"fulfillment_scores", using demo fallback:', updErr.message);
     } else {
       const { error: logErr } = await supabase.from('audit_log').insert({
         actor_id: actorId,
-        action: 'fulfillment_track_override',
-        entity_type: 'fulfillment_score',
+        action:'fulfillment_track_override',
+        entity_type:'fulfillment_score',
         entity_id: brandId,
         brand_id: brandUuid,
         reason,
         metadata: { track },
       });
-      if (logErr) console.warn('[api] Supabase write failed for "audit_log", using demo fallback:', logErr.message);
-      return { ok: true, source: 'supabase' };
+      if (logErr) console.warn('[api] Supabase write failed for"audit_log", using demo fallback:', logErr.message);
+      return { ok: true, source:'supabase' };
     }
   }
 
@@ -2665,18 +2665,18 @@ export async function applyFulfillmentOverride(
     score.overrideReason = reason;
   }
   demoAuditLog.push({
-    id: `audit-${Date.now()}`,
+    id:`audit-${Date.now()}`,
     createdAt: new Date().toISOString(),
     actorId,
-    action: 'fulfillment_track_override',
-    entityType: 'fulfillment_score',
+    action:'fulfillment_track_override',
+    entityType:'fulfillment_score',
     entityId: brandId,
     brandId,
     reason,
     metadata: { track },
   });
   notifyCanonicalStoreChange();
-  return { ok: true, source: 'seed' };
+  return { ok: true, source:'seed' };
 }
 
 export function fetchAuditLog() {
@@ -2693,7 +2693,7 @@ export function recalculateAllScores(): { updated: number } {
     const total = score.tradingHistoryScore + score.exportExperienceScore + score.scaleScore + score.workingCapitalScore + score.categoryRiskScore + score.reliabilityScore;
     score.totalScore = total;
     if (!score.manualOverride) {
-      score.track = total >= 65 ? 'direct_fulfillment' : 'financed';
+      score.track = total >= 65 ?'direct_fulfillment' :'financed';
     }
     score.lastCalculated = new Date().toISOString();
     updated++;
@@ -2718,14 +2718,14 @@ export function renameBrand(brandId: string, businessName: string): void {
       .update({ business_name: businessName })
       .eq('legacy_demo_id', brandId)
       .then(({ error }) => {
-        if (error) console.warn('[api] Supabase write failed for "brands", using demo fallback:', error.message);
+        if (error) console.warn('[api] Supabase write failed for"brands", using demo fallback:', error.message);
       });
   }
 }
 
 export function setBrandTrack(
   brandId: string,
-  track: 'direct_fulfillment' | 'financed',
+  track:'direct_fulfillment' |'financed',
   reason: string
 ): void {
   if (!reason.trim()) throw new Error('[api] setBrandTrack requires a reason');
@@ -2750,14 +2750,14 @@ export function uploadComplianceDoc(
   let doc = latest.get(type);
 
   if (!doc) {
-    const brandSlug = brandId.replace(/^brand-/, '');
+    const brandSlug = brandId.replace(/^brand-/,'');
     doc = {
-      id: `doc-${brandSlug}-${type}-v1`,
+      id:`doc-${brandSlug}-${type}-v1`,
       brandId,
       type,
-      status: 'uploaded',
+      status:'uploaded',
       version: 1,
-      verificationStatus: 'not_requested',
+      verificationStatus:'not_requested',
     };
     demoComplianceDocs.push(doc);
   }
@@ -2798,7 +2798,7 @@ export function setComplianceDocStatus(
       .update({ status, reviewed_by: reviewer })
       .eq('id', docId)
       .then(({ error }) => {
-        if (error) console.warn('[api] Supabase write failed for "compliance_documents", using demo fallback:', error.message);
+        if (error) console.warn('[api] Supabase write failed for"compliance_documents", using demo fallback:', error.message);
       });
   }
 }
@@ -2818,7 +2818,7 @@ export function amendShipment(
       })
       .eq('id', shipmentId)
       .then(({ error }) => {
-        if (error) console.warn('[api] Supabase write failed for "shipments", using demo fallback:', error.message);
+        if (error) console.warn('[api] Supabase write failed for"shipments", using demo fallback:', error.message);
       });
   }
 }
@@ -2850,7 +2850,7 @@ export function requestProfileChange(input: {
         requested_at: req.requestedAt,
       })
       .then(({ error }) => {
-        if (error) console.warn('[api] Supabase write failed for "profile_change_requests", using demo fallback:', error.message);
+        if (error) console.warn('[api] Supabase write failed for"profile_change_requests", using demo fallback:', error.message);
       });
   }
   return req;
@@ -2866,14 +2866,14 @@ export function reviewProfileChangeRequest(
     void supabase
       .from('profile_change_requests')
       .update({
-        status: approve ? 'approved' : 'rejected',
+        status: approve ?'approved' :'rejected',
         reviewed_by: reviewedByStaffId,
         reviewed_at: new Date().toISOString(),
         ...(reviewNote ? { review_note: reviewNote } : {}),
       })
       .eq('id', id)
       .then(({ error }) => {
-        if (error) console.warn('[api] Supabase write failed for "profile_change_requests", using demo fallback:', error.message);
+        if (error) console.warn('[api] Supabase write failed for"profile_change_requests", using demo fallback:', error.message);
       });
   }
     return storeReviewProfileChangeRequest(id, approve, reviewedByStaffId, reviewNote);
@@ -2922,14 +2922,14 @@ export function disputeDeduction(id: string, notes: string) {
         const res = await supabase
           .from('deductions')
           .update({
-            status: 'disputed',
+            status:'disputed',
             dispute_opened_at: new Date().toISOString(),
             dispute_notes: notes,
           })
           .eq('id', id);
-        if (res.error) console.warn('[api] Supabase write failed for "deductions" (dispute):', res.error.message);
+        if (res.error) console.warn('[api] Supabase write failed for"deductions" (dispute):', res.error.message);
       } catch (err) {
-        console.warn('[api] Supabase write failed for "deductions" (dispute):', err);
+        console.warn('[api] Supabase write failed for"deductions" (dispute):', err);
       }
     })();
   }
@@ -2947,11 +2947,11 @@ export function recordDisputeOutcome(
       try {
         const res = await supabase
           .from('deductions')
-          .update({ dispute_outcome: outcome, status: 'resolved' })
+          .update({ dispute_outcome: outcome, status:'resolved' })
           .eq('id', id);
-        if (res.error) console.warn('[api] Supabase write failed for "deductions" (outcome):', res.error.message);
+        if (res.error) console.warn('[api] Supabase write failed for"deductions" (outcome):', res.error.message);
       } catch (err) {
-        console.warn('[api] Supabase write failed for "deductions" (outcome):', err);
+        console.warn('[api] Supabase write failed for"deductions" (outcome):', err);
       }
     })();
   }
@@ -3012,7 +3012,7 @@ export async function fetchHomepageContent(): Promise<{
       .limit(1)
       .maybeSingle();
     if (error) {
-      console.warn('[api] Supabase query failed for "homepage_content", using demo fallback:', error.message);
+      console.warn('[api] Supabase query failed for"homepage_content", using demo fallback:', error.message);
     } else if (data?.content) {
       /**
        * §UI/UX Wave 2 completion — REAL DEFECT FIXED. This used to return the raw
@@ -3054,10 +3054,10 @@ export async function publishHomepageContent(
     const { error } = await supabase
       .from('homepage_content')
       .upsert(
-        { id: '00000000-0000-0000-0000-000000000001', content: toPublish as unknown as Record<string, unknown>, updated_at: new Date().toISOString() },
-        { onConflict: 'id' }
+        { id:'00000000-0000-0000-0000-000000000001', content: toPublish as unknown as Record<string, unknown>, updated_at: new Date().toISOString() },
+        { onConflict:'id' }
       );
-    if (error) console.warn('[api] Supabase write failed for "homepage_content", using demo fallback:', error.message);
+    if (error) console.warn('[api] Supabase write failed for"homepage_content", using demo fallback:', error.message);
   }
   return structuredClone(toPublish);
 }
@@ -3072,11 +3072,11 @@ export async function publishHomepageContent(
  * survives staff changes. In seed mode the caller holds it in memory.
  */
 export async function logMessage(
-  message: Omit<Message, 'id' | 'createdAt'> & { id?: string; createdAt?: string }
+  message: Omit<Message,'id' |'createdAt'> & { id?: string; createdAt?: string }
 ): Promise<Message> {
   const full: Message = {
     ...message,
-    id: message.id ?? `msg-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    id: message.id ??`msg-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
     createdAt: message.createdAt ?? new Date().toISOString(),
   } as Message;
   if (supabase) {
@@ -3092,7 +3092,7 @@ export async function logMessage(
       requires_human: full.requiresHuman,
     });
     if (error) {
-      console.warn('[api] Supabase write failed for "messages", using demo fallback:', error.message);
+      console.warn('[api] Supabase write failed for"messages", using demo fallback:', error.message);
       demoMessages.unshift(full);
       return full;
     }
@@ -3127,8 +3127,8 @@ export {
   demoReturnAddresses,
   demoNotificationPrefs,
   demoReturns,
-} from './demoStore';
-import { notifyCanonicalStoreChange } from '@/lib/domain/canonicalSignal';
+} from'./demoStore';
+import { notifyCanonicalStoreChange } from'@/lib/domain/canonicalSignal';
 /* ── §Batch-4 — Pagination infrastructure ─────────────────────────── */
 
 const DEFAULT_PAGE_SIZE = 50;
@@ -3147,8 +3147,8 @@ export function normalizePagination(
   return {
     page,
     pageSize,
-    orderBy: p?.orderBy ?? 'created_at',
-    orderDir: p?.orderDir ?? 'desc',
+    orderBy: p?.orderBy ??'created_at',
+    orderDir: p?.orderDir ??'desc',
   };
 }
 
@@ -3175,14 +3175,14 @@ async function paginatedQueryOrSeed<T>(
     const key = (row: T): string => {
        
       const v = (row as any)[orderBy];
-      if (typeof v === 'string') return v;
+      if (typeof v ==='string') return v;
        
-      const alt = (row as any)[orderBy === 'created_at' ? 'createdAt' : orderBy];
-      return typeof alt === 'string' ? (alt as string) : '';
+      const alt = (row as any)[orderBy ==='created_at' ?'createdAt' : orderBy];
+      return typeof alt ==='string' ? (alt as string) :'';
     };
     all.sort((a, b) => {
       const cmp = key(a).localeCompare(key(b));
-      return orderDir === 'asc' ? cmp : -cmp;
+      return orderDir ==='asc' ? cmp : -cmp;
     });
     const total = all.length;
     const start = page * pageSize;
@@ -3193,39 +3193,39 @@ async function paginatedQueryOrSeed<T>(
       page,
       pageSize,
       totalPages: Math.max(1, Math.ceil(total / pageSize)),
-      source: 'seed',
+      source:'seed',
     };
   }
 
   await _ensureBrandIdMap();
-  let query = supabase.from(table).select('*', { count: 'exact', head: false });
+  let query = supabase.from(table).select('*', { count:'exact', head: false });
   if (brandFilter) {
     // brandFilter is a row-level predicate only usable in seed mode;
     // in live mode RLS scopes to the authenticated brand automatically.
     void brandFilter;
   }
-  query = query.order(orderBy, { ascending: orderDir === 'asc' });
+  query = query.order(orderBy, { ascending: orderDir ==='asc' });
   query = query.range(page * pageSize, page * pageSize + pageSize - 1);
   const { data, count, error } = await query;
   if (error) {
-    console.warn(`[api] Supabase paginated query failed for "${table}", using demo fallback:`, error.message);
+    console.warn(`[api] Supabase paginated query failed for"${table}", using demo fallback:`, error.message);
     // Fall through to seed-based pagination below
     let all = seedFallback(seed);
     if (brandFilter) all = all.filter(brandFilter);
     const key = (row: T): string => {
       const v = (row as any)[orderBy];
-      if (typeof v === 'string') return v;
-      const alt = (row as any)[orderBy === 'created_at' ? 'createdAt' : orderBy];
-      return typeof alt === 'string' ? (alt as string) : '';
+      if (typeof v ==='string') return v;
+      const alt = (row as any)[orderBy ==='created_at' ?'createdAt' : orderBy];
+      return typeof alt ==='string' ? (alt as string) :'';
     };
     all.sort((a, b) => {
       const cmp = key(a).localeCompare(key(b));
-      return orderDir === 'asc' ? cmp : -cmp;
+      return orderDir ==='asc' ? cmp : -cmp;
     });
     const total = all.length;
     const start = page * pageSize;
     const sliced = all.slice(start, start + pageSize);
-    return { data: sliced, total, page, pageSize, totalPages: Math.max(1, Math.ceil(total / pageSize)), source: 'seed' as const };
+    return { data: sliced, total, page, pageSize, totalPages: Math.max(1, Math.ceil(total / pageSize)), source:'seed' as const };
   }
   const total = count ?? 0;
   return {
@@ -3234,7 +3234,7 @@ async function paginatedQueryOrSeed<T>(
     page,
     pageSize,
     totalPages: Math.max(1, Math.ceil(total / pageSize)),
-    source: 'supabase',
+    source:'supabase',
   };
 }
 
@@ -3298,7 +3298,7 @@ export async function fetchShipmentsPaginated(
       const r = row as unknown as { brandId?: string; reference?: string; title?: string };
       return (
         (!opts.brandId || r.brandId === opts.brandId) &&
-        matchSearch(opts.search, [String(r.reference ?? ''), String(r.title ?? '')])
+        matchSearch(opts.search, [String(r.reference ??''), String(r.title ??'')])
       );
     }
   );
@@ -3316,7 +3316,7 @@ export async function fetchMessagesPaginated(
       const r = row as unknown as Message;
       return (
         (!opts.brandId || r.brandId === opts.brandId) &&
-        matchSearch(opts.search, [String(r.subject ?? ''), r.body])
+        matchSearch(opts.search, [String(r.subject ??''), r.body])
       );
     }
   );
@@ -3365,7 +3365,7 @@ export async function readChannelReceivingSync(
 ): Promise<ChannelReceivingSyncResult> {
   const { client } = createSPApiClientForConnection({
     credentials: spApiConnectionCredentials(),
-    edgeFunctionBase: '/functions/v1/spapi',
+    edgeFunctionBase:'/functions/v1/spapi',
   });
   return readChannelReceivingStatus({
     reader: client,
@@ -3395,19 +3395,19 @@ export async function submitCommerceInvoiceToChannel(input: {
   if (!invoice) {
     return {
       invoiceId: input.invoiceId,
-      invoiceNumber: '',
-      poNumber: '',
-      brandId: '',
+      invoiceNumber:'',
+      poNumber:'',
+      brandId:'',
       submittedAt: new Date().toISOString(),
-      mode: 'mock',
+      mode:'mock',
       simulated: true,
-      refusal: `INVOICE_NOT_FOUND — no canonical invoice with id ${input.invoiceId}.`,
+      refusal:`INVOICE_NOT_FOUND — no canonical invoice with id ${input.invoiceId}.`,
     };
   }
   const po = fetchPurchaseOrder(invoice.purchaseOrderId);
   const { client } = createSPApiClientForConnection({
     credentials: spApiConnectionCredentials(),
-    edgeFunctionBase: '/functions/v1/spapi',
+    edgeFunctionBase:'/functions/v1/spapi',
   });
   return submitInvoiceToChannel({
     reader: client,
@@ -3433,24 +3433,24 @@ export async function submitCommerceInvoiceToChannel(input: {
  */
 export async function pushProductInventoryToChannel(input: {
   productId: string;
-  unitOfMeasure?: 'Eaches' | 'Cases';
+  unitOfMeasure?:'Eaches' |'Cases';
 }): Promise<ChannelInventoryPushRecord> {
   const product = demoProducts.find((p) => p.id === input.productId);
   const { client } = createSPApiClientForConnection({
     credentials: spApiConnectionCredentials(),
-    edgeFunctionBase: '/functions/v1/spapi',
+    edgeFunctionBase:'/functions/v1/spapi',
   });
   if (!product) {
     return {
-      sku: '',
-      brandId: '',
+      sku:'',
+      brandId:'',
       quantity: 0,
-      unitOfMeasure: input.unitOfMeasure ?? 'Eaches',
+      unitOfMeasure: input.unitOfMeasure ??'Eaches',
       eaches: 0,
       pushedAt: new Date().toISOString(),
-      mode: 'mock',
+      mode:'mock',
       simulated: true,
-      refusal: `PRODUCT_NOT_FOUND — no catalogue product with id ${input.productId}.`,
+      refusal:`PRODUCT_NOT_FOUND — no catalogue product with id ${input.productId}.`,
     };
   }
   return pushInventoryToChannel({

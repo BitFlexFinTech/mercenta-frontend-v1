@@ -41,9 +41,9 @@ import type {
   Opportunity,
   OutreachResponse,
   ProspectOutreachRecord,
-} from '@/types';
-import { demoAuditLog, demoMessages } from './demoStore';
-import { getProspect } from './prospectStore';
+} from'@/types';
+import { demoAuditLog, demoMessages } from'./demoStore';
+import { getProspect } from'./prospectStore';
 import {
   getDomainRepository,
   MERCENTA_OPS_TENANT,
@@ -52,8 +52,8 @@ import {
   type HydratedDomainState,
   type TenantScope,
   type PersistenceStatus,
-} from './domainRepository';
-import { notifyCanonicalStoreChange } from '@/lib/domain/canonicalSignal';
+} from'./domainRepository';
+import { notifyCanonicalStoreChange } from'@/lib/domain/canonicalSignal';
 
 let outreach: ProspectOutreachRecord[] = [];
 let responses: OutreachResponse[] = [];
@@ -62,11 +62,11 @@ let events: AcquisitionEvent[] = [];
 /** §Phase E1 — canonical onboarding records for handed-off opportunities. */
 let onboardings: BrandOnboarding[] = [];
 
-const uid = (p: string) => `${p}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+const uid = (p: string) =>`${p}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 
 /* ── §Phase D4 — persistence boundary ──────────────────────────────────── */
 
-export type { PersistenceState, PersistenceStatus } from './domainRepository';
+export type { PersistenceState, PersistenceStatus } from'./domainRepository';
 
 /**
  * Status-tracked mirror over the active port. Persistence semantics are defined
@@ -327,7 +327,7 @@ export function recordAcquisitionAudit(
     createdAt: new Date().toISOString(),
     actorId: actorStaffId,
     action,
-    entityType: 'acquisition',
+    entityType:'acquisition',
     entityId: prospectId,
     brandId: prospectId,
     reason,
@@ -353,7 +353,7 @@ export function recordOnboardingAudit(
     createdAt: new Date().toISOString(),
     actorId: actorStaffId,
     action,
-    entityType: 'onboarding',
+    entityType:'onboarding',
     entityId: onboardingId,
     brandId: brandId ?? onboardingId,
     reason,
@@ -392,9 +392,9 @@ export function getSummary(): AcquisitionPipelineSummary {
   for (const o of outreach) {
     touched.add(o.prospectId);
     if (getCurrentOutreach(o.prospectId)?.id !== o.id) continue; // revision history
-    if (o.status === 'pending_approval') awaitingApproval += 1;
-    if (o.status === 'approved') approved += 1;
-    if (o.status === 'sent' || o.status === 'opened' || o.status === 'replied') sent += 1;
+    if (o.status ==='pending_approval') awaitingApproval += 1;
+    if (o.status ==='approved') approved += 1;
+    if (o.status ==='sent' || o.status ==='opened' || o.status ==='replied') sent += 1;
   }
   return {
     prospects: touched.size,

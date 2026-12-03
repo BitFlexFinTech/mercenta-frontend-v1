@@ -58,7 +58,7 @@ function ThreadListItem({
         )}
       </div>
       <p className="text-ds-label text-muted truncate">
-        {last ? last.body.slice(0, 60) : ''}
+        {last ? last.body.slice(0, 60) :''}
       </p>
     </button>
   );
@@ -70,7 +70,7 @@ function MessageBubble({ m }: { m: Message }) {
     <div className={cn('flex', outbound ? 'justify-end' : 'justify-start')}>
       <div
         className={cn(
-          'max-w-[75%] rounded-ds-lg px-4 py-3 text-xs leading-relaxed',
+          'max-w-[75%] px-4 py-3 text-xs leading-relaxed',
           outbound
             ? 'bg-accent-500/15 text-strong'
             : 'bg-tint text-strong'
@@ -131,7 +131,7 @@ export function MessagesHub() {
         map.set(m.brandId, {
           key: m.brandId,
           brandId: m.brandId,
-          brandName: brand?.profile.businessName ?? (prospect ? `${prospect.brand} (prospect)` : m.brandId),
+          brandName: brand?.profile.businessName ?? (prospect ?`${prospect.brand} (prospect)`: m.brandId),
           messages: [],
         });
       }
@@ -154,7 +154,7 @@ export function MessagesHub() {
       if (!q) return true;
       return (
         t.brandName.toLowerCase().includes(q) ||
-        t.messages.some((m) => (m.subject ?? '').toLowerCase().includes(q) || m.body.toLowerCase().includes(q))
+        t.messages.some((m) => (m.subject ??'').toLowerCase().includes(q) || m.body.toLowerCase().includes(q))
       );
     });
   }, [threads, threadQuery, needsHumanOnly]);
@@ -173,7 +173,7 @@ export function MessagesHub() {
       value: String(threads.length),
       size: 'hero',
       tone: 'info',
-      statusText: `${visibleThreads.length} in view`,
+      statusText:`${visibleThreads.length} in view`,
       context: 'One thread per brand or acquisition prospect',
       domain: 'catalogue',
       onOpen: () => {
@@ -188,7 +188,7 @@ export function MessagesHub() {
       label: 'Messages',
       value: String(allMessages.length),
       tone: 'info',
-      statusText: `${acquisitionThreads.length} acquisition`,
+      statusText:`${acquisitionThreads.length} acquisition`,
       context: 'Full canonical history across automation and staff',
       domain: 'compliance',
       onOpen: () => setNeedsHumanOnly(false),
@@ -238,7 +238,7 @@ export function MessagesHub() {
         ? 'Logged as sandbox send — connect a live provider for real delivery.'
         : result.ok
           ? null
-          : `Send failed (${result.error}) — logged anyway so nothing is lost.`
+          :`Send failed (${result.error}) — logged anyway so nothing is lost.`
     );
   }
 
@@ -274,7 +274,7 @@ export function MessagesHub() {
               onClick={() => setNeedsHumanOnly((v) => !v)}
               data-testid="messages-needs-human-filter"
               className={cn(
-                'rounded-ds-md px-2.5 py-1 text-ds-label font-medium transition-colors',
+                ' px-2.5 py-1 text-ds-label font-medium transition-colors',
                 needsHumanOnly
                   ? 'bg-red-500/20 text-state-danger'
                   : 'bg-tint text-muted hover:bg-tint hover:text-strong'
@@ -289,7 +289,7 @@ export function MessagesHub() {
       <MetricBand items={metrics} columns={4} />
 
       {!emailLive && !emailSandbox && (
-        <div className="bg-tint border border-hairline rounded-ds-md p-3 text-ds-label text-muted flex items-start gap-2">
+        <div className="bg-tint border border-hairline p-3 text-ds-label text-muted flex items-start gap-2">
           <Lock className="w-3.5 h-3.5 mt-0.5 text-faint flex-shrink-0" />
           Power sending is disabled — connect Postmark or SendGrid in Integration
           Settings. Viewing threads and logging notes still works.
@@ -311,7 +311,7 @@ export function MessagesHub() {
                 {outreachWork.slice(0, 5).map((w) => (
                   <li key={w.id} className="text-ds-label leading-snug text-muted">
                     <span className="font-medium text-strong">{WORK_SOURCE_LABELS[w.source]}</span>
-                    {' · '}
+                    {' ·'}
                     {w.title}
                     {w.dueDate && <span className="font-mono text-faint"> · due {w.dueDate}</span>}
                   </li>
@@ -337,7 +337,7 @@ export function MessagesHub() {
       <div className="grid grid-cols-12 gap-4">
         {/* Thread list */}
         <Card className="col-span-12 md:col-span-4 overflow-hidden p-0" data-testid="messages-thread-list">
-          {/* §Wave 3 Part 5 — the list must not say "No threads match the current
+          {/* §Wave 3 Part 5 — the list must not say"No threads match the current
               filters." while the brand + message queries are still resolving
               (measured in a real browser with a slow data source). */}
           {commsPending && <LoadingState rows={5} label="Loading conversations…" />}
@@ -417,7 +417,7 @@ function ComposeBox({
         onChange={(e) => setDraftBody(e.target.value)}
         rows={3}
         placeholder="Write a reply…"
-        className="w-full bg-surface border border-hairline rounded-ds-sm px-3 py-2 text-xs text-strong focus:outline-none focus:border-accent-500/40"
+        className="w-full bg-surface border border-hairline px-3 py-2 text-xs text-strong focus:outline-none focus:border-accent-500/40"
       />
       <div className="flex items-center justify-between">
         {sendNote && <span className="text-ds-label text-muted">{sendNote}</span>}

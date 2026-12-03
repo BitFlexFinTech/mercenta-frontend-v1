@@ -36,5 +36,5 @@ export function daysBetween(from: string, to: string): number {
  * timestamp where a date belongs.
  */
 export function orderDateLabel(iso: string | undefined | null): string {
-  return iso ? iso.slice(0, 10) : '—';
+  return iso ? iso.slice(0, 10) :'—';
 }

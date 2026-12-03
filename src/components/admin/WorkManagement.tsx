@@ -29,7 +29,7 @@ function WorkRailExtras({ actor }: { actor: string }) {
           <ul className="space-y-1">
             {top.map(([src, n]) => (
               <li key={src} className="flex items-center justify-between gap-2 text-ds-label">
-                <span className="text-muted">{src.replace(/_/g, ' ')}</span>
+                <span className="text-muted">{src.replace(/_/g,'')}</span>
                 <span className="font-mono text-strong">{n}</span>
               </li>
             ))}

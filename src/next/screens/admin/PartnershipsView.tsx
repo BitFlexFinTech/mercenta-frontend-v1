@@ -204,7 +204,7 @@ export function PartnershipsView({
                 type="email"
                 value={recipient}
                 onChange={(e) => onRecipientChange(e.target.value)}
-                className="w-full px-2.5 py-1.5 rounded border border-zinc-300 bg-white text-[12px]"
+                className="w-full px-2.5 py-1.5 border border-zinc-300 bg-white text-[12px]"
               />
             </label>
             <button
@@ -213,7 +213,7 @@ export function PartnershipsView({
                 setConfirmed(false);
                 onGenerateDraft();
               }}
-              className="px-3.5 py-2 rounded border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
+              className="px-3.5 py-2 border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
             >
               Generate message
             </button>
@@ -224,7 +224,7 @@ export function PartnershipsView({
               <div className="text-[12px] text-zinc-700">
                 <strong>Subject:</strong> {draft.subject}
               </div>
-              <pre className="whitespace-pre-wrap rounded-md border border-zinc-200 bg-zinc-50 p-3 text-[12px] text-zinc-900 font-mono">
+              <pre className="whitespace-pre-wrap border border-zinc-200 bg-zinc-50 p-3 text-[12px] text-zinc-900 font-mono">
                 {draft.text}
               </pre>
               <div className="text-[11px] font-mono text-zinc-500">
@@ -250,7 +250,7 @@ export function PartnershipsView({
                     setSending(false);
                   }
                 }}
-                className="px-3.5 py-1.5 rounded bg-[#C2410C] text-white text-[12px] font-medium hover:bg-[#9A3412] disabled:opacity-40"
+                className="px-3.5 py-1.5 bg-[#FF6A00] text-white text-[12px] font-medium hover:bg-[#E55F00] disabled:opacity-40"
               >
                 {sending ? 'Sending…' : 'Send now'}
               </button>
@@ -274,12 +274,12 @@ export function PartnershipsView({
               <div className="text-[11px] uppercase tracking-[0.06em] font-medium text-zinc-500 mb-2">
                 Use of funds
               </div>
-              <div className="divide-y divide-zinc-200 border border-zinc-200 rounded-md">
+              <div className="divide-y divide-zinc-200 border border-zinc-200 ">
                 {fundraisingPlan.useOfFunds.map((u) => (
                   <div key={u.label} className="p-3 text-[12px]">
                     <div className="flex justify-between font-medium text-zinc-950">
                       <span>{u.label}</span>
-                      <span className="font-mono text-[#C2410C]">{u.pct}%</span>
+                      <span className="font-mono text-[#FF6A00]">{u.pct}%</span>
                     </div>
                     <p className="text-zinc-600 mt-0.5">{u.note}</p>
                   </div>
@@ -290,7 +290,7 @@ export function PartnershipsView({
               <div className="text-[11px] uppercase tracking-[0.06em] font-medium text-zinc-500 mb-2">
                 Milestones
               </div>
-              <div className="divide-y divide-zinc-200 border border-zinc-200 rounded-md">
+              <div className="divide-y divide-zinc-200 border border-zinc-200 ">
                 {fundraisingPlan.milestones.map((m) => (
                   <div key={m.label} className="p-3 text-[12px]">
                     <div className="font-medium text-zinc-950">{m.label}</div>

@@ -208,7 +208,7 @@ export const WORK_SOURCE_LABELS: Record<WorkSource, string> = {
  *              an invoice due, a contract renewal).
  *   info     — a decision or a claim is owed by someone else (a dispute, a return, a
  *              commercial-information request).
- *   brass    — a MERCENTA decision (the commercial review) — the platform's own
+ *   accent   — a MERCENTA decision (the commercial review) — the platform's own
  *              "we must decide" colour.
  *   neutral  — nothing is at risk; a routine or self-created item.
  *
@@ -217,7 +217,7 @@ export const WORK_SOURCE_LABELS: Record<WorkSource, string> = {
  */
 export const WORK_SOURCE_TONES: Record<
   WorkSource,
-  'neutral' | 'info' | 'success' | 'warning' | 'danger' | 'brass'
+  'neutral' | 'info' | 'success' | 'warning' | 'danger' | 'accent'
 > = {
   po_acknowledgement: 'danger',
   po_window: 'warning',
@@ -230,15 +230,15 @@ export const WORK_SOURCE_TONES: Record<
   contract_renewal: 'warning',
   onboarding_step: 'neutral',
   commercial_remediation: 'info',
-  commercial_review: 'brass',
-  founder_compliance: 'brass',
-  founder_setup: 'brass',
-  founder_application: 'brass',
-  founder_integration: 'brass',
-  founder_opportunity: 'brass',
-  founder_funding: 'brass',
-  founder_finance: 'brass',
-  founder_ai_cost: 'brass',
+  commercial_review: 'accent',
+  founder_compliance: 'accent',
+  founder_setup: 'accent',
+  founder_application: 'accent',
+  founder_integration: 'accent',
+  founder_opportunity: 'accent',
+  founder_funding: 'accent',
+  founder_finance: 'accent',
+  founder_ai_cost: 'accent',
   manual: 'neutral',
 };
 

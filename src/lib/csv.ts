@@ -4,8 +4,8 @@
  */
 export function toCsv(headers: string[], rows: (string | number | null | undefined)[][]): string {
   const esc = (v: string | number | null | undefined) => {
-    const s = String(v ?? '');
-    return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    const s = String(v ??'');
+    return /[",\n\r]/.test(s) ?`"${s.replace(/"/g,'""')}"`: s;
   };
   return [headers.map(esc).join(','), ...rows.map((r) => r.map(esc).join(','))].join('\r\n');
 }
@@ -15,7 +15,7 @@ export function downloadCsv(
   headers: string[],
   rows: (string | number | null | undefined)[][]
 ): void {
-  const blob = new Blob(['\uFEFF' + toCsv(headers, rows)], { type: 'text/csv;charset=utf-8' });
+  const blob = new Blob(['\uFEFF' + toCsv(headers, rows)], { type:'text/csv;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;

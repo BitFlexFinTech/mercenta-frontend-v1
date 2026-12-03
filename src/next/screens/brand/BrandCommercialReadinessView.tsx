@@ -147,13 +147,13 @@ export function BrandCommercialReadinessView({
                 <div
                   key={r.id}
                   data-testid="brand-commercial-product"
-                  className="border border-zinc-200 bg-white rounded-md overflow-hidden"
+                  className="border border-zinc-200 bg-white overflow-hidden"
                 >
                   <button
                     type="button"
                     onClick={() => onToggleExpand(r.id)}
                     aria-expanded={open}
-                    className="w-full px-4 py-3 flex items-start justify-between gap-4 text-left hover:bg-zinc-50/70 focus-visible:outline-2 focus-visible:outline-[#C2410C]"
+                    className="w-full px-4 py-3 flex items-start justify-between gap-4 text-left hover:bg-zinc-50/70 focus-visible:outline-2 focus-visible:outline-[#FF6A00]"
                   >
                     <div className="min-w-0">
                       <div className="text-[14px] font-semibold text-zinc-950 truncate">
@@ -182,12 +182,12 @@ export function BrandCommercialReadinessView({
                               {row.reasons.map((reason) => (
                                 <li
                                   key={reason.label}
-                                  className="rounded border border-zinc-200 bg-zinc-50/70 p-3 text-[12px] space-y-1"
+                                  className="border border-zinc-200 bg-zinc-50/70 p-3 text-[12px] space-y-1"
                                 >
                                   <div className="font-semibold text-zinc-950">{reason.label}</div>
                                   <p className="text-zinc-700">{reason.what}</p>
                                   <p className="text-zinc-600">{reason.why}</p>
-                                  <div className="text-[11px] text-[#C2410C] font-medium">
+                                  <div className="text-[11px] text-[#FF6A00] font-medium">
                                     Guide: {reason.articleTitle}
                                   </div>
                                 </li>
@@ -216,7 +216,7 @@ export function BrandCommercialReadinessView({
                                   <li
                                     key={f.field}
                                     data-testid={`brand-commercial-field-${f.field}`}
-                                    className="rounded border border-zinc-200 p-3 space-y-2"
+                                    className="border border-zinc-200 p-3 space-y-2"
                                   >
                                     <div className="text-[12px] font-medium text-zinc-950">{f.what}</div>
                                     <div className="text-[12px] text-zinc-600">{f.action}</div>
@@ -227,7 +227,7 @@ export function BrandCommercialReadinessView({
                                         onChange={(e) => onChangeDraft(key, { value: e.target.value })}
                                         placeholder="Enter value…"
                                         data-testid={`brand-commercial-input-${f.field}`}
-                                        className="w-36 px-2.5 py-1.5 rounded border border-zinc-300 bg-white text-[12px] text-zinc-950 tabular-nums"
+                                        className="w-36 px-2.5 py-1.5 border border-zinc-300 bg-white text-[12px] text-zinc-950 tabular-nums"
                                       />
                                       <select
                                         aria-label={`${f.label} basis`}
@@ -238,7 +238,7 @@ export function BrandCommercialReadinessView({
                                           })
                                         }
                                         data-testid={`brand-commercial-basis-${f.field}`}
-                                        className="px-2.5 py-1.5 rounded border border-zinc-300 bg-white text-[12px] text-zinc-950"
+                                        className="px-2.5 py-1.5 border border-zinc-300 bg-white text-[12px] text-zinc-950"
                                       >
                                         {BASIS_OPTIONS.map((o) => (
                                           <option key={o.id} value={o.id}>
@@ -250,7 +250,7 @@ export function BrandCommercialReadinessView({
                                         type="button"
                                         onClick={() => onSubmitField(r, f.field)}
                                         data-testid={`brand-commercial-submit-${f.field}`}
-                                        className="px-3 py-1.5 rounded bg-[#C2410C] text-white text-[12px] font-medium hover:bg-[#9A3412]"
+                                        className="px-3 py-1.5 bg-[#FF6A00] text-white text-[12px] font-medium hover:bg-[#E55F00]"
                                       >
                                         Submit for reassessment
                                       </button>

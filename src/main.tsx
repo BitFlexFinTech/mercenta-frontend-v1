@@ -6,6 +6,8 @@ import { ThemeProvider } from './context/ThemeContext';
 import './index.css';
 import './theme-alpha-shims.css';
 
+import { initSentry } from './lib/monitoring/sentry';
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -26,7 +28,7 @@ createRoot(document.getElementById('root')!).render(
 );
 
 queueMicrotask(() => {
-  import('./lib/monitoring/sentry').then((m) => m.initSentry());
+  void initSentry();
 });
 
 queueMicrotask(() => {

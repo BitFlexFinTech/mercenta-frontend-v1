@@ -27,6 +27,11 @@ import type {
   StaffRole,
 } from '@/types';
 
+import { FooterBadgesManager } from '@/components/admin/FooterBadgesManager';
+import { SuperAdminAiGovernancePanel } from '@/components/admin/SuperAdminAiGovernancePanel';
+import { UnifiedBrandLogo } from '@/components/shared/UnifiedBrandLogo';
+import { CountryFlag } from '@/components/shared/CountryFlag';
+
 export type SuperAdminTabId =
   | 'staff'
   | 'applications'
@@ -34,7 +39,9 @@ export type SuperAdminTabId =
   | 'commercial'
   | 'company'
   | 'costs'
+  | 'ai_appearance'
   | 'launch'
+  | 'footer_badges'
   | 'platform';
 
 export interface SuperAdminOversightBrand {
@@ -656,7 +663,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
             <button
               type="button"
               onClick={() => setOversightMode('none')}
-              className="px-2.5 py-1 rounded border border-zinc-300 bg-white text-[12px] text-zinc-800 hover:bg-zinc-50"
+              className="rounded-lg px-2.5 py-1 border border-zinc-300 bg-white text-[12px] text-zinc-800 hover:bg-zinc-50"
             >
               Close drill-down
             </button>
@@ -667,7 +674,16 @@ export function SuperAdminView(props: SuperAdminViewProps) {
               rows={oversightBrands}
               rowKey={(r) => r.id}
               columns={[
-                { key: 'name', header: 'Brand', render: (r) => <span className="font-medium">{r.businessName}</span> },
+                {
+                  key: 'name',
+                  header: 'Brand',
+                  render: (r) => (
+                    <div className="flex items-center gap-2.5">
+                      <UnifiedBrandLogo brandId={r.id} brandName={r.businessName} size="xs" />
+                      <span className="font-medium">{r.businessName}</span>
+                    </div>
+                  ),
+                },
                 { key: 'cat', header: 'Category', render: (r) => r.category },
                 { key: 'track', header: 'Track', render: (r) => <span className="font-mono text-[12px]">{r.track}</span> },
                 { key: 'contract', header: 'Contract', render: (r) => r.contractStatus },
@@ -699,7 +715,9 @@ export function SuperAdminView(props: SuperAdminViewProps) {
           { id: 'commercial', label: 'Commercial Models', count: commercialRows.length },
           { id: 'company', label: 'Company & HMRC' },
           { id: 'costs', label: 'Operating Costs' },
+          { id: 'ai_appearance', label: 'AI & Appearance' },
           { id: 'launch', label: 'Launch Centre', count: launchItems.length },
+          { id: 'footer_badges', label: 'Footer Badges' },
           { id: 'platform', label: 'Secondary Modules' },
         ]}
       />
@@ -717,7 +735,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                     type="button"
                     disabled={!canMutate}
                     onClick={() => setShowAddStaff((v) => !v)}
-                    className="px-3 py-1.5 rounded bg-[#C2410C] text-white text-[12px] font-medium hover:bg-[#9A3412] disabled:opacity-40"
+                    className="rounded-lg px-3 py-1.5 bg-[#FF6A00] text-white text-[12px] font-medium hover:bg-[#E55F00] disabled:opacity-40"
                   >
                     {showAddStaff ? 'Cancel' : 'Add Staff Member'}
                   </button>
@@ -730,7 +748,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                       aria-label="Acting staff member"
                       value={actingStaffId}
                       onChange={(e) => onActingStaffChange(e.target.value)}
-                      className="px-2.5 py-1.5 rounded border border-zinc-300 bg-white text-zinc-950"
+                      className="rounded-lg px-2.5 py-1.5 border border-zinc-300 bg-white text-zinc-950"
                     >
                       {staff.map((s) => (
                         <option key={s.id} value={s.id}>
@@ -745,7 +763,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                   </div>
 
                   {showAddStaff && (
-                    <div className="border border-zinc-200 rounded p-4 bg-zinc-50/70 space-y-3">
+                    <div className="rounded-xl border border-zinc-200 p-4 bg-zinc-50/70 space-y-3">
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[12px]">
                         <label className="block">
                           <span className="text-zinc-600 font-medium block mb-1">Full Name</span>
@@ -754,7 +772,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                             value={newName}
                             onChange={(e) => setNewName(e.target.value)}
                             placeholder="Jane Doe"
-                            className="w-full px-2.5 py-1.5 rounded border border-zinc-300 bg-white"
+                            className="w-full rounded-lg px-2.5 py-1.5 border border-zinc-300 bg-white"
                           />
                         </label>
                         <label className="block">
@@ -764,7 +782,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                             value={newEmail}
                             onChange={(e) => setNewEmail(e.target.value)}
                             placeholder="name@mercenta.co.uk"
-                            className="w-full px-2.5 py-1.5 rounded border border-zinc-300 bg-white"
+                            className="w-full rounded-lg px-2.5 py-1.5 border border-zinc-300 bg-white"
                           />
                         </label>
                         <label className="block">
@@ -772,7 +790,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                           <select
                             value={newRole}
                             onChange={(e) => setNewRole(e.target.value as StaffRole)}
-                            className="w-full px-2.5 py-1.5 rounded border border-zinc-300 bg-white"
+                            className="w-full rounded-lg px-2.5 py-1.5 border border-zinc-300 bg-white"
                           >
                             {roleOptions.map((r) => (
                               <option key={r.value} value={r.value}>
@@ -786,7 +804,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                           <select
                             value={newChannel}
                             onChange={(e) => setNewChannel(e.target.value)}
-                            className="w-full px-2.5 py-1.5 rounded border border-zinc-300 bg-white"
+                            className="w-full rounded-lg px-2.5 py-1.5 border border-zinc-300 bg-white"
                           >
                             {channelOptions.map((c) => (
                               <option key={c} value={c}>
@@ -810,7 +828,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                           setNewEmail('');
                           setShowAddStaff(false);
                         }}
-                        className="px-3.5 py-1.5 rounded bg-[#C2410C] text-white text-[12px] font-medium hover:bg-[#9A3412] disabled:opacity-40"
+                        className="rounded-lg px-3.5 py-1.5 bg-[#FF6A00] text-white text-[12px] font-medium hover:bg-[#E55F00] disabled:opacity-40"
                       >
                         Create Staff Profile
                       </button>
@@ -840,7 +858,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                             value={m.role}
                             disabled={!canMutate}
                             onChange={(e) => onUpdateStaffRole(m.id, e.target.value as StaffRole)}
-                            className="px-2 py-1 rounded border border-zinc-300 bg-white text-[12px]"
+                            className="rounded-lg px-2 py-1 border border-zinc-300 bg-white text-[12px]"
                           >
                             {roleOptions.map((r) => (
                               <option key={r.value} value={r.value}>
@@ -860,7 +878,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                             value={m.channel}
                             disabled={!canMutate}
                             onChange={(e) => onUpdateStaffChannel(m.id, e.target.value)}
-                            className="px-2 py-1 rounded border border-zinc-300 bg-white text-[12px]"
+                            className="rounded-lg px-2 py-1 border border-zinc-300 bg-white text-[12px]"
                           >
                             {channelOptions.map((c) => (
                               <option key={c} value={c}>
@@ -881,7 +899,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                             onChange={(e) =>
                               onUpdateStaffTier(m.id, e.target.value as StaffMember['permissionTier'])
                             }
-                            className="px-2 py-1 rounded border border-zinc-300 bg-white text-[12px]"
+                            className="rounded-lg px-2 py-1 border border-zinc-300 bg-white text-[12px]"
                           >
                             <option value="full">Full admin</option>
                             <option value="view_only">View-only</option>
@@ -902,7 +920,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                               type="button"
                               disabled={!canMutate}
                               onClick={() => onToggleStaffActive(m.id)}
-                              className="px-2 py-1 rounded border border-zinc-300 bg-white text-[11px] hover:bg-zinc-50 disabled:opacity-40"
+                              className="rounded-lg px-2 py-1 border border-zinc-300 bg-white text-[11px] hover:bg-zinc-50 disabled:opacity-40"
                             >
                               {m.active ? 'Deactivate' : 'Activate'}
                             </button>
@@ -910,7 +928,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                               type="button"
                               disabled={!canMutate}
                               onClick={() => onRemoveStaff(m.id)}
-                              className="px-2 py-1 rounded border border-red-200 bg-red-50 text-[11px] text-red-900 hover:bg-red-100 disabled:opacity-40"
+                              className="rounded-lg px-2 py-1 border border-red-200 bg-red-50 text-[11px] text-red-900 hover:bg-red-100 disabled:opacity-40"
                             >
                               Remove
                             </button>
@@ -930,7 +948,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                   {carrierMarkups.map((cfg) => (
                     <div
                       key={cfg.id}
-                      className="flex flex-wrap items-center justify-between gap-3 border border-zinc-200 rounded px-3.5 py-2.5"
+                      className="rounded-lg flex flex-wrap items-center justify-between gap-3 border border-zinc-200 px-3.5 py-2.5"
                     >
                       <div className="min-w-0">
                         <div className="text-[13px] font-medium text-zinc-950">{cfg.label}</div>
@@ -952,14 +970,14 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                               markupValue: Math.max(0, Number(e.target.value)) / 100,
                             })
                           }
-                          className="w-20 px-2 py-1 rounded border border-zinc-300 bg-white text-right font-mono text-[12px]"
+                          className="w-20 rounded-lg px-2 py-1 border border-zinc-300 bg-white text-right font-mono text-[12px]"
                         />
                         <span className="text-[12px] text-zinc-500">%</span>
                         <button
                           type="button"
                           disabled={!canMutate}
                           onClick={() => onUpdateCarrierMarkup(cfg.id, { active: !cfg.active })}
-                          className={`px-2.5 py-1 rounded border text-[11px] font-medium ${
+                          className={`rounded-lg px-2.5 py-1 border text-[11px] font-medium ${
                             cfg.active
                               ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
                               : 'border-zinc-300 bg-white text-zinc-600'
@@ -1033,13 +1051,13 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                   value={appSearch}
                   onChange={(e) => setAppSearch(e.target.value)}
                   placeholder="Search company name…"
-                  className="px-2.5 py-1.5 rounded border border-zinc-300 bg-white text-[12px]"
+                  className="rounded-lg px-2.5 py-1.5 border border-zinc-300 bg-white text-[12px]"
                 />
                 <button
                   type="button"
                   disabled={!canMutate}
                   onClick={() => setShowManualBrand((v) => !v)}
-                  className="px-3 py-1.5 rounded bg-[#C2410C] text-white text-[12px] font-medium hover:bg-[#9A3412] disabled:opacity-40"
+                  className="rounded-lg px-3 py-1.5 bg-[#FF6A00] text-white text-[12px] font-medium hover:bg-[#E55F00] disabled:opacity-40"
                 >
                   {showManualBrand ? 'Close Manual Form' : 'Add Brand Manually'}
                 </button>
@@ -1048,7 +1066,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
           >
             <div className="space-y-4">
               {showManualBrand && (
-                <div className="border border-zinc-200 rounded p-4 bg-zinc-50/70 space-y-3">
+                <div className="rounded-xl border border-zinc-200 p-4 bg-zinc-50/70 space-y-3">
                   <div className="text-[13px] font-semibold text-zinc-950">
                     Manual Brand Creation (deterministic tenant ID)
                   </div>
@@ -1059,33 +1077,33 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                       value={manualCo}
                       onChange={(e) => setManualCo(e.target.value)}
                       placeholder="Company Legal Name *"
-                      className="px-2.5 py-1.5 rounded border border-zinc-300 bg-white"
+                      className="rounded-lg px-2.5 py-1.5 border border-zinc-300 bg-white"
                     />
                     <input
                       type="text"
                       value={manualContact}
                       onChange={(e) => setManualContact(e.target.value)}
                       placeholder="Primary Signatory *"
-                      className="px-2.5 py-1.5 rounded border border-zinc-300 bg-white"
+                      className="rounded-lg px-2.5 py-1.5 border border-zinc-300 bg-white"
                     />
                     <input
                       type="email"
                       value={manualEmail}
                       onChange={(e) => setManualEmail(e.target.value)}
                       placeholder="Contact Email *"
-                      className="px-2.5 py-1.5 rounded border border-zinc-300 bg-white"
+                      className="rounded-lg px-2.5 py-1.5 border border-zinc-300 bg-white"
                     />
                     <input
                       type="text"
                       value={manualCountry}
                       onChange={(e) => setManualCountry(e.target.value)}
                       placeholder="Origin Country *"
-                      className="px-2.5 py-1.5 rounded border border-zinc-300 bg-white"
+                      className="rounded-lg px-2.5 py-1.5 border border-zinc-300 bg-white"
                     />
                     <select
                       value={manualCat}
                       onChange={(e) => setManualCat(e.target.value)}
-                      className="px-2.5 py-1.5 rounded border border-zinc-300 bg-white"
+                      className="rounded-lg px-2.5 py-1.5 border border-zinc-300 bg-white"
                     >
                       {PRODUCT_CATEGORIES.map((c) => (
                         <option key={c} value={c}>
@@ -1098,7 +1116,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                       onChange={(e) =>
                         setManualTrack(e.target.value as 'direct_fulfillment' | 'financed')
                       }
-                      className="px-2.5 py-1.5 rounded border border-zinc-300 bg-white"
+                      className="rounded-lg px-2.5 py-1.5 border border-zinc-300 bg-white"
                     >
                       <option value="direct_fulfillment">Direct Fulfillment Track</option>
                       <option value="financed">Financed Track</option>
@@ -1129,7 +1147,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                       setManualCountry('');
                       setShowManualBrand(false);
                     }}
-                    className="px-3.5 py-1.5 rounded bg-[#C2410C] text-white text-[12px] font-medium hover:bg-[#9A3412]"
+                    className="rounded-lg px-3.5 py-1.5 bg-[#FF6A00] text-white text-[12px] font-medium hover:bg-[#E55F00]"
                   >
                     {manualBusy ? 'Creating…' : 'Create Brand & Start Onboarding'}
                   </button>
@@ -1169,16 +1187,20 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                     return (
                       <div
                         key={app.id}
-                        className="border border-zinc-200 rounded p-4 space-y-3 bg-white"
+                        className="rounded-xl border border-zinc-200 p-4 space-y-3 bg-white"
                       >
                         <div className="flex flex-wrap items-start justify-between gap-2">
-                          <div>
-                            <div className="text-[14px] font-semibold text-zinc-950">
-                              {app.companyName}
-                            </div>
-                            <div className="text-[12px] text-zinc-500">
-                              {app.country} · {app.category} · Phone: {app.phone} · SKUs:{' '}
-                              {app.skuCount ?? 'N/A'} · Revenue: {app.monthlyRevenue ?? 'N/A'}
+                          <div className="flex items-start gap-3">
+                            <UnifiedBrandLogo brandName={app.companyName} size="sm" />
+                            <div>
+                              <div className="flex items-center gap-2 text-[14px] font-semibold text-zinc-950">
+                                <span>{app.companyName}</span>
+                                <CountryFlag country={app.country} size="xs" />
+                              </div>
+                              <div className="text-[12px] text-zinc-500">
+                                {app.country} · {app.category} · Phone: {app.phone} · SKUs:{' '}
+                                {app.skuCount ?? 'N/A'} · Revenue: {app.monthlyRevenue ?? 'N/A'}
+                              </div>
                             </div>
                           </div>
                           <InlineStatus
@@ -1199,7 +1221,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                           <p className="text-[12px] text-zinc-600">{app.description}</p>
                         )}
                         {app.adminNotes && (
-                          <div className="border border-amber-200 bg-amber-50/70 rounded px-3 py-2 text-[12px] text-amber-950">
+                          <div className="rounded-lg border border-amber-200 bg-amber-50/70 px-3 py-2 text-[12px] text-amber-950">
                             <strong>Admin notes:</strong> {app.adminNotes}
                           </div>
                         )}
@@ -1211,7 +1233,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                                 type="button"
                                 disabled={!canMutate}
                                 onClick={() => void onApplicationAction(app.id, 'approved')}
-                                className="px-3 py-1 rounded bg-[#C2410C] text-white text-[12px] font-medium hover:bg-[#9A3412] disabled:opacity-40"
+                                className="rounded-lg px-3 py-1 bg-[#FF6A00] text-white text-[12px] font-medium hover:bg-[#E55F00] disabled:opacity-40"
                               >
                                 Approve & Start Onboarding
                               </button>
@@ -1219,7 +1241,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                                 type="button"
                                 disabled={!canMutate}
                                 onClick={() => void onApplicationAction(app.id, 'rejected')}
-                                className="px-3 py-1 rounded border border-red-200 bg-red-50 text-[12px] text-red-900 hover:bg-red-100 disabled:opacity-40"
+                                className="rounded-lg px-3 py-1 border border-red-200 bg-red-50 text-[12px] text-red-900 hover:bg-red-100 disabled:opacity-40"
                               >
                                 Reject
                               </button>
@@ -1232,7 +1254,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                                     [app.id]: { mode: 'info_requested', text: '' },
                                   }))
                                 }
-                                className="px-3 py-1 rounded border border-zinc-300 bg-white text-[12px] text-zinc-800 hover:bg-zinc-50 disabled:opacity-40"
+                                className="rounded-lg px-3 py-1 border border-zinc-300 bg-white text-[12px] text-zinc-800 hover:bg-zinc-50 disabled:opacity-40"
                               >
                                 Request Info
                               </button>
@@ -1245,7 +1267,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                                     [app.id]: { mode: 'flagged', text: '' },
                                   }))
                                 }
-                                className="px-3 py-1 rounded border border-zinc-300 bg-white text-[12px] text-zinc-800 hover:bg-zinc-50 disabled:opacity-40"
+                                className="rounded-lg px-3 py-1 border border-zinc-300 bg-white text-[12px] text-zinc-800 hover:bg-zinc-50 disabled:opacity-40"
                               >
                                 Flag for Review
                               </button>
@@ -1267,7 +1289,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                                       ? 'Specify additional information requested…'
                                       : 'Add internal review flag notes…'
                                   }
-                                  className="flex-1 min-w-[220px] px-2.5 py-1.5 rounded border border-zinc-300 bg-white text-[12px]"
+                                  className="flex-1 min-w-[220px] rounded-lg px-2.5 py-1.5 border border-zinc-300 bg-white text-[12px]"
                                 />
                                 <button
                                   type="button"
@@ -1284,7 +1306,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                                       return next;
                                     });
                                   }}
-                                  className="px-3 py-1.5 rounded bg-zinc-950 text-white text-[12px] font-medium disabled:opacity-40"
+                                  className="rounded-lg px-3 py-1.5 bg-zinc-950 text-white text-[12px] font-medium disabled:opacity-40"
                                 >
                                   Submit Note
                                 </button>
@@ -1297,7 +1319,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                                       return next;
                                     })
                                   }
-                                  className="px-2.5 py-1.5 rounded border border-zinc-300 bg-white text-[12px]"
+                                  className="rounded-lg px-2.5 py-1.5 border border-zinc-300 bg-white text-[12px]"
                                 >
                                   Cancel
                                 </button>
@@ -1356,7 +1378,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                 <button
                   type="button"
                   onClick={() => setShowXeroCreds((v) => !v)}
-                  className="px-3 py-1.5 rounded bg-[#C2410C] text-white text-[12px] font-medium hover:bg-[#9A3412]"
+                  className="rounded-lg px-3 py-1.5 bg-[#FF6A00] text-white text-[12px] font-medium hover:bg-[#E55F00]"
                 >
                   {showXeroCreds ? 'Cancel' : 'Enter Xero Credentials'}
                 </button>
@@ -1365,7 +1387,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                   type="button"
                   disabled={Boolean(xeroBusy)}
                   onClick={() => void onXeroManualReseed()}
-                  className="px-3 py-1.5 rounded border border-zinc-300 bg-white text-[12px] font-medium hover:bg-zinc-50"
+                  className="rounded-lg px-3 py-1.5 border border-zinc-300 bg-white text-[12px] font-medium hover:bg-zinc-50"
                 >
                   {xeroBusy || 'Manual Reseed'}
                 </button>
@@ -1403,34 +1425,34 @@ export function SuperAdminView(props: SuperAdminViewProps) {
               {xeroError && <NoticeBanner tone="danger" message={xeroError} />}
 
               {showXeroCreds && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 border border-zinc-200 rounded p-4 bg-zinc-50/60 text-[12px]">
+                <div className="rounded-xl grid grid-cols-1 sm:grid-cols-2 gap-3 border border-zinc-200 p-4 bg-zinc-50/60 text-[12px]">
                   <input
                     type="text"
                     value={credClientId}
                     onChange={(e) => setCredClientId(e.target.value)}
                     placeholder="Xero Client ID"
-                    className="px-2.5 py-1.5 rounded border border-zinc-300 bg-white"
+                    className="rounded-lg px-2.5 py-1.5 border border-zinc-300 bg-white"
                   />
                   <input
                     type="password"
                     value={credClientSecret}
                     onChange={(e) => setCredClientSecret(e.target.value)}
                     placeholder="Xero Client Secret"
-                    className="px-2.5 py-1.5 rounded border border-zinc-300 bg-white"
+                    className="rounded-lg px-2.5 py-1.5 border border-zinc-300 bg-white"
                   />
                   <input
                     type="text"
                     value={credTenantId}
                     onChange={(e) => setCredTenantId(e.target.value)}
                     placeholder="Xero Tenant ID"
-                    className="px-2.5 py-1.5 rounded border border-zinc-300 bg-white"
+                    className="rounded-lg px-2.5 py-1.5 border border-zinc-300 bg-white"
                   />
                   <input
                     type="password"
                     value={credAccessToken}
                     onChange={(e) => setCredAccessToken(e.target.value)}
                     placeholder="Xero Access Token"
-                    className="px-2.5 py-1.5 rounded border border-zinc-300 bg-white"
+                    className="rounded-lg px-2.5 py-1.5 border border-zinc-300 bg-white"
                   />
                   <div className="sm:col-span-2">
                     <button
@@ -1445,7 +1467,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                         });
                         setShowXeroCreds(false);
                       }}
-                      className="px-3.5 py-1.5 rounded bg-[#C2410C] text-white text-[12px] font-medium disabled:opacity-40"
+                      className="rounded-lg px-3.5 py-1.5 bg-[#FF6A00] text-white text-[12px] font-medium disabled:opacity-40"
                     >
                       Save & Connect
                     </button>
@@ -1514,9 +1536,12 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                     key: 'brand',
                     header: 'Brand / Commission',
                     render: (c) => (
-                      <div>
-                        <div className="font-medium text-zinc-950">{c.brandName}</div>
-                        <div className="font-mono text-[11px] text-zinc-500">{c.id}</div>
+                      <div className="flex items-center gap-2.5">
+                        <UnifiedBrandLogo brandId={c.brandId} brandName={c.brandName} size="xs" />
+                        <div>
+                          <div className="font-medium text-zinc-950">{c.brandName}</div>
+                          <div className="font-mono text-[11px] text-zinc-500">{c.id}</div>
+                        </div>
                       </div>
                     ),
                   },
@@ -1567,7 +1592,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                         type="button"
                         disabled={!canMutate || payoutBusyId === c.id || c.status === 'paid'}
                         onClick={() => void onSettlePayout(c.id)}
-                        className="px-2.5 py-1 rounded border border-zinc-300 bg-white text-[11px] font-medium hover:bg-zinc-50 disabled:opacity-40"
+                        className="rounded-lg px-2.5 py-1 border border-zinc-300 bg-white text-[11px] font-medium hover:bg-zinc-50 disabled:opacity-40"
                       >
                         {payoutBusyId === c.id ? 'Settling…' : c.status === 'paid' ? 'Paid' : 'Settle (sim)'}
                       </button>
@@ -1604,7 +1629,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                               type="button"
                               disabled={!canMutate || destinationBusyId === d.id}
                               onClick={() => void onReviewDestination(d.id, 'verified')}
-                              className="px-2 py-1 rounded border border-emerald-300 bg-emerald-50 text-[11px] text-emerald-900"
+                              className="rounded-lg px-2 py-1 border border-emerald-300 bg-emerald-50 text-[11px] text-emerald-900"
                             >
                               Verify
                             </button>
@@ -1614,7 +1639,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                               type="button"
                               disabled={!canMutate || destinationBusyId === d.id}
                               onClick={() => void onReviewDestination(d.id, 'suspended')}
-                              className="px-2 py-1 rounded border border-red-200 bg-red-50 text-[11px] text-red-900"
+                              className="rounded-lg px-2 py-1 border border-red-200 bg-red-50 text-[11px] text-red-900"
                             >
                               Suspend
                             </button>
@@ -1633,13 +1658,13 @@ export function SuperAdminView(props: SuperAdminViewProps) {
             >
               <div className="space-y-3 text-[12px]">
                 <div className="grid grid-cols-2 gap-3 font-mono">
-                  <div className="border border-zinc-200 rounded p-2.5">
+                  <div className="rounded-lg border border-zinc-200 p-2.5">
                     <div className="text-zinc-500">Allocated / Void</div>
                     <div className="font-semibold text-zinc-950 mt-0.5">
                       {invoiceRegistry.totalAllocated} / {invoiceRegistry.voidCount}
                     </div>
                   </div>
-                  <div className="border border-zinc-200 rounded p-2.5">
+                  <div className="rounded-lg border border-zinc-200 p-2.5">
                     <div className="text-zinc-500">Upcoming 30d</div>
                     <div className="font-semibold text-zinc-950 mt-0.5">
                       {formatGbp(invoiceRegistry.upcomingGbp, 2)}
@@ -1673,7 +1698,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
           >
             <div className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-[12px]">
-                <div className="border border-zinc-200 rounded p-4 space-y-2">
+                <div className="rounded-xl border border-zinc-200 p-4 space-y-2">
                   <div className="font-semibold text-zinc-950">{modelAExample.label}</div>
                   <div className="flex justify-between font-mono">
                     <span className="text-zinc-500">Retail-channel PO</span>
@@ -1692,7 +1717,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                   <p className="text-[11px] text-zinc-500">{modelAExample.vatBasis}</p>
                 </div>
 
-                <div className="border border-zinc-200 rounded p-4 space-y-2">
+                <div className="rounded-xl border border-zinc-200 p-4 space-y-2">
                   <div className="font-semibold text-zinc-950">{modelBExample.label}</div>
                   <p className="text-zinc-600">{modelBExample.summary}</p>
                   <div className="flex justify-between font-mono">
@@ -1716,7 +1741,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                 </div>
               </div>
 
-              <div className="border border-zinc-200 rounded p-3 bg-zinc-50/60 font-mono text-[12px] text-zinc-700">
+              <div className="rounded-lg border border-zinc-200 p-3 bg-zinc-50/60 font-mono text-[12px] text-zinc-700">
                 {shippingEconomicsText}
               </div>
             </div>
@@ -1737,7 +1762,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                   value={cmReason}
                   onChange={(e) => setCmReason(e.target.value)}
                   placeholder="e.g. Agreed at quarterly commercial review"
-                  className="w-full px-2.5 py-1.5 rounded border border-zinc-300 bg-white"
+                  className="w-full rounded-lg px-2.5 py-1.5 border border-zinc-300 bg-white"
                 />
               </label>
 
@@ -1749,9 +1774,12 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                     key: 'brand',
                     header: 'Brand',
                     render: (r) => (
-                      <div>
-                        <div className="font-medium text-zinc-950">{r.brandName}</div>
-                        <div className="text-[12px] text-zinc-500">{r.category}</div>
+                      <div className="flex items-center gap-2.5">
+                        <UnifiedBrandLogo brandId={r.brandId} brandName={r.brandName} size="xs" />
+                        <div>
+                          <div className="font-medium text-zinc-950">{r.brandName}</div>
+                          <div className="text-[12px] text-zinc-500">{r.category}</div>
+                        </div>
                       </div>
                     ),
                   },
@@ -1793,7 +1821,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                               [r.brandId]: e.target.value as 'commission_agent' | 'buy_resell',
                             }))
                           }
-                          className="px-2 py-1 rounded border border-zinc-300 bg-white text-[12px]"
+                          className="rounded-lg px-2 py-1 border border-zinc-300 bg-white text-[12px]"
                         >
                           <option value="">Select…</option>
                           <option value="commission_agent">Model A — Commission</option>
@@ -1808,7 +1836,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                             onRecordCommercialModel(r.brandId, r.brandName, nextModel, cmReason);
                             setCmReason('');
                           }}
-                          className="px-2.5 py-1 rounded border border-zinc-300 bg-white text-[11px] font-medium hover:bg-zinc-50 disabled:opacity-40"
+                          className="rounded-lg px-2.5 py-1 border border-zinc-300 bg-white text-[11px] font-medium hover:bg-zinc-50 disabled:opacity-40"
                         >
                           Record
                         </button>
@@ -1846,7 +1874,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                 type="button"
                 disabled={companyBusy || !canReadRegister}
                 onClick={() => void onReadCompanyRegister()}
-                className="px-3 py-1.5 rounded bg-[#C2410C] text-white text-[12px] font-medium hover:bg-[#9A3412] disabled:opacity-40"
+                className="rounded-lg px-3 py-1.5 bg-[#FF6A00] text-white text-[12px] font-medium hover:bg-[#E55F00] disabled:opacity-40"
               >
                 {companyBusy ? 'Reading register…' : 'Read Company Record'}
               </button>
@@ -1865,19 +1893,19 @@ export function SuperAdminView(props: SuperAdminViewProps) {
               {companyReadError && <NoticeBanner tone="danger" message={companyReadError} />}
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-[12px]">
-                <div className="border border-zinc-200 rounded p-3">
+                <div className="rounded-lg border border-zinc-200 p-3">
                   <div className="text-zinc-500">Status ({companySnapshot.dataSource ?? 'founder'})</div>
                   <div className="font-semibold text-zinc-950 mt-0.5">
                     {companySnapshot.status ?? companyRegistration.registrarStatusLabel}
                   </div>
                 </div>
-                <div className="border border-zinc-200 rounded p-3">
+                <div className="rounded-lg border border-zinc-200 p-3">
                   <div className="text-zinc-500">Incorporation Date</div>
                   <div className="font-semibold text-zinc-950 mt-0.5">
                     {companySnapshot.incorporationDate ?? 'Not read from register'}
                   </div>
                 </div>
-                <div className="border border-zinc-200 rounded p-3">
+                <div className="rounded-lg border border-zinc-200 p-3">
                   <div className="text-zinc-500">Registered Office</div>
                   <div className="font-semibold text-zinc-950 mt-0.5">
                     {companySnapshot.registeredOfficeAddress ?? 'Not read from register'}
@@ -1897,7 +1925,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                   <span
                     key={s.id}
                     title={s.detail}
-                    className={`px-2.5 py-1 rounded border font-mono ${
+                    className={`rounded-lg px-2.5 py-1 border font-mono ${
                       s.id === confirmationWorkflow.stage
                         ? 'border-zinc-950 bg-zinc-950 text-white'
                         : 'border-zinc-200 bg-zinc-50 text-zinc-700'
@@ -1909,14 +1937,14 @@ export function SuperAdminView(props: SuperAdminViewProps) {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div className="border border-zinc-200 rounded p-3">
+                <div className="rounded-lg border border-zinc-200 p-3">
                   <div className="font-semibold text-zinc-950">Confirmation Statement</div>
                   <div className="text-zinc-600 mt-0.5">
                     Due: {confirmationWorkflow.nextDueDate ?? 'Not read'} ·{' '}
                     {confirmationWorkflow.csDueLabel} ({confirmationWorkflow.csDueState})
                   </div>
                 </div>
-                <div className="border border-zinc-200 rounded p-3">
+                <div className="rounded-lg border border-zinc-200 p-3">
                   <div className="font-semibold text-zinc-950">Annual Accounts</div>
                   <div className="text-zinc-600 mt-0.5">
                     Due: {confirmationWorkflow.accountsDueDate ?? 'Not read'} ·{' '}
@@ -1929,21 +1957,21 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                 <button
                   type="button"
                   onClick={onAdvanceConfirmationReview}
-                  className="px-3 py-1.5 rounded border border-zinc-300 bg-white font-medium hover:bg-zinc-50"
+                  className="rounded-lg px-3 py-1.5 border border-zinc-300 bg-white font-medium hover:bg-zinc-50"
                 >
                   Move to Review
                 </button>
                 <button
                   type="button"
                   onClick={onApproveConfirmation}
-                  className="px-3 py-1.5 rounded bg-[#C2410C] text-white font-medium hover:bg-[#9A3412]"
+                  className="rounded-lg px-3 py-1.5 bg-[#FF6A00] text-white font-medium hover:bg-[#E55F00]"
                 >
                   Founder Approve
                 </button>
                 <button
                   type="button"
                   onClick={onFileViaOfficialApi}
-                  className="px-3 py-1.5 rounded border border-zinc-300 bg-white font-medium hover:bg-zinc-50"
+                  className="rounded-lg px-3 py-1.5 border border-zinc-300 bg-white font-medium hover:bg-zinc-50"
                 >
                   File via Official API
                 </button>
@@ -1955,13 +1983,13 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                   value={filingRef}
                   onChange={(e) => setFilingRef(e.target.value)}
                   placeholder="Companies House filing reference"
-                  className="px-2.5 py-1.5 rounded border border-zinc-300 bg-white"
+                  className="rounded-lg px-2.5 py-1.5 border border-zinc-300 bg-white"
                 />
                 <input
                   type="date"
                   value={filedAt}
                   onChange={(e) => setFiledAt(e.target.value)}
-                  className="px-2.5 py-1.5 rounded border border-zinc-300 bg-white"
+                  className="rounded-lg px-2.5 py-1.5 border border-zinc-300 bg-white"
                 />
                 <div className="flex gap-2">
                   <button
@@ -1970,14 +1998,14 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                       onRecordManualFiling(filingRef, filedAt);
                       setFilingRef('');
                     }}
-                    className="px-3 py-1.5 rounded border border-zinc-300 bg-white font-medium hover:bg-zinc-50"
+                    className="rounded-lg px-3 py-1.5 border border-zinc-300 bg-white font-medium hover:bg-zinc-50"
                   >
                     Record Reference
                   </button>
                   <button
                     type="button"
                     onClick={onVerifyFilingOnRegister}
-                    className="px-3 py-1.5 rounded border border-zinc-300 bg-white font-medium hover:bg-zinc-50"
+                    className="rounded-lg px-3 py-1.5 border border-zinc-300 bg-white font-medium hover:bg-zinc-50"
                   >
                     Verify on Register
                   </button>
@@ -1993,7 +2021,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
             >
               <div className="space-y-3 text-[12px]">
                 {governmentSecrets.map((sec) => (
-                  <div key={sec.id} className="border border-zinc-200 rounded p-3 space-y-2">
+                  <div key={sec.id} className="rounded-xl border border-zinc-200 p-3 space-y-2">
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-semibold text-zinc-950">{sec.label}</span>
                       <InlineStatus
@@ -2010,7 +2038,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                           setSecretDrafts((p) => ({ ...p, [sec.id]: e.target.value }))
                         }
                         placeholder={sec.enterAt}
-                        className="flex-1 min-w-[160px] px-2.5 py-1 rounded border border-zinc-300 bg-white"
+                        className="flex-1 min-w-[160px] rounded-lg px-2.5 py-1 border border-zinc-300 bg-white"
                       />
                       <button
                         type="button"
@@ -2018,7 +2046,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                           onStoreGovernmentSecret(sec.id, secretDrafts[sec.id] ?? '');
                           setSecretDrafts((p) => ({ ...p, [sec.id]: '' }));
                         }}
-                        className="px-2.5 py-1 rounded border border-zinc-300 bg-white font-medium"
+                        className="rounded-lg px-2.5 py-1 border border-zinc-300 bg-white font-medium"
                       >
                         Store Mask
                       </button>
@@ -2026,7 +2054,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                         type="button"
                         disabled={!sec.secretRef}
                         onClick={() => onVerifyGovernmentSecret(sec.id)}
-                        className="px-2.5 py-1 rounded border border-zinc-300 bg-white disabled:opacity-40"
+                        className="rounded-lg px-2.5 py-1 border border-zinc-300 bg-white disabled:opacity-40"
                       >
                         Confirm Working
                       </button>
@@ -2034,7 +2062,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                         type="button"
                         disabled={!sec.secretRef}
                         onClick={() => onClearGovernmentSecret(sec.id)}
-                        className="px-2.5 py-1 rounded border border-red-200 bg-red-50 text-red-900 disabled:opacity-40"
+                        className="rounded-lg px-2.5 py-1 border border-red-200 bg-red-50 text-red-900 disabled:opacity-40"
                       >
                         Remove
                       </button>
@@ -2107,7 +2135,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
               <button
                 type="button"
                 onClick={onResetAiUsageLog}
-                className="px-3 py-1.5 rounded border border-zinc-300 bg-white text-[12px] font-medium hover:bg-zinc-50"
+                className="rounded-lg px-3 py-1.5 border border-zinc-300 bg-white text-[12px] font-medium hover:bg-zinc-50"
               >
                 Clear Demo Usage Log
               </button>
@@ -2171,17 +2199,17 @@ export function SuperAdminView(props: SuperAdminViewProps) {
             <SectionCard title="Unit Economics & Pricing Inputs">
               <div className="space-y-3 text-[12px]">
                 <div className="grid grid-cols-2 gap-2 font-mono">
-                  <div className="border border-zinc-200 rounded p-2.5">
+                  <div className="rounded-lg border border-zinc-200 p-2.5">
                     Per brand ({costSummary.units.brands}): {formatGbp(costSummary.perUnit.perBrandGbp, 2)}
                   </div>
-                  <div className="border border-zinc-200 rounded p-2.5">
+                  <div className="rounded-lg border border-zinc-200 p-2.5">
                     Per opportunity ({costSummary.units.opportunities}):{' '}
                     {formatGbp(costSummary.perUnit.perOpportunityGbp, 2)}
                   </div>
-                  <div className="border border-zinc-200 rounded p-2.5">
+                  <div className="rounded-lg border border-zinc-200 p-2.5">
                     Per lead ({costSummary.units.leads}): {formatGbp(costSummary.perUnit.perLeadGbp, 2)}
                   </div>
-                  <div className="border border-zinc-200 rounded p-2.5">
+                  <div className="rounded-lg border border-zinc-200 p-2.5">
                     Per AI op ({costSummary.units.aiOperations}):{' '}
                     {formatGbp(costSummary.perUnit.perAiOperationGbp, 2)}
                   </div>
@@ -2240,7 +2268,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
               <button
                 type="button"
                 onClick={() => setEditingLaunchCopy((v) => !v)}
-                className="px-3 py-1.5 rounded border border-zinc-300 bg-white text-[12px] font-medium hover:bg-zinc-50"
+                className="rounded-lg px-3 py-1.5 border border-zinc-300 bg-white text-[12px] font-medium hover:bg-zinc-50"
               >
                 {editingLaunchCopy ? 'Close Copy Editor' : 'Modify Launch Copy'}
               </button>
@@ -2248,14 +2276,14 @@ export function SuperAdminView(props: SuperAdminViewProps) {
           >
             <div className="space-y-4">
               {editingLaunchCopy && (
-                <div className="border border-zinc-200 rounded p-4 bg-zinc-50/70 space-y-3 text-[12px]">
+                <div className="rounded-xl border border-zinc-200 p-4 bg-zinc-50/70 space-y-3 text-[12px]">
                   <label className="block">
                     <span className="font-medium text-zinc-700 block mb-1">Tagline</span>
                     <input
                       type="text"
                       value={launchProfile.tagline}
                       onChange={(e) => onUpdateLaunchProfile({ tagline: e.target.value })}
-                      className="w-full px-2.5 py-1.5 rounded border border-zinc-300 bg-white"
+                      className="w-full rounded-lg px-2.5 py-1.5 border border-zinc-300 bg-white"
                     />
                   </label>
                   <label className="block">
@@ -2264,7 +2292,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                       rows={2}
                       value={launchProfile.shortDescription}
                       onChange={(e) => onUpdateLaunchProfile({ shortDescription: e.target.value })}
-                      className="w-full px-2.5 py-1.5 rounded border border-zinc-300 bg-white"
+                      className="w-full rounded-lg px-2.5 py-1.5 border border-zinc-300 bg-white"
                     />
                   </label>
                   <label className="block">
@@ -2273,7 +2301,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                       rows={4}
                       value={launchProfile.longDescription}
                       onChange={(e) => onUpdateLaunchProfile({ longDescription: e.target.value })}
-                      className="w-full px-2.5 py-1.5 rounded border border-zinc-300 bg-white"
+                      className="w-full rounded-lg px-2.5 py-1.5 border border-zinc-300 bg-white"
                     />
                   </label>
                 </div>
@@ -2319,21 +2347,21 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                         <button
                           type="button"
                           onClick={() => onPrepareLaunchProfile(item.id)}
-                          className="px-2 py-1 rounded border border-zinc-300 bg-white text-[11px] hover:bg-zinc-50"
+                          className="rounded-lg px-2 py-1 border border-zinc-300 bg-white text-[11px] hover:bg-zinc-50"
                         >
                           Prepare
                         </button>
                         <button
                           type="button"
                           onClick={() => void onCopyLaunchText(item.name, item.packageText)}
-                          className="px-2 py-1 rounded border border-zinc-300 bg-white text-[11px] hover:bg-zinc-50"
+                          className="rounded-lg px-2 py-1 border border-zinc-300 bg-white text-[11px] hover:bg-zinc-50"
                         >
                           Copy
                         </button>
                         <button
                           type="button"
                           onClick={() => onMarkLaunchSubmitted(item.id)}
-                          className="px-2 py-1 rounded bg-[#C2410C] text-white text-[11px] hover:bg-[#9A3412]"
+                          className="rounded-lg px-2 py-1 bg-[#FF6A00] text-white text-[11px] hover:bg-[#E55F00]"
                         >
                           Mark Submitted
                         </button>
@@ -2379,7 +2407,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                     href={selectedLaunch.siteUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-[#C2410C] font-medium hover:underline"
+                    className="text-[#FF6A00] font-medium hover:underline"
                   >
                     Open site
                   </a>
@@ -2387,18 +2415,28 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                     href={selectedLaunch.requirementsUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-[#C2410C] font-medium hover:underline"
+                    className="text-[#FF6A00] font-medium hover:underline"
                   >
                     Requirements URL
                   </a>
                 </div>
-                <pre className="whitespace-pre-wrap bg-zinc-50 border border-zinc-200 rounded p-3 font-mono text-[11px]">
+                <pre className="rounded-lg whitespace-pre-wrap bg-zinc-50 border border-zinc-200 p-3 font-mono text-[11px]">
                   {selectedLaunch.packageText}
                 </pre>
               </div>
             )}
           </SlideOverDrawer>
         </div>
+      )}
+
+      {/* ── AI GOVERNANCE & GLOBAL APPEARANCE ───────────────────────────── */}
+      {activeTab === 'ai_appearance' && (
+        <SuperAdminAiGovernancePanel canMutate={canMutate} isSuperAdmin={isSuperAdmin} />
+      )}
+
+      {/* ── FOOTER BADGES & TRUST MANAGER ────────────────────────────────── */}
+      {activeTab === 'footer_badges' && isSuperAdmin && (
+        <FooterBadgesManager canMutate={canMutate} />
       )}
 
       {/* ── SECONDARY PLATFORM MODULES ───────────────────────────────────── */}
@@ -2442,7 +2480,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
             ].map((card) => (
               <div
                 key={card.viewId}
-                className="border border-zinc-200 rounded p-4 flex flex-col justify-between gap-3"
+                className="rounded-xl border border-zinc-200 p-4 flex flex-col justify-between gap-3"
               >
                 <div>
                   <div className="font-semibold text-zinc-950">{card.title}</div>
@@ -2452,7 +2490,7 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                   <button
                     type="button"
                     onClick={() => onNavigateView(card.viewId)}
-                    className="self-start px-3 py-1 rounded border border-zinc-300 bg-white font-medium text-zinc-900 hover:bg-zinc-50"
+                    className="rounded-lg self-start px-3 py-1.5 border border-zinc-300 bg-white font-medium text-zinc-900 hover:bg-zinc-50"
                   >
                     Open Screen
                   </button>

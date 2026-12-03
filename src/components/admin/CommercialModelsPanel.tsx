@@ -73,7 +73,7 @@ export function CommercialModelsPanel() {
       brandId,
       model,
       actorId: 'staff-001',
-      reason: reason.trim() || '',
+      reason: reason.trim() ||'',
       source: 'admin_override',
     });
     if (!r.ok) {
@@ -94,10 +94,10 @@ export function CommercialModelsPanel() {
     <div className="space-y-4">
       <Card title="Commercial relationship — the two models">
         <p className="text-xs text-muted mb-3">
-          A brand's commercial relationship with Mercenta is{' '}
+          A brand's commercial relationship with Mercenta is{''}
           <strong className="text-strong">internal</strong> and chosen at onboarding. It is a
           separate concept from the retail-channel compliance documents the brand's products
-          require:{' '}
+          require:{''}
           {COMMERCIAL_MODEL_CANNOT_CHANGE_COMPLIANCE ? (
             <span className="text-state-success">
               changing Model A ↔ Model B can never add, remove or waive a compliance requirement
@@ -109,7 +109,7 @@ export function CommercialModelsPanel() {
           are always audited.
         </p>
         <div className="grid gap-3 md:grid-cols-2">
-          <div className="rounded-ds-md border border-hairline p-3" data-testid="model-a-illustration">
+          <div className="border border-hairline p-3" data-testid="model-a-illustration">
             <div className="flex items-center gap-2 mb-1.5">
               <Badge className="bg-state-success/10 text-state-success">Model A</Badge>
               <span className="text-xs font-medium text-strong">
@@ -125,7 +125,7 @@ export function CommercialModelsPanel() {
             <p className="text-ds-micro text-muted mt-2">{DEMO_MODEL_A_BRAND_A.vat.basis}</p>
           </div>
 
-          <div className="rounded-ds-md border border-hairline p-3" data-testid="model-b-illustration">
+          <div className="border border-hairline p-3" data-testid="model-b-illustration">
             <div className="flex items-center gap-2 mb-1.5">
               <Badge className="bg-state-info/10 text-state-info">Model B</Badge>
               <span className="text-xs font-medium text-strong">
@@ -144,22 +144,22 @@ export function CommercialModelsPanel() {
               <div className="flex justify-between border-t border-hairline pt-1"><dt className="text-muted">NET Mercenta margin</dt><dd className="text-state-success">{gbp(DEMO_MODEL_B_BRAND_B.netMercentaMarginGbp)}</dd></div>
             </dl>
             <p className="text-ds-micro text-muted mt-2">
-              {gbp(DEMO_MODEL_B_BRAND_B.grossCommercialSpreadGbp)} is the commercial{' '}
+              {gbp(DEMO_MODEL_B_BRAND_B.grossCommercialSpreadGbp)} is the commercial{''}
               <em>spread</em>; {gbp(DEMO_MODEL_B_BRAND_B.netMercentaMarginGbp)} is the net margin
               after the stated costs. {DEMO_MODEL_B_BRAND_B.vat.basis}
             </p>
           </div>
         </div>
 
-        <div className="mt-3 rounded-ds-md border border-hairline p-3" data-testid="shipping-economics">
+        <div className="mt-3 border border-hairline p-3" data-testid="shipping-economics">
           <p className="text-xs font-medium text-strong mb-1">
             Shipping economics — canonical terms, derived (never hardcoded)
           </p>
           <p className="text-ds-label font-mono text-muted">
-            DHL list {gbp(shipping.carrierListCost)} − negotiated discount{' '}
-            {gbp(shipping.negotiatedDiscountAmount)} = carrier invoice{' '}
+            DHL list {gbp(shipping.carrierListCost)} − negotiated discount{''}
+            {gbp(shipping.negotiatedDiscountAmount)} = carrier invoice{''}
             {gbp(shipping.carrierInvoiceCost)} → brand charged {gbp(shipping.brandAmountCharged)} →
-            gross shipping margin {gbp(shipping.grossShippingMargin)} (net{' '}
+            gross shipping margin {gbp(shipping.grossShippingMargin)} (net{''}
             {gbp(shipping.netMercentaRevenue)}). Carrier cost and brand charge are BOTH retained.
           </p>
         </div>
@@ -214,8 +214,8 @@ export function CommercialModelsPanel() {
                   <td className="px-2 py-1.5 text-muted font-mono text-ds-micro">
                     {record
                       ? record.model === 'commission_agent'
-                        ? `${record.commissionRatePct}% commission`
-                        : `${record.brandAcquisitionSharePct}% acquisition share`
+                        ?`${record.commissionRatePct}% commission`
+                        :`${record.brandAcquisitionSharePct}% acquisition share`
                       : '—'}
                     {record && <span className="text-faint"> · {record.source}</span>}
                   </td>
@@ -227,12 +227,12 @@ export function CommercialModelsPanel() {
                   </td>
                   <td className="px-2 py-1.5">
                     <Select
-                      value={draft[brand.id] ?? ''}
+                      value={draft[brand.id] ??''}
                       onChange={(e) =>
                         setDraft((d) => ({ ...d, [brand.id]: e.target.value as CommercialModel }))
                       }
                       options={[
-                        { value: '', label: 'Select…' },
+                        { value:'', label: 'Select…' },
                         ...COMMERCIAL_MODEL_ORDER.map((id) => ({
                           value: id,
                           label: COMMERCIAL_MODELS[id].label,
@@ -276,10 +276,10 @@ export function CommercialModelsPanel() {
                   <div className="min-w-0">
                     <span className="text-strong">{r.brand.profile.businessName}</span>
                     <span className="text-muted">
-                      {' '}· {e.action} · {String(e.metadata?.model ?? '')}
+                      {''}· {e.action} · {String(e.metadata?.model ??'')}
                     </span>
                     <p className="text-faint">
-                      {e.actorId} — {e.reason} · compliance unchanged:{' '}
+                      {e.actorId} — {e.reason} · compliance unchanged:{''}
                       {String(e.metadata?.complianceUnchanged)} · {e.createdAt}
                     </p>
                   </div>

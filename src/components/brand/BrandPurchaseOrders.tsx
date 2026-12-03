@@ -137,7 +137,7 @@ export function BrandPurchaseOrders() {
   const [expandedPO, setExpandedPO] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   /** §Stage-17 — inline brand contact per PO ('message' | 'call' | null). */
-  const [contactingPO, setContactingPO] = useState<{ id: string; mode: 'message' | 'call' } | null>(null);
+  const [contactingPO, setContactingPO] = useState<{ id: string; mode: 'message' |'call' } | null>(null);
   /** §Stage-19.2 — search + status filter over the brand's PO list. */
   const [poSearch, setPoSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -179,7 +179,7 @@ export function BrandPurchaseOrders() {
   /* ── §Stage-24 — line-item acknowledgment state ── */
   const [ackingPO, setAckingPO] = useState<string | null>(null);
   const [lineAcks, setLineAcks] = useState<
-    Record<string, { ackStatus: 'accepted' | 'rejected' | 'backordered'; acknowledgedQty: number; scheduledShipDate?: string; rejectionCode?: string; unitPrice?: number }>
+    Record<string, { ackStatus: 'accepted' |'rejected' |'backordered'; acknowledgedQty: number; scheduledShipDate?: string; rejectionCode?: string; unitPrice?: number }>
   >({});
   /**
    * §P4 — PACKING CORRECTION state (replaced the brand-side ASN filing).
@@ -201,7 +201,7 @@ export function BrandPurchaseOrders() {
    */
   const [previewPO, setPreviewPO] = useState<string | null>(null);
   /** REAL density control — it changes the rendered PO card padding. */
-  const [density, setDensity] = useState<'compact' | 'comfortable'>('compact');
+  const [density, setDensity] = useState<'compact' |'comfortable'>('compact');
 
   function beginAck(po: PurchaseOrder) {
     setAckingPO(po.id);
@@ -251,18 +251,18 @@ export function BrandPurchaseOrders() {
       [
         'Decision issued to Mercenta.',
         outcome?.channelAcknowledgement?.ok
-          ? `Mercenta filed the acknowledgement with the retail channel (${outcome.channelAcknowledgement.acknowledgementId}, ${outcome.channelAcknowledgement.status})${outcome.channelAcknowledgement.mode === 'mock' ? ' — simulated, no live call' : ''}.`
-          : '',
-        outcome?.routingRequest?.raised ? `Mercenta raised the routing request (${outcome.routingRequest.reference}).` : '',
-        outcome?.asn?.filed ? `Mercenta filed the ASN (${outcome.asn.reference}).` : outcome?.asn?.note ?? '',
+          ?`Mercenta filed the acknowledgement with the retail channel (${outcome.channelAcknowledgement.acknowledgementId}, ${outcome.channelAcknowledgement.status})${outcome.channelAcknowledgement.mode === 'mock' ? ' — simulated, no live call' :''}.`
+          :'',
+        outcome?.routingRequest?.raised ?`Mercenta raised the routing request (${outcome.routingRequest.reference}).`:'',
+        outcome?.asn?.filed ?`Mercenta filed the ASN (${outcome.asn.reference}).`: outcome?.asn?.note ??'',
         outcome?.asn?.deductionId
-          ? `Shortfall logged as deduction ${outcome.asn.deductionId} — Mercenta will dispute or accept it.`
-          : '',
-        outcome?.refusedReason ? `Mercenta could not complete the channel action: ${outcome.refusedReason}` : '',
+          ?`Shortfall logged as deduction ${outcome.asn.deductionId} — Mercenta will dispute or accept it.`
+          :'',
+        outcome?.refusedReason ?`Mercenta could not complete the channel action: ${outcome.refusedReason}`:'',
         ...(result.warnings ?? []),
       ]
         .filter(Boolean)
-        .join(' • ')
+        .join(' •')
     );
     setAckingPO(null);
     await qc.invalidateQueries({ queryKey: ['purchase_orders'] });
@@ -315,15 +315,15 @@ export function BrandPurchaseOrders() {
           ? 'A packing correction is already recorded for this PO.'
           : 'Packing correction sent to Mercenta.',
         outcome?.asn?.filed
-          ? `Mercenta filed the ASN (${outcome.asn.reference}).`
-          : outcome?.asn?.note ?? '',
+          ?`Mercenta filed the ASN (${outcome.asn.reference}).`
+          : outcome?.asn?.note ??'',
         outcome?.asn?.deductionId
-          ? `Shortfall logged as deduction ${outcome.asn.deductionId} — Mercenta will dispute or accept it.`
-          : '',
-        outcome?.refusedReason ? `Mercenta could not complete the channel action: ${outcome.refusedReason}` : '',
+          ?`Shortfall logged as deduction ${outcome.asn.deductionId} — Mercenta will dispute or accept it.`
+          :'',
+        outcome?.refusedReason ?`Mercenta could not complete the channel action: ${outcome.refusedReason}`:'',
       ]
         .filter(Boolean)
-        .join(' • ')
+        .join(' •')
     );
     setCorrectionPO(null);
     await qc.invalidateQueries({ queryKey: ['purchase_orders'] });
@@ -363,7 +363,7 @@ export function BrandPurchaseOrders() {
     .filter((p) => statusFilter === 'all' || p.status === statusFilter)
     .filter(
       (p) =>
-        poSearch.trim() === '' ||
+        poSearch.trim() ==='' ||
         p.poNumber.toLowerCase().includes(poSearch.trim().toLowerCase())
     );
 
@@ -426,7 +426,7 @@ export function BrandPurchaseOrders() {
   async function approveOnBehalf(po: PurchaseOrder, draftId: string) {
     const result = approveOnBehalfRejection(po.id, {
       actorBrandId: viewingBrandId_ ?? undefined,
-      actorLabel: `${brandLabel} (brand approval)`,
+      actorLabel:`${brandLabel} (brand approval)`,
       draftId,
     });
     if (!result.ok) {
@@ -445,12 +445,12 @@ export function BrandPurchaseOrders() {
       [
         `Approved — Mercenta performed the retail channel's required rejection on your behalf (draft ${result.draftId}).`,
         outcome?.channelAcknowledgement?.ok
-          ? `Channel acknowledgement ${outcome.channelAcknowledgement.acknowledgementId} (${outcome.channelAcknowledgement.status})${outcome.channelAcknowledgement.mode === 'mock' ? ' — simulated, no live call' : ''}.`
-          : '',
-        outcome?.refusedReason ? `Mercenta could not complete the channel action: ${outcome.refusedReason}` : '',
+          ?`Channel acknowledgement ${outcome.channelAcknowledgement.acknowledgementId} (${outcome.channelAcknowledgement.status})${outcome.channelAcknowledgement.mode === 'mock' ? ' — simulated, no live call' :''}.`
+          :'',
+        outcome?.refusedReason ?`Mercenta could not complete the channel action: ${outcome.refusedReason}`:'',
       ]
         .filter(Boolean)
-        .join(' • ')
+        .join(' •')
     );
     await qc.invalidateQueries({ queryKey: ['purchase_orders'] });
     await qc.invalidateQueries({ queryKey: ['shipments'] });
@@ -490,7 +490,7 @@ export function BrandPurchaseOrders() {
       <span title={window.reason}>
         <StatusBadge className="text-ds-micro" tone={ack.tone} dataStatus={ack.dataStatus}>
           {ack.label}
-          {window.onBehalfAvailable ? ' · closing window' : ''}
+          {window.onBehalfAvailable ? ' · closing window' :''}
         </StatusBadge>
       </span>
     );
@@ -510,12 +510,12 @@ export function BrandPurchaseOrders() {
           ) : (
           <>
             <span className="text-ds-label text-muted">
-              Showing <span className="font-mono text-strong">{filteredPos.length}</span> of{' '}
-              <span className="font-mono text-strong">{pos.length}</span>
+              Showing <span className="font-sans tabular-nums font-medium text-strong">{filteredPos.length}</span> of{''}
+              <span className="font-sans tabular-nums font-medium text-strong">{pos.length}</span>
             </span>
             <span className="text-ds-label text-muted">
-              Queue value{' '}
-              <span className="font-mono text-strong">
+              Queue value{''}
+              <span className="font-sans tabular-nums font-medium text-strong">
                 £{pos.reduce((sum, p) => sum + p.poValue, 0).toLocaleString()}
               </span>
             </span>
@@ -529,13 +529,13 @@ export function BrandPurchaseOrders() {
               onChange={(e) => setPoSearch(e.target.value)}
               placeholder="Search PO number…"
               aria-label="Search purchase orders"
-              className="bg-surface border border-hairline rounded-ds-sm px-3 py-1.5 text-xs text-strong w-52 focus:outline-none focus:border-accent-500/40"
+              className="bg-surface border border-hairline rounded-lg px-3 py-1.5 text-xs text-strong w-52 focus:outline-none focus:border-accent-500/40"
             />
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               aria-label="Filter by status"
-              className="bg-surface border border-hairline rounded-ds-sm px-2 py-1.5 text-xs text-strong cursor-pointer"
+              className="bg-surface border border-hairline rounded-lg px-2 py-1.5 text-xs text-strong cursor-pointer"
             >
               <option value="all">Status: all</option>
               {PO_STATUS_ORDER.map((s) => (
@@ -549,7 +549,7 @@ export function BrandPurchaseOrders() {
               <SegmentedControl
                 ariaLabel="Row density"
                 active={density}
-                onSelect={(id) => setDensity(id as 'compact' | 'comfortable')}
+                onSelect={(id) => setDensity(id as'compact' |'comfortable')}
                 items={[
                   { id: 'compact', label: 'Compact' },
                   { id: 'comfortable', label: 'Comfortable' },
@@ -620,7 +620,7 @@ export function BrandPurchaseOrders() {
           {
             id: 'brand-po-value',
             label: 'Queue value',
-            value: `£${pos.reduce((sum, p) => sum + p.poValue, 0).toLocaleString()}`,
+            value:`£${pos.reduce((sum, p) => sum + p.poValue, 0).toLocaleString()}`,
             context: 'Net order value',
             onOpen: () => { setStatusFilter('all'); setPoSearch(''); },
           },
@@ -628,7 +628,7 @@ export function BrandPurchaseOrders() {
       />
 
       {notice && (
-        <div role="status" className="mt-3 bg-sky-500/10 border border-sky-500/20 rounded-ds-md p-3 text-xs text-state-info">
+        <div role="status" className="mt-3 bg-sky-500/10 border border-sky-500/20 p-3 text-xs text-state-info">
           {notice}
         </div>
       )}
@@ -636,8 +636,8 @@ export function BrandPurchaseOrders() {
       {/* PO list */}
       <div className="mt-3 space-y-3">
         {/* §Wave 3 Part 5 — while the query resolves, this list must not claim
-            the brand has no orders. Measured defect: it showed "Showing 0 of 0",
-            "Queue value £0" and "No purchase orders for this brand yet." during
+            the brand has no orders. Measured defect: it showed"Showing 0 of 0",
+            "Queue value £0" and"No purchase orders for this brand yet." during
             load and, once loaded, 5 orders and £55,832. */}
         {pendingPOs ? (
           <Card>
@@ -681,7 +681,7 @@ export function BrandPurchaseOrders() {
                   onClick={() => setExpandedPO(expanded ? null : po.id)}
                 >
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs text-accent">{po.poNumber}</span>
+                    <span className="font-sans tabular-nums text-xs font-semibold text-accent">{po.poNumber}</span>
                     <StatusBadge
                       className="text-ds-micro"
                       dataStatus={poStatusPresentation(po.status).dataStatus}
@@ -697,16 +697,16 @@ export function BrandPurchaseOrders() {
                       <Badge className="text-ds-micro bg-accent-500/15 text-accent-400 border-accent-500/20">(sim)</Badge>
                     )}
                   </div>
-                  <div className="font-mono text-ds-micro text-faint mt-1">
+                  <div className="font-sans tabular-nums text-ds-micro text-faint mt-1">
                     {orderDateLabel(po.orderDate)} · {po.lineItems.length} line item(s)
                     {po.freightTerm && (
                       <span className="ml-2 text-muted">
                         · {po.freightTerm === 'collect' ? 'Freight Collect' : 'Freight Prepaid'}
                         {po.freightTerm === 'collect' && po.shipWindowEnd
-                          ? ` · Ship by ${new Date(po.shipWindowEnd).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`
+                          ?`· Ship by ${new Date(po.shipWindowEnd).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`
                           : po.freightTerm === 'prepaid' && po.deliveryWindowEnd
-                          ? ` · Deliver by ${new Date(po.deliveryWindowEnd).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`
-                          : ''}
+                          ?`· Deliver by ${new Date(po.deliveryWindowEnd).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`
+                          :''}
                       </span>
                     )}
                   </div>
@@ -752,8 +752,8 @@ export function BrandPurchaseOrders() {
 
                     §Dashboard + logistics cleanup programme (2026-09-22, session
                     13) — DEFECT FIXED AT ITS CAUSE. This control was first placed
-                    INSIDE the row's expand `<button>`, which axe correctly reported
-                    as `nested-interactive` (serious) on BRAND · Purchase Orders:
+                    INSIDE the row's expand`<button>`, which axe correctly reported
+                    as`nested-interactive`(serious) on BRAND · Purchase Orders:
                     a button inside a button is invalid for keyboard and assistive
                     technology, and clicking it also toggled the row. It now sits in
                     the row's ACTION CLUSTER beside the other controls, as a sibling
@@ -773,13 +773,13 @@ export function BrandPurchaseOrders() {
                       Open shipping documents
                     </Button>
                   )}
-                  <span className="font-mono text-sm font-semibold text-strong">
+                  <span className="font-sans tabular-nums text-sm font-semibold text-strong">
                     £{po.poValue.toLocaleString()}
                   </span>
                   {canAct && (
                     <Button
                       onClick={() => (ackingPO === po.id ? submitAck(po) : beginAck(po))}
-                      className={cn('text-xs', ackingPO === po.id && 'bg-emerald-500/20')}
+                      className={cn('text-xs', ackingPO === po.id &&'bg-emerald-500/20')}
                     >
                       <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
                       {ackingPO === po.id ? 'Submit acknowledgment' : 'Acknowledge'}
@@ -790,7 +790,7 @@ export function BrandPurchaseOrders() {
                   {canAmend && (
                     <Button
                       variant="secondary"
-                      className={cn('text-xs', ackingPO === po.id && 'bg-emerald-500/20')}
+                      className={cn('text-xs', ackingPO === po.id &&'bg-emerald-500/20')}
                       data-testid={`po-amend-${po.poNumber}`}
                       onClick={() => (ackingPO === po.id ? submitAck(po) : beginAck(po))}
                     >
@@ -859,13 +859,13 @@ export function BrandPurchaseOrders() {
                   brand must know which version it is working from before it decides
                   anything. It renders nothing for an unrevised order. */}
               <ChannelRevisionNotice po={po} />
-              {/* §BATCH 2d (`AV-008` / `AV-023`) — and the acknowledged-price notice,
+              {/* §BATCH 2d (`AV-008`/`AV-023`) — and the acknowledged-price notice,
                   so the brand sees the price its invoice will bill before anything else. */}
               <AckPriceNotice po={po} />
               {/* §BATCH 2j (`AV-010b`) — the channel's HOLD statement, when the record
                   carries one (declared or lifted). Renders nothing when the record carries
                   no statement — an unread hold state is stated where the duty is judged,
-                  inside the acknowledgement panel, never invented as "not held". */}
+                  inside the acknowledgement panel, never invented as"not held". */}
               <ChannelHoldNotice po={po} />
               {/* §BATCH 2j (`AV-009`) — which lines the channel implicitly rejected because
                   the acknowledgement omitted them. Renders nothing for a complete one. */}
@@ -889,7 +889,7 @@ export function BrandPurchaseOrders() {
                   §BATCH 2b (`AV-006`) — the same panel also serves an AMENDMENT
                   when the channel's update window is open. */}
               {ackingPO === po.id && (canAct || canAmend) && (
-                <div className="mt-3 bg-state-success/10 border border-state-success/20 rounded-ds-md p-3 space-y-3">
+                <div className="mt-3 bg-state-success/10 border border-state-success/20 p-3 space-y-3">
                   <p className="text-ds-label text-state-success">
                     Acknowledge each line — Accepted, Rejected (reason code
                     required), or Backordered (scheduled ship date required).
@@ -933,7 +933,7 @@ export function BrandPurchaseOrders() {
                     const backOrderAllowed = canBackOrderLine(li);
                     return (
                       <div key={li.sku} className="flex flex-wrap items-center gap-2 text-ds-label">
-                        <span className="font-mono text-strong w-20">{li.sku}</span>
+                        <span className="font-sans tabular-nums font-medium text-strong w-20">{li.sku}</span>
                         <span className="text-muted w-40 truncate">{li.productName}</span>
                         <select
                           value={a.ackStatus}
@@ -942,11 +942,11 @@ export function BrandPurchaseOrders() {
                               ...prev,
                               [li.sku]: {
                                 ...prev[li.sku],
-                                ackStatus: e.target.value as 'accepted' | 'rejected' | 'backordered',
+                                ackStatus: e.target.value as'accepted' |'rejected' |'backordered',
                               },
                             }))
                           }
-                          className="bg-surface border border-hairline rounded-ds-sm px-1.5 py-1 text-xs text-strong"
+                          className="bg-surface border border-hairline rounded-lg px-1.5 py-1 text-xs text-strong"
                           data-testid={`po-ack-status-${li.sku}`}
                           data-backorder-allowed={backOrderAllowed ? 'true' : 'false'}
                         >
@@ -976,7 +976,7 @@ export function BrandPurchaseOrders() {
                                   [li.sku]: { ...prev[li.sku], acknowledgedQty: Number(e.target.value) },
                                 }))
                               }
-                              className="w-16 ml-1 bg-surface border border-hairline rounded-ds-sm px-2 py-1 text-strong"
+                              className="w-16 ml-1 bg-surface border border-hairline px-2 py-1 text-strong"
                             />
                             <span className="ml-1">/ {li.quantity}</span>
                           </label>
@@ -996,7 +996,7 @@ export function BrandPurchaseOrders() {
                                   [li.sku]: { ...prev[li.sku], unitPrice: Number(e.target.value) },
                                 }))
                               }
-                              className="w-20 ml-1 bg-surface border border-hairline rounded-ds-sm px-2 py-1 text-strong"
+                              className="w-20 ml-1 bg-surface border border-hairline px-2 py-1 text-strong"
                             />
                           </label>
                         )}
@@ -1005,27 +1005,27 @@ export function BrandPurchaseOrders() {
                             Ship by
                             <input
                               type="date"
-                              value={a.scheduledShipDate ?? ''}
+                              value={a.scheduledShipDate ??''}
                               onChange={(e) =>
                                 setLineAcks((prev) => ({
                                   ...prev,
                                   [li.sku]: { ...prev[li.sku], scheduledShipDate: e.target.value },
                                 }))
                               }
-                              className="ml-1 bg-surface border border-hairline rounded-ds-sm px-2 py-1 text-strong"
+                              className="ml-1 bg-surface border border-hairline px-2 py-1 text-strong"
                             />
                           </label>
                         )}
                         {a.ackStatus === 'rejected' && (
                           <select
-                            value={a.rejectionCode ?? ''}
+                            value={a.rejectionCode ??''}
                             onChange={(e) =>
                               setLineAcks((prev) => ({
                                 ...prev,
                                 [li.sku]: { ...prev[li.sku], rejectionCode: e.target.value },
                               }))
                             }
-                            className="bg-surface border border-hairline rounded-ds-sm px-1.5 py-1 text-xs text-strong"
+                            className="bg-surface border border-hairline px-1.5 py-1 text-xs text-strong"
                           >
                             <option value="">Rejection code…</option>
                             {PO_REJECTION_CODES.map((c) => (
@@ -1042,7 +1042,7 @@ export function BrandPurchaseOrders() {
               {/* §P13 / S4 — THE ON-BEHALF REJECTION DRAFT MERCENTA PRODUCED FOR THE BRAND */}
               {onBehalfDraft && (
                 <div
-                  className="mt-3 bg-red-500/5 border border-state-danger/20 rounded-ds-md p-3 space-y-2"
+                  className="mt-3 bg-red-500/5 border border-state-danger/20 p-3 space-y-2"
                   data-testid={`po-onbehalf-draft-${po.poNumber}`}
                 >
                   <p className="text-ds-label text-state-danger font-medium">
@@ -1050,15 +1050,15 @@ export function BrandPurchaseOrders() {
                   </p>
                   <p className="text-ds-micro text-muted">{onBehalfDraft.ruleText}</p>
                   <p className="text-ds-micro text-muted" data-testid={`po-onbehalf-draft-id-${po.poNumber}`}>
-                    Draft <span className="font-mono">{onBehalfDraft.draftId}</span> · drafted by Mercenta
-                    (automatic) for {brandLabel} · reason code{' '}
-                    <span className="font-mono">{onBehalfDraft.rejectionCode}</span>
+                    Draft <span className="font-sans tabular-nums font-medium">{onBehalfDraft.draftId}</span> · drafted by Mercenta
+                    (automatic) for {brandLabel} · reason code{''}
+                    <span className="font-sans tabular-nums font-medium">{onBehalfDraft.rejectionCode}</span>
                     {onBehalfDraft.acknowledgementDeadline
-                      ? ` · deadline ${new Date(onBehalfDraft.acknowledgementDeadline).toLocaleString('en-GB')}`
-                      : ''}
+                      ?`· deadline ${new Date(onBehalfDraft.acknowledgementDeadline).toLocaleString('en-GB')}`
+                      :''}
                     {onBehalfDraft.autoRejectAt
-                      ? ` · on-behalf stage ${new Date(onBehalfDraft.autoRejectAt).toLocaleString('en-GB')}`
-                      : ''}
+                      ?`· on-behalf stage ${new Date(onBehalfDraft.autoRejectAt).toLocaleString('en-GB')}`
+                      :''}
                   </p>
                   <p className="text-ds-micro text-state-warning" data-testid={`po-onbehalf-state-${po.poNumber}`}>
                     {onBehalfDraft.brandMayStillDecide
@@ -1067,7 +1067,7 @@ export function BrandPurchaseOrders() {
                   </p>
                   <ul className="space-y-0.5">
                     {onBehalfDraft.lines.map((l) => (
-                      <li key={l.sku} className="text-ds-micro text-strong font-mono">
+                      <li key={l.sku} className="text-ds-micro text-strong font-sans tabular-nums">
                         {l.sku} · {l.productName} · reject {l.quantity} @ £{l.unitPrice} · {l.rejectionCode}
                       </li>
                     ))}
@@ -1089,10 +1089,10 @@ export function BrandPurchaseOrders() {
                   className="mt-2 text-ds-micro text-muted"
                   data-testid={`po-onbehalf-approved-${po.poNumber}`}
                 >
-                  On-behalf rejection draft <span className="font-mono">{po.onBehalfDraft.id}</span> approved by{' '}
-                  {po.onBehalfDraft.approvedBy} at{' '}
+                  On-behalf rejection draft <span className="font-sans tabular-nums font-medium">{po.onBehalfDraft.id}</span> approved by{''}
+                  {po.onBehalfDraft.approvedBy} at{''}
                   {new Date(po.onBehalfDraft.approvedAt).toLocaleString('en-GB')}
-                  {po.onBehalfDraft.approvedByAdmin ? ' (Mercenta admin override)' : ''} · reason{' '}
+                  {po.onBehalfDraft.approvedByAdmin ? ' (Mercenta admin override)' :''} · reason{''}
                   {po.onBehalfDraft.rejectionCode}
                 </p>
               )}
@@ -1107,7 +1107,7 @@ export function BrandPurchaseOrders() {
                 const correctionOutcome = correction?.outcome;
                 return (
                   <div
-                    className="mt-3 bg-sky-500/5 border border-sky-500/20 rounded-ds-md p-3 space-y-1"
+                    className="mt-3 bg-sky-500/5 border border-sky-500/20 p-3 space-y-1"
                     data-testid={`po-mercenta-status-${po.poNumber}`}
                   >
                     <p className="text-ds-label text-state-info font-medium">
@@ -1130,32 +1130,32 @@ export function BrandPurchaseOrders() {
                     )}
                     {o?.channelAcknowledgement?.ok && (
                       <p className="text-ds-micro text-strong" data-testid={`po-mercenta-ack-${po.poNumber}`}>
-                        Acknowledgement transmitted by Mercenta — {o.channelAcknowledgement.acknowledgementId} ·{' '}
+                        Acknowledgement transmitted by Mercenta — {o.channelAcknowledgement.acknowledgementId} ·{''}
                         {o.channelAcknowledgement.status}
-                        {o.channelAcknowledgement.mode === 'mock' ? ' · simulated (no live channel call)' : ''}
+                        {o.channelAcknowledgement.mode === 'mock' ? ' · simulated (no live channel call)' :''}
                       </p>
                     )}
                     {o?.routingRequest && (
                       <p className="text-ds-micro text-strong" data-testid={`po-mercenta-routing-${po.poNumber}`}>
                         {o.routingRequest.raised
-                          ? `Routing request raised by Mercenta — ${o.routingRequest.reference} · ${routingCarrierLabel(o.routingRequest)}`
-                          : `Routing request not applicable — ${o.routingRequest.reference}`}
+                          ?`Routing request raised by Mercenta — ${o.routingRequest.reference} · ${routingCarrierLabel(o.routingRequest)}`
+                          :`Routing request not applicable — ${o.routingRequest.reference}`}
                       </p>
                     )}
                     {o?.asn && (
                       <p className="text-ds-micro text-strong" data-testid={`po-mercenta-asn-${po.poNumber}`}>
                         {o.asn.filed
-                          ? `ASN filed by Mercenta — ${o.asn.reference}${o.asn.shipmentId ? ` · consignment ${o.asn.shipmentId}` : ''}`
-                          : `ASN — ${o.asn.note ?? 'not filed'}`}
+                          ?`ASN filed by Mercenta — ${o.asn.reference}${o.asn.shipmentId ?`· consignment ${o.asn.shipmentId}`:''}`
+                          :`ASN — ${o.asn.note ?? 'not filed'}`}
                       </p>
                     )}
                     {/* The brand's packing correction is a separate instruction with its own action. */}
                     {correction && correction !== instruction && (
                       <p className="text-ds-micro text-strong" data-testid={`po-mercenta-correction-${po.poNumber}`}>
                         {correctionOutcome?.asn?.filed
-                          ? `Packing correction recorded — Mercenta filed the ASN from it (${correctionOutcome.asn.reference}).`
+                          ?`Packing correction recorded — Mercenta filed the ASN from it (${correctionOutcome.asn.reference}).`
                           : correctionOutcome?.refusedReason
-                            ? `Packing correction recorded — Mercenta could not complete it: ${correctionOutcome.refusedReason}`
+                            ?`Packing correction recorded — Mercenta could not complete it: ${correctionOutcome.refusedReason}`
                             : 'Packing correction recorded — Mercenta is acting on it.'}
                       </p>
                     )}
@@ -1169,7 +1169,7 @@ export function BrandPurchaseOrders() {
                 PHYSICAL packing differs, and Mercenta re-files the document.
               */}
               {correctionPO === po.id && (
-                <div className="mt-3 bg-blue-500/10 border border-state-info/20 rounded-ds-md p-3 space-y-2">
+                <div className="mt-3 bg-blue-500/10 border border-state-info/20 p-3 space-y-2">
                   <p className="text-ds-label text-state-info">
                     Tell Mercenta how this consignment was actually packed. Mercenta re-files the ASN
                     with these quantities — you do not file the document and you do not choose the carrier.
@@ -1187,8 +1187,8 @@ export function BrandPurchaseOrders() {
                         .filter((l) => l.ackStatus !== 'rejected')
                         .map((l) => (
                           <tr key={l.sku}>
-                            <td className="py-1 font-mono text-muted">{l.sku}</td>
-                            <td className="py-1 text-right font-mono text-muted">
+                            <td className="py-1 font-sans tabular-nums text-muted">{l.sku}</td>
+                            <td className="py-1 text-right font-sans tabular-nums text-muted">
                               {l.acknowledgedQty ?? l.quantity}
                             </td>
                             <td className="py-1 text-right">
@@ -1200,7 +1200,7 @@ export function BrandPurchaseOrders() {
                                 onChange={(e) =>
                                   setCorrectionCartons((prev) => ({ ...prev, [l.sku]: Number(e.target.value) }))
                                 }
-                                className="w-20 bg-surface border border-hairline rounded-ds-sm px-2 py-1 text-strong text-right"
+                                className="w-20 bg-surface border border-hairline px-2 py-1 text-strong text-right"
                               />
                             </td>
                           </tr>
@@ -1212,7 +1212,7 @@ export function BrandPurchaseOrders() {
                     <input
                       value={correctionNote}
                       onChange={(e) => setCorrectionNote(e.target.value)}
-                      className="block w-full mt-0.5 bg-surface border border-hairline rounded-ds-sm px-2 py-1 text-strong"
+                      className="block w-full mt-0.5 bg-surface border border-hairline px-2 py-1 text-strong"
                     />
                   </label>
                   {/* §P4 — Mercenta's routing status (read-only; the brand files nothing). */}
@@ -1222,7 +1222,7 @@ export function BrandPurchaseOrders() {
                     routing={instructionFor(po.id)?.outcome?.routingRequest}
                   />
                   <ShippingCostEstimate
-                    carrier={(po.freightTerm === 'collect' ? 'amazon_partner' : 'dhl') as 'dhl'}
+                    carrier={(po.freightTerm === 'collect' ? 'amazon_partner' : 'dhl') as'dhl'}
                     totalWeightKg={po.lineItems.reduce((s, l) => s + ((l.acknowledgedQty ?? l.quantity) * 0.4), 0)}
                     totalCbm={po.lineItems.length * 0.05}
                     cartonCount={po.lineItems.filter((l) => l.ackStatus !== 'rejected').length}
@@ -1255,11 +1255,11 @@ export function BrandPurchaseOrders() {
                     <tbody>
                       {po.lineItems.map((li) => (
                         <tr key={li.sku}>
-                          <td className="py-1 font-mono text-muted">{li.sku}</td>
+                          <td className="py-1 font-sans tabular-nums text-muted">{li.sku}</td>
                           <td className="py-1 text-strong">{li.productName}</td>
-                          <td className="py-1 text-right font-mono">{li.quantity}</td>
-                          <td className="py-1 text-right font-mono">£{li.unitPrice}</td>
-                          <td className="py-1 text-right font-mono">
+                          <td className="py-1 text-right font-sans tabular-nums">{li.quantity}</td>
+                          <td className="py-1 text-right font-sans tabular-nums">£{li.unitPrice}</td>
+                          <td className="py-1 text-right font-sans tabular-nums">
                             £{(li.quantity * li.unitPrice).toFixed(2)}
                           </td>
                         </tr>
@@ -1272,19 +1272,19 @@ export function BrandPurchaseOrders() {
                       once the date passed — a consequence no channel source
                       states. That announcement is removed. */}
                   {po.lineItems.some((l) => l.ackStatus === 'backordered' && l.backorderRestockDeadline) && (
-                    <div className="border border-state-warning/20 bg-amber-500/5 rounded-ds-md p-2">
+                    <div className="border border-state-warning/20 bg-amber-500/5 rounded-lg p-2">
                       <p className="text-ds-micro font-medium text-state-warning mb-1">{BACKORDER_RESTOCK_TARGET.heading}</p>
                       <div className="space-y-1">
                         {po.lineItems.filter((l) => l.ackStatus === 'backordered' && l.backorderRestockDeadline).map((l) => {
-                          const deadline = new Date(l.backorderRestockDeadline + 'T00:00:00Z');
+                          const deadline = new Date(l.backorderRestockDeadline +'T00:00:00Z');
                           const daysLeft = Math.ceil((deadline.getTime() - Date.now()) / 86400000);
                           return (
                             <div key={l.sku} className="flex items-center justify-between text-ds-micro">
-                              <span className="font-mono text-muted">{l.sku}</span>
+                              <span className="font-sans tabular-nums text-muted">{l.sku}</span>
                               <span className={daysLeft <= 0 ? 'text-state-danger font-medium' : daysLeft <= 7 ? 'text-state-warning' : 'text-muted'}>
                                 {daysLeft <= 0
                                   ? BACKORDER_RESTOCK_TARGET.overdueLabel
-                                  : daysLeft + " day(s) to Mercenta's restock target (" + new Date(l.backorderRestockDeadline as string).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ')'
+                                  : daysLeft +" day(s) to Mercenta's restock target (" + new Date(l.backorderRestockDeadline as string).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) +')'
                                 }
                               </span>
                             </div>
@@ -1297,7 +1297,7 @@ export function BrandPurchaseOrders() {
 
                   {/* §Batch-3 — Acknowledgment history per line */}
                   {po.lineItems.some((l) => l.ackHistory && l.ackHistory.length > 0) && (
-                    <div className="border border-hairline rounded-ds-md p-2">
+                    <div className="border border-hairline p-2">
                       <p className="text-ds-micro font-medium text-muted mb-1">Acknowledgment History</p>
                       <table className="w-full text-ds-micro">
                         <thead>
@@ -1316,8 +1316,8 @@ export function BrandPurchaseOrders() {
                             .flatMap((l) =>
                               l.ackHistory!.map((h) => (
                                 <tr key={`${l.sku}-${h.acknowledgedAt}`}>
-                                  <td className="py-0.5 font-mono text-muted">{l.sku}</td>
-                                  <td className="py-0.5 text-center text-muted">{h.acknowledgedAt.slice(0, 16).replace('T', ' ')}</td>
+                                  <td className="py-0.5 font-sans tabular-nums text-muted">{l.sku}</td>
+                                  <td className="py-0.5 text-center text-muted">{h.acknowledgedAt.slice(0, 16).replace('T','')}</td>
                                   <td className="py-0.5 text-center">
                                     <StatusBadge
                                       className="text-ds-micro"
@@ -1327,8 +1327,8 @@ export function BrandPurchaseOrders() {
                                       {ackStatusPresentation(h.ackStatus).label}
                                     </StatusBadge>
                                   </td>
-                                  <td className="py-0.5 text-right font-mono text-muted">{h.acknowledgedQty}</td>
-                                  <td className="py-0.5 text-right font-mono text-muted">£{h.unitPrice.toFixed(2)}</td>
+                                  <td className="py-0.5 text-right font-sans tabular-nums text-muted">{h.acknowledgedQty}</td>
+                                  <td className="py-0.5 text-right font-sans tabular-nums text-muted">£{h.unitPrice.toFixed(2)}</td>
                                   <td className="py-0.5 text-muted">{h.rejectionCode ?? '—'}</td>
                                 </tr>
                               ))
@@ -1339,7 +1339,7 @@ export function BrandPurchaseOrders() {
                   )}
 
                   {isFinanced && (po.status === 'accepted' || po.status === 'ready_to_fulfil') && (
-                    <div className="bg-state-success/10 border border-state-success/20 rounded-ds-md p-3 text-ds-label text-state-success flex items-start gap-2">
+                    <div className="bg-state-success/10 border border-state-success/20 p-3 text-ds-label text-state-success flex items-start gap-2">
                       <CheckCircle2 className="w-4 h-4 mt-0.5 flex-shrink-0" />
                       <span>
                         Accepted — Mercenta is handling fulfilment and financing for this
@@ -1349,7 +1349,7 @@ export function BrandPurchaseOrders() {
                     </div>
                   )}
                   {!isFinanced && po.status === 'accepted' && (
-                    <div className="bg-blue-500/10 border border-state-info/20 rounded-ds-md p-3 text-ds-label text-state-info flex items-start gap-2">
+                    <div className="bg-blue-500/10 border border-state-info/20 p-3 text-ds-label text-state-info flex items-start gap-2">
                       <Truck className="w-4 h-4 mt-0.5 flex-shrink-0" />
                       <span>
                         {fulfillmentTrackLabel('direct_fulfillment')} — Mercenta raises the shipment request and files the ASN
@@ -1383,7 +1383,7 @@ export function BrandPurchaseOrders() {
       <RecordDrawer
         open={previewRecord !== null}
         onClose={() => setPreviewPO(null)}
-        title={previewRecord ? previewRecord.poNumber : ''}
+        title={previewRecord ? previewRecord.poNumber :''}
         subtitle={previewRecord ? poStatusPresentation(previewRecord.status).label : undefined}
         testId="brand-po-record-drawer"
         footer={
@@ -1457,11 +1457,11 @@ function ChannelRevisionNotice({ po }: { po: PurchaseOrder }) {
   const latest = state.latest;
   return (
     <div
-      className="mt-3 rounded-ds-md border border-sky-500/20 bg-sky-500/10 p-3"
+      className="mt-3 border border-sky-500/20 bg-sky-500/10 p-3"
       data-testid={`po-revision-notice-${po.poNumber}`}
     >
       <p className="text-ds-label text-state-info">
-        The retail channel changed this purchase order — you are working from version{' '}
+        The retail channel changed this purchase order — you are working from version{''}
         {state.revisionNumber} of it.
       </p>
       {state.channelCancelled && (
@@ -1486,7 +1486,7 @@ function ChannelRevisionNotice({ po }: { po: PurchaseOrder }) {
       )}
       {latest && latest.changes.length === 0 && (
         <p className="mt-1.5 text-ds-micro text-state-info/80">
-          {latest.changeKinds.map((kind) => PO_CHANNEL_CHANGE_KIND_LABELS[kind]).join(' · ')}
+          {latest.changeKinds.map((kind) => PO_CHANNEL_CHANGE_KIND_LABELS[kind]).join(' ·')}
         </p>
       )}
       {latest?.reviewReason && (
@@ -1531,7 +1531,7 @@ function AckPriceNotice({ po }: { po: PurchaseOrder }) {
   if (divergences.length === 0) return null;
   return (
     <div
-      className="mt-3 rounded-ds-md border border-state-warning/20 bg-state-warning/10 p-3"
+      className="mt-3 border border-state-warning/20 bg-state-warning/10 p-3"
       data-testid={`ack-price-notice-${po.poNumber}`}
     >
       <p className="text-ds-label text-state-warning">{ACK_PRICE_DISCREPANCY_TITLE}</p>
@@ -1563,7 +1563,7 @@ function ChannelHoldNotice({ po }: { po: PurchaseOrder }) {
   return (
     <div
       className={cn(
-        'mt-3 rounded-ds-md border p-3',
+        'mt-3 border p-3',
         duty.held ? 'border-state-warning/20 bg-state-warning/10' : 'border-hairline bg-tint'
       )}
       data-testid={`po-channel-hold-${po.poNumber}`}
@@ -1590,7 +1590,7 @@ function ImplicitRejectionNotice({ po }: { po: PurchaseOrder }) {
   if (lines.length === 0) return null;
   return (
     <div
-      className="mt-3 rounded-ds-md border border-state-warning/20 bg-state-warning/10 p-3"
+      className="mt-3 border border-state-warning/20 bg-state-warning/10 p-3"
       data-testid={`po-implicit-rejections-${po.poNumber}`}
     >
       <p className="text-ds-label text-state-warning">
@@ -1627,7 +1627,7 @@ function OnBehalfAuthorisationControl({ po, actor }: { po: PurchaseOrder; actor:
 
   return (
     <div
-      className="mt-3 rounded-ds-md border border-hairline bg-tint p-3"
+      className="mt-3 border border-hairline bg-tint p-3"
       data-testid={`po-on-behalf-authorisation-${po.poNumber}`}
       data-authorisation-state={authority.state}
     >
@@ -1643,7 +1643,7 @@ function OnBehalfAuthorisationControl({ po, actor }: { po: PurchaseOrder; actor:
             onChange={(e) => setNote(e.target.value)}
             placeholder="Say what Mercenta may do (your own words)"
             aria-label="What Mercenta may do on your behalf, in your own words"
-            className="min-w-[16rem] flex-1 rounded-ds-sm border border-hairline bg-surface px-2 py-1 text-ds-micro text-strong"
+            className="min-w-[16rem] flex-1 border border-hairline bg-surface px-2 py-1 text-ds-micro text-strong"
             data-testid={`po-on-behalf-note-${po.poNumber}`}
           />
           <Button
@@ -1812,11 +1812,11 @@ function BrandPoPreviewBody({
           does, so the record the brand opens cannot omit it. */}
       <ChannelRevisionNotice po={po} />
 
-      {/* §BATCH 2d (`AV-008` / `AV-023`) — the preview states the acknowledged-price
+      {/* §BATCH 2d (`AV-008`/`AV-023`) — the preview states the acknowledged-price
           divergence too, so the record the brand opens cannot omit it. */}
       <AckPriceNotice po={po} />
 
-      {/* §BATCH 2j (`AV-010b` / `AV-009`) — and the channel's hold statement plus the
+      {/* §BATCH 2j (`AV-010b`/`AV-009`) — and the channel's hold statement plus the
           lines its completeness rule rejected, so the record the brand opens cannot omit
           either fact. Both render nothing when there is nothing to state. */}
       <ChannelHoldNotice po={po} />
@@ -1825,20 +1825,20 @@ function BrandPoPreviewBody({
       <RecordFieldList
         fields={[
           { label: 'Order date', value: orderDateLabel(po.orderDate) },
-          { label: 'Order value', value: `£${po.poValue.toLocaleString()}` },
+          { label: 'Order value', value:`£${po.poValue.toLocaleString()}`},
           { label: 'Line items', value: String(po.lineItems.length) },
-          { label: 'Acknowledged', value: po.acknowledgedAt ? po.acknowledgedAt.slice(0, 16).replace('T', ' ') : 'Not yet' },
+          { label: 'Acknowledged', value: po.acknowledgedAt ? po.acknowledgedAt.slice(0, 16).replace('T','') : 'Not yet' },
           { label: 'Freight term', value: po.freightTerm === 'collect' ? 'Freight Collect' : po.freightTerm === 'prepaid' ? 'Freight Prepaid' : '—' },
           {
             label: 'Ship window',
             value: po.freightTerm === 'collect'
-              ? [po.shipWindowStart, po.shipWindowEnd].filter(Boolean).join(' → ') || '—'
+              ? [po.shipWindowStart, po.shipWindowEnd].filter(Boolean).join(' →') ||'—'
               : '—',
           },
           {
             label: 'Delivery window',
             value: po.freightTerm === 'prepaid'
-              ? [po.deliveryWindowStart, po.deliveryWindowEnd].filter(Boolean).join(' → ') || '—'
+              ? [po.deliveryWindowStart, po.deliveryWindowEnd].filter(Boolean).join(' →') ||'—'
               : '—',
           },
           { label: 'Carrier route', value: carrierLabel(selectCarrierForShipment({}).carrier) },
@@ -1858,7 +1858,7 @@ function BrandPoPreviewBody({
         <h3 className="mb-1.5 text-ds-label font-semibold uppercase tracking-[0.14em] text-muted">
           Lines
         </h3>
-        <div className="overflow-hidden rounded-ds-md border border-hairline">
+        <div className="overflow-hidden border border-hairline rounded-lg">
           <table className="w-full text-left text-ds-label">
             <thead className="bg-tint text-ds-micro uppercase tracking-wider text-muted">
               <tr>
@@ -1874,10 +1874,10 @@ function BrandPoPreviewBody({
                 const ack = ackStatusPresentation(line.ackStatus);
                 return (
                   <tr key={line.sku}>
-                    <td className="px-2 py-1.5 font-mono text-muted">{line.sku}</td>
+                    <td className="px-2 py-1.5 font-sans tabular-nums text-muted">{line.sku}</td>
                     <td className="px-2 py-1.5 text-strong">{line.productName}</td>
-                    <td className="px-2 py-1.5 text-right font-mono text-strong">{line.quantity}</td>
-                    <td className="px-2 py-1.5 text-right font-mono text-strong">{line.unitPrice.toFixed(2)}</td>
+                    <td className="px-2 py-1.5 text-right font-sans tabular-nums text-strong">{line.quantity}</td>
+                    <td className="px-2 py-1.5 text-right font-sans tabular-nums text-strong">{line.unitPrice.toFixed(2)}</td>
                     <td className="px-2 py-1.5">
                       <StatusBadge className="text-ds-micro" dataStatus={ack.dataStatus} tone={ack.tone}>
                         {ack.label}

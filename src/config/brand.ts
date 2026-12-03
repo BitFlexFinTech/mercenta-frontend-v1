@@ -4,9 +4,9 @@
  * codebase — always import from here. Renaming should be a one-line edit to
  * this file plus swapping the logo asset in src/assets/.
  */
-export const BRAND_NAME = 'Mercenta Partners';
-export const BRAND_LEGAL_NAME = 'Mercenta Partners Ltd';
-export const BRAND_DOMAIN = 'mercenta.co.uk';
+export const BRAND_NAME ='Mercenta Partners';
+export const BRAND_LEGAL_NAME ='Mercenta Partners Ltd';
+export const BRAND_DOMAIN ='mercenta.co.uk';
 
 /**
  * Known exception: index.html keeps a static bootstrap <title> for pre-JS

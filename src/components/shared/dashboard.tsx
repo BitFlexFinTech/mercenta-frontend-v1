@@ -18,15 +18,15 @@
  * `npm run validate:workspace-shell` asserts that no surface imports this
  * module. NEW code must import from `@/components/shared/workspace`.
  */
-import { Queue, type MetricTileData, type QueueRowData } from '@/components/shared/workspace';
-import type { StatusTone } from '@/components/ui';
+import { Queue, type MetricTileData, type QueueRowData } from'@/components/shared/workspace';
+import type { StatusTone } from'@/components/ui';
 
 /* ── DEPRECATED ALIASES (one implementation, two names) ─────────────────── */
 
 /** §Deprecated — the canonical `MetricBand`. */
-export { MetricBand as KpiGroup } from '@/components/shared/workspace';
+export { MetricBand as KpiGroup } from'@/components/shared/workspace';
 /** §Deprecated — the canonical `WorkspaceSection`. */
-export { WorkspaceSection as DashboardSection } from '@/components/shared/workspace';
+export { WorkspaceSection as DashboardSection } from'@/components/shared/workspace';
 /** §Deprecated — use `MetricTileData`. */
 export type KpiCellData = MetricTileData;
 
@@ -54,7 +54,7 @@ export interface AttentionItemData {
 export function AttentionPanel({
   items,
   className,
-  emptyMeta = 'No open exceptions across the portfolio.',
+  emptyMeta ='No open exceptions across the portfolio.',
 }: {
   items: AttentionItemData[];
   className?: string;
@@ -66,9 +66,9 @@ export function AttentionPanel({
     title: it.title,
     meta: it.meta,
     status: { tone: it.tone, label: it.statusLabel },
-    testId: `attention-${it.id}`,
+    testId:`attention-${it.id}`,
     onOpen: it.onOpen,
-    actionLabel: 'Review',
+    actionLabel:'Review',
   }));
 
   return (

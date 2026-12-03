@@ -33,27 +33,27 @@
  * change to the registered office or the legal name flows to every public surface
  * from ONE edit.
  */
-import { BRAND_LEGAL_NAME, BRAND_DOMAIN } from './brand';
-import { COMPANY_REGISTRATION } from './company';
+import { BRAND_LEGAL_NAME, BRAND_DOMAIN } from'./brand';
+import { COMPANY_REGISTRATION } from'./company';
 /**
  * §PUBLIC MESSAGING B4 (2026-09-29) — the Explore CTA's wording is declared once
  * in `src/config/ukMarketFit.ts` and READ here, never retyped, so the header,
  * the footer and the button that opens the assessment cannot disagree.
  */
-import { EXPLORE_UK_MARKET_FIT_CTA } from './ukMarketFit';
+import { EXPLORE_UK_MARKET_FIT_CTA } from'./ukMarketFit';
 /** §LIFT OFF — the public nav label is the programme's OWN name (one owner). */
-import { LIFT_OFF_NAME } from './liftOff';
+import { LIFT_OFF_NAME } from'./liftOff';
 /**
  * §PUBLIC MESSAGING B3 (2026-09-28) — the ten approved categories are declared
  * ONCE in `src/types.ts` and READ here, never retyped, so the FAQ answer and the
  * product rules cannot disagree about which categories exist.
  */
-import { APPROVED_CATEGORIES } from '@/types';
+import { APPROVED_CATEGORIES } from'@/types';
 
 /* ── 1. The category and the promise ─────────────────────────────────────── */
 
 /** What we call ourselves. Not an agency, not a distributor, not a broker. */
-export const PUBLIC_CATEGORY = 'UK Retail Infrastructure & Brand Stewardship';
+export const PUBLIC_CATEGORY ='UK Retail Infrastructure & Brand Stewardship';
 
 /**
  * THE promise, in one sentence. Outcome only: it says what stops being the
@@ -71,34 +71,34 @@ export const PUBLIC_HERO_SUBHEADING =
  * than being retyped on four pages, so the four cannot drift apart or invent a
  * promise the homepage does not make.
  */
-export const PUBLIC_INVITATION_HEADING = 'Run the UK Market Fit assessment';
+export const PUBLIC_INVITATION_HEADING ='Run the UK Market Fit assessment';
 export const PUBLIC_INVITATION_BODY =
   'It evaluates your product and brand against the UK retail channel\'s actual requirements — category viability, regulatory readiness, competitive density, buyer accessibility, commercial viability — and returns a snapshot with evidence, confidence levels, and what could not be established. Simulation mode, zero network calls. Optional Mercenta review.';
 
 /* ── 2. The three audiences (all first-class) ─────────────────────────────── */
 
 export interface PublicAudience {
-  id: 'entering-uk' | 'scaling-uk' | 'institutional';
+  id:'entering-uk' |'scaling-uk' |'institutional';
   heading: string;
   body: string;
 }
 
 export const PUBLIC_AUDIENCES: readonly PublicAudience[] = [
   {
-    id: 'entering-uk',
-    heading: 'Brands Entering the UK Market',
+    id:'entering-uk',
+    heading:'Brands Entering the UK Market',
     body:
       'Export-ready brands seeking a UK retail presence without the cost or complexity of a local subsidiary. Mercenta provides vendor of record, import compliance, UK warehousing and weekly replenishment under one commercial agreement.',
   },
   {
-    id: 'scaling-uk',
-    heading: 'Brands Scaling in UK Retail',
+    id:'scaling-uk',
+    heading:'Brands Scaling in UK Retail',
     body:
       'Brands already in UK retail where the retail operation has become a second job — order management, compliance renewals, deduction disputes, stock balancing. Mercenta takes the entire operation over. Your week goes back to product, brand, and growth.',
   },
   {
-    id: 'institutional',
-    heading: 'Institutional Partners (BII, CAA, DFIs, Accelerators)',
+    id:'institutional',
+    heading:'Institutional Partners (BII, CAA, DFIs, Accelerators)',
     body:
       'Development finance institutions, talent agencies, embassies, and export accelerators seeking a compliant UK retail infrastructure partner for their portfolio brands. Structured pathways, batch onboarding, aggregated reporting, institutional governance.',
   },
@@ -107,31 +107,31 @@ export const PUBLIC_AUDIENCES: readonly PublicAudience[] = [
 /* ── 3. The four 1P Infrastructure services ("what we operate") ───────────────────────────────── */
 
 export interface PublicOutcome {
-  id: 'vendor-of-record' | 'import-compliance' | 'brand-registry' | 'pricing-governance';
+  id:'vendor-of-record' |'import-compliance' |'brand-registry' |'pricing-governance';
   title: string;
   body: string;
 }
 
 export const PUBLIC_OUTCOMES: readonly PublicOutcome[] = [
   {
-    id: 'vendor-of-record',
-    title: 'Vendor of Record & Replenishment',
-    body: 'Mercenta holds the UK retail vendor account. We acquire inventory, manage weekly purchase orders, forecast demand and keep the product available in stock through our established vendor operation.',
+    id:'vendor-of-record',
+    title:'Vendor of Record & Replenishment',
+    body:'Mercenta holds the UK retail vendor account. We acquire inventory, manage weekly purchase orders, forecast demand and keep the product available in stock through our established vendor operation.',
   },
   {
-    id: 'import-compliance',
-    title: 'UK Import, Compliance & Replenishment',
-    body: 'As your dedicated UK Importer of Record, Mercenta assumes full responsibility for customs clearance, VAT and excise compliance, food/beverage governance, and retail compliance standards. Certifications, renewals, filings — managed and renewed before lapse.',
+    id:'import-compliance',
+    title:'UK Import, Compliance & Replenishment',
+    body:'As your dedicated UK Importer of Record, Mercenta assumes full responsibility for customs clearance, VAT and excise compliance, food/beverage governance, and retail compliance standards. Certifications, renewals, filings — managed and renewed before lapse.',
   },
   {
-    id: 'brand-registry',
-    title: 'Brand Registry, Content & Merchandising',
-    body: 'We elevate your digital shelf through authorized Brand Registry representation, high-converting A+ Content, bespoke Brand Stores, and search-optimised catalogue management. Product launch to best-seller lifecycle managed end-to-end.',
+    id:'brand-registry',
+    title:'Brand Registry, Content & Merchandising',
+    body:'We elevate your digital shelf through authorized Brand Registry representation, high-converting A+ Content, bespoke Brand Stores, and search-optimised catalogue management. Product launch to best-seller lifecycle managed end-to-end.',
   },
   {
-    id: 'pricing-governance',
-    title: 'Pricing Governance & Channel Integrity',
-    body: 'We safeguard your brand equity and retail margins through strict RRP/MAP discipline, range curation, and proactive elimination of unauthorised grey-market erosion. Every deduction explained, every settlement transparent.',
+    id:'pricing-governance',
+    title:'Pricing Governance & Channel Integrity',
+    body:'We safeguard your brand equity and retail margins through strict RRP/MAP discipline, range curation, and proactive elimination of unauthorised grey-market erosion. Every deduction explained, every settlement transparent.',
   },
 ] as const;
 
@@ -153,20 +153,20 @@ export interface PublicReason {
 
 export const PUBLIC_REASONS_TO_STAY: readonly PublicReason[] = [
   {
-    title: 'One counterparty, not five suppliers',
-    body: 'One commercial relationship, one invoice, one team. Channel access, logistics, compliance, orders, settlements — consolidated.',
+    title:'One counterparty, not five suppliers',
+    body:'One commercial relationship, one invoice, one team. Channel access, logistics, compliance, orders, settlements — consolidated.',
   },
   {
-    title: 'Your brand stays yours',
-    body: 'Product, brand, pricing, and strategic control never transfer. Every commercial decision requires your agreement.',
+    title:'Your brand stays yours',
+    body:'Product, brand, pricing, and strategic control never transfer. Every commercial decision requires your agreement.',
   },
   {
-    title: 'A workspace that earns its keep',
+    title:'A workspace that earns its keep',
     body: PUBLIC_SOFTWARE_EXPERIENCE,
   },
   {
-    title: 'Transparency by default',
-    body: 'Estimates labelled as estimates. Issues surfaced immediately. No surprises in the settlement waterfall.',
+    title:'Transparency by default',
+    body:'Estimates labelled as estimates. Issues surfaced immediately. No surprises in the settlement waterfall.',
   },
 ] as const;
 
@@ -197,12 +197,12 @@ export const PUBLIC_COMPANY_NUMBER = COMPANY_REGISTRATION.companyNumber;
 export const PUBLIC_REGISTERED_OFFICE = COMPANY_REGISTRATION.registrar.registeredOfficeAddress;
 
 /** The jurisdiction line, e.g. "Registered in England & Wales". */
-export const PUBLIC_JURISDICTION_LINE = `Registered in ${COMPANY_REGISTRATION.jurisdiction}`;
+export const PUBLIC_JURISDICTION_LINE =`Registered in ${COMPANY_REGISTRATION.jurisdiction}`;
 
 /** Public contact addresses, derived from the brand domain (never hardcoded). */
-export const PUBLIC_CONTACT_EMAIL = `hello@${BRAND_DOMAIN}`;
-export const PUBLIC_PRIVACY_EMAIL = `privacy@${BRAND_DOMAIN}`;
-export const PUBLIC_LEGAL_EMAIL = `legal@${BRAND_DOMAIN}`;
+export const PUBLIC_CONTACT_EMAIL =`hello@${BRAND_DOMAIN}`;
+export const PUBLIC_PRIVACY_EMAIL =`privacy@${BRAND_DOMAIN}`;
+export const PUBLIC_LEGAL_EMAIL =`legal@${BRAND_DOMAIN}`;
 
 /**
  * THE FOOTER'S LEGAL BLOCK — one string, built from the derived facts above, so
@@ -213,12 +213,12 @@ export const PUBLIC_LEGAL_EMAIL = `legal@${BRAND_DOMAIN}`;
 export function publicCompanyLine(): string {
   const parts = [
     PUBLIC_COMPANY_NAME,
-    `${PUBLIC_JURISDICTION_LINE.replace(/^Registered in /, 'Registered in ')}${
-      PUBLIC_COMPANY_NUMBER ? `, company number ${PUBLIC_COMPANY_NUMBER}` : ''
+    `${PUBLIC_JURISDICTION_LINE.replace(/^Registered in /,'Registered in')}${
+      PUBLIC_COMPANY_NUMBER ?`, company number ${PUBLIC_COMPANY_NUMBER}`:''
     }`,
   ];
   if (PUBLIC_REGISTERED_OFFICE) parts.push(`Registered office: ${PUBLIC_REGISTERED_OFFICE}`);
-  return parts.join(' · ');
+  return parts.join(' ·');
 }
 
 /* ── 8. How it works — the journey, told as outcomes ───────────────────────
@@ -235,24 +235,24 @@ export interface PublicStep {
 
 export const PUBLIC_HOW_IT_WORKS: readonly PublicStep[] = [
   {
-    title: 'Assessment',
-    body: 'Run the UK Market Fit assessment — 4 steps: category, product, brand, review. Returns a snapshot with 6 indicators (basis, evidence, thresholds, confidence, unknowns), what could not be established, and an optional Mercenta review. Simulation mode, zero network calls.',
+    title:'Assessment',
+    body:'Run the UK Market Fit assessment — 4 steps: category, product, brand, review. Returns a snapshot with 6 indicators (basis, evidence, thresholds, confidence, unknowns), what could not be established, and an optional Mercenta review. Simulation mode, zero network calls.',
   },
   {
-    title: 'Commercial terms',
-    body: 'Choose between two documented models — percentage-based or wholesale purchase. Documented agreement: fees, payment terms, deduction handling, stock ownership, compliance matrix, term, exit. No upfront fees, no retainers. Aligned incentives.',
+    title:'Commercial terms',
+    body:'Choose between two documented models — percentage-based or wholesale purchase. Documented agreement: fees, payment terms, deduction handling, stock ownership, compliance matrix, term, exit. No upfront fees, no retainers. Aligned incentives.',
   },
   {
-    title: 'Onboarding',
-    body: 'Catalogue build, compliance audit, UK stock inbound, listing creation, channel setup. First PO typically weeks 5–6. Mercenta runs the entire process.',
+    title:'Onboarding',
+    body:'Catalogue build, compliance audit, UK stock inbound, listing creation, channel setup. First PO typically weeks 5–6. Mercenta runs the entire process.',
   },
   {
-    title: 'Steady state',
-    body: 'Channel POs land in workspace with full commercial context (units, value, delivery window, compliance flags). You approve, amend, or decline — each decision recorded, attributed, auditable. Mercenta communicates decision to channel.',
+    title:'Steady state',
+    body:'Channel POs land in workspace with full commercial context (units, value, delivery window, compliance flags). You approve, amend, or decline — each decision recorded, attributed, auditable. Mercenta communicates decision to channel.',
   },
   {
-    title: 'Settlement',
-    body: 'Goods, documents, payments tracked in workspace. Every deduction explained. Monthly settlement waterfall. Quarterly strategic review. Brand exports data anytime.',
+    title:'Settlement',
+    body:'Goods, documents, payments tracked in workspace. Every deduction explained. Monthly settlement waterfall. Quarterly strategic review. Brand exports data anytime.',
   },
 ] as const;
 
@@ -270,20 +270,20 @@ export interface PublicBarrier {
 
 export const PUBLIC_BARRIERS: readonly PublicBarrier[] = [
   {
-    title: 'UK presence',
-    body: 'The UK retail channel requires a local counterparty. Mercenta is that counterparty — UK company, VAT registered, compliance current. No office, warehouse, or payroll required from the brand.',
+    title:'UK presence',
+    body:'The UK retail channel requires a local counterparty. Mercenta is that counterparty — UK company, VAT registered, compliance current. No office, warehouse, or payroll required from the brand.',
   },
   {
-    title: 'Compliance, kept current',
-    body: 'Registrations, certifications, renewals that stand between a product and a shelf — managed, monitored for expiry, renewed before lapse. Off the brand\'s desk entirely.',
+    title:'Compliance, kept current',
+    body:'Registrations, certifications, renewals that stand between a product and a shelf — managed, monitored for expiry, renewed before lapse. Off the brand\'s desk entirely.',
   },
   {
-    title: 'Stock location',
-    body: 'Stock received and moved into UK distribution without the brand funding a UK warehouse, payroll, or carrier contracts. One consolidated delivery per cycle.',
+    title:'Stock location',
+    body:'Stock received and moved into UK distribution without the brand funding a UK warehouse, payroll, or carrier contracts. One consolidated delivery per cycle.',
   },
   {
-    title: 'Route to shelf',
-    body: 'Buyer relationships, listing processes, promotional calendars, delivery expectations — operationalised daily. The retail side is what we do every day; the brand never learns it from scratch.',
+    title:'Route to shelf',
+    body:'Buyer relationships, listing processes, promotional calendars, delivery expectations — operationalised daily. The retail side is what we do every day; the brand never learns it from scratch.',
   },
 ] as const;
 
@@ -303,10 +303,10 @@ export interface PublicSplit {
 }
 
 export const PUBLIC_BRAND_SPLIT: readonly PublicSplit[] = [
-  { keep: 'Your product and your brand', carried: 'Getting it onto UK shelves — moved, landed, delivered' },
-  { keep: 'Your pricing', carried: 'The paperwork that must stay current for it to keep selling' },
-  { keep: 'Your commercial control', carried: 'The orders, the buyers, the delivery expectations behind them' },
-  { keep: 'Your decisions', carried: 'The invoices, the deductions, the settlement chasing behind the money' },
+  { keep:'Your product and your brand', carried:'Getting it onto UK shelves — moved, landed, delivered' },
+  { keep:'Your pricing', carried:'The paperwork that must stay current for it to keep selling' },
+  { keep:'Your commercial control', carried:'The orders, the buyers, the delivery expectations behind them' },
+  { keep:'Your decisions', carried:'The invoices, the deductions, the settlement chasing behind the money' },
 ] as const;
 
 export interface PublicFaqItem {
@@ -316,7 +316,7 @@ export interface PublicFaqItem {
 
 /** Built from §6, so the answer can never disagree with the markets list. */
 export const PUBLIC_MARKETS_SENTENCE =
-  `Brands reach us from ${PUBLIC_MARKETS.slice(0, -1).join(', ')} and ` +
+  `Brands reach us from ${PUBLIC_MARKETS.slice(0, -1).join(',')} and`+
   `${PUBLIC_MARKETS[PUBLIC_MARKETS.length - 1]}.`;
 
 /**
@@ -327,100 +327,100 @@ export const PUBLIC_MARKETS_SENTENCE =
  * Expanded to 20 questions with in-depth answers in Mercenta's institutional voice.
  */
 export const PUBLIC_FAQ: readonly PublicFaqItem[] = [
-  { q: 'What is Mercenta?', a: PUBLIC_PROMISE },
+  { q:'What is Mercenta?', a: PUBLIC_PROMISE },
   {
-    q: 'Who is this for?',
+    q:'Who is this for?',
     a:
       'Three audiences: brands entering the UK market seeking a retail presence; brands already in UK retail where the retail operation has become a second job; and institutional partners — development finance institutions, talent agencies, embassies and export accelerators — seeking a compliant UK retail infrastructure partner for their portfolio brands.',
   },
   {
-    q: 'What stops being my job?',
-    a: `Four things. ${PUBLIC_OUTCOMES.map((o) => o.title).join(' · ')}.`,
+    q:'What stops being my job?',
+    a:`Four things. ${PUBLIC_OUTCOMES.map((o) => o.title).join(' ·')}.`,
   },
   {
-    q: 'What stays mine?',
+    q:'What stays mine?',
     a:
       'The product, the brand, the pricing, and full commercial control. Every commercial decision — pricing, approvals, strategic direction — requires your agreement. Nothing happens to your products or your money that you have not agreed to.',
   },
-  { q: 'Where do your brands come from?', a: PUBLIC_MARKETS_SENTENCE },
+  { q:'Where do your brands come from?', a: PUBLIC_MARKETS_SENTENCE },
   {
-    q: 'Which product categories do you work in?',
-    a: `We work in ten approved UK retail categories: ${APPROVED_CATEGORIES.join(', ')}. Our deepest expertise is in Beer, Wine & Spirits; Specialty Food & Ambient Grocery; and Home, Kitchen & Lifestyle.`,
+    q:'Which product categories do you work in?',
+    a:`We work in ten approved UK retail categories: ${APPROVED_CATEGORIES.join(',')}. Our deepest expertise is in Beer, Wine & Spirits; Specialty Food & Ambient Grocery; and Home, Kitchen & Lifestyle.`,
   },
   {
-    q: 'What commercial models do you offer?',
+    q:'What commercial models do you offer?',
     a:
       'Two documented models. Model A — commission/agent: Mercenta keeps an agreed percentage; the brand receives the remainder with transparent deduction pass-through. Model B — buy/resell: Mercenta acquires stock at agreed cost and resells to the channel; gross spread shown separately from carrier, fees, VAT, and deductions; net margin is spread less all costs. Both models: success-fee aligned, no upfront fees, no retainers, 12-month initial term.',
   },
   {
-    q: 'What does it cost?',
+    q:'What does it cost?',
     a:
       'What you pay is agreed privately before anything starts and is never published here. It does not change without your agreement. No hidden fees, no retainers. The commercial model (A or B) and fee structure are documented in a single agreement.',
   },
   {
-    q: 'How does a brand get started?',
+    q:'How does a brand get started?',
     a:
       'Run the UK Market Fit assessment — 4 steps: category, product, brand, review. Returns a snapshot with 6 indicators (basis, evidence, thresholds, confidence, unknowns), what could not be established, and an optional Mercenta review. Simulation mode, zero network calls. If worth acting on, we agree commercial terms (Model A or B), sign the agreement, and onboard — catalogue build, compliance audit, UK stock inbound, listing creation, channel setup. First PO typically weeks 5–6.',
   },
   {
-    q: 'What compliance do you handle?',
+    q:'What compliance do you handle?',
     a:
       'All UK regulatory requirements for your product category — certifications, renewals, labelling, allergen declarations, age verification (alcohol), duty management, sustainability reporting. Monitored for expiry, renewed before lapse. The brand never touches channel compliance.',
   },
   {
-    q: 'How are orders managed?',
+    q:'How are orders managed?',
     a:
       'Channel purchase orders land in the brand workspace with full commercial context — units, value, delivery window, compliance flags. The brand approves, amends, or declines; each decision recorded, attributed, auditable. Mercenta communicates the decision to the channel and executes. Recurring orders auto-present with pre-filled context. Standing rules (auto-approve under threshold, flag over threshold) configurable per brand.',
   },
   {
-    q: 'How is stock managed?',
+    q:'How is stock managed?',
     a:
       'UK stock positions, inbound shipments, committed quantities, and available-to-sell visible in the workspace. Replenishment triggered automatically. Slow-mover action plans proposed. One consolidated delivery per cycle. Brand never funds a UK warehouse, payroll, or carrier contracts.',
   },
   {
-    q: 'How are deductions handled?',
+    q:'How are deductions handled?',
     a:
       'Every deduction explained in the workspace. Disputed where valid, settled on agreed terms. Monthly settlement waterfall with full breakdown. Brand sees the deduction, the explanation, the dispute status, and the outcome — no unexplained variances.',
   },
   {
-    q: 'What reporting do I get?',
+    q:'What reporting do I get?',
     a:
       'Weekly operational pulse (orders, stock, shipments, exceptions) in workspace. Monthly commercial performance pack (PDF + workspace) with revenue, units, ASP, gross margin, deductions, settlement waterfall — by product, period, channel. Quarterly strategic review: market position, category trends, recommended actions. Ad-hoc analysis on request. All data exportable anytime.',
   },
   {
-    q: 'Can I use my own carriers?',
+    q:'Can I use my own carriers?',
     a:
       'No. Mercenta operates on its own carrier accounts — DHL (international) and Palletline (UK domestic). This is a condition of the channel relationship and ensures single-point accountability for freight, compliance, and delivery performance.',
   },
   {
-    q: 'What happens if a product doesn\'t sell?',
+    q:'What happens if a product doesn\'t sell?',
     a:
       'Model A: brand retains stock ownership; slow-mover action plans proposed; brand decides on promotional support or withdrawal. Model B: Mercenta owns the stock risk; commercial terms reflect this. In both models, the brand is never left holding unsold inventory without a plan, and no order is placed without brand agreement.',
   },
   {
-    q: 'How long is the commitment?',
+    q:'How long is the commitment?',
     a:
       '12-month initial term for both commercial models, then rolling. Exit terms defined at outset. Either party can exit with notice after the initial term. No lock-in beyond the notice period.',
   },
   {
-    q: 'Can I exit early?',
+    q:'Can I exit early?',
     a:
       'Early exit is possible by mutual agreement with defined settlement terms. The commercial agreement specifies the notice period, stock reconciliation, and final settlement process. No penalties beyond agreed terms.',
   },
   {
-    q: 'Do you work with agencies and distributors?',
+    q:'Do you work with agencies and distributors?',
     a:
       'Yes. Referral partnership track: agencies/distributors introduce brands, retain the client relationship and commercial upside via a referral fee on net revenue (paid monthly, transparent calculation). Partner dashboard provides pipeline visibility, onboarding status, performance metrics, and commission tracking. No volume minimums, no exclusivity. 12-month rolling agreement.',
   },
-  { q: 'What markets do your brands come from?', a: PUBLIC_MARKETS_SENTENCE },
+  { q:'What markets do your brands come from?', a: PUBLIC_MARKETS_SENTENCE },
   {
-    q: 'What happens when something goes wrong?',
+    q:'What happens when something goes wrong?',
     a:
       'You hear it from us immediately. If a figure is an estimate we say so; if a consignment is late or a document is rejected, you are told what happened and what is being done about it. Workspace shows exceptions in real time: shipment delays (carrier exception raised, Mercenta resolves, updated ETA), deduction hits (explained, disputed where valid, outcome visible), compliance documents due (flagged 60 days out, Mercenta renews, clearance confirmed), range reviews (evidence pack prepared, brand approves submission, result in workspace), promotional discrepancies (variance flagged, reconciled with channel, settlement adjusted).',
   },
   {
-    q: 'Where is Mercenta based?',
-    a: `${PUBLIC_COMPANY_NAME} is a UK company. ${PUBLIC_JURISDICTION_LINE}. Registered office: ${PUBLIC_REGISTERED_OFFICE}.`,
+    q:'Where is Mercenta based?',
+    a:`${PUBLIC_COMPANY_NAME} is a UK company. ${PUBLIC_JURISDICTION_LINE}. Registered office: ${PUBLIC_REGISTERED_OFFICE}.`,
   },
 ] as const;
 
@@ -472,51 +472,51 @@ export interface PublicClaimRedLine {
 
 export const PUBLIC_CLAIM_RED_LINES: readonly PublicClaimRedLine[] = [
   {
-    id: 'structural-ownership',
-    label: 'How the business is structured',
-    why: 'Naming the relationships Mercenta holds tells a competitor exactly which position to occupy.',
-    patterns: ['\\bwe (hold|operate|own) the\\b', '\\bthe order is addressed\\b', '\\boperates? the [a-z ]*account\\b'],
+    id:'structural-ownership',
+    label:'How the business is structured',
+    why:'Naming the relationships Mercenta holds tells a competitor exactly which position to occupy.',
+    patterns: ['\\bwe (hold|operate|own) the\\b','\\bthe order is addressed\\b','\\boperates? the [a-z ]*account\\b'],
   },
   {
-    id: 'regulated-position',
-    label: 'The regulated position and its mechanics',
-    why: 'The regulated position is the barrier we remove; describing how it is held hands over the model.',
-    patterns: ['\\bEORI\\b', '\\bHMRC\\b', '\\bduty management\\b'],
+    id:'regulated-position',
+    label:'The regulated position and its mechanics',
+    why:'The regulated position is the barrier we remove; describing how it is held hands over the model.',
+    patterns: ['\\bEORI\\b','\\bHMRC\\b','\\bduty management\\b'],
   },
   {
-    id: 'service-suppliers',
-    label: 'The companies we buy services from',
-    why: 'Supplier names are commercially sensitive and imply relationships we do not claim in public.',
-    patterns: ['\\bDHL\\b', '\\bPalletline\\b', '\\bcarrier account'],
+    id:'service-suppliers',
+    label:'The companies we buy services from',
+    why:'Supplier names are commercially sensitive and imply relationships we do not claim in public.',
+    patterns: ['\\bDHL\\b','\\bPalletline\\b','\\bcarrier account'],
   },
   {
-    id: 'commercial-structure',
-    label: 'The commercial model and its arithmetic',
-    why: 'Pricing structure is agreed privately with each brand and is never published.',
-    patterns: ['\\bcommission\\b', '\\brevenue share\\b', '\\bgross spread\\b', '\\bnet margin\\b', '\\bsuccess.fee\\b', '\\bmanagement fee\\b', '\\bwe buy your stock\\b'],
+    id:'commercial-structure',
+    label:'The commercial model and its arithmetic',
+    why:'Pricing structure is agreed privately with each brand and is never published.',
+    patterns: ['\\bcommission\\b','\\brevenue share\\b','\\bgross spread\\b','\\bnet margin\\b','\\bsuccess.fee\\b','\\bmanagement fee\\b','\\bwe buy your stock\\b'],
   },
   {
-    id: 'platform-internals',
-    label: 'How the platform is built',
-    why: 'Enforcement mechanisms are the product; describing them publicly is the intellectual property leak.',
-    patterns: ['\\bhard gate\\b', '\\bworkflow state\\b', '\\border.gated\\b', '\\bstate machine\\b', '\\bpayout rail\\b', '\\bendpoint\\b', '\\bwebhook\\b', '\\bdatabase\\b', '\\bAPI\\b'],
+    id:'platform-internals',
+    label:'How the platform is built',
+    why:'Enforcement mechanisms are the product; describing them publicly is the intellectual property leak.',
+    patterns: ['\\bhard gate\\b','\\bworkflow state\\b','\\border.gated\\b','\\bstate machine\\b','\\bpayout rail\\b','\\bendpoint\\b','\\bwebhook\\b','\\bdatabase\\b','\\bAPI\\b'],
   },
   {
-    id: 'third-party-rules',
-    label: "Another company's rules and vocabulary",
-    why: 'Publishing another company’s operating rules as ours implies a relationship we do not claim.',
-        patterns: ['\backnowledg', '\b24[ -]hour\b', '\bfulfilment centre\b', 'ASN', 'buy box', 'Subscribe & Save', 'Seller Central'], 
+    id:'third-party-rules',
+    label:"Another company's rules and vocabulary",
+    why:'Publishing another company’s operating rules as ours implies a relationship we do not claim.',
+        patterns: ['\backnowledg','\b24[ -]hour\b','\bfulfilment centre\b','ASN','buy box','Subscribe & Save','Seller Central'], 
   },
   {
-    id: 'unevidenced-claims',
-    label: 'Claims we cannot evidence',
-    why: 'An unevidenced claim is a false statement the moment it is published.',
-    patterns: ['\\bguarantee', '\\btrusted by\\b', '\\bindustry.leading\\b', '\\bworld.class\\b', '\\bbest in class\\b', '\\bpartnership\\b', '\\bendorsed\\b', '\\bapproved by\\b', '\\b\\d{2,}\\s*\\+?\\s*(brands|clients|customers)\\b'],
+    id:'unevidenced-claims',
+    label:'Claims we cannot evidence',
+    why:'An unevidenced claim is a false statement the moment it is published.',
+    patterns: ['\\bguarantee','\\btrusted by\\b','\\bindustry.leading\\b','\\bworld.class\\b','\\bbest in class\\b','\\bpartnership\\b','\\bendorsed\\b','\\bapproved by\\b','\\b\\d{2,}\\s*\\+?\\s*(brands|clients|customers)\\b'],
   },
   {
-    id: 'channel-name',
-    label: "The retail channel's name",
-    why: 'Already enforced by `validate:wording`; restated here so this gate is complete on its own.',
+    id:'channel-name',
+    label:"The retail channel's name",
+    why:'Already enforced by`validate:wording`; restated here so this gate is complete on its own.',
         patterns: ['Amazon(?! UK)'],
   },
 ] as const;
@@ -543,45 +543,45 @@ export const PUBLIC_CLAIM_RED_LINE_FAMILIES = 8;
 
 /** Every public route a header or footer link may target. */
 export type PublicLinkPage =
-  | 'home'
-  | 'how-it-works'
-  | 'uk-market-access'
-  | 'for-brands'
-  | 'faq'
-  | 'privacy'
-  | 'terms'
-  | 'explore-uk-market-fit'
-  | 'lift-off'
-  | 'contact'
-  | 'blog'
-  | 'case-studies'
-  | 'guides'
-  | 'categories'
-  | 'pricing'
-  | 'insights'
-  | 'agencies-service-partners'
-  | 'why-mercenta'
-  | 'partnerships'
-  | 'reporting-analytics'
-  | 'new-to-uk-market'
-  | 'scaling-consumer-brands'
-  | 'order-automation'
-  | 'client-portal'
-  | 'listing-health'
-  | 'vendor-of-record'
-  | 'import-compliance'
-  | 'brand-registry'
-  | 'pricing-governance'
-  | 'advertising-search'
-  | 'creative-assets'
-  | 'product-launch'
+  |'home'
+  |'how-it-works'
+  |'uk-market-access'
+  |'for-brands'
+  |'faq'
+  |'privacy'
+  |'terms'
+  |'explore-uk-market-fit'
+  |'lift-off'
+  |'contact'
+  |'blog'
+  |'case-studies'
+  |'guides'
+  |'categories'
+  |'pricing'
+  |'insights'
+  |'agencies-service-partners'
+  |'why-mercenta'
+  |'partnerships'
+  |'reporting-analytics'
+  |'new-to-uk-market'
+  |'scaling-consumer-brands'
+  |'order-automation'
+  |'client-portal'
+  |'listing-health'
+  |'vendor-of-record'
+  |'import-compliance'
+  |'brand-registry'
+  |'pricing-governance'
+  |'advertising-search'
+  |'creative-assets'
+  |'product-launch'
   /* §NAVIGATION REPAIR (2026-11-20) — `order-automation-page`,
-     `client-portal-page`, `listing-health-page` and `reporting-analytics-page`
+     `client-portal-page`,`listing-health-page`and`reporting-analytics-page`
      were REMOVED from this union in the same change that deleted the duplicate
      "Platform Tools" navigation group. They were ids with no page behind them,
      duplicated from the real orders/portal/listing/reporting pages. */
-  | 'institutional-partners'
-  | 'uk-retail-guide';
+  |'institutional-partners'
+  |'uk-retail-guide';
 
 export interface PublicNavLink {
   label: string;
@@ -591,53 +591,53 @@ export interface PublicNavLink {
 
 /** The public links, each declared once and referred to everywhere else. */
 export const PUBLIC_LINK = {
-  explore: { label: EXPLORE_UK_MARKET_FIT_CTA, page: 'explore-uk-market-fit' },
-  liftOff: { label: LIFT_OFF_NAME, page: 'lift-off' },
-  howItWorks: { label: 'How It Works', page: 'how-it-works' },
-  ukMarketAccess: { label: 'UK Market Access', page: 'uk-market-access' },
-  forBrands: { label: 'For Brands', page: 'for-brands' },
-  faq: { label: 'FAQ', page: 'faq' },
-  privacy: { label: 'Privacy Policy', page: 'privacy' },
-  terms: { label: 'Terms of Service', page: 'terms' },
-  contact: { label: 'Contact', page: 'contact' },
-  orderAutomation: { label: 'Order Automation', page: 'order-automation' },
-  clientPortal: { label: 'Client Portal', page: 'client-portal' },
-  listingHealth: { label: 'Listing Health Optimisation', page: 'listing-health' },
-  reportingAnalytics: { label: 'Reporting & Analytics', page: 'reporting-analytics' },
-  vendorOfRecord: { label: 'Vendor of Record & Replenishment', page: 'vendor-of-record' },
-  importCompliance: { label: 'UK Import, Compliance & Replenishment', page: 'import-compliance' },
-  brandRegistry: { label: 'Brand Registry, Content & Merchandising', page: 'brand-registry' },
-  pricingGovernance: { label: 'Pricing Governance & Channel Integrity', page: 'pricing-governance' },
-  advertisingSearch: { label: 'Advertising & Search Optimisation', page: 'advertising-search' },
-  creativeAssets: { label: 'Creative Assets & Merchandising', page: 'creative-assets' },
-  productLaunch: { label: 'Product Launch & Catalogue Management', page: 'product-launch' },
+  explore: { label: EXPLORE_UK_MARKET_FIT_CTA, page:'explore-uk-market-fit' },
+  liftOff: { label: LIFT_OFF_NAME, page:'lift-off' },
+  howItWorks: { label:'How It Works', page:'how-it-works' },
+  ukMarketAccess: { label:'UK Market Access', page:'uk-market-access' },
+  forBrands: { label:'For Brands', page:'for-brands' },
+  faq: { label:'FAQ', page:'faq' },
+  privacy: { label:'Privacy Policy', page:'privacy' },
+  terms: { label:'Terms of Service', page:'terms' },
+  contact: { label:'Contact', page:'contact' },
+  orderAutomation: { label:'Order Automation', page:'order-automation' },
+  clientPortal: { label:'Client Portal', page:'client-portal' },
+  listingHealth: { label:'Listing Health Optimisation', page:'listing-health' },
+  reportingAnalytics: { label:'Reporting & Analytics', page:'reporting-analytics' },
+  vendorOfRecord: { label:'Vendor of Record & Replenishment', page:'vendor-of-record' },
+  importCompliance: { label:'UK Import, Compliance & Replenishment', page:'import-compliance' },
+  brandRegistry: { label:'Brand Registry, Content & Merchandising', page:'brand-registry' },
+  pricingGovernance: { label:'Pricing Governance & Channel Integrity', page:'pricing-governance' },
+  advertisingSearch: { label:'Advertising & Search Optimisation', page:'advertising-search' },
+  creativeAssets: { label:'Creative Assets & Merchandising', page:'creative-assets' },
+  productLaunch: { label:'Product Launch & Catalogue Management', page:'product-launch' },
   /* §NAVIGATION REPAIR (2026-11-20) — REMOVED, with every dependent:
-     `orderAutomationPage` / `clientPortalPage` / `listingHealthPage` /
+     `orderAutomationPage`/`clientPortalPage`/`listingHealthPage`/
      `reportingAnalyticsPage`.
 
-     These four existed ONLY to populate the "Platform Tools" navigation group,
-     and they were exact duplicates of the "Platform" group: the same four
+     These four existed ONLY to populate the"Platform Tools" navigation group,
+     and they were exact duplicates of the"Platform" group: the same four
      destinations under four brand-new page ids that had no page behind them.
      Clicking any of them rendered a completely blank screen — and the same four
-     destinations appeared a second time under "Platform Tools".
+     destinations appeared a second time under"Platform Tools".
 
-     The real pages are reached through `orderAutomation`, `clientPortal`,
-     `listingHealth` and `reportingAnalytics` above. The "Platform Tools" group
+     The real pages are reached through`orderAutomation`,`clientPortal`,
+     `listingHealth`and`reportingAnalytics`above. The"Platform Tools" group
      is deleted from PUBLIC_NAV in the same change, so no pointer survives. */
 
-  enteringUk: { label: 'Brands Entering the UK Market', page: 'new-to-uk-market' },
-  scalingUk: { label: 'Brands Scaling in UK Retail', page: 'scaling-consumer-brands' },
-  institutionalPartners: { label: 'Institutional Partners', page: 'institutional-partners' },
-  categorySpecialization: { label: 'Category Specialization', page: 'categories' },
-  commercialTerms: { label: 'Commercial Terms', page: 'pricing' },
-  whyMercenta: { label: 'Why Mercenta', page: 'why-mercenta' },
-  partnerships: { label: 'Partnerships', page: 'partnerships' },
-  ukRetailGuide: { label: 'UK Retail Guide', page: 'uk-retail-guide' },
-  caseStudies: { label: 'Case Studies', page: 'case-studies' },
-  insights: { label: 'Insights', page: 'insights' },
-  blog: { label: 'Blog', page: 'blog' },
-  guides: { label: 'Guides', page: 'guides' },
-  pricing: { label: 'Commercial Terms', page: 'pricing' },
+  enteringUk: { label:'Brands Entering the UK Market', page:'new-to-uk-market' },
+  scalingUk: { label:'Brands Scaling in UK Retail', page:'scaling-consumer-brands' },
+  institutionalPartners: { label:'Institutional Partners', page:'institutional-partners' },
+  categorySpecialization: { label:'Category Specialization', page:'categories' },
+  commercialTerms: { label:'Commercial Terms', page:'pricing' },
+  whyMercenta: { label:'Why Mercenta', page:'why-mercenta' },
+  partnerships: { label:'Partnerships', page:'partnerships' },
+  ukRetailGuide: { label:'UK Retail Guide', page:'uk-retail-guide' },
+  caseStudies: { label:'Case Studies', page:'case-studies' },
+  insights: { label:'Insights', page:'insights' },
+  blog: { label:'Blog', page:'blog' },
+  guides: { label:'Guides', page:'guides' },
+  pricing: { label:'Commercial Terms', page:'pricing' },
   } as const satisfies Record<string, PublicNavLink>;
 
 
@@ -652,7 +652,7 @@ export interface PublicNavGroup extends PublicNavLink {
 /** The header's groups, in order. The footer reuses these labels. */
 export const PUBLIC_NAV: readonly PublicNavGroup[] = [
   {
-    label: 'Platform',
+    label:'Platform',
     page: PUBLIC_LINK.orderAutomation.page,
     children: [
       PUBLIC_LINK.orderAutomation,
@@ -662,7 +662,7 @@ export const PUBLIC_NAV: readonly PublicNavGroup[] = [
     ],
   },
   {
-    label: 'Retail Infrastructure',
+    label:'Retail Infrastructure',
     page: PUBLIC_LINK.vendorOfRecord.page,
     children: [
       PUBLIC_LINK.vendorOfRecord,
@@ -675,14 +675,14 @@ export const PUBLIC_NAV: readonly PublicNavGroup[] = [
     ],
   },
   /* §NAVIGATION REPAIR (2026-11-20) — THE "PLATFORM TOOLS" GROUP IS DELETED.
-     It was an exact duplicate of "Platform" above: the same four destinations
+     It was an exact duplicate of"Platform" above: the same four destinations
      (Order Automation, Client Portal, Listing Health, Reporting & Analytics)
      listed a second time under brand-new page ids that had no page. Every one
      of those links rendered a blank screen, and the menu carried ten groups
      where nine are wanted. Its four PUBLIC_LINK entries were removed in the
      same change, so nothing points at them any more. */
   {
-    label: 'Solutions',
+    label:'Solutions',
     page: PUBLIC_LINK.enteringUk.page,
     children: [
       PUBLIC_LINK.enteringUk,
@@ -692,7 +692,7 @@ export const PUBLIC_NAV: readonly PublicNavGroup[] = [
     ],
   },
   {
-    label: 'Company',
+    label:'Company',
     page: PUBLIC_LINK.whyMercenta.page,
     children: [
       PUBLIC_LINK.whyMercenta,
@@ -700,14 +700,14 @@ export const PUBLIC_NAV: readonly PublicNavGroup[] = [
     ],
   },
   {
-    label: 'Categories',
+    label:'Categories',
     page: PUBLIC_LINK.categorySpecialization.page,
     children: [
       PUBLIC_LINK.categorySpecialization,
     ],
   },
   {
-    label: 'Commercial',
+    label:'Commercial',
     page: PUBLIC_LINK.commercialTerms.page,
     children: [
       PUBLIC_LINK.commercialTerms,
@@ -715,7 +715,7 @@ export const PUBLIC_NAV: readonly PublicNavGroup[] = [
     ],
   },
   {
-    label: 'Resources',
+    label:'Resources',
     page: PUBLIC_LINK.faq.page,
     children: [
       PUBLIC_LINK.faq,
@@ -726,7 +726,7 @@ export const PUBLIC_NAV: readonly PublicNavGroup[] = [
     ],
   },
   {
-    label: 'Explore',
+    label:'Explore',
     page: PUBLIC_LINK.explore.page,
     children: [
       PUBLIC_LINK.explore,
@@ -737,7 +737,7 @@ export const PUBLIC_NAV: readonly PublicNavGroup[] = [
     ],
   },
   {
-    label: 'Legal',
+    label:'Legal',
     page: PUBLIC_LINK.privacy.page,
     children: [
       PUBLIC_LINK.privacy,
@@ -759,14 +759,14 @@ export const PUBLIC_NAV: readonly PublicNavGroup[] = [
  * the footer cannot name the same destination two different ways.
  */
 export type PublicFooterColumn =
-  | { kind: 'links'; heading: string; links: readonly PublicNavLink[]; withCookieSettings?: boolean }
-  | { kind: 'categories'; heading: string };
+  | { kind:'links'; heading: string; links: readonly PublicNavLink[]; withCookieSettings?: boolean }
+  | { kind:'categories'; heading: string };
 
 export const PUBLIC_FOOTER_COLUMNS: readonly PublicFooterColumn[] = [
-  { kind: 'links', heading: PUBLIC_NAV[0].label, links: PUBLIC_NAV[0].children },
-  { kind: 'links', heading: PUBLIC_NAV[1].label, links: PUBLIC_NAV[1].children },
-  { kind: 'links', heading: PUBLIC_NAV[2].label, links: PUBLIC_NAV[2].children },
-  { kind: 'links', heading: PUBLIC_NAV[3].label, links: PUBLIC_NAV[3].children },
+  { kind:'links', heading: PUBLIC_NAV[0].label, links: PUBLIC_NAV[0].children },
+  { kind:'links', heading: PUBLIC_NAV[1].label, links: PUBLIC_NAV[1].children },
+  { kind:'links', heading: PUBLIC_NAV[2].label, links: PUBLIC_NAV[2].children },
+  { kind:'links', heading: PUBLIC_NAV[3].label, links: PUBLIC_NAV[3].children },
   /**
    * §BATCH 2 GATE DEFECT FIXED AT SOURCE (2026-11-21) — PUBLIC_NAV[4]
    * ("Categories") IS NOT A FOOTER COLUMN.
@@ -783,10 +783,10 @@ export const PUBLIC_FOOTER_COLUMNS: readonly PublicFooterColumn[] = [
    * the footer now renders exactly eight. The HEADER keeps all nine groups — a
    * menu may surface a destination in two places, a sitemap may not.
    */
-  { kind: 'links', heading: PUBLIC_NAV[5].label, links: PUBLIC_NAV[5].children },
-  { kind: 'links', heading: PUBLIC_NAV[6].label, links: PUBLIC_NAV[6].children },
-  { kind: 'links', heading: PUBLIC_NAV[7].label, links: PUBLIC_NAV[7].children },
-  { kind: 'categories', heading: 'Product Categories' },
+  { kind:'links', heading: PUBLIC_NAV[5].label, links: PUBLIC_NAV[5].children },
+  { kind:'links', heading: PUBLIC_NAV[6].label, links: PUBLIC_NAV[6].children },
+  { kind:'links', heading: PUBLIC_NAV[7].label, links: PUBLIC_NAV[7].children },
+  { kind:'categories', heading:'Product Categories' },
   /**
    * §NAVIGATION REPAIR (2026-11-20) — LEGAL IS NOW READ FROM THE MODEL.
    *
@@ -800,11 +800,11 @@ export const PUBLIC_FOOTER_COLUMNS: readonly PublicFooterColumn[] = [
    * label for every shared route" assertion caught it. Legal is now read from its
    * single owner like every other column, so the two surfaces cannot disagree.
    */
-  { kind: 'links', heading: PUBLIC_NAV[8].label, links: PUBLIC_NAV[8].children },
+  { kind:'links', heading: PUBLIC_NAV[8].label, links: PUBLIC_NAV[8].children },
 ] as const;
 
 /** The control that re-opens the cookie notice after it has been answered. */
-export const PUBLIC_COOKIE_SETTINGS_LABEL = 'Cookie settings';
+export const PUBLIC_COOKIE_SETTINGS_LABEL ='Cookie settings';
 
 /* ── 13. The cookie notice ─────────────────────────────────────────────────
  * WHAT IT MAY SAY — and why it says this and not more.
@@ -832,17 +832,17 @@ export interface PublicCookieNotice {
 }
 
 export const PUBLIC_COOKIE_NOTICE: PublicCookieNotice = {
-  heading: 'Cookies on this site',
+  heading:'Cookies on this site',
   body:
-    'This website sets no advertising or tracking cookies and uses no analytics. Two things are kept on your ' +
-    'own device — the theme you chose and the fact that you have read this notice. Neither leaves your device ' +
+    'This website sets no advertising or tracking cookies and uses no analytics. Two things are kept on your' +
+    'own device — the theme you chose and the fact that you have read this notice. Neither leaves your device' +
     'or is shared with anyone.',
-  acknowledgeLabel: 'Understood',
+  acknowledgeLabel:'Understood',
   policyLabel: PUBLIC_LINK.privacy.label,
 };
 
 /** The heading of the notice's region, for assistive technology. */
-export const PUBLIC_COOKIE_NOTICE_REGION = 'Cookie notice';
+export const PUBLIC_COOKIE_NOTICE_REGION ='Cookie notice';
 
 /* ── 14. The two legal pages' shared facts ─────────────────────────────────
  * ADDED IN B5 (2026-09-29).
@@ -862,4 +862,4 @@ export const PUBLIC_COOKIE_NOTICE_REGION = 'Cookie notice';
  */
 
 /** The revision date shown on both legal documents. One owner; both read it. */
-export const PUBLIC_LEGAL_LAST_UPDATED = '29 September 2026';
+export const PUBLIC_LEGAL_LAST_UPDATED ='29 September 2026';

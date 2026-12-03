@@ -16,8 +16,8 @@
  *   · a workflow that points at a guided tour which does not exist is REFUSED
  *     (fail closed) rather than shown as if it worked.
  */
-import { getKnowledgeArticle } from '@/data/knowledgeBase';
-import { TOUR_REGISTRY } from '@/config/tours/tourDefinitions';
+import { getKnowledgeArticle } from'@/data/knowledgeBase';
+import { TOUR_REGISTRY } from'@/config/tours/tourDefinitions';
 import {
   SHARED_WORKFLOWS,
   SHARED_WORKFLOW_BASIS,
@@ -29,9 +29,9 @@ import {
   WORKFLOW_CONSUMER_LABELS,
   type SharedWorkflowDefinition,
   type WorkflowConsumer,
-} from '@/config/sharedWorkflows';
+} from'@/config/sharedWorkflows';
 
-export type SharedWorkflowRefusal = 'WORKFLOW_UNKNOWN' | 'WORKFLOW_TOUR_MISSING';
+export type SharedWorkflowRefusal ='WORKFLOW_UNKNOWN' |'WORKFLOW_TOUR_MISSING';
 
 /** One real step of the journey, DERIVED from the canonical tour. */
 export interface ResolvedWorkflowStep {
@@ -62,13 +62,13 @@ export interface ResolvedSharedWorkflow {
 function refusal(id: string, code: SharedWorkflowRefusal): ResolvedSharedWorkflow {
   return {
     id,
-    label: '',
-    description: '',
-    tourId: '',
-    tourName: '',
-    e2eSpec: '',
-    articleId: '',
-    articleTitle: '',
+    label:'',
+    description:'',
+    tourId:'',
+    tourName:'',
+    e2eSpec:'',
+    articleId:'',
+    articleTitle:'',
     steps: [],
     stepCount: 0,
     consumers: [...WORKFLOW_CONSUMERS],
@@ -78,7 +78,7 @@ function refusal(id: string, code: SharedWorkflowRefusal): ResolvedSharedWorkflo
 
 /** The canonical workflow for an id, or null (fail closed). */
 export function findSharedWorkflow(id: string | null | undefined): SharedWorkflowDefinition | null {
-  if (typeof id !== 'string' || id.length === 0) return null;
+  if (typeof id !=='string' || id.length === 0) return null;
   return SHARED_WORKFLOWS.find((w) => w.id === id) ?? null;
 }
 
@@ -89,7 +89,7 @@ export function findSharedWorkflow(id: string | null | undefined): SharedWorkflo
  */
 export function resolveSharedWorkflowDefinition(def: SharedWorkflowDefinition): ResolvedSharedWorkflow {
   const tour = TOUR_REGISTRY[def.tourId];
-  if (!tour) return refusal(def.id, 'WORKFLOW_TOUR_MISSING');
+  if (!tour) return refusal(def.id,'WORKFLOW_TOUR_MISSING');
   const article = getKnowledgeArticle(def.kbArticleId);
   const steps: ResolvedWorkflowStep[] = tour.steps.map((s) => ({
     id: s.id,
@@ -104,7 +104,7 @@ export function resolveSharedWorkflowDefinition(def: SharedWorkflowDefinition): 
     tourName: tour.name,
     e2eSpec: def.e2eSpec,
     articleId: def.kbArticleId,
-    articleTitle: article?.title ?? '',
+    articleTitle: article?.title ??'',
     steps,
     stepCount: steps.length,
     consumers: [...WORKFLOW_CONSUMERS],
@@ -120,14 +120,14 @@ export function resolveSharedWorkflowDefinition(def: SharedWorkflowDefinition): 
  */
 export function resolveSharedWorkflow(id: string): ResolvedSharedWorkflow {
   const def = findSharedWorkflow(id);
-  if (!def) return refusal(id, 'WORKFLOW_UNKNOWN');
+  if (!def) return refusal(id,'WORKFLOW_UNKNOWN');
   return resolveSharedWorkflowDefinition(def);
 }
 
 /* ── The labelled DEMO workflow ──────────────────────────────────────────── */
 
 /** The workflow the founder surface illustrates with — resolved live, never retyped. */
-export const DEMO_WORKFLOW_ID = 'acknowledge-a-purchase-order';
+export const DEMO_WORKFLOW_ID ='acknowledge-a-purchase-order';
 
 /* ── The founder-facing summary ──────────────────────────────────────────── */
 

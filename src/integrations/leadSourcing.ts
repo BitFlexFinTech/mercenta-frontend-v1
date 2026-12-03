@@ -4,8 +4,8 @@
  * CSV import is the zero-API launch path. Apollo.io and Instantly.ai publish
  * confirmed public APIs if redundancy is wanted.
  */
-import type { Lead } from '@/types';
-import { parseLeadsCsv } from '@/lib/marketing';
+import type { Lead } from'@/types';
+import { parseLeadsCsv } from'@/lib/marketing';
 
 export interface ICPFilters {
   categories: string[];
@@ -28,7 +28,7 @@ export interface LeadSourcingAdapter {
 
 /** Drag-drop fallback: admin exports a lead list from any tool, we parse it. */
 export class CsvImportAdapter implements LeadSourcingAdapter {
-  readonly name = 'CSV Import';
+  readonly name ='CSV Import';
   readonly isLive = true;
 
   async submitICP(description: string, filters: ICPFilters): Promise<void> {

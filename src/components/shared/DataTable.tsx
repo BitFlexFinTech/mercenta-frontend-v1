@@ -71,7 +71,7 @@ interface Props<T extends { id: string }> {
 }
 
 const CONTROL =
-  'bg-surface border border-hairline rounded-ds-sm text-xs text-strong focus:outline-none focus:border-accent-500/40';
+  'bg-surface border border-hairline text-xs text-strong focus:outline-none focus:border-accent-500/40';
 
 export function DataTable<T extends { id: string }>({
   rows,
@@ -80,10 +80,10 @@ export function DataTable<T extends { id: string }>({
   searchText,
   filters = [],
   pageSizeDefault = 10,
-  emptyMessage = 'No records.',
+  emptyMessage ='No records.',
   onRowClick,
   dataTable,
-  caption = 'Data table',
+  caption ='Data table',
   loading,
   errorMessage,
   errorAction,
@@ -91,7 +91,7 @@ export function DataTable<T extends { id: string }>({
   const [query, setQuery] = useState('');
   const [activeFilters, setActiveFilters] = useState<Record<string, string>>({});
   const [sortKey, setSortKey] = useState('');
-  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc');
+  const [sortDir, setSortDir] = useState<'asc' |'desc'>('asc');
   const [pageSize, setPageSize] = useState(pageSizeDefault);
   const [page, setPage] = useState(0);
 
@@ -131,7 +131,7 @@ export function DataTable<T extends { id: string }>({
     key: c.key,
     label: c.header,
     className: c.className,
-    align: /text-right/.test(c.className ?? '') ? ('right' as const) : undefined,
+    align: /text-right/.test(c.className ??'') ? ('right' as const) : undefined,
     primary: i === 0,
     render: (r: T) => (c.render ? c.render(r) : String(c.value(r))),
   }));
@@ -165,7 +165,7 @@ export function DataTable<T extends { id: string }>({
           {filters.map((f) => {
             const options =
               f.explicitOptions ??
-              Array.from(new Set(rows.map((r) => (f.option ? f.option(r) : ''))))
+              Array.from(new Set(rows.map((r) => (f.option ? f.option(r) :''))))
                 .filter(Boolean)
                 .sort();
             return (
@@ -211,20 +211,20 @@ export function DataTable<T extends { id: string }>({
               disabled={!sortKey}
               onClick={() => setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'))}
               aria-label={`Sort direction: ${sortDir === 'asc' ? 'ascending' : 'descending'}`}
-              className="rounded-ds-sm border border-hairline bg-surface px-2 py-1.5 text-xs text-strong hover:text-strong disabled:opacity-40 transition-ds duration-ds-fast"
+              className="border border-hairline bg-surface px-2 py-1.5 text-xs text-strong hover:text-strong disabled:opacity-40 transition-ds duration-ds-fast"
             >
               {sortDir === 'asc' ? 'Asc' : 'Desc'}
             </button>
           </div>
           <span className="ml-auto text-ds-micro text-faint">
-            {loading ? 'Loading…' : `${sorted.length} record${sorted.length === 1 ? '' : 's'}`}
+            {loading ? 'Loading…' :`${sorted.length} record${sorted.length === 1 ?'' : 's'}`}
           </span>
         </div>
       )}
 
-      {/* §Wave-3 Part 4 — the ONE canonical presentation: `scope="col"` headers,
-          a `sr-only` caption, the `data-table` hook, and the labelled card list
-          below `md` (so a narrow screen never has to scroll sideways). */}
+      {/* §Wave-3 Part 4 — the ONE canonical presentation:`scope="col"`headers,
+          a`sr-only`caption, the`data-table`hook, and the labelled card list
+          below`md`(so a narrow screen never has to scroll sideways). */}
       <CanonicalDataTable<T>
         columns={canonicalColumns}
         rows={pageRows}
@@ -263,7 +263,7 @@ export function DataTable<T extends { id: string }>({
             type="button"
             disabled={safePage === 0}
             onClick={() => setPage(safePage - 1)}
-            className="p-1 rounded-ds-sm text-muted hover:text-strong disabled:opacity-30"
+            className="p-1 text-muted hover:text-strong disabled:opacity-30"
             aria-label="Previous page"
           >
             <ChevronLeft className="w-4 h-4" aria-hidden="true" />
@@ -275,7 +275,7 @@ export function DataTable<T extends { id: string }>({
             type="button"
             disabled={safePage >= pageCount - 1}
             onClick={() => setPage(safePage + 1)}
-            className="p-1 rounded-ds-sm text-muted hover:text-strong disabled:opacity-30"
+            className="p-1 text-muted hover:text-strong disabled:opacity-30"
             aria-label="Next page"
           >
             <ChevronRight className="w-4 h-4" aria-hidden="true" />

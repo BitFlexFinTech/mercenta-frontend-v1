@@ -7,7 +7,7 @@
  * (per session) until a spend-ledger table lands server-side.
  */
 
-export type DiscoveryService = 'openrouter' | 'firecrawl' | 'hunter' | 'companieshouse' | 'instantly';
+export type DiscoveryService ='openrouter' |'firecrawl' |'hunter' |'companieshouse' |'instantly';
 
 /** PLACEHOLDER caps (GBP) — pending commercial sign-off. */
 export const DISCOVERY_BUDGET_CAPS_PLACEHOLDER_GBP: Record<DiscoveryService, number> = {

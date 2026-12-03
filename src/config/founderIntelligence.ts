@@ -30,15 +30,15 @@
 /** How a piece of a founder answer is produced. */
 export type FounderAnswerProduceKind =
   /** The DATA behind the answer — produced ONLY by the declared canonical owner. */
-  | 'data'
+  |'data'
   /** A prose summary OVER the data — AI may help; never the data itself. */
-  | 'summary';
+  |'summary';
 
 /** Who is producing a piece of a founder answer. */
-export type FounderAnswerSource = 'canonical_owner' | 'ai' | 'human';
+export type FounderAnswerSource ='canonical_owner' |'ai' |'human';
 
 /** The declared producers, so nothing can invent a fourth. */
-export const FOUNDER_ANSWER_SOURCES: readonly FounderAnswerSource[] = ['canonical_owner', 'ai', 'human'];
+export const FOUNDER_ANSWER_SOURCES: readonly FounderAnswerSource[] = ['canonical_owner','ai','human'];
 
 /**
  * One founder question. `dataOwner` names the canonical module that DETERMINISTICALLY
@@ -67,80 +67,80 @@ export interface FounderQuestion {
  */
 export const FOUNDER_QUESTIONS: readonly FounderQuestion[] = [
   {
-    id: 'what-is-happening',
-    question: 'What is happening across the platform right now?',
-    about: 'The live operational picture — portfolio, revenue signals and workload.',
-    dataOwner: 'src/lib/commandCentre/controlCentre.ts',
+    id:'what-is-happening',
+    question:'What is happening across the platform right now?',
+    about:'The live operational picture — portfolio, revenue signals and workload.',
+    dataOwner:'src/lib/commandCentre/controlCentre.ts',
     aiMaySummarise: true,
   },
   {
-    id: 'what-needs-attention',
-    question: 'What needs my attention?',
-    about: 'The work that is critical or past its deadline and is waiting on a decision.',
-    dataOwner: 'src/lib/work/workStore.ts',
+    id:'what-needs-attention',
+    question:'What needs my attention?',
+    about:'The work that is critical or past its deadline and is waiting on a decision.',
+    dataOwner:'src/lib/work/workStore.ts',
     aiMaySummarise: true,
   },
   {
-    id: 'what-opportunities-exist',
-    question: 'What opportunities exist?',
-    about: 'The acquisition pipeline — active prospects and where they sit.',
-    dataOwner: 'src/lib/acquisition/acquisitionEngine.ts',
+    id:'what-opportunities-exist',
+    question:'What opportunities exist?',
+    about:'The acquisition pipeline — active prospects and where they sit.',
+    dataOwner:'src/lib/acquisition/acquisitionEngine.ts',
     aiMaySummarise: true,
   },
   {
-    id: 'what-is-blocked',
-    question: 'What is blocked?',
-    about: 'Work and automations that cannot progress without something being cleared.',
-    dataOwner: 'src/lib/automation/registry.ts',
+    id:'what-is-blocked',
+    question:'What is blocked?',
+    about:'Work and automations that cannot progress without something being cleared.',
+    dataOwner:'src/lib/automation/registry.ts',
     aiMaySummarise: true,
   },
   {
-    id: 'which-brands-to-pursue',
-    question: 'Which brands should I pursue?',
-    about: 'UK Market Fit qualification — which prospects are worth approaching.',
-    dataOwner: 'src/lib/preaudit/ukMarketFitEngine.ts',
+    id:'which-brands-to-pursue',
+    question:'Which brands should I pursue?',
+    about:'UK Market Fit qualification — which prospects are worth approaching.',
+    dataOwner:'src/lib/preaudit/ukMarketFitEngine.ts',
     aiMaySummarise: true,
   },
   {
-    id: 'which-products-matter',
-    question: 'Which products matter?',
-    about: 'The canonical business-intelligence findings over the product universe.',
-    dataOwner: 'src/lib/intelligence/intelligenceLayer.ts',
+    id:'which-products-matter',
+    question:'Which products matter?',
+    about:'The canonical business-intelligence findings over the product universe.',
+    dataOwner:'src/lib/intelligence/intelligenceLayer.ts',
     aiMaySummarise: true,
   },
   {
-    id: 'which-pos-need-action',
-    question: 'Which purchase orders need action?',
-    about: 'The purchase-order work the operating layer has derived.',
-    dataOwner: 'src/lib/work/workStore.ts',
+    id:'which-pos-need-action',
+    question:'Which purchase orders need action?',
+    about:'The purchase-order work the operating layer has derived.',
+    dataOwner:'src/lib/work/workStore.ts',
     aiMaySummarise: true,
   },
   {
-    id: 'where-capital-is-tied-up',
-    question: 'Where is capital tied up?',
-    about: 'The internal capital model — how much Model B acquisition ties up.',
-    dataOwner: 'src/lib/finance/capitalRequirement.ts',
+    id:'where-capital-is-tied-up',
+    question:'Where is capital tied up?',
+    about:'The internal capital model — how much Model B acquisition ties up.',
+    dataOwner:'src/lib/finance/capitalRequirement.ts',
     aiMaySummarise: true,
   },
   {
-    id: 'where-financing-is-needed',
-    question: 'Where is financing needed?',
-    about: 'The financing router — which purchases need an external facility.',
-    dataOwner: 'src/lib/finance/financingRouter.ts',
+    id:'where-financing-is-needed',
+    question:'Where is financing needed?',
+    about:'The financing router — which purchases need an external facility.',
+    dataOwner:'src/lib/finance/financingRouter.ts',
     aiMaySummarise: true,
   },
   {
-    id: 'which-financier-conversations-need-follow-up',
-    question: 'Which financier conversations need follow-up?',
-    about: 'The founder outreach pipeline — which partner contacts are open and due.',
-    dataOwner: 'src/lib/finance/founderOutreach.ts',
+    id:'which-financier-conversations-need-follow-up',
+    question:'Which financier conversations need follow-up?',
+    about:'The founder outreach pipeline — which partner contacts are open and due.',
+    dataOwner:'src/lib/finance/founderOutreach.ts',
     aiMaySummarise: true,
   },
   {
-    id: 'what-changed-this-week',
-    question: 'What changed this week?',
-    about: 'The platform audit trail — the recorded actions taken this week.',
-    dataOwner: 'src/data/demoStore.ts',
+    id:'what-changed-this-week',
+    question:'What changed this week?',
+    about:'The platform audit trail — the recorded actions taken this week.',
+    dataOwner:'src/data/demoStore.ts',
     aiMaySummarise: true,
   },
 ];
@@ -182,15 +182,15 @@ export const FOUNDER_INTELLIGENCE_DISCLAIMER =
   const ids = new Set<string>();
   for (const q of FOUNDER_QUESTIONS) {
     if (!q.id || !q.question || !q.about || !q.dataOwner) {
-      throw new Error(`[founderIntelligence] question "${q.id}" is missing a field`);
+      throw new Error(`[founderIntelligence] question"${q.id}" is missing a field`);
     }
     if (ids.has(q.id)) {
-      throw new Error(`[founderIntelligence] duplicate question id "${q.id}"`);
+      throw new Error(`[founderIntelligence] duplicate question id"${q.id}"`);
     }
     ids.add(q.id);
     // The DATA must always come from a declared canonical owner — AI may only summarise.
     if (!q.aiMaySummarise) {
-      throw new Error(`[founderIntelligence] question "${q.id}" must allow AI to summarise (AI is never the data source)`);
+      throw new Error(`[founderIntelligence] question"${q.id}" must allow AI to summarise (AI is never the data source)`);
     }
   }
 }

@@ -9,11 +9,11 @@
  * non-secret connection metadata (status, sandbox flag, secret-ref handle).
  */
 
-import type { IntegrationsMap } from './types';
-import type { SpApiCredentials } from '@/lib/spapi/client';
-import type { ChCredentials } from '@/lib/compliance/companiesHouseClient';
-import type { GoogleCredentials } from '@/lib/google/googleClient';
-import { UK_MARKETPLACE_ID } from '@/lib/spapi/transform';
+import type { IntegrationsMap } from'./types';
+import type { SpApiCredentials } from'@/lib/spapi/client';
+import type { ChCredentials } from'@/lib/compliance/companiesHouseClient';
+import type { GoogleCredentials } from'@/lib/google/googleClient';
+import { UK_MARKETPLACE_ID } from'@/lib/spapi/transform';
 
 let inMemory: IntegrationsMap | null = null;
 
@@ -41,7 +41,7 @@ export function spApiConnectionCredentials(): SpApiCredentials | null {
   const s = map.amazon_sp_api;
   if (!s) return null;
   if (
-    s.status === 'connected' &&
+    s.status ==='connected' &&
     !s.sandbox &&
     !s.disabled &&
     s.metadata?.secretRef &&
@@ -69,7 +69,7 @@ export function companiesHouseConnectionCredentials(): ChCredentials | null {
   const s = map?.companies_house;
   if (!s) return null;
   if (
-    s.status === 'connected' &&
+    s.status ==='connected' &&
     !s.sandbox &&
     !s.disabled &&
     s.metadata?.secretRef &&
@@ -91,7 +91,7 @@ export function googleConnectionCredentials(): GoogleCredentials | null {
   const s = map?.google;
   if (!s) return null;
   if (
-    s.status === 'connected' &&
+    s.status ==='connected' &&
     !s.sandbox &&
     !s.disabled &&
     s.metadata?.secretRef &&

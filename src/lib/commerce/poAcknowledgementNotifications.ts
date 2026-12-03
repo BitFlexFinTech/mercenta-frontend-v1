@@ -61,37 +61,37 @@ import {
   PO_ACK_SYSTEM_ACTOR_ID,
   PO_ACK_WINDOW_RULE_TEXT,
   type PoChannelState,
-} from '@/config/purchaseOrders';
+} from'@/config/purchaseOrders';
 import {
   poAcknowledgementWindow,
   poNeedsAutoRejection,
   poNotificationStagesDue,
   type PoNotificationStage,
-} from '@/lib/commerce/poAcknowledgementWindow';
-import { draftOnBehalfRejection } from '@/data/api';
-import { demoAuditLog, demoNotificationPrefs, demoPurchaseOrders } from '@/data/demoStore';
-import { ALL_DEMO_BRANDS } from '@/data/demoData';
-import type { ProviderResolutionMode } from '@/integrations/types';
-import { emitEvent } from '@/lib/events/eventFeed';
-import { notifyCanonicalStoreChange } from '@/lib/domain/canonicalSignal';
-import { createMailClient, type MailConnection } from '@/lib/mail/mail';
-import type { WorkScope } from '@/lib/work/types';
-import type { NotificationChannel, PurchaseOrder } from '@/types';
+} from'@/lib/commerce/poAcknowledgementWindow';
+import { draftOnBehalfRejection } from'@/data/api';
+import { demoAuditLog, demoNotificationPrefs, demoPurchaseOrders } from'@/data/demoStore';
+import { ALL_DEMO_BRANDS } from'@/data/demoData';
+import type { ProviderResolutionMode } from'@/integrations/types';
+import { emitEvent } from'@/lib/events/eventFeed';
+import { notifyCanonicalStoreChange } from'@/lib/domain/canonicalSignal';
+import { createMailClient, type MailConnection } from'@/lib/mail/mail';
+import type { WorkScope } from'@/lib/work/types';
+import type { NotificationChannel, PurchaseOrder } from'@/types';
 
 /** The declared event type the fan-out emits (ONE event system, no second feed). */
-export const PO_ACK_NOTIFICATION_EVENT = 'po_acknowledgement_notification' as const;
+export const PO_ACK_NOTIFICATION_EVENT ='po_acknowledgement_notification' as const;
 
 /** Human labels for the channels a message can travel on. */
 export const PO_ACK_CHANNEL_LABELS: Record<NotificationChannel, string> = {
-  in_app: 'In-app',
-  email: 'Email',
+  in_app:'In-app',
+  email:'Email',
 };
 
 /** The in-app channel is INTERNAL — Mercenta operates it, so it needs no address. */
-export const PO_ACK_IN_APP_DESTINATION = 'in-app (Mercenta-operated)';
+export const PO_ACK_IN_APP_DESTINATION ='in-app (Mercenta-operated)';
 
 /** The notification event these messages belong to (the brand's own preference row). */
-export const PO_ACK_EVENT_TYPE = 'po_acknowledgment_deadline' as const;
+export const PO_ACK_EVENT_TYPE ='po_acknowledgment_deadline' as const;
 
 /* ── Destinations (canonical records only — never invented) ────────────────── */
 
@@ -108,14 +108,14 @@ export const PO_ACK_EVENT_TYPE = 'po_acknowledgment_deadline' as const;
  * defaulted to a plausible fake address.
  */
 export function poAckDestinationFor(brandId: string, channel: NotificationChannel): string | null {
-  if (channel === 'in_app') return PO_ACK_IN_APP_DESTINATION;
+  if (channel ==='in_app') return PO_ACK_IN_APP_DESTINATION;
   return ALL_DEMO_BRANDS.find((b) => b.id === brandId)?.email ?? null;
 }
 
 /* ── Channel resolution — fail-closed ─────────────────────────────────────── */
 
 /** How a channel delivers: internal, a positively-resolved simulation, or live. */
-export type PoAckChannelMode = 'internal' | 'simulation' | 'live' | ProviderResolutionMode;
+export type PoAckChannelMode ='internal' |'simulation' |'live' | ProviderResolutionMode;
 
 export interface PoAckChannelResolution {
   channel: NotificationChannel;
@@ -141,25 +141,25 @@ export function resolvePoAckChannel(
   brandId: string,
   channel: NotificationChannel
 ): PoAckChannelResolution {
-  if (channel === 'in_app') {
+  if (channel ==='in_app') {
     return {
       channel,
       deliverable: true,
       refusal: null,
       destination: PO_ACK_IN_APP_DESTINATION,
-      mode: 'internal',
+      mode:'internal',
     };
   }
 
-  const destination = poAckDestinationFor(brandId, 'email');
+  const destination = poAckDestinationFor(brandId,'email');
   return destination
-    ? { channel, deliverable: true, refusal: null, destination, mode: 'internal' }
+    ? { channel, deliverable: true, refusal: null, destination, mode:'internal' }
     : {
         channel,
         deliverable: false,
         destination: null,
-        mode: 'internal',
-        refusal: `No contact email is on record for ${brandId}, so no email is sent (fail-closed).`,
+        mode:'internal',
+        refusal:`No contact email is on record for ${brandId}, so no email is sent (fail-closed).`,
       };
 }
 
@@ -206,7 +206,7 @@ export interface PoAckChannelSendResult {
  */
 export interface PoAckChannelClient {
   readonly channel: NotificationChannel;
-  readonly mode: 'internal' | 'simulation' | 'live';
+  readonly mode:'internal' |'simulation' |'live';
   send(
     input: PoAckChannelMessage & { deliveryId: string }
   ): PoAckChannelSendResult | Promise<PoAckChannelSendResult>;
@@ -214,9 +214,9 @@ export interface PoAckChannelClient {
 
 /** The internal in-app channel: the delivery IS the notification record. */
 export const PO_ACK_IN_APP_CLIENT: PoAckChannelClient = {
-  channel: 'in_app',
-  mode: 'internal',
-  send: ({ deliveryId }) => ({ ok: true, reference: `in-app:${deliveryId}`, simulated: false }),
+  channel:'in_app',
+  mode:'internal',
+  send: ({ deliveryId }) => ({ ok: true, reference:`in-app:${deliveryId}`, simulated: false }),
 };
 
 /**
@@ -228,12 +228,12 @@ export const PO_ACK_IN_APP_CLIENT: PoAckChannelClient = {
  */
 export function createPoAckEmailClient(
   getConnection: () => MailConnection | null = () => null,
-  edgeFunctionBase = ''
+  edgeFunctionBase =''
 ): PoAckChannelClient {
   const client = createMailClient(getConnection, edgeFunctionBase);
   return {
-    channel: 'email',
-    mode: 'internal',
+    channel:'email',
+    mode:'internal',
     async send(input) {
       const result = await client.sendEmail({
         to: input.destination,
@@ -244,7 +244,7 @@ export function createPoAckEmailClient(
         ok: result.ok,
         reference: result.messageId,
         error: result.error,
-        simulated: (result.messageId ?? '').startsWith('mock:'),
+        simulated: (result.messageId ??'').startsWith('mock:'),
       };
     },
   };
@@ -263,7 +263,7 @@ export function poAckDeliveryId(
   stage: PoNotificationStage,
   channel: NotificationChannel
 ): string {
-  return `po-ack-notify-${poId}-${stage}-${channel}`.replace(/[^a-zA-Z0-9_-]/g, '-');
+  return`po-ack-notify-${poId}-${stage}-${channel}`.replace(/[^a-zA-Z0-9_-]/g,'-');
 }
 
 export interface PoAckNotificationMessage extends PoAckChannelMessage {
@@ -312,18 +312,18 @@ export interface PoAckNotificationPlan {
 
 /** `3h 20m` / `20m` — derived from the owner's own figures. */
 function remainingLabel(hoursLeft: number | null, minutesLeft: number | null): string {
-  if (hoursLeft === null || minutesLeft === null) return 'an unreadable window';
+  if (hoursLeft === null || minutesLeft === null) return'an unreadable window';
   const hours = Math.max(0, Math.floor(hoursLeft));
   const minutes = Math.max(0, minutesLeft);
-  return hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`;
+  return hours > 0 ?`${hours}h ${minutes}m`:`${minutes}m`;
 }
 
 /** `2026-09-25 14:05` — the instant the window closes, in the operator's own clock. */
 function instantLabel(iso: string | null): string {
-  if (!iso) return 'an unreadable instant';
+  if (!iso) return'an unreadable instant';
   const d = new Date(iso);
-  if (!Number.isFinite(d.getTime())) return 'an unreadable instant';
-  return d.toISOString().slice(0, 16).replace('T', ' ');
+  if (!Number.isFinite(d.getTime())) return'an unreadable instant';
+  return d.toISOString().slice(0, 16).replace('T','');
 }
 
 /**
@@ -347,14 +347,14 @@ export function poAckNotificationCopy(input: {
   const closes = instantLabel(input.deadline);
   const decision = input.finalStage
     ? input.draftDue
-      ? `Mercenta has drafted the retail channel's required rejection (${PO_ACK_AUTO_REJECT_REASON}) for your ` +
+      ?`Mercenta has drafted the retail channel's required rejection (${PO_ACK_AUTO_REJECT_REASON}) for your`+
         `approval — nothing is performed until you approve it.`
-      : `This is the final scheduled reminder before the window closes.`
-    : `Decide the lines from your Purchase Orders surface — accept, backorder or reject them.`;
+      :`This is the final scheduled reminder before the window closes.`
+    :`Decide the lines from your Purchase Orders surface — accept, backorder or reject them.`;
   return {
-    subject: `PO ${input.poNumber} — ${remaining} left to acknowledge`,
+    subject:`PO ${input.poNumber} — ${remaining} left to acknowledge`,
     body:
-      `Scheduled reminder (${input.stage}h stage): ${PO_ACK_WINDOW_RULE_TEXT} ${remaining} left of the window ` +
+      `Scheduled reminder (${input.stage}h stage): ${PO_ACK_WINDOW_RULE_TEXT} ${remaining} left of the window`+
       `(closes ${closes}). ${decision}`,
   };
 }
@@ -394,10 +394,10 @@ export function poAckNotificationPlan(
     reason: null,
   };
 
-  if (window.channelState === 'unknown') {
+  if (window.channelState ==='unknown') {
     return { ...base, reason: window.reason };
   }
-  if (window.channelState !== 'new') {
+  if (window.channelState !=='new') {
     /** Acknowledged / closed: the decision is recorded, or none was owed. */
     return { ...base, reason: window.reason };
   }
@@ -408,10 +408,10 @@ export function poAckNotificationPlan(
       ...base,
       due: draftDue,
       reason: draftDue
-        ? `The 24-hour window closed on ${instantLabel(window.deadline)} — the documented action past the limit ` +
-          `is a rejection, so Mercenta drafts it for the brand's approval and the notification schedule no longer ` +
+        ?`The 24-hour window closed on ${instantLabel(window.deadline)} — the documented action past the limit`+
+          `is a rejection, so Mercenta drafts it for the brand's approval and the notification schedule no longer`+
           `applies.`
-        : `The 24-hour window closed on ${instantLabel(window.deadline)} and the decision is already recorded.`,
+        :`The 24-hour window closed on ${instantLabel(window.deadline)} and the decision is already recorded.`,
     };
   }
 
@@ -441,7 +441,7 @@ export function poAckNotificationPlan(
           channel,
           destination: resolution.destination,
           mode: resolution.mode,
-          reason: resolution.refusal ?? `The ${channel} channel cannot deliver for ${po.brandId}.`,
+          reason: resolution.refusal ??`The ${channel} channel cannot deliver for ${po.brandId}.`,
         });
         continue;
       }
@@ -479,9 +479,9 @@ export function poAckNotificationPlan(
  * (`src/lib/automation/registry.ts` declares the same id — one source, so the
  * registry entry and this module can never disagree about what is being run).
  */
-export const PO_ACK_NOTIFICATION_AUTOMATION_ID = 'po_acknowledgement_fanout';
+export const PO_ACK_NOTIFICATION_AUTOMATION_ID ='po_acknowledgement_fanout';
 
-export type PoAckDeliveryState = 'delivered' | 'dispatching' | 'refused' | 'failed';
+export type PoAckDeliveryState ='delivered' |'dispatching' |'refused' |'failed';
 
 export interface PoAckDeliveryRecord {
   /** Deterministic delivery id (`po-ack-notify-<poId>-<stage>-<channel>`). */
@@ -541,11 +541,11 @@ function pushAudit(
   metadata: Record<string, unknown>
 ): void {
   demoAuditLog.push({
-    id: `audit-po-ack-notify-${entityId}-${demoAuditLog.length}`,
+    id:`audit-po-ack-notify-${entityId}-${demoAuditLog.length}`,
     createdAt: new Date().toISOString(),
     actorId: actor,
     action,
-    entityType: 'purchase_order',
+    entityType:'purchase_order',
     entityId,
     brandId: tenantId,
     reason,
@@ -557,7 +557,7 @@ function pushAudit(
 function isThenable(
   value: PoAckChannelSendResult | Promise<PoAckChannelSendResult>
 ): value is Promise<PoAckChannelSendResult> {
-  return typeof (value as Promise<PoAckChannelSendResult>)?.then === 'function';
+  return typeof (value as Promise<PoAckChannelSendResult>)?.then ==='function';
 }
 
 /* ── The fan-out ─────────────────────────────────────────────────────────── */
@@ -600,7 +600,7 @@ export interface PoAckFanoutResult {
 
 /** The client for ONE channel — the declared seam, resolved for this run. */
 function clientFor(channel: NotificationChannel, opts: PoAckFanoutOptions): PoAckChannelClient {
-  return channel === 'in_app'
+  return channel ==='in_app'
     ? opts.inAppClient ?? PO_ACK_IN_APP_CLIENT
     : opts.emailClient ?? createPoAckEmailClient();
 }
@@ -617,21 +617,21 @@ function recordOutcome(
 ): PoAckDeliveryRecord {
   const next: PoAckDeliveryRecord = {
     ...record,
-    state: result.ok ? 'delivered' : 'failed',
+    state: result.ok ?'delivered' :'failed',
     reference: result.reference ?? null,
     simulated: result.simulated,
-    reason: result.ok ? null : result.error ?? 'The channel client refused the send.',
+    reason: result.ok ? null : result.error ??'The channel client refused the send.',
   };
   ledger.set(next.id, next);
-  const route = `${PO_ACK_CHANNEL_LABELS[next.channel]} → ${next.destination ?? 'no destination'}`;
+  const route =`${PO_ACK_CHANNEL_LABELS[next.channel]} → ${next.destination ??'no destination'}`;
   pushAudit(
-    result.ok ? 'purchase_order_ack_notification_sent' : 'purchase_order_ack_notification_failed',
+    result.ok ?'purchase_order_ack_notification_sent' :'purchase_order_ack_notification_failed',
     next.poId,
     next.brandId,
-    `${PO_ACK_SYSTEM_ACTOR_ID} (triggered by ${actor}): ${route} — "${next.subject}" for PO ${next.poNumber} at the ` +
-      `${next.stage}h notification stage${result.ok ? '' : `; the send FAILED: ${next.reason}`}` +
-      `${next.simulated ? ' [SIMULATED — no provider call]' : ''}` +
-      `${next.superseded ? ` (supersedes ${next.superseded})` : ''}.`,
+    `${PO_ACK_SYSTEM_ACTOR_ID} (triggered by ${actor}): ${route} —"${next.subject}" for PO ${next.poNumber} at the`+
+      `${next.stage}h notification stage${result.ok ?'' :`; the send FAILED: ${next.reason}`}`+
+      `${next.simulated ?' [SIMULATED — no provider call]' :''}`+
+      `${next.superseded ?`(supersedes ${next.superseded})`:''}.`,
     actor,
     {
       deliveryId: next.id,
@@ -648,7 +648,7 @@ function recordOutcome(
   );
   emitEvent({
     type: PO_ACK_NOTIFICATION_EVENT,
-    severity: next.finalStage ? 'critical' : 'important',
+    severity: next.finalStage ?'critical' :'important',
     title: next.subject,
     description: next.body,
     entityId: next.brandId,
@@ -688,7 +688,7 @@ function deliverPoAckMessage(
     mode: message.mode,
     subject: message.subject,
     body: message.body,
-    state: 'dispatching',
+    state:'dispatching',
     reference: null,
     simulated: false,
     reason: null,
@@ -754,9 +754,9 @@ function recordRefusal(
     channel: refusal.channel,
     destination: refusal.destination,
     mode: refusal.mode,
-    subject: `PO ${plan.poNumber} — ${refusal.stage}h reminder NOT delivered`,
+    subject:`PO ${plan.poNumber} — ${refusal.stage}h reminder NOT delivered`,
     body: refusal.reason,
-    state: 'refused',
+    state:'refused',
     reference: null,
     simulated: false,
     reason: refusal.reason,
@@ -770,9 +770,9 @@ function recordRefusal(
     'purchase_order_ack_notification_refused',
     plan.poId,
     plan.brandId,
-    `${PO_ACK_SYSTEM_ACTOR_ID} (triggered by ${ctx.actor}): the ${PO_ACK_CHANNEL_LABELS[refusal.channel]} reminder ` +
-      `for PO ${plan.poNumber} at the ${refusal.stage}h stage was REFUSED — ${refusal.reason}` +
-      `${record.superseded ? ` (supersedes ${record.superseded})` : ''}. Nothing was sent, and the brand's other ` +
+    `${PO_ACK_SYSTEM_ACTOR_ID} (triggered by ${ctx.actor}): the ${PO_ACK_CHANNEL_LABELS[refusal.channel]} reminder`+
+      `for PO ${plan.poNumber} at the ${refusal.stage}h stage was REFUSED — ${refusal.reason}`+
+      `${record.superseded ?`(supersedes ${record.superseded})`:''}. Nothing was sent, and the brand's other`+
       `channels are unaffected.`,
     ctx.actor,
     {
@@ -788,7 +788,7 @@ function recordRefusal(
   );
   emitEvent({
     type: PO_ACK_NOTIFICATION_EVENT,
-    severity: 'important',
+    severity:'important',
     title: record.subject,
     description: refusal.reason,
     entityId: plan.brandId,
@@ -800,7 +800,7 @@ function recordRefusal(
       stage: refusal.stage,
       channel: refusal.channel,
       mode: refusal.mode,
-      state: 'refused',
+      state:'refused',
       simulated: false,
     },
   });
@@ -827,9 +827,9 @@ function recordRefusal(
  *     that executes (`src/data/api.ts → approveOnBehalfRejection`).
  */
 export function runPoAckNotificationFanout(
-  scope: WorkScope = 'admin',
+  scope: WorkScope ='admin',
   tenantId?: string | null,
-  actor = `automation:${PO_ACK_NOTIFICATION_AUTOMATION_ID}`,
+  actor =`automation:${PO_ACK_NOTIFICATION_AUTOMATION_ID}`,
   opts: PoAckFanoutOptions = {}
 ): PoAckFanoutResult {
   const at = new Date(opts.now ?? Date.now()).toISOString();
@@ -841,7 +841,7 @@ export function runPoAckNotificationFanout(
 
   const bump = (
     channel: NotificationChannel,
-    key: 'delivered' | 'refused',
+    key:'delivered' |'refused',
     mode: PoAckChannelMode,
     reason: string | null
   ): void => {
@@ -854,7 +854,7 @@ export function runPoAckNotificationFanout(
   };
 
   /** TENANT ISOLATION — fail closed: a brand fan-out must name its tenant. */
-  if (scope === 'brand' && !tenantId) {
+  if (scope ==='brand' && !tenantId) {
     return {
       ranAt: at,
       evaluated: 0,
@@ -864,14 +864,14 @@ export function runPoAckNotificationFanout(
       draftsProduced,
       channels: [],
       notes: [
-        'Refused: a brand-scope fan-out must name its tenant, so NO notification was produced for any brand ' +
+        'Refused: a brand-scope fan-out must name its tenant, so NO notification was produced for any brand' +
           '(fail-closed).',
       ],
     };
   }
 
   const pos = demoPurchaseOrders
-    .filter((po) => (scope === 'brand' ? po.brandId === tenantId : true))
+    .filter((po) => (scope ==='brand' ? po.brandId === tenantId : true))
     .sort((a, b) => a.id.localeCompare(b.id));
 
   let duplicatesSuppressed = 0;
@@ -882,7 +882,7 @@ export function runPoAckNotificationFanout(
 
     for (const message of plan.messages) {
       const standing = ledger.get(message.deliveryId);
-      if (standing && (standing.state === 'delivered' || standing.state === 'dispatching')) {
+      if (standing && (standing.state ==='delivered' || standing.state ==='dispatching')) {
         duplicatesSuppressed += 1;
         continue;
       }
@@ -890,25 +890,25 @@ export function runPoAckNotificationFanout(
         at,
         actor,
         opts,
-        superseded: standing ? `${standing.state}: ${standing.reason ?? standing.reference ?? 'recorded'}` : null,
+        superseded: standing ?`${standing.state}: ${standing.reason ?? standing.reference ??'recorded'}`: null,
       });
       deliveries.push(record);
-      bump(record.channel, 'delivered', record.mode, null);
+      bump(record.channel,'delivered', record.mode, null);
     }
 
     for (const refusal of plan.refusals) {
       const standing = ledger.get(refusal.deliveryId);
-      if (standing?.state === 'refused' && standing.reason === refusal.reason) {
+      if (standing?.state ==='refused' && standing.reason === refusal.reason) {
         duplicatesSuppressed += 1;
         continue;
       }
       const record = recordRefusal(refusal, plan, {
         at,
         actor,
-        superseded: standing ? `${standing.state}: ${standing.reason ?? 'recorded'}` : null,
+        superseded: standing ?`${standing.state}: ${standing.reason ??'recorded'}`: null,
       });
       refused.push(record);
-      bump(record.channel, 'refused', record.mode, record.reason);
+      bump(record.channel,'refused', record.mode, record.reason);
     }
 
     /** THE FINAL STAGE — the S4 producer, invoked by the schedule itself. */
@@ -917,7 +917,7 @@ export function runPoAckNotificationFanout(
       if (produced.ok && produced.created && produced.draft) {
         draftsProduced.push(produced.draft.draftId);
         notes.push(
-          `PO ${po.poNumber}: the final notification stage produced Mercenta's on-behalf rejection draft ` +
+          `PO ${po.poNumber}: the final notification stage produced Mercenta's on-behalf rejection draft`+
             `${produced.draft.draftId} for the brand's approval — nothing was performed.`
         );
       }
@@ -936,14 +936,14 @@ export function runPoAckNotificationFanout(
     draftsProduced,
     channels,
     notes: [
-      `${deliveries.length} message(s) delivered on ${channels.filter((c) => c.delivered > 0).length} channel(s); ` +
+      `${deliveries.length} message(s) delivered on ${channels.filter((c) => c.delivered > 0).length} channel(s);`+
         `${refused.length} channel refusal(s) recorded; ${duplicatesSuppressed} already recorded (suppressed).`,
       ...notes,
       ...channels
         .filter((c) => c.refused > 0)
         .map(
           (c) =>
-            `${PO_ACK_CHANNEL_LABELS[c.channel]}: ${c.refused} refusal(s) — ${c.reason ?? 'refused'}`
+            `${PO_ACK_CHANNEL_LABELS[c.channel]}: ${c.refused} refusal(s) — ${c.reason ??'refused'}`
         ),
     ],
   };
@@ -958,13 +958,13 @@ export function runPoAckNotificationFanout(
  * notifications.
  */
 function inScope(record: PoAckDeliveryRecord, scope: WorkScope, tenantId?: string | null): boolean {
-  if (scope !== 'brand') return true;
+  if (scope !=='brand') return true;
   return Boolean(tenantId) && record.brandId === tenantId;
 }
 
 /** Every delivery/refusal on record, most urgent stage first. */
 export function getPoAckDeliveries(
-  scope: WorkScope = 'admin',
+  scope: WorkScope ='admin',
   tenantId?: string | null
 ): PoAckDeliveryRecord[] {
   return [...ledger.values()]
@@ -978,20 +978,20 @@ export function getPoAckDeliveries(
  * is not presented as a delivered message.
  */
 export function poAckInAppDeliveries(
-  scope: WorkScope = 'admin',
+  scope: WorkScope ='admin',
   tenantId?: string | null
 ): PoAckDeliveryRecord[] {
   return getPoAckDeliveries(scope, tenantId).filter(
-    (r) => r.channel === 'in_app' && r.state === 'delivered'
+    (r) => r.channel ==='in_app' && r.state ==='delivered'
   );
 }
 
 /** Every refusal on record — so a fail-closed channel is observable, never silent. */
 export function poAckRefusals(
-  scope: WorkScope = 'admin',
+  scope: WorkScope ='admin',
   tenantId?: string | null
 ): PoAckDeliveryRecord[] {
-  return getPoAckDeliveries(scope, tenantId).filter((r) => r.state === 'refused');
+  return getPoAckDeliveries(scope, tenantId).filter((r) => r.state ==='refused');
 }
 
 /* ── §P13 / S6 — THE BRAND-SIDE VIEW of ONE reminder ───────────────────────
@@ -1041,7 +1041,7 @@ export interface PoAckReminderView {
  * `getPoAckDeliveries`), which fail closed for a brand scope with no tenant.
  */
 export function poAckReminderViews(
-  scope: WorkScope = 'admin',
+  scope: WorkScope ='admin',
   tenantId?: string | null
 ): PoAckReminderView[] {
   const messages = getPoAckDeliveries(scope, tenantId);
@@ -1069,20 +1069,20 @@ export function poAckReminderViews(
  */
 export function poAckReminderChannelDetail(view: PoAckReminderView): string {
   const reached = view.channels
-    .filter((c) => c.state === 'delivered')
+    .filter((c) => c.state ==='delivered')
     .map(
       (c) =>
-        `${c.label} → ${c.destination ?? 'no destination on record'}${c.simulated ? ' (simulated)' : ''}`
+        `${c.label} → ${c.destination ??'no destination on record'}${c.simulated ?' (simulated)' :''}`
     );
   const unusable = view.channels
-    .filter((c) => c.state === 'refused' || c.state === 'failed')
+    .filter((c) => c.state ==='refused' || c.state ==='failed')
     .map(
       (c) =>
         `${c.label} unavailable — ${
-          c.reason ?? (c.state === 'failed' ? 'the send failed' : 'no reason recorded')
+          c.reason ?? (c.state ==='failed' ?'the send failed' :'no reason recorded')
         }`
     );
-  return [...reached, ...unusable].join(' · ');
+  return [...reached, ...unusable].join(' ·');
 }
 
 /* ── Scheduler seam ───────────────────────────────────────────────────────── */
@@ -1103,14 +1103,14 @@ export function describePoAckNotificationFanout(): {
   channels: string;
 } {
   return {
-    cadence: `at each declared notification stage (${PO_ACK_NOTIFICATION_HOURS.join('/')}h remaining) + on demand`,
-    entryPoint: 'runPoAckNotificationFanout(scope, tenantId, actor)',
-    scopeArgument: "'admin' | 'brand' (+ tenantId for brand scope)",
-    idempotencyKey: '"po-ack-notify-<poId>-<stage>-<channel>" — a delivery is made at most once',
+    cadence:`at each declared notification stage (${PO_ACK_NOTIFICATION_HOURS.join('/')}h remaining) + on demand`,
+    entryPoint:'runPoAckNotificationFanout(scope, tenantId, actor)',
+    scopeArgument:"'admin' |'brand' (+ tenantId for brand scope)",
+    idempotencyKey:'"po-ack-notify-<poId>-<stage>-<channel>" — a delivery is made at most once',
     deterministic: true,
     usesTimer: false,
     networkCalls: 0,
-    channels: 'in-app (internal) · email (internal adapter, mock-first)',
+    channels:'in-app (internal) · email (internal adapter, mock-first)',
   };
 }
 

@@ -50,17 +50,17 @@ function ScoreBar({ label, value, max }: { label: string; value: number; max: nu
           {value}/{max}
         </span>
       </div>
-      <div className="h-1.5 bg-tint rounded-full overflow-hidden">
+      <div className="h-1.5 bg-tint overflow-hidden">
         <div
-          className="h-full bg-accent-500/70 rounded-full"
-          style={{ width: `${Math.min(100, (value / max) * 100)}%` }}
+          className="h-full bg-accent-500/70"
+          style={{ width:`${Math.min(100, (value / max) * 100)}%`}}
         />
       </div>
     </div>
   );
 }
 
-const TRACK_FILTERS: { value: FulfillmentTrack | 'all'; label: string }[] = [
+const TRACK_FILTERS: { value: FulfillmentTrack |'all'; label: string }[] = [
   { value: 'all', label: 'All tracks' },
   { value: 'direct_fulfillment', label: fulfillmentTrackLabel('direct_fulfillment') },
   { value: 'financed', label: fulfillmentTrackLabel('financed') },
@@ -77,10 +77,10 @@ export function FulfillmentTrackPanel() {
   >({});
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const [trackFilter, setTrackFilter] = useState<FulfillmentTrack | 'all'>('all');
+  const [trackFilter, setTrackFilter] = useState<FulfillmentTrack |'all'>('all');
   const [minScore, setMinScore] = useState('');
   const [maxScore, setMaxScore] = useState('');
-  const [activeTab, setActiveTab] = useState<'list' | 'compare' | 'simulator' | 'history'>('list');
+  const [activeTab, setActiveTab] = useState<'list' |'compare' |'simulator' |'history'>('list');
   const [recalcMsg, setRecalcMsg] = useState<string | null>(null);
   const [scoresVersion, setScoresVersion] = useState(0);
 
@@ -95,8 +95,8 @@ export function FulfillmentTrackPanel() {
 
   const filtered = rows.filter(({ score }) => {
     if (trackFilter !== 'all' && score.track !== trackFilter) return false;
-    if (minScore !== '' && score.totalScore < Number(minScore)) return false;
-    if (maxScore !== '' && score.totalScore > Number(maxScore)) return false;
+    if (minScore !=='' && score.totalScore < Number(minScore)) return false;
+    if (maxScore !=='' && score.totalScore > Number(maxScore)) return false;
     return true;
   });
 
@@ -128,7 +128,7 @@ export function FulfillmentTrackPanel() {
                 ...prev,
                 [selected.score.brandId]: { track, reason },
               })),
-            (err) => console.error('[FulfillmentTrack] override failed:', err)
+            (err) => console.error('[FulfillmentTrack] override failed: ', err)
           );
         }}
       />
@@ -137,7 +137,7 @@ export function FulfillmentTrackPanel() {
 
   function handleRecalc() {
     const res = recalculateAllScores();
-    setRecalcMsg('Recalculated ' + res.updated + ' brand scores.');
+    setRecalcMsg('Recalculated' + res.updated +' brand scores.');
     setScoresVersion(function(v) { return v + 1; });
     setTimeout(function() { setRecalcMsg(null); }, 4000);
   }
@@ -158,12 +158,12 @@ export function FulfillmentTrackPanel() {
       />
 
       {/* Tab bar */}
-      <div className="flex items-center gap-1 flex-wrap bg-surface-raised border border-hairline rounded-ds-lg p-1">
+      <div className="flex items-center gap-1 flex-wrap bg-surface-raised border border-hairline p-1">
         {TABS.map(function(tab) {
           const Icon = tab.icon;
           return (
             <button key={tab.id} onClick={function() { setActiveTab(tab.id); }}
-              className={cn('flex items-center gap-1.5 px-3.5 py-2 rounded-ds-md text-xs font-medium transition-colors',
+              className={cn('flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium transition-colors',
                 activeTab === tab.id ? 'bg-accent-500 text-strong' : 'text-muted hover:text-strong hover:bg-tint')}>
               <Icon className="w-3.5 h-3.5" /> {tab.label}
             </button>
@@ -172,7 +172,7 @@ export function FulfillmentTrackPanel() {
         <div className="ml-auto flex items-center gap-2">
           {recalcMsg && <span className="text-ds-label text-state-success">{recalcMsg}</span>}
           <button onClick={handleRecalc}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-ds-md text-xs font-medium bg-state-info/10 text-state-info hover:bg-blue-500/25 transition-colors">
+            className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-state-info/10 text-state-info hover:bg-blue-500/25 transition-colors">
             <RefreshCw className="w-3.5 h-3.5" /> Bulk Recalculate
           </button>
         </div>
@@ -184,8 +184,8 @@ export function FulfillmentTrackPanel() {
       <div className="flex flex-wrap items-center gap-3">
         <select
           value={trackFilter}
-          onChange={(e) => setTrackFilter(e.target.value as FulfillmentTrack | 'all')}
-          className="bg-surface border border-hairline rounded-ds-sm px-2.5 py-1.5 text-xs text-strong cursor-pointer"
+          onChange={(e) => setTrackFilter(e.target.value as FulfillmentTrack |'all')}
+          className="bg-surface border border-hairline px-2.5 py-1.5 text-xs text-strong cursor-pointer"
         >
           {TRACK_FILTERS.map((f) => (
             <option key={f.value} value={f.value}>
@@ -200,7 +200,7 @@ export function FulfillmentTrackPanel() {
             value={minScore}
             onChange={(e) => setMinScore(e.target.value)}
             placeholder="0"
-            className="w-16 bg-surface border border-hairline rounded-ds-sm px-2 py-1 text-xs text-strong"
+            className="w-16 bg-surface border border-hairline px-2 py-1 text-xs text-strong"
           />
         </label>
         <label className="text-xs text-muted flex items-center gap-1.5">
@@ -210,7 +210,7 @@ export function FulfillmentTrackPanel() {
             value={maxScore}
             onChange={(e) => setMaxScore(e.target.value)}
             placeholder="100"
-            className="w-16 bg-surface border border-hairline rounded-ds-sm px-2 py-1 text-xs text-strong"
+            className="w-16 bg-surface border border-hairline px-2 py-1 text-xs text-strong"
           />
         </label>
         <span className="text-ds-label text-faint ml-auto">
@@ -229,7 +229,7 @@ export function FulfillmentTrackPanel() {
           onRowClick={({ score }) => setSelectedId(score.brandId)}
           emptyMessage="No brands match the current filters."
           /* §Wave 3 Part 5 — the table owns the loading region: the surface no
-             longer declares "No brands match the current filters." while the
+             longer declares"No brands match the current filters." while the
              brand and score queries are still resolving. */
           loading={brandsQuery.isPending || scoresQuery.isPending}
           columns={[
@@ -318,7 +318,7 @@ function DetailView({
 }) {
   const { score, brand } = row;
   const [overrideTrack, setOverrideTrack] = useState<FulfillmentTrack>(score.track);
-  const [overrideReason, setOverrideReason] = useState(score.overrideReason ?? '');
+  const [overrideReason, setOverrideReason] = useState(score.overrideReason ??'');
   // §UI/UX Wave 2 — canonical chart tokens for the score radar.
   const CHART = useRechartsTokens();
 
@@ -339,7 +339,7 @@ function DetailView({
             {brand?.profile.businessName ?? score.brandId}
           </h2>
           <p className="text-xs text-muted mt-0.5">
-            {brand?.category ?? '—'} · Last calculated{' '}
+            {brand?.category ?? '—'} · Last calculated{''}
             {new Date(score.lastCalculated).toLocaleString()}
           </p>
         </div>
@@ -385,7 +385,7 @@ function DetailView({
           );
         })()}
         {borderline && (
-          <div className="mt-4 bg-state-warning/10 border border-state-warning/20 rounded-ds-md p-3 text-ds-label text-state-warning flex items-start gap-2">
+          <div className="mt-4 bg-state-warning/10 border border-state-warning/20 p-3 text-ds-label text-state-warning flex items-start gap-2">
             <Info className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" />
             Score falls in the 55–74 borderline band — auto-assignment is held for
             manual review and batched into the daily digest rather than applied silently.
@@ -404,7 +404,7 @@ function DetailView({
             <select
               value={overrideTrack}
               onChange={(e) => setOverrideTrack(e.target.value as FulfillmentTrack)}
-              className="bg-surface border border-hairline rounded-ds-sm px-2.5 py-2 text-xs text-strong cursor-pointer"
+              className="bg-surface border border-hairline px-2.5 py-2 text-xs text-strong cursor-pointer"
             >
               <option value="direct_fulfillment">{fulfillmentTrackLabel('direct_fulfillment')}</option>
               <option value="financed">{fulfillmentTrackLabel('financed')}</option>
@@ -415,14 +415,14 @@ function DetailView({
               value={overrideReason}
               onChange={(e) => setOverrideReason(e.target.value)}
               placeholder="Reason (required — logged to audit trail)"
-              className="bg-surface border border-hairline rounded-ds-sm px-2.5 py-2 text-xs text-strong"
+              className="bg-surface border border-hairline px-2.5 py-2 text-xs text-strong"
             />
           </div>
           <button
             onClick={() => onOverride(overrideTrack, overrideReason)}
             disabled={!overrideReason.trim()}
             className={cn(
-              'text-xs font-medium px-4 py-2 rounded-ds-md transition-colors',
+              'text-xs font-medium px-4 py-2 transition-colors',
               overrideReason.trim()
                 ? 'bg-accent-500 hover:bg-accent-400 text-strong'
                 : 'bg-tint text-faint cursor-not-allowed'
@@ -537,7 +537,7 @@ function WhatIfSimulator() {
           <div>
             <label className="text-ds-micro text-muted font-medium block mb-1">Years Exporting</label>
             <input type="number" value={inputs.yearsExporting} onChange={function(e) { set('yearsExporting', Number(e.target.value)); }}
-              className="w-full bg-surface border border-hairline rounded-ds-sm px-2.5 py-2 text-xs text-strong" />
+              className="w-full bg-surface border border-hairline px-2.5 py-2 text-xs text-strong" />
           </div>
           <div className="flex items-center gap-2">
             <input type="checkbox" checked={inputs.priorUkEuExport} onChange={function(e) { set('priorUkEuExport', e.target.checked); }} />
@@ -550,17 +550,17 @@ function WhatIfSimulator() {
           <div>
             <label className="text-ds-micro text-muted font-medium block mb-1">Annual Revenue (GBP)</label>
             <input type="number" value={inputs.annualRevenueGbp} onChange={function(e) { set('annualRevenueGbp', Number(e.target.value)); }}
-              className="w-full bg-surface border border-hairline rounded-ds-sm px-2.5 py-2 text-xs text-strong" />
+              className="w-full bg-surface border border-hairline px-2.5 py-2 text-xs text-strong" />
           </div>
           <div>
             <label className="text-ds-micro text-muted font-medium block mb-1">Catalog Size (SKUs)</label>
             <input type="number" value={inputs.catalogSize} onChange={function(e) { set('catalogSize', Number(e.target.value)); }}
-              className="w-full bg-surface border border-hairline rounded-ds-sm px-2.5 py-2 text-xs text-strong" />
+              className="w-full bg-surface border border-hairline px-2.5 py-2 text-xs text-strong" />
           </div>
           <div>
             <label className="text-ds-micro text-muted font-medium block mb-1">Working Capital</label>
             <select value={inputs.workingCapitalAnswer} onChange={function(e) { set('workingCapitalAnswer', e.target.value as any); }}
-              className="w-full bg-surface border border-hairline rounded-ds-sm px-2.5 py-2 text-xs text-strong cursor-pointer">
+              className="w-full bg-surface border border-hairline px-2.5 py-2 text-xs text-strong cursor-pointer">
               <option value="yes">Yes</option><option value="partially">Partially</option><option value="no">No</option>
             </select>
           </div>
@@ -584,8 +584,8 @@ function WhatIfSimulator() {
                     <span className="text-muted">{c.label}</span>
                     <span className="text-strong font-mono">{c.value}/{c.max}</span>
                   </div>
-                  <div className="h-1.5 bg-tint rounded-full overflow-hidden">
-                    <div className="h-full bg-accent-500/70 rounded-full" style={{ width: (c.value / c.max * 100) + '%' }} />
+                  <div className="h-1.5 bg-tint overflow-hidden">
+                    <div className="h-full bg-accent-500/70" style={{ width: (c.value / c.max * 100) +'%' }} />
                   </div>
                 </div>
               );
@@ -606,19 +606,19 @@ function ScoreHistoryView({ rows }: { rows: Row[] }) {
   return (
     <Card title="Score History" subtitle="Score changes tracked over time">
       <div className="space-y-3 p-1">
-        <select value={selectedBrandId ?? ''} onChange={function(e) { setSelectedBrandId(e.target.value || null); }}
-          className="bg-surface border border-hairline rounded-ds-sm px-2.5 py-1.5 text-xs text-strong cursor-pointer">
+        <select value={selectedBrandId ??''} onChange={function(e) { setSelectedBrandId(e.target.value || null); }}
+          className="bg-surface border border-hairline px-2.5 py-1.5 text-xs text-strong cursor-pointer">
           <option value="">Select a brand...</option>
           {rows.map(function(r) {
             return <option key={r.score.brandId} value={r.score.brandId}>{r.brand?.profile.businessName ?? r.score.brandId}</option>;
           })}
         </select>
         {selected && (
-          <div className="bg-tint border border-hairline rounded-ds-md p-4 space-y-3">
+          <div className="bg-tint border border-hairline p-4 space-y-3">
             <div className="flex items-center justify-between">
               <div>
                 <span className="text-sm font-semibold text-strong">{selected.brand?.profile.businessName ?? selected.score.brandId}</span>
-                <span className="text-xs text-muted ml-2">{selected.brand?.category ?? ''}</span>
+                <span className="text-xs text-muted ml-2">{selected.brand?.category ??''}</span>
               </div>
               <div className="text-right">
                 <div className="text-2xl font-bold text-strong">{selected.score.totalScore}</div>
@@ -626,18 +626,18 @@ function ScoreHistoryView({ rows }: { rows: Row[] }) {
               </div>
             </div>
             <div className="grid grid-cols-2 gap-2 text-ds-micro">
-              <div className="bg-surface rounded-ds-sm p-2"><span className="text-muted">Track:</span> <span className="text-strong">{selected.score.track.replace(/_/g, ' ')}</span></div>
-              <div className="bg-surface rounded-ds-sm p-2"><span className="text-muted">Override:</span> <span className="text-strong">{selected.score.manualOverride ? 'Yes' : 'No'}</span></div>
-              <div className="bg-surface rounded-ds-sm p-2"><span className="text-muted">History:</span> <span className="text-strong">{selected.score.tradingHistoryScore}/20</span></div>
-              <div className="bg-surface rounded-ds-sm p-2"><span className="text-muted">Export:</span> <span className="text-strong">{selected.score.exportExperienceScore}/15</span></div>
-              <div className="bg-surface rounded-ds-sm p-2"><span className="text-muted">Scale:</span> <span className="text-strong">{selected.score.scaleScore}/20</span></div>
-              <div className="bg-surface rounded-ds-sm p-2"><span className="text-muted">Working Cap:</span> <span className="text-strong">{selected.score.workingCapitalScore}/20</span></div>
-              <div className="bg-surface rounded-ds-sm p-2"><span className="text-muted">Category:</span> <span className="text-strong">{selected.score.categoryRiskScore}/15</span></div>
-              <div className="bg-surface rounded-ds-sm p-2"><span className="text-muted">Reliability:</span> <span className="text-strong">{selected.score.reliabilityScore}/10</span></div>
+              <div className="bg-surface p-2"><span className="text-muted">Track:</span> <span className="text-strong">{selected.score.track.replace(/_/g,'')}</span></div>
+              <div className="bg-surface p-2"><span className="text-muted">Override:</span> <span className="text-strong">{selected.score.manualOverride ? 'Yes' : 'No'}</span></div>
+              <div className="bg-surface p-2"><span className="text-muted">History:</span> <span className="text-strong">{selected.score.tradingHistoryScore}/20</span></div>
+              <div className="bg-surface p-2"><span className="text-muted">Export:</span> <span className="text-strong">{selected.score.exportExperienceScore}/15</span></div>
+              <div className="bg-surface p-2"><span className="text-muted">Scale:</span> <span className="text-strong">{selected.score.scaleScore}/20</span></div>
+              <div className="bg-surface p-2"><span className="text-muted">Working Cap:</span> <span className="text-strong">{selected.score.workingCapitalScore}/20</span></div>
+              <div className="bg-surface p-2"><span className="text-muted">Category:</span> <span className="text-strong">{selected.score.categoryRiskScore}/15</span></div>
+              <div className="bg-surface p-2"><span className="text-muted">Reliability:</span> <span className="text-strong">{selected.score.reliabilityScore}/10</span></div>
             </div>
           </div>
         )}
-        <p className="text-ds-micro text-faint">Score history updates when "Bulk Recalculate" is run.</p>
+        <p className="text-ds-micro text-faint">Score history updates when"Bulk Recalculate" is run.</p>
       </div>
     </Card>
   );

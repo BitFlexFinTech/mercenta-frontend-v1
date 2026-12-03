@@ -148,7 +148,7 @@ export function PrivacyPolicy({ onNavigate, onOpenPortal }: { onNavigate: (p: Pu
       body: (
         <p>
           Access, rectification, erasure, restriction, portability, objection and the right to withdraw consent at
-          any time — write to{' '}
+          any time — write to{''}
           <LegalLink href={`mailto:${PUBLIC_PRIVACY_EMAIL}`}>{PUBLIC_PRIVACY_EMAIL}</LegalLink>.
         </p>
       ),
@@ -182,7 +182,7 @@ export function PrivacyPolicy({ onNavigate, onOpenPortal }: { onNavigate: (p: Pu
       intro={
         <>
           This policy explains how {PUBLIC_COMPANY_NAME} collects, uses and protects personal data, in line with the
-          UK GDPR and the Data Protection Act 2018. Write to us at{' '}
+          UK GDPR and the Data Protection Act 2018. Write to us at{''}
           <LegalLink href={`mailto:${PUBLIC_PRIVACY_EMAIL}`}>{PUBLIC_PRIVACY_EMAIL}</LegalLink>.
         </>
       }

@@ -22,13 +22,13 @@
  * - PERSISTENCE goes through the EXISTING D4 port: memory adapter by default
  *   (zero network, honestly non-durable), Supabase when credentials exist.
  */
-import type { CatalogReadiness, ProductSubmission } from '@/types';
-import type { AcquisitionActor } from '@/lib/acquisition/outreachLifecycle';
-import { evaluateProductCompleteness } from './productCompleteness';
-import { populateAsinFromChannel } from '@/lib/inventory/inventoryLifecycle';
-import { evaluateBrandCatalogGate, pollSubmissionStatus, submitCatalogItem } from '@/data/api';
-import { createPersistenceMirror, getDomainRepository } from '@/data/domainRepository';
-import * as store from '@/data/demoStore';
+import type { CatalogReadiness, ProductSubmission } from'@/types';
+import type { AcquisitionActor } from'@/lib/acquisition/outreachLifecycle';
+import { evaluateProductCompleteness } from'./productCompleteness';
+import { populateAsinFromChannel } from'@/lib/inventory/inventoryLifecycle';
+import { evaluateBrandCatalogGate, pollSubmissionStatus, submitCatalogItem } from'@/data/api';
+import { createPersistenceMirror, getDomainRepository } from'@/data/domainRepository';
+import * as store from'@/data/demoStore';
 
 /**
  * The actor performing a catalog action. Extends the acquisition actor with an
@@ -44,9 +44,9 @@ export type CatalogResult<T> =
   | { ok: true; value: T }
   | { ok: false; error: string; missing?: string[] };
 
-const FORBIDDEN = 'FORBIDDEN — the acting account is view-only.';
-const CROSS_TENANT = 'CROSS_TENANT — that catalog record belongs to another tenant.';
-const NOT_FOUND = 'NOT_FOUND — no such catalog submission.';
+const FORBIDDEN ='FORBIDDEN — the acting account is view-only.';
+const CROSS_TENANT ='CROSS_TENANT — that catalog record belongs to another tenant.';
+const NOT_FOUND ='NOT_FOUND — no such catalog submission.';
 
 /** Tenant isolation guard — a pinned actor may act ONLY on its own records. */
 function crossTenant(actor: CatalogActor, brandId: string): boolean {
@@ -114,7 +114,7 @@ export async function submitCatalogProduct(
   if (!completeness.complete) {
     return {
       ok: false,
-      error: `INCOMPLETE_PRODUCT — ${completeness.missing.length} required field(s) missing: ${completeness.missing.join(', ')}`,
+      error:`INCOMPLETE_PRODUCT — ${completeness.missing.length} required field(s) missing: ${completeness.missing.join(',')}`,
       missing: completeness.missing,
     };
   }
@@ -124,7 +124,7 @@ export async function submitCatalogProduct(
   //    resulting submission in the canonical store.
   const result = await submitCatalogItem(brandId, product);
   if (!result.ok || !result.submission) {
-    return { ok: false, error: result.reason ?? 'SUBMISSION_FAILED', missing: result.missing };
+    return { ok: false, error: result.reason ??'SUBMISSION_FAILED', missing: result.missing };
   }
   const submission = result.submission;
 
@@ -139,7 +139,7 @@ export async function submitCatalogProduct(
     'catalog_product_submitted',
     submission.id,
     brandId,
-    `${actor.staffId}: submitted ${submission.sku} — provider ${submission.submissionId} (${submission.mode}${submission.simulated ? ', SIMULATED' : ''})`,
+    `${actor.staffId}: submitted ${submission.sku} — provider ${submission.submissionId} (${submission.mode}${submission.simulated ?', SIMULATED' :''})`,
     actor.staffId,
     {
       sku: submission.sku,
@@ -171,14 +171,14 @@ export async function pollCatalogSubmission(
 
   const poll = await pollSubmissionStatus(existing.submissionId);
   if (!poll.ok || !poll.status) {
-    return { ok: false, error: poll.error ?? 'POLL_FAILED' };
+    return { ok: false, error: poll.error ??'POLL_FAILED' };
   }
 
   const updated = store.updateCatalogSubmission(submissionId, {
     status: poll.status,
     rejectionReason:
-      poll.status === 'rejected'
-        ? poll.rejectionReason ?? 'No rejection reason was provided by the provider.'
+      poll.status ==='rejected'
+        ? poll.rejectionReason ??'No rejection reason was provided by the provider.'
         : undefined,
     /**
      * §P8 — the submission's `asin` is only ever the CHANNEL'S OWN response
@@ -198,7 +198,7 @@ export async function pollCatalogSubmission(
    * A brand declaration is never overwritten later by a brand; this path is the
    * channel's own.
    */
-  if (updated.status === 'live' && poll.asin) {
+  if (updated.status ==='live' && poll.asin) {
     populateAsinFromChannel(
       {
         brandId: updated.brandId,
@@ -218,7 +218,7 @@ export async function pollCatalogSubmission(
     'catalog_submission_polled',
     updated.id,
     updated.brandId,
-    `${actor.staffId}: ${updated.sku} → ${updated.status} (poll ${updated.polls}${updated.simulated ? ', SIMULATED' : ''})`,
+    `${actor.staffId}: ${updated.sku} → ${updated.status} (poll ${updated.polls}${updated.simulated ?', SIMULATED' :''})`,
     actor.staffId,
     { sku: updated.sku, status: updated.status, polls: updated.polls, simulated: updated.simulated }
   );

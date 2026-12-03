@@ -132,7 +132,7 @@ export function ControlCentreView({
             type="button"
             onClick={onRunAllAutomations}
             data-testid="automation-run-all"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50 whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50 whitespace-nowrap"
           >
             <Play className="w-3.5 h-3.5" aria-hidden="true" />
             Run all automations
@@ -161,7 +161,7 @@ export function ControlCentreView({
                 type="button"
                 onClick={() => onNavigate('work')}
                 data-testid="control-open-work"
-                className="px-3 py-1.5 rounded-md border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
+                className="px-3 py-1.5 border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
               >
                 Open Work Management
               </button>
@@ -186,7 +186,7 @@ export function ControlCentreView({
               >
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" data-testid="founder-intelligence-questions">
                   {model.founderIntelligence.questions.map((q) => (
-                    <div key={q.id} className="border border-zinc-200 rounded-md p-3">
+                    <div key={q.id} className="border border-zinc-200 p-3">
                       <div className="text-[13px] font-medium text-zinc-950">{q.question}</div>
                       <div className="mt-1 text-[12px] text-zinc-600">{q.about}</div>
                       <div className="mt-1 font-mono text-[11px] text-zinc-500">{q.dataOwner}</div>
@@ -215,7 +215,7 @@ export function ControlCentreView({
               >
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5" data-testid="control-integrated-loop-stages">
                   {model.integratedLoop.stages.map((s, idx) => (
-                    <div key={s.id} className="border border-zinc-200 rounded-md p-3">
+                    <div key={s.id} className="border border-zinc-200 p-3">
                       <div className="text-[12px] font-semibold text-zinc-950">
                         {idx + 1}. {s.label}
                       </div>
@@ -246,7 +246,7 @@ export function ControlCentreView({
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5" data-testid="control-acquisition-intelligence-sources">
                   {model.acquisitionIntelligence.sources.map((s) => (
-                    <div key={s.id} className="border border-zinc-200 rounded-md p-3">
+                    <div key={s.id} className="border border-zinc-200 p-3">
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-[13px] font-medium text-zinc-950">{s.label}</span>
                         <InlineStatus
@@ -273,7 +273,7 @@ export function ControlCentreView({
                   </span>
                 }
               >
-                <div className="divide-y divide-zinc-200 border border-zinc-200 rounded-md" data-testid="control-uk-opportunity-states-states">
+                <div className="divide-y divide-zinc-200 border border-zinc-200 " data-testid="control-uk-opportunity-states-states">
                   {model.ukOpportunityStates.states.map((st) => (
                     <div key={st.id} className="px-3 py-2.5 flex items-start justify-between gap-4">
                       <div>
@@ -298,7 +298,7 @@ export function ControlCentreView({
                   <button
                     type="button"
                     onClick={() => onNavigate('crm')}
-                    className="text-[12px] font-medium text-[#C2410C] hover:underline"
+                    className="text-[12px] font-medium text-[#FF6A00] hover:underline"
                   >
                     Open Brand CRM
                   </button>
@@ -313,7 +313,7 @@ export function ControlCentreView({
               <SectionCard title="Brand learning loop & onboarding curriculum">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5" data-testid="learning-loop-stages">
                   {model.learningLoop.stages.map((s) => (
-                    <div key={s.id} className="border border-zinc-200 rounded-md p-3">
+                    <div key={s.id} className="border border-zinc-200 p-3">
                       <div className="text-[11px] uppercase tracking-[0.06em] text-zinc-500">
                         {s.label}{s.gate ? ' · gate' : ''}
                       </div>
@@ -328,7 +328,7 @@ export function ControlCentreView({
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5" data-testid="curriculum-stages">
                     {model.onboardingCurriculum.stages.map((s) => (
-                      <div key={s.id} className="border border-zinc-200 rounded-md p-2.5">
+                      <div key={s.id} className="border border-zinc-200 p-2.5">
                         <div className="text-[12px] font-medium text-zinc-950">{s.order}. {s.label}</div>
                         <div className="text-[11px] text-zinc-500">{s.topicCount} topic(s)</div>
                       </div>
@@ -341,7 +341,7 @@ export function ControlCentreView({
                 title="Shared workflows & tutorial recordings"
                 description={`Served UI version ${model.tutorialRecordings.servedUiVersion} · Current ${model.tutorialRecordings.currentCount} · Pending ${model.tutorialRecordings.pendingCount}`}
               >
-                <ul className="divide-y divide-zinc-200 border border-zinc-200 rounded-md">
+                <ul className="divide-y divide-zinc-200 border border-zinc-200 ">
                   {model.tutorialRecordings.recordings.map((t) => (
                     <li key={t.id} className="px-3 py-2.5 flex items-center justify-between gap-3">
                       <div>
@@ -363,7 +363,7 @@ export function ControlCentreView({
                 title="Credential vault (T-7)"
                 description={`Usable: ${model.credentialVault.usableCount} · Stored: ${model.credentialVault.storedCount} · Store: ${model.credentialVault.durableStore ? 'Durable' : 'In-memory (not durable)'}`}
               >
-                <ul className="divide-y divide-zinc-200 border border-zinc-200 rounded-md" data-testid="control-credential-vault-list">
+                <ul className="divide-y divide-zinc-200 border border-zinc-200 " data-testid="control-credential-vault-list">
                   {model.credentialVault.providers.map((p) => (
                     <li key={p.providerId} className="px-3 py-2.5 flex items-center justify-between gap-3">
                       <div>
@@ -397,7 +397,7 @@ export function ControlCentreView({
                     description="Products enter commercial assessment from Explore UK Market Fit pre-audits."
                   />
                 ) : (
-                  <ul className="divide-y divide-zinc-200 border border-zinc-200 rounded-md">
+                  <ul className="divide-y divide-zinc-200 border border-zinc-200 ">
                     {model.commercial.rows.map((r) => {
                       const tone: SemanticTone =
                         r.route === 'ready'
@@ -427,7 +427,7 @@ export function ControlCentreView({
                             <button
                               type="button"
                               onClick={() => onOpenCommercialDrawer(r)}
-                              className="text-[12px] font-medium text-[#C2410C] hover:underline"
+                              className="text-[12px] font-medium text-[#FF6A00] hover:underline"
                             >
                               Open
                             </button>
@@ -445,7 +445,7 @@ export function ControlCentreView({
               >
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5" data-testid="localisation-concepts-grid">
                   {model.localisation.concepts.map((c) => (
-                    <div key={c.id} className="border border-zinc-200 rounded-md p-3">
+                    <div key={c.id} className="border border-zinc-200 p-3">
                       <div className="text-[11px] uppercase tracking-[0.06em] text-zinc-500">{c.label}</div>
                       <div className="mt-1 text-[12px] text-zinc-900">{c.description}</div>
                     </div>
@@ -453,7 +453,7 @@ export function ControlCentreView({
                 </div>
                 <div className="mt-4 pt-4 border-t border-zinc-200 grid grid-cols-1 sm:grid-cols-3 gap-2.5" data-testid="amazon-governance-sources">
                   {model.amazonGovernance.sources.map((s) => (
-                    <div key={s.id} className="border border-zinc-200 rounded-md p-2.5">
+                    <div key={s.id} className="border border-zinc-200 p-2.5">
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-mono text-[11px] text-zinc-500">{s.id}</span>
                         <InlineStatus
@@ -479,7 +479,7 @@ export function ControlCentreView({
                   <button
                     type="button"
                     onClick={() => onNavigate('crm')}
-                    className="text-[12px] font-medium text-[#C2410C] hover:underline"
+                    className="text-[12px] font-medium text-[#FF6A00] hover:underline"
                   >
                     Open CRM
                   </button>
@@ -487,7 +487,7 @@ export function ControlCentreView({
               >
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
                   {model.acquisition.stages.slice(0, 8).map((st) => (
-                    <div key={st.id} className="border border-zinc-200 rounded-md p-2.5">
+                    <div key={st.id} className="border border-zinc-200 p-2.5">
                       <div className="text-[11px] text-zinc-500">{st.label}</div>
                       <div className="mt-1 font-mono text-[18px] font-semibold text-zinc-950">{st.count}</div>
                       <div className="mt-1.5">
@@ -497,25 +497,25 @@ export function ControlCentreView({
                   ))}
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3" data-testid="control-acquisition-conversion">
-                  <div className="border border-zinc-200 rounded-md p-3">
+                  <div className="border border-zinc-200 p-3">
                     <div className="text-[11px] uppercase tracking-[0.06em] text-zinc-500">Contacted</div>
                     <div className="mt-1 font-mono text-[18px] font-semibold text-zinc-950">
                       {model.acquisitionConversion.counts.contacted}
                     </div>
                   </div>
-                  <div className="border border-zinc-200 rounded-md p-3">
+                  <div className="border border-zinc-200 p-3">
                     <div className="text-[11px] uppercase tracking-[0.06em] text-zinc-500">Replied</div>
                     <div className="mt-1 font-mono text-[18px] font-semibold text-zinc-950">
                       {model.acquisitionConversion.counts.replied}
                     </div>
                   </div>
-                  <div className="border border-zinc-200 rounded-md p-3">
+                  <div className="border border-zinc-200 p-3">
                     <div className="text-[11px] uppercase tracking-[0.06em] text-zinc-500">Engaged</div>
                     <div className="mt-1 font-mono text-[18px] font-semibold text-zinc-950">
                       {model.acquisitionConversion.counts.engaged}
                     </div>
                   </div>
-                  <div className="border border-zinc-200 rounded-md p-3">
+                  <div className="border border-zinc-200 p-3">
                     <div className="text-[11px] uppercase tracking-[0.06em] text-zinc-500">Converted</div>
                     <div className="mt-1 font-mono text-[18px] font-semibold text-zinc-950">
                       {model.acquisitionConversion.counts.converted}
@@ -539,7 +539,7 @@ export function ControlCentreView({
                     description="Public Explore UK Market Fit assessments appear here for founder triage."
                   />
                 ) : (
-                  <ul className="divide-y divide-zinc-200 border border-zinc-200 rounded-md">
+                  <ul className="divide-y divide-zinc-200 border border-zinc-200 ">
                     {model.preAudit.rows.slice(0, 12).map((r) => (
                       <li
                         key={r.assessmentId}
@@ -561,7 +561,7 @@ export function ControlCentreView({
                             <button
                               type="button"
                               onClick={() => onFeedPreAudit(r.assessmentId)}
-                              className="px-2.5 py-1 rounded bg-[#C2410C] text-white text-[12px] font-medium hover:bg-[#9A3412]"
+                              className="px-2.5 py-1 bg-[#FF6A00] text-white text-[12px] font-medium hover:bg-[#E55F00]"
                             >
                               Feed to acquisition
                             </button>
@@ -569,7 +569,7 @@ export function ControlCentreView({
                             <button
                               type="button"
                               onClick={() => onOpenPreAuditDrawer(r)}
-                              className="text-[12px] font-medium text-[#C2410C] hover:underline"
+                              className="text-[12px] font-medium text-[#FF6A00] hover:underline"
                             >
                               Open
                             </button>
@@ -596,7 +596,7 @@ export function ControlCentreView({
                   { label: 'Cross-tenant', value: model.objectResolution.crossTenant },
                   { label: 'Replays deduped', value: model.objectResolution.replays },
                 ].map((tile) => (
-                  <div key={tile.label} className="border border-zinc-200 rounded-md p-3">
+                  <div key={tile.label} className="border border-zinc-200 p-3">
                     <div className="text-[11px] uppercase tracking-[0.06em] text-zinc-500">{tile.label}</div>
                     <div className="mt-1 font-mono text-[18px] font-semibold text-zinc-950">{tile.value}</div>
                   </div>
@@ -608,7 +608,7 @@ export function ControlCentreView({
                   description="Unknown or ambiguous cross-tenant objects surface here for founder review."
                 />
               ) : (
-                <ul className="divide-y divide-zinc-200 border border-zinc-200 rounded-md">
+                <ul className="divide-y divide-zinc-200 border border-zinc-200 ">
                   {model.objectResolution.unresolved.map((r) => (
                     <li key={r.key} className="px-3 py-2.5 flex items-center justify-between gap-3">
                       <div>
@@ -635,19 +635,19 @@ export function ControlCentreView({
                 description="Internal capital and financing posture — never exposed to brand tenants."
               >
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-4" data-testid="control-capital-requirement">
-                  <div className="border border-zinc-200 rounded-md p-3">
+                  <div className="border border-zinc-200 p-3">
                     <div className="text-[11px] uppercase text-zinc-500">Capital needed</div>
                     <div className="mt-1 font-mono text-[18px] font-semibold text-zinc-950">
                       {formatGbp(model.capitalRequirement.totalRequiredFundingGbp)}
                     </div>
                   </div>
-                  <div className="border border-zinc-200 rounded-md p-3">
+                  <div className="border border-zinc-200 p-3">
                     <div className="text-[11px] uppercase text-zinc-500">Advance drawn</div>
                     <div className="mt-1 font-mono text-[18px] font-semibold text-zinc-950">
                       {formatGbp(model.capitalRequirement.totalAdvanceDrawnGbp)}
                     </div>
                   </div>
-                  <div className="border border-zinc-200 rounded-md p-3">
+                  <div className="border border-zinc-200 p-3">
                     <div className="text-[11px] uppercase text-zinc-500">Utilisation</div>
                     <div className="mt-1 font-mono text-[18px] font-semibold text-zinc-950">
                       {model.capitalRequirement.facilityUtilisationPct.toFixed(1)}%
@@ -656,7 +656,7 @@ export function ControlCentreView({
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3" data-testid="control-financing-routes">
                   {model.financingRouting.byRoute.map((b) => (
-                    <div key={b.routeId} className="border border-zinc-200 rounded-md p-3">
+                    <div key={b.routeId} className="border border-zinc-200 p-3">
                       <div className="text-[11px] uppercase text-zinc-500">{b.label}</div>
                       <div className="mt-1 font-mono text-[16px] font-semibold text-zinc-950">
                         {b.count} · {formatGbp(b.advanceGbp)}
@@ -671,7 +671,7 @@ export function ControlCentreView({
                 description={`${model.financierLifecycle.candidates.length} candidate(s) · Pitch workspace ${model.pitchWorkspace.readiness.ready ? 'Ready' : 'Missing required sections'}`}
               >
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <ul className="divide-y divide-zinc-200 border border-zinc-200 rounded-md">
+                  <ul className="divide-y divide-zinc-200 border border-zinc-200 ">
                     {model.financierLifecycle.candidates.map((c) => (
                       <li key={c.id} className="px-3 py-2 flex items-center justify-between gap-2 text-[12px]">
                         <span className="font-medium text-zinc-950">{c.label}</span>
@@ -679,7 +679,7 @@ export function ControlCentreView({
                       </li>
                     ))}
                   </ul>
-                  <ul className="divide-y divide-zinc-200 border border-zinc-200 rounded-md">
+                  <ul className="divide-y divide-zinc-200 border border-zinc-200 ">
                     {model.pitchWorkspace.sections.slice(0, 8).map((s) => (
                       <li key={s.id} className="px-3 py-2 flex items-center justify-between gap-2 text-[12px]">
                         <span className="text-zinc-900">{s.label}</span>
@@ -699,7 +699,7 @@ export function ControlCentreView({
                 <button
                   type="button"
                   onClick={() => onNavigate('compliance')}
-                  className="text-[12px] font-medium text-[#C2410C] hover:underline"
+                  className="text-[12px] font-medium text-[#FF6A00] hover:underline"
                 >
                   Open Compliance Approvals
                 </button>
@@ -724,7 +724,7 @@ export function ControlCentreView({
                   data-halted={halt.halted ? 'true' : 'false'}
                 >
                   <div className="flex items-start gap-2.5 text-[13px] text-zinc-800" data-testid="automation-halt-state">
-                    <ShieldAlert className="w-4 h-4 text-[#C2410C] shrink-0 mt-0.5" aria-hidden="true" />
+                    <ShieldAlert className="w-4 h-4 text-[#FF6A00] shrink-0 mt-0.5" aria-hidden="true" />
                     <span>
                       {halt.halted
                         ? `HALTED — ${halt.reason} (${halt.actor}, ${halt.at})`
@@ -735,7 +735,7 @@ export function ControlCentreView({
                     type="button"
                     onClick={onToggleHalt}
                     data-testid="automation-halt-toggle"
-                    className={`px-3 py-1.5 rounded-md text-[12px] font-medium whitespace-nowrap ${
+                    className={`px-3 py-1.5 text-[12px] font-medium whitespace-nowrap ${
                       halt.halted
                         ? 'border border-zinc-300 bg-white text-zinc-900 hover:bg-zinc-50'
                         : 'bg-red-700 text-white hover:bg-red-800'
@@ -750,7 +750,7 @@ export function ControlCentreView({
                 title="Automation catalogue"
                 description="Run, retry, enable/disable, or test simulated provider failures."
               >
-                <div className="divide-y divide-zinc-200 border border-zinc-200 rounded-md" data-testid="automation-table">
+                <div className="divide-y divide-zinc-200 border border-zinc-200 " data-testid="automation-table">
                   {model.automation.map((h) => (
                     <div
                       key={h.id}
@@ -772,7 +772,7 @@ export function ControlCentreView({
                           type="button"
                           onClick={() => onRunAutomation(h.id as AutomationId)}
                           data-testid={`automation-run-${h.id}`}
-                          className="px-2.5 py-1 rounded border border-zinc-300 bg-white text-[11px] font-medium text-zinc-900 hover:bg-zinc-50"
+                          className="px-2.5 py-1 border border-zinc-300 bg-white text-[11px] font-medium text-zinc-900 hover:bg-zinc-50"
                         >
                           Run
                         </button>
@@ -781,7 +781,7 @@ export function ControlCentreView({
                           disabled={!h.retryable}
                           onClick={() => h.lastRun && onRetryAutomation(h.lastRun.id)}
                           data-testid={`automation-retry-${h.id}`}
-                          className="px-2.5 py-1 rounded border border-zinc-300 bg-white text-[11px] font-medium text-zinc-900 disabled:opacity-40 hover:bg-zinc-50"
+                          className="px-2.5 py-1 border border-zinc-300 bg-white text-[11px] font-medium text-zinc-900 disabled:opacity-40 hover:bg-zinc-50"
                         >
                           Retry
                         </button>
@@ -789,7 +789,7 @@ export function ControlCentreView({
                           type="button"
                           onClick={() => onToggleAutomationEnabled(h.id as AutomationId, h.enabled)}
                           data-testid={`automation-toggle-${h.id}`}
-                          className="px-2.5 py-1 rounded border border-zinc-300 bg-white text-[11px] font-medium text-zinc-900 hover:bg-zinc-50"
+                          className="px-2.5 py-1 border border-zinc-300 bg-white text-[11px] font-medium text-zinc-900 hover:bg-zinc-50"
                         >
                           {h.enabled ? 'Disable' : 'Enable'}
                         </button>
@@ -797,7 +797,7 @@ export function ControlCentreView({
                           type="button"
                           onClick={() => onSimulateAutomationFailure(h.id as AutomationId)}
                           data-testid={`automation-simulate-failure-${h.id}`}
-                          className="px-2.5 py-1 rounded border border-zinc-300 bg-white text-[11px] font-medium text-zinc-900 hover:bg-zinc-50"
+                          className="px-2.5 py-1 border border-zinc-300 bg-white text-[11px] font-medium text-zinc-900 hover:bg-zinc-50"
                         >
                           Simulate failure
                         </button>
@@ -805,7 +805,7 @@ export function ControlCentreView({
                           type="button"
                           onClick={() => onClearAutomationFailure(h.id as AutomationId)}
                           data-testid={`automation-clear-failure-${h.id}`}
-                          className="px-2.5 py-1 rounded border border-zinc-300 bg-white text-[11px] font-medium text-zinc-900 hover:bg-zinc-50"
+                          className="px-2.5 py-1 border border-zinc-300 bg-white text-[11px] font-medium text-zinc-900 hover:bg-zinc-50"
                         >
                           Clear
                         </button>
@@ -813,7 +813,7 @@ export function ControlCentreView({
                           <button
                             type="button"
                             onClick={() => onOpenRunDrawer(h.lastRun)}
-                            className="text-[11px] font-medium text-[#C2410C] hover:underline ml-1"
+                            className="text-[11px] font-medium text-[#FF6A00] hover:underline ml-1"
                           >
                             Last run
                           </button>
@@ -834,7 +834,7 @@ export function ControlCentreView({
                     description="No automation has stopped at a human approval gate."
                   />
                 ) : (
-                  <ul className="divide-y divide-zinc-200 border border-zinc-200 rounded-md">
+                  <ul className="divide-y divide-zinc-200 border border-zinc-200 ">
                     {model.approvals.map((a) => (
                       <li
                         key={a.key}
@@ -850,7 +850,7 @@ export function ControlCentreView({
                         <button
                           type="button"
                           onClick={() => onApproveAutomation(a.key)}
-                          className="px-3 py-1.5 rounded bg-[#C2410C] text-white text-[12px] font-medium hover:bg-[#9A3412]"
+                          className="px-3 py-1.5 bg-[#FF6A00] text-white text-[12px] font-medium hover:bg-[#E55F00]"
                         >
                           Approve
                         </button>
@@ -872,7 +872,7 @@ export function ControlCentreView({
                   <p className="text-[12px] text-zinc-500">Composing brief…</p>
                 ) : (
                   <div className="space-y-3" data-testid="ai-brief">
-                    <div className="border border-zinc-200 rounded-md p-3 bg-zinc-50/70">
+                    <div className="border border-zinc-200 p-3 bg-zinc-50/70">
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-[12px] font-semibold text-zinc-950">Narrative</span>
                         <span className="font-mono text-[11px] text-zinc-600" data-testid="ai-narrative-basis">
@@ -885,7 +885,7 @@ export function ControlCentreView({
                       <p className="mt-1 text-[11px] text-zinc-500">{brief.narrative.reason}</p>
                     </div>
                     {brief.facts.sections.map((s) => (
-                      <div key={s.id} className="border border-zinc-200 rounded-md p-3">
+                      <div key={s.id} className="border border-zinc-200 p-3">
                         <div className="text-[12px] font-semibold text-zinc-950">{s.title}</div>
                         <ul className="mt-1 space-y-0.5 text-[12px] text-zinc-700">
                           {s.lines.slice(0, 6).map((l, i) => (
@@ -908,20 +908,20 @@ export function ControlCentreView({
                     value={question}
                     onChange={(e) => onQuestionChange(e.target.value)}
                     aria-label="Ask Mercenta a question"
-                    className="flex-1 min-w-[220px] px-3 py-2 rounded-md border border-zinc-300 text-[13px] text-zinc-950 bg-white focus:outline-none focus:border-zinc-900"
+                    className="flex-1 min-w-[220px] px-3 py-2 border border-zinc-300 text-[13px] text-zinc-950 bg-white focus:outline-none focus:border-zinc-900"
                   />
                   <button
                     type="button"
                     disabled={asking}
                     onClick={onAsk}
                     data-testid="ai-ask-submit"
-                    className="px-4 py-2 rounded-md bg-zinc-950 text-white text-[12px] font-medium hover:bg-zinc-800 disabled:opacity-50"
+                    className="px-4 py-2 bg-zinc-950 text-white text-[12px] font-medium hover:bg-zinc-800 disabled:opacity-50"
                   >
                     {asking ? 'Asking…' : 'Ask'}
                   </button>
                 </div>
                 {answer && (
-                  <div className="mt-4 border border-zinc-200 rounded-md p-3 space-y-2" data-testid="ai-ask-answer">
+                  <div className="mt-4 border border-zinc-200 p-3 space-y-2" data-testid="ai-ask-answer">
                     <div className="font-mono text-[11px] text-zinc-500" data-testid="ai-ask-intent">
                       {answer.intentLabel} · {answer.narrative.basis}
                     </div>
@@ -945,7 +945,7 @@ export function ControlCentreView({
                 <button
                   type="button"
                   onClick={() => onNavigate('audit_log')}
-                  className="text-[12px] font-medium text-[#C2410C] hover:underline"
+                  className="text-[12px] font-medium text-[#FF6A00] hover:underline"
                 >
                   Open full Audit Log
                 </button>
@@ -957,7 +957,7 @@ export function ControlCentreView({
                   description="Attributed founder and automation decisions appear here."
                 />
               ) : (
-                <ul className="divide-y divide-zinc-200 border border-zinc-200 rounded-md">
+                <ul className="divide-y divide-zinc-200 border border-zinc-200 ">
                   {model.audit.map((a) => (
                     <li key={a.id} className="px-3 py-2.5 flex items-center justify-between gap-3">
                       <div>
@@ -981,7 +981,7 @@ export function ControlCentreView({
                 type="button"
                 onClick={() => onNavigate('integrations')}
                 data-testid="control-open-integrations"
-                className="text-[12px] font-medium text-[#C2410C] hover:underline"
+                className="text-[12px] font-medium text-[#FF6A00] hover:underline"
               >
                 Open
               </button>
@@ -994,7 +994,7 @@ export function ControlCentreView({
             ) : (
               <ul className="space-y-2 text-[12px]" data-testid="control-integration-issues">
                 {integrationIssues.map((i) => (
-                  <li key={i.id} className="border border-red-200 bg-red-50/70 rounded p-2">
+                  <li key={i.id} className="border border-red-200 bg-red-50/70 p-2">
                     <div className="font-medium text-zinc-950">{i.id.replace(/_/g, ' ')} ({i.mode})</div>
                     <div className="text-red-800">{i.error}</div>
                   </li>
@@ -1076,7 +1076,7 @@ export function ControlCentreView({
                 <div className="text-[11px] uppercase tracking-[0.06em] text-zinc-500 mb-1.5">Unmet conditions</div>
                 <ul className="space-y-1.5">
                   {drawerCommercial.unmet.map((c) => (
-                    <li key={c.id} className="border border-zinc-200 rounded p-2">
+                    <li key={c.id} className="border border-zinc-200 p-2">
                       <div className="font-medium text-zinc-950">{c.label}</div>
                       <div className="text-[12px] text-zinc-600">{c.observed}</div>
                     </li>

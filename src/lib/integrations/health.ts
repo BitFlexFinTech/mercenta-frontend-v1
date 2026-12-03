@@ -14,9 +14,9 @@
  *  - A simulated connection is never reported as live health.
  */
 
-import type { IntegrationHealth, IntegrationId, IntegrationMode } from '@/integrations/types';
-import { peekApiKey } from '@/integrations/types';
-import { pingForService } from '@/lib/integrations/testCalls';
+import type { IntegrationHealth, IntegrationId, IntegrationMode } from'@/integrations/types';
+import { peekApiKey } from'@/integrations/types';
+import { pingForService } from'@/lib/integrations/testCalls';
 
 export interface HealthContext {
   getMode: (id: IntegrationId) => IntegrationMode;
@@ -38,7 +38,7 @@ export function simulatedHealth(id: IntegrationId, errorCount = 0): IntegrationH
     lastTestOk: true,
     lastSuccessfulRequestAt: now,
     errorCount,
-    providerStatus: 'simulated',
+    providerStatus:'simulated',
   };
 }
 
@@ -47,7 +47,7 @@ export function pendingHealth(errorCount = 0): IntegrationHealth {
   return {
     authValid: false,
     errorCount,
-    providerStatus: 'not-verified',
+    providerStatus:'not-verified',
   };
 }
 
@@ -67,7 +67,7 @@ export function pendingHealth(errorCount = 0): IntegrationHealth {
 export async function runHealthCheck(
   ctx: HealthContext,
   id: IntegrationId,
-  authMethod: 'oauth' | 'api_key',
+  authMethod:'oauth' |'api_key',
   provider?: string
 ): Promise<IntegrationHealth> {
   const state = ctx.getState(id);
@@ -76,30 +76,30 @@ export async function runHealthCheck(
   const errorCount = base.errorCount ?? 0;
 
   // Isolated paths first — these can never touch a live system.
-  if (mode === 'disabled' || mode === 'available' || mode === 'configuring') {
+  if (mode ==='disabled' || mode ==='available' || mode ==='configuring') {
     return pendingHealth(errorCount);
   }
-  if (mode === 'simulation') {
+  if (mode ==='simulation') {
     return simulatedHealth(id, errorCount);
   }
 
   // Only reach here with mode === 'live'.
-  if (authMethod === 'api_key') {
+  if (authMethod ==='api_key') {
     // Do NOT read the key value — only know whether one exists.
     const hasKey = peekApiKey(id) !== undefined;
     if (!hasKey) {
-      return { ...pendingHealth(errorCount), providerStatus: 'no-credential-in-memory' };
+      return { ...pendingHealth(errorCount), providerStatus:'no-credential-in-memory' };
     }
     // We must never send a blank key; if somehow missing, bail out honestly.
     const keyForPing = peekApiKey(id);
     if (!keyForPing) {
-      return { ...pendingHealth(errorCount), providerStatus: 'no-credential-in-memory' };
+      return { ...pendingHealth(errorCount), providerStatus:'no-credential-in-memory' };
     }
     try {
-      const result = await pingForService(id, provider ?? '', keyForPing);
+      const result = await pingForService(id, provider ??'', keyForPing);
       if (!result) {
         // Provider has no live ping endpoint configured — report pending, not fake.
-        return { ...pendingHealth(errorCount), providerStatus: 'no-ping-endpoint' };
+        return { ...pendingHealth(errorCount), providerStatus:'no-ping-endpoint' };
       }
       if (result.ok) {
         return {
@@ -108,7 +108,7 @@ export async function runHealthCheck(
           lastSyncAt: new Date().toISOString(),
           lastSuccessfulRequestAt: new Date().toISOString(),
           errorCount,
-          providerStatus: `up (HTTP ${result.httpStatus ?? 200})`,
+          providerStatus:`up (HTTP ${result.httpStatus ?? 200})`,
         };
       }
       return {
@@ -116,7 +116,7 @@ export async function runHealthCheck(
         lastTestOk: false,
         lastErrorAt: new Date().toISOString(),
         errorCount: errorCount + 1,
-        providerStatus: 'down',
+        providerStatus:'down',
       };
     } catch {
       return {
@@ -124,7 +124,7 @@ export async function runHealthCheck(
         lastTestOk: false,
         lastErrorAt: new Date().toISOString(),
         errorCount: errorCount + 1,
-        providerStatus: 'down',
+        providerStatus:'down',
       };
     }
   }
@@ -132,6 +132,6 @@ export async function runHealthCheck(
   // OAuth live without a wired token exchange: report honestly, never fake.
   return {
     ...pendingHealth(errorCount),
-    providerStatus: 'oauth-exchange-pending',
+    providerStatus:'oauth-exchange-pending',
   };
 }

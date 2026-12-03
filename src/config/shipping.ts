@@ -18,28 +18,28 @@
  * in ONE place. Nothing customer-facing should treat them as agreed terms.
  */
 
-import type { CarrierId, ShippingLane } from '@/types';
+import type { CarrierId, ShippingLane } from'@/types';
 /** §BATCH 2l (`AV-015`) — the ASN-before-receipt vocabulary's ONE owner lives in `@/types`. */
-import { ASN_BEFORE_RECEIPT_STATES, type AsnBeforeReceiptState } from '@/types';
+import { ASN_BEFORE_RECEIPT_STATES, type AsnBeforeReceiptState } from'@/types';
 /** The UK marketplace id's ONE canonical home (§P12 reads it, never retypes it). */
-import { UK_MARKETPLACE_ID } from '@/lib/spapi/transform';
+import { UK_MARKETPLACE_ID } from'@/lib/spapi/transform';
 
 /** Canonical Mercenta carrier accounts — the ONLY carriers Mercenta can select. */
-export const MERCENTA_CARRIER_ACCOUNTS: readonly CarrierId[] = ['dhl', 'palletline'] as const;
+export const MERCENTA_CARRIER_ACCOUNTS: readonly CarrierId[] = ['dhl','palletline'] as const;
 
 /** The partnered-carrier pseudo-id used when Amazon arranges freight (collect). */
-export const AMAZON_PARTNERED_CARRIER = 'amazon_partner';
+export const AMAZON_PARTNERED_CARRIER ='amazon_partner';
 
 /** Lane → carrier account. The whole routing rule, declared exactly once. */
 export const SHIPPING_CARRIER_ROUTING: Record<ShippingLane, CarrierId> = {
-  international: 'dhl',
-  uk_domestic: 'palletline',
+  international:'dhl',
+  uk_domestic:'palletline',
 };
 
 /** Human-readable lane labels (one declaration). */
 export const SHIPPING_LANE_LABELS: Record<ShippingLane, string> = {
-  international: 'International (DHL)',
-  uk_domestic: 'UK domestic (Palletline)',
+  international:'International (DHL)',
+  uk_domestic:'UK domestic (Palletline)',
 };
 
 /**
@@ -50,8 +50,8 @@ export const SHIPPING_LANE_LABELS: Record<ShippingLane, string> = {
  * ONLY, so no retired carrier is presentable as a carrier any more.
  */
 export const MERCENTA_CARRIER_LABELS: Record<CarrierId, string> = {
-  dhl: 'DHL Express (Mercenta account)',
-  palletline: 'Palletline (Mercenta account)',
+  dhl:'DHL Express (Mercenta account)',
+  palletline:'Palletline (Mercenta account)',
 };
 
 /**
@@ -68,7 +68,7 @@ export const MERCENTA_CARRIER_LABELS: Record<CarrierId, string> = {
  * They confer nothing: they are never selectable, never capable and never
  * operational.
  */
-export const RETIRED_CARRIER_IDS: readonly string[] = ['fedex', 'bak'] as const;
+export const RETIRED_CARRIER_IDS: readonly string[] = ['fedex','bak'] as const;
 
 /** Is this a carrier id Mercenta has RETIRED (never an account, never usable)? */
 export function isRetiredCarrier(carrier: string | null | undefined): boolean {
@@ -119,7 +119,7 @@ export const SHIPPING_COMMERCIAL_TERMS = {
    * VAT treatment for shipping. Placeholder — the accounting treatment is NOT
    * finalised, so this is configurable rather than silently assumed.
    */
-  vatTreatment: 'standard' as 'standard' | 'zero_rated' | 'exempt' | 'not_applicable',
+  vatTreatment:'standard' as'standard' |'zero_rated' |'exempt' |'not_applicable',
   /** Standard UK VAT rate (fraction). Placeholder. */
   vatRate: 0.2,
 } as const;
@@ -140,22 +140,22 @@ export const SHIPPING_COMMERCIAL_TERMS = {
  */
 export const MERCENTA_CARRIER_LANE_CAPABILITY: Record<
   CarrierId,
-  { lanes: readonly ShippingLane[]; services: readonly ('parcel' | 'palletised')[]; label: string }
+  { lanes: readonly ShippingLane[]; services: readonly ('parcel' |'palletised')[]; label: string }
 > = {
   dhl: {
     lanes: ['international'],
     services: ['parcel'],
-    label: 'International parcel / general freight (Mercenta DHL UK account)',
+    label:'International parcel / general freight (Mercenta DHL UK account)',
   },
   palletline: {
     lanes: ['uk_domestic'],
     services: ['palletised'],
-    label: 'UK domestic palletised freight (Mercenta Palletline account)',
+    label:'UK domestic palletised freight (Mercenta Palletline account)',
   },
   /* §P9 (programme decision 1) — REPOINTED: the `fedex` and `bak` entries
      ('Retired carrier — no Mercenta account, never eligible') are REMOVED from
      the capability table. Retired carriers are refused through the declared
-     `RETIRED_CARRIER_IDS` refusal path instead, so the table describes ONLY the
+     `RETIRED_CARRIER_IDS`refusal path instead, so the table describes ONLY the
      accounts Mercenta actually holds. */
 };
 
@@ -178,7 +178,7 @@ export type ShippingCommercialTerms = typeof SHIPPING_COMMERCIAL_TERMS;
  * about the channel: both SP-API clients read this one declaration, so a client
  * cannot "succeed" at an operation the channel does not offer in this region.
  */
-export type MarketplaceRegion = 'NA' | 'EU' | 'FE';
+export type MarketplaceRegion ='NA' |'EU' |'FE';
 
 /** The ONLY region the channel's label generation covers. */
 export const CHANNEL_SHIPMENT_LABEL_REGIONS: readonly MarketplaceRegion[] = ['NA'] as const;
@@ -202,13 +202,13 @@ export const CHANNEL_NA_MARKETPLACE_IDS: readonly string[] = [
  * its existing canonical home rather than retyped, so the UK id cannot drift.
  */
 export const MARKETPLACE_REGION_BY_ID: Record<string, MarketplaceRegion> = {
-  [UK_MARKETPLACE_ID]: 'EU',
-  ...Object.fromEntries(CHANNEL_NA_MARKETPLACE_IDS.map((id) => [id, 'NA' as MarketplaceRegion])),
+  [UK_MARKETPLACE_ID]:'EU',
+  ...Object.fromEntries(CHANNEL_NA_MARKETPLACE_IDS.map((id) => [id,'NA' as MarketplaceRegion])),
 };
 
 /** The rule, stated once with its source, for surfaces and validators. */
 export const CHANNEL_SHIPMENT_LABEL_RULE = {
-  label: 'Channel-generated shipping labels',
+  label:'Channel-generated shipping labels',
   source:
     'GetShipmentLabels — the retail channel’s own label-generation operation. Regions: NA (only). Programme research table §3.',
   statement:
@@ -221,14 +221,14 @@ export const CHANNEL_SHIPMENT_LABEL_RULE = {
  */
 export function marketplaceRegion(
   marketplaceId: string | null | undefined
-): MarketplaceRegion | 'unknown' {
-  if (!marketplaceId) return 'unknown';
-  return MARKETPLACE_REGION_BY_ID[marketplaceId] ?? 'unknown';
+): MarketplaceRegion |'unknown' {
+  if (!marketplaceId) return'unknown';
+  return MARKETPLACE_REGION_BY_ID[marketplaceId] ??'unknown';
 }
 
 export interface ChannelShipmentLabelsAvailability {
   available: boolean;
-  region: MarketplaceRegion | 'unknown';
+  region: MarketplaceRegion |'unknown';
   /** A stated reason either way — never a silent no-op. */
   reason: string;
 }
@@ -245,17 +245,17 @@ export function channelShipmentLabelsAvailability(
   marketplaceId: string | null | undefined
 ): ChannelShipmentLabelsAvailability {
   const region = marketplaceRegion(marketplaceId);
-  if (region !== 'unknown' && CHANNEL_SHIPMENT_LABEL_REGIONS.includes(region)) {
+  if (region !=='unknown' && CHANNEL_SHIPMENT_LABEL_REGIONS.includes(region)) {
     return {
       available: true,
       region,
-      reason: `${CHANNEL_SHIPMENT_LABEL_RULE.label} are generated by the channel in ${region} — the operation is offered in this region. ${CHANNEL_SHIPMENT_LABEL_RULE.source}`,
+      reason:`${CHANNEL_SHIPMENT_LABEL_RULE.label} are generated by the channel in ${region} — the operation is offered in this region. ${CHANNEL_SHIPMENT_LABEL_RULE.source}`,
     };
   }
   return {
     available: false,
     region,
-    reason: `${region === 'unknown' ? 'MARKETPLACE_REGION_UNKNOWN' : 'LABELS_NOT_GENERATED_IN_REGION'} — ${CHANNEL_SHIPMENT_LABEL_RULE.statement} ${CHANNEL_SHIPMENT_LABEL_RULE.source}`,
+    reason:`${region ==='unknown' ?'MARKETPLACE_REGION_UNKNOWN' :'LABELS_NOT_GENERATED_IN_REGION'} — ${CHANNEL_SHIPMENT_LABEL_RULE.statement} ${CHANNEL_SHIPMENT_LABEL_RULE.source}`,
   };
 }
 
@@ -270,8 +270,8 @@ export function channelShipmentLabelsAvailability(
  * chargeback trigger is visible rather than silent.
  */
 export const ASN_BEFORE_RECEIPT_RULE_TEXT =
-  'The retail channel requires the shipment confirmation (the ASN) to reach it BEFORE the goods are received at ' +
-  'its fulfilment centre. Missing or delayed shipment confirmations result in chargebacks, so Mercenta reports ' +
+  'The retail channel requires the shipment confirmation (the ASN) to reach it BEFORE the goods are received at' +
+  'its fulfilment centre. Missing or delayed shipment confirmations result in chargebacks, so Mercenta reports' +
   'whether the confirmation was on file before the receipt was logged.';
 
 /**
@@ -280,16 +280,16 @@ export const ASN_BEFORE_RECEIPT_RULE_TEXT =
  * at module load if a state is ever added without a label.
  */
 export const ASN_BEFORE_RECEIPT_STATE_LABELS: Record<AsnBeforeReceiptState, string> = {
-  compliant: 'the confirmation was on file before the receipt',
-  pending: 'not received yet — the ordering rule is not due',
-  exposed: 'received WITHOUT the confirmation on file first — chargeback risk',
-  unknown: 'not verifiable — the channel’s receiving state could not be read',
+  compliant:'the confirmation was on file before the receipt',
+  pending:'not received yet — the ordering rule is not due',
+  exposed:'received WITHOUT the confirmation on file first — chargeback risk',
+  unknown:'not verifiable — the channel’s receiving state could not be read',
 };
 
 for (const state of ASN_BEFORE_RECEIPT_STATES) {
   if (!ASN_BEFORE_RECEIPT_STATE_LABELS[state]) {
     throw new Error(
-      `[shipping] the ASN-before-receipt state "${state}" has no declared label. Every declared state must be ` +
+      `[shipping] the ASN-before-receipt state"${state}" has no declared label. Every declared state must be`+
         `labelled once, here, so no surface invents its own wording.`
     );
   }
@@ -327,7 +327,7 @@ export const ASN_PALLET_PROFILE = {
   /** Cartons Mercenta stacks on one pallet — Mercenta's declared model, not a channel rule. */
   cartonsPerPallet: 6,
   /** Whose model this is. Stated so no surface can attribute it to the retail channel. */
-  owner: 'Mercenta',
+  owner:'Mercenta',
   /** The stated basis, rendered wherever the structure is shown. */
   basis:
     'Mercenta-declared ASN pallet profile for this environment — a packing assumption, not a retail-channel rule.',

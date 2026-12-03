@@ -35,19 +35,19 @@ import {
   TUTORIALS_DECLARE_COMPATIBLE_UI_VERSION,
   TUTORIALS_REUSE_SHARED_WORKFLOWS,
   type TutorialRecordingDefinition,
-} from '@/config/tutorialRecordings';
-import { findSharedWorkflow } from '@/lib/education/resolveSharedWorkflow';
+} from'@/config/tutorialRecordings';
+import { findSharedWorkflow } from'@/lib/education/resolveSharedWorkflow';
 
 const RECORDING_BY_ID = new Map(TUTORIAL_RECORDINGS.map((t) => [t.id, t]));
 
 /** True only when the value is a DECLARED tutorial recording id. */
 export function isTutorialRecording(value: string | null | undefined): boolean {
-  return typeof value === 'string' && RECORDING_BY_ID.has(value);
+  return typeof value ==='string' && RECORDING_BY_ID.has(value);
 }
 
 /** The canonical recording for an id, or null (fail closed). */
 export function findTutorialRecording(id: string | null | undefined): TutorialRecordingDefinition | null {
-  if (typeof id !== 'string' || id.length === 0) return null;
+  if (typeof id !=='string' || id.length === 0) return null;
   return RECORDING_BY_ID.get(id) ?? null;
 }
 
@@ -60,14 +60,14 @@ export function findTutorialRecording(id: string | null | undefined): TutorialRe
 export type TutorialAssetProbe = (assetPath: string) => boolean;
 
 export type TutorialRecordingRefusal =
-  | 'TUTORIAL_UNKNOWN'
-  | 'TUTORIAL_REQUIRES_WORKFLOW'
-  | 'TUTORIAL_WORKFLOW_UNKNOWN'
-  | 'TUTORIAL_ASSET_MISSING'
-  | 'TUTORIAL_ASSET_PENDING'
-  | 'TUTORIAL_OUTDATED';
+  |'TUTORIAL_UNKNOWN'
+  |'TUTORIAL_REQUIRES_WORKFLOW'
+  |'TUTORIAL_WORKFLOW_UNKNOWN'
+  |'TUTORIAL_ASSET_MISSING'
+  |'TUTORIAL_ASSET_PENDING'
+  |'TUTORIAL_OUTDATED';
 
-export type TutorialRecordingStatus = 'current' | 'outdated' | 'pending';
+export type TutorialRecordingStatus ='current' |'outdated' |'pending';
 
 export interface TutorialRecordingDecision {
   id: string;
@@ -91,7 +91,7 @@ export interface TutorialRecordingContext {
  * is never presented as playable when it is not.
  */
 export function evaluateTutorialRecording(
-  def: Pick<TutorialRecordingDefinition, 'id' | 'workflowId' | 'compatibleUiVersion' | 'asset'>,
+  def: Pick<TutorialRecordingDefinition,'id' |'workflowId' |'compatibleUiVersion' |'asset'>,
   context: TutorialRecordingContext = {}
 ): TutorialRecordingDecision {
   const servedUiVersion = context.servedUiVersion ?? SERVED_UI_VERSION;
@@ -104,19 +104,19 @@ export function evaluateTutorialRecording(
   ): TutorialRecordingDecision => ({ id: def.id, playable: false, status, refusal, reason });
 
   if (!RECORDING_BY_ID.has(def.id)) {
-    return refuse('pending', 'TUTORIAL_UNKNOWN', 'no recording is declared for that id');
+    return refuse('pending','TUTORIAL_UNKNOWN','no recording is declared for that id');
   }
   if (!def.workflowId || def.workflowId.trim().length === 0) {
-    return refuse('pending', 'TUTORIAL_REQUIRES_WORKFLOW', 'the recording names no workflow');
+    return refuse('pending','TUTORIAL_REQUIRES_WORKFLOW','the recording names no workflow');
   }
   if (!findSharedWorkflow(def.workflowId)) {
-    return refuse('pending', 'TUTORIAL_WORKFLOW_UNKNOWN', `the workflow "${def.workflowId}" is not declared`);
+    return refuse('pending','TUTORIAL_WORKFLOW_UNKNOWN',`the workflow"${def.workflowId}" is not declared`);
   }
   if (!def.asset || def.asset.trim().length === 0) {
-    return refuse('pending', 'TUTORIAL_ASSET_MISSING', 'the recording declares no asset');
+    return refuse('pending','TUTORIAL_ASSET_MISSING','the recording declares no asset');
   }
   if (!assetExists(def.asset)) {
-    return refuse('pending', 'TUTORIAL_ASSET_PENDING', 'the recording asset has not been captured yet');
+    return refuse('pending','TUTORIAL_ASSET_PENDING','the recording asset has not been captured yet');
   }
   if (def.compatibleUiVersion !== servedUiVersion) {
     return refuse(
@@ -128,9 +128,9 @@ export function evaluateTutorialRecording(
   return {
     id: def.id,
     playable: true,
-    status: 'current',
+    status:'current',
     refusal: null,
-    reason: `recorded against the served UI version ${servedUiVersion} and its asset exists`,
+    reason:`recorded against the served UI version ${servedUiVersion} and its asset exists`,
   };
 }
 
@@ -144,9 +144,9 @@ export function resolveTutorialRecording(
     return {
       id,
       playable: false,
-      status: 'pending',
-      refusal: 'TUTORIAL_UNKNOWN',
-      reason: 'no recording is declared for that id',
+      status:'pending',
+      refusal:'TUTORIAL_UNKNOWN',
+      reason:'no recording is declared for that id',
     };
   }
   return evaluateTutorialRecording(def, context);
@@ -200,7 +200,7 @@ export interface TutorialRecordingsSummary {
 }
 
 /** The version used to prove the OUTDATED branch fires — a demonstration only. */
-export const DEMO_NEXT_UI_VERSION = `${SERVED_UI_VERSION}-next`;
+export const DEMO_NEXT_UI_VERSION =`${SERVED_UI_VERSION}-next`;
 
 /**
  * Summarise the tutorial recordings for the founder surface. The statuses and the
@@ -236,10 +236,10 @@ export function buildTutorialRecordingsSummary(
     : null;
 
   const toExample = (d: TutorialRecordingDecision | null): TutorialRecordingExample => ({
-    id: d?.id ?? '',
-    status: d?.status ?? 'pending',
+    id: d?.id ??'',
+    status: d?.status ??'pending',
     refusal: d?.refusal ?? null,
-    reason: d?.reason ?? '',
+    reason: d?.reason ??'',
   });
 
   return {
@@ -247,10 +247,10 @@ export function buildTutorialRecordingsSummary(
     assetDir: TUTORIAL_ASSET_DIR,
     recordings,
     recordingCount: recordings.length,
-    currentCount: recordings.filter((r) => r.status === 'current').length,
+    currentCount: recordings.filter((r) => r.status ==='current').length,
     playableCount: recordings.filter((r) => r.playable).length,
-    outdatedCount: recordings.filter((r) => r.status === 'outdated').length,
-    pendingCount: recordings.filter((r) => r.status === 'pending').length,
+    outdatedCount: recordings.filter((r) => r.status ==='outdated').length,
+    pendingCount: recordings.filter((r) => r.status ==='pending').length,
     workflowCount: new Set(recordings.map((r) => r.workflowId)).size,
     exampleCurrent: toExample(currentDecision),
     exampleOutdated: toExample(outdatedDecision),

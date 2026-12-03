@@ -26,7 +26,7 @@ function ImageUploader({
   const [showSpecs, setShowSpecs] = useState(false);
   const checks = useMemo(() => {
     if (currentImage?.checks) return currentImage.checks;
-    return validateProductImage(slot, currentImage?.url ?? '', mockMode);
+    return validateProductImage(slot, currentImage?.url ??'', mockMode);
   }, [currentImage, slot, mockMode]);
   const compliant = useMemo(() => checks.every((c) => c.severity !== 'error' || c.passed), [checks]);
   const errors = checks.filter((c) => c.severity === 'error' && !c.passed);
@@ -40,17 +40,17 @@ function ImageUploader({
     onImageChange(createProductImage(slot, mockUrls[slot] ?? '📸', true));
   }
 
-  const label = slotLabel ?? (slot === 'main' ? 'Main Image' : slot === 'lifestyle' ? 'Lifestyle' : slot === 'packaging' ? 'Packaging' : `Alt ${slot.replace('alt', '')}`);
+  const label = slotLabel ?? (slot === 'main' ? 'Main Image' : slot === 'lifestyle' ? 'Lifestyle' : slot === 'packaging' ? 'Packaging' :`Alt ${slot.replace('alt','')}`);
 
   if (compact) {
     return (
-      <div className={cn('flex items-center gap-2 bg-surface rounded-ds-md p-2', editable && 'hover:bg-tint')}>
+      <div className={cn('flex items-center gap-2 bg-surface p-2', editable &&'hover:bg-tint')}>
         <span className="text-lg">{currentImage?.url ?? '—'}</span>
         <div className="flex-1 min-w-0">
           <span className="text-ds-micro font-medium text-strong">{label}</span>
           <div className="flex items-center gap-1 mt-0.5">
             {compliant ? <CheckCircle2 className="w-2.5 h-2.5 text-emerald-500" /> : <AlertTriangle className="w-2.5 h-2.5 text-amber-500" />}
-            <span className={cn('text-ds-micro', compliant ? 'text-emerald-500' : 'text-amber-500')}>{compliant ? 'ok' : `${errors.length} issue(s)`}</span>
+            <span className={cn('text-ds-micro', compliant ? 'text-emerald-500' : 'text-amber-500')}>{compliant ? 'ok' :`${errors.length} issue(s)`}</span>
           </div>
         </div>
         {editable && (
@@ -61,7 +61,7 @@ function ImageUploader({
   }
 
   return (
-    <div className={cn('bg-surface border rounded-ds-md p-3', compliant ? 'border-hairline' : 'border-state-warning/20')}>
+    <div className={cn('bg-surface border p-3', compliant ? 'border-hairline' : 'border-state-warning/20')}>
       <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
           <span className="text-lg">{currentImage?.url ?? '—'}</span>
@@ -120,8 +120,8 @@ export function ImageSetEditor({ images = [], onImagesChange, mockMode = true, e
       <div className="space-y-1">
         <div className="flex items-center gap-2 mb-1">
           <span className="text-ds-micro text-muted">Images ({images.length})</span>
-          <span className={cn("text-ds-micro", compliantCount >= 1 ? "text-emerald-500" : "text-amber-500")}>
-            {compliantCount >= 1 ? "✓ Main compliant" : "⚠ Main needs review"}
+          <span className={cn("text-ds-micro", compliantCount >= 1 ?"text-emerald-500" :"text-amber-500")}>
+            {compliantCount >= 1 ?"✓ Main compliant" :"⚠ Main needs review"}
           </span>
         </div>
         {SLOTS.map((slot) => (
@@ -142,14 +142,14 @@ export function ImageSetEditor({ images = [], onImagesChange, mockMode = true, e
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <ImageUploader slot="main" slotLabel="Main Image" currentImage={getImageForSlot("main")} onImageChange={(i) => handleSlotChange("main", i)} mockMode={mockMode} editable={editable} />
-        {["alt1", "alt2", "alt3"].map((slot) => (
+        {["alt1","alt2","alt3"].map((slot) => (
           <ImageUploader key={slot} slot={slot} slotLabel={SLOT_LABELS[slot]} currentImage={getImageForSlot(slot)} onImageChange={(i) => handleSlotChange(slot, i)} mockMode={mockMode} editable={editable} />
         ))}
       </div>
       <details className="text-ds-micro text-muted">
-        <summary className="cursor-pointer hover:text-strong">More images ({["alt4", "alt5", "alt6", "lifestyle", "packaging"].filter((s) => getImageForSlot(s)).length} added)</summary>
+        <summary className="cursor-pointer hover:text-strong">More images ({["alt4","alt5","alt6","lifestyle","packaging"].filter((s) => getImageForSlot(s)).length} added)</summary>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-2">
-          {["alt4", "alt5", "alt6", "lifestyle", "packaging"].map((slot) => (
+          {["alt4","alt5","alt6","lifestyle","packaging"].map((slot) => (
             <ImageUploader key={slot} slot={slot} slotLabel={SLOT_LABELS[slot]} currentImage={getImageForSlot(slot)} onImageChange={(i) => handleSlotChange(slot, i)} mockMode={mockMode} editable={editable} compact />
           ))}
         </div>

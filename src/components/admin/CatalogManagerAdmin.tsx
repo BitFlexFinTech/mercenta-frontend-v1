@@ -42,7 +42,7 @@ function ProductDetailModal(props: { product: DemoProduct; submission?: ProductS
   const { product, submission, canMutate, onClose } = props;
   const brands = useBrands().data?.data ?? [];
   const bn = brands.find(function(b) { return b.id === product.brandId; })?.profile.businessName ?? product.brandId;
-  const bc = brands.find(function(b) { return b.id === product.brandId; })?.category ?? '';
+  const bc = brands.find(function(b) { return b.id === product.brandId; })?.category ??'';
   const [tab, setTab] = useState('detail');
   const [av, setAv] = useState(product.isAvailable ?? true);
   const [lt, setLt] = useState(product.leadTimeDays ?? 14);
@@ -86,9 +86,9 @@ function ProductDetailModal(props: { product: DemoProduct; submission?: ProductS
       setPushNotice(
         record.refusal
           ? record.refusal
-          : `Reported ${record.quantity} ${record.unitOfMeasure} to the channel (${record.eaches} eaches)${
-              record.simulated ? ' — simulated submission, no live channel call was made' : ''
-            }. ${record.submissionId ?? ''}`.trim()
+          :`Reported ${record.quantity} ${record.unitOfMeasure} to the channel (${record.eaches} eaches)${
+              record.simulated ? ' — simulated submission, no live channel call was made' :''
+            }. ${record.submissionId ??''}`.trim()
       );
     } finally {
       setPushBusy(false);
@@ -106,7 +106,7 @@ function ProductDetailModal(props: { product: DemoProduct; submission?: ProductS
       },
       inventoryActor
     );
-    setInvNotice(res.ok ? `Identifier recorded: ${res.value.asin}` : res.error);
+    setInvNotice(res.ok ?`Identifier recorded: ${res.value.asin}`: res.error);
   }
   // §Phase E5 (G4) — RBAC: catalog MUTATIONS require a full-permission account.
   // The disabled buttons are an affordance; these guards are the enforcement.
@@ -114,14 +114,14 @@ function ProductDetailModal(props: { product: DemoProduct; submission?: ProductS
   function hp() { if (!canMutate) return; updateProductCost(product.sku, ep); setSv('Price updated.'); setTimeout(function() { setSv(null); }, 3000); }
   return (
     <div className='fixed inset-0 z-50 bg-surface-hover backdrop-blur-sm flex items-center justify-center p-4'>
-      <div className='bg-surface-raised border border-hairline rounded-ds-lg w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col'>
+      <div className='bg-surface-raised border border-hairline w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col'>
         <div className='flex items-center justify-between px-5 py-4 border-b border-hairline'>
           <div className='flex items-center gap-3'><Package className='w-5 h-5 text-accent-400' /><div><h2 className='text-sm font-semibold text-strong'>{product.name}</h2><p className='text-ds-micro text-muted font-mono'>{product.sku} · {product.barcode}</p></div></div>
           <button onClick={onClose} className='text-muted hover:text-strong'><X className='w-4 h-4' /></button>
         </div>
         <div className='flex gap-1 px-5 pt-3 border-b border-hairline'>
           {['detail', 'images', 'pricing', 'inventory'].map(function(t) { return (
-            <button key={t} onClick={function() { setTab(t); }} className={cn('px-3 py-1.5 text-ds-label font-medium rounded-t', tab === t ? 'text-strong border-b-2 border-accent-500' : 'text-muted hover:text-strong')}>{t === 'detail' ? 'Details' : t === 'images' ? 'Images (5)' : t === 'pricing' ? 'Pricing' : 'Inventory'}</button>
+            <button key={t} onClick={function() { setTab(t); }} className={cn('px-3 py-1.5 text-ds-label font-medium ', tab === t ? 'text-strong border-b-2 border-accent-500' : 'text-muted hover:text-strong')}>{t === 'detail' ? 'Details' : t === 'images' ? 'Images (5)' : t === 'pricing' ? 'Pricing' : 'Inventory'}</button>
           );})}
         </div>
         <div className='flex-1 overflow-y-auto p-5 space-y-4'>
@@ -141,7 +141,7 @@ function ProductDetailModal(props: { product: DemoProduct; submission?: ProductS
                 <div><span className='text-muted'>Dimensions</span><p className='text-strong font-mono'>{product.length} × {product.width} × {product.height} cm</p></div>
                 <div><span className='text-muted'>Weight</span><p className='text-strong font-mono'>{product.weight} kg</p></div>
                 {product.unitsPerCase != null && (
-                  <div><span className='text-muted'>Units Per Case</span><p className='text-strong font-mono'>{product.unitsPerCase} {product.caseOrderable ? '(orderable)' : ''}</p></div>
+                  <div><span className='text-muted'>Units Per Case</span><p className='text-strong font-mono'>{product.unitsPerCase} {product.caseOrderable ? '(orderable)' :''}</p></div>
                 )}
               </div>
               {/* Availability edit section */}
@@ -150,13 +150,13 @@ function ProductDetailModal(props: { product: DemoProduct; submission?: ProductS
                 <div className='flex items-center gap-4'>
                   <label className='flex items-center gap-2 text-strong'>
                     <input type='checkbox' checked={av} onChange={function(e) { setAv(e.target.checked); }}
-                      className='rounded-ds-sm border-hairline-strong bg-surface accent-[var(--mr-accent)]' />
+                      className='border-hairline-strong bg-surface accent-[var(--mr-accent)]' />
                     Available for new POs
                   </label>
                   <div className='flex items-center gap-2'>
                     <span className='text-muted text-ds-micro'>Lead time:</span>
                     <input type='number' value={lt} min={1} max={90} onChange={function(e) { setLt(parseInt(e.target.value) || 1); }}
-                      className='w-16 bg-surface border border-hairline rounded-ds-sm px-1.5 py-1 text-xs text-strong text-center' /> days
+                      className='w-16 bg-surface border border-hairline px-1.5 py-1 text-xs text-strong text-center' /> days
                   </div>
                   <Button className='text-ds-micro' data-state="catalog-save-availability" disabled={!canMutate}
                     title={canMutate ? undefined : 'View-only staff cannot change product availability'} onClick={ha}>Save Availability</Button>
@@ -174,7 +174,7 @@ function ProductDetailModal(props: { product: DemoProduct; submission?: ProductS
                       const c = evaluateProductCompleteness(product as unknown as Record<string, unknown>);
                       return (
                         <p className={c.complete ? 'text-state-success' : 'text-state-warning'}>
-                          {c.complete ? 'Complete' : `Missing: ${c.missingLabels.join(', ')}`}
+                          {c.complete ? 'Complete' :`Missing: ${c.missingLabels.join(', ')}`}
                         </p>
                       );
                     })()}
@@ -184,9 +184,9 @@ function ProductDetailModal(props: { product: DemoProduct; submission?: ProductS
                     {submission ? (
                       <p className='text-strong'>
                         {SUBMISSION_STATUS_LABELS[submission.status]}
-                        {submission.simulated ? ' (simulated)' : ''} · tracking{' '}
-                        <span className='font-mono'>{submission.submissionId || '—'}</span>
-                        {submission.rejectionReason ? ` — ${submission.rejectionReason}` : ''}
+                        {submission.simulated ? ' (simulated)' :''} · tracking{''}
+                        <span className='font-mono'>{submission.submissionId ||'—'}</span>
+                        {submission.rejectionReason ?`— ${submission.rejectionReason}`:''}
                       </p>
                     ) : (
                       <p className='text-muted'>Not yet submitted</p>
@@ -212,7 +212,7 @@ function ProductDetailModal(props: { product: DemoProduct; submission?: ProductS
               <div>
                 <label className='text-ds-micro text-muted font-medium block mb-1'>Ex-Works Price (GBP)</label>
                 <input type='number' step='0.01' value={ep} onChange={function(e) { setEp(Number(e.target.value)); }}
-                  className='w-full bg-surface border border-hairline rounded-ds-sm px-2.5 py-2 text-sm text-strong' />
+                  className='w-full bg-surface border border-hairline px-2.5 py-2 text-sm text-strong' />
               </div>
               <div className='text-ds-micro text-muted space-y-1'>
                 <p>UK Retail: <span className='font-mono text-strong'>GBP {product.ukRetailPrice.toFixed(2)}</span></p>
@@ -245,8 +245,8 @@ function ProductDetailModal(props: { product: DemoProduct; submission?: ProductS
                     <div className='space-y-0.5 text-strong'>
                       <p className='font-mono'>{inventory.asin}</p>
                       <p className='text-ds-micro text-muted'>
-                        {inventory.asinSource ? ASIN_SOURCE_LABELS[inventory.asinSource] : ''}
-                        {inventory.asinSimulated ? ' (simulated placeholder)' : ''}
+                        {inventory.asinSource ? ASIN_SOURCE_LABELS[inventory.asinSource] :''}
+                        {inventory.asinSimulated ? ' (simulated placeholder)' :''}
                       </p>
                     </div>
                   ) : (
@@ -261,10 +261,10 @@ function ProductDetailModal(props: { product: DemoProduct; submission?: ProductS
                 <div className='flex flex-wrap gap-2'>
                   <input value={overrideAsin} onChange={function(e) { setOverrideAsin(e.target.value); }}
                     placeholder='Identifier (10 alphanumeric)' disabled={!canMutate}
-                    className='bg-surface border border-hairline rounded-ds-sm px-2.5 py-2 text-xs text-strong' />
+                    className='bg-surface border border-hairline px-2.5 py-2 text-xs text-strong' />
                   <input value={overrideReason} onChange={function(e) { setOverrideReason(e.target.value); }}
                     placeholder='Reason (required)' disabled={!canMutate}
-                    className='bg-surface border border-hairline rounded-ds-sm px-2.5 py-2 text-xs text-strong flex-1 min-w-[12rem]' />
+                    className='bg-surface border border-hairline px-2.5 py-2 text-xs text-strong flex-1 min-w-[12rem]' />
                   <Button className='text-xs' data-state="catalog-override-identifier" disabled={!canMutate}
                     title={canMutate ? undefined : 'View-only staff cannot override the identifier'}
                     onClick={handleOverrideAsin}>Record identifier</Button>
@@ -295,7 +295,7 @@ function ProductDetailModal(props: { product: DemoProduct; submission?: ProductS
                     <li key={m.id} className='flex flex-wrap gap-x-3'>
                       <span className='font-mono'>{m.recordedAt.slice(0, 10)}</span>
                       <span>{m.type}</span>
-                      <span className='font-mono'>{m.quantityDelta > 0 ? '+' : ''}{m.quantityDelta}</span>
+                      <span className='font-mono'>{m.quantityDelta > 0 ? '+' :''}{m.quantityDelta}</span>
                       <span className='text-faint'>{m.enteredQuantity} {m.enteredUom} · {m.bucket} · {m.actorId}</span>
                     </li>
                   ); })}
@@ -326,7 +326,7 @@ export function CatalogManagerAdmin() {
   const [selectedProduct, setSelectedProduct] = useState<DemoProduct | null>(null);
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   /* §Sprint 2 — the metric band's drill-downs narrow the SAME list (one source). */
-  const [focus, setFocus] = useState<'all' | 'not_submitted' | 'inactive'>('all');
+  const [focus, setFocus] = useState<'all' |'not_submitted' |'inactive'>('all');
 
   /**
    * §BATCH 7 (Part 4.1a) — DEEP LINK. `/admin/catalog?submission=<id>` opens the
@@ -368,7 +368,7 @@ export function CatalogManagerAdmin() {
   );
 
   const brandName = (id: string) => brands.find(function(b) { return b.id === id; })?.profile.businessName ?? id;
-  const brandCategory = (id: string) => brands.find(function(b) { return b.id === id; })?.category ?? '';
+  const brandCategory = (id: string) => brands.find(function(b) { return b.id === id; })?.category ??'';
 
   // Build a map of brandId → category for quick lookup
   const brandCategoryMap = useMemo(function() {
@@ -404,7 +404,7 @@ export function CatalogManagerAdmin() {
       value: String(products.length),
       size: 'hero',
       tone: 'info',
-      statusText: `${filteredProducts.length} in view`,
+      statusText:`${filteredProducts.length} in view`,
       context: 'Catalogue records across every brand tenant',
       domain: 'catalogue',
       onOpen: function() { setFocus('all'); setCategoryFilter('all'); },
@@ -416,7 +416,7 @@ export function CatalogManagerAdmin() {
       label: 'Owning brands',
       value: String(brands.length),
       tone: 'info',
-      statusText: `${catalogueCategoryCount} categories`,
+      statusText:`${catalogueCategoryCount} categories`,
       context: 'Brands with catalogue records',
       domain: 'compliance',
       onOpen: function() { setFocus('all'); setCategoryFilter('all'); },
@@ -464,13 +464,13 @@ export function CatalogManagerAdmin() {
     { key: 'sku', header: 'SKU', value: function(p: DemoProduct) { return p.sku; } },
     { key: 'brand', header: 'Brand', value: function(p: DemoProduct) { return brandName(p.brandId); } },
     { key: 'category', header: 'Category', value: function(p: DemoProduct) { return brandCategory(p.brandId); } },
-    { key: 'price', header: 'Price', value: function(p: DemoProduct) { return 'GBP ' + p.exWorksPrice.toFixed(2); } },
+    { key: 'price', header: 'Price', value: function(p: DemoProduct) { return'GBP' + p.exWorksPrice.toFixed(2); } },
     { key: 'status', header: 'Status', value: function(p: DemoProduct) { return p.isAvailable !== false ? 'Active' : 'Inactive'; } },
     // §Phase E3 — the product's resulting catalog state (derived, tenant-keyed).
     { key: 'submission', header: 'Submission', value: function(p: DemoProduct) {
         const sub = latestSubmission(p.brandId, p.sku);
-        if (!sub) return 'Not submitted';
-        return SUBMISSION_STATUS_LABELS[sub.status] + (sub.simulated ? ' (sim)' : '');
+        if (!sub) return'Not submitted';
+        return SUBMISSION_STATUS_LABELS[sub.status] + (sub.simulated ? ' (sim)' :'');
       } },
   ];
 
@@ -486,7 +486,7 @@ export function CatalogManagerAdmin() {
               {filteredProducts.length} of {products.length} products
             </span>
             <span className="font-mono text-ds-label text-muted">{brands.length} brands</span>
-            <span className="font-mono text-ds-label text-muted">focus: {focus.replace(/_/g, ' ')}</span>
+            <span className="font-mono text-ds-label text-muted">focus: {focus.replace(/_/g,'')}</span>
           </>
         }
         toolbar={
@@ -494,7 +494,7 @@ export function CatalogManagerAdmin() {
             <Filter className='w-3.5 h-3.5 text-muted mr-1' />
             <button onClick={function() { setCategoryFilter('all'); }}
               data-testid="catalog-cat-all"
-              className={cn('px-2.5 py-1 rounded-ds-md text-ds-label font-medium transition-colors',
+              className={cn('px-2.5 py-1 text-ds-label font-medium transition-colors',
                 categoryFilter === 'all' ? 'bg-accent-500 text-on-accent' : 'bg-tint text-muted hover:text-strong hover:bg-tint'
               )}>
               All ({products.length})
@@ -505,7 +505,7 @@ export function CatalogManagerAdmin() {
               return (
                 <button key={cat} onClick={function() { setCategoryFilter(cat); }}
                   data-testid={`catalog-cat-${cat}`}
-                  className={cn('px-2.5 py-1 rounded-ds-md text-ds-label font-medium transition-colors',
+                  className={cn('px-2.5 py-1 text-ds-label font-medium transition-colors',
                     categoryFilter === cat ? 'bg-accent-500 text-on-accent' : 'bg-tint text-muted hover:text-strong hover:bg-tint'
                   )}>
                   {cat} ({count})
@@ -553,7 +553,7 @@ export function CatalogManagerAdmin() {
           <DataTable
             rows={filteredProducts}
             columns={columns}
-            searchText={function(p) { return p.name + ' ' + p.sku + ' ' + brandName(p.brandId) + ' ' + brandCategory(p.brandId); }}
+            searchText={function(p) { return p.name +'' + p.sku +'' + brandName(p.brandId) +'' + brandCategory(p.brandId); }}
             onRowClick={function(p) { setSelectedProduct(p); }}
             emptyMessage={categoryFilter !== 'all' ? 'No products in this category.' : 'No products match the current filters.'}
             /* §Wave 3 Part 5 — the table owns the loading region, so the

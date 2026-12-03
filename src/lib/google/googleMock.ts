@@ -17,7 +17,7 @@ import type {
   GoogleItem,
   GoogleOpResult,
   GoogleSearchResult,
-} from './googleClient';
+} from'./googleClient';
 
 let seq = 0;
 let writeCount = 0;
@@ -31,21 +31,21 @@ export function resetMockGoogleState(): void {
 
 function mockId(prefix: string): string {
   seq += 1;
-  return `MOCK-GD-${prefix}-${String(1000 + seq)}`;
+  return`MOCK-GD-${prefix}-${String(1000 + seq)}`;
 }
 
 function mockUrl(kind: GoogleItem['kind'], id: string): string {
   const path =
-    kind === 'folder'
-      ? 'drive/folders'
-      : kind === 'sheet'
-        ? 'spreadsheets/d'
-        : kind === 'doc'
-          ? 'document/d'
-          : kind === 'slides'
-            ? 'presentation/d'
-            : 'calendar/events';
-  return `https://mock.google.local/${path}/${id}`;
+    kind ==='folder'
+      ?'drive/folders'
+      : kind ==='sheet'
+        ?'spreadsheets/d'
+        : kind ==='doc'
+          ?'document/d'
+          : kind ==='slides'
+            ?'presentation/d'
+            :'calendar/events';
+  return`https://mock.google.local/${path}/${id}`;
 }
 
 function register(
@@ -57,7 +57,7 @@ function register(
   if (writeCount % 5 === 0) {
     return {
       ok: false,
-      error: 'Simulated Google API error (rate limit) — retry',
+      error:'Simulated Google API error (rate limit) — retry',
       simulated: true,
     };
   }
@@ -84,19 +84,19 @@ export function createMockGoogleClient(): {
 } {
   return {
     async createFolder(input: { name: string; parentId?: string | null }): Promise<GoogleOpResult> {
-      return register('folder', 'drive', input.name);
+      return register('folder','drive', input.name);
     },
     async createSheet(input: { name: string; parentId?: string | null; tabs?: string[] }): Promise<GoogleOpResult> {
-      return register('sheet', 'sheets', input.name);
+      return register('sheet','sheets', input.name);
     },
     async createDoc(input: { name: string; parentId?: string | null; body?: string }): Promise<GoogleOpResult> {
-      return register('doc', 'docs', input.name);
+      return register('doc','docs', input.name);
     },
     async createSlides(input: { name: string; parentId?: string | null }): Promise<GoogleOpResult> {
-      return register('slides', 'slides', input.name);
+      return register('slides','slides', input.name);
     },
     async createCalendarEvent(input: { name: string; date?: string }): Promise<GoogleOpResult> {
-      return register('calendar_event', 'calendar', input.name);
+      return register('calendar_event','calendar', input.name);
     },
     async listDrive(query: { name: string }): Promise<GoogleSearchResult> {
       return {

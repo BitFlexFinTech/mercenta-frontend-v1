@@ -33,10 +33,10 @@ import {
   assertPayoutRail,
   PAYOUT_RAILS,
   type PayoutRail,
-} from '@/config/payouts';
+} from'@/config/payouts';
 
 export interface PayoutClient {
-  readonly mode: 'mock' | 'real';
+  readonly mode:'mock' |'real';
   /** §6 — which rail this client pays through. Absent = pre-M11 Stripe ledger. */
   readonly rail?: PayoutRail;
   /** Creates a transfer to the brand's Connect account. Idempotent by key. */
@@ -57,7 +57,7 @@ export function resetMockPayouts(): void {
 let transferCounter = 0;
 
 export class MockStripePayoutClient implements PayoutClient {
-  readonly mode = 'mock' as const;
+  readonly mode ='mock' as const;
 
   async createTransfer(input: {
     idempotencyKey: string;
@@ -71,10 +71,10 @@ export class MockStripePayoutClient implements PayoutClient {
       return { ok: true, transferId: existing.transferId };
     }
     if (input.amountGbp <= 0) {
-      return { ok: false, error: 'transfer amount must be positive' };
+      return { ok: false, error:'transfer amount must be positive' };
     }
     transferCounter += 1;
-    const transferId = `mock_tr_${String(transferCounter).padStart(6, '0')}`;
+    const transferId =`mock_tr_${String(transferCounter).padStart(6,'0')}`;
     mockTransfers.set(input.idempotencyKey, { transferId, amountGbp: input.amountGbp });
     return { ok: true, transferId };
   }
@@ -96,7 +96,7 @@ export class MockStripePayoutClient implements PayoutClient {
  * This SUPERSEDES the Stripe payout client: Stripe is not a payout rail (§6).
  */
 export class RealPayoutRailClient implements PayoutClient {
-  readonly mode = 'real' as const;
+  readonly mode ='real' as const;
   readonly rail: PayoutRail;
   constructor(
     rail: PayoutRail,
@@ -113,12 +113,12 @@ export class RealPayoutRailClient implements PayoutClient {
     destinationAccountId: string;
   }): Promise<{ ok: boolean; transferId?: string; error?: string }> {
     const res = await this.transport(`${this.edgeFunctionBase}/payouts-transfer`, {
-      method: 'POST',
-      headers: { 'X-Secret-Ref': this.secretRef, 'Idempotency-Key': input.idempotencyKey },
+      method:'POST',
+      headers: {'X-Secret-Ref': this.secretRef,'Idempotency-Key': input.idempotencyKey },
       body: { ...input, rail: this.rail },
     });
     const body = (await res.json()) as { transferId?: string; error?: string };
-    if (!res.ok) return { ok: false, error: body.error ?? `HTTP ${res.status}` };
+    if (!res.ok) return { ok: false, error: body.error ??`HTTP ${res.status}`};
     return { ok: true, transferId: body.transferId };
   }
 }
@@ -132,7 +132,7 @@ export class RealPayoutRailClient implements PayoutClient {
  * A `mock:`-prefixed secret reference can never reach a live transport.
  */
 export class MockPayoutRailClient implements PayoutClient {
-  readonly mode = 'mock' as const;
+  readonly mode ='mock' as const;
   readonly rail: PayoutRail;
   constructor(rail: PayoutRail = DEFAULT_PAYOUT_RAIL) {
     this.rail = rail;
@@ -145,7 +145,7 @@ export class MockPayoutRailClient implements PayoutClient {
   }): Promise<{ ok: boolean; transferId?: string; error?: string }> {
     await new Promise((r) => setTimeout(r, 50));
     if (input.amountGbp <= 0) {
-      return { ok: false, error: 'transfer amount must be positive' };
+      return { ok: false, error:'transfer amount must be positive' };
     }
     const existing = mockTransfers.get(input.idempotencyKey);
     if (existing) {
@@ -153,9 +153,9 @@ export class MockPayoutRailClient implements PayoutClient {
       return { ok: true, transferId: existing.transferId };
     }
     transferCounter += 1;
-    const transferId = `${PAYOUT_RAILS[this.rail].simulationIdPrefix}${String(
+    const transferId =`${PAYOUT_RAILS[this.rail].simulationIdPrefix}${String(
       transferCounter
-    ).padStart(6, '0')}`;
+    ).padStart(6,'0')}`;
     mockTransfers.set(input.idempotencyKey, { transferId, amountGbp: input.amountGbp });
     return { ok: true, transferId };
   }
@@ -165,8 +165,8 @@ export class MockPayoutRailClient implements PayoutClient {
 function defaultPayoutTransport(): import('@/lib/spapi/client').FetchLike {
   return async (url, init) => {
     const res = await fetch(url, {
-      method: init?.method ?? 'GET',
-      headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
+      method: init?.method ??'GET',
+      headers: {'Content-Type':'application/json', ...(init?.headers ?? {}) },
       body: init?.body !== undefined ? JSON.stringify(init.body) : undefined,
     });
     return { ok: res.ok, status: res.status, json: () => res.json() };
@@ -184,7 +184,7 @@ export function createRailPayoutClient(
     secretRef?: string;
     verified?: boolean;
   } | null,
-  edgeFunctionBase = '/functions/v1',
+  edgeFunctionBase ='/functions/v1',
   transport: import('@/lib/spapi/client').FetchLike = defaultPayoutTransport()
 ): PayoutClient {
   const rail = assertPayoutRail(input?.rail ?? DEFAULT_PAYOUT_RAIL);
@@ -202,7 +202,7 @@ export function createRailPayoutClient(
  */
 export function createPayoutClient(
   creds: { secretRef: string; verified: boolean } | null,
-  edgeFunctionBase = '/functions/v1',
+  edgeFunctionBase ='/functions/v1',
   rail: string | null = DEFAULT_PAYOUT_RAIL
 ): PayoutClient {
   return createRailPayoutClient(
@@ -220,8 +220,8 @@ export function createPayoutClient(
  * fee clause silently differ between screens. It is deliberately total: no
  * payout can be computed under an undefined clause.
  */
-export function normalisePayoutTrack(track: string): 'direct_fulfillment' | 'financed' {
-  return track === 'direct_fulfillment' ? 'direct_fulfillment' : 'financed';
+export function normalisePayoutTrack(track: string):'direct_fulfillment' |'financed' {
+  return track ==='direct_fulfillment' ?'direct_fulfillment' :'financed';
 }
 
 /* ── Fee math ────────────────────────────────────────────────────────── */
@@ -263,11 +263,11 @@ export function resolveCommissionRatePct(input: {
 export function computeBrandNetShare(input: {
   poValue: number;
   commissionRatePct: number;
-  fulfillmentTrack: 'direct_fulfillment' | 'financed';
+  fulfillmentTrack:'direct_fulfillment' |'financed';
 }): number {
   const commission = Math.round(((input.poValue * input.commissionRatePct) / 100) * 100) / 100;
   const financedFee =
-    input.fulfillmentTrack === 'financed' ? FINANCED_FULFILMENT_FEE_PLACEHOLDER_GBP : 0;
+    input.fulfillmentTrack ==='financed' ? FINANCED_FULFILMENT_FEE_PLACEHOLDER_GBP : 0;
   return Math.round((input.poValue - commission - financedFee) * 100) / 100;
 }
 
@@ -278,7 +278,7 @@ export interface SettleableCommission {
   brandId: string;
   poValue: number;
   commissionRate: number;
-  status: 'accrued' | 'invoiced' | 'paid';
+  status:'accrued' |'invoiced' |'paid';
 }
 
 export interface SettlementResult {
@@ -297,14 +297,14 @@ export interface SettlementResult {
 export async function settleCommission(
   commission: SettleableCommission,
   opts: {
-    fulfillmentTrack: 'direct_fulfillment' | 'financed';
+    fulfillmentTrack:'direct_fulfillment' |'financed';
     destinationAccountId: string;
     client: PayoutClient;
     markPaid: (commissionId: string, transferId: string) => Promise<void>;
   }
 ): Promise<SettlementResult> {
-  if (commission.status === 'paid') {
-    return { ok: false, error: `commission ${commission.id} is already paid — refusing double payout` };
+  if (commission.status ==='paid') {
+    return { ok: false, error:`commission ${commission.id} is already paid — refusing double payout`};
   }
   const netShareGbp = computeBrandNetShare({
     poValue: commission.poValue,
@@ -312,12 +312,12 @@ export async function settleCommission(
     fulfillmentTrack: opts.fulfillmentTrack,
   });
   const result = await opts.client.createTransfer({
-    idempotencyKey: `comm_${commission.id}`,
+    idempotencyKey:`comm_${commission.id}`,
     amountGbp: netShareGbp,
     destinationAccountId: opts.destinationAccountId,
   });
   if (!result.ok) {
-    return { ok: false, error: result.error ?? 'transfer failed — commission left unpaid' };
+    return { ok: false, error: result.error ??'transfer failed — commission left unpaid' };
   }
   await opts.markPaid(commission.id, result.transferId!);
   return { ok: true, transferId: result.transferId, netShareGbp };

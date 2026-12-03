@@ -27,18 +27,18 @@
  * below REFUSE to load at all in that case (fail closed) — and the resolver refuses
  * it again at runtime.
  */
-import { KB_ARTICLES } from '@/data/knowledgeBase';
-import { TOUR_REGISTRY } from '@/config/tours/tourDefinitions';
+import { KB_ARTICLES } from'@/data/knowledgeBase';
+import { TOUR_REGISTRY } from'@/config/tours/tourDefinitions';
 
 /* ── 1. The real screens the explanations attach to ──────────────────────── */
 
 export type ContextualScreenId =
-  | 'product-catalog'
-  | 'purchase-orders'
-  | 'logistics'
-  | 'compliance'
-  | 'billing'
-  | 'settings';
+  |'product-catalog'
+  |'purchase-orders'
+  |'logistics'
+  |'compliance'
+  |'billing'
+  |'settings';
 
 export interface ContextualScreenDefinition {
   id: ContextualScreenId;
@@ -52,12 +52,12 @@ export interface ContextualScreenDefinition {
 }
 
 export const CONTEXTUAL_SCREENS: Record<ContextualScreenId, ContextualScreenDefinition> = {
-  'product-catalog': { id: 'product-catalog', label: 'Product catalogue', tourId: 'catalog' },
-  'purchase-orders': { id: 'purchase-orders', label: 'Purchase orders', tourId: 'po-acknowledgment' },
-  logistics: { id: 'logistics', label: 'Logistics Hub', tourId: 'shipping' },
-  compliance: { id: 'compliance', label: 'Compliance', tourId: 'compliance' },
-  billing: { id: 'billing', label: 'Billing & deductions', tourId: 'deductions' },
-  settings: { id: 'settings', label: 'Settings & team', tourId: 'team-management' },
+  'product-catalog': { id:'product-catalog', label:'Product catalogue', tourId:'catalog' },
+  'purchase-orders': { id:'purchase-orders', label:'Purchase orders', tourId:'po-acknowledgment' },
+  logistics: { id:'logistics', label:'Logistics Hub', tourId:'shipping' },
+  compliance: { id:'compliance', label:'Compliance', tourId:'compliance' },
+  billing: { id:'billing', label:'Billing & deductions', tourId:'deductions' },
+  settings: { id:'settings', label:'Settings & team', tourId:'team-management' },
 };
 
 export const CONTEXTUAL_SCREEN_ORDER: readonly ContextualScreenId[] = [
@@ -86,88 +86,88 @@ export interface ContextualExplanation {
 
 export const CONTEXTUAL_EXPLANATIONS: readonly ContextualExplanation[] = [
   {
-    key: 'product.ean',
-    screen: 'product-catalog',
-    label: 'EAN / barcode',
-    why: 'The retail channel identifies each product by its barcode, so a catalogue entry without one cannot be listed. It must match the barcode physically printed on your packaging.',
-    articleId: 'kb-catalog',
+    key:'product.ean',
+    screen:'product-catalog',
+    label:'EAN / barcode',
+    why:'The retail channel identifies each product by its barcode, so a catalogue entry without one cannot be listed. It must match the barcode physically printed on your packaging.',
+    articleId:'kb-catalog',
   },
   {
-    key: 'product.commodityCode',
-    screen: 'product-catalog',
-    label: 'Commodity (HS) code',
-    why: 'The commodity code tells customs what the goods are. It is needed to clear an international shipment and to work out the duty treatment, so it is captured once on the product.',
-    articleId: 'kb-catalog',
+    key:'product.commodityCode',
+    screen:'product-catalog',
+    label:'Commodity (HS) code',
+    why:'The commodity code tells customs what the goods are. It is needed to clear an international shipment and to work out the duty treatment, so it is captured once on the product.',
+    articleId:'kb-catalog',
   },
   {
-    key: 'product.exWorksPrice',
-    screen: 'product-catalog',
-    label: 'Ex-works price',
-    why: 'The ex-works price is what your product costs at your premises, before carriage. Mercenta uses it as the basis of your commercial terms, so it has to be stated on the product.',
-    articleId: 'kb-catalog',
+    key:'product.exWorksPrice',
+    screen:'product-catalog',
+    label:'Ex-works price',
+    why:'The ex-works price is what your product costs at your premises, before carriage. Mercenta uses it as the basis of your commercial terms, so it has to be stated on the product.',
+    articleId:'kb-catalog',
   },
   {
-    key: 'product.casePack',
-    screen: 'product-catalog',
-    label: 'Case-pack quantity',
-    why: 'The case-pack quantity is how many units are in one carton. It has to be exact because it drives how a purchase order is split into shippable cartons.',
-    articleId: 'kb-catalog',
+    key:'product.casePack',
+    screen:'product-catalog',
+    label:'Case-pack quantity',
+    why:'The case-pack quantity is how many units are in one carton. It has to be exact because it drives how a purchase order is split into shippable cartons.',
+    articleId:'kb-catalog',
   },
   {
-    key: 'po.acknowledgedQuantity',
-    screen: 'purchase-orders',
-    label: 'Acknowledged quantity',
-    why: 'Acknowledging tells Mercenta, line by line, exactly what you can actually supply. Mercenta passes the outcome to the retail channel, so you acknowledge at or below the ordered quantity — never above.',
-    articleId: 'kb-purchase-orders',
+    key:'po.acknowledgedQuantity',
+    screen:'purchase-orders',
+    label:'Acknowledged quantity',
+    why:'Acknowledging tells Mercenta, line by line, exactly what you can actually supply. Mercenta passes the outcome to the retail channel, so you acknowledge at or below the ordered quantity — never above.',
+    articleId:'kb-purchase-orders',
   },
   {
-    key: 'po.rejectionReason',
-    screen: 'purchase-orders',
-    label: 'Rejection reason',
-    why: 'When you cannot supply a line, the reason records why. It gives Mercenta what it needs to handle the line with the retail channel, so the outcome is explained rather than silent.',
-    articleId: 'kb-purchase-orders',
+    key:'po.rejectionReason',
+    screen:'purchase-orders',
+    label:'Rejection reason',
+    why:'When you cannot supply a line, the reason records why. It gives Mercenta what it needs to handle the line with the retail channel, so the outcome is explained rather than silent.',
+    articleId:'kb-purchase-orders',
   },
   {
-    key: 'po.unitPrice',
-    screen: 'purchase-orders',
-    label: 'PO unit price',
-    why: 'The purchase order carries the price the retail channel is ordering at. You acknowledge at that price or below; a higher acknowledgement would be refused.',
-    articleId: 'kb-purchase-orders',
+    key:'po.unitPrice',
+    screen:'purchase-orders',
+    label:'PO unit price',
+    why:'The purchase order carries the price the retail channel is ordering at. You acknowledge at that price or below; a higher acknowledgement would be refused.',
+    articleId:'kb-purchase-orders',
   },
   {
-    key: 'shipment.cartonCount',
-    screen: 'logistics',
-    label: 'Carton count',
-    why: 'The carton count is what the carrier is told to collect. It must match what you actually seal, because the shipment information Mercenta files has to describe the real consignment.',
-    articleId: 'kb-shipments',
+    key:'shipment.cartonCount',
+    screen:'logistics',
+    label:'Carton count',
+    why:'The carton count is what the carrier is told to collect. It must match what you actually seal, because the shipment information Mercenta files has to describe the real consignment.',
+    articleId:'kb-shipments',
   },
   {
-    key: 'shipment.lotExpiry',
-    screen: 'logistics',
-    label: 'Lot number / expiry date',
-    why: 'For regulated products, the retail channel requires the lot number and expiry date on the shipment. They belong to the physical goods, so they are captured against the consignment.',
-    articleId: 'kb-shipments',
+    key:'shipment.lotExpiry',
+    screen:'logistics',
+    label:'Lot number / expiry date',
+    why:'For regulated products, the retail channel requires the lot number and expiry date on the shipment. They belong to the physical goods, so they are captured against the consignment.',
+    articleId:'kb-shipments',
   },
   {
-    key: 'compliance.documentReference',
-    screen: 'compliance',
-    label: 'Document reference / expiry',
-    why: 'Compliance is a hard gate: a product cannot be listed until every applicable required document is present and approved. The reference and expiry let Mercenta verify the document and know when it lapses.',
-    articleId: 'kb-compliance',
+    key:'compliance.documentReference',
+    screen:'compliance',
+    label:'Document reference / expiry',
+    why:'Compliance is a hard gate: a product cannot be listed until every applicable required document is present and approved. The reference and expiry let Mercenta verify the document and know when it lapses.',
+    articleId:'kb-compliance',
   },
   {
-    key: 'deduction.disputeEvidence',
-    screen: 'billing',
-    label: 'Dispute evidence',
-    why: 'A deduction reduces what Mercenta is paid. To dispute one, the evidence that supports your position has to be attached, so the dispute is decided on the record rather than on assertion.',
-    articleId: 'kb-guidance',
+    key:'deduction.disputeEvidence',
+    screen:'billing',
+    label:'Dispute evidence',
+    why:'A deduction reduces what Mercenta is paid. To dispute one, the evidence that supports your position has to be attached, so the dispute is decided on the record rather than on assertion.',
+    articleId:'kb-guidance',
   },
   {
-    key: 'settings.bankDetails',
-    screen: 'settings',
-    label: 'Bank details (payee)',
-    why: 'Payouts are made to the account you nominate, and only after Mercenta approves the payout. The details are held in Settings so the payee is under your control.',
-    articleId: 'kb-guidance',
+    key:'settings.bankDetails',
+    screen:'settings',
+    label:'Bank details (payee)',
+    why:'Payouts are made to the account you nominate, and only after Mercenta approves the payout. The details are held in Settings so the payee is under your control.',
+    articleId:'kb-guidance',
   },
 ];
 
@@ -188,7 +188,7 @@ export const CONTEXTUAL_EDUCATION_REFUSALS = {
 } as const;
 
 export const CONTEXTUAL_EDUCATION_BASIS =
-  'Each real field on a real screen carries a short "why do we need this?" explanation that LINKS to the canonical Knowledge Base article which teaches it and to the canonical guided tour of that screen — the help text is never duplicated.';
+  'Each real field on a real screen carries a short"why do we need this?" explanation that LINKS to the canonical Knowledge Base article which teaches it and to the canonical guided tour of that screen — the help text is never duplicated.';
 
 export const CONTEXTUAL_EDUCATION_DISCLAIMER =
   'Contextual education only explains a field; it never changes a brand’s commercial model, compliance or settlement, and it is deterministic — no AI, no clock.';
@@ -212,7 +212,7 @@ if (CONTEXTUAL_EXPLANATIONS.length === 0) {
   const articleIds = new Set(KB_ARTICLES.map((a) => a.id));
   for (const e of CONTEXTUAL_EXPLANATIONS) {
     if (!articleIds.has(e.articleId)) {
-      throw new Error(`[contextualEducation] field "${e.key}" points at a missing Knowledge Base article "${e.articleId}"`);
+      throw new Error(`[contextualEducation] field"${e.key}" points at a missing Knowledge Base article"${e.articleId}"`);
     }
   }
 }
@@ -221,15 +221,15 @@ if (CONTEXTUAL_EXPLANATIONS.length === 0) {
   for (const id of CONTEXTUAL_SCREEN_ORDER) {
     const screen = CONTEXTUAL_SCREENS[id];
     if (!screen) {
-      throw new Error(`[contextualEducation] screen "${id}" is not declared`);
+      throw new Error(`[contextualEducation] screen"${id}" is not declared`);
     }
     if (screen.tourId !== null && !TOUR_REGISTRY[screen.tourId]) {
-      throw new Error(`[contextualEducation] screen "${id}" points at a missing tour "${screen.tourId}"`);
+      throw new Error(`[contextualEducation] screen"${id}" points at a missing tour"${screen.tourId}"`);
     }
   }
   for (const e of CONTEXTUAL_EXPLANATIONS) {
     if (!declaredScreens.has(e.screen)) {
-      throw new Error(`[contextualEducation] field "${e.key}" attaches to an unknown screen "${e.screen}"`);
+      throw new Error(`[contextualEducation] field"${e.key}" attaches to an unknown screen"${e.screen}"`);
     }
   }
 }

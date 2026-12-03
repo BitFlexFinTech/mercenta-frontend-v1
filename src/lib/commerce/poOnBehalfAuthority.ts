@@ -29,13 +29,13 @@
 import {
   PO_DECISION_AUTHORISATION_LABELS,
   PO_ON_BEHALF_AUTHORITY_RULE_TEXT,
-} from '@/config/purchaseOrders';
-import { poAcknowledgementWindow } from '@/lib/commerce/poAcknowledgementWindow';
-import type { PoDecisionAuthorisationState, PurchaseOrder } from '@/types';
+} from'@/config/purchaseOrders';
+import { poAcknowledgementWindow } from'@/lib/commerce/poAcknowledgementWindow';
+import type { PoDecisionAuthorisationState, PurchaseOrder } from'@/types';
 
 export interface PoOnBehalfAuthority {
   /** `granted` · `withdrawn`, or `none` when the record carries no authorisation at all. */
-  state: PoDecisionAuthorisationState | 'none';
+  state: PoDecisionAuthorisationState |'none';
   /** TRUE only while the brand's authorisation is in force. */
   authorised: boolean;
   authorisedBy: string | null;
@@ -47,7 +47,7 @@ export interface PoOnBehalfAuthority {
   /** TRUE past the channel's 24-hour limit, where only a rejection is valid. */
   pastLimit: boolean;
   /** What Mercenta may record for this brand right now. */
-  permitted: 'any_decision' | 'rejection_only' | 'nothing';
+  permitted:'any_decision' |'rejection_only' |'nothing';
   /** The instant the channel's limit falls, when the window is readable. */
   limitAt: string | null;
   /** The ONE statement of the position (the rule is quoted separately from its owner). */
@@ -63,34 +63,34 @@ export function poOnBehalfAuthority(
   now: Date | string | number = new Date()
 ): PoOnBehalfAuthority {
   const record = po.decisionAuthorisation ?? null;
-  const state: PoDecisionAuthorisationState | 'none' = record ? record.state : 'none';
-  const authorised = state === 'granted';
+  const state: PoDecisionAuthorisationState |'none' = record ? record.state :'none';
+  const authorised = state ==='granted';
 
   const window = poAcknowledgementWindow(po, now);
   const closingWindow = window.onBehalfAvailable;
-  const pastLimit = window.channelState === 'new' && window.mustReject;
+  const pastLimit = window.channelState ==='new' && window.mustReject;
 
   const permitted: PoOnBehalfAuthority['permitted'] = authorised
-    ? 'any_decision'
+    ?'any_decision'
     : closingWindow || pastLimit
-      ? 'rejection_only'
-      : 'nothing';
+      ?'rejection_only'
+      :'nothing';
 
-  const limitOn = window.deadline?.slice(0, 10) ?? 'record';
+  const limitOn = window.deadline?.slice(0, 10) ??'record';
 
   const statement = authorised
-    ? `The brand has authorised Mercenta to decide this order${
+    ?`The brand has authorised Mercenta to decide this order${
         record
-          ? ` (recorded by ${record.recordedBy} on ${record.grantedAt.slice(0, 10)}: “${record.note}”)`
-          : ''
+          ?`(recorded by ${record.recordedBy} on ${record.grantedAt.slice(0, 10)}: “${record.note}”)`
+          :''
       }. Mercenta may record any decision for it.`
-    : state === 'withdrawn'
-      ? `The brand WITHDREW its authorisation for this order${
-          record?.withdrawnAt ? ` on ${record.withdrawnAt.slice(0, 10)}` : ''
+    : state ==='withdrawn'
+      ?`The brand WITHDREW its authorisation for this order${
+          record?.withdrawnAt ?`on ${record.withdrawnAt.slice(0, 10)}`:''
         }, so Mercenta may act only inside the closing window to record the rejection the channel requires.`
       : closingWindow || pastLimit
-        ? `No authorisation is recorded for this order, and the retail channel's limit (${limitOn}) is imminent or has passed, so Mercenta may record ONLY the rejection the channel requires — never an acceptance.`
-        : `No authorisation is recorded for this order and the retail channel's limit is not imminent (${limitOn}), so Mercenta may not decide this order for the brand. Ask the brand to decide, or to authorise Mercenta.`;
+        ?`No authorisation is recorded for this order, and the retail channel's limit (${limitOn}) is imminent or has passed, so Mercenta may record ONLY the rejection the channel requires — never an acceptance.`
+        :`No authorisation is recorded for this order and the retail channel's limit is not imminent (${limitOn}), so Mercenta may not decide this order for the brand. Ask the brand to decide, or to authorise Mercenta.`;
 
   return {
     state,
@@ -104,7 +104,7 @@ export function poOnBehalfAuthority(
     limitAt: window.deadline,
     statement,
     stateLabel:
-      state === 'none' ? 'no authorisation on record' : PO_DECISION_AUTHORISATION_LABELS[state],
+      state ==='none' ?'no authorisation on record' : PO_DECISION_AUTHORISATION_LABELS[state],
     ruleText: PO_ON_BEHALF_AUTHORITY_RULE_TEXT,
   };
 }
@@ -127,18 +127,18 @@ export function onBehalfDecisionRefusal(
   if (!actorStaffId) return null;
 
   const authority = poOnBehalfAuthority(po, now);
-  if (authority.permitted === 'any_decision') return null;
-  if (authority.permitted === 'rejection_only' && allLinesRejected) return null;
+  if (authority.permitted ==='any_decision') return null;
+  if (authority.permitted ==='rejection_only' && allLinesRejected) return null;
 
-  if (authority.permitted === 'rejection_only') {
+  if (authority.permitted ==='rejection_only') {
     return (
-      `PO ${po.poNumber}: Mercenta may act for this brand without an authorisation ONLY to submit the rejection ` +
+      `PO ${po.poNumber}: Mercenta may act for this brand without an authorisation ONLY to submit the rejection`+
       `the retail channel requires, and this submission is not that. ${PO_ON_BEHALF_AUTHORITY_RULE_TEXT}`
     );
   }
   return (
-    `PO ${po.poNumber}: Mercenta has NO authorisation from the brand to decide this order, and the retail ` +
-    `channel's limit (${authority.limitAt?.slice(0, 10) ?? 'unreadable'}) is not yet imminent. ` +
+    `PO ${po.poNumber}: Mercenta has NO authorisation from the brand to decide this order, and the retail`+
+    `channel's limit (${authority.limitAt?.slice(0, 10) ??'unreadable'}) is not yet imminent.`+
     `${PO_ON_BEHALF_AUTHORITY_RULE_TEXT}`
   );
 }

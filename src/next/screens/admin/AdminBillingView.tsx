@@ -174,7 +174,7 @@ export function AdminBillingView({
                 {brands.map((b) => (
                   <div
                     key={b.brandId}
-                    className="border border-zinc-200 bg-white rounded-md flex flex-col justify-between"
+                    className="border border-zinc-200 bg-white flex flex-col justify-between"
                   >
                     <div className="px-4 py-3 border-b border-zinc-200 flex items-center justify-between gap-2">
                       <span className="text-[14px] font-semibold text-zinc-950 truncate">
@@ -254,7 +254,7 @@ export function AdminBillingView({
                           type="button"
                           disabled={empty}
                           onClick={() => onSelectStatement(b.remittance)}
-                          className="text-[12px] font-medium text-[#C2410C] hover:underline disabled:opacity-40"
+                          className="text-[12px] font-medium text-[#FF6A00] hover:underline disabled:opacity-40"
                         >
                           View statement
                         </button>
@@ -314,7 +314,7 @@ export function AdminBillingView({
       >
         {selectedStatement && (
           <div className="space-y-5 text-[13px]">
-            <dl className="grid grid-cols-2 gap-3 border border-zinc-200 rounded p-4 bg-zinc-50">
+            <dl className="grid grid-cols-2 gap-3 border border-zinc-200 p-4 bg-zinc-50">
               <div>
                 <dt className="text-[11px] uppercase text-zinc-500">Gross PO value</dt>
                 <dd className="font-mono font-medium text-zinc-950">
@@ -343,7 +343,7 @@ export function AdminBillingView({
 
             <div className="space-y-2">
               <h3 className="font-semibold text-zinc-950">Settled PO breakdown</h3>
-              <ul className="divide-y divide-zinc-200 border border-zinc-200 rounded">
+              <ul className="divide-y divide-zinc-200 border border-zinc-200 ">
                 {selectedStatement.lines.map((line) => (
                   <li key={line.poNumber} className="p-3 space-y-1">
                     <div className="flex justify-between font-mono text-[12px]">

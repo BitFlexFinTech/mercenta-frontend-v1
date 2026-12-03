@@ -31,13 +31,13 @@
  * PURE vs IMPURE: `mapClaimsToSession` is PURE (no network, no clock, no
  * randomness) so `scripts/validate-real-auth.mjs` can drive it exactly.
  */
-import type { SessionRole } from '@/types';
-import { tierForRole, type DemoSession } from '@/lib/auth/rbac';
-import { isSupabaseConfigured, supabase } from '@/lib/supabase';
-import { isLiveEnvironment } from '@/config/environment';
+import type { SessionRole } from'@/types';
+import { tierForRole, type DemoSession } from'@/lib/auth/rbac';
+import { isSupabaseConfigured, supabase } from'@/lib/supabase';
+import { isLiveEnvironment } from'@/config/environment';
 
 /** The server's role vocabulary — the authority, not a parallel invention. */
-export type PlatformClaimRole = 'super_admin' | 'admin_staff' | 'brand';
+export type PlatformClaimRole ='super_admin' |'admin_staff' |'brand';
 
 export interface PlatformClaims {
   role: PlatformClaimRole;
@@ -46,14 +46,14 @@ export interface PlatformClaims {
 
 /** The role a claim maps to on the frontend. Unknown → the LEAST privilege. */
 export function roleForClaim(claimRole: string | null | undefined): SessionRole {
-  switch (String(claimRole ?? '').trim().toLowerCase()) {
-    case 'super_admin':
-      return 'Super Admin';
-    case 'admin_staff':
-      return 'Mercenta Admin';
+  switch (String(claimRole ??'').trim().toLowerCase()) {
+    case'super_admin':
+      return'Super Admin';
+    case'admin_staff':
+      return'Mercenta Admin';
     default:
       /* Fail closed: an unrecognised claim is a BRAND, never staff. */
-      return 'Brand Partner';
+      return'Brand Partner';
   }
 }
 
@@ -71,8 +71,8 @@ export function mapClaimsToSession(claims: PlatformClaims): DemoSession | null {
   const role = roleForClaim(claims.role);
   const tier = tierForRole(role);
 
-  if (tier === 'brand') {
-    const tenantId = (claims.tenantId ?? '').trim();
+  if (tier ==='brand') {
+    const tenantId = (claims.tenantId ??'').trim();
     if (!tenantId) return null;
     return { tier, role, tenantId };
   }
@@ -87,8 +87,8 @@ export function claimsFromUser(user: {
   const meta = user?.app_metadata ?? {};
   const rawTenant = meta.tenant_id;
   return {
-    role: String(meta.role ?? '').trim().toLowerCase() as PlatformClaimRole,
-    tenantId: typeof rawTenant === 'string' && rawTenant.trim() ? rawTenant.trim() : null,
+    role: String(meta.role ??'').trim().toLowerCase() as PlatformClaimRole,
+    tenantId: typeof rawTenant ==='string' && rawTenant.trim() ? rawTenant.trim() : null,
   };
 }
 
@@ -121,11 +121,11 @@ export async function signInWithCredentials(
   password: string
 ): Promise<CredentialSignInResult> {
   if (!supabase) {
-    return { ok: false, error: 'This platform is not configured for sign-in yet.' };
+    return { ok: false, error:'This platform is not configured for sign-in yet.' };
   }
   const address = email.trim();
   if (!address || !password) {
-    return { ok: false, error: 'Enter your email address and password.' };
+    return { ok: false, error:'Enter your email address and password.' };
   }
 
   const { data, error } = await supabase.auth.signInWithPassword({
@@ -134,7 +134,7 @@ export async function signInWithCredentials(
   });
 
   if (error || !data.user) {
-    return { ok: false, error: 'Those sign-in details were not recognised.' };
+    return { ok: false, error:'Those sign-in details were not recognised.' };
   }
 
   const session = mapClaimsToSession(claimsFromUser(data.user));

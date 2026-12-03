@@ -48,9 +48,9 @@ import {
 } from 'lucide-react';
 
 type SettingsTab =
-  | 'bank' | 'login' | 'permissions' | 'outages' | 'returns_addr'
-  | 'compliance' | 'notifications' | 'contacts' | 'agreements' | 'tours'
-  | 'commercial';
+  |'bank' |'login' |'permissions' |'outages' |'returns_addr'
+  |'compliance' |'notifications' |'contacts' |'agreements' |'tours'
+  |'commercial';
 
 const SETTINGS_TABS: { id: SettingsTab; label: string; icon: typeof Landmark }[] = [
   { id: 'bank', label: 'Bank Information', icon: Landmark },
@@ -135,8 +135,8 @@ function BankSection({ brandId }: { brandId: string }) {
     { key: 'bankName', label: 'Bank Name', value: bankInfo.bankName },
     { key: 'accountNumber', label: 'Account Number', value: bankInfo.accountNumber },
     { key: 'sortCode', label: 'Sort Code', value: bankInfo.sortCode },
-    { key: 'iban', label: 'IBAN', value: bankInfo.iban ?? '' },
-    { key: 'bic', label: 'BIC', value: bankInfo.bic ?? '' },
+    { key: 'iban', label: 'IBAN', value: bankInfo.iban ??'' },
+    { key: 'bic', label: 'BIC', value: bankInfo.bic ??'' },
   ];
 
   const handleRequest = (key: keyof BrandBankInfo, currentValue: string) => {
@@ -156,20 +156,20 @@ function BankSection({ brandId }: { brandId: string }) {
     <Card title={`Bank Information — ${bankInfo.currency}`}>
       <div className="space-y-2">
         {bankInfo.status === 'pending_approval' && bankInfo.requestedChange && (
-          <div className="bg-state-warning/10 border border-state-warning/20 rounded-ds-md p-2 text-ds-label text-state-warning mb-2">
+          <div className="bg-state-warning/10 border border-state-warning/20 p-2 text-ds-label text-state-warning mb-2">
             Pending approval: {bankInfo.requestedChange.field} → {bankInfo.requestedChange.requestedValue}
           </div>
         )}
         {fields.map(({ key, label, value }) => (
           <div key={key} className="flex items-center gap-2 border-b border-hairline pb-2">
             <span className="text-ds-label text-muted w-28 flex-shrink-0">{label}</span>
-            <span className="text-ds-label text-strong font-mono flex-1">{value || '—'}</span>
+            <span className="text-ds-label text-strong font-mono flex-1">{value ||'—'}</span>
             <input
-              value={requested[key] ?? ''}
+              value={requested[key] ??''}
               onChange={(e) => updateField(key, e.target.value)}
               placeholder="New value..."
               aria-label={`New value for ${label}`}
-              className="w-28 bg-surface border border-hairline rounded-ds-sm px-1.5 py-0.5 text-ds-micro text-strong"
+              className="w-28 bg-surface border border-hairline px-1.5 py-0.5 text-ds-micro text-strong"
             />
           </div>
         ))}
@@ -178,7 +178,7 @@ function BankSection({ brandId }: { brandId: string }) {
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             placeholder="Reason for change..."
-            className="flex-1 bg-surface border border-hairline rounded-ds-sm px-2 py-1 text-ds-micro"
+            className="flex-1 bg-surface border border-hairline px-2 py-1 text-ds-micro"
           />
           <Button className="text-ds-micro" onClick={() => {
             const active = fields.find((f) => requested[f.key]?.trim());
@@ -199,16 +199,16 @@ function LoginSection() {
       {/*
         §P3 — THE SECURITY CONTROLS NOW TELL THE TRUTH (defect FIXED at source).
 
-        Two `<Button>`s stood here — "Change Password" and "Enable 2FA" — with NO
+        Two`<Button>`s stood here —"Change Password" and"Enable 2FA" — with NO
         handler: they rendered the look of an account-security action and did
         nothing when clicked. Mercenta holds no password or 2FA of its own: brand
         and operator sign-in is role-based (the one-click login), and external
         services connect by OAuth, which never hands Mercenta a password
-        (`src/config/google.ts`, the integrations registry). A "change password"
-        control therefore cannot honestly exist. Per P3 — "if it is unavailable,
+        (`src/config/google.ts`, the integrations registry). A"change password"
+        control therefore cannot honestly exist. Per P3 —"if it is unavailable,
         it says why instead of silently doing nothing" — the two false controls
-        are replaced by the plain fact. `npm run validate:ui-wiring` fails if a
-        control labelled "Change Password" or "Enable 2FA" ever returns.
+        are replaced by the plain fact.`npm run validate:ui-wiring`fails if a
+        control labelled"Change Password" or"Enable 2FA" ever returns.
       */}
       <div className="space-y-3 text-xs text-strong">
         <div className="flex items-center justify-between border-b border-hairline pb-2">
@@ -232,12 +232,12 @@ function PermissionsSection({ brandId }: { brandId: string }) {
   const [_version, setVersion] = useState(0);
   const members = demoTeamMembers.filter((m) => m.brandId === brandId);
   const [showInvite, setShowInvite] = useState(false);
-  const [invite, setInvite] = useState({ name: '', email: '', role: 'Owner' as BrandPermissionRole });
+  const [invite, setInvite] = useState({ name:'', email:'', role: 'Owner' as BrandPermissionRole });
 
   const handleInvite = () => {
     if (!invite.name.trim() || !invite.email.trim()) return;
     addTeamMember({
-      id: `tm-${Date.now()}`,
+      id:`tm-${Date.now()}`,
       brandId,
       name: invite.name.trim(),
       email: invite.email.trim(),
@@ -245,7 +245,7 @@ function PermissionsSection({ brandId }: { brandId: string }) {
       active: true,
       invitedAt: new Date().toISOString(),
     });
-    setInvite({ name: '', email: '', role: 'Owner' });
+    setInvite({ name:'', email:'', role: 'Owner' });
     setShowInvite(false);
     setVersion((v) => v + 1);
   };
@@ -282,7 +282,7 @@ function PermissionsSection({ brandId }: { brandId: string }) {
           <Input label="Name" value={invite.name} onChange={(e) => setInvite({ ...invite, name: e.target.value })} />
           <Input label="Email" value={invite.email} onChange={(e) => setInvite({ ...invite, email: e.target.value })} />
           <select value={invite.role} onChange={(e) => setInvite({ ...invite, role: e.target.value as BrandPermissionRole })}
-            className="w-full bg-surface border border-hairline rounded-ds-sm px-2 py-1 text-xs text-strong">
+            className="w-full bg-surface border border-hairline px-2 py-1 text-xs text-strong">
             <option value="Owner">Owner</option><option value="Shipping">Shipping</option><option value="Accounts">Accounts</option><option value="Compliance">Compliance</option>
           </select>
           <div className="flex gap-2">
@@ -303,12 +303,12 @@ function OutagesSection({ brandId }: { brandId: string }) {
   const [_version, setVersion] = useState(0);
   const outages = demoPoOutages.filter((o) => o.brandId === brandId);
   const [showNew, setShowNew] = useState(false);
-  const [form, setForm] = useState({ startDate: '', endDate: '', reason: '' });
+  const [form, setForm] = useState({ startDate:'', endDate:'', reason:'' });
 
   const handleAdd = () => {
     if (!form.startDate || !form.endDate || !form.reason.trim()) return;
     addPoOutage({ brandId, ...form, reason: form.reason.trim(), status: 'active' });
-    setForm({ startDate: '', endDate: '', reason: '' });
+    setForm({ startDate:'', endDate:'', reason:'' });
     setShowNew(false);
     setVersion((v) => v + 1);
   };
@@ -363,14 +363,14 @@ function ReturnAddrSection({ brandId }: { brandId: string }) {
   const addrs = demoReturnAddresses.filter((a) => a.brandId === brandId);
   const [showNew, setShowNew] = useState(false);
   const [form, setForm] = useState({
-    brandId, label: '', companyName: '', addressLine1: '', addressLine2: '',
-    city: '', postalCode: '', country: 'United Kingdom', contactName: '', contactPhone: '', isDefault: false,
+    brandId, label:'', companyName:'', addressLine1:'', addressLine2:'',
+    city:'', postalCode:'', country: 'United Kingdom', contactName:'', contactPhone:'', isDefault: false,
   });
 
   const handleAdd = () => {
     if (!form.label.trim() || !form.addressLine1.trim()) return;
     addReturnAddress({ ...form, brandId });
-    setForm({ ...form, brandId, label: '', companyName: '', addressLine1: '', addressLine2: '', city: '', postalCode: '', contactName: '', contactPhone: '' });
+    setForm({ ...form, brandId, label:'', companyName:'', addressLine1:'', addressLine2:'', city:'', postalCode:'', contactName:'', contactPhone:'' });
     setShowNew(false);
     setVersion((v) => v + 1);
   };
@@ -389,7 +389,7 @@ function ReturnAddrSection({ brandId }: { brandId: string }) {
             {a.isDefault && <Badge className="text-ds-micro bg-accent-500/15 text-accent-300">Default</Badge>}
           </div>
           <p className="text-ds-micro text-muted">{a.companyName}</p>
-          <p className="text-ds-micro text-muted">{a.addressLine1}{a.addressLine2 ? `, ${a.addressLine2}` : ''}</p>
+          <p className="text-ds-micro text-muted">{a.addressLine1}{a.addressLine2 ?`, ${a.addressLine2}`:''}</p>
           <p className="text-ds-micro text-muted">{a.city}, {a.postalCode}, {a.country}</p>
           <div className="flex items-center gap-2 mt-1">
             {!a.isDefault && <button onClick={() => setDefault(a.id)} className="text-ds-micro text-muted hover:text-accent-400">Set default</button>}
@@ -403,7 +403,7 @@ function ReturnAddrSection({ brandId }: { brandId: string }) {
           <Input label="Label" value={form.label} onChange={(e) => setForm({ ...form, label: e.target.value })} placeholder="UK Returns — Standard" />
           <Input label="Company" value={form.companyName} onChange={(e) => setForm({ ...form, companyName: e.target.value })} />
           <Input label="Address 1" value={form.addressLine1} onChange={(e) => setForm({ ...form, addressLine1: e.target.value })} />
-          <Input label="Address 2" value={form.addressLine2 ?? ''} onChange={(e) => setForm({ ...form, addressLine2: e.target.value })} />
+          <Input label="Address 2" value={form.addressLine2 ??''} onChange={(e) => setForm({ ...form, addressLine2: e.target.value })} />
           <div className="grid grid-cols-2 gap-2">
             <Input label="City" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} />
             <Input label="Postal code" value={form.postalCode} onChange={(e) => setForm({ ...form, postalCode: e.target.value })} />
@@ -445,7 +445,7 @@ function ComplianceRefSection({ brandId: _brandId }: { brandId: string }) {
         <tbody className="divide-y divide-hairline-06">
           {docs.map((d) => (
             <tr key={d.id}>
-              <td className="px-2 py-1.5 text-xs text-strong capitalize">{d.type.replace(/_/g, ' ')}</td>
+              <td className="px-2 py-1.5 text-xs text-strong capitalize">{d.type.replace(/_/g,'')}</td>
               <td className="px-2 py-1.5">
                 <StatusBadge
                   className="text-ds-micro"
@@ -455,7 +455,7 @@ function ComplianceRefSection({ brandId: _brandId }: { brandId: string }) {
                   {complianceDocStatusPresentation(d.status).label}
                 </StatusBadge>
               </td>
-              <td className="px-2 py-1.5 text-xs text-faint text-right">{d.expiryDate?.slice(0, 10) || '—'}</td>
+              <td className="px-2 py-1.5 text-xs text-faint text-right">{d.expiryDate?.slice(0, 10) ||'—'}</td>
             </tr>
           ))}
           {docs.length === 0 && <tr><td colSpan={3} className="px-2 py-3 text-xs text-faint">No compliance documents filed.</td></tr>}
@@ -503,13 +503,13 @@ function NotificationsSection({ brandId }: { brandId: string }) {
             <span className={cn('text-xs', p.enabled ? 'text-strong' : 'text-faint')}>{EVENT_LABELS[p.eventType]}</span>
           </div>
           <div className="flex items-center gap-2">
-            <button onClick={() => toggleChannel(p, 'email')} className={cn('p-1 rounded-ds-sm', p.channels.includes('email') ? 'text-accent-400 bg-accent-500/10' : 'text-faint')}>
+            <button onClick={() => toggleChannel(p, 'email')} className={cn('p-1', p.channels.includes('email') ? 'text-accent-400 bg-accent-500/10' : 'text-faint')}>
               <Mail className="w-3 h-3" />
             </button>
-            <button onClick={() => toggleChannel(p, 'in_app')} className={cn('p-1 rounded-ds-sm', p.channels.includes('in_app') ? 'text-accent-400 bg-accent-500/10' : 'text-faint')}>
+            <button onClick={() => toggleChannel(p, 'in_app')} className={cn('p-1', p.channels.includes('in_app') ? 'text-accent-400 bg-accent-500/10' : 'text-faint')}>
               <Bell className="w-3 h-3" />
             </button>
-            <button onClick={() => toggleEnabled(p)} className={cn('p-1 rounded-ds-sm', p.enabled ? 'text-state-success' : 'text-faint')}>
+            <button onClick={() => toggleEnabled(p)} className={cn('p-1', p.enabled ? 'text-state-success' : 'text-faint')}>
               {p.enabled ? <Check className="w-3 h-3" /> : <X className="w-3 h-3" />}
             </button>
           </div>
@@ -534,9 +534,9 @@ function ContactsSection({ brandId: _brandId }: { brandId: string }) {
       <p className="text-ds-micro text-faint mb-3">Your primary contact information — shared with Mercenta for operational comms.</p>
       {!edit ? (
         <div className="space-y-2">
-          <div className="flex items-center gap-2 text-xs"><span className="text-muted w-20">Signatory:</span><span className="text-strong">{brandProfile.signatory || '—'}</span></div>
-          <div className="flex items-center gap-2 text-xs"><span className="text-muted w-20">Email:</span><span className="text-strong">{brandProfile.email || '—'}</span></div>
-          <div className="flex items-center gap-2 text-xs"><span className="text-muted w-20">Phone:</span><span className="text-strong">{brandProfile.phone || '—'}</span></div>
+          <div className="flex items-center gap-2 text-xs"><span className="text-muted w-20">Signatory:</span><span className="text-strong">{brandProfile.signatory ||'—'}</span></div>
+          <div className="flex items-center gap-2 text-xs"><span className="text-muted w-20">Email:</span><span className="text-strong">{brandProfile.email ||'—'}</span></div>
+          <div className="flex items-center gap-2 text-xs"><span className="text-muted w-20">Phone:</span><span className="text-strong">{brandProfile.phone ||'—'}</span></div>
           <Button className="text-ds-micro" onClick={() => setEdit(true)}>Edit</Button>
         </div>
       ) : (
@@ -572,7 +572,7 @@ function ToursSection({ brandId }: { brandId: string }) {
         Re-run any onboarding tour whenever you need a refresher. Restarting a tour resumes it from its first
         step and never touches your account, products, or orders.
       </p>
-      <ul className="divide-y divide-hairline-06 rounded-ds-md border border-hairline bg-surface-raised">
+      <ul className="divide-y divide-hairline-06 border border-hairline bg-surface-raised">
         {ALL_TOUR_DEFINITIONS.map((t) => {
           const completed = isTourCompleted(brandId, t.id);
           const skipped = isTourSkipped(brandId, t.id);
@@ -585,7 +585,7 @@ function ToursSection({ brandId }: { brandId: string }) {
                 <span className="block text-xs font-medium text-strong truncate">{t.name}</span>
                 <span className="block text-ds-label text-muted truncate leading-snug">{t.description}</span>
               </span>
-              <StatusBadge tone={tone} dataStatus={state.toLowerCase().replace(' ', '-')}>{state}</StatusBadge>
+              <StatusBadge tone={tone} dataStatus={state.toLowerCase().replace('', '-')}>{state}</StatusBadge>
               <Button
                 variant="tertiary"
                 size="sm"
@@ -608,7 +608,7 @@ function ToursSection({ brandId }: { brandId: string }) {
  */
 export function BrandSettings() {
   const { session } = useApp();
-  const brandId = session?.tenantId ?? '';
+  const brandId = session?.tenantId ??'';
   const [activeTab, setActiveTab] = useState<SettingsTab>('bank');
 
   return (
@@ -625,7 +625,7 @@ export function BrandSettings() {
             key={id}
             onClick={() => setActiveTab(id)}
             className={cn(
-              'flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-t-ds-md transition-colors',
+              'flex items-center gap-1.5 px-3 py-2 text-xs font-medium transition-colors',
               activeTab === id
                 ? 'text-strong border-b-2 border-accent-500 bg-tint'
                 : 'text-muted hover:text-strong hover:bg-tint'

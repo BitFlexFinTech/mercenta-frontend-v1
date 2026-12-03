@@ -12,8 +12,8 @@ import {
   LAUNCH_PLATFORMS,
   type LaunchPlatform,
   type LaunchProfile,
-} from '@/config/launchPlatforms';
-import type { LaunchRecord } from '@/data/launchStore';
+} from'@/config/launchPlatforms';
+import type { LaunchRecord } from'@/data/launchStore';
 
 export interface SubmissionChecklistItem {
   label: string;
@@ -31,7 +31,7 @@ export function buildSubmissionPackage(platform: LaunchPlatform, profile: Launch
     `PLATFORM: ${platform.name}`,
     `SITE: ${platform.siteUrl}`,
     `SUBMIT VIA: ${platform.submissionChannel}`,
-    `REQUIREMENTS: ${platform.requirementsUrl}${platform.requirementsVerified ? '' : '  (NOT YET VERIFIED — read this page before submitting)'}`,
+    `REQUIREMENTS: ${platform.requirementsUrl}${platform.requirementsVerified ?'' :' (NOT YET VERIFIED — read this page before submitting)'}`,
     '',
     `NAME: ${'Mercenta Partners'}`,
     `TAGLINE: ${profile.tagline}`,
@@ -42,7 +42,7 @@ export function buildSubmissionPackage(platform: LaunchPlatform, profile: Launch
     'LONG DESCRIPTION:',
     profile.longDescription,
     '',
-    `CATEGORIES: ${profile.categories.join(', ')}`,
+    `CATEGORIES: ${profile.categories.join(',')}`,
     `WEBSITE: ${profile.website}`,
     '',
     'FOUNDER:',
@@ -52,7 +52,7 @@ export function buildSubmissionPackage(platform: LaunchPlatform, profile: Launch
     platform.audience,
     '',
     'WHAT THIS PLATFORM EXPECTS:',
-    ...platform.knownRequirements.map((r) => `- ${r}`),
+    ...platform.knownRequirements.map((r) =>`- ${r}`),
     '',
     'NOTE: Mercenta provides no automated submission and claims no integration with this platform.',
   ].join('\n');
@@ -65,36 +65,36 @@ export function buildSubmissionChecklist(
 ): SubmissionChecklistItem[] {
   return [
     {
-      label: `Verify the current requirements at ${platform.requirementsUrl}`,
+      label:`Verify the current requirements at ${platform.requirementsUrl}`,
       verifyOnPlatform: true,
       done: platform.requirementsVerified,
     },
     {
-      label: 'Create / confirm the account',
+      label:'Create / confirm the account',
       verifyOnPlatform: false,
-      done: record.accountStatus !== 'not_started',
+      done: record.accountStatus !=='not_started',
     },
     {
-      label: 'Paste the prepared profile copy',
+      label:'Paste the prepared profile copy',
       verifyOnPlatform: false,
-      done: record.profileStatus !== 'not_prepared',
+      done: record.profileStatus !=='not_prepared',
     },
     {
-      label: 'Add logo, screenshots and links',
+      label:'Add logo, screenshots and links',
       verifyOnPlatform: true,
-      done: record.profileStatus === 'submitted',
+      done: record.profileStatus ==='submitted',
     },
     {
-      label: `Submit through the platform's ${platform.submissionChannel} channel`,
+      label:`Submit through the platform's ${platform.submissionChannel} channel`,
       verifyOnPlatform: false,
-      done: record.profileStatus === 'submitted',
+      done: record.profileStatus ==='submitted',
     },
   ];
 }
 
 /** Can the founder claim this platform is done? Only when it really is. */
 export function launchPlatformIsComplete(record: LaunchRecord): boolean {
-  return record.profileStatus === 'submitted' && record.submittedAt !== null;
+  return record.profileStatus ==='submitted' && record.submittedAt !== null;
 }
 
 /** Platforms still needing the founder's attention, in declared order. */
@@ -105,12 +105,12 @@ export function outstandingPlatforms(
     platform,
     record: records.find((r) => r.platformId === platform.id) ?? {
       platformId: platform.id,
-      accountStatus: 'not_started' as const,
-      profileStatus: 'not_prepared' as const,
-      profileUrl: '',
+      accountStatus:'not_started' as const,
+      profileStatus:'not_prepared' as const,
+      profileUrl:'',
       launchDate: null,
       submittedAt: null,
-      notes: '',
+      notes:'',
     },
   })).filter(({ record }) => !launchPlatformIsComplete(record));
 }

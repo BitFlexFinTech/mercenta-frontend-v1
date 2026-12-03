@@ -34,7 +34,7 @@
  *
  * NO AI, no clock, no randomness, no network: this module is fully deterministic.
  */
-import { SHARED_WORKFLOWS } from '@/config/sharedWorkflows';
+import { SHARED_WORKFLOWS } from'@/config/sharedWorkflows';
 
 /* ── 1. The served UI version — the ONE place it is stated ─────────────────── */
 
@@ -44,7 +44,7 @@ import { SHARED_WORKFLOWS } from '@/config/sharedWorkflows';
  * one is OUTDATED. There is exactly ONE place this is stated, so the rule can
  * never drift across surfaces.
  */
-export const SERVED_UI_VERSION = '2026.10';
+export const SERVED_UI_VERSION ='2026.10';
 
 /* ── 2. The reusable asset directory ───────────────────────────────────────── */
 
@@ -53,7 +53,7 @@ export const SERVED_UI_VERSION = '2026.10';
  * recording, the onboarding walkthrough and the Knowledge Base all point at the
  * SAME asset per canonical workflow — there is no second copy.
  */
-export const TUTORIAL_ASSET_DIR = 'public/tutorials';
+export const TUTORIAL_ASSET_DIR ='public/tutorials';
 
 /* ── 3. The tutorial catalogue ─────────────────────────────────────────────── */
 
@@ -87,60 +87,60 @@ export interface TutorialRecordingDefinition {
 
 /** The canonical asset path for a shared workflow — derived, never hand-typed. */
 export function tutorialAssetFor(workflowId: string): string {
-  return `${TUTORIAL_ASSET_DIR}/${workflowId}.mp4`;
+  return`${TUTORIAL_ASSET_DIR}/${workflowId}.mp4`;
 }
 
 export const TUTORIAL_RECORDINGS: readonly TutorialRecordingDefinition[] = [
   {
-    id: 'tutorial-first-login',
-    title: 'Getting started: your first login',
-    description: 'The first-time walk through the main navigation and the key rules a brand must know.',
-    workflowId: 'first-login-orientation',
+    id:'tutorial-first-login',
+    title:'Getting started: your first login',
+    description:'The first-time walk through the main navigation and the key rules a brand must know.',
+    workflowId:'first-login-orientation',
     compatibleUiVersion: SERVED_UI_VERSION,
     tutorialVersion: 1,
     asset: tutorialAssetFor('first-login-orientation'),
   },
   {
-    id: 'tutorial-add-a-product',
-    title: 'Adding a product to your catalogue',
-    description: 'Create a catalogue listing and understand the image, cost and compliance requirements.',
-    workflowId: 'add-a-product',
+    id:'tutorial-add-a-product',
+    title:'Adding a product to your catalogue',
+    description:'Create a catalogue listing and understand the image, cost and compliance requirements.',
+    workflowId:'add-a-product',
     compatibleUiVersion: SERVED_UI_VERSION,
     tutorialVersion: 1,
     asset: tutorialAssetFor('add-a-product'),
   },
   {
-    id: 'tutorial-acknowledge-a-purchase-order',
-    title: 'Acknowledging a purchase order',
-    description: 'Accept, reject or backorder the lines of a purchase order, and what the deadline means.',
-    workflowId: 'acknowledge-a-purchase-order',
+    id:'tutorial-acknowledge-a-purchase-order',
+    title:'Acknowledging a purchase order',
+    description:'Accept, reject or backorder the lines of a purchase order, and what the deadline means.',
+    workflowId:'acknowledge-a-purchase-order',
     compatibleUiVersion: SERVED_UI_VERSION,
     tutorialVersion: 1,
     asset: tutorialAssetFor('acknowledge-a-purchase-order'),
   },
   {
-    id: 'tutorial-file-a-shipment',
-    title: 'Filing a shipment',
-    description: 'How a shipment is raised and tracked once a purchase order is accepted.',
-    workflowId: 'file-a-shipment',
+    id:'tutorial-file-a-shipment',
+    title:'Filing a shipment',
+    description:'How a shipment is raised and tracked once a purchase order is accepted.',
+    workflowId:'file-a-shipment',
     compatibleUiVersion: SERVED_UI_VERSION,
     tutorialVersion: 1,
     asset: tutorialAssetFor('file-a-shipment'),
   },
   {
-    id: 'tutorial-handle-a-deduction',
-    title: 'Handling a deduction',
-    description: 'Review a deduction and dispute one that is wrong, with the evidence that supports the position.',
-    workflowId: 'handle-a-deduction',
+    id:'tutorial-handle-a-deduction',
+    title:'Handling a deduction',
+    description:'Review a deduction and dispute one that is wrong, with the evidence that supports the position.',
+    workflowId:'handle-a-deduction',
     compatibleUiVersion: SERVED_UI_VERSION,
     tutorialVersion: 1,
     asset: tutorialAssetFor('handle-a-deduction'),
   },
   {
-    id: 'tutorial-keep-compliance-current',
-    title: 'Keeping compliance current',
-    description: 'Why documents must stay in date, and what happens to a catalogue when one expires.',
-    workflowId: 'keep-compliance-current',
+    id:'tutorial-keep-compliance-current',
+    title:'Keeping compliance current',
+    description:'Why documents must stay in date, and what happens to a catalogue when one expires.',
+    workflowId:'keep-compliance-current',
     compatibleUiVersion: SERVED_UI_VERSION,
     tutorialVersion: 1,
     asset: tutorialAssetFor('keep-compliance-current'),
@@ -200,23 +200,23 @@ function assertTutorialRecordingsIntegrity(): void {
   const declaredWorkflowIds = new Set(SHARED_WORKFLOWS.map((w) => w.id));
   for (const t of TUTORIAL_RECORDINGS) {
     if (!declaredWorkflowIds.has(t.workflowId)) {
-      throw new Error(`[tutorialRecordings] tutorial "${t.id}" points at an undeclared workflow "${t.workflowId}"`);
+      throw new Error(`[tutorialRecordings] tutorial"${t.id}" points at an undeclared workflow"${t.workflowId}"`);
     }
     if (t.compatibleUiVersion.trim().length === 0) {
-      throw new Error(`[tutorialRecordings] tutorial "${t.id}" must declare a compatible UI version`);
+      throw new Error(`[tutorialRecordings] tutorial"${t.id}" must declare a compatible UI version`);
     }
     if (!Number.isInteger(t.tutorialVersion) || t.tutorialVersion < 1) {
-      throw new Error(`[tutorialRecordings] tutorial "${t.id}" must declare a version of at least 1`);
+      throw new Error(`[tutorialRecordings] tutorial"${t.id}" must declare a version of at least 1`);
     }
     if (t.asset.trim().length === 0) {
-      throw new Error(`[tutorialRecordings] tutorial "${t.id}" must declare an asset`);
+      throw new Error(`[tutorialRecordings] tutorial"${t.id}" must declare an asset`);
     }
   }
   // COVERAGE: every canonical shared workflow must have a recording, so the
   // tutorial catalogue can never silently fall behind the journeys it teaches.
   for (const w of SHARED_WORKFLOWS) {
     if (!workflowIds.includes(w.id)) {
-      throw new Error(`[tutorialRecordings] the canonical workflow "${w.id}" has no tutorial recording`);
+      throw new Error(`[tutorialRecordings] the canonical workflow"${w.id}" has no tutorial recording`);
     }
   }
 }

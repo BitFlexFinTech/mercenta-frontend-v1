@@ -35,35 +35,35 @@ import {
   OUTREACH_REQUIRES_TARGET_STAGE,
   OUTREACH_TOUCHPOINT_TYPES,
   type OutreachCadenceStep,
-} from '@/config/founderOutreach';
+} from'@/config/founderOutreach';
 import {
   FINANCIER_STAGE_LABELS,
   FINANCIER_STAGE_ORDER,
   type FinancierStageId,
-} from '@/config/financierLifecycle';
-import { isFinancierStage } from '@/lib/finance/financierLifecycle';
+} from'@/config/financierLifecycle';
+import { isFinancierStage } from'@/lib/finance/financierLifecycle';
 
 /** A widened string view of the canonical stage order, so membership checks accept any declared stage id. */
 const STAGE_ORDER: readonly string[] = FINANCIER_STAGE_ORDER;
 
 export type OutreachRefusal =
-  | 'OUTREACH_CHANNEL_UNKNOWN'
-  | 'OUTREACH_TYPE_UNKNOWN'
-  | 'OUTREACH_STAGE_UNKNOWN'
-  | 'OUTREACH_STAGE_NOT_IN_PIPELINE'
-  | 'OUTREACH_REQUIRES_TARGET_STAGE'
-  | 'OUTREACH_INITIAL_ALREADY_DONE'
-  | 'OUTREACH_FOLLOWUP_REQUIRES_CONTACT';
+  |'OUTREACH_CHANNEL_UNKNOWN'
+  |'OUTREACH_TYPE_UNKNOWN'
+  |'OUTREACH_STAGE_UNKNOWN'
+  |'OUTREACH_STAGE_NOT_IN_PIPELINE'
+  |'OUTREACH_REQUIRES_TARGET_STAGE'
+  |'OUTREACH_INITIAL_ALREADY_DONE'
+  |'OUTREACH_FOLLOWUP_REQUIRES_CONTACT';
 
 const CHANNEL_IDS = new Set(OUTREACH_CHANNELS.map((c) => c.id));
 const TYPE_IDS = new Set(OUTREACH_TOUCHPOINT_TYPES.map((t) => t.id));
 
 export function isOutreachChannel(value: string | null | undefined): boolean {
-  return typeof value === 'string' && CHANNEL_IDS.has(value);
+  return typeof value ==='string' && CHANNEL_IDS.has(value);
 }
 
 export function isOutreachTouchpointType(value: string | null | undefined): boolean {
-  return typeof value === 'string' && TYPE_IDS.has(value);
+  return typeof value ==='string' && TYPE_IDS.has(value);
 }
 
 export interface OutreachTouchpointDecision {
@@ -93,28 +93,28 @@ export function planOutreachTouchpoint(
   ): OutreachTouchpointDecision => ({ providerStage: stage, channelId, typeId, allowed: false, refusal, reason });
 
   if (!isOutreachChannel(channelId)) {
-    return refuse('OUTREACH_CHANNEL_UNKNOWN', 'That is not a declared outreach channel, so the touchpoint is refused rather than guessed.');
+    return refuse('OUTREACH_CHANNEL_UNKNOWN','That is not a declared outreach channel, so the touchpoint is refused rather than guessed.');
   }
   if (!isOutreachTouchpointType(typeId)) {
-    return refuse('OUTREACH_TYPE_UNKNOWN', 'That is not a declared touchpoint type, so the touchpoint is refused rather than guessed.');
+    return refuse('OUTREACH_TYPE_UNKNOWN','That is not a declared touchpoint type, so the touchpoint is refused rather than guessed.');
   }
   if (!isFinancierStage(providerStage)) {
-    return refuse('OUTREACH_STAGE_UNKNOWN', 'That is not a declared financier lifecycle stage, so the touchpoint is refused rather than guessed.');
+    return refuse('OUTREACH_STAGE_UNKNOWN','That is not a declared financier lifecycle stage, so the touchpoint is refused rather than guessed.');
   }
-  if (providerStage === 'rejected' || providerStage === 'parked') {
-    return refuse('OUTREACH_STAGE_NOT_IN_PIPELINE', 'A rejected or parked provider is not in the outreach pipeline, so no touchpoint is allowed.', providerStage);
+  if (providerStage ==='rejected' || providerStage ==='parked') {
+    return refuse('OUTREACH_STAGE_NOT_IN_PIPELINE','A rejected or parked provider is not in the outreach pipeline, so no touchpoint is allowed.', providerStage);
   }
   const idx = STAGE_ORDER.indexOf(providerStage);
   const entryIdx = STAGE_ORDER.indexOf(OUTREACH_ENTRY_STAGE);
   const contactedIdx = STAGE_ORDER.indexOf(OUTREACH_CONTACTED_STAGE);
   if (idx < entryIdx) {
-    return refuse('OUTREACH_REQUIRES_TARGET_STAGE', 'Outreach begins at the TARGET stage — a merely researched or qualified provider is never approached.', providerStage);
+    return refuse('OUTREACH_REQUIRES_TARGET_STAGE','Outreach begins at the TARGET stage — a merely researched or qualified provider is never approached.', providerStage);
   }
-  if (typeId === 'initial_contact' && providerStage !== OUTREACH_ENTRY_STAGE) {
-    return refuse('OUTREACH_INITIAL_ALREADY_DONE', 'An initial contact is legal only at exactly TARGET — a second "first" contact is refused.', providerStage);
+  if (typeId ==='initial_contact' && providerStage !== OUTREACH_ENTRY_STAGE) {
+    return refuse('OUTREACH_INITIAL_ALREADY_DONE','An initial contact is legal only at exactly TARGET — a second"first" contact is refused.', providerStage);
   }
-  if (typeId !== 'initial_contact' && idx < contactedIdx) {
-    return refuse('OUTREACH_FOLLOWUP_REQUIRES_CONTACT', 'A follow-up (or any non-initial touchpoint) requires a provider already at CONTACTED or beyond.', providerStage);
+  if (typeId !=='initial_contact' && idx < contactedIdx) {
+    return refuse('OUTREACH_FOLLOWUP_REQUIRES_CONTACT','A follow-up (or any non-initial touchpoint) requires a provider already at CONTACTED or beyond.', providerStage);
   }
   return {
     providerStage,
@@ -122,7 +122,7 @@ export function planOutreachTouchpoint(
     typeId,
     allowed: true,
     refusal: null,
-    reason: `Allowed: ${FINANCIER_STAGE_LABELS[providerStage]} + ${typeId}.`,
+    reason:`Allowed: ${FINANCIER_STAGE_LABELS[providerStage]} + ${typeId}.`,
   };
 }
 
@@ -148,7 +148,7 @@ export function advanceOutreachCadence(currentStepId: string): OutreachCadenceDe
       next: null,
       atEnd: false,
       refused: true,
-      reason: 'That is not a declared cadence step, so the next step is refused rather than guessed.',
+      reason:'That is not a declared cadence step, so the next step is refused rather than guessed.',
     };
   }
   if (idx === OUTREACH_CADENCE.length - 1) {
@@ -157,7 +157,7 @@ export function advanceOutreachCadence(currentStepId: string): OutreachCadenceDe
       next: null,
       atEnd: true,
       refused: false,
-      reason: 'The cadence is complete — there is no further step.',
+      reason:'The cadence is complete — there is no further step.',
     };
   }
   const next = OUTREACH_CADENCE[idx + 1];
@@ -166,7 +166,7 @@ export function advanceOutreachCadence(currentStepId: string): OutreachCadenceDe
     next,
     atEnd: false,
     refused: false,
-    reason: `Next: day ${next.dayOffset} — ${next.typeId}.`,
+    reason:`Next: day ${next.dayOffset} — ${next.typeId}.`,
   };
 }
 

@@ -13,13 +13,13 @@
  * account recorded) appends to the CANONICAL audit trail (`demoStore.demoAuditLog`)
  * with an actor, so the founder's launch history is attributable and never silent.
  */
-import { demoAuditLog } from './demoStore';
-import type { AuditLogEntry } from '@/types';
-import { LAUNCH_PLATFORMS } from '@/config/launchPlatforms';
-import { notifyCanonicalStoreChange } from '@/lib/domain/canonicalSignal';
+import { demoAuditLog } from'./demoStore';
+import type { AuditLogEntry } from'@/types';
+import { LAUNCH_PLATFORMS } from'@/config/launchPlatforms';
+import { notifyCanonicalStoreChange } from'@/lib/domain/canonicalSignal';
 
-export type LaunchAccountStatus = 'not_started' | 'account_created' | 'blocked';
-export type LaunchProfileStatus = 'not_prepared' | 'prepared' | 'submitted';
+export type LaunchAccountStatus ='not_started' |'account_created' |'blocked';
+export type LaunchProfileStatus ='not_prepared' |'prepared' |'submitted';
 
 export interface LaunchRecord {
   platformId: string;
@@ -39,12 +39,12 @@ const KNOWN_PLATFORM_IDS = new Set(LAUNCH_PLATFORMS.map((p) => p.id));
 function blankRecord(platformId: string): LaunchRecord {
   return {
     platformId,
-    accountStatus: 'not_started',
-    profileStatus: 'not_prepared',
-    profileUrl: '',
+    accountStatus:'not_started',
+    profileStatus:'not_prepared',
+    profileUrl:'',
     launchDate: null,
     submittedAt: null,
-    notes: '',
+    notes:'',
   };
 }
 
@@ -70,18 +70,18 @@ export function getLaunchRecord(platformId: string): LaunchRecord | undefined {
 
 /** The founder's launch history from the canonical audit trail. */
 export function launchAuditHistory(): AuditLogEntry[] {
-  return demoAuditLog.filter((e) => e.entityType === 'mercenta_launch_platform');
+  return demoAuditLog.filter((e) => e.entityType ==='mercenta_launch_platform');
 }
 
 function appendAudit(record: LaunchRecord, action: string, actorId: string, reason?: string) {
   demoAuditLog.push({
-    id: `audit-launch-${demoAuditLog.length + 1}-${record.platformId}`,
+    id:`audit-launch-${demoAuditLog.length + 1}-${record.platformId}`,
     createdAt: new Date().toISOString(),
     actorId,
     action,
-    entityType: 'mercenta_launch_platform',
+    entityType:'mercenta_launch_platform',
     entityId: record.platformId,
-    reason: reason ?? '',
+    reason: reason ??'',
     metadata: {
       accountStatus: record.accountStatus,
       profileStatus: record.profileStatus,
@@ -102,22 +102,22 @@ export type LaunchMutationResult =
 export function updateLaunchRecord(input: {
   platformId: string;
   actorId: string;
-  patch: Partial<Pick<LaunchRecord, 'accountStatus' | 'profileStatus' | 'profileUrl' | 'launchDate' | 'notes'>>;
+  patch: Partial<Pick<LaunchRecord,'accountStatus' |'profileStatus' |'profileUrl' |'launchDate' |'notes'>>;
   reason?: string;
 }): LaunchMutationResult {
   ensureLaunchStore();
   if (!KNOWN_PLATFORM_IDS.has(input.platformId)) {
     return {
       ok: false,
-      error: `"${input.platformId}" is not one of the ${LAUNCH_PLATFORMS.length} tracked launch platforms.`,
+      error:`"${input.platformId}" is not one of the ${LAUNCH_PLATFORMS.length} tracked launch platforms.`,
     };
   }
   const idx = records.findIndex((r) => r.platformId === input.platformId);
-  if (idx === -1) return { ok: false, error: 'Launch record not found.' };
+  if (idx === -1) return { ok: false, error:'Launch record not found.' };
 
   const next: LaunchRecord = { ...records[idx], ...input.patch };
   records[idx] = next;
-  appendAudit(next, 'launch_platform_updated', input.actorId, input.reason);
+  appendAudit(next,'launch_platform_updated', input.actorId, input.reason);
   return { ok: true, record: next };
 }
 
@@ -130,18 +130,18 @@ export function markLaunchSubmitted(input: {
   ensureLaunchStore();
   const existing = records.find((r) => r.platformId === input.platformId);
   if (!existing) {
-    return { ok: false, error: `"${input.platformId}" is not a tracked launch platform.` };
+    return { ok: false, error:`"${input.platformId}" is not a tracked launch platform.`};
   }
   const next: LaunchRecord = {
     ...existing,
-    accountStatus: existing.accountStatus === 'not_started' ? 'account_created' : existing.accountStatus,
-    profileStatus: 'submitted',
+    accountStatus: existing.accountStatus ==='not_started' ?'account_created' : existing.accountStatus,
+    profileStatus:'submitted',
     submittedAt: new Date().toISOString(),
     launchDate: input.launchDate ?? existing.launchDate,
   };
   const idx = records.findIndex((r) => r.platformId === input.platformId);
   records[idx] = next;
-  appendAudit(next, 'launch_platform_submitted', input.actorId, 'Marked submitted by the founder');
+  appendAudit(next,'launch_platform_submitted', input.actorId,'Marked submitted by the founder');
   return { ok: true, record: next };
 }
 
@@ -161,8 +161,8 @@ export function getLaunchSummary(): {
   const all = getLaunchRecords();
   return {
     total: all.length,
-    accountsCreated: all.filter((r) => r.accountStatus !== 'not_started').length,
-    prepared: all.filter((r) => r.profileStatus !== 'not_prepared').length,
-    submitted: all.filter((r) => r.profileStatus === 'submitted').length,
+    accountsCreated: all.filter((r) => r.accountStatus !=='not_started').length,
+    prepared: all.filter((r) => r.profileStatus !=='not_prepared').length,
+    submitted: all.filter((r) => r.profileStatus ==='submitted').length,
   };
 }

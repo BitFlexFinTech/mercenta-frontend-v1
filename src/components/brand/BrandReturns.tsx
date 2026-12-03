@@ -51,7 +51,7 @@ const REASON_BADGES: Record<ReturnReason, string> = {
  */
 export function BrandReturns() {
   const { session } = useApp();
-  const brandId = session?.tenantId ?? '';
+  const brandId = session?.tenantId ??'';
   const [drillCard, setDrillCard] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -98,21 +98,21 @@ export function BrandReturns() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <button
           onClick={() => setDrillCard('Total returned units')}
-          className="w-full text-left bg-surface-raised border border-hairline rounded-ds-lg p-3 hover:bg-tint hover:border-hairline-strong transition-all cursor-pointer"
+          className="w-full text-left bg-surface-raised border border-hairline p-3 hover:bg-tint hover:border-hairline-strong transition-all cursor-pointer"
         >
           <p className="text-ds-micro text-muted">Total returned units</p>
           <p className="text-lg font-semibold text-strong">{totalUnits}</p>
         </button>
         <button
           onClick={() => setDrillCard('Quality/compliance flags')}
-          className="w-full text-left bg-surface-raised border border-hairline rounded-ds-lg p-3 hover:bg-tint hover:border-hairline-strong transition-all cursor-pointer"
+          className="w-full text-left bg-surface-raised border border-hairline p-3 hover:bg-tint hover:border-hairline-strong transition-all cursor-pointer"
         >
           <p className="text-ds-micro text-muted">Quality/compliance flags</p>
           <p className="text-lg font-semibold text-strong">{qualityIssues.length}</p>
         </button>
         <button
           onClick={() => setDrillCard('Deductions linked')}
-          className="w-full text-left bg-surface-raised border border-hairline rounded-ds-lg p-3 hover:bg-tint hover:border-hairline-strong transition-all cursor-pointer"
+          className="w-full text-left bg-surface-raised border border-hairline p-3 hover:bg-tint hover:border-hairline-strong transition-all cursor-pointer"
         >
           <p className="text-ds-micro text-muted">Deductions linked</p>
           <p className="text-lg font-semibold text-strong">{deductedReturns.length}</p>
@@ -130,7 +130,7 @@ export function BrandReturns() {
               aria-label="Search returns by PO, product or reason"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-surface border border-hairline rounded-ds-md pl-9 pr-4 py-1.5 text-xs text-strong placeholder-faint focus:outline-none focus:border-accent-500/40 transition-all"
+              className="w-full bg-surface border border-hairline pl-9 pr-4 py-1.5 text-xs text-strong placeholder-faint focus:outline-none focus:border-accent-500/40 transition-all"
             />
           </div>
           {/* §Phase D — canonical DataTable: labelled cards below md (every
@@ -203,7 +203,7 @@ export function BrandReturns() {
             ]}
           />
           <div className="text-ds-micro text-faint pt-2 border-t border-hairline mt-1">
-            {filtered.length} of {returns.length} return record{returns.length === 1 ? '' : 's'}
+            {filtered.length} of {returns.length} return record{returns.length === 1 ?'' : 's'}
           </div>
         </div>
       </Card>
@@ -211,7 +211,7 @@ export function BrandReturns() {
       {/* §Batch-3 — Summary card drill-down modals */}
       {drillCard && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-surface-hover" onClick={() => setDrillCard(null)}>
-          <div className="bg-surface-raised border border-hairline rounded-ds-lg p-5 w-[480px] max-h-[80vh] overflow-y-auto shadow-ds-overlay" onClick={(e) => e.stopPropagation()}>
+          <div className="bg-surface-raised border border-hairline p-5 w-[480px] max-h-[80vh] overflow-y-auto shadow-ds-overlay" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-sm font-semibold text-strong">{drillCard}</h3>
               <button onClick={() => setDrillCard(null)} className="text-muted hover:text-strong transition-colors">

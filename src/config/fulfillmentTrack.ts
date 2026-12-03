@@ -21,7 +21,7 @@
  * this owner for the same reason; it is an internal Mercenta↔brand commercial
  * document and must not borrow the channel's programme name.
  */
-import type { FulfillmentTrack } from '@/types';
+import type { FulfillmentTrack } from'@/types';
 
 /**
  * The label every surface renders for a track. The `unassigned` entry is also the
@@ -29,9 +29,9 @@ import type { FulfillmentTrack } from '@/types';
  * guess at one of the two real tracks.
  */
 export const FULFILLMENT_TRACK_LABELS: Record<FulfillmentTrack, string> = {
-  direct_fulfillment: 'Brand-direct supply',
-  financed: 'Financed',
-  unassigned: 'Unassigned',
+  direct_fulfillment:'Direct Shipment (Brand-Direct Supply)',
+  financed:'Local Storage (WePrep Hub)',
+  unassigned:'Unassigned',
 };
 
 /** The label for a track; an absent/unknown track resolves to `unassigned` (fail-closed). */
@@ -43,7 +43,7 @@ export function fulfillmentTrackLabel(track: FulfillmentTrack | undefined | null
 }
 
 /** The one-line hint for a REAL track (used by the onboarding track cards). */
-export const FULFILLMENT_TRACK_HINTS: Record<'direct_fulfillment' | 'financed', string> = {
-  direct_fulfillment: 'You ship confirmed POs directly; we remit your share of net proceeds.',
-  financed: 'Mercenta purchases inventory at Ex-Works and handles fulfilment.',
+export const FULFILLMENT_TRACK_HINTS: Record<'direct_fulfillment' |'financed', string> = {
+  direct_fulfillment:'You accept or reject POs and ship confirmed POs directly to Amazon UK Fulfilment Centres via DHL Express.',
+  financed:'Send stock to WePrep Ipswich Storage Hub; Mercenta manages Purchase Orders and Amazon FC deliveries on your behalf.',
 };

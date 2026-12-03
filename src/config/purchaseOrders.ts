@@ -48,13 +48,13 @@ import {
   type PoDecisionAuthorisationState,
   type PoRejectionCode,
   type PurchaseOrderStatus,
-} from '@/types';
+} from'@/types';
 /**
  * §BATCH 2h (`AV-043`) — the PO vocabulary mapping's ONE owner. Imported as a
  * VALUE (not a type) so `PO_ACK_STATUSES_WITH_OBLIGATION` below can be DERIVED
  * from it instead of writing the same two statuses down a second time.
  */
-import { mercentaStatusesForChannelState } from '@/lib/commerce/poChannelVocabulary';
+import { mercentaStatusesForChannelState } from'@/lib/commerce/poChannelVocabulary';
 
 /**
  * AMAZON-DOCUMENTED — the acknowledgement window. Deadline = `orderDate + 24h`.
@@ -87,7 +87,7 @@ export const PO_ACK_UPDATE_WINDOW_HOURS = 48;
  *   `ship_dates`      — the scheduled ship date on a line
  *   `delivery_dates`  — the PO's delivery window (a channel-issued change, `AV-024`)
  */
-export const PO_AMENDABLE_FIELD_GROUPS = ['quantity', 'price', 'ship_dates', 'delivery_dates'] as const;
+export const PO_AMENDABLE_FIELD_GROUPS = ['quantity','price','ship_dates','delivery_dates'] as const;
 export type PoAmendableFieldGroup = (typeof PO_AMENDABLE_FIELD_GROUPS)[number];
 
 /**
@@ -102,10 +102,10 @@ export const PO_AMENDABLE_FIELD_GROUPS_AFTER_WINDOW: readonly PoAmendableFieldGr
 
 /** Operator-readable labels for the declared field groups, derived from the group names. */
 export const PO_AMENDABLE_FIELD_GROUP_LABELS: Record<PoAmendableFieldGroup, string> = {
-  quantity: 'acknowledged quantity',
-  price: 'cost price',
-  ship_dates: 'ship dates',
-  delivery_dates: 'delivery dates',
+  quantity:'acknowledged quantity',
+  price:'cost price',
+  ship_dates:'ship dates',
+  delivery_dates:'delivery dates',
 };
 
 /**
@@ -138,12 +138,12 @@ export const PO_ACK_ON_BEHALF_WINDOW_HOURS = 2;
  * unacknowledged. This guard fails closed at module load if the declared reason
  * ever stops being one of Amazon's documented codes.
  */
-export const PO_ACK_AUTO_REJECT_REASON: PoRejectionCode = 'TemporarilyUnavailable';
+export const PO_ACK_AUTO_REJECT_REASON: PoRejectionCode ='TemporarilyUnavailable';
 
 if (!PO_REJECTION_CODES.includes(PO_ACK_AUTO_REJECT_REASON)) {
   throw new Error(
-    `[purchaseOrders] PO_ACK_AUTO_REJECT_REASON "${PO_ACK_AUTO_REJECT_REASON}" is not one of the retail ` +
-      `channel's documented rejection reasons (${PO_REJECTION_CODES.join(', ')}). Mercenta never invents a ` +
+    `[purchaseOrders] PO_ACK_AUTO_REJECT_REASON"${PO_ACK_AUTO_REJECT_REASON}" is not one of the retail`+
+      `channel's documented rejection reasons (${PO_REJECTION_CODES.join(',')}). Mercenta never invents a`+
       `rejection code. (Provenance: the channel's own published acknowledgement schema.)`
   );
 }
@@ -160,7 +160,7 @@ if (!PO_REJECTION_CODES.includes(PO_ACK_AUTO_REJECT_REASON)) {
  *                 channel-REQUIRED rejection on its behalf at the final
  *                 notification stage, BEFORE the limit.
  */
-export const PO_ACK_TIMELINESS = ['on_time', 'late', 'on_behalf'] as const;
+export const PO_ACK_TIMELINESS = ['on_time','late','on_behalf'] as const;
 export type PoAckTimeliness = (typeof PO_ACK_TIMELINESS)[number];
 
 /**
@@ -173,7 +173,7 @@ export type PoAckTimeliness = (typeof PO_ACK_TIMELINESS)[number];
  * "every intervention is attributed and audited"). Declared once so the audit
  * trail can never disagree with itself.
  */
-export const PO_ACK_SYSTEM_ACTOR_ID = 'mercenta-system:po-acknowledgement';
+export const PO_ACK_SYSTEM_ACTOR_ID ='mercenta-system:po-acknowledgement';
 
 /**
  * The statuses that carry an acknowledgement OBLIGATION — i.e. the channel's `New`
@@ -191,7 +191,7 @@ export const PO_ACK_STATUSES_WITH_OBLIGATION: readonly PurchaseOrderStatus[] =
   mercentaStatusesForChannelState('new');
 
 /** Amazon's own PO lifecycle vocabulary, as derived for a Mercenta PO. */
-export const PO_CHANNEL_STATES = ['new', 'acknowledged', 'closed', 'unknown'] as const;
+export const PO_CHANNEL_STATES = ['new','acknowledged','closed','unknown'] as const;
 export type PoChannelState = (typeof PO_CHANNEL_STATES)[number];
 
 /**
@@ -204,22 +204,22 @@ export type PoChannelState = (typeof PO_CHANNEL_STATES)[number];
  * below fails at module load if the two ever drift apart.
  */
 export const PO_CHANNEL_CHANGE_KIND_LABELS: Record<PoChannelChangeKind, string> = {
-  window: 'ship / delivery window',
-  quantity: 'ordered quantity',
-  item_cancellation: 'a line the channel removed',
-  cost: 'unit cost price',
-  new_item: 'a line the channel added',
-  cancel: 'cancellation of the order',
-  uncancel: 'reinstatement of the order',
-  order_type: 'order type',
-  destination_fc: 'destination fulfilment centre',
-  freight_term: 'freight term',
+  window:'ship / delivery window',
+  quantity:'ordered quantity',
+  item_cancellation:'a line the channel removed',
+  cost:'unit cost price',
+  new_item:'a line the channel added',
+  cancel:'cancellation of the order',
+  uncancel:'reinstatement of the order',
+  order_type:'order type',
+  destination_fc:'destination fulfilment centre',
+  freight_term:'freight term',
 };
 
 for (const kind of PO_CHANNEL_CHANGE_KINDS) {
   if (!PO_CHANNEL_CHANGE_KIND_LABELS[kind]) {
     throw new Error(
-      `[purchaseOrders] the channel's change kind "${kind}" has no declared label. Every documented change ` +
+      `[purchaseOrders] the channel's change kind"${kind}" has no declared label. Every documented change`+
         `kind must be labelled once, here, so no surface invents its own wording.`
     );
   }
@@ -236,9 +236,9 @@ for (const kind of PO_CHANNEL_CHANGE_KINDS) {
  * and claims no channel relationship, permission or outcome.
  */
 export const PO_REVISION_RULE_TEXT =
-  'When a purchase order has been issued the retail channel can still change it — the order window, the ordered ' +
-  'quantity, a line, the cost price, the destination or the freight term. The updated purchase order is the one ' +
-  'that must be fulfilled, so Mercenta records every change and shows you which version of the order you are ' +
+  'When a purchase order has been issued the retail channel can still change it — the order window, the ordered' +
+  'quantity, a line, the cost price, the destination or the freight term. The updated purchase order is the one' +
+  'that must be fulfilled, so Mercenta records every change and shows you which version of the order you are' +
   'working from.';
 
 /**
@@ -248,9 +248,9 @@ export const PO_REVISION_RULE_TEXT =
  * must be brought up to it before any shipment is derived from the record.
  */
 export const PO_REVISION_REVIEW_REASON =
-  'Mercenta review required: the channel changed this order in a way that undercuts the acknowledgement already ' +
-  'recorded — a quantity reduced below the acknowledged units, a cancelled line that had been acknowledged, or ' +
-  'cancellation of the order. The updated order stands, and the acknowledgement must be updated before any ' +
+  'Mercenta review required: the channel changed this order in a way that undercuts the acknowledgement already' +
+  'recorded — a quantity reduced below the acknowledged units, a cancelled line that had been acknowledged, or' +
+  'cancellation of the order. The updated order stands, and the acknowledgement must be updated before any' +
   'shipment is derived from this purchase order.';
 
 
@@ -261,7 +261,7 @@ export const PO_REVISION_REVIEW_REASON =
  * obligation and never claims an Amazon relationship, permission or outcome.
  */
 export const PO_ACK_WINDOW_RULE_TEXT =
-  'The retail channel requires every purchase order to be acknowledged within 24 hours of receipt — accepted, ' +
+  'The retail channel requires every purchase order to be acknowledged within 24 hours of receipt — accepted,' +
   'backordered or rejected. Past the 24-hour limit the documented action is a rejection.';
 
 /**
@@ -278,8 +278,8 @@ export const PO_ACK_WINDOW_RULE_TEXT =
  * the brand portal, the admin console, the knowledge base and Operational Guidance.
  */
 export const PO_AMENDMENT_WINDOW_RULE_TEXT =
-  `A change to an acknowledgement must be submitted within ${PO_ACK_UPDATE_WINDOW_HOURS} hours of the order for changes ` +
-  `to quantity, price, ship dates or delivery dates. After ${PO_ACK_UPDATE_WINDOW_HOURS} hours only updates to ship ` +
+  `A change to an acknowledgement must be submitted within ${PO_ACK_UPDATE_WINDOW_HOURS} hours of the order for changes`+
+  `to quantity, price, ship dates or delivery dates. After ${PO_ACK_UPDATE_WINDOW_HOURS} hours only updates to ship`+
   `dates or delivery dates are expected.`;
 
 /**
@@ -312,18 +312,18 @@ export const PO_AMENDMENT_WINDOW_RULE_TEXT =
 export const PO_ACK_ONBOARDING_STATEMENT = {
   ruleText: PO_ACK_WINDOW_RULE_TEXT,
   shortText:
-    `Acknowledge each purchase order within ${PO_ACKNOWLEDGEMENT_HOURS} hours of receipt — accepted, backordered ` +
+    `Acknowledge each purchase order within ${PO_ACKNOWLEDGEMENT_HOURS} hours of receipt — accepted, backordered`+
     `or rejected — and acknowledge only what you can actually ship.`,
   mercentaProcess:
-    `Mercenta reminds you at ${PO_ACK_NOTIFICATION_HOURS.join('/')} hours remaining and, if you have not decided by ` +
-    `the final stage, performs the rejection the channel requires on your behalf. That schedule and that on-behalf ` +
+    `Mercenta reminds you at ${PO_ACK_NOTIFICATION_HOURS.join('/')} hours remaining and, if you have not decided by`+
+    `the final stage, performs the rejection the channel requires on your behalf. That schedule and that on-behalf`+
     `action are Mercenta's own operating process, not channel rules.`,
   rejectionCodes: PO_REJECTION_CODES,
   amendmentText: PO_AMENDMENT_WINDOW_RULE_TEXT,
   text:
-    `${PO_ACK_WINDOW_RULE_TEXT} ${PO_AMENDMENT_WINDOW_RULE_TEXT} Mercenta reminds you at ` +
-    `${PO_ACK_NOTIFICATION_HOURS.join('/')} hours remaining and, if you have not decided by the final stage, performs ` +
-    `the rejection the channel requires on your behalf. That schedule and that on-behalf action are Mercenta's own ` +
+    `${PO_ACK_WINDOW_RULE_TEXT} ${PO_AMENDMENT_WINDOW_RULE_TEXT} Mercenta reminds you at`+
+    `${PO_ACK_NOTIFICATION_HOURS.join('/')} hours remaining and, if you have not decided by the final stage, performs`+
+    `the rejection the channel requires on your behalf. That schedule and that on-behalf action are Mercenta's own`+
     `operating process, not channel rules.`,
 } as const;
 
@@ -344,7 +344,7 @@ export const PO_ACK_ONBOARDING_STATEMENT = {
  * acknowledgement writer, and every surface that states it. Nothing re-types it.
  */
 export const PO_ACK_COMPLETENESS_RULE_TEXT =
-  'The retail channel requires a complete acknowledgement covering every line on the purchase order. A line ' +
+  'The retail channel requires a complete acknowledgement covering every line on the purchase order. A line' +
   'that is not acknowledged is rejected, so the order is never left undecided.';
 
 /**
@@ -365,7 +365,7 @@ export const PO_ACK_COMPLETENESS_RULE_TEXT =
  * unverified — never silently read as "not held".
  */
 export const PO_ON_HOLD_REJECT_RULE_TEXT =
-  'A purchase order the retail channel has placed on hold must be rejected once its 24-hour limit has passed. ' +
+  'A purchase order the retail channel has placed on hold must be rejected once its 24-hour limit has passed.' +
   'Mercenta records the hold so that requirement is never missed.';
 
 /**
@@ -384,21 +384,21 @@ export const PO_ON_HOLD_REJECT_RULE_TEXT =
  * because Mercenta cannot see the brand's stock.
  */
 export const PO_ON_BEHALF_AUTHORITY_RULE_TEXT =
-  'Mercenta may record a purchase-order decision for a brand only when the brand has authorised Mercenta to ' +
-  'decide that order, or when the 24-hour limit is imminent and the decision is the rejection the retail ' +
-  'channel requires. Mercenta never accepts an order on a brand’s behalf without the brand’s own ' +
+  'Mercenta may record a purchase-order decision for a brand only when the brand has authorised Mercenta to' +
+  'decide that order, or when the 24-hour limit is imminent and the decision is the rejection the retail' +
+  'channel requires. Mercenta never accepts an order on a brand’s behalf without the brand’s own' +
   'authorisation, because Mercenta cannot see the brand’s stock.';
 
 /** The operator-readable label of every declared authorisation state (declared once). */
 export const PO_DECISION_AUTHORISATION_LABELS: Record<PoDecisionAuthorisationState, string> = {
-  granted: 'the brand authorised Mercenta to decide this order',
-  withdrawn: 'the brand withdrew that authorisation',
+  granted:'the brand authorised Mercenta to decide this order',
+  withdrawn:'the brand withdrew that authorisation',
 };
 
 for (const state of PO_DECISION_AUTHORISATION_STATES) {
   if (!PO_DECISION_AUTHORISATION_LABELS[state]) {
     throw new Error(
-      `[purchaseOrders] the decision-authorisation state "${state}" has no declared label. Every state must be ` +
+      `[purchaseOrders] the decision-authorisation state"${state}" has no declared label. Every state must be`+
         `labelled once, here, so no surface invents its own wording.`
     );
   }
@@ -410,15 +410,15 @@ for (const state of PO_DECISION_AUTHORISATION_STATES) {
  * at module load if a state is ever added without a label.
  */
 export const PO_CHANNEL_HOLD_STATE_LABELS: Record<PoChannelHoldState, string> = {
-  declared: 'on hold at the retail channel',
-  cleared: 'channel hold lifted',
-  unknown: 'hold state not read',
+  declared:'on hold at the retail channel',
+  cleared:'channel hold lifted',
+  unknown:'hold state not read',
 };
 
 for (const state of PO_CHANNEL_HOLD_STATES) {
   if (!PO_CHANNEL_HOLD_STATE_LABELS[state]) {
     throw new Error(
-      `[purchaseOrders] the channel hold state "${state}" has no declared label. Every declared state must be ` +
+      `[purchaseOrders] the channel hold state"${state}" has no declared label. Every declared state must be`+
         `labelled once, here, so no surface invents its own wording.`
     );
   }
@@ -443,8 +443,8 @@ export const PO_ACK_VERIFICATION_WINDOW_MINUTES = 30;
  * that gap by reading the channel's own order state back).
  */
 export const PO_ACK_VERIFICATION_RULE_TEXT =
-  'The retail channel documents that an acknowledgement can be verified after it is submitted, and that if the ' +
-  'original or updated version does not appear within 30 minutes the acknowledgement may not have landed. ' +
+  'The retail channel documents that an acknowledgement can be verified after it is submitted, and that if the' +
+  'original or updated version does not appear within 30 minutes the acknowledgement may not have landed.' +
   'Mercenta therefore reads the channel’s own order state back to confirm the acknowledgement appeared.';
 
 /**
@@ -453,17 +453,17 @@ export const PO_ACK_VERIFICATION_RULE_TEXT =
  * fails at module load if a state is ever added without a label.
  */
 export const PO_ACK_VERIFICATION_STATE_LABELS: Record<PoAckVerificationState, string> = {
-  not_submitted: 'nothing transmitted yet',
-  awaiting_visibility: 'transmitted — inside the 30-minute appearance window',
-  confirmed: 'the channel reports the order acknowledged',
-  not_confirmed: 'not confirmed within 30 minutes — at risk',
-  unreadable: 'not verifiable — the channel’s state could not be read',
+  not_submitted:'nothing transmitted yet',
+  awaiting_visibility:'transmitted — inside the 30-minute appearance window',
+  confirmed:'the channel reports the order acknowledged',
+  not_confirmed:'not confirmed within 30 minutes — at risk',
+  unreadable:'not verifiable — the channel’s state could not be read',
 };
 
 for (const state of PO_ACK_VERIFICATION_STATES) {
   if (!PO_ACK_VERIFICATION_STATE_LABELS[state]) {
     throw new Error(
-      `[purchaseOrders] the acknowledgement verification state "${state}" has no declared label. Every declared ` +
+      `[purchaseOrders] the acknowledgement verification state"${state}" has no declared label. Every declared`+
         `state must be labelled once, here, so no surface invents its own wording.`
     );
   }

@@ -14,9 +14,9 @@
  *     `computeShippingCommercials` + `SHIPPING_COMMERCIAL_TERMS`, so the
  *     negotiated discount / mark-up exist in exactly one place.
  */
-import type { CommercialModel } from '@/config/commercialModel';
-import { computeVat, DEMO_VAT_ILLUSTRATION, type VatBreakdown } from '@/config/vat';
-import { computeShippingCommercials } from '@/lib/shipping/shippingCalculator';
+import type { CommercialModel } from'@/config/commercialModel';
+import { computeVat, DEMO_VAT_ILLUSTRATION, type VatBreakdown } from'@/config/vat';
+import { computeShippingCommercials } from'@/lib/shipping/shippingCalculator';
 
 function round2(n: number): number {
   return Math.round(n * 100) / 100;
@@ -42,7 +42,7 @@ export interface CommissionModelInput {
 }
 
 export interface CommissionModelResult {
-  model: Extract<CommercialModel, 'commission_agent'>;
+  model: Extract<CommercialModel,'commission_agent'>;
   retailChannelRevenueGbp: number;
   commissionRatePct: number;
   mercentaCommissionGbp: number;
@@ -63,13 +63,13 @@ export function computeCommissionModel(input: CommissionModelInput): CommissionM
   );
   const brandAmountGbp = round2(retailChannelRevenueGbp - mercentaCommissionGbp);
   return {
-    model: 'commission_agent',
+    model:'commission_agent',
     retailChannelRevenueGbp,
     commissionRatePct: input.commissionRatePct,
     mercentaCommissionGbp,
     brandAmountGbp,
     vat: illustrativeVat(mercentaCommissionGbp, input.vatRatePct),
-    formula: `£${retailChannelRevenueGbp.toFixed(2)} retail-channel PO × ${
+    formula:`£${retailChannelRevenueGbp.toFixed(2)} retail-channel PO × ${
       input.commissionRatePct
     }% = £${mercentaCommissionGbp.toFixed(2)} Mercenta commission; £${brandAmountGbp.toFixed(
       2
@@ -96,7 +96,7 @@ export interface BuyResellModelInput {
 }
 
 export interface BuyResellModelResult {
-  model: Extract<CommercialModel, 'buy_resell'>;
+  model: Extract<CommercialModel,'buy_resell'>;
   retailChannelRevenueGbp: number;
   brandAcquisitionCostGbp: number;
   /** retail-channel revenue − brand acquisition cost. */
@@ -138,7 +138,7 @@ export function computeBuyResellModel(input: BuyResellModelInput): BuyResellMode
   );
   const netMercentaMarginGbp = round2(grossCommercialSpreadGbp - totalAdditionalCostsGbp);
   return {
-    model: 'buy_resell',
+    model:'buy_resell',
     retailChannelRevenueGbp,
     brandAcquisitionCostGbp,
     grossCommercialSpreadGbp,
@@ -188,14 +188,14 @@ export const DEMO_MODEL_B_BRAND_B = computeBuyResellModel({
  */
 export function demoShippingCommercialExample() {
   return computeShippingCommercials({
-    lane: 'international',
-    carrier: 'dhl',
+    lane:'international',
+    carrier:'dhl',
     carrierListCost: 100,
   });
 }
 
 /** §25 — which demo brand runs which model (investor-visible). */
 export const DEMO_BRAND_COMMERCIAL_MODELS = {
-  brandA: 'commission_agent',
-  brandB: 'buy_resell',
+  brandA:'commission_agent',
+  brandB:'buy_resell',
 } as const satisfies Record<string, CommercialModel>;

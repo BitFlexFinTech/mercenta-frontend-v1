@@ -191,7 +191,7 @@ export function BrandMarketIntelView({
             onSelectSku(r.product.sku);
             setTab('analyzer');
           }}
-          className="px-2.5 py-1 rounded border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
+          className="px-2.5 py-1 border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
         >
           Analyse
         </button>
@@ -281,7 +281,7 @@ export function BrandMarketIntelView({
                 key={d}
                 type="button"
                 onClick={() => setMarketDetail(d)}
-                className={`px-2.5 py-1 rounded text-[12px] font-medium border ${
+                className={`px-2.5 py-1 text-[12px] font-medium border ${
                   marketDetail === d
                     ? 'border-zinc-950 bg-zinc-950 text-white'
                     : 'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50'
@@ -307,7 +307,7 @@ export function BrandMarketIntelView({
                   <button
                     type="button"
                     onClick={() => setShowAllCompetitors((v) => !v)}
-                    className="text-[12px] font-medium text-[#C2410C] hover:underline"
+                    className="text-[12px] font-medium text-[#FF6A00] hover:underline"
                   >
                     {showAllCompetitors ? 'Show fewer' : `Show all ${competitors.length}`}
                   </button>
@@ -323,7 +323,7 @@ export function BrandMarketIntelView({
                   {visibleCompetitors.map((c) => (
                     <div
                       key={c.id}
-                      className="rounded border border-zinc-200 bg-zinc-50/60 px-3.5 py-2.5"
+                      className="border border-zinc-200 bg-zinc-50/60 px-3.5 py-2.5"
                     >
                       <div className="text-[14px] font-medium text-zinc-950">{c.brand}</div>
                       <div className="text-[12px] text-zinc-600 mt-0.5">{c.positionLabel}</div>
@@ -395,7 +395,7 @@ export function BrandMarketIntelView({
                     <select
                       value={selectedSku}
                       onChange={(e) => onSelectSku(e.target.value)}
-                      className="w-full px-3 py-2 rounded border border-zinc-300 bg-white text-[14px] text-zinc-950"
+                      className="w-full px-3 py-2 border border-zinc-300 bg-white text-[14px] text-zinc-950"
                     >
                       {productPerformance.map(({ product }) => (
                         <option key={product.sku} value={product.sku}>
@@ -406,7 +406,7 @@ export function BrandMarketIntelView({
                   </label>
                   {selectedAnalysis && (
                     <div className="flex items-center gap-3">
-                      <ScanSearch className="w-4 h-4 text-[#C2410C]" aria-hidden="true" />
+                      <ScanSearch className="w-4 h-4 text-[#FF6A00]" aria-hidden="true" />
                       <span className="text-[14px] font-medium text-zinc-950">
                         Health: {selectedAnalysis.healthScore}/100 ({selectedAnalysis.healthLevel})
                       </span>
@@ -417,12 +417,12 @@ export function BrandMarketIntelView({
                 {selectedAnalysis && (
                   <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {selectedAnalysis.dimensions.map((d) => (
-                      <div key={d.key} className="rounded border border-zinc-200 p-3 space-y-1.5">
+                      <div key={d.key} className="border border-zinc-200 p-3 space-y-1.5">
                         <div className="flex items-center justify-between text-[12px]">
                           <span className="font-medium text-zinc-950">{d.label}</span>
                           <span className="font-mono font-medium text-zinc-950">{d.score}/100</span>
                         </div>
-                        <div className="h-1.5 w-full rounded bg-zinc-100 overflow-hidden">
+                        <div className="h-1.5 w-full bg-zinc-100 overflow-hidden">
                           <div
                             className={`h-full ${
                               d.score >= 70
@@ -460,7 +460,7 @@ export function BrandMarketIntelView({
                       ['Demand Signal', selectedAnalysis.estimates.demandSignal],
                       ['Category Position', selectedAnalysis.estimates.categoryPosition],
                     ].map(([k, v]) => (
-                      <div key={k} className="rounded border border-zinc-200 bg-zinc-50/70 p-2.5">
+                      <div key={k} className="border border-zinc-200 bg-zinc-50/70 p-2.5">
                         <div className="text-[11px] uppercase tracking-[0.05em] text-zinc-500">{k}</div>
                         <div className="mt-1 font-mono font-medium text-zinc-950">{v}</div>
                       </div>
@@ -482,7 +482,7 @@ export function BrandMarketIntelView({
                         const isEditing = editingRecId === rec.id;
                         const busy = busyRecommendationId === rec.id;
                         return (
-                          <div key={rec.id} className="rounded border border-zinc-200 p-4 space-y-2">
+                          <div key={rec.id} className="border border-zinc-200 p-4 space-y-2">
                             <div className="flex flex-wrap items-start justify-between gap-2">
                               <div>
                                 <div className="text-[14px] font-semibold text-zinc-950">
@@ -516,7 +516,7 @@ export function BrandMarketIntelView({
                             </div>
 
                             {rec.suggestedCopy && (
-                              <div className="rounded bg-zinc-50 border border-zinc-200 px-3 py-2 text-[12px] text-zinc-800">
+                              <div className="bg-zinc-50 border border-zinc-200 px-3 py-2 text-[12px] text-zinc-800">
                                 <span className="font-mono uppercase text-[11px] text-zinc-500 mr-1.5">
                                   Suggestion:
                                 </span>
@@ -524,7 +524,7 @@ export function BrandMarketIntelView({
                               </div>
                             )}
                             {rec.editedCopy && (
-                              <div className="rounded bg-amber-50/70 border border-amber-200 px-3 py-2 text-[12px] text-zinc-900">
+                              <div className="bg-amber-50/70 border border-amber-200 px-3 py-2 text-[12px] text-zinc-900">
                                 <span className="font-mono uppercase text-[11px] text-amber-800 mr-1.5">
                                   Your copy:
                                 </span>
@@ -538,7 +538,7 @@ export function BrandMarketIntelView({
                                   type="button"
                                   disabled={busy}
                                   onClick={() => onReviewRecommendation(rec, 'approved')}
-                                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-[#C2410C] text-white text-[12px] font-medium hover:bg-[#9A3412] disabled:opacity-40"
+                                  className="inline-flex items-center gap-1 px-3 py-1.5 bg-[#FF6A00] text-white text-[12px] font-medium hover:bg-[#E55F00] disabled:opacity-40"
                                 >
                                   <Check className="w-3.5 h-3.5" aria-hidden="true" />
                                   Approve
@@ -550,7 +550,7 @@ export function BrandMarketIntelView({
                                     setEditingRecId(rec.id);
                                     setEditCopy(rec.suggestedCopy ?? '');
                                   }}
-                                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50 disabled:opacity-40"
+                                  className="inline-flex items-center gap-1 px-3 py-1.5 border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50 disabled:opacity-40"
                                 >
                                   <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
                                   Edit
@@ -559,7 +559,7 @@ export function BrandMarketIntelView({
                                   type="button"
                                   disabled={busy}
                                   onClick={() => onReviewRecommendation(rec, 'rejected')}
-                                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-zinc-300 bg-white text-[12px] font-medium text-red-700 hover:bg-red-50 disabled:opacity-40"
+                                  className="inline-flex items-center gap-1 px-3 py-1.5 border border-zinc-300 bg-white text-[12px] font-medium text-red-700 hover:bg-red-50 disabled:opacity-40"
                                 >
                                   <X className="w-3.5 h-3.5" aria-hidden="true" />
                                   Reject
@@ -573,7 +573,7 @@ export function BrandMarketIntelView({
                                   rows={3}
                                   value={editCopy}
                                   onChange={(e) => setEditCopy(e.target.value)}
-                                  className="w-full px-3 py-2 rounded border border-zinc-300 bg-white text-[12px] text-zinc-950"
+                                  className="w-full px-3 py-2 border border-zinc-300 bg-white text-[12px] text-zinc-950"
                                 />
                                 <div className="flex gap-2">
                                   <button
@@ -583,7 +583,7 @@ export function BrandMarketIntelView({
                                       onReviewRecommendation(rec, 'edited', editCopy);
                                       setEditingRecId(null);
                                     }}
-                                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-[#C2410C] text-white text-[12px] font-medium hover:bg-[#9A3412]"
+                                    className="inline-flex items-center gap-1 px-3 py-1.5 bg-[#FF6A00] text-white text-[12px] font-medium hover:bg-[#E55F00]"
                                   >
                                     <Save className="w-3.5 h-3.5" aria-hidden="true" />
                                     Confirm Edit
@@ -591,7 +591,7 @@ export function BrandMarketIntelView({
                                   <button
                                     type="button"
                                     onClick={() => setEditingRecId(null)}
-                                    className="px-3 py-1.5 rounded border border-zinc-300 bg-white text-[12px] text-zinc-700"
+                                    className="px-3 py-1.5 border border-zinc-300 bg-white text-[12px] text-zinc-700"
                                   >
                                     Cancel
                                   </button>
@@ -621,7 +621,7 @@ export function BrandMarketIntelView({
               <select
                 value={estCategory}
                 onChange={(e) => setEstCategory(e.target.value)}
-                className="w-full px-2.5 py-2 rounded border border-zinc-300 bg-white text-zinc-950"
+                className="w-full px-2.5 py-2 border border-zinc-300 bg-white text-zinc-950"
               >
                 {APPROVED_CATEGORIES.map((c) => (
                   <option key={c} value={c}>
@@ -635,7 +635,7 @@ export function BrandMarketIntelView({
               <input
                 value={estPrice}
                 onChange={(e) => setEstPrice(e.target.value)}
-                className="w-full px-2.5 py-2 rounded border border-zinc-300 bg-white font-mono text-zinc-950"
+                className="w-full px-2.5 py-2 border border-zinc-300 bg-white font-mono text-zinc-950"
               />
             </label>
             <label className="space-y-1">
@@ -643,7 +643,7 @@ export function BrandMarketIntelView({
               <input
                 value={estPackSize}
                 onChange={(e) => setEstPackSize(e.target.value)}
-                className="w-full px-2.5 py-2 rounded border border-zinc-300 bg-white font-mono text-zinc-950"
+                className="w-full px-2.5 py-2 border border-zinc-300 bg-white font-mono text-zinc-950"
               />
             </label>
             <label className="space-y-1">
@@ -651,7 +651,7 @@ export function BrandMarketIntelView({
               <input
                 value={estCompetitors}
                 onChange={(e) => setEstCompetitors(e.target.value)}
-                className="w-full px-2.5 py-2 rounded border border-zinc-300 bg-white font-mono text-zinc-950"
+                className="w-full px-2.5 py-2 border border-zinc-300 bg-white font-mono text-zinc-950"
               />
             </label>
             <label className="space-y-1">
@@ -659,7 +659,7 @@ export function BrandMarketIntelView({
               <input
                 value={estReviews}
                 onChange={(e) => setEstReviews(e.target.value)}
-                className="w-full px-2.5 py-2 rounded border border-zinc-300 bg-white font-mono text-zinc-950"
+                className="w-full px-2.5 py-2 border border-zinc-300 bg-white font-mono text-zinc-950"
               />
             </label>
             <label className="space-y-1">
@@ -667,7 +667,7 @@ export function BrandMarketIntelView({
               <select
                 value={estMaturity}
                 onChange={(e) => setEstMaturity(e.target.value)}
-                className="w-full px-2.5 py-2 rounded border border-zinc-300 bg-white text-zinc-950"
+                className="w-full px-2.5 py-2 border border-zinc-300 bg-white text-zinc-950"
               >
                 <option value="1">1 — Brand new</option>
                 <option value="2">2 — Early</option>
@@ -678,7 +678,7 @@ export function BrandMarketIntelView({
             </label>
           </div>
 
-          <div className="rounded border border-zinc-200 bg-zinc-50/70 p-4 space-y-3">
+          <div className="border border-zinc-200 bg-zinc-50/70 p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-[14px] font-semibold text-zinc-950">Estimated Monthly Sales</span>
               <InlineStatus
@@ -694,19 +694,19 @@ export function BrandMarketIntelView({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-[12px] font-mono tabular-nums">
-              <div className="rounded border border-zinc-200 bg-white p-3">
+              <div className="border border-zinc-200 bg-white p-3">
                 <div className="text-[11px] uppercase font-sans text-zinc-500">Orders / Month</div>
                 <div className="mt-1 text-[16px] font-semibold text-zinc-950">
                   {estimate.estimatedMonthlyOrders.low} – {estimate.estimatedMonthlyOrders.high}
                 </div>
               </div>
-              <div className="rounded border border-zinc-200 bg-white p-3">
+              <div className="border border-zinc-200 bg-white p-3">
                 <div className="text-[11px] uppercase font-sans text-zinc-500">Units / Month</div>
                 <div className="mt-1 text-[16px] font-semibold text-zinc-950">
                   {estimate.estimatedMonthlyUnits.low} – {estimate.estimatedMonthlyUnits.high}
                 </div>
               </div>
-              <div className="rounded border border-zinc-200 bg-white p-3">
+              <div className="border border-zinc-200 bg-white p-3">
                 <div className="text-[11px] uppercase font-sans text-zinc-500">Revenue / Month</div>
                 <div className="mt-1 text-[16px] font-semibold text-emerald-800">
                   {formatGbp(estimate.estimatedMonthlyRevenueGbp.low)} –{' '}
@@ -725,14 +725,14 @@ export function BrandMarketIntelView({
             <button
               type="button"
               onClick={() => setShowBornToRun((v) => !v)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
             >
-              <TrendingUp className="w-3.5 h-3.5 text-[#C2410C]" aria-hidden="true" />
+              <TrendingUp className="w-3.5 h-3.5 text-[#FF6A00]" aria-hidden="true" />
               {showBornToRun ? 'Hide' : 'Model'} a new-to-channel launch
             </button>
 
             {bornToRun && (
-              <div className="rounded border border-zinc-200 bg-zinc-50 p-3.5 text-[12px] space-y-1.5">
+              <div className="border border-zinc-200 bg-zinc-50 p-3.5 text-[12px] space-y-1.5">
                 <div className="font-semibold text-zinc-950">Launch Modelling — Simulation Only</div>
                 <div className="font-mono text-zinc-700">
                   New to channel: {bornToRun.newToAmazon ? 'yes' : 'no'} · Projected initial demand{' '}

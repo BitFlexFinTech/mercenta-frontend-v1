@@ -29,9 +29,9 @@ const SUFFICIENCY_TONE: Record<CaseSufficiencyVerdict, StatusTone> = {
 function slaInd(deadline?: string, status?: TicketStatus): { label: string; cls: string } | null {
   if (!deadline || status === 'resolved') return null;
   const h = Math.round((new Date(deadline).getTime() - Date.now()) / 3600000);
-  if (h < 0) return { label: `OVERDUE ${Math.abs(h)}h`, cls: 'text-state-danger font-semibold' };
-  if (h < 4) return { label: `${h}h left`, cls: 'text-state-warning' };
-  return { label: `${h}h`, cls: 'text-muted' };
+  if (h < 0) return { label:`OVERDUE ${Math.abs(h)}h`, cls: 'text-state-danger font-semibold' };
+  if (h < 4) return { label:`${h}h left`, cls: 'text-state-warning' };
+  return { label:`${h}h`, cls: 'text-muted' };
 }
 
 function useAiSug(brandId: string, _ctx: string): string | null {
@@ -63,15 +63,15 @@ export function HelpdeskDashboard() {
   const brands = useMemo(() => brandsQuery.data?.data ?? [], [brandsQuery.data]);
   const allMessages = useMemo(() => messagesQuery.data?.data ?? [], [messagesQuery.data]);
   const [selectedTicketId, setSelectedTicketId] = useState<string | null>('tkt-001');
-  const [statusFilter, setStatusFilter] = useState<TicketStatus | 'all'>('all');
-  const [priorityFilter, setPriorityFilter] = useState<TicketPriority | 'all'>('all');
+  const [statusFilter, setStatusFilter] = useState<TicketStatus |'all'>('all');
+  const [priorityFilter, setPriorityFilter] = useState<TicketPriority |'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [replyDraft, setReplyDraft] = useState('');
   const [replyNote, setReplyNote] = useState<string | null>(null);
   /* §Brief §6 — case-completion controls. Both values are HUMAN-ENTERED: the
      platform never generates a retail-channel answer. */
   const [caseResponse, setCaseResponse] = useState('');
-  const [caseOutcome, setCaseOutcome] = useState<'accepted' | 'rejected' | 'info_required' | 'closed'>('accepted');
+  const [caseOutcome, setCaseOutcome] = useState<'accepted' |'rejected' |'info_required' |'closed'>('accepted');
   const [caseResolution, setCaseResolution] = useState('');
 
   const metrics = computeHelpdeskMetrics();
@@ -96,11 +96,11 @@ export function HelpdeskDashboard() {
     if (!selectedTicket) return [];
     return allMessages.filter((m: any) => selectedTicket.messageIds.includes(m.id));
   }, [selectedTicket, allMessages]);
-  const aiSuggestion = useAiSug(selectedTicket?.brandId ?? '', ticketMessages.map((m: any) => m.body).join('\n'));
+  const aiSuggestion = useAiSug(selectedTicket?.brandId ??'', ticketMessages.map((m: any) => m.body).join('\n'));
   const brandName = (id: string) => brands.find((b: any) => b.id === id)?.profile.businessName ?? id;
 
   /* §Canonical model §15 — Mercenta case review + Amazon escalation. */
-  function handleCaseReview(id: string, decision: 'approve_escalation' | 'request_info' | 'reject') {
+  function handleCaseReview(id: string, decision: 'approve_escalation' |'request_info' |'reject') {
     const res = reviewCase(
       id,
       actingStaff?.id ?? 'staff-001',
@@ -114,7 +114,7 @@ export function HelpdeskDashboard() {
   async function handleCaseEscalate(id: string) {
     // Fail-closed: the app's OWN documented default mode for Amazon SP-API.
     const res = await escalateCaseToProvider(id, actingStaff?.id ?? 'staff-001', INTEGRATION_META.amazon_sp_api.defaultMode);
-    setReplyNote(res.ok ? `Escalated to Amazon (${res.caseReferenceId}).` : res.error ?? 'Escalation failed.');
+    setReplyNote(res.ok ?`Escalated to Amazon (${res.caseReferenceId}).`: res.error ?? 'Escalation failed.');
     bumpStore();
   }
 
@@ -148,7 +148,7 @@ export function HelpdeskDashboard() {
   function handleSendReply() {
     if (!replyDraft.trim() || !selectedTicket) return;
     logMessage({ brandId: selectedTicket.brandId, channel: 'in_app', direction: 'outbound',
-      subject: 'Re: ' + selectedTicket.subject, body: replyDraft, sentBy: 'staff', requiresHuman: false })
+      subject: 'Re:' + selectedTicket.subject, body: replyDraft, sentBy: 'staff', requiresHuman: false })
       .then((msg) => {
         appendMessageToTicket(selectedTicket.id, msg.id);
         bumpStore();
@@ -212,7 +212,7 @@ return (
                     </Button>
                   </span>
                 </div>
-                {/* §Brief §6 — the Mercenta "checks" step: Knowledge Base
+                {/* §Brief §6 — the Mercenta"checks" step: Knowledge Base
                     sufficiency + the relevant object, resolved in THIS tenant. */}
                 <div className="flex flex-wrap items-center gap-2" data-state="case-sufficiency">
                   <StatusBadge tone={SUFFICIENCY_TONE[sufficiency.verdict]} dataStatus={sufficiency.verdict}>
@@ -220,10 +220,10 @@ return (
                   </StatusBadge>
                   {sufficiency.articleIds.length > 0 && (
                     <span className="text-ds-micro text-muted" data-state="case-kb">
-                      Knowledge Base:{' '}
+                      Knowledge Base:{''}
                       {sufficiency.articleIds
                         .map((id) => getKnowledgeArticle(id)?.title ?? id)
-                        .join(' · ')}
+                        .join(' ·')}
                     </span>
                   )}
                 </div>
@@ -241,7 +241,7 @@ return (
                         key={i}
                         className={cn('text-ds-micro', ctx.resolved ? 'text-muted' : 'text-state-warning')}
                       >
-                        {ctx.resolved ? 'Verified · ' : 'Unverified · '}
+                        {ctx.resolved ? 'Verified ·' : 'Unverified ·'}
                         {ctx.detail}
                       </li>
                     ))}
@@ -273,7 +273,7 @@ return (
                 <span className="font-mono text-accent-300">{c.caseRef ?? c.id}</span>
                 <span className="font-mono text-muted">{c.amazonCase?.referenceId}</span>
                 <span className="text-muted">{c.amazonCase?.simulated ? 'Simulation — no live Amazon case' : 'Live Amazon case'}</span>
-                <span className="text-state-success">{c.escalationState ? CASE_ESCALATION_LABELS[c.escalationState] : ''}</span>
+                <span className="text-state-success">{c.escalationState ? CASE_ESCALATION_LABELS[c.escalationState] :''}</span>
               </div>
             ))}
           </div>
@@ -353,16 +353,16 @@ return (
               <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search tickets…"
                 aria-label="Search tickets"
-                className="w-full bg-surface border border-hairline rounded-ds-md pl-8 pr-3 py-1.5 text-xs text-strong placeholder-faint focus:outline-none focus:border-accent-500/40" />
+                className="w-full bg-surface border border-hairline pl-8 pr-3 py-1.5 text-xs text-strong placeholder-faint focus:outline-none focus:border-accent-500/40" />
             </div>
             {/* §Wave-3 Part 4 — the filter chip rows WRAP. They were single-line
-                `flex` rows inside a `p-0 overflow-hidden` card, so at 768px the
+                `flex`rows inside a`p-0 overflow-hidden`card, so at 768px the
                 priority chips (All/Urgent/High/Medium/Low) measured 19px wider than
                 the card and the last chip was clipped and unreachable. */}
             <div className="flex flex-wrap gap-1 text-ds-micro">
               {(['all', 'open', 'pending', 'resolved'] as const).map((s) => (
                 <button key={s} onClick={() => setStatusFilter(s)}
-                  className={'px-2 py-1 rounded-ds-sm ' + (statusFilter === s ? 'bg-accent-500/20 text-accent-300' : 'text-muted hover:text-strong')}>
+                  className={'px-2 py-1' + (statusFilter === s ? 'bg-accent-500/20 text-accent-300' : 'text-muted hover:text-strong')}>
                   {s === 'all' ? 'All' : s.charAt(0).toUpperCase() + s.slice(1)}
                 </button>
               ))}
@@ -370,7 +370,7 @@ return (
             <div className="flex flex-wrap gap-1 text-ds-micro">
               {(['all', 'urgent', 'high', 'medium', 'low'] as const).map((p) => (
                 <button key={p} onClick={() => setPriorityFilter(p)}
-                  className={'px-2 py-1 rounded-ds-sm ' + (priorityFilter === p ? 'bg-accent-500/20 text-accent-300' : 'text-muted hover:text-strong')}>
+                  className={'px-2 py-1' + (priorityFilter === p ? 'bg-accent-500/20 text-accent-300' : 'text-muted hover:text-strong')}>
                   {p === 'all' ? 'All' : p.charAt(0).toUpperCase() + p.slice(1)}
                 </button>
               ))}
@@ -382,17 +382,17 @@ return (
               const sla = slaInd(t.slaDeadline, t.status);
               return (
                 <button key={t.id} onClick={() => { setSelectedTicketId(t.id); markTicketSeen(t.id); }}
-                  className={'w-full text-left px-3 py-2.5 ' + (selectedTicketId === t.id ? 'bg-accent-500/10' : 'hover:bg-tint')}>
+                  className={'w-full text-left px-3 py-2.5' + (selectedTicketId === t.id ? 'bg-accent-500/10' : 'hover:bg-tint')}>
                   <div className="flex items-center justify-between gap-1.5 mb-0.5">
                     <span className="text-xs font-medium text-strong truncate">{brandName(t.brandId)}</span>
-                    <Icon className={'w-3 h-3 ' + (t.priority === 'urgent' ? 'text-state-danger' : t.priority === 'high' ? 'text-state-warning' : 'text-muted')} />
+                    <Icon className={'w-3 h-3' + (t.priority === 'urgent' ? 'text-state-danger' : t.priority === 'high' ? 'text-state-warning' : 'text-muted')} />
                   </div>
                   <p className="text-ds-micro text-muted truncate">{t.lastMessagePreview}</p>
                   <div className="flex items-center gap-1.5 mt-0.5">
-                    <span className={'text-ds-micro px-1.5 py-0.5 rounded-ds-sm ' + SC[t.status]}>{t.status}</span>
-                    <span className={'text-ds-micro px-1.5 py-0.5 rounded-ds-sm ' + PB[t.priority]}>{t.priority}</span>
-                    {sla && <span className={'text-ds-micro ' + sla.cls}>{sla.label}</span>}
-                    {!t.seenByStaff && <span className="w-1.5 h-1.5 rounded-full bg-accent-500" />}
+                    <span className={'text-ds-micro px-1.5 py-0.5' + SC[t.status]}>{t.status}</span>
+                    <span className={'text-ds-micro px-1.5 py-0.5' + PB[t.priority]}>{t.priority}</span>
+                    {sla && <span className={'text-ds-micro' + sla.cls}>{sla.label}</span>}
+                    {!t.seenByStaff && <span className="w-1.5 h-1.5 bg-accent-500" />}
                   </div>
                 </button>
               );
@@ -414,37 +414,37 @@ return (
                 </div>
                 <select value={selectedTicket.status} onChange={(e) => { updateTicketStatus(selectedTicket.id, e.target.value as TicketStatus, actingStaff?.id); bumpStore(); }}
                   aria-label="Ticket status"
-                  className="bg-surface border border-hairline rounded-ds-sm px-2 py-1 text-ds-micro text-strong">
+                  className="bg-surface border border-hairline px-2 py-1 text-ds-micro text-strong">
                   {(['open', 'pending', 'resolved'] as const).map((s) => (<option key={s} value={s}>{s.charAt(0).toUpperCase() + s.slice(1)}</option>))}
                 </select>
               </div>
               <div className="flex items-center gap-3 text-ds-micro">
                 <User className="w-3 h-3 text-muted" />
-                <select value={selectedTicket.assignedToStaffId ?? ''} onChange={(e) => { assignTicket(selectedTicket.id, e.target.value, actingStaff?.id); bumpStore(); }}
+                <select value={selectedTicket.assignedToStaffId ??''} onChange={(e) => { assignTicket(selectedTicket.id, e.target.value, actingStaff?.id); bumpStore(); }}
                   aria-label="Assign ticket to"
-                  className="bg-surface border border-hairline rounded-ds-sm px-2 py-1 text-ds-micro text-strong">
+                  className="bg-surface border border-hairline px-2 py-1 text-ds-micro text-strong">
                   <option value="">Unassigned</option>
                   {staff.filter((s: any) => s.active).map((s: any) => (<option key={s.id} value={s.id}>{s.name}</option>))}
                 </select>
                 <Filter className="w-3 h-3 text-muted" />
                 <select value={selectedTicket.priority} onChange={(e) => { setTicketPriority(selectedTicket.id, e.target.value as TicketPriority, actingStaff?.id); bumpStore(); }}
                   aria-label="Ticket priority"
-                  className="bg-surface border border-hairline rounded-ds-sm px-2 py-1 text-ds-micro text-strong">
+                  className="bg-surface border border-hairline px-2 py-1 text-ds-micro text-strong">
                   {(['urgent', 'high', 'medium', 'low'] as const).map((p) => (<option key={p} value={p}>{p.charAt(0).toUpperCase() + p.slice(1)}</option>))}
                 </select>
                 {selectedTicket.slaDeadline && (() => {
                   const s = slaInd(selectedTicket.slaDeadline, selectedTicket.status);
-                  return s ? <span className={'text-ds-micro font-mono ' + s.cls}>SLA: {s.label}</span> : null;
+                  return s ? <span className={'text-ds-micro font-mono' + s.cls}>SLA: {s.label}</span> : null;
                 })()}
               </div>
               <div className="max-h-[300px] overflow-y-auto space-y-2 pr-1">
-                {/* §Wave 3 Part 5 — "No messages yet." was shown on a selected
+                {/* §Wave 3 Part 5 —"No messages yet." was shown on a selected
                     ticket whose messages were still resolving. */}
                 {helpdeskPending && <LoadingState rows={3} label="Loading ticket messages…" />}
                 {!helpdeskPending && ticketMessages.length === 0 && <p className="text-xs text-faint py-4">No messages yet.</p>}
                 {ticketMessages.map((m: any) => (
-                  <div key={m.id} className={'flex ' + (m.direction === 'outbound' ? 'justify-end' : 'justify-start')}>
-                    <div className={'max-w-[80%] rounded-ds-lg px-3 py-2 text-xs ' + (m.direction === 'outbound' ? 'bg-accent-500/15 text-strong' : 'bg-tint text-strong')}>
+                  <div key={m.id} className={'flex' + (m.direction === 'outbound' ? 'justify-end' : 'justify-start')}>
+                    <div className={'max-w-[80%] px-3 py-2 text-xs' + (m.direction === 'outbound' ? 'bg-accent-500/15 text-strong' : 'bg-tint text-strong')}>
                       <p className="whitespace-pre-wrap">{m.body}</p>
                       <p className="mt-1 text-ds-micro text-muted font-mono">{new Date(m.createdAt).toLocaleString()}</p>
                     </div>
@@ -452,7 +452,7 @@ return (
                 ))}
               </div>
               {aiSuggestion && (
-                <div className="border border-accent-500/20 bg-accent-500/5 rounded-ds-md p-2.5">
+                <div className="border border-accent-500/20 bg-accent-500/5 p-2.5">
                   <div className="flex items-center gap-1.5 mb-1">
                     <Bot className="w-3 h-3 text-accent-400" />
                     <span className="text-ds-micro font-medium text-accent-300">AI Suggested Reply</span>
@@ -466,7 +466,7 @@ return (
               <div className="space-y-2 pt-2 border-t border-hairline">
                 <textarea value={replyDraft} onChange={(e) => setReplyDraft(e.target.value)}
                   rows={3} placeholder="Type a reply…"
-                  className="w-full bg-surface border border-hairline rounded-ds-md px-3 py-2 text-xs text-strong focus:outline-none focus:border-accent-500/40" />
+                  className="w-full bg-surface border border-hairline px-3 py-2 text-xs text-strong focus:outline-none focus:border-accent-500/40" />
                 <div className="flex items-center justify-between">
                   {replyNote && <span className="text-ds-micro text-muted">{replyNote}</span>}
                   <Button className="text-xs ml-auto" disabled={!replyDraft.trim()} onClick={handleSendReply}>

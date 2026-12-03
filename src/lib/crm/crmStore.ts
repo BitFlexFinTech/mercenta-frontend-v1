@@ -3,7 +3,7 @@ import type {
   CrmLifecycleStage,
   CrmNote,
   CrmTask,
-} from '@/types';
+} from'@/types';
 import {
   demoAuditLog,
   demoComplianceDocs,
@@ -12,8 +12,8 @@ import {
   demoPurchaseOrders,
   demoDeductions,
   demoBrands,
-} from '@/data/demoStore';
-import { notifyCanonicalStoreChange } from '@/lib/domain/canonicalSignal';
+} from'@/data/demoStore';
+import { notifyCanonicalStoreChange } from'@/lib/domain/canonicalSignal';
 
 /**
  * §Stage-25 — Brand CRM depth store.
@@ -24,7 +24,7 @@ import { notifyCanonicalStoreChange } from '@/lib/domain/canonicalSignal';
  * Every mutating action appends to the platform-wide admin audit log.
  */
 
-const uid = (p: string) => `${p}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+const uid = (p: string) =>`${p}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 
 function pushAudit(action: string, brandId: string, reason: string, actorStaffId: string) {
   demoAuditLog.push({
@@ -32,7 +32,7 @@ function pushAudit(action: string, brandId: string, reason: string, actorStaffId
     createdAt: new Date().toISOString(),
     actorId: actorStaffId,
     action,
-    entityType: 'brand_crm',
+    entityType:'brand_crm',
     entityId: brandId,
     brandId,
     reason,
@@ -45,14 +45,14 @@ function pushAudit(action: string, brandId: string, reason: string, actorStaffId
 export const crmBrandMeta: BrandCrmMeta[] = demoBrands.map((b) => ({
   brandId: b.id,
   tags: [],
-  lifecycleStage: 'active' as CrmLifecycleStage,
+  lifecycleStage:'active' as CrmLifecycleStage,
   accountOwnerStaffId: null,
 }));
 
 export function getCrmMeta(brandId: string): BrandCrmMeta {
   let m = crmBrandMeta.find((x) => x.brandId === brandId);
   if (!m) {
-    m = { brandId, tags: [], lifecycleStage: 'active', accountOwnerStaffId: null };
+    m = { brandId, tags: [], lifecycleStage:'active', accountOwnerStaffId: null };
     crmBrandMeta.push(m);
   }
   return m;
@@ -61,7 +61,7 @@ export function getCrmMeta(brandId: string): BrandCrmMeta {
 export function setBrandTags(brandId: string, tags: string[], actorStaffId: string): BrandCrmMeta {
   const m = getCrmMeta(brandId);
   m.tags = [...new Set(tags.map((t) => t.trim()).filter(Boolean))];
-  pushAudit('crm_tags_updated', brandId, `Tags set: ${m.tags.join(', ') || '(none)'}`, actorStaffId);
+  pushAudit('crm_tags_updated', brandId,`Tags set: ${m.tags.join(',') ||'(none)'}`, actorStaffId);
   return m;
 }
 
@@ -73,7 +73,7 @@ export function setBrandLifecycle(
   const m = getCrmMeta(brandId);
   const prev = m.lifecycleStage;
   m.lifecycleStage = stage;
-  pushAudit('crm_lifecycle_changed', brandId, `${prev} → ${stage}`, actorStaffId);
+  pushAudit('crm_lifecycle_changed', brandId,`${prev} → ${stage}`, actorStaffId);
   return m;
 }
 
@@ -84,7 +84,7 @@ export function setBrandAccountOwner(
 ): BrandCrmMeta {
   const m = getCrmMeta(brandId);
   m.accountOwnerStaffId = staffId;
-  pushAudit('crm_owner_assigned', brandId, `Account owner: ${staffId ?? '(unassigned)'}`, actorStaffId);
+  pushAudit('crm_owner_assigned', brandId,`Account owner: ${staffId ??'(unassigned)'}`, actorStaffId);
   return m;
 }
 
@@ -93,7 +93,7 @@ export function setBrandAccountOwner(
 export const crmTasks: CrmTask[] = [];
 
 export function addCrmTask(
-  input: Omit<CrmTask, 'id' | 'createdAt' | 'status'>,
+  input: Omit<CrmTask,'id' |'createdAt' |'status'>,
   actorStaffId: string
 ): CrmTask {
   if (!input.title.trim()) throw new Error('[crm] task title required');
@@ -101,11 +101,11 @@ export function addCrmTask(
   const t: CrmTask = {
     ...input,
     id: uid('task'),
-    status: 'open',
+    status:'open',
     createdAt: new Date().toISOString(),
   };
   crmTasks.unshift(t);
-  pushAudit('crm_task_created', input.brandId, `${input.title} (due ${input.dueDate})`, actorStaffId);
+  pushAudit('crm_task_created', input.brandId,`${input.title} (due ${input.dueDate})`, actorStaffId);
   return t;
 }
 
@@ -147,14 +147,14 @@ export function addCrmNote(
 /* ── Unified chronological timeline ─────────────────────────────────────────── */
 
 export type TimelineKind =
-  | 'message'
-  | 'call'
-  | 'note'
-  | 'task'
-  | 'system_po'
-  | 'system_contract'
-  | 'system_compliance'
-  | 'system_deduction';
+  |'message'
+  |'call'
+  |'note'
+  |'task'
+  |'system_po'
+  |'system_contract'
+  |'system_compliance'
+  |'system_deduction';
 
 export interface TimelineEntry {
   id: string;
@@ -177,10 +177,10 @@ export function buildBrandTimeline(brandId: string): TimelineEntry[] {
   for (const m of demoMessages.filter((x) => x.brandId === brandId)) {
     out.push({
       id: m.id,
-      kind: m.channel === 'call' ? 'call' : 'message',
+      kind: m.channel ==='call' ?'call' :'message',
       at: m.createdAt,
-      label: m.channel === 'call' ? 'Call logged' : `Message (${m.channel})`,
-      detail: `${m.subject}: ${m.body}`.slice(0, 240),
+      label: m.channel ==='call' ?'Call logged' :`Message (${m.channel})`,
+      detail:`${m.subject}: ${m.body}`.slice(0, 240),
       ref: m.poRef,
     });
   }
@@ -188,9 +188,9 @@ export function buildBrandTimeline(brandId: string): TimelineEntry[] {
   for (const n of crmNotes.filter((x) => x.brandId === brandId)) {
     out.push({
       id: n.id,
-      kind: 'note',
+      kind:'note',
       at: n.createdAt,
-      label: 'Internal note',
+      label:'Internal note',
       detail: n.body.slice(0, 240),
     });
   }
@@ -198,51 +198,51 @@ export function buildBrandTimeline(brandId: string): TimelineEntry[] {
   for (const t of crmTasks.filter((x) => x.brandId === brandId)) {
     out.push({
       id: t.id,
-      kind: 'task',
+      kind:'task',
       at: t.createdAt,
-      label: `Task ${t.status === 'open' ? 'opened' : 'completed'}`,
-      detail: `${t.title} — due ${t.dueDate}`,
+      label:`Task ${t.status ==='open' ?'opened' :'completed'}`,
+      detail:`${t.title} — due ${t.dueDate}`,
     });
   }
 
   for (const po of demoPurchaseOrders.filter((p) => p.brandId === brandId)) {
     out.push({
-      id: `sys-po-${po.id}`,
-      kind: 'system_po',
+      id:`sys-po-${po.id}`,
+      kind:'system_po',
       at: po.orderDate,
-      label: `PO ${po.poNumber} · ${po.status.replace(/_/g, ' ')}`,
-      detail: `Value £${po.poValue.toLocaleString()} — ${po.lineItems.length} line items`,
+      label:`PO ${po.poNumber} · ${po.status.replace(/_/g,'')}`,
+      detail:`Value £${po.poValue.toLocaleString()} — ${po.lineItems.length} line items`,
       ref: po.poNumber,
     });
   }
 
   for (const c of demoContracts.filter((c) => c.brandId === brandId)) {
     out.push({
-      id: `sys-con-${c.id}`,
-      kind: 'system_contract',
+      id:`sys-con-${c.id}`,
+      kind:'system_contract',
       at: c.renewalDate,
-      label: `Contract v${c.version} renews`,
-      detail: `Type ${c.type.replace(/_/g, ' ')} — status ${c.status}`,
+      label:`Contract v${c.version} renews`,
+      detail:`Type ${c.type.replace(/_/g,'')} — status ${c.status}`,
     });
   }
 
   for (const d of demoComplianceDocs.filter((d) => d.brandId === brandId)) {
     out.push({
-      id: `sys-comp-${d.id}`,
-      kind: 'system_compliance',
+      id:`sys-comp-${d.id}`,
+      kind:'system_compliance',
       at: d.expiryDate ?? new Date().toISOString(),
-      label: `Compliance doc ${d.type.replace(/_/g, ' ')}`,
-      detail: `Status ${d.status.replace(/_/g, ' ')}`,
+      label:`Compliance doc ${d.type.replace(/_/g,'')}`,
+      detail:`Status ${d.status.replace(/_/g,'')}`,
     });
   }
 
   for (const ded of demoDeductions.filter((d) => d.brandId === brandId)) {
     out.push({
-      id: `sys-ded-${ded.id}`,
-      kind: 'system_deduction',
+      id:`sys-ded-${ded.id}`,
+      kind:'system_deduction',
       at: ded.date,
-      label: `Deduction posted (£${ded.amountGbp.toFixed(2)})`,
-      detail: `${ded.type.replace(/_/g, ' ')} — ${ded.reason}`,
+      label:`Deduction posted (£${ded.amountGbp.toFixed(2)})`,
+      detail:`${ded.type.replace(/_/g,'')} — ${ded.reason}`,
       ref: ded.purchaseOrderId,
     });
   }

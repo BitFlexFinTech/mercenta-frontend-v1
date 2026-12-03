@@ -125,7 +125,7 @@ export function OnboardingWizard({ initialStep = 1 }: { initialStep?: number }) 
     setBrandProfile({
       ...brandProfile,
       region,
-      nation: '',
+      nation:'',
       payoutCurrency: region === 'north_america' ? 'USD' : region === 'europe' ? 'EUR' : 'GBP',
     });
   };
@@ -172,7 +172,7 @@ export function OnboardingWizard({ initialStep = 1 }: { initialStep?: number }) 
   // also named fedexConnected/bakConnected, which no longer exist.)
   const handleFinish = () => {
     // §Legal — persist mandatory brand agreement acceptances before finishing
-    const brandId = session?.tenantId || `brand-${Date.now()}`;
+    const brandId = session?.tenantId ||`brand-${Date.now()}`;
     if (legalAgreements.logisticsSla) {
       acceptBrandAgreement(brandId, 'logistics_sla' as BrandAgreementType, AGREEMENT_VERSIONS.logistics_sla);
     }
@@ -217,7 +217,7 @@ export function OnboardingWizard({ initialStep = 1 }: { initialStep?: number }) 
                 <div className="flex flex-col items-center gap-1.5">
                   <div
                     className={cn(
-                      'w-9 h-9 rounded-full flex items-center justify-center transition-all duration-300',
+                      'w-9 h-9 flex items-center justify-center transition-all duration-300',
                       isDone
                         ? 'bg-emerald-500/20 text-state-success border border-emerald-500/30'
                         : isActive
@@ -254,7 +254,7 @@ export function OnboardingWizard({ initialStep = 1 }: { initialStep?: number }) 
         </div>
 
         {/* Step Content */}
-        <div className="bg-surface-raised border border-hairline rounded-ds-lg p-6 min-h-[340px]">
+        <div className="bg-surface-raised border border-hairline p-6 min-h-[340px]">
           {step === 1 && (
             <div className="space-y-4 animate-fade-in">
               <h2 className="text-base font-semibold text-strong mb-1">Brand Profile</h2>
@@ -277,7 +277,7 @@ export function OnboardingWizard({ initialStep = 1 }: { initialStep?: number }) 
                       type="button"
                       onClick={() => update('category', cat)}
                       className={cn(
-                        'text-ds-micro px-2.5 py-2 rounded-ds-md border transition-colors text-left',
+                        'text-ds-micro px-2.5 py-2 border transition-colors text-left',
                         brandProfile.category === cat
                           ? 'border-accent-500/50 bg-accent-500/10 text-strong'
                           : 'border-hairline text-muted hover:border-hairline-strong'
@@ -340,7 +340,7 @@ export function OnboardingWizard({ initialStep = 1 }: { initialStep?: number }) 
               <p className="text-xs text-muted mb-2">
                 Review and accept the terms below
               </p>
-              <div className="bg-surface border border-hairline rounded-ds-md p-4 max-h-44 overflow-y-auto text-xs text-muted leading-relaxed">
+              <div className="bg-surface border border-hairline p-4 max-h-44 overflow-y-auto text-xs text-muted leading-relaxed">
                 <p className="mb-3">
                   This Master Wholesale & Distribution Agreement ("Agreement") is entered
                   into between {BRAND_LEGAL_NAME} ("Mercenta"), acting as the Exclusive UK
@@ -433,7 +433,7 @@ export function OnboardingWizard({ initialStep = 1 }: { initialStep?: number }) 
                           setBrandProfile({ ...brandProfile, commercialModel: id })
                         }
                         className={cn(
-                          'text-left rounded-ds-md border px-3 py-2.5 transition-colors',
+                          'text-left border px-3 py-2.5 transition-colors',
                           selected
                             ? 'border-accent-500/50 bg-accent-500/10'
                             : 'border-hairline hover:border-hairline-strong'
@@ -442,7 +442,7 @@ export function OnboardingWizard({ initialStep = 1 }: { initialStep?: number }) 
                         <div className="flex items-center gap-2">
                           <span
                             className={cn(
-                              'w-3.5 h-3.5 rounded-full border flex-shrink-0',
+                              'w-3.5 h-3.5 border flex-shrink-0',
                               selected ? 'border-accent-400 bg-accent-400' : 'border-hairline-strong'
                             )}
                           />
@@ -477,7 +477,7 @@ export function OnboardingWizard({ initialStep = 1 }: { initialStep?: number }) 
                 const banks = nation ? (BANKS_BY_COUNTRY[nation] ?? []) : [];
                 if (!nation) return <p className="text-xs text-faint">Select a country in step 1 to see available banks.</p>;
 
-                const bankOptions = banks.map((b) => ({ value: b.swift, label: `${b.name} (${b.swift})` }));
+                const bankOptions = banks.map((b) => ({ value: b.swift, label:`${b.name} (${b.swift})`}));
                 const selectedBank = banks.find((b) => b.swift === brandProfile.bic);
 
                 return (
@@ -487,7 +487,7 @@ export function OnboardingWizard({ initialStep = 1 }: { initialStep?: number }) 
                       <select
                         value={brandProfile.bic}
                         onChange={(e) => update('bic', e.target.value)}
-                        className="w-full bg-surface-overlay border border-hairline rounded-ds-md px-3 py-2 text-xs text-strong focus:outline-none focus:border-accent-500/40 appearance-none"
+                        className="w-full bg-surface-overlay border border-hairline px-3 py-2 text-xs text-strong focus:outline-none focus:border-accent-500/40 appearance-none"
                         required
                       >
                         <option value="">-- Select bank --</option>
@@ -496,14 +496,14 @@ export function OnboardingWizard({ initialStep = 1 }: { initialStep?: number }) 
                         ))}
                       </select>
                       {selectedBank && (
-                        <div className="bg-accent-500/5 border border-accent-500/20 rounded-ds-md p-3 mt-2 text-ds-micro text-muted space-y-1">
+                        <div className="bg-accent-500/5 border border-accent-500/20 p-3 mt-2 text-ds-micro text-muted space-y-1">
                           <p><span className="text-muted">Account format:</span> {selectedBank.accountFormat}</p>
                           {selectedBank.routingLabel && <p><span className="text-muted">{selectedBank.routingLabel}:</span> {selectedBank.routingExample}</p>}
                           <p><span className="text-muted">SWIFT/BIC:</span> <span className="text-strong font-mono">{selectedBank.swift}</span> (pre-filled)</p>
                         </div>
                       )}
                     </div>
-                    <Input label="IBAN / Account Number" value={brandProfile.iban} onChange={(e) => update('iban', e.target.value)} placeholder={selectedBank ? `e.g. ${selectedBank.accountFormat}` : 'Enter account number'} required />
+                    <Input label="IBAN / Account Number" value={brandProfile.iban} onChange={(e) => update('iban', e.target.value)} placeholder={selectedBank ?`e.g. ${selectedBank.accountFormat}`: 'Enter account number'} required />
                   </>
                 );
               })()}
@@ -514,7 +514,7 @@ export function OnboardingWizard({ initialStep = 1 }: { initialStep?: number }) 
                 onChange={(e) => update('payoutCurrency', e.target.value)}
                 options={CURRENCIES_BY_REGION[brandProfile.region]}
               />
-              <div className="bg-accent-500/10 border border-accent-500/20 rounded-ds-md p-3 text-xs text-muted">
+              <div className="bg-accent-500/10 border border-accent-500/20 p-3 text-xs text-muted">
                 Payouts are processed bi-weekly. Available currencies are based on your
                 region selection ({REGIONS.find((r) => r.value === brandProfile.region)?.label}).
                 GBP is always available for UK retail reconciliation.
@@ -541,7 +541,7 @@ export function OnboardingWizard({ initialStep = 1 }: { initialStep?: number }) 
                       type="button"
                       onClick={() => update('workingCapitalAnswer', opt.value)}
                       className={cn(
-                        'text-xs px-3 py-2 rounded-ds-md border transition-colors',
+                        'text-xs px-3 py-2 border transition-colors',
                         brandProfile.workingCapitalAnswer === opt.value
                           ? 'border-accent-500/50 bg-accent-500/10 text-strong'
                           : 'border-hairline text-muted hover:border-hairline-strong'
@@ -571,11 +571,11 @@ export function OnboardingWizard({ initialStep = 1 }: { initialStep?: number }) 
                 never a silent edit.
               </p>
 
-              <div className="bg-state-success/10 border border-state-success/20 rounded-ds-md p-3 text-xs text-muted">
-                System recommendation:{' '}
+              <div className="bg-state-success/10 border border-state-success/20 p-3 text-xs text-muted">
+                System recommendation:{''}
                 <span className="text-strong font-medium">
                   {fulfillmentTrackLabel(recommendedTrack)}
-                </span>{' '}
+                </span>{''}
               </div>
 
               <div className="grid grid-cols-2 gap-2">
@@ -598,14 +598,14 @@ export function OnboardingWizard({ initialStep = 1 }: { initialStep?: number }) 
                     type="button"
                     onClick={() => update('fulfillmentTrack', opt.value)}
                     className={cn(
-                      'text-left px-3 py-2.5 rounded-ds-md border transition-colors relative',
+                      'text-left px-3 py-2.5 border transition-colors relative',
                       brandProfile.fulfillmentTrack === opt.value
                         ? 'border-accent-500/50 bg-accent-500/10'
                         : 'border-hairline hover:border-hairline-strong'
                     )}
                   >
                     {recommendedTrack === opt.value && (
-                      <span className="absolute top-1.5 right-1.5 text-ds-micro px-1.5 py-0.5 rounded-ds-sm bg-state-success/10 text-state-success border border-state-success/20">
+                      <span className="absolute top-1.5 right-1.5 text-ds-micro px-1.5 py-0.5 bg-state-success/10 text-state-success border border-state-success/20">
                         Recommended
                       </span>
                     )}
@@ -621,7 +621,7 @@ export function OnboardingWizard({ initialStep = 1 }: { initialStep?: number }) 
                 const partners = getFinancingPartnerForRegion(region);
                 if (partners.length === 0) return null;
                 return (
-                  <div className="bg-emerald-500/5 border border-state-success/20 rounded-ds-md p-3">
+                  <div className="bg-emerald-500/5 border border-state-success/20 p-3">
                     <p className="text-ds-micro font-medium text-state-success mb-1.5">Your Region's Financing Partner</p>
                     {partners.map(function(p) {
                       return (
@@ -655,11 +655,11 @@ export function OnboardingWizard({ initialStep = 1 }: { initialStep?: number }) 
               <h2 className="text-base font-semibold text-strong mb-1">Mandatory Legal Agreements</h2>
               <p className="text-xs text-muted mb-2">
                 Please review and accept both agreements below. You must scroll through each
-                section and click "I have read and agree" for each one before you can continue.
+                section and click"I have read and agree" for each one before you can continue.
               </p>
 
               {/* 4.1 — Logistics SLAs & Carrier Alignment */}
-              <div className="border border-hairline rounded-ds-md overflow-hidden">
+              <div className="border border-hairline overflow-hidden">
                 <div className="bg-surface/80 border-b border-hairline px-4 py-2.5">
                   <h3 className="text-xs font-semibold text-strong">
                     4.1 — Logistics SLAs & Carrier Alignment
@@ -694,7 +694,7 @@ export function OnboardingWizard({ initialStep = 1 }: { initialStep?: number }) 
               </div>
 
               {/* 4.2 — Automated Chargeback Remediation & Financial Indemnity */}
-              <div className="border border-hairline rounded-ds-md overflow-hidden">
+              <div className="border border-hairline overflow-hidden">
                 <div className="bg-surface/80 border-b border-hairline px-4 py-2.5">
                   <h3 className="text-xs font-semibold text-strong">
                     4.2 — Automated Chargeback Remediation & Financial Indemnity

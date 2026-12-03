@@ -1,4 +1,4 @@
-import { BRAND_LEGAL_NAME } from '@/config/brand';
+import { BRAND_LEGAL_NAME } from'@/config/brand';
 
 /**
  * §Stage-19.5 — Remittance statement.
@@ -10,7 +10,7 @@ export interface RemittanceInput {
   brandName: string;
   periodStart: string; // ISO date
   periodEnd: string; // ISO date
-  statementNumber: string; // e.g. "RS-2026-08-zambezi"
+  statementNumber: string; // e.g."RS-2026-08-zambezi"
   lines: {
     poNumber: string;
     grossValue: number;
@@ -42,20 +42,20 @@ export function generateRemittanceStatement(input: RemittanceInput): RemittanceS
   );
   const netPaid = Math.round((grossTotal - commissionTotal - deductionsTotal) * 100) / 100;
 
-  const money = (n: number) => `£${n.toFixed(2)}`;
+  const money = (n: number) =>`£${n.toFixed(2)}`;
   const rows = input.lines
     .map(
-      (l) => `
+      (l) =>`
       <tr>
         <td>${l.poNumber}</td>
         <td style="text-align:right">${money(l.grossValue)}</td>
         <td style="text-align:right">−${money(l.commission)}</td>
-        <td style="text-align:right">${l.deductions.length ? '−' + money(l.deductions.reduce((x, d) => x + d.amountGbp, 0)) : '—'}</td>
+        <td style="text-align:right">${l.deductions.length ?'−' + money(l.deductions.reduce((x, d) => x + d.amountGbp, 0)) :'—'}</td>
       </tr>`
     )
     .join('');
 
-  const html = `<!doctype html><html><head><meta charset="utf-8"><title>${input.statementNumber}</title>
+  const html =`<!doctype html><html><head><meta charset="utf-8"><title>${input.statementNumber}</title>
 <style>body{font-family:Helvetica,Arial,sans-serif;color:#111;padding:32px;font-size:13px}
 h1{font-size:18px;margin:0 0 4px}table{width:100%;border-collapse:collapse;margin-top:16px}
 th,td{border-bottom:1px solid #ddd;padding:6px 8px;text-align:left}th{text-align:left;font-size:11px;text-transform:uppercase;color:#666}

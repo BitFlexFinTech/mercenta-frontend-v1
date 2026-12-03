@@ -249,7 +249,7 @@ export function AdminContractsView({
             type="button"
             disabled={brandOptions.length === 0 || !canMutate}
             onClick={openGenerate}
-            className="px-3.5 py-2 rounded-md bg-[#C2410C] text-white text-[12px] font-medium hover:bg-[#9A3412] disabled:opacity-40 whitespace-nowrap"
+            className="px-3.5 py-2 bg-[#FF6A00] text-white text-[12px] font-medium hover:bg-[#E55F00] disabled:opacity-40 whitespace-nowrap"
           >
             New contract
           </button>
@@ -327,13 +327,13 @@ export function AdminContractsView({
               onChange={(e) => onSearchQueryChange(e.target.value)}
               placeholder="Search brand, type, renewal…"
               aria-label="Search contracts"
-              className="w-56 px-2.5 py-1.5 rounded border border-zinc-300 bg-white text-[12px] text-zinc-950"
+              className="w-56 px-2.5 py-1.5 border border-zinc-300 bg-white text-[12px] text-zinc-950"
             />
             <select
               value={statusFilter}
               onChange={(e) => onStatusFilterChange(e.target.value)}
               aria-label="Filter contracts by status"
-              className="px-2.5 py-1.5 rounded border border-zinc-300 bg-white text-[12px] text-zinc-950"
+              className="px-2.5 py-1.5 border border-zinc-300 bg-white text-[12px] text-zinc-950"
             >
               <option value="all">Status: all</option>
               {statusOptions.map((o) => (
@@ -395,7 +395,7 @@ export function AdminContractsView({
                   <button
                     type="button"
                     onClick={() => onCreateRenewalDraft(selectedContract.raw)}
-                    className="px-2.5 py-1.5 rounded border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
+                    className="px-2.5 py-1.5 border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
                   >
                     Create renewal draft
                   </button>
@@ -404,7 +404,7 @@ export function AdminContractsView({
                   <button
                     type="button"
                     onClick={() => onCreateAmendment(selectedContract.raw)}
-                    className="px-2.5 py-1.5 rounded border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
+                    className="px-2.5 py-1.5 border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
                   >
                     Track amendment
                   </button>
@@ -413,7 +413,7 @@ export function AdminContractsView({
                   <button
                     type="button"
                     onClick={() => onRenew(selectedContract.id)}
-                    className="px-2.5 py-1.5 rounded bg-zinc-950 text-white text-[12px] font-medium hover:bg-zinc-800"
+                    className="px-2.5 py-1.5 bg-zinc-950 text-white text-[12px] font-medium hover:bg-zinc-800"
                   >
                     Renew (advance term)
                   </button>
@@ -422,7 +422,7 @@ export function AdminContractsView({
                   <button
                     type="button"
                     onClick={() => onTerminate(selectedContract.id)}
-                    className="px-2.5 py-1.5 rounded border border-red-200 bg-red-50 text-red-900 text-[12px] font-medium hover:bg-red-100"
+                    className="px-2.5 py-1.5 border border-red-200 bg-red-50 text-red-900 text-[12px] font-medium hover:bg-red-100"
                   >
                     Terminate
                   </button>
@@ -431,7 +431,7 @@ export function AdminContractsView({
               <button
                 type="button"
                 onClick={() => onSelectContract(null)}
-                className="px-3 py-1.5 rounded border border-zinc-300 bg-white text-[12px] text-zinc-700 hover:bg-zinc-50"
+                className="px-3 py-1.5 border border-zinc-300 bg-white text-[12px] text-zinc-700 hover:bg-zinc-50"
               >
                 Close
               </button>
@@ -453,7 +453,7 @@ export function AdminContractsView({
 
             {drawerTab === 'document' ? (
               <div className="space-y-3">
-                <div className="grid grid-cols-2 gap-3 text-[12px] border border-zinc-200 rounded-md p-3 bg-zinc-50/60">
+                <div className="grid grid-cols-2 gap-3 text-[12px] border border-zinc-200 p-3 bg-zinc-50/60">
                   <div>
                     <div className="text-zinc-500">Commission</div>
                     <div className="font-mono font-medium text-zinc-950">
@@ -475,7 +475,7 @@ export function AdminContractsView({
                     <div className="font-mono text-zinc-950">{selectedContract.renewalDate}</div>
                   </div>
                 </div>
-                <pre className="whitespace-pre-wrap rounded-md border border-zinc-200 bg-zinc-50 p-4 text-[12px] leading-relaxed text-zinc-900 font-mono">
+                <pre className="whitespace-pre-wrap border border-zinc-200 bg-zinc-50 p-4 text-[12px] leading-relaxed text-zinc-900 font-mono">
                   {selectedContract.agreementPreview}
                 </pre>
               </div>
@@ -487,7 +487,7 @@ export function AdminContractsView({
                 {brandVersions.map((v) => (
                   <div
                     key={v.id}
-                    className={`border rounded-md p-3 text-[12px] ${
+                    className={`border p-3 text-[12px] ${
                       v.version === selectedContract.version
                         ? 'border-zinc-900 bg-zinc-50'
                         : 'border-zinc-200 bg-white'
@@ -529,7 +529,7 @@ export function AdminContractsView({
             <button
               type="button"
               onClick={() => setGenerateOpen(false)}
-              className="px-3 py-1.5 rounded border border-zinc-300 bg-white text-[12px] text-zinc-700 hover:bg-zinc-50"
+              className="px-3 py-1.5 border border-zinc-300 bg-white text-[12px] text-zinc-700 hover:bg-zinc-50"
             >
               Cancel
             </button>
@@ -552,7 +552,7 @@ export function AdminContractsView({
                   setBusy(false);
                 }
               }}
-              className="px-3.5 py-1.5 rounded bg-[#C2410C] text-white text-[12px] font-medium hover:bg-[#9A3412] disabled:opacity-40"
+              className="px-3.5 py-1.5 bg-[#FF6A00] text-white text-[12px] font-medium hover:bg-[#E55F00] disabled:opacity-40"
             >
               {esignLive ? 'Create & send for e-signature' : 'Create & send (Mock E-Signature)'}
             </button>
@@ -566,7 +566,7 @@ export function AdminContractsView({
               <select
                 value={generateBrand.id}
                 onChange={(e) => handleBrandSelect(e.target.value)}
-                className="w-full px-2.5 py-2 rounded border border-zinc-300 bg-white text-[12px] text-zinc-950"
+                className="w-full px-2.5 py-2 border border-zinc-300 bg-white text-[12px] text-zinc-950"
               >
                 {brandOptions.map((b) => (
                   <option key={b.id} value={b.id}>
@@ -583,7 +583,7 @@ export function AdminContractsView({
                   type="number"
                   value={draftRate}
                   onChange={(e) => setDraftRate(e.target.value)}
-                  className="w-full px-2.5 py-1.5 rounded border border-zinc-300 bg-white text-[12px] font-mono text-zinc-950"
+                  className="w-full px-2.5 py-1.5 border border-zinc-300 bg-white text-[12px] font-mono text-zinc-950"
                 />
               </label>
               <label className="block text-[12px]">
@@ -592,7 +592,7 @@ export function AdminContractsView({
                   type="number"
                   value={draftFee}
                   onChange={(e) => setDraftFee(e.target.value)}
-                  className="w-full px-2.5 py-1.5 rounded border border-zinc-300 bg-white text-[12px] font-mono text-zinc-950"
+                  className="w-full px-2.5 py-1.5 border border-zinc-300 bg-white text-[12px] font-mono text-zinc-950"
                 />
               </label>
               <label className="block text-[12px]">
@@ -600,7 +600,7 @@ export function AdminContractsView({
                 <select
                   value={draftTrack}
                   onChange={(e) => setDraftTrack(e.target.value as FulfillmentTrack)}
-                  className="w-full px-2.5 py-1.5 rounded border border-zinc-300 bg-white text-[12px] text-zinc-950"
+                  className="w-full px-2.5 py-1.5 border border-zinc-300 bg-white text-[12px] text-zinc-950"
                 >
                   <option value="direct_fulfillment">{trackLabels.direct_fulfillment}</option>
                   <option value="financed">{trackLabels.financed}</option>
@@ -609,7 +609,7 @@ export function AdminContractsView({
               </label>
             </div>
 
-            <pre className="whitespace-pre-wrap rounded-md border border-zinc-200 bg-zinc-50 p-3 text-[12px] leading-relaxed text-zinc-900 font-mono max-h-72 overflow-y-auto">
+            <pre className="whitespace-pre-wrap border border-zinc-200 bg-zinc-50 p-3 text-[12px] leading-relaxed text-zinc-900 font-mono max-h-72 overflow-y-auto">
               {previewText}
             </pre>
           </div>

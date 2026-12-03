@@ -48,34 +48,34 @@
  * the act: the receipt writer has already enforced RBAC and tenant isolation
  * before this module is reached.
  */
-import type { CommerceInvoice, InvoiceTermDays, PurchaseOrder } from '@/types';
-import { INVOICE_TERM_CHOICES, INVOICE_TERM_DAYS, isInvoiceTermDays } from './invoiceTerms';
+import type { CommerceInvoice, InvoiceTermDays, PurchaseOrder } from'@/types';
+import { INVOICE_TERM_CHOICES, INVOICE_TERM_DAYS, isInvoiceTermDays } from'./invoiceTerms';
 
 /**
  * The declared identity every AUTOMATIC receipt → invoice action is attributed
  * to. Declared ONCE, here, so the writer, the audit trail and the surfaces can
  * never disagree about who acted.
  */
-export const RECEIPT_INVOICE_AUTOMATION_ACTOR_ID = 'mercenta-system:receipt-invoice';
+export const RECEIPT_INVOICE_AUTOMATION_ACTOR_ID ='mercenta-system:receipt-invoice';
 
 /** The outcome codes, declared once (surfaces, gates and the trail use these). */
 export const RECEIPT_INVOICE_AUTOMATION_CODES = {
   /** The happy path: the invoice was raised by the receipt. */
-  issued: 'issue_on_receipt',
+  issued:'issue_on_receipt',
   /** An active invoice already exists — nothing to do, and nothing overwritten. */
-  alreadyInvoiced: 'already_invoiced',
+  alreadyInvoiced:'already_invoiced',
   /** The PO is not delivered, so an invoice is not permitted yet. */
-  notDelivered: 'not_delivered',
+  notDelivered:'not_delivered',
   /** The stated terms are not one of the declared choices. */
-  undeclaredTerms: 'undeclared_terms',
+  undeclaredTerms:'undeclared_terms',
   /** The canonical invoice writer refused (zero-value, the receipt gate, …). */
-  writerRefused: 'writer_refused',
+  writerRefused:'writer_refused',
 } as const;
 
 export type ReceiptInvoiceAutomationCode =
   (typeof RECEIPT_INVOICE_AUTOMATION_CODES)[keyof typeof RECEIPT_INVOICE_AUTOMATION_CODES];
 
-export type ReceiptInvoiceAutomationAction = 'issued' | 'skipped' | 'refused';
+export type ReceiptInvoiceAutomationAction ='issued' |'skipped' |'refused';
 
 /**
  * THE statement the surfaces render — the automation stated as MERCENTA'S OWN
@@ -86,19 +86,19 @@ export const RECEIPT_INVOICE_AUTOMATION_STATEMENT = {
   headline:
     'The channel invoice is raised automatically the moment the receipt is logged.',
   mercentaProcess:
-    `Invoicing at receipt is Mercenta's own operating process — stricter than invoicing a shipped order — and not a ` +
+    `Invoicing at receipt is Mercenta's own operating process — stricter than invoicing a shipped order — and not a`+
     `channel rule. The channel's own invoice rules are unchanged (register AV-022).`,
   terms:
-    `The invoice carries the terms chosen at the receipt (${INVOICE_TERM_CHOICES.join('/')} days); ` +
+    `The invoice carries the terms chosen at the receipt (${INVOICE_TERM_CHOICES.join('/')} days);`+
     `${INVOICE_TERM_DAYS} days is the declared default when the receipt states no choice.`,
   correction:
     'A wrong invoice is cancelled and re-issued under a NEW Invoice ID — a number is never reused (AV-022).',
   simulation:
     'The invoice is simulated and labelled: no accounting provider is contacted.',
   text:
-    `The channel invoice is raised automatically the moment the receipt is logged. Invoicing at receipt is ` +
-    `Mercenta's own operating process — stricter than invoicing a shipped order — and not a channel rule. The ` +
-    `invoice carries the terms chosen at the receipt (${INVOICE_TERM_CHOICES.join('/')} days); ${INVOICE_TERM_DAYS} ` +
+    `The channel invoice is raised automatically the moment the receipt is logged. Invoicing at receipt is`+
+    `Mercenta's own operating process — stricter than invoicing a shipped order — and not a channel rule. The`+
+    `invoice carries the terms chosen at the receipt (${INVOICE_TERM_CHOICES.join('/')} days); ${INVOICE_TERM_DAYS}`+
     `days is the declared default when the receipt states no choice.`,
 } as const;
 
@@ -107,15 +107,15 @@ export const RECEIPT_INVOICE_AUTOMATION_STATEMENT = {
 
 export interface ReceiptInvoiceAutomationInput {
   /** The PO as the receipt left it. */
-  po: Pick<PurchaseOrder, 'status'>;
+  po: Pick<PurchaseOrder,'status'>;
   /** The invoice currently in force on the PO, if any. */
-  existingInvoice?: Pick<CommerceInvoice, 'id' | 'number' | 'status'> | undefined;
+  existingInvoice?: Pick<CommerceInvoice,'id' |'number' |'status'> | undefined;
   /** The terms the TRIGGER stated, if any (an undeclared value is refused). */
   termDays?: unknown;
 }
 
 export interface ReceiptInvoiceAutomationDecision {
-  action: 'issue' | 'skip' | 'refuse';
+  action:'issue' |'skip' |'refuse';
   code: ReceiptInvoiceAutomationCode;
   /** The stated reason — never a silent no-op. */
   reason: string;
@@ -136,46 +136,46 @@ export function receiptInvoiceAutomationDecision(
   const stated = input.termDays;
   if (stated !== undefined && !isInvoiceTermDays(stated)) {
     return {
-      action: 'refuse',
+      action:'refuse',
       code: RECEIPT_INVOICE_AUTOMATION_CODES.undeclaredTerms,
       termDays: INVOICE_TERM_DAYS,
       reason:
-        `RECEIPT_INVOICE_TERM_RULE — "${String(stated)}" is not a declared term; Mercenta offers ` +
-        `${INVOICE_TERM_CHOICES.join('/')} days on an invoice (programme decision 2), so no invoice was raised ` +
+        `RECEIPT_INVOICE_TERM_RULE —"${String(stated)}" is not a declared term; Mercenta offers`+
+        `${INVOICE_TERM_CHOICES.join('/')} days on an invoice (programme decision 2), so no invoice was raised`+
         `automatically.`,
     };
   }
   const termDays: InvoiceTermDays = stated === undefined ? INVOICE_TERM_DAYS : stated;
 
-  if (input.existingInvoice && input.existingInvoice.status !== 'cancelled') {
+  if (input.existingInvoice && input.existingInvoice.status !=='cancelled') {
     return {
-      action: 'skip',
+      action:'skip',
       code: RECEIPT_INVOICE_AUTOMATION_CODES.alreadyInvoiced,
       termDays,
       reason:
-        `invoice ${input.existingInvoice.number} is already in force on this purchase order, so no second invoice ` +
+        `invoice ${input.existingInvoice.number} is already in force on this purchase order, so no second invoice`+
         `was raised and its terms were not overwritten (AV-022: a correction is a cancellation and a NEW Invoice ID).`,
     };
   }
 
-  if (input.po.status !== 'delivered') {
+  if (input.po.status !=='delivered') {
     return {
-      action: 'refuse',
+      action:'refuse',
       code: RECEIPT_INVOICE_AUTOMATION_CODES.notDelivered,
       termDays,
       reason:
-        `RECEIPT_INVOICE_ILLEGAL_STATE — an invoice requires a DELIVERED purchase order (currently ` +
+        `RECEIPT_INVOICE_ILLEGAL_STATE — an invoice requires a DELIVERED purchase order (currently`+
         `"${input.po.status}"), so no invoice was raised automatically.`,
     };
   }
 
   return {
-    action: 'issue',
+    action:'issue',
     code: RECEIPT_INVOICE_AUTOMATION_CODES.issued,
     termDays,
     reason:
-      `raised automatically on receipt with ${termDays}-day terms` +
-      (stated === undefined ? ' (the declared default — the receipt stated no choice)' : ''),
+      `raised automatically on receipt with ${termDays}-day terms`+
+      (stated === undefined ?' (the declared default — the receipt stated no choice)' :''),
   };
 }
 
@@ -226,18 +226,18 @@ export function applyReceiptInvoiceAutomation(input: {
     termDays: input.termDays,
   });
 
-  if (decision.action === 'skip') {
+  if (decision.action ==='skip') {
     return {
-      action: 'skipped',
+      action:'skipped',
       code: decision.code,
       reason: decision.reason,
       termDays: decision.termDays,
       ...(input.existingInvoice ? { invoice: input.existingInvoice } : {}),
     };
   }
-  if (decision.action === 'refuse') {
+  if (decision.action ==='refuse') {
     return {
-      action: 'refused',
+      action:'refused',
       code: decision.code,
       reason: decision.reason,
       termDays: decision.termDays,
@@ -251,7 +251,7 @@ export function applyReceiptInvoiceAutomation(input: {
   });
   if (!written.ok || !written.invoice) {
     return {
-      action: 'refused',
+      action:'refused',
       code: RECEIPT_INVOICE_AUTOMATION_CODES.writerRefused,
       reason:
         written.error ??
@@ -260,7 +260,7 @@ export function applyReceiptInvoiceAutomation(input: {
     };
   }
   return {
-    action: 'issued',
+    action:'issued',
     code: RECEIPT_INVOICE_AUTOMATION_CODES.issued,
     reason: decision.reason,
     termDays: decision.termDays,
@@ -278,14 +278,14 @@ export function receiptInvoiceAutomationSummary(
   outcome: ReceiptInvoiceAutomationOutcome
 ): string {
   switch (outcome.action) {
-    case 'issued':
+    case'issued':
       return (
-        `invoice ${outcome.invoice?.number ?? '(number unavailable)'} raised automatically · ` +
+        `invoice ${outcome.invoice?.number ??'(number unavailable)'} raised automatically ·`+
         `${outcome.termDays}-day terms (sim)`
       );
-    case 'skipped':
-      return `invoice ${outcome.invoice?.number ?? 'in force'} already in force — nothing raised (sim)`;
-    case 'refused':
-      return `invoice NOT raised automatically (${outcome.code}) — ${outcome.reason}`;
+    case'skipped':
+      return`invoice ${outcome.invoice?.number ??'in force'} already in force — nothing raised (sim)`;
+    case'refused':
+      return`invoice NOT raised automatically (${outcome.code}) — ${outcome.reason}`;
   }
 }

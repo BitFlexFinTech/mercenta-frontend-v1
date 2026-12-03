@@ -20,19 +20,19 @@
  * with the carrier), and the exception DETAIL is carried on the result's own flags
  * so no information is lost by the coarse status.
  */
-import type { DeltaDispatchMilestone } from './client';
-import type { ShipmentStatus } from '@/types';
+import type { DeltaDispatchMilestone } from'./client';
+import type { ShipmentStatus } from'@/types';
 
 /** Dispatch milestone → domain status. Single source of truth, mock OR live. */
 export const DELTA_DISPATCH_MILESTONE_TO_STATUS: Record<DeltaDispatchMilestone, ShipmentStatus> = {
-  dispatch_created: 'factory_intake',
-  allocated: 'bak_depot',
-  picked: 'bak_depot',
-  packed: 'bak_depot',
-  handed_to_carrier: 'bak_depot',
+  dispatch_created:'factory_intake',
+  allocated:'bak_depot',
+  picked:'bak_depot',
+  packed:'bak_depot',
+  handed_to_carrier:'bak_depot',
   /** §P5 — delivered means the PO's destination FC. */
-  delivered_to_fc: 'destination_fc',
-  exception: 'bak_depot',
+  delivered_to_fc:'destination_fc',
+  exception:'bak_depot',
 };
 
 export function deltaDispatchMilestoneToShipmentStatus(
@@ -43,13 +43,13 @@ export function deltaDispatchMilestoneToShipmentStatus(
 
 /** Reverse mapping for display: domain status → latest Delta Fulfillment label. */
 export const STATUS_TO_DELTA_LABEL: Record<ShipmentStatus, string> = {
-  factory_intake: 'Dispatch created',
-  bak_depot: 'In the Delta Fulfillment network',
-  sea_transit: 'In transit (sea)',
-  air_transit: 'In transit (air)',
-  uk_customs_cleared: 'Cleared',
-  destination_fc: 'Delivered to the destination FC',
-  live_amazon: 'Live on channel',
+  factory_intake:'Dispatch created',
+  bak_depot:'In the Delta Fulfillment network',
+  sea_transit:'In transit (sea)',
+  air_transit:'In transit (air)',
+  uk_customs_cleared:'Cleared',
+  destination_fc:'Delivered to the destination FC',
+  live_amazon:'Live on channel',
 };
 
 /**
@@ -60,12 +60,12 @@ export const STATUS_TO_DELTA_LABEL: Record<ShipmentStatus, string> = {
 export const DELTA_MOCK_CREDENTIALS: {
   apiKey: string;
   accountId: string;
-  mode: 'simulation';
+  mode:'simulation';
   description: string;
 } = {
-  apiKey: 'mock:delta-fulfillment-3pl-demo-key',
-  accountId: 'MOCK-DLT-ACCOUNT-0001',
-  mode: 'simulation',
+  apiKey:'mock:delta-fulfillment-3pl-demo-key',
+  accountId:'MOCK-DLT-ACCOUNT-0001',
+  mode:'simulation',
   description:
     'Simulation-only Delta Fulfillment configuration. No real Delta Fulfillment call is made, no goods move, and no storage or pick/pack is billable. Enter real Delta Fulfillment account details in Integrations → Delta Fulfillment to activate the live adapter.',
 };

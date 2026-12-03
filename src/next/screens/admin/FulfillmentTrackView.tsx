@@ -182,7 +182,7 @@ export function FulfillmentTrackView({
           <button
             type="button"
             onClick={onBulkRecalculate}
-            className="px-3.5 py-2 rounded border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
+            className="px-3.5 py-2 border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
           >
             Bulk recalculate
           </button>
@@ -210,7 +210,7 @@ export function FulfillmentTrackView({
             <select
               value={trackFilter}
               onChange={(e) => onTrackFilterChange(e.target.value as FulfillmentTrackKey | 'all')}
-              className="rounded border border-zinc-300 bg-white px-2.5 py-1.5 text-zinc-900"
+              className="border border-zinc-300 bg-white px-2.5 py-1.5 text-zinc-900"
             >
               <option value="all">All tracks</option>
               {trackOptions.map((o) => (
@@ -226,7 +226,7 @@ export function FulfillmentTrackView({
                 value={minScore}
                 onChange={(e) => onMinScoreChange(e.target.value)}
                 placeholder="0"
-                className="w-16 rounded border border-zinc-300 bg-white px-2 py-1 font-mono text-zinc-900"
+                className="w-16 border border-zinc-300 bg-white px-2 py-1 font-mono text-zinc-900"
               />
             </label>
             <label className="flex items-center gap-1.5 text-zinc-600">
@@ -236,7 +236,7 @@ export function FulfillmentTrackView({
                 value={maxScore}
                 onChange={(e) => onMaxScoreChange(e.target.value)}
                 placeholder="100"
-                className="w-16 rounded border border-zinc-300 bg-white px-2 py-1 font-mono text-zinc-900"
+                className="w-16 border border-zinc-300 bg-white px-2 py-1 font-mono text-zinc-900"
               />
             </label>
             <span className="ml-auto font-mono text-[12px] text-zinc-500">
@@ -315,7 +315,7 @@ export function FulfillmentTrackView({
                   onChange={(e) =>
                     onSimulatorInputsChange({ ...simulatorInputs, yearsExporting: Number(e.target.value) })
                   }
-                  className="w-full rounded border border-zinc-300 px-2.5 py-1.5 font-mono"
+                  className="w-full border border-zinc-300 px-2.5 py-1.5 font-mono"
                 />
               </label>
               <div className="flex flex-wrap gap-4">
@@ -361,7 +361,7 @@ export function FulfillmentTrackView({
                   onChange={(e) =>
                     onSimulatorInputsChange({ ...simulatorInputs, annualRevenueGbp: Number(e.target.value) })
                   }
-                  className="w-full rounded border border-zinc-300 px-2.5 py-1.5 font-mono"
+                  className="w-full border border-zinc-300 px-2.5 py-1.5 font-mono"
                 />
               </label>
               <label className="block space-y-1">
@@ -372,7 +372,7 @@ export function FulfillmentTrackView({
                   onChange={(e) =>
                     onSimulatorInputsChange({ ...simulatorInputs, catalogSize: Number(e.target.value) })
                   }
-                  className="w-full rounded border border-zinc-300 px-2.5 py-1.5 font-mono"
+                  className="w-full border border-zinc-300 px-2.5 py-1.5 font-mono"
                 />
               </label>
               <label className="block space-y-1">
@@ -385,7 +385,7 @@ export function FulfillmentTrackView({
                       workingCapitalAnswer: e.target.value as 'yes' | 'partially' | 'no',
                     })
                   }
-                  className="w-full rounded border border-zinc-300 px-2.5 py-1.5"
+                  className="w-full border border-zinc-300 px-2.5 py-1.5"
                 >
                   <option value="yes">Yes</option>
                   <option value="partially">Partially</option>
@@ -395,7 +395,7 @@ export function FulfillmentTrackView({
             </div>
 
             <div className="space-y-4">
-              <div className="border border-zinc-200 rounded p-4 text-center bg-zinc-50/50">
+              <div className="border border-zinc-200 p-4 text-center bg-zinc-50/50">
                 <div className="text-[36px] font-semibold font-mono text-zinc-950">
                   {simulatorOutput.totalScore}
                 </div>
@@ -433,7 +433,7 @@ export function FulfillmentTrackView({
             <select
               value={historyBrandId}
               onChange={(e) => setHistoryBrandId(e.target.value)}
-              className="rounded border border-zinc-300 bg-white px-2.5 py-1.5 text-[13px]"
+              className="border border-zinc-300 bg-white px-2.5 py-1.5 text-[13px]"
             >
               <option value="">Select a brand…</option>
               {rows.map((r) => (
@@ -444,21 +444,21 @@ export function FulfillmentTrackView({
             </select>
             {historyTarget && (
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-[13px]">
-                <div className="border border-zinc-200 rounded p-3">
+                <div className="border border-zinc-200 p-3">
                   <div className="text-zinc-500 text-[11px] uppercase">Total</div>
                   <div className="font-mono font-semibold text-zinc-950">{historyTarget.totalScore}</div>
                 </div>
-                <div className="border border-zinc-200 rounded p-3">
+                <div className="border border-zinc-200 p-3">
                   <div className="text-zinc-500 text-[11px] uppercase">Track</div>
                   <div className="text-zinc-950">{historyTarget.trackLabel}</div>
                 </div>
-                <div className="border border-zinc-200 rounded p-3">
+                <div className="border border-zinc-200 p-3">
                   <div className="text-zinc-500 text-[11px] uppercase">History / Export</div>
                   <div className="font-mono">
                     {historyTarget.tradingHistoryScore}/20 · {historyTarget.exportExperienceScore}/15
                   </div>
                 </div>
-                <div className="border border-zinc-200 rounded p-3">
+                <div className="border border-zinc-200 p-3">
                   <div className="text-zinc-500 text-[11px] uppercase">Last run</div>
                   <div className="font-mono">{historyTarget.lastCalculated}</div>
                 </div>
@@ -478,7 +478,7 @@ export function FulfillmentTrackView({
       >
         {selectedRow && (
           <div className="space-y-6">
-            <div className="flex items-center justify-between border border-zinc-200 rounded p-4 bg-zinc-50">
+            <div className="flex items-center justify-between border border-zinc-200 p-4 bg-zinc-50">
               <div>
                 <div className="text-[11px] uppercase tracking-[0.06em] text-zinc-500">Total score</div>
                 <div className="text-[28px] font-semibold font-mono text-zinc-950">
@@ -540,7 +540,7 @@ export function FulfillmentTrackView({
               <select
                 value={overrideTrack}
                 onChange={(e) => setOverrideTrack(e.target.value as FulfillmentTrackKey)}
-                className="w-full rounded border border-zinc-300 bg-white px-2.5 py-2 text-[13px]"
+                className="w-full border border-zinc-300 bg-white px-2.5 py-2 text-[13px]"
               >
                 {trackOptions.map((o) => (
                   <option key={o.value} value={o.value}>
@@ -553,13 +553,13 @@ export function FulfillmentTrackView({
                 value={overrideReason}
                 onChange={(e) => setOverrideReason(e.target.value)}
                 placeholder="Reason (required — logged to audit trail)"
-                className="w-full rounded border border-zinc-300 px-2.5 py-2 text-[13px]"
+                className="w-full border border-zinc-300 px-2.5 py-2 text-[13px]"
               />
               <button
                 type="button"
                 disabled={!overrideReason.trim()}
                 onClick={() => onApplyOverride(selectedRow.brandId, overrideTrack, overrideReason)}
-                className="px-4 py-2 rounded bg-[#C2410C] text-white text-[12px] font-medium hover:bg-[#9A3412] disabled:opacity-40"
+                className="px-4 py-2 bg-[#FF6A00] text-white text-[12px] font-medium hover:bg-[#E55F00] disabled:opacity-40"
               >
                 Apply override
               </button>

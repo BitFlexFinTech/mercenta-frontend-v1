@@ -95,7 +95,7 @@ export function AcquisitionPipeline() {
               aria-pressed={metricFilter === m.key}
               title={`Show the ${m.label.toLowerCase()}`}
               className={cn(
-                'bg-surface-raised border rounded-ds-md px-2 py-1.5 text-left transition-colors',
+                'bg-surface-raised border px-2 py-1.5 text-left transition-colors',
                 metricFilter === m.key ? 'border-accent-500/50 bg-accent-500/10' : 'border-hairline hover:border-hairline-strong'
               )}
             >
@@ -106,7 +106,7 @@ export function AcquisitionPipeline() {
         </div>
         {active && (
           <p className="text-ds-micro text-accent-300">
-            Filtered: {active.label} ({rows.length} shown) ·{' '}
+            Filtered: {active.label} ({rows.length} shown) ·{''}
             <button type="button" className="underline" onClick={() => setMetricFilter(null)}>clear</button>
           </p>
         )}
@@ -114,7 +114,7 @@ export function AcquisitionPipeline() {
         {notice && <p className="text-ds-label text-state-success">{notice}</p>}
         {error && <p className="text-ds-label text-state-danger">{error}</p>}
 
-        {/* §Phase D — canonical DataTable (the `data-table` hook is preserved
+        {/* §Phase D — canonical DataTable (the`data-table`hook is preserved
             for the acceptance test's real row-count assertions). */}
         <DataTable
           dataTable="acquisition-pipeline"

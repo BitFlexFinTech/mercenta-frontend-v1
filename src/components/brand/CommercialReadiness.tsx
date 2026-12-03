@@ -68,15 +68,15 @@ export function CommercialReadiness() {
 
   const setDraft = (key: string, patch: Partial<{ value: string; basis: CommercialValueBasis }>) =>
     setDrafts((d) => {
-      const current = d[key] ?? { value: '', basis: 'actual' as CommercialValueBasis };
+      const current = d[key] ?? { value:'', basis: 'actual' as CommercialValueBasis };
       return { ...d, [key]: { ...current, ...patch } };
     });
 
   const submit = (record: CommercialReadinessRecord, field: CommercialTermFieldId) => {
-    const key = `${record.id}|${field}`;
+    const key =`${record.id}|${field}`;
     const draft = drafts[key];
-    const raw = draft?.value?.trim() ?? '';
-    if (raw === '') {
+    const raw = draft?.value?.trim() ??'';
+    if (raw ==='') {
       setNotice('Enter the value before submitting.');
       return;
     }
@@ -94,7 +94,7 @@ export function CommercialReadiness() {
     setNotice(
       nextRoute === record.route
         ? 'Saved. Mercenta has reassessed this product; the status is unchanged for now.'
-        : `Saved. Mercenta has reassessed this product — the status is now ${nextRoute.replace('_', ' ')}.`
+        :`Saved. Mercenta has reassessed this product — the status is now ${nextRoute.replace('_','')}.`
     );
     setDrafts((d) => {
       const copy = { ...d };
@@ -120,7 +120,7 @@ export function CommercialReadiness() {
 
       {notice && (
         <div
-          className="rounded-ds-lg border border-hairline bg-tint px-3.5 py-2.5 text-ds-label text-strong"
+          className="border border-hairline bg-tint px-3.5 py-2.5 text-ds-label text-strong"
           data-testid="brand-commercial-notice"
           role="status"
         >
@@ -163,7 +163,7 @@ export function CommercialReadiness() {
                     <li
                       key={r.id}
                       data-testid="brand-commercial-product"
-                      className="rounded-ds-lg border border-hairline bg-tint"
+                      className="border border-hairline bg-tint"
                     >
                       <button
                         type="button"
@@ -276,8 +276,8 @@ function ProductDetail({
           </p>
           <ul className="mt-1.5 space-y-3">
             {fields.map((f) => {
-              const key = `${record.id}|${f.field}`;
-              const draft = drafts[key] ?? { value: '', basis: 'actual' as CommercialValueBasis };
+              const key =`${record.id}|${f.field}`;
+              const draft = drafts[key] ?? { value:'', basis: 'actual' as CommercialValueBasis };
               return (
                 <li key={f.field} data-testid={`brand-commercial-field-${f.field}`}>
                   <p className="text-ds-label text-strong">{f.guidance.what}</p>
@@ -285,14 +285,14 @@ function ProductDetail({
                   <div className="mt-1.5 flex flex-wrap items-center gap-2">
                     <input
                       aria-label={f.label}
-                      className="w-32 rounded-ds-md border border-hairline-strong bg-surface px-2 py-1 text-ds-label text-strong"
+                      className="w-32 border border-hairline-strong bg-surface px-2 py-1 text-ds-label text-strong"
                       value={draft.value}
                       onChange={(e) => setDraft(key, { value: e.target.value })}
                       data-testid={`brand-commercial-input-${f.field}`}
                     />
                     <select
                       aria-label={`${f.label} basis`}
-                      className="rounded-ds-md border border-hairline-strong bg-surface px-2 py-1 text-ds-label text-strong"
+                      className="border border-hairline-strong bg-surface px-2 py-1 text-ds-label text-strong"
                       value={draft.basis}
                       onChange={(e) => setDraft(key, { basis: e.target.value as CommercialValueBasis })}
                       data-testid={`brand-commercial-basis-${f.field}`}
@@ -329,7 +329,7 @@ function ProductDetail({
           fields={[
             { label: 'Status', value: summary.headline },
             { label: 'Next step', value: summary.nextStep },
-            { label: 'Checks passed', value: `${progress.satisfied} of ${progress.total}` },
+            { label: 'Checks passed', value:`${progress.satisfied} of ${progress.total}`},
             { label: 'Last assessed', value: record.updatedAt },
           ]}
         />

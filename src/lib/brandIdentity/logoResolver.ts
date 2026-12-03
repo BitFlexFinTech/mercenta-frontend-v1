@@ -19,15 +19,15 @@
 import {
   BRAND_LOGO_IDENTITIES,
   BRAND_LOGO_TERM_OVERRIDES,
-} from '@/data/brandLogos';
+} from'@/data/brandLogos';
 
 /** Per-tenant authorised overrides (in-memory mock store, `durable:false`). */
 const overrideStore: Map<string, string> = new Map();
 
 export type BrandLogoSource =
-  | 'authorised_override'
-  | 'demo_identity'
-  | 'monogram_fallback';
+  |'authorised_override'
+  |'demo_identity'
+  |'monogram_fallback';
 
 export interface ResolvedBrandLogo {
   /** null when only the non-image monogram fallback applies. */
@@ -40,7 +40,7 @@ export interface ResolvedBrandLogo {
 }
 
 export function normalizeBrandTerm(name: string): string {
-  return name.trim().toLowerCase().replace(/\s+/g, ' ');
+  return name.trim().toLowerCase().replace(/\s+/g,'');
 }
 
 /** Algorithmic initials, e.g. "Manchester United" → "MU". */
@@ -53,7 +53,7 @@ export function monogramFor(name: string, max = 2): string {
     .slice(0, max)
     .map((w) => w[0].toUpperCase())
     .join('');
-  if (initials.length === 0) initials = (name[0] ?? 'B').toUpperCase();
+  if (initials.length === 0) initials = (name[0] ??'B').toUpperCase();
   return initials;
 }
 
@@ -61,15 +61,15 @@ export function monogramFor(name: string, max = 2): string {
 export function monogramDataUri(monogram: string, bg: string, fg: string): string {
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96"><rect width="96" height="96" rx="20" fill="${bg}"/><text x="48" y="60" font-family="system-ui, sans-serif" font-size="40" font-weight="600" fill="${fg}" text-anchor="middle" dominant-baseline="middle" letter-spacing="1">${monogram}</text></svg>`;
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+  return`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
 /** Locale-independent demo palette (stable per term). */
 function paletteFor(term: string, dark: boolean): { bg: string; fg: string } {
   let h = 0;
   for (let i = 0; i < term.length; i++) h = (h * 31 + term.charCodeAt(i)) % 360;
-  if (dark) return { bg: `hsl(${h} 22% 22%)`, fg: `hsl(${h} 35% 82%)` };
-  return { bg: `hsl(${h} 45% 92%)`, fg: `hsl(${h} 55% 34%)` };
+  if (dark) return { bg:`hsl(${h} 22% 22%)`, fg:`hsl(${h} 35% 82%)`};
+  return { bg:`hsl(${h} 45% 92%)`, fg:`hsl(${h} 55% 34%)`};
 }
 
 function identityFor(term: string): { displayName: string; monogram: string } | null {
@@ -92,17 +92,17 @@ export function resolveBrandLogo(args: {
   brandName: string;
   dark?: boolean;
 }): ResolvedBrandLogo {
-  const displayName = args.brandName.trim() || 'Brand';
+  const displayName = args.brandName.trim() ||'Brand';
   const term = normalizeBrandTerm(args.brandName);
   const monogram = monogramFor(displayName);
 
   // 1. Authorised override — strictly tenant-scoped.
-  const overrideKey = args.tenantId ? `${args.tenantId}::${args.brandId}` : null;
+  const overrideKey = args.tenantId ?`${args.tenantId}::${args.brandId}`: null;
   if (overrideKey && overrideStore.has(overrideKey)) {
     const url = overrideStore.get(overrideKey);
     return {
       url: url ?? null,
-      source: 'authorised_override',
+      source:'authorised_override',
       displayName,
       monogram,
     };
@@ -114,7 +114,7 @@ export function resolveBrandLogo(args: {
     const { bg, fg } = paletteFor(term, args.dark ?? false);
     return {
       url: monogramDataUri(identity.monogram, bg, fg),
-      source: 'demo_identity',
+      source:'demo_identity',
       displayName: identity.displayName,
       monogram: identity.monogram,
     };
@@ -124,7 +124,7 @@ export function resolveBrandLogo(args: {
   const { bg, fg } = paletteFor(term, args.dark ?? false);
   return {
     url: monogramDataUri(monogram, bg, fg),
-    source: 'monogram_fallback',
+    source:'monogram_fallback',
     displayName,
     monogram,
   };
@@ -137,7 +137,7 @@ export function setBrandLogoOverride(
   brandId: string,
   url: string | null
 ): void {
-  const key = `${tenantId}::${brandId}`;
+  const key =`${tenantId}::${brandId}`;
   if (url) overrideStore.set(key, url);
   else overrideStore.delete(key);
 }

@@ -8,7 +8,7 @@ import { cn } from '@/utils/cn';
 import { importCatalogCsv, createCatalogImportClient, type RowOutcome, type ImportSummary, type CatalogCsvRow } from '@/lib/catalog/csvImport';
 import { Upload, CheckCircle2, XCircle, AlertTriangle, Loader2, Database } from 'lucide-react';
 
-type Phase = 'idle' | 'parsing' | 'preview' | 'committing' | 'done';
+type Phase ='idle' |'parsing' |'preview' |'committing' |'done';
 interface PRow { lineNumber: number; valid: boolean; row?: CatalogCsvRow; errors?: string[]; }
 
 type ImportResult = ImportSummary & { abortedReason?: string };
@@ -68,7 +68,7 @@ return (
 
       {phase === 'idle' && (
         <div>
-          <div className={cn('border-2 border-dashed rounded-ds-md p-8 text-center cursor-pointer transition-colors', dragOver ? 'border-accent-500/60 bg-accent-500/5' : 'border-hairline-strong hover:border-hairline-strong')}
+          <div className={cn('border-2 border-dashed p-8 text-center cursor-pointer transition-colors', dragOver ? 'border-accent-500/60 bg-accent-500/5' : 'border-hairline-strong hover:border-hairline-strong')}
             onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
             onDragLeave={() => setDragOver(false)}
             onDrop={(e) => { e.preventDefault(); setDragOver(false); if (e.dataTransfer.files[0]) void handleFile(e.dataTransfer.files[0]); }}
@@ -104,7 +104,7 @@ return (
             )}
           </div>
 
-          <div className="max-h-48 overflow-y-auto border border-hairline rounded-ds-md">
+          <div className="max-h-48 overflow-y-auto border border-hairline">
             <table className="w-full text-ds-micro">
               <thead className="sticky top-0 bg-surface-raised">
                 <tr className="border-b border-hairline text-muted">
@@ -117,13 +117,13 @@ return (
               </thead>
               <tbody className="divide-y divide-hairline-06">
                 {rows.map((r) => (
-                  <tr key={r.lineNumber} className={r.valid ? '' : 'bg-red-500/5'}>
+                  <tr key={r.lineNumber} className={r.valid ?'' : 'bg-red-500/5'}>
                     <td className="px-2 py-1 text-faint">{r.lineNumber}</td>
                     <td className="px-2 py-1 font-mono text-strong">{r.row?.sku ?? '\u2014'}</td>
                     <td className="px-2 py-1 text-strong truncate max-w-[200px]">{r.row?.name ?? '\u2014'}</td>
                     <td className="px-2 py-1 text-right text-strong">{r.row ? '\u00a3' + r.row.exWorksPrice.toFixed(2) : '\u2014'}</td>
                     <td className="px-2 py-1 text-center">
-                      {r.valid ? <CheckCircle2 className="w-3 h-3 text-state-success inline" /> : <span className="text-state-danger inline-flex items-center gap-1 cursor-help" title={r.errors?.join('; ')}><XCircle className="w-3 h-3" /></span>}
+                      {r.valid ? <CheckCircle2 className="w-3 h-3 text-state-success inline" /> : <span className="text-state-danger inline-flex items-center gap-1 cursor-help" title={r.errors?.join(';')}><XCircle className="w-3 h-3" /></span>}
                     </td>
                   </tr>
                 ))}
@@ -134,7 +134,7 @@ return (
           {rows.filter((r) => !r.valid).length > 0 && (
             <div className="text-ds-micro text-state-danger space-y-0.5 max-h-20 overflow-y-auto">
               {rows.filter((r) => !r.valid).slice(0, 5).map((r) => (
-                <p key={r.lineNumber}>Line {r.lineNumber}: {r.errors?.join('; ')}</p>
+                <p key={r.lineNumber}>Line {r.lineNumber}: {r.errors?.join(';')}</p>
               ))}
               {rows.filter((r) => !r.valid).length > 5 && <p className="text-muted">...and {rows.filter((r) => !r.valid).length - 5} more</p>}
             </div>
@@ -157,7 +157,7 @@ return (
       )}
 
       {phase === 'done' && summary?.commit?.ok && (
-        <div className="bg-state-success/10 border border-state-success/20 rounded-ds-md p-3 flex items-center gap-2">
+        <div className="bg-state-success/10 border border-state-success/20 p-3 flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 text-state-success" />
           <span className="text-xs text-state-success">Successfully imported {summary.commit.imported} product(s) into the catalog.</span>
         </div>

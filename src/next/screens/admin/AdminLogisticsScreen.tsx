@@ -29,11 +29,13 @@ import { useWorkItems } from '@/lib/work/useWork';
 import type { WorkSource } from '@/lib/work/types';
 import type { ShipmentStatus } from '@/types';
 import type { MetricItem, SemanticTone } from '@/next/components/ConsolePrimitives';
+import { Package, Truck } from 'lucide-react';
 import {
   AdminLogisticsView,
   type AdminLogisticsSelectedLeg,
   type AdminShipmentRow,
 } from './AdminLogisticsView';
+import { DhlMyDhlPortal } from '../dhl/DhlMyDhlPortal';
 
 const CARRIER_MILESTONES: ShipmentStatus[] = [
   'factory_intake',
@@ -64,8 +66,9 @@ export function AdminLogisticsScreen({ onOpenIntegrations }: { onOpenIntegration
   const pos = useMemo(() => poQuery.data?.data ?? [], [poQuery.data]);
 
   const { modes, integrations } = useIntegrations();
-  const { addApiLog, apiLogs, products } = useApp();
+  const { addApiLog, apiLogs, products, session } = useApp();
 
+  const [hubMode, setHubMode] = useState<'dhl' | 'ledger'>('dhl');
   const [focus, setFocus] = useState<'all' | 'in_transit' | 'delayed' | 'exceptions'>('all');
   const [selectedShipmentId, setSelectedShipmentId] = useState<string | null>(null);
   const [routeConsignmentId, setRouteConsignmentId] = useState<string>('');
@@ -207,7 +210,7 @@ export function AdminLogisticsScreen({ onOpenIntegrations }: { onOpenIntegration
       partnerName: partner.name,
       partnerRole: partner.role === '3pl' ? '3PL — fulfils, does not carry' : partner.role,
       partnerCapability: partner.capability.label,
-      deltaModeLabel: INTEGRATION_MODE_LABELS[modes.delta_fulfillment],
+      deltaModeLabel: INTEGRATION_MODE_LABELS[modes.dhl],
       maxDirectDaysLabel:
         thresholds.maxDirectDoorToFcDays === null ? 'Not agreed' : String(thresholds.maxDirectDoorToFcDays),
       minPoFreqLabel:
@@ -230,7 +233,7 @@ export function AdminLogisticsScreen({ onOpenIntegrations }: { onOpenIntegration
       reasons: result.reasons,
       unknowns: route.unknowns,
     };
-  }, [shipments, brands, routeConsignmentId, modes.delta_fulfillment]);
+  }, [shipments, brands, routeConsignmentId, modes.dhl]);
 
   const poDocSummaries = useMemo(() => {
     const queue = pos.filter(documentsAwaitingDownload);
@@ -355,64 +358,103 @@ export function AdminLogisticsScreen({ onOpenIntegrations }: { onOpenIntegration
   }
 
   return (
-    <AdminLogisticsView
-      loading={shipmentsQuery.isPending && shipments.length === 0}
-      error={shipmentsQuery.isError && shipments.length === 0}
-      onRetry={() => {
-        void shipmentsQuery.refetch();
-        void poQuery.refetch();
-      }}
-      totalShipments={shipments.length}
-      brandsCount={new Set(shipments.map((s) => s.brandId)).size}
-      focus={focus}
-      onFocusChange={setFocus}
-      metrics={metrics}
-      shipments={visibleShipments}
-      selectedLeg={selectedLeg}
-      onSelectShipment={setSelectedShipmentId}
-      providerConfigs={providerConfigs}
-      onOpenIntegrations={onOpenIntegrations}
-      routeEvaluation={routeEvaluation}
-      onSelectRouteConsignment={setRouteConsignmentId}
-      poDocSummaries={poDocSummaries}
-      milestoneOptions={CARRIER_MILESTONES.map((v) => ({
-        value: v,
-        label: shipmentStatusPresentation(v).label,
-      }))}
-      busyShipmentId={busyShipmentId}
-      lastCarrierResult={lastCarrierResult}
-      onUpdateMilestone={(row, next) => {
-        if (setShipmentMilestone(row.id, next)) {
-          addApiLog({
-            id: `api-${row.id}-${Date.now()}`,
-            timestamp: new Date().toLocaleTimeString('en-GB', {
-              hour: '2-digit',
-              minute: '2-digit',
-              second: '2-digit',
-            }),
-            method: 'PUT',
-            endpoint: `/v1/shipments/${row.reference}/status`,
-            payload: { status: next, carrier: row.carrier },
-            status: 200,
-          });
-        }
-      }}
-      onRequestDhlUpdate={(row) => void handleRequestDhlUpdate(row)}
-      apiLogs={apiLogs.map((l) => ({
-        id: l.id,
-        timestamp: l.timestamp,
-        method: l.method,
-        endpoint: l.endpoint,
-        status: l.status,
-      }))}
-      logisticsWork={logisticsWorkRaw.map((w) => ({
-        id: w.id,
-        sourceLabel: WORK_SOURCE_LABELS[w.source],
-        title: w.title,
-        dueDate: w.dueDate,
-      }))}
-      overdueWorkCount={overdueWorkCount}
-      dueThisWeekCount={dueThisWeekCount}
-    />
+    <div className="space-y-6">
+      {/* Top Hub Navigation Switcher */}
+      <div className="border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0B0B0D] p-2 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setHubMode('dhl')}
+            className={`px-4 py-2 text-xs font-semibold flex items-center gap-2 cursor-pointer transition-colors ${
+              hubMode === 'dhl'
+                ? 'bg-[#FF6A00] text-white'
+                : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:text-black dark:hover:text-white'
+            }`}
+          >
+            <Truck className="w-4 h-4" />
+            <span>DHL Express Dispatch</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setHubMode('ledger')}
+            className={`px-4 py-2 text-xs font-semibold flex items-center gap-2 cursor-pointer transition-colors ${
+              hubMode === 'ledger'
+                ? 'bg-black dark:bg-white text-white dark:text-black'
+                : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:text-black dark:hover:text-white'
+            }`}
+          >
+            <Package className="w-4 h-4" />
+            <span>Consignment Ledger &amp; Routes</span>
+          </button>
+        </div>
+        <div className="text-[11px] font-medium text-zinc-500 pr-2 hidden sm:block">
+          DHL Express · Verified PO &amp; Warehouse Dispatch
+        </div>
+      </div>
+
+      {hubMode === 'dhl' ? (
+        <DhlMyDhlPortal isSuperAdmin={session?.tier === 'super_admin'} />
+      ) : (
+        <AdminLogisticsView
+          loading={shipmentsQuery.isPending && shipments.length === 0}
+          error={shipmentsQuery.isError && shipments.length === 0}
+          onRetry={() => {
+            void shipmentsQuery.refetch();
+            void poQuery.refetch();
+          }}
+          totalShipments={shipments.length}
+          brandsCount={new Set(shipments.map((s) => s.brandId)).size}
+          focus={focus}
+          onFocusChange={setFocus}
+          metrics={metrics}
+          shipments={visibleShipments}
+          selectedLeg={selectedLeg}
+          onSelectShipment={setSelectedShipmentId}
+          providerConfigs={providerConfigs}
+          onOpenIntegrations={onOpenIntegrations}
+          routeEvaluation={routeEvaluation}
+          onSelectRouteConsignment={setRouteConsignmentId}
+          poDocSummaries={poDocSummaries}
+          milestoneOptions={CARRIER_MILESTONES.map((v) => ({
+            value: v,
+            label: shipmentStatusPresentation(v).label,
+          }))}
+          busyShipmentId={busyShipmentId}
+          lastCarrierResult={lastCarrierResult}
+          onUpdateMilestone={(row, next) => {
+            if (setShipmentMilestone(row.id, next)) {
+              addApiLog({
+                id: `api-${row.id}-${Date.now()}`,
+                timestamp: new Date().toLocaleTimeString('en-GB', {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                  second: '2-digit',
+                }),
+                method: 'PUT',
+                endpoint: `/v1/shipments/${row.reference}/status`,
+                payload: { status: next, carrier: row.carrier },
+                status: 200,
+              });
+            }
+          }}
+          onRequestDhlUpdate={(row) => void handleRequestDhlUpdate(row)}
+          apiLogs={apiLogs.map((l) => ({
+            id: l.id,
+            timestamp: l.timestamp,
+            method: l.method,
+            endpoint: l.endpoint,
+            status: l.status,
+          }))}
+          logisticsWork={logisticsWorkRaw.map((w) => ({
+            id: w.id,
+            sourceLabel: WORK_SOURCE_LABELS[w.source],
+            title: w.title,
+            dueDate: w.dueDate,
+          }))}
+          overdueWorkCount={overdueWorkCount}
+          dueThisWeekCount={dueThisWeekCount}
+        />
+      )}
+    </div>
   );
 }

@@ -115,7 +115,7 @@ export function AdminComplianceView({
               value={reviewFilter}
               onChange={(e) => onReviewFilterChange(e.target.value as ComplianceReviewFilter)}
               aria-label="Filter by review state"
-              className="px-2.5 py-1.5 rounded border border-zinc-300 bg-white text-[12px] text-zinc-950"
+              className="px-2.5 py-1.5 border border-zinc-300 bg-white text-[12px] text-zinc-950"
             >
               <option value="all">All ({metrics.total})</option>
               <option value="awaiting">Awaiting review ({metrics.awaiting})</option>
@@ -126,7 +126,7 @@ export function AdminComplianceView({
               value={density}
               onChange={(e) => setDensity(e.target.value as 'compact' | 'comfortable')}
               aria-label="Row density"
-              className="px-2.5 py-1.5 rounded border border-zinc-300 bg-white text-[12px] text-zinc-950"
+              className="px-2.5 py-1.5 border border-zinc-300 bg-white text-[12px] text-zinc-950"
             >
               <option value="compact">Density: Compact</option>
               <option value="comfortable">Density: Comfortable</option>
@@ -205,7 +205,7 @@ export function AdminComplianceView({
                 <div
                   key={g.brandId}
                   data-testid="compliance-brand-card"
-                  className="border border-zinc-200 rounded-md overflow-hidden bg-white"
+                  className="border border-zinc-200 overflow-hidden bg-white"
                 >
                   <button
                     type="button"
@@ -255,14 +255,14 @@ export function AdminComplianceView({
                             <button
                               type="button"
                               onClick={() => onSelectDrawerDoc(d.id)}
-                              className="px-2 py-1 rounded border border-zinc-300 bg-white text-[11px] font-medium text-zinc-800 hover:bg-zinc-50"
+                              className="px-2 py-1 border border-zinc-300 bg-white text-[11px] font-medium text-zinc-800 hover:bg-zinc-50"
                             >
                               Preview
                             </button>
                             <button
                               type="button"
                               onClick={() => onSelectFullRecordDoc(d.id)}
-                              className="px-2 py-1 rounded border border-zinc-300 bg-white text-[11px] font-medium text-zinc-800 hover:bg-zinc-50"
+                              className="px-2 py-1 border border-zinc-300 bg-white text-[11px] font-medium text-zinc-800 hover:bg-zinc-50"
                             >
                               Full record
                             </button>
@@ -270,7 +270,7 @@ export function AdminComplianceView({
                               <button
                                 type="button"
                                 onClick={() => void onManualVerdict(d.id, 'approve')}
-                                className="px-2 py-1 rounded bg-zinc-950 text-white text-[11px] font-medium hover:bg-zinc-800"
+                                className="px-2 py-1 bg-zinc-950 text-white text-[11px] font-medium hover:bg-zinc-800"
                               >
                                 Approve (manual)
                               </button>
@@ -279,7 +279,7 @@ export function AdminComplianceView({
                               <button
                                 type="button"
                                 onClick={() => void onManualVerdict(d.id, 'reject')}
-                                className="px-2 py-1 rounded border border-red-200 bg-red-50 text-red-900 text-[11px] font-medium hover:bg-red-100"
+                                className="px-2 py-1 border border-red-200 bg-red-50 text-red-900 text-[11px] font-medium hover:bg-red-100"
                               >
                                 Reject
                               </button>
@@ -289,14 +289,14 @@ export function AdminComplianceView({
                                 <button
                                   type="button"
                                   onClick={() => void onRunAutomated(d.id)}
-                                  className="px-2 py-1 rounded border border-zinc-300 bg-white text-[11px] font-medium text-[#C2410C] hover:bg-zinc-50"
+                                  className="px-2 py-1 border border-zinc-300 bg-white text-[11px] font-medium text-[#FF6A00] hover:bg-zinc-50"
                                 >
                                   Verify (auto)
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => onUploadOnBehalf(d.brandId, d.type)}
-                                  className="px-2 py-1 rounded border border-zinc-300 bg-white text-[11px] font-medium text-zinc-700 hover:bg-zinc-50"
+                                  className="px-2 py-1 border border-zinc-300 bg-white text-[11px] font-medium text-zinc-700 hover:bg-zinc-50"
                                 >
                                   Upload
                                 </button>
@@ -335,7 +335,7 @@ export function AdminComplianceView({
                   <button
                     type="button"
                     onClick={() => void onManualVerdict(drawerDoc.id, 'approve')}
-                    className="px-3 py-1.5 rounded bg-[#C2410C] text-white text-[12px] font-medium hover:bg-[#9A3412]"
+                    className="px-3 py-1.5 bg-[#FF6A00] text-white text-[12px] font-medium hover:bg-[#E55F00]"
                   >
                     Approve (manual)
                   </button>
@@ -347,7 +347,7 @@ export function AdminComplianceView({
                     onSelectDrawerDoc(null);
                     onSelectFullRecordDoc(id);
                   }}
-                  className="px-3 py-1.5 rounded border border-zinc-300 bg-white text-[12px] font-medium text-zinc-800 hover:bg-zinc-50"
+                  className="px-3 py-1.5 border border-zinc-300 bg-white text-[12px] font-medium text-zinc-800 hover:bg-zinc-50"
                 >
                   Open full record
                 </button>
@@ -372,7 +372,7 @@ export function AdminComplianceView({
               )}
             </div>
 
-            <dl className="divide-y divide-zinc-200 border border-zinc-200 rounded-md text-[12px]">
+            <dl className="divide-y divide-zinc-200 border border-zinc-200 text-[12px]">
               {[
                 { label: 'Brand', value: drawerDoc.brandName },
                 { label: 'Document type', value: drawerDoc.type.replace(/_/g, ' ') },
@@ -398,7 +398,7 @@ export function AdminComplianceView({
               ))}
             </dl>
 
-            <div className="border border-zinc-200 rounded-md p-3 bg-zinc-50/70 text-[12px] text-zinc-700">
+            <div className="border border-zinc-200 p-3 bg-zinc-50/70 text-[12px] text-zinc-700">
               <div className="font-semibold text-zinc-950 mb-1">Gate effect</div>
               {drawerDoc.status === 'approved'
                 ? 'This document satisfies its requirement for the products in scope.'
@@ -425,7 +425,7 @@ export function AdminComplianceView({
               <button
                 type="button"
                 onClick={() => onSelectFullRecordDoc(null)}
-                className="px-3 py-1.5 rounded border border-zinc-300 bg-white text-[12px] text-zinc-700 hover:bg-zinc-50"
+                className="px-3 py-1.5 border border-zinc-300 bg-white text-[12px] text-zinc-700 hover:bg-zinc-50"
               >
                 Close
               </button>
@@ -434,21 +434,21 @@ export function AdminComplianceView({
                   <button
                     type="button"
                     onClick={() => void onRunAutomated(fullRecordDoc.id)}
-                    className="px-3 py-1.5 rounded border border-zinc-300 bg-white text-[12px] font-medium text-[#C2410C] hover:bg-zinc-50"
+                    className="px-3 py-1.5 border border-zinc-300 bg-white text-[12px] font-medium text-[#FF6A00] hover:bg-zinc-50"
                   >
                     Verify (automated)
                   </button>
                   <button
                     type="button"
                     onClick={() => void onManualVerdict(fullRecordDoc.id, 'reject')}
-                    className="px-3 py-1.5 rounded border border-red-200 bg-red-50 text-red-900 text-[12px] font-medium hover:bg-red-100"
+                    className="px-3 py-1.5 border border-red-200 bg-red-50 text-red-900 text-[12px] font-medium hover:bg-red-100"
                   >
                     Reject
                   </button>
                   <button
                     type="button"
                     onClick={() => void onManualVerdict(fullRecordDoc.id, 'approve')}
-                    className="px-3 py-1.5 rounded bg-zinc-950 text-white text-[12px] font-medium hover:bg-zinc-800"
+                    className="px-3 py-1.5 bg-zinc-950 text-white text-[12px] font-medium hover:bg-zinc-800"
                   >
                     Approve (manual)
                   </button>
@@ -462,7 +462,7 @@ export function AdminComplianceView({
           <div className="space-y-4">
             {fullRecordBundle ? (
               <>
-                <div className="border border-zinc-200 rounded-md p-4 bg-zinc-50/50 space-y-2">
+                <div className="border border-zinc-200 p-4 bg-zinc-50/50 space-y-2">
                   <div className="text-[14px] font-semibold text-zinc-950">
                     {fullRecordBundle.title}
                   </div>
@@ -470,7 +470,7 @@ export function AdminComplianceView({
                     Reference {fullRecordBundle.poNumber} · {fullRecordBundle.brandName}
                   </div>
                 </div>
-                <dl className="divide-y divide-zinc-200 border border-zinc-200 rounded-md text-[12px]">
+                <dl className="divide-y divide-zinc-200 border border-zinc-200 text-[12px]">
                   {fullRecordBundle.preFilled.map((item) => (
                     <div
                       key={item.label}
@@ -485,7 +485,7 @@ export function AdminComplianceView({
                   <div className="text-[12px] font-semibold text-zinc-950 mb-1.5">
                     Products covered ({fullRecordBundle.productNames.length})
                   </div>
-                  <ul className="border border-zinc-200 rounded-md divide-y divide-zinc-200 text-[12px]">
+                  <ul className="border border-zinc-200 divide-y divide-zinc-200 text-[12px]">
                     {fullRecordBundle.productNames.map((name) => (
                       <li key={name} className="px-3 py-2 text-zinc-800">
                         {name}

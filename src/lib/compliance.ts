@@ -1,4 +1,4 @@
-import type { ComplianceDocument, ApprovedCategory, BrandAgreementType } from '@/types';
+import type { ComplianceDocument, ApprovedCategory, BrandAgreementType } from'@/types';
 
 /**
  * §3 Compliance gate — pure decision logic.
@@ -47,8 +47,8 @@ export const OPTIONAL_MERCENTA_CONTROLS: {
   rationale: string;
 }[] = [
   {
-    type: 'brand_registry_confirmation',
-    label: 'Brand Ownership Confirmation (Mercenta onboarding control)',
+    type:'brand_registry_confirmation',
+    label:'Brand Ownership Confirmation (Mercenta onboarding control)',
     rationale:
       'Optional Mercenta onboarding control. Mercenta MAY ask a brand to confirm it is the authorised owner of the brand it supplies; the mandatory Letter of Authorization already evidences authority, so this is never a requirement and never blocks a brand.',
   },
@@ -83,17 +83,17 @@ export function getRequiredDocumentsForCategory(category: ApprovedCategory): Com
 
 /** Human-readable labels for category-specific documents. */
 export const CATEGORY_DOC_LABELS: Record<ComplianceDocument['type'], string> = {
-  letter_of_authorization: 'Letter of Authorization',
-  product_safety_ukca: 'Product Safety (UKCA)',
-  insurance_certificate: 'Product Liability Insurance Certificate',
-  brand_registry_confirmation: 'Brand Ownership Confirmation (Mercenta onboarding control)',
-  baby_product_safety: 'Baby Product Safety Certificate (EN 71 / EN 1888)',
-  cosmetic_notification_cpnp: 'Cosmetic Product Notification (CPNP/SCNP)',
-  food_contact_material: 'Food Contact Material Compliance',
-  weee_compliance: 'WEEE Compliance Registration',
-  type_approval: 'Type Approval Documentation',
-  food_safety_certificate: 'Food Safety Certificate (HACCP/BRC)',
-  textile_labelling_compliance: 'Textile Labelling Compliance',
+  letter_of_authorization:'Letter of Authorization',
+  product_safety_ukca:'Product Safety (UKCA)',
+  insurance_certificate:'Product Liability Insurance Certificate',
+  brand_registry_confirmation:'Brand Ownership Confirmation (Mercenta onboarding control)',
+  baby_product_safety:'Baby Product Safety Certificate (EN 71 / EN 1888)',
+  cosmetic_notification_cpnp:'Cosmetic Product Notification (CPNP/SCNP)',
+  food_contact_material:'Food Contact Material Compliance',
+  weee_compliance:'WEEE Compliance Registration',
+  type_approval:'Type Approval Documentation',
+  food_safety_certificate:'Food Safety Certificate (HACCP/BRC)',
+  textile_labelling_compliance:'Textile Labelling Compliance',
 };
 
 /* ── §M2 — Requirements as explicit, conditional RULES ───────────────────────
@@ -121,7 +121,7 @@ export const CATEGORY_DOC_LABELS: Record<ComplianceDocument['type'], string> = {
  *    fail-closed and preserves every existing requirement count.
  */
 
-export type ComplianceRequirementScope = 'universal' | 'category' | 'conditional';
+export type ComplianceRequirementScope ='universal' |'category' |'conditional';
 
 /**
  * Product/context signals a conditional requirement keys off. Explicitly
@@ -152,7 +152,7 @@ export interface ComplianceRequirement {
   /** Why Mercenta requires this document — shown to the brand, auditable. */
   rationale: string;
   /** For conditional requirements: the signal the rule keys off. */
-  condition?: keyof Omit<ComplianceProductContext, 'category'>;
+  condition?: keyof Omit<ComplianceProductContext,'category'>;
   /** Optional human description of the condition. */
   conditionDescription?: string;
 }
@@ -167,7 +167,7 @@ const BASE_REQUIREMENT_RATIONALE: Record<string, string> = {
 };
 
 interface CategoryRequirementRule {
-  condition: keyof Omit<ComplianceProductContext, 'category'>;
+  condition: keyof Omit<ComplianceProductContext,'category'>;
   conditionDescription: string;
   rationale: string;
 }
@@ -179,39 +179,39 @@ const CATEGORY_REQUIREMENT_RULES: Record<ComplianceDocument['type'], CategoryReq
   insurance_certificate: undefined,
   brand_registry_confirmation: undefined,
   baby_product_safety: {
-    condition: 'isBaby',
-    conditionDescription: 'Requires a Baby-category product intended for children.',
-    rationale: 'Child-safety conformity (EN 71 / EN 1888) applies to every child-facing item.',
+    condition:'isBaby',
+    conditionDescription:'Requires a Baby-category product intended for children.',
+    rationale:'Child-safety conformity (EN 71 / EN 1888) applies to every child-facing item.',
   },
   cosmetic_notification_cpnp: {
-    condition: 'isCosmetic',
-    conditionDescription: 'Requires a cosmetic/personal-care product.',
-    rationale: 'Cosmetic products must hold a valid CPNP/SCNP notification before UK supply.',
+    condition:'isCosmetic',
+    conditionDescription:'Requires a cosmetic/personal-care product.',
+    rationale:'Cosmetic products must hold a valid CPNP/SCNP notification before UK supply.',
   },
   food_contact_material: {
-    condition: 'touchesFood',
-    conditionDescription: 'Requires a product that contacts food.',
-    rationale: 'Food-contact materials must be declared compliant under UK food-contact rules.',
+    condition:'touchesFood',
+    conditionDescription:'Requires a product that contacts food.',
+    rationale:'Food-contact materials must be declared compliant under UK food-contact rules.',
   },
   weee_compliance: {
-    condition: 'isElectrical',
-    conditionDescription: 'Requires an electrical/electronic product.',
-    rationale: 'Producers of electrical equipment must be registered for WEEE take-back.',
+    condition:'isElectrical',
+    conditionDescription:'Requires an electrical/electronic product.',
+    rationale:'Producers of electrical equipment must be registered for WEEE take-back.',
   },
   type_approval: {
-    condition: 'isAutomotive',
-    conditionDescription: 'Requires a vehicle/automotive part.',
-    rationale: 'Automotive components require type-approval documentation for UK supply.',
+    condition:'isAutomotive',
+    conditionDescription:'Requires a vehicle/automotive part.',
+    rationale:'Automotive components require type-approval documentation for UK supply.',
   },
   food_safety_certificate: {
-    condition: 'isPerishable',
-    conditionDescription: 'Requires a perishable food product.',
-    rationale: 'Perishable food lines require a recognised food-safety certification (HACCP/BRC).',
+    condition:'isPerishable',
+    conditionDescription:'Requires a perishable food product.',
+    rationale:'Perishable food lines require a recognised food-safety certification (HACCP/BRC).',
   },
   textile_labelling_compliance: {
-    condition: 'isTextile',
-    conditionDescription: 'Requires a textile/apparel product.',
-    rationale: 'Textile goods must carry compliant fibre-composition labelling.',
+    condition:'isTextile',
+    conditionDescription:'Requires a textile/apparel product.',
+    rationale:'Textile goods must carry compliant fibre-composition labelling.',
   },
 };
 
@@ -228,8 +228,8 @@ export const REQUIRED_BRAND_AGREEMENTS: BrandAgreementType[] = [
 ];
 
 export const AGREEMENT_LABELS: Record<BrandAgreementType, string> = {
-  logistics_sla: 'Logistics SLAs & Carrier Alignment (§4.1)',
-  chargeback_indemnity: 'Chargeback Remediation & Financial Indemnity (§4.2)',
+  logistics_sla:'Logistics SLAs & Carrier Alignment (§4.1)',
+  chargeback_indemnity:'Chargeback Remediation & Financial Indemnity (§4.2)',
 };
 
 export interface GateEvaluation {
@@ -254,7 +254,7 @@ export interface GateEvaluation {
  * @param chargebackIndemnityAccepted - Whether the brand accepted Chargeback Indemnity
  */
 export function evaluateComplianceGate(
-  docs: Pick<ComplianceDocument, 'type' | 'status'>[],
+  docs: Pick<ComplianceDocument,'type' |'status'>[],
   category?: ApprovedCategory,
   hasSignedAgreement = false,
   logisticsSlaAccepted = false,
@@ -279,7 +279,7 @@ export function evaluateComplianceGate(
     const record = latest.get(type);
     if (!record) {
       missing.push(type);
-    } else if (record.status !== 'approved') {
+    } else if (record.status !=='approved') {
       blocking.push({ type, status: record.status });
     }
   }
@@ -317,7 +317,7 @@ export function evaluateComplianceGate(
 export function getComplianceRequirements(category?: ApprovedCategory): ComplianceRequirement[] {
   const universal: ComplianceRequirement[] = BASE_REQUIRED_DOCUMENTS.map((type) => ({
     type,
-    scope: 'universal' as const,
+    scope:'universal' as const,
     rationale:
       BASE_REQUIREMENT_RATIONALE[type] ??
       'Required for every brand operating through Mercenta.',
@@ -328,7 +328,7 @@ export function getComplianceRequirements(category?: ApprovedCategory): Complian
     return {
       type,
       scope: rule ? ('conditional' as const) : ('category' as const),
-      rationale: rule?.rationale ?? 'Required for this product category.',
+      rationale: rule?.rationale ??'Required for this product category.',
       ...(rule
         ? { condition: rule.condition, conditionDescription: rule.conditionDescription }
         : {}),
@@ -347,7 +347,7 @@ export function getApplicableRequirements(
   context?: ComplianceProductContext
 ): ComplianceRequirement[] {
   return getComplianceRequirements(category).filter((req) => {
-    if (req.scope !== 'conditional' || !req.condition || !context) return true;
+    if (req.scope !=='conditional' || !req.condition || !context) return true;
     const signal = context[req.condition];
     return signal !== false;
   });
@@ -422,23 +422,23 @@ export function describeBrandComplianceStanding(
     required,
     approved: group(['approved']),
     missing: required.filter((t) => !byType.has(t)),
-    underReview: group(['uploaded', 'under_review', 'expiring']),
+    underReview: group(['uploaded','under_review','expiring']),
     failed: group(['rejected']),
-    needsReplacement: group(['rejected', 'expired']),
+    needsReplacement: group(['rejected','expired']),
     superseded: group(['superseded']),
     blocking: evaluation.blocking.map((b) => ({
       type: b.type,
       status: b.status,
       reason:
-        b.status === 'rejected'
-          ? 'verification failed — replacement required'
-          : b.status === 'superseded'
-            ? 'superseded by a newer version'
-            : b.status === 'under_review' || b.status === 'uploaded'
-              ? 'under verification'
-              : b.status === 'expired'
-                ? 'the document has expired'
-                : 'not approved',
+        b.status ==='rejected'
+          ?'verification failed — replacement required'
+          : b.status ==='superseded'
+            ?'superseded by a newer version'
+            : b.status ==='under_review' || b.status ==='uploaded'
+              ?'under verification'
+              : b.status ==='expired'
+                ?'the document has expired'
+                :'not approved',
     })),
     agreementSigned: evaluation.agreementSigned,
     agreementsAccepted: evaluation.logisticsSlaAccepted && evaluation.chargebackIndemnityAccepted,

@@ -36,7 +36,7 @@
  *   · the LABELLED DEMO TOUCHPOINTS — unmistakable illustrations of the machine, NOT a
  *     record of any real approach. The real universe is researched separately.
  */
-import { FINANCIER_STAGE_ORDER, type FinancierStageId } from '@/config/financierLifecycle';
+import { FINANCIER_STAGE_ORDER, type FinancierStageId } from'@/config/financierLifecycle';
 
 /** A widened string view of the canonical stage order, so membership checks accept any declared stage id. */
 const STAGE_ORDER: readonly string[] = FINANCIER_STAGE_ORDER;
@@ -44,13 +44,13 @@ const STAGE_ORDER: readonly string[] = FINANCIER_STAGE_ORDER;
 /* ── The lifecycle stages outreach reuses (never a second stage list) ───────── */
 
 /** The lifecycle stage at which outreach BEGINS — the provider is a selected TARGET. */
-export const OUTREACH_ENTRY_STAGE: FinancierStageId = 'target';
+export const OUTREACH_ENTRY_STAGE: FinancierStageId ='target';
 
 /** The stage a provider must have reached before ANY non-initial touchpoint. */
-export const OUTREACH_CONTACTED_STAGE: FinancierStageId = 'contacted';
+export const OUTREACH_CONTACTED_STAGE: FinancierStageId ='contacted';
 
 /** The stage a held meeting moves a provider into — outreach's successful end. */
-export const OUTREACH_ENGAGED_STAGE: FinancierStageId = 'engaged';
+export const OUTREACH_ENGAGED_STAGE: FinancierStageId ='engaged';
 
 /* ── The channels through which a touchpoint is made ────────────────────────── */
 
@@ -62,12 +62,12 @@ export interface OutreachChannel {
 
 /** The declared channels. A touchpoint naming anything else is REFUSED. */
 export const OUTREACH_CHANNELS: readonly OutreachChannel[] = [
-  { id: 'email', label: 'Email', description: 'A written approach or reply sent to the provider’s published contact address.' },
-  { id: 'phone', label: 'Phone', description: 'A live telephone conversation with the provider’s named contact.' },
-  { id: 'video_call', label: 'Video call', description: 'A scheduled video meeting with the provider’s named contact.' },
-  { id: 'in_person', label: 'In person', description: 'A face-to-face meeting arranged with the provider.' },
-  { id: 'warm_introduction', label: 'Warm introduction', description: 'An approach made through a shared, named third party who introduces Mercenta.' },
-  { id: 'event', label: 'Industry event', description: 'A conversation held at a named industry event or conference.' },
+  { id:'email', label:'Email', description:'A written approach or reply sent to the provider’s published contact address.' },
+  { id:'phone', label:'Phone', description:'A live telephone conversation with the provider’s named contact.' },
+  { id:'video_call', label:'Video call', description:'A scheduled video meeting with the provider’s named contact.' },
+  { id:'in_person', label:'In person', description:'A face-to-face meeting arranged with the provider.' },
+  { id:'warm_introduction', label:'Warm introduction', description:'An approach made through a shared, named third party who introduces Mercenta.' },
+  { id:'event', label:'Industry event', description:'A conversation held at a named industry event or conference.' },
 ];
 
 /* ── The touchpoint types the pipeline uses ─────────────────────────────────── */
@@ -86,12 +86,12 @@ export interface OutreachTouchpointType {
  * beyond. A touchpoint naming anything else is REFUSED.
  */
 export const OUTREACH_TOUCHPOINT_TYPES: readonly OutreachTouchpointType[] = [
-  { id: 'initial_contact', label: 'Initial contact', description: 'The first approach to a selected target — it moves TARGET → CONTACTED.', advancesPipeline: true },
-  { id: 'follow_up', label: 'Follow-up', description: 'A reminder sent after the initial contact when no reply has arrived.', advancesPipeline: false },
-  { id: 'meeting_request', label: 'Meeting request', description: 'A request for a meeting once a conversation is open.', advancesPipeline: false },
-  { id: 'meeting_held', label: 'Meeting held', description: 'A meeting that actually took place — it moves CONTACTED → ENGAGED.', advancesPipeline: true },
-  { id: 'information_pack', label: 'Information pack shared', description: 'Sharing the canonical capital-case pack with the provider.', advancesPipeline: false },
-  { id: 'check_in', label: 'Check-in', description: 'A light-touch note to keep an open conversation warm.', advancesPipeline: false },
+  { id:'initial_contact', label:'Initial contact', description:'The first approach to a selected target — it moves TARGET → CONTACTED.', advancesPipeline: true },
+  { id:'follow_up', label:'Follow-up', description:'A reminder sent after the initial contact when no reply has arrived.', advancesPipeline: false },
+  { id:'meeting_request', label:'Meeting request', description:'A request for a meeting once a conversation is open.', advancesPipeline: false },
+  { id:'meeting_held', label:'Meeting held', description:'A meeting that actually took place — it moves CONTACTED → ENGAGED.', advancesPipeline: true },
+  { id:'information_pack', label:'Information pack shared', description:'Sharing the canonical capital-case pack with the provider.', advancesPipeline: false },
+  { id:'check_in', label:'Check-in', description:'A light-touch note to keep an open conversation warm.', advancesPipeline: false },
 ];
 
 /* ── The deterministic follow-up cadence (day OFFSETS, never timestamps) ────── */
@@ -110,11 +110,11 @@ export interface OutreachCadenceStep {
  * one it follows), and the first step MUST be the initial contact.
  */
 export const OUTREACH_CADENCE: readonly OutreachCadenceStep[] = [
-  { id: 'day_0_initial', typeId: 'initial_contact', dayOffset: 0 },
-  { id: 'day_3_follow_up', typeId: 'follow_up', dayOffset: 3 },
-  { id: 'day_7_follow_up', typeId: 'follow_up', dayOffset: 7 },
-  { id: 'day_10_meeting_request', typeId: 'meeting_request', dayOffset: 10 },
-  { id: 'day_21_meeting_held', typeId: 'meeting_held', dayOffset: 21 },
+  { id:'day_0_initial', typeId:'initial_contact', dayOffset: 0 },
+  { id:'day_3_follow_up', typeId:'follow_up', dayOffset: 3 },
+  { id:'day_7_follow_up', typeId:'follow_up', dayOffset: 7 },
+  { id:'day_10_meeting_request', typeId:'meeting_request', dayOffset: 10 },
+  { id:'day_21_meeting_held', typeId:'meeting_held', dayOffset: 21 },
 ];
 
 
@@ -141,10 +141,10 @@ export interface DemoOutreachTouchpoint {
 }
 
 export const DEMO_OUTREACH_TOUCHPOINTS: readonly DemoOutreachTouchpoint[] = [
-  { id: 'demo-touch-1', providerLabel: 'Illustrative provider — (not a researched financier)', providerStage: 'target', channelId: 'email', typeId: 'initial_contact', cadenceStepId: 'day_0_initial', dayOffset: 0, illustrative: true },
-  { id: 'demo-touch-2', providerLabel: 'Illustrative provider — (not a researched financier)', providerStage: 'target', channelId: 'email', typeId: 'follow_up', cadenceStepId: 'day_3_follow_up', dayOffset: 3, illustrative: true },
-  { id: 'demo-touch-3', providerLabel: 'Illustrative provider — (not a researched financier)', providerStage: 'contacted', channelId: 'phone', typeId: 'meeting_request', cadenceStepId: 'day_10_meeting_request', dayOffset: 10, illustrative: true },
-  { id: 'demo-touch-4', providerLabel: 'Illustrative provider — (not a researched financier)', providerStage: 'qualified', channelId: 'warm_introduction', typeId: 'initial_contact', cadenceStepId: 'day_0_initial', dayOffset: 0, illustrative: true },
+  { id:'demo-touch-1', providerLabel:'Illustrative provider — (not a researched financier)', providerStage:'target', channelId:'email', typeId:'initial_contact', cadenceStepId:'day_0_initial', dayOffset: 0, illustrative: true },
+  { id:'demo-touch-2', providerLabel:'Illustrative provider — (not a researched financier)', providerStage:'target', channelId:'email', typeId:'follow_up', cadenceStepId:'day_3_follow_up', dayOffset: 3, illustrative: true },
+  { id:'demo-touch-3', providerLabel:'Illustrative provider — (not a researched financier)', providerStage:'contacted', channelId:'phone', typeId:'meeting_request', cadenceStepId:'day_10_meeting_request', dayOffset: 10, illustrative: true },
+  { id:'demo-touch-4', providerLabel:'Illustrative provider — (not a researched financier)', providerStage:'qualified', channelId:'warm_introduction', typeId:'initial_contact', cadenceStepId:'day_0_initial', dayOffset: 0, illustrative: true },
 ];
 
 /* ── The founder-facing explanation ─────────────────────────────────────────── */
@@ -184,7 +184,7 @@ export const OUTREACH_CADENCE_IS_STRICTLY_INCREASING = true;
   // The reused lifecycle stages must really exist in the ONE lifecycle owner.
   for (const stage of [OUTREACH_ENTRY_STAGE, OUTREACH_CONTACTED_STAGE, OUTREACH_ENGAGED_STAGE]) {
     if (!STAGE_ORDER.includes(stage)) {
-      throw new Error(`[founderOutreach] stage "${stage}" is not a declared financier stage`);
+      throw new Error(`[founderOutreach] stage"${stage}" is not a declared financier stage`);
     }
   }
   if (
@@ -201,7 +201,7 @@ export const OUTREACH_CADENCE_IS_STRICTLY_INCREASING = true;
     throw new Error('[founderOutreach] cadence step ids must be unique');
   }
   // The cadence must start with the contact and be strictly increasing in day offset.
-  if (OUTREACH_CADENCE[0].typeId !== 'initial_contact') {
+  if (OUTREACH_CADENCE[0].typeId !=='initial_contact') {
     throw new Error('[founderOutreach] the first cadence step must be the initial contact');
   }
   for (let i = 1; i < OUTREACH_CADENCE.length; i += 1) {
@@ -212,24 +212,24 @@ export const OUTREACH_CADENCE_IS_STRICTLY_INCREASING = true;
   // Every cadence step and every demo touchpoint must reference declared ids.
   for (const s of OUTREACH_CADENCE) {
     if (!typeIds.has(s.typeId)) {
-      throw new Error(`[founderOutreach] cadence step "${s.id}" references an undeclared type "${s.typeId}"`);
+      throw new Error(`[founderOutreach] cadence step"${s.id}" references an undeclared type"${s.typeId}"`);
     }
   }
   for (const t of DEMO_OUTREACH_TOUCHPOINTS) {
     if (!t.illustrative) {
-      throw new Error(`[founderOutreach] demo touchpoint "${t.id}" must be marked illustrative`);
+      throw new Error(`[founderOutreach] demo touchpoint"${t.id}" must be marked illustrative`);
     }
     if (!channelIds.has(t.channelId)) {
-      throw new Error(`[founderOutreach] demo touchpoint "${t.id}" references an undeclared channel "${t.channelId}"`);
+      throw new Error(`[founderOutreach] demo touchpoint"${t.id}" references an undeclared channel"${t.channelId}"`);
     }
     if (!typeIds.has(t.typeId)) {
-      throw new Error(`[founderOutreach] demo touchpoint "${t.id}" references an undeclared type "${t.typeId}"`);
+      throw new Error(`[founderOutreach] demo touchpoint"${t.id}" references an undeclared type"${t.typeId}"`);
     }
     if (!cadenceIds.has(t.cadenceStepId)) {
-      throw new Error(`[founderOutreach] demo touchpoint "${t.id}" references an undeclared cadence step "${t.cadenceStepId}"`);
+      throw new Error(`[founderOutreach] demo touchpoint"${t.id}" references an undeclared cadence step"${t.cadenceStepId}"`);
     }
     if (!STAGE_ORDER.includes(t.providerStage)) {
-      throw new Error(`[founderOutreach] demo touchpoint "${t.id}" is at an undeclared stage "${t.providerStage}"`);
+      throw new Error(`[founderOutreach] demo touchpoint"${t.id}" is at an undeclared stage"${t.providerStage}"`);
     }
   }
 }

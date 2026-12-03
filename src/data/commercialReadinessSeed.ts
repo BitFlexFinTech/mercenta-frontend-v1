@@ -28,19 +28,19 @@ import {
   DEMO_MODEL_A_BRAND_ID,
   DEMO_MODEL_B_BRAND_ID,
   DEMO_PRODUCTS,
-} from './demoData';
-import { assessUkMarketFit } from '@/lib/preaudit/ukMarketFitEngine';
-import { MockPreAuditResearchProvider } from '@/lib/preaudit/researchProvider';
-import { attachAssessmentResult, startAssessment } from './preAuditStore';
-import { commercialTermValue } from '@/lib/commercial/economics';
-import { normalizeBrandKey } from '@/lib/intelligence/prospectPipeline';
-import type { CommercialViabilityInput } from '@/lib/commercial/commercialGate';
-import type { CommercialViabilityRoute } from '@/config/commercialReadiness';
+} from'./demoData';
+import { assessUkMarketFit } from'@/lib/preaudit/ukMarketFitEngine';
+import { MockPreAuditResearchProvider } from'@/lib/preaudit/researchProvider';
+import { attachAssessmentResult, startAssessment } from'./preAuditStore';
+import { commercialTermValue } from'@/lib/commercial/economics';
+import { normalizeBrandKey } from'@/lib/intelligence/prospectPipeline';
+import type { CommercialViabilityInput } from'@/lib/commercial/commercialGate';
+import type { CommercialViabilityRoute } from'@/config/commercialReadiness';
 import type {
   CommercialReadinessAssessmentInput,
   CommercialTermValue,
   PreAuditInput,
-} from '@/types';
+} from'@/types';
 
 /** The declared demo commercial terms + assessment basis for ONE case. */
 interface DemoCase {
@@ -73,14 +73,14 @@ function term(
  */
 const DEMO_CASES: Record<string, DemoCase> = {
   [`${DEMO_MODEL_A_BRAND_ID}#1`]: {
-    expectedRoute: 'ready',
+    expectedRoute:'ready',
     productIndex: 0,
     terms: [
-      term('expected_uk_retail', 33, 'observed', 'demo catalog ukRetailPrice'),
-      term('wholesale_cost', 12, 'actual', 'demo catalog exWorksPrice'),
-      term('currency', 'GBP', 'actual', 'demo commercial terms'),
-      term('rrp', 39.99, 'observed', 'demo catalog listing'),
-      term('moq', 300, 'actual', 'brand declaration'),
+      term('expected_uk_retail', 33,'observed','demo catalog ukRetailPrice'),
+      term('wholesale_cost', 12,'actual','demo catalog exWorksPrice'),
+      term('currency','GBP','actual','demo commercial terms'),
+      term('rrp', 39.99,'observed','demo catalog listing'),
+      term('moq', 300,'actual','brand declaration'),
     ],
     pack: {
       brandMoq: 300,
@@ -96,19 +96,19 @@ const DEMO_CASES: Record<string, DemoCase> = {
       intendedOrderQuantity: 600,
       projectedDemandUnits: 420,
       declaredSupplyCapacityUnits: 1200,
-      supplyVariability: 'low',
+      supplyVariability:'low',
       planningLeadTimeDays: 30,
       agreedMaxLeadTimeDays: 45,
     },
   },
   [`${DEMO_MODEL_A_BRAND_ID}#2`]: {
-    expectedRoute: 'remediation',
+    expectedRoute:'remediation',
     productIndex: 1,
     // Deliberately MISSING the required `currency` term — the fixable gap.
     terms: [
-      term('expected_uk_retail', 42, 'observed', 'demo catalog ukRetailPrice'),
-      term('wholesale_cost', 16, 'actual', 'demo catalog exWorksPrice'),
-      term('moq', 240, 'actual', 'brand declaration'),
+      term('expected_uk_retail', 42,'observed','demo catalog ukRetailPrice'),
+      term('wholesale_cost', 16,'actual','demo catalog exWorksPrice'),
+      term('moq', 240,'actual','brand declaration'),
     ],
     pack: { brandMoq: 240, casePack: 6 },
     basis: {
@@ -117,19 +117,19 @@ const DEMO_CASES: Record<string, DemoCase> = {
       intendedOrderQuantity: 480,
       projectedDemandUnits: 380,
       declaredSupplyCapacityUnits: 900,
-      supplyVariability: 'medium',
+      supplyVariability:'medium',
       planningLeadTimeDays: 35,
       agreedMaxLeadTimeDays: 45,
     },
   },
   [`${DEMO_MODEL_B_BRAND_ID}#1`]: {
-    expectedRoute: 'human_review',
+    expectedRoute:'human_review',
     productIndex: 0,
     terms: [
-      term('expected_uk_retail', 35, 'estimated', 'demo catalog ukRetailPrice'),
-      term('wholesale_cost', 13, 'actual', 'demo catalog exWorksPrice'),
-      term('currency', 'GBP', 'actual', 'demo commercial terms'),
-      term('rrp', 34.99, 'observed', 'demo catalog listing'),
+      term('expected_uk_retail', 35,'estimated','demo catalog ukRetailPrice'),
+      term('wholesale_cost', 13,'actual','demo catalog exWorksPrice'),
+      term('currency','GBP','actual','demo commercial terms'),
+      term('rrp', 34.99,'observed','demo catalog listing'),
     ],
     pack: {},
     basis: {
@@ -138,18 +138,18 @@ const DEMO_CASES: Record<string, DemoCase> = {
       intendedOrderQuantity: null,
       projectedDemandUnits: null,
       declaredSupplyCapacityUnits: null,
-      supplyVariability: 'unknown',
+      supplyVariability:'unknown',
       planningLeadTimeDays: 28,
       agreedMaxLeadTimeDays: null,
     },
   },
   [`${DEMO_MODEL_B_BRAND_ID}#2`]: {
-    expectedRoute: 'blocked',
+    expectedRoute:'blocked',
     productIndex: 1,
     terms: [
-      term('expected_uk_retail', 20, 'observed', 'demo catalog ukRetailPrice'),
-      term('wholesale_cost', 22, 'actual', 'demo catalog exWorksPrice'),
-      term('currency', 'GBP', 'actual', 'demo commercial terms'),
+      term('expected_uk_retail', 20,'observed','demo catalog ukRetailPrice'),
+      term('wholesale_cost', 22,'actual','demo catalog exWorksPrice'),
+      term('currency','GBP','actual','demo commercial terms'),
     ],
     pack: {},
     basis: {
@@ -158,7 +158,7 @@ const DEMO_CASES: Record<string, DemoCase> = {
       intendedOrderQuantity: null,
       projectedDemandUnits: null,
       declaredSupplyCapacityUnits: null,
-      supplyVariability: 'unknown',
+      supplyVariability:'unknown',
       planningLeadTimeDays: null,
       agreedMaxLeadTimeDays: null,
     },
@@ -182,7 +182,7 @@ function buildCaseInput(brandId: string, spec: DemoCase): CommercialViabilityInp
   const product = DEMO_PRODUCTS.filter((p) => p.brandId === brandId)[spec.productIndex];
   if (!product) throw new Error(`[commercial-readiness-seed] no demo product for ${brandId}`);
 
-  const owner = { kind: 'brand' as const, tenantId: brandId };
+  const owner = { kind:'brand' as const, tenantId: brandId };
 
   const input: PreAuditInput = {
     brandName: brand.name,
@@ -212,17 +212,17 @@ function buildCaseInput(brandId: string, spec: DemoCase): CommercialViabilityInp
 
   const assembled: CommercialViabilityInput = {
     owner,
-    actor: 'system:commercial-readiness-seed',
+    actor:'system:commercial-readiness-seed',
     subject: {
-      type: 'product_opportunity',
+      type:'product_opportunity',
       id: product.id,
-      label: `${brand.name} — ${product.name}`,
+      label:`${brand.name} — ${product.name}`,
     },
     assessmentId: created.id,
     supplyProfileId: result.supplyProfile.id,
     productOpportunityId: result.productOpportunities[0]?.id ?? null,
     productRef: product.id,
-    productLabel: `${brand.name} — ${product.name}`,
+    productLabel:`${brand.name} — ${product.name}`,
     dedupeKey: normalizeBrandKey(brand.name),
     terms: spec.terms,
     pack: spec.pack,

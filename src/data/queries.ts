@@ -2,9 +2,9 @@
  * React Query hooks over the src/data repositories.
  * UI components should consume entities through these hooks only.
  */
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
-import type { PaginationParams } from '@/types';
+import { useQuery, useQueryClient } from'@tanstack/react-query';
+import { useEffect, useState } from'react';
+import type { PaginationParams } from'@/types';
 import {
   fetchAdSpendBudgets,
   fetchAdCampaigns,
@@ -31,12 +31,12 @@ import {
   fetchHomepageContent,
   getHomepageLiveVersion,
   subscribeHomepageLive,
-} from './api';
-import type { ListQueryOptions } from './api';
+} from'./api';
+import type { ListQueryOptions } from'./api';
 import {
   getCanonicalStoreVersion,
   subscribeCanonicalStore,
-} from './prospectStore';
+} from'./prospectStore';
 
 const STALE_TIME = 30_000;
 

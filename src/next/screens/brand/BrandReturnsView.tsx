@@ -101,7 +101,7 @@ export function BrandReturnsView({
       key: 'poNumber',
       header: 'PO Ref',
       mobilePrimary: true,
-      render: (r) => <span className="font-mono font-medium text-zinc-950">{r.poNumber}</span>,
+      render: (r) => <span className="font-sans tabular-nums font-medium text-zinc-950">{r.poNumber}</span>,
     },
     {
       key: 'product',
@@ -109,7 +109,7 @@ export function BrandReturnsView({
       render: (r) => (
         <div>
           <div className="font-medium text-zinc-950">{r.productName}</div>
-          <div className="font-mono text-[11px] text-zinc-500">{r.productSku}</div>
+          <div className="font-sans tabular-nums text-[11px] text-zinc-500">{r.productSku}</div>
         </div>
       ),
     },
@@ -124,7 +124,7 @@ export function BrandReturnsView({
       key: 'qty',
       header: 'Units',
       align: 'right',
-      render: (r) => <span className="font-mono tabular-nums">{r.quantity}</span>,
+      render: (r) => <span className="font-sans tabular-nums">{r.quantity}</span>,
     },
     {
       key: 'deduction',
@@ -133,7 +133,7 @@ export function BrandReturnsView({
       hideOnMobile: true,
       render: (r) =>
         r.linkedDeductionId ? (
-          <span className="font-mono text-[12px] text-amber-800">{r.linkedDeductionId}</span>
+          <span className="font-sans tabular-nums text-[12px] text-amber-800">{r.linkedDeductionId}</span>
         ) : (
           <span className="text-[12px] text-zinc-400">—</span>
         ),
@@ -144,7 +144,7 @@ export function BrandReturnsView({
       align: 'right',
       hideOnMobile: true,
       render: (r) => (
-        <span className="font-mono text-[12px] text-zinc-600">{r.returnDate.slice(0, 10)}</span>
+        <span className="font-sans tabular-nums text-[12px] text-zinc-600">{r.returnDate.slice(0, 10)}</span>
       ),
     },
   ];
@@ -156,8 +156,8 @@ export function BrandReturnsView({
         description="Returned units per purchase order recorded by the warehouse and channel reconciliation feed."
         meta={
           <>
-            <span className="font-mono tabular-nums">{returns.length} return record(s)</span>
-            <span className="font-mono tabular-nums">{totalUnits} units returned</span>
+            <span className="font-sans tabular-nums">{returns.length} return record(s)</span>
+            <span className="font-sans tabular-nums">{totalUnits} units returned</span>
           </>
         }
       />
@@ -171,13 +171,13 @@ export function BrandReturnsView({
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search PO, SKU, product, or reason…"
           aria-label="Search returns"
-          className="w-full sm:w-80 px-3 py-1.5 rounded border border-zinc-300 bg-white text-[14px] text-zinc-950"
+          className="w-full sm:w-80 px-3 py-1.5 rounded-lg border border-zinc-300 bg-white text-[14px] text-zinc-950"
         />
         {filterMode !== 'all' && (
           <button
             type="button"
             onClick={() => setFilterMode('all')}
-            className="text-[12px] text-[#C2410C] hover:underline"
+            className="text-[12px] text-[#FF6A00] hover:underline"
           >
             Clear filter
           </button>
@@ -202,10 +202,10 @@ export function BrandReturnsView({
       >
         {selected && (
           <div className="space-y-4 text-[14px]">
-            <div className="grid grid-cols-2 gap-3 border border-zinc-200 rounded-md p-3 bg-zinc-50/50 text-[12px]">
+            <div className="grid grid-cols-2 gap-3 rounded-xl border border-zinc-200 p-3 bg-zinc-50/50 text-[12px]">
               <div>
                 <span className="text-zinc-500 block">Quantity returned</span>
-                <span className="font-mono text-zinc-950 font-semibold">{selected.quantity} units</span>
+                <span className="font-sans tabular-nums text-zinc-950 font-semibold">{selected.quantity} units</span>
               </div>
               <div>
                 <span className="text-zinc-500 block">Reason</span>
@@ -213,11 +213,11 @@ export function BrandReturnsView({
               </div>
               <div>
                 <span className="text-zinc-500 block">Return date</span>
-                <span className="font-mono text-zinc-950">{selected.returnDate.slice(0, 10)}</span>
+                <span className="font-sans tabular-nums text-zinc-950">{selected.returnDate.slice(0, 10)}</span>
               </div>
               <div>
                 <span className="text-zinc-500 block">Linked deduction</span>
-                <span className="font-mono text-zinc-950">
+                <span className="font-sans tabular-nums text-zinc-950">
                   {selected.linkedDeductionId ?? 'None'}
                 </span>
               </div>
@@ -232,7 +232,7 @@ export function BrandReturnsView({
               <button
                 type="button"
                 onClick={() => onOpenPo(selected.poNumber)}
-                className="px-3 py-1.5 rounded bg-[#C2410C] text-white text-[12px] font-medium hover:bg-[#9A3412]"
+                className="px-3 py-1.5 rounded-lg bg-[#FF6A00] text-white text-[12px] font-medium hover:bg-[#E55F00]"
               >
                 Inspect PO {selected.poNumber}
               </button>
@@ -240,7 +240,7 @@ export function BrandReturnsView({
                 <button
                   type="button"
                   onClick={onOpenDeductions}
-                  className="px-3 py-1.5 rounded border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900"
+                  className="px-3 py-1.5 rounded-lg border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900"
                 >
                   Open Deduction {selected.linkedDeductionId}
                 </button>

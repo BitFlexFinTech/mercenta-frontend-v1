@@ -56,7 +56,7 @@ interface AdsRow {
 const gbp = (n: number) =>
   `£${n.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-const pct = (n: number | null) => (n === null ? '—' : `${(n * 100).toFixed(1)}%`);
+const pct = (n: number | null) => (n === null ? '—' :`${(n * 100).toFixed(1)}%`);
 
 function StatusBadge({ status }: { status: AdSpendBudget['status'] }) {
   if (status === 'active') {
@@ -137,7 +137,7 @@ export function AmazonAdsDashboard() {
     setMutationStamp((s) => s + 1);
   }
 
-  async function decideRec(rec: AdSpendRecommendation, decision: 'approved' | 'amended' | 'rejected') {
+  async function decideRec(rec: AdSpendRecommendation, decision: 'approved' |'amended' |'rejected') {
     if (recBusyId) return;
     setRecBusyId(rec.id);
     setRecError(null);
@@ -210,7 +210,7 @@ export function AmazonAdsDashboard() {
 
   const tiles = [
     { label: 'Active campaigns', value: String(active.length), icon: <TrendingUp className="w-4 h-4 text-state-success" /> },
-    { label: 'Configured brands', value: `${configured}/${rows.length}`, icon: <Megaphone className="w-4 h-4 text-[var(--mr-accent-300)]" /> },
+    { label: 'Configured brands', value:`${configured}/${rows.length}`, icon: <Megaphone className="w-4 h-4 text-[var(--mr-accent-300)]" /> },
     { label: 'Monthly budget', value: gbp(totalBudget), icon: <Wallet className="w-4 h-4 text-state-info" /> },
     { label: 'Spend to date', value: gbp(totalSpend), icon: <CircleDollarSign className="w-4 h-4 text-state-warning" /> },
     { label: 'Remaining budget', value: gbp(totalRemaining), icon: <Gauge className="w-4 h-4 text-state-muted" /> },
@@ -220,7 +220,7 @@ export function AmazonAdsDashboard() {
 
   /* §Sprint 2 — the same seven figures as a workspace metric band, each tile
      drilling down into the ONE brand table below (no second data source). */
-  const [focus, setFocus] = useState<'all' | 'active' | 'not_configured' | 'over_budget'>('all');
+  const [focus, setFocus] = useState<'all' |'active' |'not_configured' |'over_budget'>('all');
   const [sortByUtil, setSortByUtil] = useState(false);
   const focusedRows = useMemo(() => {
     let out = rows;
@@ -247,7 +247,7 @@ export function AmazonAdsDashboard() {
     {
       id: 'ads-configured',
       label: 'Configured brands',
-      value: `${configured}/${rows.length}`,
+      value:`${configured}/${rows.length}`,
       tone: configured === rows.length ? 'success' : 'warning',
       statusText: configured === rows.length ? 'All configured' : 'Some unconfigured',
       context: 'Brands with an ad-spend budget row',
@@ -335,14 +335,14 @@ export function AmazonAdsDashboard() {
             )}
           >
             <FlaskConical className="w-3 h-3 mr-1" />
-            {isLive ? 'Live connection' : `Simulated — mode: ${modeLabel}`}
+            {isLive ? 'Live connection' :`Simulated — mode: ${modeLabel}`}
           </Badge>
         }
         meta={
           <>
             <span className="font-mono text-ds-label text-muted">{rows.length} brands</span>
             <span className="font-mono text-ds-label text-muted">{configured} configured</span>
-            <span className="font-mono text-ds-label text-muted">focus: {focus.replace(/_/g, ' ')}</span>
+            <span className="font-mono text-ds-label text-muted">focus: {focus.replace(/_/g,'')}</span>
           </>
         }
         toolbar={
@@ -355,18 +355,18 @@ export function AmazonAdsDashboard() {
                 data-testid={`ads-focus-${f}`}
                 className={
                   focus === f
-                    ? 'rounded-ds-md bg-[var(--mr-accent)] px-2.5 py-1 text-ds-label font-medium text-strong'
-                    : 'rounded-ds-md bg-tint px-2.5 py-1 text-ds-label font-medium text-muted hover:bg-tint hover:text-strong'
+                    ? ' bg-[var(--mr-accent)] px-2.5 py-1 text-ds-label font-medium text-strong'
+                    : ' bg-tint px-2.5 py-1 text-ds-label font-medium text-muted hover:bg-tint hover:text-strong'
                 }
               >
-                {f.replace(/_/g, ' ')}
+                {f.replace(/_/g,'')}
               </button>
             ))}
             <button
               type="button"
               onClick={() => setSortByUtil((v) => !v)}
               data-testid="ads-sort-utilisation"
-              className="rounded-ds-md bg-tint px-2.5 py-1 text-ds-label font-medium text-muted hover:bg-tint hover:text-strong"
+              className="bg-tint px-2.5 py-1 text-ds-label font-medium text-muted hover:bg-tint hover:text-strong"
             >
               {sortByUtil ? 'Sort: default' : 'Sort: utilisation'}
             </button>
@@ -374,13 +374,13 @@ export function AmazonAdsDashboard() {
         }
       />
 
-      <div className="flex items-start gap-2 rounded-ds-md border border-hairline bg-surface-raised px-3 py-2.5 text-ds-label text-muted">
+      <div className="flex items-start gap-2 border border-hairline bg-surface-raised px-3 py-2.5 text-ds-label text-muted">
         <Info className="w-3.5 h-3.5 mt-0.5 shrink-0 text-muted" />
         <span>
           {isLive
             ? 'Data reflects the live Amazon Ads connection.'
             : 'Data is simulated from the platform seed seam — connect Amazon Ads in Integrations to go live. No live ad data is claimed.'}
-          {' '}Advertising management commission is £0.00 — no ad spend revenue recorded yet (operating-costs source of truth).
+          {''}Advertising management commission is £0.00 — no ad spend revenue recorded yet (operating-costs source of truth).
         </span>
       </div>
 
@@ -394,7 +394,7 @@ export function AmazonAdsDashboard() {
               <RecordFieldList
                 fields={[
                   { label: 'Brands', value: String(rows.length) },
-                  { label: 'Configured', value: `${configured} of ${rows.length} brands` },
+                  { label: 'Configured', value:`${configured} of ${rows.length} brands`},
                   { label: 'Monthly budget', value: gbp(totalBudget) },
                   { label: 'Spend to date', value: gbp(totalSpend) },
                   { label: 'Remaining', value: gbp(totalRemaining) },
@@ -459,7 +459,7 @@ export function AmazonAdsDashboard() {
                 ['ACOS', pct(selectedRow.acos)],
                 ['TACOS', pct(selectedRow.tacos)],
               ].map(([k, v]) => (
-                <div key={String(k)} className="rounded-ds-md border border-hairline bg-surface-raised px-3 py-2">
+                <div key={String(k)} className="border border-hairline bg-surface-raised px-3 py-2">
                   <div className="text-ds-micro uppercase tracking-wide text-muted">{k}</div>
                   <div className="mt-1 font-medium text-strong">{v}</div>
                 </div>
@@ -543,7 +543,7 @@ export function AmazonAdsDashboard() {
                   {recNotice && <p className="text-ds-label text-state-success" data-testid="ad-rec-notice">{recNotice}</p>}
                   {recError && <p className="text-ds-label text-state-danger" data-testid="ad-rec-error">{recError}</p>}
                   {recs.map((rec) => (
-                    <div key={rec.id} className="rounded-ds-md border border-hairline bg-surface-raised px-3 py-3" data-testid={`ad-recommendation-row-${rec.id}`}>
+                    <div key={rec.id} className="border border-hairline bg-surface-raised px-3 py-3" data-testid={`ad-recommendation-row-${rec.id}`}>
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
                           <span className="text-xs font-medium text-strong">{rec.month}</span>
@@ -556,7 +556,7 @@ export function AmazonAdsDashboard() {
                       <p className="text-ds-label text-muted mt-1.5">{rec.basis}</p>
                       {rec.reviewedAt && (
                         <p className="text-ds-micro text-faint mt-1">
-                          Decided {rec.reviewedAt.slice(0, 16).replace('T', ' ')} by {rec.actorDisplay} · final £{(rec.amendedBudgetGbp ?? 0).toLocaleString('en-GB')}/mo{rec.note ? ` · note: ${rec.note}` : ''}
+                          Decided {rec.reviewedAt.slice(0, 16).replace('T','')} by {rec.actorDisplay} · final £{(rec.amendedBudgetGbp ?? 0).toLocaleString('en-GB')}/mo{rec.note ?`· note: ${rec.note}`:''}
                         </p>
                       )}
                       {rec.status === 'proposed' && amendingRec !== rec.id && (

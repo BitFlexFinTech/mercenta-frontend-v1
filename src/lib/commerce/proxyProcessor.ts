@@ -28,44 +28,44 @@
  * - Every process is idempotent: the shipment id is derived from the PO, so a
  *   replayed instruction cannot create a second consignment.
  */
-import type { AsnDetail } from '@/data/api';
-import type { ChannelInstruction, ChannelInstructionOutcome, PurchaseOrder } from '@/types';
-import { createShipmentForPO } from '@/data/api';
-import { demoBrands, demoProducts, demoPurchaseOrders } from '@/data/demoStore';
-import { AMAZON_PARTNERED_CARRIER } from '@/config/shipping';
-import { selectCarrierForShipment } from '@/lib/shipping/carrierRouting';
-import { createSPApiClientForConnection } from '@/lib/spapi';
-import { spApiConnectionCredentials } from '@/integrations/connections';
+import type { AsnDetail } from'@/data/api';
+import type { ChannelInstruction, ChannelInstructionOutcome, PurchaseOrder } from'@/types';
+import { createShipmentForPO } from'@/data/api';
+import { demoBrands, demoProducts, demoPurchaseOrders } from'@/data/demoStore';
+import { AMAZON_PARTNERED_CARRIER } from'@/config/shipping';
+import { selectCarrierForShipment } from'@/lib/shipping/carrierRouting';
+import { createSPApiClientForConnection } from'@/lib/spapi';
+import { spApiConnectionCredentials } from'@/integrations/connections';
 import {
   getChannelInstruction,
   markChannelInstructionActioned,
   markChannelInstructionRefused,
   pendingChannelInstructions,
   recordChannelRoutingInstructions,
-} from './channelInstructions';
-import { buildPoDocumentPack } from '@/lib/documents/poDocumentPack';
-import { earliestRequestedPickUp } from '@/lib/shipping/collectChain';
-import { palletsForCartons } from '@/lib/shipping/asnPallets';
-import { emitPoDocumentsReady } from '@/lib/events/eventFeed';
+} from'./channelInstructions';
+import { buildPoDocumentPack } from'@/lib/documents/poDocumentPack';
+import { earliestRequestedPickUp } from'@/lib/shipping/collectChain';
+import { palletsForCartons } from'@/lib/shipping/asnPallets';
+import { emitPoDocumentsReady } from'@/lib/events/eventFeed';
 import {
   fileChannelShipmentConfirmation,
   raiseChannelShipmentRequest,
   readChannelRoutingInstructions,
-} from '@/lib/shipping/channelShipmentOperations';
+} from'@/lib/shipping/channelShipmentOperations';
 
 /**
  * The attributed Mercenta-side actor for every automatic channel action. Using a
  * named actor (never the brand's id) is what makes the audit trail show that
  * MERCENTA performed the step.
  */
-export const PROXY_ACTOR_ID = 'mercenta-proxy-automation';
+export const PROXY_ACTOR_ID ='mercenta-proxy-automation';
 
 /** Categories where lot + expiry are mandatory on the ASN (mirrors the seam). */
-const LOT_REQUIRED_CATEGORIES = ['Grocery', 'Health & Personal Care'];
+const LOT_REQUIRED_CATEGORIES = ['Grocery','Health & Personal Care'];
 
 /** The labelled SIMULATED lot reference for an automatic ASN. */
 export function simulatedLotFor(po: PurchaseOrder): string {
-  return `SIM-LOT-${po.poNumber}`;
+  return`SIM-LOT-${po.poNumber}`;
 }
 
 /** The labelled SIMULATED expiry for an automatic ASN (+548 days, as E4 uses). */
@@ -92,7 +92,7 @@ export function asnForInstruction(
    * on a channel-paid lane). Freight Prepaid ⇒ Mercenta's own account, resolved
    * by the canonical routing rule — never chosen by a component.
    */
-  const carrier = po.freightTerm === 'collect' ? AMAZON_PARTNERED_CARRIER : laneDecision.carrier;
+  const carrier = po.freightTerm ==='collect' ? AMAZON_PARTNERED_CARRIER : laneDecision.carrier;
   const needsLot = !!brand && LOT_REQUIRED_CATEGORIES.includes(brand.category);
 
   const cartons = instruction.cartons?.length
@@ -114,7 +114,7 @@ export function asnForInstruction(
        * seeded acceptance still ships.
        */
       instruction.lines
-        .filter((l) => l.ackStatus !== 'rejected')
+        .filter((l) => l.ackStatus !=='rejected')
         .map((l) => {
           const quantity = l.acknowledgedQty;
           return {
@@ -144,8 +144,8 @@ export function asnForInstruction(
     /** Dispatched within the channel's ship window when one is declared. */
     shipDate: po.shipWindowStart ?? new Date().toISOString().slice(0, 10),
     carrier,
-    proNumber: `PRO-${po.poNumber}`,
-    bolNumber: `BOL-${po.poNumber}`,
+    proNumber:`PRO-${po.poNumber}`,
+    bolNumber:`BOL-${po.poNumber}`,
     lotNumber: needsLot ? simulatedLotFor(po) : undefined,
     expiryDate: needsLot ? simulatedExpiryDate() : undefined,
   };
@@ -163,7 +163,7 @@ export async function processChannelInstruction(
   id: string
 ): Promise<ChannelInstruction | undefined> {
   const instruction = getChannelInstruction(id);
-  if (!instruction || instruction.state !== 'pending_mercenta_action') return instruction;
+  if (!instruction || instruction.state !=='pending_mercenta_action') return instruction;
 
   const po = demoPurchaseOrders.find((p) => p.id === instruction.purchaseOrderId);
   if (!po) {
@@ -177,9 +177,9 @@ export async function processChannelInstruction(
   /* ── 1. The channel acknowledgement (Mercenta → retail channel) ─────────── */
   const { client, mode } = createSPApiClientForConnection({
     credentials: spApiConnectionCredentials(),
-    edgeFunctionBase: '/functions/v1/spapi',
+    edgeFunctionBase:'/functions/v1/spapi',
   });
-  let ack: { ok: boolean; acknowledgementId?: string; status?: 'accepted' | 'partially_accepted' | 'rejected'; error?: string };
+  let ack: { ok: boolean; acknowledgementId?: string; status?:'accepted' |'partially_accepted' |'rejected'; error?: string };
   /**
    * §BATCH 2k (`AV-011`) — the INSTANT the acknowledgement was transmitted, recorded
    * so the channel's documented 30-minute appearance window has a real start. Set only
@@ -221,7 +221,7 @@ export async function processChannelInstruction(
      */
     markChannelInstructionRefused(
       id,
-      `CHANNEL_REFUSED — ${ack.error ?? 'the retail channel did not accept the acknowledgement.'}`,
+      `CHANNEL_REFUSED — ${ack.error ??'the retail channel did not accept the acknowledgement.'}`,
       { channelAcknowledgement }
     );
     return getChannelInstruction(id);
@@ -233,7 +233,7 @@ export async function processChannelInstruction(
    * and the ASN are NOT APPLICABLE, not refused. Recording that explicitly keeps
    * "nothing to do" distinguishable from "we failed to do it".
    */
-  const nothingToShip = instruction.lines.every((l) => l.ackStatus === 'rejected');
+  const nothingToShip = instruction.lines.every((l) => l.ackStatus ==='rejected');
   if (nothingToShip) {
     markChannelInstructionActioned(id, {
       actionedAt: new Date().toISOString(),
@@ -241,11 +241,11 @@ export async function processChannelInstruction(
       routingRequest: {
         raised: false,
         carrier: asnForInstruction(instruction, po).carrier,
-        channelArrangesCarrier: po.freightTerm === 'collect',
-        reference: `RR-${po.poNumber}`,
-        ...(po.freightTerm === 'collect' ? { requestedPickUp: earliestRequestedPickUp() } : {}),
+        channelArrangesCarrier: po.freightTerm ==='collect',
+        reference:`RR-${po.poNumber}`,
+        ...(po.freightTerm ==='collect' ? { requestedPickUp: earliestRequestedPickUp() } : {}),
       },
-      asn: { filed: false, note: 'NOT_APPLICABLE — every line was rejected, so there is nothing to ship.' },
+      asn: { filed: false, note:'NOT_APPLICABLE — every line was rejected, so there is nothing to ship.' },
     });
     return getChannelInstruction(id);
   }
@@ -264,12 +264,12 @@ export async function processChannelInstruction(
    * A channel refusal STOPS the chain (nothing downstream is filed) — the same
    * rule the acknowledgement already follows.
    */
-  const requestedPickUp = po.freightTerm === 'collect' ? earliestRequestedPickUp() : undefined;
+  const requestedPickUp = po.freightTerm ==='collect' ? earliestRequestedPickUp() : undefined;
   const shipmentRequest = await raiseChannelShipmentRequest({
     reader: client,
     purchaseOrders: [{ poNumber: po.poNumber, brandId: po.brandId }],
-    freightTerm: po.freightTerm === 'collect' ? 'collect' : 'prepaid',
-    shipToPartyId: po.shipToParty?.partyId ?? '',
+    freightTerm: po.freightTerm ==='collect' ?'collect' :'prepaid',
+    shipToPartyId: po.shipToParty?.partyId ??'',
     ...(requestedPickUp ? { requestedPickUp } : {}),
     ...(carrier ? { carrier } : {}),
   });
@@ -289,13 +289,13 @@ export async function processChannelInstruction(
   const routingRequest: NonNullable<ChannelInstructionOutcome['routingRequest']> = {
     raised: true,
     carrier,
-    channelArrangesCarrier: po.freightTerm === 'collect',
+    channelArrangesCarrier: po.freightTerm ==='collect',
     /**
      * The platform's own label for the request — replaced by the CHANNEL's
      * reference when the channel returned one, so the recorded reference is the
      * one that can be quoted back to the channel.
      */
-    reference: shipmentRequest.shipmentRequestId ?? `RR-${po.poNumber}`,
+    reference: shipmentRequest.shipmentRequestId ??`RR-${po.poNumber}`,
     /**
      * §P6 — the pickup date Mercenta asks for on a Freight Collect lane, computed
      * from the CHANNEL's own documented rule ("a date at least two business days
@@ -345,7 +345,7 @@ export async function processChannelInstruction(
   const channelConfirmation = filed.ok
     ? await fileChannelShipmentConfirmation({
         reader: client,
-        shipmentId: filed.shipmentId ?? `shp-${po.id}`,
+        shipmentId: filed.shipmentId ??`shp-${po.id}`,
         purchaseOrderNumbers: [po.poNumber],
         carrier: asn.carrier,
         cartons: asn.cartons.map((carton, index) => {
@@ -357,7 +357,7 @@ export async function processChannelInstruction(
            */
           const palletId = asn.pallets?.find((p) => p.cartons.includes(cartonNumber))?.sscc;
           return {
-            cartonId: `${po.poNumber}-C${cartonNumber}`,
+            cartonId:`${po.poNumber}-C${cartonNumber}`,
             vendorSku: carton.sku,
             quantity: carton.quantity,
             purchaseOrderNumber: po.poNumber,
@@ -376,20 +376,20 @@ export async function processChannelInstruction(
           ? {
               pallets: asn.pallets.map((pallet) => ({
                 palletId: pallet.sscc,
-                cartonIds: pallet.cartons.map((n) => `${po.poNumber}-C${n}`),
+                cartonIds: pallet.cartons.map((n) =>`${po.poNumber}-C${n}`),
               })),
             }
           : {}),
       })
     : undefined;
 
-  const asnReference = `${asn.carrier.slice(0, 2).toUpperCase()}-${po.poNumber}`;
+  const asnReference =`${asn.carrier.slice(0, 2).toUpperCase()}-${po.poNumber}`;
 
   if (filed.ok && channelConfirmation && !channelConfirmation.ok) {
     markChannelInstructionRefused(
       id,
       `CHANNEL_ASN_REFUSED — ${
-        channelConfirmation.refusal ?? 'the retail channel did not accept the shipment confirmation.'
+        channelConfirmation.refusal ??'the retail channel did not accept the shipment confirmation.'
       }`,
       {
         channelAcknowledgement,
@@ -399,8 +399,8 @@ export async function processChannelInstruction(
           shipmentId: filed.shipmentId,
           reference: asnReference,
           ...(filed.deductionId ? { deductionId: filed.deductionId } : {}),
-          note: `CHANNEL_ASN_REFUSED — ${
-            channelConfirmation.refusal ?? 'the retail channel did not accept the shipment confirmation.'
+          note:`CHANNEL_ASN_REFUSED — ${
+            channelConfirmation.refusal ??'the retail channel did not accept the shipment confirmation.'
           } The consignment is recorded in Mercenta; the channel confirmation must be retried.`,
         },
       }
@@ -421,7 +421,7 @@ export async function processChannelInstruction(
           : {}),
         ...(channelConfirmation ? { channelMode: channelConfirmation.mode } : {}),
       }
-    : { filed: false, note: filed.error ?? 'the ASN seam refused the filing.' };
+    : { filed: false, note: filed.error ??'the ASN seam refused the filing.' };
 
   const outcome: ChannelInstructionOutcome = {
     actionedAt: new Date().toISOString(),
@@ -446,7 +446,7 @@ export async function processChannelInstruction(
    * the outcome records exactly how far the chain got.
    */
   if (!filed.ok) {
-    markChannelInstructionRefused(id, `ASN_REFUSED — ${asnOutcome.note}`, {
+    markChannelInstructionRefused(id,`ASN_REFUSED — ${asnOutcome.note}`, {
       channelAcknowledgement,
       routingRequest,
       asn: asnOutcome,
@@ -532,7 +532,7 @@ export async function refreshChannelRoutingInstructions(
 
   const { client } = createSPApiClientForConnection({
     credentials: spApiConnectionCredentials(),
-    edgeFunctionBase: '/functions/v1/spapi',
+    edgeFunctionBase:'/functions/v1/spapi',
   });
   const result = await readChannelRoutingInstructions({ reader: client, shipmentRequestId });
   if (!result.ok || result.pending || !result.instructions) return instruction;

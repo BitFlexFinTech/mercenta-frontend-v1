@@ -22,15 +22,15 @@
  * - AI OUTPUT IS NEVER CANONICAL STATE. Its basis is `ai_interpretation`; it is
  *   never written into a record, a score or a business decision.
  */
-import { authoriseAiCall, recordAiCallOutcome } from '@/lib/costs/usageLog';
-import { FREE_RUNTIME_MODELS, selectRuntimeModelForTask } from '@/lib/costs/modelPolicy';
-import { defaultIntegrationMode } from '@/integrations/registry';
-import { isProviderSimulationSafe, type ProviderResolutionMode } from '@/integrations/types';
+import { authoriseAiCall, recordAiCallOutcome } from'@/lib/costs/usageLog';
+import { FREE_RUNTIME_MODELS, selectRuntimeModelForTask } from'@/lib/costs/modelPolicy';
+import { defaultIntegrationMode } from'@/integrations/registry';
+import { isProviderSimulationSafe, type ProviderResolutionMode } from'@/integrations/types';
 
-export type AiAvailabilityState = 'unavailable' | 'deterministic_only' | 'free_model_ready';
+export type AiAvailabilityState ='unavailable' |'deterministic_only' |'free_model_ready';
 
 export interface AiAvailability {
-  provider: 'openrouter';
+  provider:'openrouter';
   /** The canonical provider mode (fail-closed: unknown is never simulation). */
   mode: ProviderResolutionMode;
   simulationSafe: boolean;
@@ -40,7 +40,7 @@ export interface AiAvailability {
   reason: string;
   /** The runtime policy permits ONLY free models. */
   paidFallbackAllowed: false;
-  credentialSeam: 'server_side';
+  credentialSeam:'server_side';
   /** What still works when AI is unavailable (never "nothing"). */
   degradation: string;
 }
@@ -63,46 +63,46 @@ export function aiAvailability(): AiAvailability {
   const degradation =
     'Deterministic automation, the work layer, dashboards, finance, compliance, acquisition records and the full founder brief continue unchanged; only the AI narrative and AI-phrased answers are withheld, and the surface says so.';
 
-  if (mode === 'not_registered' || mode === 'unknown') {
+  if (mode ==='not_registered' || mode ==='unknown') {
     return {
-      provider: 'openrouter',
+      provider:'openrouter',
       mode,
       simulationSafe,
-      state: 'unavailable',
+      state:'unavailable',
       model: null,
-      reason: `The AI provider resolves to "${mode}" — an unknown provider is never treated as usable. AI-assisted features are unavailable.`,
+      reason:`The AI provider resolves to"${mode}" — an unknown provider is never treated as usable. AI-assisted features are unavailable.`,
       paidFallbackAllowed: false,
-      credentialSeam: 'server_side',
+      credentialSeam:'server_side',
       degradation,
     };
   }
 
-  if (mode !== 'live' || decision.refused || decision.model === null) {
+  if (mode !=='live' || decision.refused || decision.model === null) {
     return {
-      provider: 'openrouter',
+      provider:'openrouter',
       mode,
       simulationSafe,
-      state: 'deterministic_only',
+      state:'deterministic_only',
       model: null,
       reason:
-        mode !== 'live'
-          ? `No AI credential is configured (provider mode "${mode}"). Mercenta runs in deterministic mode and no model call is made.`
+        mode !=='live'
+          ?`No AI credential is configured (provider mode"${mode}"). Mercenta runs in deterministic mode and no model call is made.`
           : decision.reason,
       paidFallbackAllowed: false,
-      credentialSeam: 'server_side',
+      credentialSeam:'server_side',
       degradation,
     };
   }
 
   return {
-    provider: 'openrouter',
+    provider:'openrouter',
     mode,
     simulationSafe,
-    state: 'free_model_ready',
+    state:'free_model_ready',
     model: decision.model,
-    reason: `Free model ${decision.model} is approved for this task; paid models are never used.`,
+    reason:`Free model ${decision.model} is approved for this task; paid models are never used.`,
     paidFallbackAllowed: false,
-    credentialSeam: 'server_side',
+    credentialSeam:'server_side',
     degradation,
   };
 }
@@ -125,7 +125,7 @@ export interface AiNarrativeRequest {
 export interface AiNarrativeResult {
   text: string;
   /** `deterministic` = composed locally; `ai_interpretation` = written by a model. */
-  basis: 'deterministic' | 'ai_interpretation';
+  basis:'deterministic' |'ai_interpretation';
   model: string | null;
   simulated: boolean;
   tokens: number;
@@ -134,7 +134,7 @@ export interface AiNarrativeResult {
 }
 
 export interface FounderAiClient {
-  readonly mode: 'deterministic' | 'real';
+  readonly mode:'deterministic' |'real';
   readonly model: string | null;
   narrate(request: AiNarrativeRequest): Promise<AiNarrativeResult>;
 }
@@ -148,18 +148,18 @@ export interface FounderAiClient {
  * not a fake model answer.
  */
 export class DeterministicFounderAiClient implements FounderAiClient {
-  readonly mode = 'deterministic' as const;
+  readonly mode ='deterministic' as const;
   readonly model = null;
 
   async narrate(request: AiNarrativeRequest): Promise<AiNarrativeResult> {
     const headline = request.factLines.slice(0, 4);
     const text =
       headline.length === 0
-        ? 'No canonical facts are available for this request.'
-        : headline.join(' ');
+        ?'No canonical facts are available for this request.'
+        : headline.join('');
     return {
       text,
-      basis: 'deterministic',
+      basis:'deterministic',
       model: null,
       simulated: true,
       tokens: 0,
@@ -173,7 +173,7 @@ export class DeterministicFounderAiClient implements FounderAiClient {
 /* ── The real client (server-side credential, free models only) ────────────── */
 
 export class RealOpenRouterFounderAiClient implements FounderAiClient {
-  readonly mode = 'real' as const;
+  readonly mode ='real' as const;
   readonly model: string | null;
 
   constructor(
@@ -197,28 +197,28 @@ export class RealOpenRouterFounderAiClient implements FounderAiClient {
 
     try {
       const res = await this.transport('https://openrouter.ai/api/v1/chat/completions', {
-        method: 'POST',
+        method:'POST',
         headers: {
-          Authorization: `Bearer ${this.credential}`,
-          'Content-Type': 'application/json',
+          Authorization:`Bearer ${this.credential}`,
+          'Content-Type':'application/json',
         },
         body: {
           model,
           messages: [
             {
-              role: 'system',
+              role:'system',
               content:
                 'You summarise ONLY the facts provided. Never add a fact, number, brand or claim that is not in the facts. Never claim a retail-channel relationship, partnership or guaranteed order. Keep it under 120 words.',
             },
             {
-              role: 'user',
-              content: `${request.question ? `Question: ${request.question}\n\n` : ''}Facts:\n${request.factLines.join('\n')}`,
+              role:'user',
+              content:`${request.question ?`Question: ${request.question}\n\n`:''}Facts:\n${request.factLines.join('\n')}`,
             },
           ],
         },
       });
       if (!res.ok) {
-        recordAiCallOutcome({ taskId: request.taskId, tokens: 0, status: 'error', note: `OpenRouter HTTP ${res.status}` });
+        recordAiCallOutcome({ taskId: request.taskId, tokens: 0, status:'error', note:`OpenRouter HTTP ${res.status}`});
         return this.fallback.narrate(request);
       }
       const body = (await res.json()) as {
@@ -226,21 +226,21 @@ export class RealOpenRouterFounderAiClient implements FounderAiClient {
         usage?: { total_tokens?: number };
       };
       const tokens = Number(body.usage?.total_tokens ?? 0);
-      recordAiCallOutcome({ taskId: request.taskId, tokens, status: 'ok' });
+      recordAiCallOutcome({ taskId: request.taskId, tokens, status:'ok' });
       return {
-        text: String(body.choices?.[0]?.message?.content ?? '').trim() || (await this.fallback.narrate(request)).text,
-        basis: 'ai_interpretation',
+        text: String(body.choices?.[0]?.message?.content ??'').trim() || (await this.fallback.narrate(request)).text,
+        basis:'ai_interpretation',
         model,
         simulated: false,
         tokens,
         degraded: false,
-        reason: 'Free model narrative — every fact came from the canonical fact lines supplied.',
+        reason:'Free model narrative — every fact came from the canonical fact lines supplied.',
       };
     } catch (error) {
       recordAiCallOutcome({
         taskId: request.taskId,
         tokens: 0,
-        status: 'error',
+        status:'error',
         note: error instanceof Error ? error.message : String(error),
       });
       return this.fallback.narrate(request);
@@ -255,7 +255,7 @@ export class RealOpenRouterFounderAiClient implements FounderAiClient {
  */
 export async function createFounderAiClient(transport?: FetchLike): Promise<FounderAiClient> {
   const availability = aiAvailability();
-  if (availability.state !== 'free_model_ready' || !transport) {
+  if (availability.state !=='free_model_ready' || !transport) {
     return new DeterministicFounderAiClient();
   }
   const credential = await serverCredentialSeam();

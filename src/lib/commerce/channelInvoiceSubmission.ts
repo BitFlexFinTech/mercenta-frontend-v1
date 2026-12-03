@@ -24,8 +24,8 @@
  * precondition — parallel testing with the channel's accounts-payable team —
  * remains a business step, recorded in `PRODUCTION_READINESS.md`.
  */
-import type { CommerceInvoice } from '@/types';
-import type { InvoiceSubmissionResult } from '@/lib/spapi/client';
+import type { CommerceInvoice } from'@/types';
+import type { InvoiceSubmissionResult } from'@/lib/spapi/client';
 
 /** The seam shape this owner needs — the SP-API client satisfies it exactly. */
 export interface ChannelInvoiceReader {
@@ -49,7 +49,7 @@ export interface ChannelInvoiceSubmissionRecord {
   submissionId?: string;
   status?: InvoiceSubmissionResult['status'];
   submittedAt: string;
-  mode: 'mock' | 'real';
+  mode:'mock' |'real';
   simulated: boolean;
   /** TRUE when this invoice had ALREADY been submitted (idempotent retry). */
   alreadySubmitted?: boolean;
@@ -64,7 +64,7 @@ export const CHANNEL_INVOICE_SUBMISSION_REFUSALS = {
     'INVOICE_CANCELLED — a cancelled invoice is not a receivable and is never submitted (AV-022).',
   numberMissing:
     'INVOICE_NUMBER_MISSING — the invoice carries no registry number, so it cannot be submitted (AV-022).',
-  zeroValue: 'INVOICE_ZERO_VALUE — a zero-value invoice fails the channel’s validation (AV-022).',
+  zeroValue:'INVOICE_ZERO_VALUE — a zero-value invoice fails the channel’s validation (AV-022).',
 } as const;
 
 /** The submission ledger — module-level, in memory, documented as such. */
@@ -109,7 +109,7 @@ export async function submitInvoiceToChannel(input: {
     poNumber: input.poNumber,
     brandId: invoice.brandId,
     submittedAt: new Date().toISOString(),
-    mode: invoice.mode === 'live' ? ('real' as const) : ('mock' as const),
+    mode: invoice.mode ==='live' ? ('real' as const) : ('mock' as const),
     simulated: invoice.simulated,
   };
 
@@ -120,8 +120,8 @@ export async function submitInvoiceToChannel(input: {
   const refusal = (refusalReason: string): ChannelInvoiceSubmissionRecord =>
     ({ ...base, refusal: refusalReason }) as ChannelInvoiceSubmissionRecord;
 
-  if (invoice.status === 'cancelled') return refusal(CHANNEL_INVOICE_SUBMISSION_REFUSALS.cancelled);
-  if (invoice.status !== 'issued' && invoice.status !== 'paid') {
+  if (invoice.status ==='cancelled') return refusal(CHANNEL_INVOICE_SUBMISSION_REFUSALS.cancelled);
+  if (invoice.status !=='issued' && invoice.status !=='paid') {
     return refusal(CHANNEL_INVOICE_SUBMISSION_REFUSALS.notIssued);
   }
   if (!invoice.number?.trim()) return refusal(CHANNEL_INVOICE_SUBMISSION_REFUSALS.numberMissing);
@@ -137,7 +137,7 @@ export async function submitInvoiceToChannel(input: {
   });
 
   if (!response.ok) {
-    return refusal(response.error ?? 'INVOICE_SUBMISSION_REFUSED');
+    return refusal(response.error ??'INVOICE_SUBMISSION_REFUSED');
   }
 
   const record: ChannelInvoiceSubmissionRecord = {
@@ -145,7 +145,7 @@ export async function submitInvoiceToChannel(input: {
     ...(response.submissionId ? { submissionId: response.submissionId } : {}),
     ...(response.status ? { status: response.status } : {}),
     /** The seam's OWN claim, recorded verbatim — never inferred from configuration. */
-    mode: response.simulated ? 'mock' : 'real',
+    mode: response.simulated ?'mock' :'real',
     simulated: !!response.simulated,
   };
   submissions.set(invoice.id, record);

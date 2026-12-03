@@ -310,7 +310,7 @@ export function AdminBrandIntelligenceView({
             type="button"
             disabled={runningDiscovery}
             onClick={() => void onRunDiscovery()}
-            className="px-3.5 py-2 rounded bg-zinc-950 text-white text-[12px] font-medium hover:bg-zinc-800 disabled:opacity-40"
+            className="px-3.5 py-2 bg-zinc-950 text-white text-[12px] font-medium hover:bg-zinc-800 disabled:opacity-40"
           >
             {runningDiscovery ? 'Scanning…' : 'Run discovery'}
           </button>
@@ -328,12 +328,12 @@ export function AdminBrandIntelligenceView({
           value={searchQuery}
           onChange={(e) => onSearchQueryChange(e.target.value)}
           placeholder="Search prospects…"
-          className="w-60 rounded border border-zinc-300 bg-white px-3 py-1.5"
+          className="w-60 border border-zinc-300 bg-white px-3 py-1.5"
         />
         <select
           value={categoryFilter}
           onChange={(e) => onCategoryFilterChange(e.target.value)}
-          className="rounded border border-zinc-300 bg-white px-2.5 py-1.5"
+          className="border border-zinc-300 bg-white px-2.5 py-1.5"
         >
           <option value="">All categories</option>
           {categories.map((c) => (
@@ -345,7 +345,7 @@ export function AdminBrandIntelligenceView({
         <select
           value={tierFilter}
           onChange={(e) => onTierFilterChange(e.target.value)}
-          className="rounded border border-zinc-300 bg-white px-2.5 py-1.5"
+          className="border border-zinc-300 bg-white px-2.5 py-1.5"
         >
           <option value="">All tiers</option>
           <option value="tier_1">Tier 1 (Attack)</option>
@@ -444,7 +444,7 @@ export function AdminBrandIntelligenceView({
                     type="button"
                     disabled={!canMutate}
                     onClick={() => onRequalify(p.id, p.brand)}
-                    className="px-2.5 py-1 rounded border border-zinc-300 text-[12px] hover:bg-zinc-50"
+                    className="px-2.5 py-1 border border-zinc-300 text-[12px] hover:bg-zinc-50"
                   >
                     Requalify
                   </button>
@@ -511,7 +511,7 @@ export function AdminBrandIntelligenceView({
                         value={disqualifyReason}
                         onChange={(e) => setDisqualifyReason(e.target.value)}
                         placeholder="Disqualification reason"
-                        className="flex-1 rounded border border-zinc-300 px-2.5 py-1.5 text-[12px]"
+                        className="flex-1 border border-zinc-300 px-2.5 py-1.5 text-[12px]"
                       />
                       <button
                         type="button"
@@ -523,7 +523,7 @@ export function AdminBrandIntelligenceView({
                           );
                           onSelectProspect(null);
                         }}
-                        className="px-3 py-1.5 rounded border border-red-200 text-red-700 text-[12px] font-medium hover:bg-red-50 disabled:opacity-40"
+                        className="px-3 py-1.5 border border-red-200 text-red-700 text-[12px] font-medium hover:bg-red-50 disabled:opacity-40"
                       >
                         Disqualify
                       </button>
@@ -536,7 +536,7 @@ export function AdminBrandIntelligenceView({
             {drawerTab === 'amazon' && (
               <div className="space-y-3">
                 {selectedProspect.asins.map((a) => (
-                  <div key={a.asin} className="border border-zinc-200 rounded p-3 space-y-1">
+                  <div key={a.asin} className="border border-zinc-200 p-3 space-y-1">
                     <div className="flex justify-between gap-2">
                       <span className="font-medium text-zinc-950">{a.title}</span>
                       <span className="font-mono text-[11px] text-zinc-500">{a.asin}</span>
@@ -551,7 +551,7 @@ export function AdminBrandIntelligenceView({
 
             {drawerTab === 'commercial' && (
               <div className="space-y-4">
-                <dl className="grid grid-cols-3 gap-2 border border-zinc-200 rounded p-3">
+                <dl className="grid grid-cols-3 gap-2 border border-zinc-200 p-3">
                   <div>
                     <dt className="text-[11px] text-zinc-500">Wholesale</dt>
                     <dd className="font-medium">{selectedProspect.wholesaleAvailable ? 'Yes' : 'No'}</dd>
@@ -596,7 +596,7 @@ export function AdminBrandIntelligenceView({
                 </div>
 
                 {workflowSnapshot.evidenceSummary && (
-                  <pre className="whitespace-pre-wrap font-sans text-[12px] bg-zinc-50 border border-zinc-200 rounded p-3 text-zinc-700">
+                  <pre className="whitespace-pre-wrap font-sans text-[12px] bg-zinc-50 border border-zinc-200 p-3 text-zinc-700">
                     {workflowSnapshot.evidenceSummary}
                   </pre>
                 )}
@@ -605,14 +605,14 @@ export function AdminBrandIntelligenceView({
                   value={subjectDraft}
                   onChange={(e) => setSubjectDraft(e.target.value)}
                   placeholder="Outreach subject"
-                  className="w-full rounded border border-zinc-300 px-2.5 py-1.5"
+                  className="w-full border border-zinc-300 px-2.5 py-1.5"
                 />
                 <textarea
                   value={bodyDraft}
                   onChange={(e) => setBodyDraft(e.target.value)}
                   rows={6}
                   placeholder="Outreach message body"
-                  className="w-full rounded border border-zinc-300 px-2.5 py-2 text-[12px]"
+                  className="w-full border border-zinc-300 px-2.5 py-2 text-[12px]"
                 />
 
                 <div className="flex flex-wrap gap-2">
@@ -620,7 +620,7 @@ export function AdminBrandIntelligenceView({
                     type="button"
                     disabled={!canMutate}
                     onClick={() => void onOutreachAction(selectedProspect.id, 'prepare')}
-                    className="px-3 py-1.5 rounded bg-zinc-950 text-white text-[12px] font-medium disabled:opacity-40"
+                    className="px-3 py-1.5 bg-zinc-950 text-white text-[12px] font-medium disabled:opacity-40"
                   >
                     {workflowSnapshot.status ? 'Prepare new revision' : 'Prepare recommendation'}
                   </button>
@@ -635,7 +635,7 @@ export function AdminBrandIntelligenceView({
                             body: bodyDraft,
                           })
                         }
-                        className="px-3 py-1.5 rounded border border-zinc-300 text-[12px]"
+                        className="px-3 py-1.5 border border-zinc-300 text-[12px]"
                       >
                         Modify
                       </button>
@@ -643,7 +643,7 @@ export function AdminBrandIntelligenceView({
                         type="button"
                         disabled={!canMutate}
                         onClick={() => void onOutreachAction(selectedProspect.id, 'approve')}
-                        className="px-3 py-1.5 rounded bg-emerald-700 text-white text-[12px]"
+                        className="px-3 py-1.5 bg-emerald-700 text-white text-[12px]"
                       >
                         Approve
                       </button>
@@ -651,7 +651,7 @@ export function AdminBrandIntelligenceView({
                         value={rejectReason}
                         onChange={(e) => setRejectReason(e.target.value)}
                         placeholder="Reject reason"
-                        className="rounded border border-zinc-300 px-2 py-1 text-[12px]"
+                        className="border border-zinc-300 px-2 py-1 text-[12px]"
                       />
                       <button
                         type="button"
@@ -659,7 +659,7 @@ export function AdminBrandIntelligenceView({
                         onClick={() =>
                           void onOutreachAction(selectedProspect.id, 'reject', { reason: rejectReason })
                         }
-                        className="px-3 py-1.5 rounded border border-red-200 text-red-700 text-[12px]"
+                        className="px-3 py-1.5 border border-red-200 text-red-700 text-[12px]"
                       >
                         Reject
                       </button>
@@ -670,7 +670,7 @@ export function AdminBrandIntelligenceView({
                       type="button"
                       disabled={!canMutate}
                       onClick={() => void onOutreachAction(selectedProspect.id, 'send')}
-                      className="px-3 py-1.5 rounded bg-[#C2410C] text-white text-[12px]"
+                      className="px-3 py-1.5 bg-[#FF6A00] text-white text-[12px]"
                     >
                       {workflowSnapshot.transportLive ? 'Send' : 'Send (Simulated)'}
                     </button>
@@ -680,7 +680,7 @@ export function AdminBrandIntelligenceView({
                       type="button"
                       disabled={!canMutate}
                       onClick={() => void onOutreachAction(selectedProspect.id, 'simulate_response')}
-                      className="px-3 py-1.5 rounded border border-zinc-300 text-[12px]"
+                      className="px-3 py-1.5 border border-zinc-300 text-[12px]"
                     >
                       Simulate response
                     </button>
@@ -690,7 +690,7 @@ export function AdminBrandIntelligenceView({
                       type="button"
                       disabled={!canMutate}
                       onClick={() => void onOutreachAction(selectedProspect.id, 'create_opportunity')}
-                      className="px-3 py-1.5 rounded bg-zinc-950 text-white text-[12px]"
+                      className="px-3 py-1.5 bg-zinc-950 text-white text-[12px]"
                     >
                       Create opportunity
                     </button>
@@ -710,7 +710,7 @@ export function AdminBrandIntelligenceView({
                           type="button"
                           disabled={!canMutate || workflowSnapshot.opportunity?.stage === s}
                           onClick={() => onSetOpportunityStage(workflowSnapshot.opportunity!.id, s)}
-                          className="px-2.5 py-1 rounded border border-zinc-200 text-[11px] capitalize disabled:opacity-40"
+                          className="px-2.5 py-1 border border-zinc-200 text-[11px] capitalize disabled:opacity-40"
                         >
                           {s}
                         </button>
@@ -722,12 +722,12 @@ export function AdminBrandIntelligenceView({
                         type="button"
                         disabled={!canMutate || !workflowSnapshot.onboardingEligible}
                         onClick={() => void onOutreachAction(selectedProspect.id, 'start_onboarding')}
-                        className="mt-2 px-3 py-1.5 rounded bg-zinc-950 text-white text-[12px] disabled:opacity-40"
+                        className="mt-2 px-3 py-1.5 bg-zinc-950 text-white text-[12px] disabled:opacity-40"
                       >
                         Start onboarding
                       </button>
                     ) : (
-                      <div className="mt-2 border border-zinc-200 rounded p-2.5 space-y-1.5">
+                      <div className="mt-2 border border-zinc-200 p-2.5 space-y-1.5">
                         <div className="font-mono text-[11px] text-zinc-600">
                           Onboarding {workflowSnapshot.onboarding.status} · {workflowSnapshot.onboarding.brandId}
                         </div>
@@ -741,7 +741,7 @@ export function AdminBrandIntelligenceView({
                                 onClick={() =>
                                   onCompleteOnboardingStep(workflowSnapshot.onboarding!.id, st.id)
                                 }
-                                className="text-[#C2410C] hover:underline"
+                                className="text-[#FF6A00] hover:underline"
                               >
                                 Complete
                               </button>
@@ -755,7 +755,7 @@ export function AdminBrandIntelligenceView({
                             type="button"
                             disabled={!canMutate}
                             onClick={() => void onOutreachAction(selectedProspect.id, 'finish_onboarding')}
-                            className="px-3 py-1 rounded bg-[#C2410C] text-white text-[11px]"
+                            className="px-3 py-1 bg-[#FF6A00] text-white text-[11px]"
                           >
                             Complete onboarding
                           </button>
@@ -774,7 +774,7 @@ export function AdminBrandIntelligenceView({
                   onChange={(e) => setNotesDraft(e.target.value)}
                   rows={6}
                   placeholder="Internal notes / acquisition rationale…"
-                  className="w-full rounded border border-zinc-300 px-3 py-2 font-mono text-[12px]"
+                  className="w-full border border-zinc-300 px-3 py-2 font-mono text-[12px]"
                 />
                 <div className="flex items-center gap-3">
                   <button
@@ -783,7 +783,7 @@ export function AdminBrandIntelligenceView({
                       onSaveNotes(selectedProspect.id, notesDraft);
                       setNotesSavedMsg('Internal notes saved.');
                     }}
-                    className="px-3.5 py-1.5 rounded bg-zinc-950 text-white text-[12px] font-medium"
+                    className="px-3.5 py-1.5 bg-zinc-950 text-white text-[12px] font-medium"
                   >
                     Save notes
                   </button>

@@ -180,7 +180,7 @@ export function AdminLogisticsView({
       render: (s) => (
         <span className="font-mono text-[12px] font-medium text-zinc-950">
           {s.poNumber}
-          {s.simulatedPo && <span className="ml-1.5 text-[11px] text-[#C2410C]">(sim)</span>}
+          {s.simulatedPo && <span className="ml-1.5 text-[11px] text-[#FF6A00]">(sim)</span>}
         </span>
       ),
     },
@@ -255,7 +255,7 @@ export function AdminLogisticsView({
               value={s.status}
               aria-label={`Update milestone for ${s.reference}`}
               onChange={(e) => onUpdateMilestone(s, e.target.value as ShipmentStatus)}
-              className="border border-zinc-300 rounded px-2 py-1 text-[12px] bg-white text-zinc-950"
+              className="border border-zinc-300 px-2 py-1 text-[12px] bg-white text-zinc-950"
             >
               {milestoneOptions.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -267,7 +267,7 @@ export function AdminLogisticsView({
               type="button"
               disabled={busyShipmentId === s.id}
               onClick={() => onRequestDhlUpdate(s)}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-zinc-300 bg-white text-[11px] font-medium text-zinc-900 hover:bg-zinc-50 disabled:opacity-50"
+              className="inline-flex items-center gap-1 px-2.5 py-1 border border-zinc-300 bg-white text-[11px] font-medium text-zinc-900 hover:bg-zinc-50 disabled:opacity-50"
             >
               <RefreshCw className="w-3 h-3" aria-hidden="true" />
               DHL update (sim)
@@ -344,9 +344,9 @@ export function AdminLogisticsView({
                   Carrier API request log
                 </div>
                 {apiLogs.map((log) => (
-                  <div key={log.id} className="font-mono text-[11px] text-zinc-700 border border-zinc-200 rounded px-2.5 py-1.5">
+                  <div key={log.id} className="font-mono text-[11px] text-zinc-700 border border-zinc-200 px-2.5 py-1.5">
                     <span className="text-zinc-500">{log.timestamp}</span>{' '}
-                    <span className="font-semibold text-[#C2410C]">{log.method}</span> {log.endpoint}{' '}
+                    <span className="font-semibold text-[#FF6A00]">{log.method}</span> {log.endpoint}{' '}
                     <span className="text-emerald-800">{log.status}</span>
                   </div>
                 ))}
@@ -362,7 +362,7 @@ export function AdminLogisticsView({
                 <button
                   type="button"
                   onClick={onOpenIntegrations}
-                  className="inline-flex items-center gap-1 text-[12px] font-medium text-[#C2410C] hover:underline"
+                  className="inline-flex items-center gap-1 text-[12px] font-medium text-[#FF6A00] hover:underline"
                 >
                   <PlugZap className="w-3.5 h-3.5" aria-hidden="true" />
                   Integration Settings
@@ -372,7 +372,7 @@ export function AdminLogisticsView({
           >
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3" data-testid="carrier-provider-configuration-admin">
               {providerConfigs.map((c) => (
-                <div key={c.carrier} className="border border-zinc-200 rounded-md p-3 space-y-1.5">
+                <div key={c.carrier} className="border border-zinc-200 p-3 space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[13px] font-semibold text-zinc-950">{c.accountLabel}</span>
                     <InlineStatus
@@ -396,11 +396,11 @@ export function AdminLogisticsView({
           >
             <div className="space-y-3" data-testid="supply-route-escalation">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[12px]">
-                <div className="border border-zinc-200 rounded p-2.5">
+                <div className="border border-zinc-200 p-2.5">
                   <div className="text-zinc-500">Max direct door-to-FC days</div>
                   <div className="font-mono text-zinc-950">{routeEvaluation.maxDirectDaysLabel}</div>
                 </div>
-                <div className="border border-zinc-200 rounded p-2.5">
+                <div className="border border-zinc-200 p-2.5">
                   <div className="text-zinc-500">Min PO frequency / month</div>
                   <div className="font-mono text-zinc-950">{routeEvaluation.minPoFreqLabel}</div>
                 </div>
@@ -408,13 +408,13 @@ export function AdminLogisticsView({
               {routeEvaluation.consignmentOptions.length === 0 ? (
                 <p className="text-[12px] text-zinc-500">No consignment available to evaluate.</p>
               ) : (
-                <div className="space-y-3 border border-zinc-200 rounded-md p-3">
+                <div className="space-y-3 border border-zinc-200 p-3">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <select
                       value={routeEvaluation.selectedConsignmentId}
                       onChange={(e) => onSelectRouteConsignment(e.target.value)}
                       aria-label="Select consignment for route evaluation"
-                      className="border border-zinc-300 rounded px-2.5 py-1.5 text-[12px] bg-white"
+                      className="border border-zinc-300 px-2.5 py-1.5 text-[12px] bg-white"
                     >
                       {routeEvaluation.consignmentOptions.map((o) => (
                         <option key={o.id} value={o.id}>
@@ -462,7 +462,7 @@ export function AdminLogisticsView({
                 description="Document packs appear when a purchase order is accepted prior to dispatch."
               />
             ) : (
-              <ul className="divide-y divide-zinc-200 border border-zinc-200 rounded-md">
+              <ul className="divide-y divide-zinc-200 border border-zinc-200 ">
                 {poDocSummaries.map((p) => (
                   <li key={p.poId} className="px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[12px]">
                     <div>
@@ -525,7 +525,7 @@ export function AdminLogisticsView({
         {selectedLeg && (
           <div className="space-y-4 text-[13px]" data-testid="admin-logistics-inspector">
             <InlineStatus label={selectedLeg.truthLabel} tone={selectedLeg.truthTone} />
-            <dl className="space-y-2 border border-zinc-200 rounded-md p-3">
+            <dl className="space-y-2 border border-zinc-200 p-3">
               <div className="flex justify-between"><dt className="text-zinc-500">Carrier</dt><dd>{selectedLeg.carrier}</dd></div>
               <div className="flex justify-between"><dt className="text-zinc-500">Origin</dt><dd>{selectedLeg.origin}</dd></div>
               <div className="flex justify-between"><dt className="text-zinc-500">Destination</dt><dd>{selectedLeg.destination}</dd></div>

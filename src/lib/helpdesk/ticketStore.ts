@@ -16,99 +16,99 @@ import type {
   TicketPriority,
   TicketSource,
   HelpdeskMetrics,
-} from '@/types';
-import { demoAuditLog, demoBrands, demoMessages } from '@/data/demoStore';
+} from'@/types';
+import { demoAuditLog, demoBrands, demoMessages } from'@/data/demoStore';
 import {
   createCaseProviderClient,
   type CaseProviderClient,
-} from '@/lib/helpdesk/amazonCaseClient';
-import type { ProviderResolutionMode } from '@/integrations/types';
-import { notifyCanonicalStoreChange } from '@/lib/domain/canonicalSignal';
+} from'@/lib/helpdesk/amazonCaseClient';
+import type { ProviderResolutionMode } from'@/integrations/types';
+import { notifyCanonicalStoreChange } from'@/lib/domain/canonicalSignal';
 
-const uid = (p: string) => `${p}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+const uid = (p: string) =>`${p}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 
 /* ── Seed tickets ─────────────────────────────────────────────────── */
 
 export const demoTickets: Ticket[] = [
   {
-    id: 'tkt-001', brandId: 'brand-astonish',
+    id:'tkt-001', brandId:'brand-astonish',
     // §Phase 4 — canonical message ids (msg-<brandId>-N from DEMO_MESSAGES).
     // The old fake-brand seed ids (msg-015/016/017) were removed with the
     // canonical 20-brand universe; the thread now resolves real Astonish mail.
-    messageIds: ['msg-brand-astonish-1', 'msg-brand-astonish-2'],
-    lastMessagePreview: 'When will my latest PO be dispatched?',
+    messageIds: ['msg-brand-astonish-1','msg-brand-astonish-2'],
+    lastMessagePreview:'When will my latest PO be dispatched?',
     lastMessageAt: new Date(Date.now() - 2 * 3600000).toISOString(),
-    status: 'open', priority: 'high', source: 'live_chat',
-    subject: 'Astonish — PO dispatch query',
+    status:'open', priority:'high', source:'live_chat',
+    subject:'Astonish — PO dispatch query',
     createdAt: new Date(Date.now() - 5 * 3600000).toISOString(),
-    seenByStaff: true, brandOnline: true, category: 'fulfillment',
+    seenByStaff: true, brandOnline: true, category:'fulfillment',
   },
   {
     /* §BATCH 7 (Part 4.2) — REPOINTED from the retired 17-brand universe. `brand-seep`
        is NOT a demo tenant (the canonical universe is Astonish, Tapatío, Le Creuset,
        Kit & Kin), so this ticket's brand fell back to the raw id and the Helpdesk
-       rendered "brand-seep" as if it were a brand name. The UK-brand compliance
+       rendered"brand-seep" as if it were a brand name. The UK-brand compliance
        review is Kit & Kin's actual stage. */
-    id: 'tkt-002', brandId: 'brand-kitkin',
+    id:'tkt-002', brandId:'brand-kitkin',
     messageIds: ['msg-brand-kitkin-1'],
-    lastMessagePreview: 'Submitted HMRC docs, what is the timeline?',
+    lastMessagePreview:'Submitted HMRC docs, what is the timeline?',
     lastMessageAt: new Date(Date.now() - 12 * 3600000).toISOString(),
-    status: 'open', priority: 'medium',
-    assignedToStaffId: 'staff-003', source: 'email',
-    subject: 'Kit & Kin — compliance timeline',
+    status:'open', priority:'medium',
+    assignedToStaffId:'staff-003', source:'email',
+    subject:'Kit & Kin — compliance timeline',
     createdAt: new Date(Date.now() - 24 * 3600000).toISOString(),
-    seenByStaff: false, category: 'compliance',
+    seenByStaff: false, category:'compliance',
   },
   {
     /* §BATCH 7 (Part 4.2) — REPOINTED from `brand-clipper` (not a demo tenant) to
        Tapatío, and to a purchase order Tapatío actually owns (PO-9002). */
-    id: 'tkt-003', brandId: 'brand-tapatio',
+    id:'tkt-003', brandId:'brand-tapatio',
     messageIds: ['msg-brand-tapatio-1'],
-    lastMessagePreview: 'PO-9002 wrong unit pricing — can you correct?',
+    lastMessagePreview:'PO-9002 wrong unit pricing — can you correct?',
     lastMessageAt: new Date(Date.now() - 48 * 3600000).toISOString(),
-    status: 'pending', priority: 'urgent',
-    assignedToStaffId: 'staff-001', source: 'email',
-    subject: 'Tapatío — PO-9002 pricing discrepancy',
+    status:'pending', priority:'urgent',
+    assignedToStaffId:'staff-001', source:'email',
+    subject:'Tapatío — PO-9002 pricing discrepancy',
     createdAt: new Date(Date.now() - 72 * 3600000).toISOString(),
     slaDeadline: new Date(Date.now() + 24 * 3600000).toISOString(),
-    seenByStaff: true, category: 'pricing',
+    seenByStaff: true, category:'pricing',
   },
   {
     /* §BATCH 7 (Part 4.2) — REPOINTED from `brand-regatta` (not a demo tenant) to
        Astonish, and to a lifecycle PO Astonish actually owns (PO-9200). */
-    id: 'tkt-004', brandId: 'brand-astonish',
+    id:'tkt-004', brandId:'brand-astonish',
     messageIds: ['msg-brand-astonish-1'],
-    lastMessagePreview: 'When is next shipment for PO-9200 scheduled?',
+    lastMessagePreview:'When is next shipment for PO-9200 scheduled?',
     lastMessageAt: new Date(Date.now() - 96 * 3600000).toISOString(),
-    status: 'open', priority: 'low',
-    assignedToStaffId: 'staff-002', source: 'live_chat',
-    subject: 'Astonish — shipment schedule',
+    status:'open', priority:'low',
+    assignedToStaffId:'staff-002', source:'live_chat',
+    subject:'Astonish — shipment schedule',
     createdAt: new Date(Date.now() - 120 * 3600000).toISOString(),
-    seenByStaff: true, brandOnline: false, category: 'logistics',
+    seenByStaff: true, brandOnline: false, category:'logistics',
   },
   {
-    id: 'tkt-005', brandId: 'brand-tapatio',
+    id:'tkt-005', brandId:'brand-tapatio',
     messageIds: ['msg-brand-tapatio-1'],
-    lastMessagePreview: 'Please update our bank sort code per attached letter.',
+    lastMessagePreview:'Please update our bank sort code per attached letter.',
     lastMessageAt: new Date(Date.now() - 192 * 3600000).toISOString(),
-    status: 'resolved', priority: 'medium',
-    assignedToStaffId: 'staff-001', source: 'email',
-    subject: 'Tapatío — bank details update',
+    status:'resolved', priority:'medium',
+    assignedToStaffId:'staff-001', source:'email',
+    subject:'Tapatío — bank details update',
     createdAt: new Date(Date.now() - 240 * 3600000).toISOString(),
-    seenByStaff: true, category: 'banking',
+    seenByStaff: true, category:'banking',
   },
 ];
 /* ── CRUD operations ──────────────────────────────────────────────── */
 
-export function createTicket(brandId: string, subject: string, source: TicketSource, priority: TicketPriority = 'medium', category?: string): Ticket {
+export function createTicket(brandId: string, subject: string, source: TicketSource, priority: TicketPriority ='medium', category?: string): Ticket {
   const t: Ticket = {
-    id: uid('tkt'), brandId, messageIds: [], lastMessagePreview: '',
-    lastMessageAt: new Date().toISOString(), status: 'open', priority,
+    id: uid('tkt'), brandId, messageIds: [], lastMessagePreview:'',
+    lastMessageAt: new Date().toISOString(), status:'open', priority,
     assignedToStaffId: undefined, source, subject,
     createdAt: new Date().toISOString(), seenByStaff: false, category,
   };
   demoTickets.unshift(t);
-  writeTicketAudit('ticket_created', t.id, brandId, `Ticket created via ${source}: ${subject}`);
+  writeTicketAudit('ticket_created', t.id, brandId,`Ticket created via ${source}: ${subject}`);
   notifyCanonicalStoreChange();
   return t;
 }
@@ -118,8 +118,8 @@ export function updateTicketStatus(ticketId: string, status: TicketStatus, actor
   if (!t) return null;
   const prev = t.status;
   t.status = status;
-  if (status === 'resolved') t.seenByStaff = true;
-  writeTicketAudit('ticket_status_changed', ticketId, t.brandId, `${prev} → ${status}`, actorStaffId);
+  if (status ==='resolved') t.seenByStaff = true;
+  writeTicketAudit('ticket_status_changed', ticketId, t.brandId,`${prev} → ${status}`, actorStaffId);
   notifyCanonicalStoreChange();
   return t;
 }
@@ -128,7 +128,7 @@ export function assignTicket(ticketId: string, staffId: string, actorStaffId?: s
   const t = demoTickets.find((x) => x.id === ticketId);
   if (!t) return null;
   t.assignedToStaffId = staffId;
-  writeTicketAudit('ticket_assigned', ticketId, t.brandId, `Assigned to ${staffId}`, actorStaffId);
+  writeTicketAudit('ticket_assigned', ticketId, t.brandId,`Assigned to ${staffId}`, actorStaffId);
   return t;
 }
 
@@ -136,7 +136,7 @@ export function setTicketPriority(ticketId: string, priority: TicketPriority, ac
   const t = demoTickets.find((x) => x.id === ticketId);
   if (!t) return null;
   t.priority = priority;
-  writeTicketAudit('ticket_priority_changed', ticketId, t.brandId, `Priority: ${priority}`, actorStaffId);
+  writeTicketAudit('ticket_priority_changed', ticketId, t.brandId,`Priority: ${priority}`, actorStaffId);
   return t;
 }
 
@@ -168,11 +168,11 @@ export function findOrCreateTicketForBrand(
 ): Ticket {
   // Reuse open ticket if one exists for this brand
   const existing = demoTickets.find(
-    (t) => t.brandId === brandId && t.status !== 'resolved'
+    (t) => t.brandId === brandId && t.status !=='resolved'
   );
   if (existing) return existing;
   // Create new ticket
-  return createTicket(brandId, subject, source, 'medium', category);
+  return createTicket(brandId, subject, source,'medium', category);
 }
 
 /** Append a message ID to a ticket and update its preview. */
@@ -185,23 +185,23 @@ export function appendMessageToTicket(ticketId: string, messageId: string): Tick
 export function getTicketsForBrand(brandId: string): Ticket[] { return demoTickets.filter((t) => t.brandId === brandId); }
 export function getTicketById(ticketId: string): Ticket | null { return demoTickets.find((t) => t.id === ticketId) ?? null; }
 export function getTicketsByStatus(status: TicketStatus): Ticket[] { return demoTickets.filter((t) => t.status === status); }
-export function getUnassignedTickets(): Ticket[] { return demoTickets.filter((t) => t.status !== 'resolved' && !t.assignedToStaffId); }
+export function getUnassignedTickets(): Ticket[] { return demoTickets.filter((t) => t.status !=='resolved' && !t.assignedToStaffId); }
 
 export function computeHelpdeskMetrics(): HelpdeskMetrics {
   const now = new Date();
   const today = now.toISOString().slice(0, 10);
-  const open = demoTickets.filter((t) => t.status === 'open');
-  const pending = demoTickets.filter((t) => t.status === 'pending');
-  const resolvedToday = demoTickets.filter((t) => t.status === 'resolved' && t.createdAt.startsWith(today));
-  const overdue = demoTickets.filter((t) => t.slaDeadline && new Date(t.slaDeadline) < now && t.status !== 'resolved');
-  const unassigned = demoTickets.filter((t) => t.status !== 'resolved' && !t.assignedToStaffId);
+  const open = demoTickets.filter((t) => t.status ==='open');
+  const pending = demoTickets.filter((t) => t.status ==='pending');
+  const resolvedToday = demoTickets.filter((t) => t.status ==='resolved' && t.createdAt.startsWith(today));
+  const overdue = demoTickets.filter((t) => t.slaDeadline && new Date(t.slaDeadline) < now && t.status !=='resolved');
+  const unassigned = demoTickets.filter((t) => t.status !=='resolved' && !t.assignedToStaffId);
   return { openCount: open.length, pendingCount: pending.length, resolvedToday: resolvedToday.length, overdueSla: overdue.length, avgResolutionTimeMinutes: 180, unassignedCount: unassigned.length };
 }
 
 function writeTicketAudit(action: string, ticketId: string, brandId: string, reason: string, actorStaffId?: string) {
   demoAuditLog.push({
-    id: uid('audit'), createdAt: new Date().toISOString(), actorId: actorStaffId ?? 'system',
-    action, entityType: 'helpdesk_ticket', entityId: ticketId, brandId, reason,
+    id: uid('audit'), createdAt: new Date().toISOString(), actorId: actorStaffId ??'system',
+    action, entityType:'helpdesk_ticket', entityId: ticketId, brandId, reason,
   });
   notifyCanonicalStoreChange();
 }
@@ -218,21 +218,21 @@ function writeTicketAudit(action: string, ticketId: string, brandId: string, rea
 
 /** Human-readable escalation-state words (never colour-only). */
 export const CASE_ESCALATION_LABELS: Record<CaseEscalationState, string> = {
-  brand_submitted: 'Awaiting Mercenta review',
-  under_mercenta_review: 'Under Mercenta review',
-  awaiting_brand_info: 'Information requested from brand',
-  approved_for_escalation: 'Reviewed — ready to escalate',
-  escalated_to_provider: 'Escalated to the retail channel',
-  provider_responded: 'Retail channel responded',
-  resolved: 'Resolved by Mercenta',
-  closed: 'Closed',
+  brand_submitted:'Awaiting Mercenta review',
+  under_mercenta_review:'Under Mercenta review',
+  awaiting_brand_info:'Information requested from brand',
+  approved_for_escalation:'Reviewed — ready to escalate',
+  escalated_to_provider:'Escalated to the retail channel',
+  provider_responded:'Retail channel responded',
+  resolved:'Resolved by Mercenta',
+  closed:'Closed',
 };
 
 /** Open work is anything not resolved/closed. */
 export function isCaseOpen(t: Ticket): boolean {
   const st = t.escalationState;
-  if (!st) return t.status !== 'resolved';
-  return st !== 'resolved' && st !== 'closed';
+  if (!st) return t.status !=='resolved';
+  return st !=='resolved' && st !=='closed';
 }
 
 let caseSeq = 0;
@@ -273,16 +273,16 @@ export function createCase(input: CreateCaseInput): Ticket {
     messageIds: [],
     lastMessagePreview: input.description.slice(0, 100),
     lastMessageAt: now,
-    status: 'open',
-    priority: input.priority ?? 'medium',
-    source: input.source ?? 'in_app',
+    status:'open',
+    priority: input.priority ??'medium',
+    source: input.source ??'in_app',
     subject: input.subject,
     createdAt: now,
     seenByStaff: false,
     category: input.caseCategory,
-    caseRef: input.caseRef ?? `MC-${String(caseSeq).padStart(4, '0')}`,
+    caseRef: input.caseRef ??`MC-${String(caseSeq).padStart(4,'0')}`,
     caseCategory: input.caseCategory,
-    escalationState: 'brand_submitted',
+    escalationState:'brand_submitted',
     relatedPoNumber: input.relatedPoNumber,
     relatedShipmentId: input.relatedShipmentId,
     relatedDeductionId: input.relatedDeductionId,
@@ -310,15 +310,15 @@ export interface CaseActionResult {
 /** Move a case into active review (idempotent). */
 export function beginCaseReview(ticketId: string, actorStaffId: string): CaseActionResult {
   const t = demoTickets.find((x) => x.id === ticketId);
-  if (!t) return { ok: false, error: `Unknown case: ${ticketId}` };
-  if (t.escalationState !== 'brand_submitted' && t.escalationState !== 'awaiting_brand_info') {
-    return { ok: false, error: `Case ${t.caseRef ?? t.id} is not awaiting review.` };
+  if (!t) return { ok: false, error:`Unknown case: ${ticketId}`};
+  if (t.escalationState !=='brand_submitted' && t.escalationState !=='awaiting_brand_info') {
+    return { ok: false, error:`Case ${t.caseRef ?? t.id} is not awaiting review.`};
   }
-  t.escalationState = 'under_mercenta_review';
+  t.escalationState ='under_mercenta_review';
   t.adminOwnerStaffId = actorStaffId;
   t.seenByStaff = true;
   t.updatedAt = new Date().toISOString();
-  writeTicketAudit('case_review_started', t.id, t.brandId, 'Mercenta review started.', actorStaffId);
+  writeTicketAudit('case_review_started', t.id, t.brandId,'Mercenta review started.', actorStaffId);
   return { ok: true, ticket: t };
 }
 
@@ -333,12 +333,12 @@ export function reviewCase(
   note?: string
 ): CaseActionResult {
   const t = demoTickets.find((x) => x.id === ticketId);
-  if (!t) return { ok: false, error: `Unknown case: ${ticketId}` };
-  if (t.escalationState !== 'brand_submitted' && t.escalationState !== 'under_mercenta_review') {
-    return { ok: false, error: `Case ${t.caseRef ?? t.id} has already been reviewed.` };
+  if (!t) return { ok: false, error:`Unknown case: ${ticketId}`};
+  if (t.escalationState !=='brand_submitted' && t.escalationState !=='under_mercenta_review') {
+    return { ok: false, error:`Case ${t.caseRef ?? t.id} has already been reviewed.`};
   }
-  if (decision === 'request_info' && !note?.trim()) {
-    return { ok: false, error: 'Requesting more information requires a note explaining what is needed.' };
+  if (decision ==='request_info' && !note?.trim()) {
+    return { ok: false, error:'Requesting more information requires a note explaining what is needed.' };
   }
 
   const now = new Date().toISOString();
@@ -347,18 +347,18 @@ export function reviewCase(
   t.seenByStaff = true;
   t.updatedAt = now;
 
-  if (decision === 'approve_escalation') t.escalationState = 'approved_for_escalation';
-  else if (decision === 'request_info') t.escalationState = 'awaiting_brand_info';
+  if (decision ==='approve_escalation') t.escalationState ='approved_for_escalation';
+  else if (decision ==='request_info') t.escalationState ='awaiting_brand_info';
   else {
-    t.escalationState = 'closed';
-    t.status = 'resolved';
+    t.escalationState ='closed';
+    t.status ='resolved';
   }
 
   writeTicketAudit(
     'case_reviewed',
     t.id,
     t.brandId,
-    `Mercenta review: ${decision}${note ? ` — ${note}` : ''} (→ ${CASE_ESCALATION_LABELS[t.escalationState]})`,
+    `Mercenta review: ${decision}${note ?`— ${note}`:''} (→ ${CASE_ESCALATION_LABELS[t.escalationState]})`,
     actorStaffId
   );
   notifyCanonicalStoreChange();
@@ -385,24 +385,24 @@ export async function escalateCaseToProvider(
   client?: CaseProviderClient
 ): Promise<CaseEscalationResult> {
   const t = demoTickets.find((x) => x.id === ticketId);
-  if (!t) return { ok: false, error: `Unknown case: ${ticketId}` };
+  if (!t) return { ok: false, error:`Unknown case: ${ticketId}`};
 
   // Idempotent replay — never open a second provider case.
   if (t.amazonCase) return { ok: true, ticket: t, caseReferenceId: t.amazonCase.referenceId };
 
-  if (t.escalationState !== 'approved_for_escalation') {
+  if (t.escalationState !=='approved_for_escalation') {
     return {
       ok: false,
-      error: `Case ${t.caseRef ?? t.id} must be reviewed and approved by Mercenta before it can be escalated to the retail channel (current state: ${t.escalationState ? CASE_ESCALATION_LABELS[t.escalationState] : 'unreviewed'}).`,
+      error:`Case ${t.caseRef ?? t.id} must be reviewed and approved by Mercenta before it can be escalated to the retail channel (current state: ${t.escalationState ? CASE_ESCALATION_LABELS[t.escalationState] :'unreviewed'}).`,
     };
   }
 
   const provider = client ?? createCaseProviderClient(resolvedMode);
-  const requestKey = `case_${t.id}`;
+  const requestKey =`case_${t.id}`;
   const result = await provider.openCase({
     idempotencyKey: requestKey,
-    subject: `[Mercenta ${t.caseRef ?? t.id}] ${t.subject}`,
-    body: `${t.lastMessagePreview}${t.adminReview?.note ? `\n\nMercenta review note: ${t.adminReview.note}` : ''}`,
+    subject:`[Mercenta ${t.caseRef ?? t.id}] ${t.subject}`,
+    body:`${t.lastMessagePreview}${t.adminReview?.note ?`\n\nMercenta review note: ${t.adminReview.note}`:''}`,
     relatedRef: t.relatedPoNumber,
   });
 
@@ -411,27 +411,27 @@ export async function escalateCaseToProvider(
       'case_escalation_failed',
       t.id,
       t.brandId,
-      `Escalation to the retail channel failed: ${result.error ?? 'unknown error'}. No provider case was created — retry is safe.`,
+      `Escalation to the retail channel failed: ${result.error ??'unknown error'}. No provider case was created — retry is safe.`,
       actorStaffId
     );
-    return { ok: false, error: result.error ?? 'Retail-channel case submission failed.', ticket: t };
+    return { ok: false, error: result.error ??'Retail-channel case submission failed.', ticket: t };
   }
 
   const now = new Date().toISOString();
   t.amazonCase = {
     referenceId: result.caseReferenceId,
     openedAt: now,
-    mode: result.simulated ? 'simulation' : 'live',
+    mode: result.simulated ?'simulation' :'live',
     simulated: !!result.simulated,
     requestKey,
   };
-  t.escalationState = 'escalated_to_provider';
+  t.escalationState ='escalated_to_provider';
   t.updatedAt = now;
   writeTicketAudit(
     'case_escalated_to_provider',
     t.id,
     t.brandId,
-    `${result.simulated ? 'SIMULATED ' : ''}Retail-channel case ${result.caseReferenceId} opened for ${t.caseRef ?? t.id} by Mercenta (${actorStaffId}).`,
+    `${result.simulated ?'SIMULATED' :''}Retail-channel case ${result.caseReferenceId} opened for ${t.caseRef ?? t.id} by Mercenta (${actorStaffId}).`,
     actorStaffId
   );
   return { ok: true, ticket: t, caseReferenceId: result.caseReferenceId };
@@ -441,16 +441,16 @@ export async function escalateCaseToProvider(
 export function recordProviderCaseResponse(
   ticketId: string,
   actorStaffId: string,
-  response: { outcome: 'accepted' | 'rejected' | 'info_required' | 'closed'; response: string }
+  response: { outcome:'accepted' |'rejected' |'info_required' |'closed'; response: string }
 ): CaseActionResult {
   const t = demoTickets.find((x) => x.id === ticketId);
-  if (!t) return { ok: false, error: `Unknown case: ${ticketId}` };
-  if (!t.amazonCase) return { ok: false, error: 'This case has not been escalated to the retail channel.' };
+  if (!t) return { ok: false, error:`Unknown case: ${ticketId}`};
+  if (!t.amazonCase) return { ok: false, error:'This case has not been escalated to the retail channel.' };
   if (t.providerResponse) return { ok: true, ticket: t }; // idempotent
 
   const now = new Date().toISOString();
   t.providerResponse = { respondedAt: now, ...response };
-  t.escalationState = 'provider_responded';
+  t.escalationState ='provider_responded';
   t.updatedAt = now;
   writeTicketAudit(
     'case_provider_responded',
@@ -465,16 +465,16 @@ export function recordProviderCaseResponse(
 /** Mercenta resolves the case (the brand then sees the resolution). */
 export function resolveCase(ticketId: string, actorStaffId: string, note: string): CaseActionResult {
   const t = demoTickets.find((x) => x.id === ticketId);
-  if (!t) return { ok: false, error: `Unknown case: ${ticketId}` };
-  if (!note.trim()) return { ok: false, error: 'A resolution requires a note the brand can read.' };
+  if (!t) return { ok: false, error:`Unknown case: ${ticketId}`};
+  if (!note.trim()) return { ok: false, error:'A resolution requires a note the brand can read.' };
 
   const now = new Date().toISOString();
   t.resolution = { resolvedByStaffId: actorStaffId, resolvedAt: now, note };
-  t.escalationState = 'resolved';
-  t.status = 'resolved';
+  t.escalationState ='resolved';
+  t.status ='resolved';
   t.seenByStaff = true;
   t.updatedAt = now;
-  writeTicketAudit('case_resolved', t.id, t.brandId, `Resolved: ${note}`, actorStaffId);
+  writeTicketAudit('case_resolved', t.id, t.brandId,`Resolved: ${note}`, actorStaffId);
   notifyCanonicalStoreChange();
   return { ok: true, ticket: t };
 }
@@ -482,12 +482,12 @@ export function resolveCase(ticketId: string, actorStaffId: string, note: string
 /** Close a case without a resolution (rejected, or no further action). */
 export function closeCase(ticketId: string, actorStaffId: string, note: string): CaseActionResult {
   const t = demoTickets.find((x) => x.id === ticketId);
-  if (!t) return { ok: false, error: `Unknown case: ${ticketId}` };
-  t.escalationState = 'closed';
-  t.status = 'resolved';
+  if (!t) return { ok: false, error:`Unknown case: ${ticketId}`};
+  t.escalationState ='closed';
+  t.status ='resolved';
   t.seenByStaff = true;
   t.updatedAt = new Date().toISOString();
-  writeTicketAudit('case_closed', t.id, t.brandId, note ? `Closed: ${note}` : 'Closed.', actorStaffId);
+  writeTicketAudit('case_closed', t.id, t.brandId, note ?`Closed: ${note}`:'Closed.', actorStaffId);
   notifyCanonicalStoreChange();
   return { ok: true, ticket: t };
 }
@@ -507,7 +507,7 @@ export function listAllCases(): Ticket[] {
 /** Cases awaiting a Mercenta review decision. */
 export function listCasesAwaitingReview(): Ticket[] {
   return listAllCases().filter(
-    (t) => t.escalationState === 'brand_submitted' || t.escalationState === 'under_mercenta_review'
+    (t) => t.escalationState ==='brand_submitted' || t.escalationState ==='under_mercenta_review'
   );
 }
 

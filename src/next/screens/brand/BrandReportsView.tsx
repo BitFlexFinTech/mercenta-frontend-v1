@@ -99,14 +99,14 @@ export function BrandReportsView({
   ];
 
   const deductionCols: ConsoleColumn<Deduction>[] = [
-    { key: 'date', header: 'Date', render: (d) => <span className="font-mono">{d.date}</span> },
+    { key: 'date', header: 'Date', render: (d) => <span className="font-sans tabular-nums">{d.date}</span> },
     {
       key: 'po',
       header: 'PO',
       mobilePrimary: true,
       render: (d) => (
         <div>
-          <div className="font-mono font-medium text-zinc-950">{d.purchaseOrderId}</div>
+          <div className="font-sans tabular-nums font-medium text-zinc-950">{d.purchaseOrderId}</div>
           <div className="text-[12px] text-zinc-600">{deductionTypeLabel(d.type)}</div>
         </div>
       ),
@@ -129,13 +129,13 @@ export function BrandReportsView({
         description={`Operational confirmation rates, ledger on-hand inventory, and dispatch volume for ${brandName || 'your brand'}.`}
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded border border-zinc-200 p-0.5 bg-white text-[12px]">
+            <div className="inline-flex rounded-lg border border-zinc-200 p-0.5 bg-white text-[12px]">
               {([30, 60, 90] as const).map((p) => (
                 <button
                   key={p}
                   type="button"
                   onClick={() => onChangePeriod(p)}
-                  className={`px-2.5 py-1 rounded ${
+                  className={`px-2.5 py-1 rounded-md ${
                     period === p ? 'bg-zinc-950 text-white font-medium' : 'text-zinc-600'
                   }`}
                 >
@@ -147,7 +147,7 @@ export function BrandReportsView({
               type="button"
               disabled={!hasPos}
               onClick={onExportCsv}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50 disabled:opacity-40"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50 disabled:opacity-40"
             >
               <Download className="w-3.5 h-3.5" aria-hidden="true" />
               Export CSV
@@ -163,11 +163,11 @@ export function BrandReportsView({
         <>
           <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
             {metrics.map((m) => (
-              <div key={m.id} className="border border-zinc-200 bg-white rounded-md p-4">
+              <div key={m.id} className="rounded-xl border border-zinc-200 bg-white p-4">
                 <div className="text-[11px] font-medium uppercase tracking-[0.06em] text-zinc-500">
                   {m.label}
                 </div>
-                <div className="mt-1.5 text-[20px] font-semibold text-zinc-950 tabular-nums font-mono">
+                <div className="mt-1.5 text-[20px] font-semibold text-zinc-950 tabular-nums font-sans">
                   {m.value}
                 </div>
                 <div className="mt-1 text-[12px] text-zinc-600 truncate">{m.context}</div>

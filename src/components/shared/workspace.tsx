@@ -22,11 +22,11 @@
  *  - Pure presentation: no data fetching, no business logic, no tenant scoping.
  *    Callers pass fully-resolved, already-scoped data.
  */
-import { useEffect, useRef, type ReactNode } from 'react';
-import { cn } from '@/utils/cn';
-import { DOMAIN_COLOURS, type PaletteDomain } from '@/config/themes';
-import { StatusBadge, Skeleton, type StatusTone } from '@/components/ui';
-import { ArrowRight, X } from 'lucide-react';
+import { useEffect, useRef, type ReactNode } from'react';
+import { cn } from'@/utils/cn';
+import { DOMAIN_COLOURS, type PaletteDomain } from'@/config/themes';
+import { StatusBadge, Skeleton, type StatusTone } from'@/components/ui';
+import { ArrowRight, X } from'lucide-react';
 
 /* ── FRAME ─────────────────────────────────────────────────────────────── */
 
@@ -39,8 +39,8 @@ export function WorkspaceFrame({
   children,
   className,
   /** Constrain width only where a reading-width surface genuinely needs it. */
-  width = 'full',
-  density = 'comfortable',
+  width ='full',
+  density ='comfortable',
   /**
    * §UI/UX REDESIGN (remaining surfaces) — the frame owns the surface identity
    * and its loading semantics so every migrated page exposes exactly one
@@ -53,8 +53,8 @@ export function WorkspaceFrame({
 }: {
   children: ReactNode;
   className?: string;
-  width?: 'full' | 'reading';
-  density?: 'comfortable' | 'compact';
+  width?:'full' |'reading';
+  density?:'comfortable' |'compact';
   /** Root `data-testid` for the surface (used by the browser suites). */
   testId?: string;
   /** Renders `aria-busy` while the surface's data is still resolving. */
@@ -77,8 +77,8 @@ export function WorkspaceFrame({
          * left its `lg:px-8` step to this batch rather than taking it alone.
          */
         'mx-auto w-full max-w-[1600px] px-4 py-6 sm:px-6 lg:px-8',
-        width === 'reading' && 'mx-auto max-w-3xl',
-        density === 'compact' && 'px-3 py-3 sm:px-4',
+        width ==='reading' &&'mx-auto max-w-3xl',
+        density ==='compact' &&'px-3 py-3 sm:px-4',
         className
       )}
       data-workspace-frame={width}
@@ -108,7 +108,7 @@ export function WorkspaceFrame({
  *    that step 13px → 14px (the Owner-approved body size), so the description is
  *    now 14px and the earlier note here ("at 13px the title clearly wins") is no
  *    longer the mechanism. The title still wins the first glance, but on SIZE
- *    (20px), FACE (Fraunces display) and WEIGHT — not on the description being
+ *    (20px), FACE (Plus Jakarta Sans display) and WEIGHT — not on the description being
  *    deliberately smaller than the default. That claim was corrected with the
  *    scale change rather than left standing (rules: describers must match
  *    reality).
@@ -154,7 +154,7 @@ export function WorkspaceHeader({
   return (
     <header className={cn('mb-3', className)} data-workspace-header="true">
       {entity && (
-        <div className="mb-2 flex flex-wrap items-center gap-2 rounded-ds-md border border-hairline bg-tint px-3 py-1.5">
+        <div className="mb-2 flex flex-wrap items-center gap-2 rounded-lg border border-hairline bg-tint px-3 py-1.5">
           {entity}
         </div>
       )}
@@ -180,7 +180,7 @@ export function WorkspaceHeader({
       </div>
       {toolbar && (
         <div
-          className="sticky top-0 z-20 mt-2.5 rounded-ds-md border border-hairline bg-surface/95 px-3 py-2 backdrop-blur"
+          className="sticky top-0 z-20 mt-2.5 rounded-xl border border-hairline bg-surface/95 px-3 py-2 backdrop-blur"
           data-workspace-toolbar="true"
         >
           {toolbar}
@@ -221,11 +221,11 @@ export function WorkspaceGrid({
     <div className={cn('grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_340px]', className)}>
       <div className="min-w-0 space-y-4">{children}</div>
       {/*
-        NOTE: the context rail is a `role="complementary"` region rather than an
-        `<aside>` element on purpose. The navigation rail is the application's
-        single `<aside>` landmark (and the shell contract asserts exactly one),
-        so a second `<aside>` here would create an ambiguous landmark. The ARIA
-        role is identical to `<aside>`.
+        NOTE: the context rail is a`role="complementary"`region rather than an
+        `<aside>`element on purpose. The navigation rail is the application's
+        single`<aside>`landmark (and the shell contract asserts exactly one),
+        so a second`<aside>`here would create an ambiguous landmark. The ARIA
+        role is identical to`<aside>`.
       */}
       <div role="complementary" aria-label="Context" className="min-w-0 space-y-4">
         {rail}
@@ -262,7 +262,7 @@ export function WorkspaceSection({
           {accent && (
             <span
               aria-hidden="true"
-              className="h-4 w-1 flex-shrink-0 rounded-full"
+              className="h-4 w-1 rounded-full flex-shrink-0"
               style={{ backgroundColor: accent }}
             />
           )}
@@ -299,7 +299,7 @@ export function DomainChip({
     <span
       data-domain={domain}
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-ds-label font-semibold',
+        'inline-flex items-center gap-1.5 rounded-md px-2.5 py-0.5 text-ds-label font-semibold',
         className
       )}
       style={{ backgroundColor: c.solid, color: c.on }}
@@ -324,18 +324,18 @@ export function SeverityMarker({
   className?: string;
 }) {
   const toneVar: Record<StatusTone, string> = {
-    success: 'var(--mr-state-success)',
-    warning: 'var(--mr-state-warning)',
-    danger: 'var(--mr-state-critical)',
-    info: 'var(--mr-state-info)',
-    neutral: 'var(--mr-hairline-strong)',
-    brass: 'var(--mr-accent)',
+    success:'var(--mr-state-success)',
+    warning:'var(--mr-state-warning)',
+    danger:'var(--mr-state-critical)',
+    info:'var(--mr-state-info)',
+    neutral:'var(--mr-hairline-strong)',
+    accent:'var(--mr-accent)',
   };
   return (
     <span className={cn('inline-flex items-center gap-2', className)}>
       <span
         aria-hidden="true"
-        className="h-3.5 w-[3px] flex-shrink-0 rounded-full"
+        className="h-3.5 w-[3px] flex-shrink-0"
         style={{ backgroundColor: toneVar[tone] }}
       />
       <span className="text-ds-label font-medium uppercase tracking-wide text-muted">{label}</span>
@@ -350,14 +350,14 @@ export interface MetricTileData {
   label: string;
   value: string;
   /** Scale of the number (hero KPIs vs supporting counts). */
-  size?: 'hero' | 'default';
+  size?:'hero' |'default';
   /** Semantic tone + text — colour is never the only signal. */
   tone?: StatusTone;
   statusText?: string;
   /** Explains what the number is made of. */
   context?: string;
   /** Change vs the previous comparable period, e.g. "4 due this week". */
-  delta?: { text: string; direction: 'up' | 'down' | 'flat'; good?: boolean };
+  delta?: { text: string; direction:'up' |'down' |'flat'; good?: boolean };
   /** Domain accent strip (canonical palette binding). */
   domain?: PaletteDomain;
   /** Drill-down to the existing destination (KPI → filtered view). */
@@ -383,7 +383,7 @@ export function MetricTile({ data }: { data: MetricTileData }) {
   return (
     <div
       className="relative min-h-[80px] bg-surface px-3.5 py-3"
-      data-testid={data.testId ?? `kpi-${data.id}`}
+      data-testid={data.testId ??`kpi-${data.id}`}
     >
       {accent && (
         <span
@@ -396,10 +396,10 @@ export function MetricTile({ data }: { data: MetricTileData }) {
         <button
           type="button"
           onClick={data.onOpen}
-          aria-label={`${data.label}: ${data.value}${data.statusText ? `, ${data.statusText}` : ''}`}
+          aria-label={`${data.label}: ${data.value}${data.statusText ?`, ${data.statusText}`:''}`}
           aria-pressed={data.pressed === undefined ? undefined : data.pressed}
           data-testid={`kpi-open-${data.id}`}
-          className="w-full rounded-ds-sm pt-0.5 text-left transition-ds duration-ds-fast hover:bg-tint focus-visible:bg-tint"
+          className="w-full pt-0.5 text-left transition-ds duration-ds-fast hover:bg-tint focus-visible:bg-tint"
         >
           {body}
         </button>
@@ -411,14 +411,14 @@ export function MetricTile({ data }: { data: MetricTileData }) {
 }
 
 function MetricBody({ data }: { data: MetricTileData }) {
-  const size = data.size ?? 'default';
+  const size = data.size ??'default';
   return (
     <div className="flex flex-col gap-1.5">
       <span className="text-ds-micro font-semibold uppercase leading-none tracking-[0.14em] text-muted">
         {data.label}
       </span>
       <span
-        data-testid={data.valueTestId ?? `kpi-value-${data.id}`}
+        data-testid={data.valueTestId ??`kpi-value-${data.id}`}
         className={cn(
           'animate-value-change font-mono font-semibold leading-none tracking-tight text-strong',
           /*
@@ -429,7 +429,7 @@ function MetricBody({ data }: { data: MetricTileData }) {
            * text hierarchy while still reading as the dominant number on the row
            * (mono + semibold + white). The arbitrary 26/30px sizes are gone.
            */
-          size === 'hero' ? 'text-2xl' : 'text-lg'
+          size ==='hero' ?'text-2xl' :'text-lg'
         )}
       >
         {data.value}
@@ -446,7 +446,7 @@ function MetricBody({ data }: { data: MetricTileData }) {
             className="inline-flex items-center gap-1 font-mono text-ds-label font-medium text-muted"
           >
             <span aria-hidden="true">
-              {data.delta.direction === 'up' ? '↑' : data.delta.direction === 'down' ? '↓' : '·'}
+              {data.delta.direction ==='up' ?'↑' : data.delta.direction ==='down' ?'↓' :'·'}
             </span>
             {data.delta.text}
           </span>
@@ -507,20 +507,20 @@ function bandColumnSpans(count: number, cols: number): number[] {
  * at md+ (where the `columns` prop applies).
  */
 const BAND_BASE_SPAN: Record<number, string> = {
-  1: 'col-span-1',
-  2: 'col-span-2',
-  3: 'col-span-3',
-  4: 'col-span-4',
-  6: 'col-span-6',
-  12: 'col-span-12',
+  1:'col-span-1',
+  2:'col-span-2',
+  3:'col-span-3',
+  4:'col-span-4',
+  6:'col-span-6',
+  12:'col-span-12',
 };
 const BAND_MD_SPAN: Record<number, string> = {
-  1: 'md:col-span-1',
-  2: 'md:col-span-2',
-  3: 'md:col-span-3',
-  4: 'md:col-span-4',
-  6: 'md:col-span-6',
-  12: 'md:col-span-12',
+  1:'md:col-span-1',
+  2:'md:col-span-2',
+  3:'md:col-span-3',
+  4:'md:col-span-4',
+  6:'md:col-span-6',
+  12:'md:col-span-12',
 };
 
 /**
@@ -544,11 +544,11 @@ export function MetricBand({
   const mdSpans = bandColumnSpans(items.length, columns);
   return (
     <div
-      className={cn('overflow-hidden rounded-ds-lg border border-hairline', className)}
+      className={cn('overflow-hidden rounded-xl border border-hairline', className)}
       data-testid="metric-band"
       /* §Wave 3 Part 5 — the band's OWN loading state is announced now; before
          this it was silent to assistive technology and the skeleton bars were a
-         second, hand-rolled copy of the canonical `Skeleton` primitive. */
+         second, hand-rolled copy of the canonical`Skeleton`primitive. */
       aria-busy={loading || undefined}
     >
       {loading && (
@@ -608,13 +608,13 @@ export function Queue({
   rows,
   empty,
   className,
-  density = 'compact',
+  density ='compact',
 }: {
   rows: QueueRowData[];
   /** Empty-state node rendered instead of the list. */
   empty?: ReactNode;
   className?: string;
-  density?: 'compact' | 'comfortable';
+  density?:'compact' |'comfortable';
 }) {
   const out: ReactNode[] = [];
   let lastGroup: string | null = null;
@@ -633,20 +633,20 @@ export function Queue({
     out.push(
       <li
         key={r.id}
-        data-testid={r.testId ?? `queue-${r.id}`}
+        data-testid={r.testId ??`queue-${r.id}`}
         className={cn(
           'relative flex flex-wrap items-center gap-x-3 gap-y-1.5 px-3.5',
           /* §OPENSHIP BATCH 8 — §9.4's list-row hover, on the ONE tint the
              project resolved for a hovered row. Only an ACTIONABLE row takes it:
              a row with no destination must not advertise one. */
-          r.onOpen && 'hover:bg-tint',
-          density === 'compact' ? 'py-2' : 'py-2.5'
+          r.onOpen &&'hover:bg-tint',
+          density ==='compact' ?'py-2' :'py-2.5'
         )}
       >
         {accent && (
           <span
             aria-hidden="true"
-            className="absolute inset-y-1.5 left-0 w-[3px] rounded-full"
+            className="absolute inset-y-1.5 left-0 w-[3px]"
             style={{ backgroundColor: accent }}
           />
         )}
@@ -670,7 +670,7 @@ export function Queue({
             <span
               className={cn(
                 'font-mono text-ds-label',
-                f.emphasis ? 'font-semibold text-strong' : 'text-strong'
+                f.emphasis ?'font-semibold text-strong' :'text-strong'
               )}
             >
               {f.value}
@@ -681,10 +681,10 @@ export function Queue({
           <button
             type="button"
             onClick={r.onOpen}
-            className="flex-shrink-0 rounded-ds-sm border border-hairline bg-surface-overlay px-2.5 py-1 text-ds-label font-medium text-strong transition-ds duration-ds-fast hover:bg-surface-hover hover:text-strong"
+            className="flex-shrink-0 rounded-lg border border-hairline bg-surface-overlay px-2.5 py-1 text-ds-label font-medium text-strong transition-ds duration-ds-fast hover:bg-surface-hover hover:text-strong"
           >
             <span className="inline-flex items-center gap-1">
-              {r.actionLabel ?? 'Review'}
+              {r.actionLabel ??'Review'}
               <ArrowRight className="h-3 w-3" aria-hidden="true" />
             </span>
           </button>
@@ -695,7 +695,7 @@ export function Queue({
 
   if (rows.length === 0) {
     return (
-      <div className={cn('rounded-ds-lg border border-hairline bg-surface-raised', className)}>
+      <div className={cn('rounded-xl border border-hairline bg-surface-raised', className)}>
         {empty ?? (
           <div className="flex items-center gap-2.5 px-3.5 py-3">
             <StatusBadge tone="success" dataStatus="success">
@@ -710,7 +710,7 @@ export function Queue({
 
   return (
     <div
-      className={cn('overflow-hidden rounded-ds-lg border border-hairline bg-surface-raised', className)}
+      className={cn('overflow-hidden rounded-xl border border-hairline bg-surface-raised', className)}
     >
       <ul className="divide-y divide-hairline-06">{out}</ul>
     </div>
@@ -761,8 +761,8 @@ export function PipelineTrack({
             data-pipeline-stage={s.id}
             data-stage-count={s.count}
             className={cn(
-              'block w-full overflow-hidden rounded-ds-md border border-hairline bg-surface-raised text-left transition-ds duration-ds-fast',
-              interactive && 'hover:border-hairline-strong'
+              'block w-full overflow-hidden rounded-xl border border-hairline bg-surface-raised text-left transition-ds duration-ds-fast',
+              interactive &&'hover:border-hairline-strong'
             )}
           >
             <span
@@ -775,26 +775,26 @@ export function PipelineTrack({
               {s.attention && (
                 <span
                   aria-hidden="true"
-                  className="h-1.5 w-1.5 flex-shrink-0 rounded-full"
+                  className="h-1.5 w-1.5 rounded-full flex-shrink-0"
                   style={{ backgroundColor: c.on }}
                 />
               )}
             </span>
             <span className="block px-2.5 pb-2 pt-2">
-              <span className="block font-mono text-lg font-semibold leading-none text-strong">
+              <span className="block font-sans tabular-nums text-lg font-semibold leading-none text-strong">
                 {s.count}
               </span>
               <span className="mt-2 block h-1 w-full overflow-hidden rounded-full bg-tint">
                 <span
-                  className="animate-pipeline-grow block h-full rounded-full"
+                  className="animate-pipeline-grow block h-full"
                   style={{
-                    width: `${Math.max(2, Math.round(s.share * 100))}%`,
+                    width:`${Math.max(2, Math.round(s.share * 100))}%`,
                     backgroundColor: c.solid,
                   }}
                 />
               </span>
               <span className="mt-1.5 block text-ds-micro text-muted">
-                {total > 0 ? `${Math.round(s.share * 100)}% of pipeline` : 'no active work'}
+                {total > 0 ?`${Math.round(s.share * 100)}% of pipeline`:'no active work'}
               </span>
             </span>
           </button>
@@ -824,7 +824,7 @@ export function ContextPanel({
     <section
       aria-label={title}
       className={cn(
-        'overflow-hidden rounded-ds-lg border border-hairline bg-surface-raised',
+        'overflow-hidden rounded-xl border border-hairline bg-surface-raised',
         className
       )}
     >
@@ -865,7 +865,7 @@ export function ActivityFeed({
 }) {
   if (entries.length === 0) {
     return (
-      <div className={cn('rounded-ds-lg border border-hairline bg-surface-raised', className)}>
+      <div className={cn('rounded-xl border border-hairline bg-surface-raised', className)}>
         {empty ?? <p className="px-3.5 py-3 text-xs text-muted">No activity recorded yet.</p>}
       </div>
     );
@@ -880,13 +880,13 @@ export function ActivityFeed({
               className="mt-1 h-2 w-2 rounded-full"
               style={{
                 backgroundColor:
-                  e.tone === 'danger'
-                    ? 'var(--mr-state-critical)'
-                    : e.tone === 'warning'
-                      ? 'var(--mr-state-warning)'
-                      : e.tone === 'success'
-                        ? 'var(--mr-state-success)'
-                        : 'var(--mr-state-info)',
+                  e.tone ==='danger'
+                    ?'var(--mr-state-critical)'
+                    : e.tone ==='warning'
+                      ?'var(--mr-state-warning)'
+                      : e.tone ==='success'
+                        ?'var(--mr-state-success)'
+                        :'var(--mr-state-info)',
               }}
             />
             {i < entries.length - 1 && (
@@ -904,14 +904,14 @@ export function ActivityFeed({
               </span>
             )}
             <span className="mt-0.5 block font-mono text-ds-micro text-faint">
-              {e.at.slice(0, 16).replace('T', ' ')}
+              {e.at.slice(0, 16).replace('T','')}
             </span>
           </span>
           {e.onOpen && (
             <button
               type="button"
               onClick={e.onOpen}
-              className="flex-shrink-0 self-start rounded-ds-sm px-1.5 py-0.5 text-ds-micro font-medium text-muted transition-ds duration-ds-fast hover:bg-tint hover:text-strong"
+              className="flex-shrink-0 self-start rounded-md px-1.5 py-0.5 text-ds-micro font-medium text-muted transition-ds duration-ds-fast hover:bg-tint hover:text-strong"
             >
               Open
             </button>
@@ -949,7 +949,7 @@ export function RecordDrawer({
   subtitle,
   children,
   footer,
-  testId = 'record-drawer',
+  testId ='record-drawer',
 }: {
   open: boolean;
   onClose: () => void;
@@ -965,11 +965,11 @@ export function RecordDrawer({
     const previouslyFocused = document.activeElement as HTMLElement | null;
     const panel = panelRef.current;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (e.key ==='Escape') {
         onClose();
         return;
       }
-      if (e.key !== 'Tab' || !panel) return;
+      if (e.key !=='Tab' || !panel) return;
       const items = Array.from(panel.querySelectorAll<HTMLElement>(DRAWER_FOCUSABLE)).filter(
         (el) => el.offsetParent !== null || el === document.activeElement
       );
@@ -1006,7 +1006,7 @@ export function RecordDrawer({
         aria-hidden="true"
         onClick={onClose}
         className="absolute inset-0"
-        style={{ backgroundColor: 'var(--mr-overlay-tint)' }}
+        style={{ backgroundColor:'var(--mr-overlay-tint)' }}
       />
       <div
         ref={panelRef}
@@ -1015,7 +1015,7 @@ export function RecordDrawer({
         aria-label={title}
         tabIndex={-1}
         data-testid={testId}
-        className="animate-drawer-in relative flex h-full w-full max-w-md flex-col border-l border-hairline bg-surface shadow-ds-overlay"
+        className="animate-drawer-in relative flex h-full w-full max-w-md flex-col rounded-l-xl border-l border-hairline bg-surface shadow-ds-overlay"
       >
         <div className="flex items-start justify-between gap-3 border-b border-hairline px-4 py-3">
           <div className="min-w-0">
@@ -1026,7 +1026,7 @@ export function RecordDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close record"
-            className="flex-shrink-0 rounded-ds-sm p-1 text-muted transition-ds duration-ds-fast hover:bg-tint hover:text-strong"
+            className="flex-shrink-0 rounded-lg p-1 text-muted transition-ds duration-ds-fast hover:bg-tint hover:text-strong"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -1081,7 +1081,7 @@ export function SegmentedControl({
       role="tablist"
       aria-label={ariaLabel}
       className={cn(
-        'inline-flex flex-wrap items-center gap-0.5 rounded-ds-md border border-hairline bg-tint p-0.5',
+        'inline-flex flex-wrap items-center gap-0.5 rounded-lg border border-hairline bg-tint p-0.5',
         className
       )}
     >
@@ -1094,17 +1094,17 @@ export function SegmentedControl({
             aria-selected={selected}
             type="button"
             onClick={() => onSelect(it.id)}
-            data-state={selected ? 'active' : 'inactive'}
+            data-state={selected ?'active' :'inactive'}
             className={cn(
-              'rounded-ds-sm px-2.5 py-1 text-ds-label font-medium transition-ds duration-ds-fast',
+              'rounded-md px-2.5 py-1 text-ds-label font-medium transition-ds duration-ds-fast',
               selected
-                ? 'bg-surface-hover text-strong'
-                : 'text-muted hover:bg-tint hover:text-strong'
+                ?'bg-surface-hover text-strong'
+                :'text-muted hover:bg-tint hover:text-strong'
             )}
           >
             {it.label}
-            {typeof it.count === 'number' && (
-              <span className="ml-1.5 font-mono text-ds-micro text-muted">{it.count}</span>
+            {typeof it.count ==='number' && (
+              <span className="ml-1.5 font-sans tabular-nums text-ds-micro text-muted">{it.count}</span>
             )}
           </button>
         );

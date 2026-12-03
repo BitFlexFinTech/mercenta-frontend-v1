@@ -32,7 +32,7 @@ export function requestAdminNav(input: { view: string; tab?: string; source?: st
     view: input.view,
     tab: input.tab,
     requestedAt: new Date().toISOString(),
-    source: input.source ?? 'command-centre',
+    source: input.source ??'command-centre',
   };
   return pending;
 }

@@ -32,7 +32,7 @@ import type {
   RoutingOwner,
   RoutingSubjectRef,
   WorkflowRoutingDecision,
-} from '@/types';
+} from'@/types';
 import {
   COMMERCIAL_CONDITIONS,
   COMMERCIAL_GATE_ID,
@@ -46,15 +46,15 @@ import {
   type CommercialConditionId,
   type CommercialTermFieldId,
   type CommercialViabilityRoute,
-} from '@/config/commercialReadiness';
+} from'@/config/commercialReadiness';
 import {
   buildPackProfile,
   computeUnitEconomics,
   detectSupplyCommercialConditions,
   missingRequiredTermFields,
   unevaluableTermFields,
-} from '@/lib/commercial/economics';
-import { evaluateExclusiveGateway, type GatewayConditionInput, type GatewayRouteInput } from '@/lib/routing/gateways';
+} from'@/lib/commercial/economics';
+import { evaluateExclusiveGateway, type GatewayConditionInput, type GatewayRouteInput } from'@/lib/routing/gateways';
 
 export interface CommercialViabilityInput {
   owner: RoutingOwner;
@@ -91,7 +91,7 @@ export interface CommercialViabilityInput {
   /** Declared supply capacity from the SupplyProfile. */
   declaredSupplyCapacityUnits?: number | null;
   /** Declared supply variability from the SupplyProfile. */
-  supplyVariability?: 'low' | 'medium' | 'high' | 'unknown';
+  supplyVariability?:'low' |'medium' |'high' |'unknown';
   /** Declared planning lead time from the SupplyProfile. */
   planningLeadTimeDays?: number | null;
   /** A lead-time limit applies ONLY when the business has agreed one. */
@@ -144,8 +144,8 @@ function outcome(
 function termNumber(terms: readonly CommercialTermValue[], field: string): number | null {
   const t = terms.find((x) => x.field === field);
   if (!t) return null;
-  if (typeof t.value === 'number') return t.value;
-  if (typeof t.value === 'string' && t.value.trim() !== '' && !Number.isNaN(Number(t.value))) {
+  if (typeof t.value ==='number') return t.value;
+  if (typeof t.value ==='string' && t.value.trim() !=='' && !Number.isNaN(Number(t.value))) {
     return Number(t.value);
   }
   return null;
@@ -178,15 +178,15 @@ function evaluateCommercialConditions(input: CommercialViabilityInput): Evaluate
       'required_terms_present',
       'Every term declared REQUIRED must be present (`COMMERCIAL_TERM_FIELDS.required`).',
       missingRequired.length === 0
-        ? 'All required commercial terms are present.'
-        : `Missing: ${missingRequired.join(', ')}.`,
+        ?'All required commercial terms are present.'
+        :`Missing: ${missingRequired.join(',')}.`,
       'No required commercial term missing.',
       missingRequired.length === 0,
       null
     )
   );
   if (missingRequired.length > 0) {
-    missingInputs.push(...missingRequired.map((f) => `${f} (missing)`));
+    missingInputs.push(...missingRequired.map((f) =>`${f} (missing)`));
     missingTermFieldIds.push(...missingRequired);
   }
 
@@ -195,26 +195,26 @@ function evaluateCommercialConditions(input: CommercialViabilityInput): Evaluate
   conditions.push(
     outcome(
       'terms_are_evaluable',
-      'A recorded value must carry a basis that is not `assumed` or `unknown`.',
+      'A recorded value must carry a basis that is not`assumed`or`unknown`.',
       unevaluable.length === 0
-        ? 'Every recorded value carries a usable basis.'
-        : `Recorded from an assumption rather than evidence: ${unevaluable.join(', ')}.`,
+        ?'Every recorded value carries a usable basis.'
+        :`Recorded from an assumption rather than evidence: ${unevaluable.join(',')}.`,
       'No value resting on an assumption or an unknown.',
       unevaluable.length === 0,
       null
     )
   );
   if (unevaluable.length > 0) {
-    missingInputs.push(...unevaluable.map((f) => `${f} (assumed, not evidenced)`));
+    missingInputs.push(...unevaluable.map((f) =>`${f} (assumed, not evidenced)`));
     openQuestions.push(
-      `Confirm the commercial terms currently recorded as assumptions: ${unevaluable.join(', ')}.`
+      `Confirm the commercial terms currently recorded as assumptions: ${unevaluable.join(',')}.`
     );
   }
 
   /* 3. economics_supportive */
   const unitEconomics = computeUnitEconomics({
-    expectedUkRetailGbp: termNumber(input.terms, 'expected_uk_retail'),
-    wholesaleCostGbp: termNumber(input.terms, 'wholesale_cost'),
+    expectedUkRetailGbp: termNumber(input.terms,'expected_uk_retail'),
+    wholesaleCostGbp: termNumber(input.terms,'wholesale_cost'),
     perUnitLogisticsCostGbp: input.perUnitLogisticsCostGbp ?? null,
     perUnitChannelCostGbp: input.perUnitChannelCostGbp ?? null,
   });
@@ -224,7 +224,7 @@ function evaluateCommercialConditions(input: CommercialViabilityInput): Evaluate
       outcome(
         'economics_supportive',
         'Unit economics must be computable and produce a positive contribution.',
-        unitEconomics.unevaluableReason ?? 'Unit economics could not be computed.',
+        unitEconomics.unevaluableReason ??'Unit economics could not be computed.',
         'A positive contribution per unit.',
         null,
         unitEconomics.unevaluableReason
@@ -246,12 +246,12 @@ function evaluateCommercialConditions(input: CommercialViabilityInput): Evaluate
       outcome(
         'economics_supportive',
         marginThreshold.configured
-          ? `Contribution must also meet the agreed minimum margin (${marginThreshold.value}%).`
-          : 'Unit economics must produce a POSITIVE contribution per unit. No minimum margin threshold has been agreed, so a positive contribution is reported as supportive rather than judged against an invented floor.',
+          ?`Contribution must also meet the agreed minimum margin (${marginThreshold.value}%).`
+          :'Unit economics must produce a POSITIVE contribution per unit. No minimum margin threshold has been agreed, so a positive contribution is reported as supportive rather than judged against an invented floor.',
         unitEconomics.formula,
         marginThreshold.configured
-          ? `A positive contribution meeting ${marginThreshold.value}%.`
-          : 'A positive contribution per unit.',
+          ?`A positive contribution meeting ${marginThreshold.value}%.`
+          :'A positive contribution per unit.',
         true,
         null
       )
@@ -272,12 +272,12 @@ function evaluateCommercialConditions(input: CommercialViabilityInput): Evaluate
       'moq_supports_intended_volume',
       'The intended order quantity must be at least the brand MOQ. A PO quantity is never assumed to satisfy an MOQ.',
       brandMoq === null || intended === null
-        ? `Brand MOQ ${brandMoq ?? 'not recorded'}; intended order quantity ${intended ?? 'not recorded'}.`
-        : `Brand MOQ ${brandMoq} units; intended order quantity ${intended} units.`,
+        ?`Brand MOQ ${brandMoq ??'not recorded'}; intended order quantity ${intended ??'not recorded'}.`
+        :`Brand MOQ ${brandMoq} units; intended order quantity ${intended} units.`,
       'Intended order quantity ≥ brand MOQ.',
       brandMoq === null || intended === null ? null : intended >= brandMoq,
       brandMoq === null || intended === null
-        ? 'The brand MOQ and the intended order quantity must both be recorded before this condition can be judged.'
+        ?'The brand MOQ and the intended order quantity must both be recorded before this condition can be judged.'
         : null
     )
   );
@@ -294,15 +294,15 @@ function evaluateCommercialConditions(input: CommercialViabilityInput): Evaluate
       'pack_mathematics_valid',
       pack.rule,
       packInputsPresent
-        ? `Case pack ${pack.casePack} × cases per carton ${pack.casesPerCarton} = ${pack.unitsPerMasterCarton} units per master carton.${
-            pack.issue ? ` ${pack.issue}` : ''
+        ?`Case pack ${pack.casePack} × cases per carton ${pack.casesPerCarton} = ${pack.unitsPerMasterCarton} units per master carton.${
+            pack.issue ?`${pack.issue}`:''
           }`
-        : `Case pack ${pack.casePack ?? 'not recorded'}; cases per carton ${pack.casesPerCarton ?? 'not recorded'}.`,
+        :`Case pack ${pack.casePack ??'not recorded'}; cases per carton ${pack.casesPerCarton ??'not recorded'}.`,
       `${pack.rule}, with no contradictory quantity.`,
       packInputsPresent ? pack.valid : null,
       packInputsPresent
         ? null
-        : 'The carton arithmetic cannot be validated until the case pack and cases per carton are both recorded.'
+        :'The carton arithmetic cannot be validated until the case pack and cases per carton are both recorded.'
     )
   );
   if (!packInputsPresent) missingInputs.push('case pack and cases per carton');
@@ -315,12 +315,12 @@ function evaluateCommercialConditions(input: CommercialViabilityInput): Evaluate
       'supply_capacity_supports_demand',
       'Declared supply capacity must cover the projected demand — the commercial ↔ SupplyProfile interaction.',
       capacity === null || demand === null
-        ? `Declared capacity ${capacity ?? 'not recorded'}; projected demand ${demand ?? 'not recorded'}.`
-        : `Declared capacity ${capacity} units; projected demand ${demand} units.`,
+        ?`Declared capacity ${capacity ??'not recorded'}; projected demand ${demand ??'not recorded'}.`
+        :`Declared capacity ${capacity} units; projected demand ${demand} units.`,
       'Declared capacity ≥ projected demand.',
       capacity === null || demand === null ? null : capacity >= demand,
       capacity === null || demand === null
-        ? 'Both the declared supply capacity and the projected demand must be recorded before this condition can be judged.'
+        ?'Both the declared supply capacity and the projected demand must be recorded before this condition can be judged.'
         : null
     )
   );
@@ -336,16 +336,16 @@ function evaluateCommercialConditions(input: CommercialViabilityInput): Evaluate
       'lead_time_within_agreed_limit',
       'Planning lead time must be inside an AGREED limit. With no agreed limit, no universal rule is invented.',
       leadTime === null
-        ? 'No planning lead time is recorded.'
+        ?'No planning lead time is recorded.'
         : agreedMax === null
-          ? `Planning lead time ${leadTime} days; the business has not agreed a maximum lead time.`
-          : `Planning lead time ${leadTime} days against an agreed maximum of ${agreedMax} days.`,
+          ?`Planning lead time ${leadTime} days; the business has not agreed a maximum lead time.`
+          :`Planning lead time ${leadTime} days against an agreed maximum of ${agreedMax} days.`,
       'Planning lead time ≤ the agreed maximum.',
       leadTime === null || agreedMax === null ? null : leadTime <= agreedMax,
       leadTime === null
-        ? 'No planning lead time is recorded.'
+        ?'No planning lead time is recorded.'
         : agreedMax === null
-          ? 'No maximum planning lead time has been agreed, so this condition cannot be judged and is routed to human review. A universal lead-time limit is deliberately NOT invented (Phase 3 owns the Supply Route Profile).'
+          ?'No maximum planning lead time has been agreed, so this condition cannot be judged and is routed to human review. A universal lead-time limit is deliberately NOT invented (Phase 3 owns the Supply Route Profile).'
           : null
     )
   );
@@ -378,42 +378,42 @@ export function commercialRouteFor(
   // therefore changes the business behaviour — which is exactly why it is declared
   // in the config rather than hard-coded here.
   for (const route of COMMERCIAL_GATE_PRECEDENCE) {
-    if (route === 'human_review') {
+    if (route ==='human_review') {
       const notEvaluable = conditions.filter((c) => c.evaluation.notEvaluatedReason !== null);
       if (notEvaluable.length > 0) {
         return {
-          route: 'human_review',
-          reason: `${notEvaluable.length} declared condition(s) could not be evaluated, so the gate fails closed: ${notEvaluable
+          route:'human_review',
+          reason:`${notEvaluable.length} declared condition(s) could not be evaluated, so the gate fails closed: ${notEvaluable
             .map((c) => c.evaluation.id)
-            .join(', ')}.`,
+            .join(',')}.`,
           drivingConditionIds: notEvaluable.map((c) => c.evaluation.id as CommercialConditionId),
         };
       }
       continue;
     }
-    if (route === 'blocked') {
+    if (route ==='blocked') {
       const blocked = conditions.filter(
-        (c) => !c.evaluation.met && c.evaluation.notEvaluatedReason === null && c.unmetRoute === 'blocked'
+        (c) => !c.evaluation.met && c.evaluation.notEvaluatedReason === null && c.unmetRoute ==='blocked'
       );
       if (blocked.length > 0) {
         return {
-          route: 'blocked',
-          reason: `Definitively unmet by the observed values: ${blocked
+          route:'blocked',
+          reason:`Definitively unmet by the observed values: ${blocked
             .map((c) => c.evaluation.id)
-            .join(', ')}.`,
+            .join(',')}.`,
           drivingConditionIds: blocked.map((c) => c.evaluation.id as CommercialConditionId),
         };
       }
       continue;
     }
-    if (route === 'remediation') {
+    if (route ==='remediation') {
       const unmet = conditions.filter(
         (c) => !c.evaluation.met && c.evaluation.notEvaluatedReason === null
       );
       if (unmet.length > 0) {
         return {
-          route: 'remediation',
-          reason: `Fixable gap(s): ${unmet.map((c) => c.evaluation.id).join(', ')}.`,
+          route:'remediation',
+          reason:`Fixable gap(s): ${unmet.map((c) => c.evaluation.id).join(',')}.`,
           drivingConditionIds: unmet.map((c) => c.evaluation.id as CommercialConditionId),
         };
       }
@@ -421,15 +421,15 @@ export function commercialRouteFor(
     }
     // 'ready' — reached only when every declared condition above was satisfied.
     return {
-      route: 'ready',
-      reason: 'Every declared commercial condition is satisfied.',
+      route:'ready',
+      reason:'Every declared commercial condition is satisfied.',
       drivingConditionIds: [],
     };
   }
 
   // Unreachable given the declared ladder, but never returns a silent success.
   return {
-    route: 'human_review',
+    route:'human_review',
     reason:
       'The declared commercial precedence ladder contains no route this gate can act on, so the case is parked for a human rather than guessed.',
     drivingConditionIds: [],
@@ -472,8 +472,8 @@ export function evaluateCommercialViability(
 
   // §20 — the commercial ↔ SupplyProfile interaction, reported SEPARATELY.
   const unitEconomics = computeUnitEconomics({
-    expectedUkRetailGbp: termNumber(input.terms, 'expected_uk_retail'),
-    wholesaleCostGbp: termNumber(input.terms, 'wholesale_cost'),
+    expectedUkRetailGbp: termNumber(input.terms,'expected_uk_retail'),
+    wholesaleCostGbp: termNumber(input.terms,'wholesale_cost'),
     perUnitLogisticsCostGbp: input.perUnitLogisticsCostGbp ?? null,
     perUnitChannelCostGbp: input.perUnitChannelCostGbp ?? null,
   });
@@ -486,7 +486,7 @@ export function evaluateCommercialViability(
     intendedOrderQuantity: input.intendedOrderQuantity ?? null,
     projectedDemandUnits: input.projectedDemandUnits ?? null,
     declaredSupplyCapacityUnits: input.declaredSupplyCapacityUnits ?? null,
-    supplyVariability: input.supplyVariability ?? 'unknown',
+    supplyVariability: input.supplyVariability ??'unknown',
   });
 
   // ONE condition per route, exactly one of which holds — so the exclusive
@@ -496,15 +496,15 @@ export function evaluateCommercialViability(
     label: COMMERCIAL_VIABILITY_ROUTE_DEFINITIONS[route].label,
     action: COMMERCIAL_VIABILITY_ROUTE_DEFINITIONS[route].description,
     // Existing admin destinations; the Phase 2 surface wiring is a later stage.
-    destination: route === 'ready' ? 'catalog' : 'control_centre',
+    destination: route ==='ready' ?'catalog' :'control_centre',
   }));
   const ladderConditions: GatewayConditionInput[] = COMMERCIAL_VIABILITY_ROUTE_ORDER.map(
     (route) => ({
-      id: `commercial_route_${route}`,
-      label: `${COMMERCIAL_VIABILITY_ROUTE_DEFINITIONS[route].label} route applies`,
+      id:`commercial_route_${route}`,
+      label:`${COMMERCIAL_VIABILITY_ROUTE_DEFINITIONS[route].label} route applies`,
       rule: COMMERCIAL_GATE_PRECEDENCE_RULE,
       observed:
-        selection.route === route ? selection.reason : `Not the selected route: ${selection.route} applies.`,
+        selection.route === route ? selection.reason :`Not the selected route: ${selection.route} applies.`,
       expected: COMMERCIAL_VIABILITY_ROUTE_DEFINITIONS[route].label,
       met: selection.route === route,
       routeId: route,
@@ -525,7 +525,7 @@ export function evaluateCommercialViability(
   const route: CommercialViabilityRoute | null = decision.refused
     ? null
     : ((decision.selectedRouteIds[0] as CommercialViabilityRoute) ?? null);
-  const effectiveRoute: CommercialViabilityRoute = route ?? 'human_review';
+  const effectiveRoute: CommercialViabilityRoute = route ??'human_review';
   const definition = COMMERCIAL_VIABILITY_ROUTE_DEFINITIONS[effectiveRoute];
 
   const missingInputs = [...new Set(evaluated.missingInputs)];
@@ -534,12 +534,12 @@ export function evaluateCommercialViability(
       ...evaluated.openQuestions,
       ...supplyObservations
         .filter((o) => o.requiresAttention)
-        .map((o) => `${o.observed} (${o.kind})`),
+        .map((o) =>`${o.observed} (${o.kind})`),
     ]),
   ];
 
   const record: CommercialReadinessRecord = {
-    id: `commercial-readiness-${input.assessmentId}`,
+    id:`commercial-readiness-${input.assessmentId}`,
     owner: input.owner,
     assessmentId: input.assessmentId,
     productOpportunityId: input.productOpportunityId ?? null,
@@ -563,7 +563,7 @@ export function evaluateCommercialViability(
       intendedOrderQuantity: input.intendedOrderQuantity ?? null,
       projectedDemandUnits: input.projectedDemandUnits ?? null,
       declaredSupplyCapacityUnits: input.declaredSupplyCapacityUnits ?? null,
-      supplyVariability: input.supplyVariability ?? 'unknown',
+      supplyVariability: input.supplyVariability ??'unknown',
       planningLeadTimeDays: input.planningLeadTimeDays ?? null,
       agreedMaxLeadTimeDays: input.agreedMaxLeadTimeDays ?? null,
     },

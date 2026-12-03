@@ -15,7 +15,7 @@ const TC: Record<string, string> = { tier_1: 'text-state-success', tier_2: 'text
 const TL: Record<string, string> = { tier_1: 'Attack', tier_2: 'High Prob', tier_3: 'Upside', tier_4: 'Reserve', unscored: 'Below' };
 
 export function ProspectDetailPanel({ prospect, onClose, onMutated }: { prospect: BrandProspect; onClose: () => void; onMutated?: () => void }) {
-  const [tab, setTab] = useState<'overview' | 'amazon' | 'commercial' | 'people' | 'mercenta' | 'history' | 'outreach' | 'notes'>('overview');
+  const [tab, setTab] = useState<'overview' |'amazon' |'commercial' |'people' |'mercenta' |'history' |'outreach' |'notes'>('overview');
   const p = prospect;
   const tabs = [
     { id: 'overview' as const, label: 'Overview', icon: Target }, { id: 'amazon' as const, label: 'Amazon', icon: ShoppingCart },
@@ -28,9 +28,9 @@ export function ProspectDetailPanel({ prospect, onClose, onMutated }: { prospect
     { id: 'history' as const, label: 'History', icon: History },
   ];
   const handleDisqualify = () => {
-    const reason = window.prompt('Disqualification reason:');
+    const reason = window.prompt('Disqualification reason: ');
     if (reason === null) return;
-    disqualifyProspect(p.id, reason || 'Disqualified by operator');
+    disqualifyProspect(p.id, reason ||'Disqualified by operator');
     onMutated?.();
     onClose();
   };
@@ -39,7 +39,7 @@ export function ProspectDetailPanel({ prospect, onClose, onMutated }: { prospect
     <Card className="p-4 space-y-3">
       <div className="flex items-start justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-ds-lg bg-accent-500/15 flex items-center justify-center"><Target className="w-5 h-5 text-accent-400" /></div>
+          <div className="w-10 h-10 bg-accent-500/15 flex items-center justify-center"><Target className="w-5 h-5 text-accent-400" /></div>
           <div>
             <div className="flex items-center gap-2">
               <h3 className="text-lg font-semibold text-strong">{p.brand}</h3>
@@ -52,17 +52,17 @@ export function ProspectDetailPanel({ prospect, onClose, onMutated }: { prospect
               {!p.disqualified&&<Button variant="danger" className="text-ds-micro px-2 py-1" onClick={handleDisqualify}><ShieldBan className="w-3 h-3 text-crimson-accent" />Disqualify</Button>}
               {p.disqualified&&<Badge className="text-ds-micro bg-state-warning/10 text-state-warning">disqualified</Badge>}
             </div>
-            <p className="text-xs text-muted mt-0.5">{p.category}{p.website ? <> · <a href={p.website} target="_blank" rel="noreferrer" className="text-accent-400 hover:underline">{p.website.replace('https://', '')}</a></> : null}</p>
+            <p className="text-xs text-muted mt-0.5">{p.category}{p.website ? <> · <a href={p.website} target="_blank" rel="noreferrer" className="text-accent-400 hover:underline">{p.website.replace('https://','')}</a></> : null}</p>
           </div>
         </div>
-        <button onClick={onClose} className="p-1.5 rounded-ds-md hover:bg-tint text-muted"><X className="w-4 h-4" /></button>
+        <button onClick={onClose} className="p-1.5 hover:bg-tint text-muted"><X className="w-4 h-4" /></button>
       </div>
 
-      {p.whyInteresting && <div className="bg-accent-500/5 border border-accent-500/15 rounded-ds-md p-3"><p className="text-xs text-accent-300 leading-relaxed">{p.whyInteresting}</p></div>}
+      {p.whyInteresting && <div className="bg-accent-500/5 border border-accent-500/15 p-3"><p className="text-xs text-accent-300 leading-relaxed">{p.whyInteresting}</p></div>}
 
-      <div className="flex items-center gap-1 flex-wrap bg-surface-raised border border-hairline rounded-ds-md p-0.5">
+      <div className="flex items-center gap-1 flex-wrap bg-surface-raised border border-hairline p-0.5">
         {tabs.map(t => { const Ic = t.icon; return (
-          <button key={t.id} onClick={() => setTab(t.id)} className={cn('flex items-center gap-1.5 px-2.5 py-1.5 rounded-ds-sm text-ds-micro font-medium transition-colors', tab === t.id ? 'bg-accent-500 text-on-accent' : 'text-muted hover:text-strong')}><Ic className="w-3 h-3" />{t.label}</button>
+          <button key={t.id} onClick={() => setTab(t.id)} className={cn('flex items-center gap-1.5 px-2.5 py-1.5 text-ds-micro font-medium transition-colors', tab === t.id ? 'bg-accent-500 text-on-accent' : 'text-muted hover:text-strong')}><Ic className="w-3 h-3" />{t.label}</button>
         ); })}
       </div>
 

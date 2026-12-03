@@ -12,34 +12,34 @@
  * credentials in the wizard — zero code changes elsewhere. A `mock:` secret ref is
  * never forwarded to a live transport.
  */
-import type { FetchLike } from '@/lib/spapi/client';
+import type { FetchLike } from'@/lib/spapi/client';
 import {
   createDeltaFulfillmentClient,
   type DeltaFulfillmentClient,
   type DeltaFulfillmentCredentials,
-} from './client';
-import { createMockDeltaFulfillmentClient } from './mockClient';
-import { isMockDeltaSecret } from './transform';
+} from'./client';
+import { createMockDeltaFulfillmentClient } from'./mockClient';
+import { isMockDeltaSecret } from'./transform';
 
 export type {
   FreightMode,
   RouteVariability,
   SupplyRouteInput,
   SupplyRouteProfile,
-} from './supplyRoute';
-export { SUPPLY_ROUTE_BASIS, buildSupplyRouteProfile } from './supplyRoute';
-export type { SupplyRouteRecordInput } from './routeFromRecords';
+} from'./supplyRoute';
+export { SUPPLY_ROUTE_BASIS, buildSupplyRouteProfile } from'./supplyRoute';
+export type { SupplyRouteRecordInput } from'./routeFromRecords';
 export {
   ROUTE_DERIVATION_BASIS,
   deriveSupplyRouteInput,
   freightModeForShipmentStatus,
-} from './routeFromRecords';
+} from'./routeFromRecords';
 export type {
   LogisticsRouteDecision,
   LogisticsEscalationInput,
   LogisticsEscalationResult,
-} from './escalation';
-export { evaluateLogisticsEscalation } from './escalation';
+} from'./escalation';
+export { evaluateLogisticsEscalation } from'./escalation';
 
 export type {
   DeltaFulfillmentClient,
@@ -54,21 +54,21 @@ export type {
   DeltaDispatchResult,
   DeltaDispatchStatusResult,
   DeltaFulfillmentInvoiceResult,
-} from './client';
+} from'./client';
 export {
   DELTA_DISPATCH_MILESTONE_TO_STATUS,
   deltaDispatchMilestoneToShipmentStatus,
   STATUS_TO_DELTA_LABEL,
   DELTA_MOCK_CREDENTIALS,
   isMockDeltaSecret,
-} from './transform';
+} from'./transform';
 export {
   resetMockDeltaState,
   simulateDeltaTransientFailure,
   mockDispatchForReference,
   mockDeltaFulfillmentCost,
   mockDeltaInventoryLevel,
-} from './mockClient';
+} from'./mockClient';
 
 export interface DeltaFulfillmentConnectionInput {
   credentials: DeltaFulfillmentCredentials | null;
@@ -77,25 +77,25 @@ export interface DeltaFulfillmentConnectionInput {
 
 export function createDeltaFulfillmentClientForConnection(
   input: DeltaFulfillmentConnectionInput
-): { client: DeltaFulfillmentClient; mode: 'real' | 'mock' } {
+): { client: DeltaFulfillmentClient; mode:'real' |'mock' } {
   const { credentials, edgeFunctionBase } = input;
   if (credentials && credentials.verified && !isMockDeltaSecret(credentials.secretRef)) {
-    return { client: createDeltaFulfillmentClient(() => credentials, edgeFunctionBase), mode: 'real' };
+    return { client: createDeltaFulfillmentClient(() => credentials, edgeFunctionBase), mode:'real' };
   }
-  return { client: createMockDeltaFulfillmentClient(), mode: 'mock' };
+  return { client: createMockDeltaFulfillmentClient(), mode:'mock' };
 }
 
 /** Transport-injectable variant for automated tests. */
 export function createDeltaFulfillmentClientForConnectionWithTransport(
   input: DeltaFulfillmentConnectionInput,
   transport: FetchLike
-): { client: DeltaFulfillmentClient; mode: 'real' | 'mock' } {
+): { client: DeltaFulfillmentClient; mode:'real' |'mock' } {
   const { credentials, edgeFunctionBase } = input;
   if (credentials && credentials.verified && !isMockDeltaSecret(credentials.secretRef)) {
     return {
       client: createDeltaFulfillmentClient(() => credentials, edgeFunctionBase, transport),
-      mode: 'real',
+      mode:'real',
     };
   }
-  return { client: createMockDeltaFulfillmentClient(), mode: 'mock' };
+  return { client: createMockDeltaFulfillmentClient(), mode:'mock' };
 }

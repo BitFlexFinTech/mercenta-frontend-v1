@@ -40,7 +40,7 @@ import {
  * `modes` (the authoritative mode model), `INTEGRATION_META.category` and
  * `INTEGRATION_ORDER` — never hand-counted, never a second registry.
  */
-type HubFilter = 'all' | IntegrationMode | 'attention';
+type HubFilter ='all' | IntegrationMode |'attention';
 
 const HUB_CATEGORY_ORDER: IntegrationCategory[] = [
   'core',
@@ -88,7 +88,7 @@ function isAttention(state: IntegrationState, mode: IntegrationMode): boolean {
   );
 }
 
-const SUMMARY_TILES: { id: HubFilter; label: string; hint: string; tone: 'success' | 'warning' | 'info' | 'danger' | 'neutral' }[] = [
+const SUMMARY_TILES: { id: HubFilter; label: string; hint: string; tone: 'success' |'warning' |'info' |'danger' |'neutral' }[] = [
   { id: 'all', label: 'All providers', hint: 'Every registered provider', tone: 'neutral' },
   { id: 'live', label: 'Live', hint: 'Verified non-sandbox connection', tone: 'success' },
   { id: 'simulation', label: 'Simulation', hint: 'Executable with mock adapters', tone: 'warning' },
@@ -98,7 +98,7 @@ const SUMMARY_TILES: { id: HubFilter; label: string; hint: string; tone: 'succes
   { id: 'disabled', label: 'Disabled', hint: 'Operator-disabled — no workflow uses it', tone: 'neutral' },
 ];
 
-const TILE_TONE_CLASSES: Record<'success' | 'warning' | 'info' | 'danger' | 'neutral', string> = {
+const TILE_TONE_CLASSES: Record<'success' |'warning' |'info' |'danger' |'neutral', string> = {
   success: 'text-state-success',
   warning: 'text-state-warning',
   info: 'text-state-info',
@@ -113,12 +113,12 @@ const TILE_TONE_CLASSES: Record<'success' | 'warning' | 'info' | 'danger' | 'neu
  * workflow actually uses, so an operator never has to invent credentials.
  */
 const SIM_MOCK_LABELS: Record<string, string> = {
-  'dhl:': `key ${'mock:dhl-eu-demo-key'} · account MOCK-DHL-ACCOUNT-0001`,
-  'companies_house:': `api key ${'mock:ch-demo-key'} · company ${'MOCK-CH-10000001'}`,
-  'hmrc:': `oauth client ${'mock:hmrc-demo-client'} · token ${'mock:hmrc-demo-secret'}`,
-  'stripe:': 'mock:sub-XXXX subscriptions (Billing labels itself (Mock) mode)',
-  'amazon_sp_api:': 'MOCK-SUB-XXXXX submissions · MOCK-PO-XXXX purchase-order pool',
-  'esignature:': 'mock:env-XXXX envelopes (PandaDoc/DocuSign catalogue)',
+  'dhl: ':`key ${'mock:dhl-eu-demo-key'} · account MOCK-DHL-ACCOUNT-0001`,
+  'companies_house: ':`api key ${'mock:ch-demo-key'} · company ${'MOCK-CH-10000001'}`,
+  'hmrc: ':`oauth client ${'mock:hmrc-demo-client'} · token ${'mock:hmrc-demo-secret'}`,
+  'stripe: ':'mock:sub-XXXX subscriptions (Billing labels itself (Mock) mode)',
+  'amazon_sp_api: ':'MOCK-SUB-XXXXX submissions · MOCK-PO-XXXX purchase-order pool',
+  'esignature: ':'mock:env-XXXX envelopes (PandaDoc/DocuSign catalogue)',
 };
 
 function StatusBadge({ state }: { state: IntegrationState }) {
@@ -188,7 +188,7 @@ function HealthPanel({
   id: IntegrationId;
   state: IntegrationState;
   mode: IntegrationMode;
-  authMethod: 'oauth' | 'api_key';
+  authMethod: 'oauth' |'api_key';
 }) {
   const { recordHealth } = useIntegrations();
   const [busy, setBusy] = useState(false);
@@ -230,7 +230,7 @@ function HealthPanel({
   }
 
   return (
-    <div className="bg-tint border border-hairline rounded-ds-md p-3 space-y-1 text-ds-label">
+    <div className="bg-tint border border-hairline p-3 space-y-1 text-ds-label">
       <div className="flex items-center justify-between">
         <span className="text-muted">Auth</span>
         <span className={health.authValid ? 'text-state-success' : 'text-state-danger'}>
@@ -313,7 +313,7 @@ function WizardStepper({
         <div key={s.id} className="flex items-center gap-1 flex-shrink-0">
           <div
             className={cn(
-              'text-ds-micro font-medium px-2 py-0.5 rounded-full border flex items-center gap-1',
+              'text-ds-micro font-medium px-2 py-0.5 border flex items-center gap-1',
               completed[s.id]
                 ? 'bg-accent-500/10 text-accent-300 border-accent-500/20'
                 : 'bg-tint text-muted border-hairline'
@@ -355,7 +355,7 @@ function ConnectWizard({ id, onClose }: WizardProps) {
   } = useIntegrations();
   const state = integrations[id];
 
-  const [provider, setProvider] = useState<string>(def.providerOptions?.[0]?.id ?? '');
+  const [provider, setProvider] = useState<string>(def.providerOptions?.[0]?.id ??'');
   const [fieldValues, setFieldValues] = useState<Record<string, string>>({});
   const [oauthClientId, setOauthClientId] = useState('');
   const [receivedCode, setReceivedCode] = useState<string | null>(null);
@@ -369,7 +369,7 @@ function ConnectWizard({ id, onClose }: WizardProps) {
     const metadata: Record<string, string> =
       id === 'amazon_sp_api'
         ? { mode: 'mock', marketplaceId: 'MOCK-MARKETPLACE-UK', clientMode: 'MockAmazonSPAPIClient' }
-        : { mode: 'mock', clientMode: `Mock${def.name.replace(/[^A-Za-z0-9]/g, '')}Client` };
+        : { mode: 'mock', clientMode:`Mock${def.name.replace(/[^A-Za-z0-9]/g,'')}Client`};
     completeSandboxConnect(id, metadata);
     onClose();
   }
@@ -386,7 +386,7 @@ function ConnectWizard({ id, onClose }: WizardProps) {
       const data = await exchangeSpapiCode({
         code: receivedCode,
         clientId: oauthClientId.trim(),
-        redirectUri: window.location.origin + '/oauth/callback.html',
+        redirectUri: window.location.origin +'/oauth/callback.html',
         marketplaceId: 'A1F83G8C2ARO7P',
       });
       if (!data.ok) {
@@ -430,9 +430,9 @@ function ConnectWizard({ id, onClose }: WizardProps) {
       return;
     }
 
-    const key = fieldValues.api_key ?? '';
+    const key = fieldValues.api_key ??'';
     if (!key.trim()) {
-      const msg = 'API key is required.';
+      const msg ='API key is required.';
       setStepError(msg);
       failConnect(id, msg);
       return;
@@ -471,16 +471,16 @@ function ConnectWizard({ id, onClose }: WizardProps) {
     setStepError(null);
     if (!def.oauth) return;
     if (!oauthClientId.trim()) {
-      const msg = `${def.oauth.clientIdLabel} is required.`;
+      const msg =`${def.oauth.clientIdLabel} is required.`;
       setStepError(msg);
       return;
     }
-    const state = `${id}:${Date.now()}`;
-    const sep = def.oauth.authorizeUrlBase.includes('?') ? '&' : '?';
-    const url = `${def.oauth.authorizeUrlBase}${sep}${def.oauth.clientIdParam}=${encodeURIComponent(
+    const state =`${id}:${Date.now()}`;
+    const sep = def.oauth.authorizeUrlBase.includes('? ') ?'&' : '? ';
+    const url =`${def.oauth.authorizeUrlBase}${sep}${def.oauth.clientIdParam}=${encodeURIComponent(
       oauthClientId.trim()
     )}&state=${encodeURIComponent(state)}&redirect_uri=${encodeURIComponent(
-      window.location.origin + '/oauth/callback.html'
+      window.location.origin +'/oauth/callback.html'
     )}`;
     const popup = window.open(url, 'mercenta-oauth', 'width=560,height=760');
     if (!popup) {
@@ -494,9 +494,9 @@ function ConnectWizard({ id, onClose }: WizardProps) {
       const code = ev.data.code as string | null;
       if (code) {
         setReceivedCode(code);
-        oauthCodeReceived(id, provider, code.slice(0, 12) + '…');
+        oauthCodeReceived(id, provider, code.slice(0, 12) +'…');
       } else {
-        const msg = 'No authorization code received from the provider.';
+        const msg ='No authorization code received from the provider.';
         setStepError(msg);
         failConnect(id, msg);
       }
@@ -524,7 +524,7 @@ function ConnectWizard({ id, onClose }: WizardProps) {
                   key={opt.id}
                   onClick={() => setProvider(opt.id)}
                   className={cn(
-                    'text-left text-sm px-3 py-2.5 rounded-ds-md border transition-colors',
+                    'text-left text-sm px-3 py-2.5 border transition-colors',
                     provider === opt.id
                       ? 'border-accent-500/50 bg-accent-500/10 text-strong'
                       : 'border-hairline text-muted hover:border-hairline-strong'
@@ -546,12 +546,12 @@ function ConnectWizard({ id, onClose }: WizardProps) {
               placeholder="Public application/client ID — not a secret"
             />
             {state?.status === 'code_received' && receivedCode ? (
-              <div className="bg-state-warning/10 border border-state-warning/20 rounded-ds-md p-3 text-xs text-state-warning leading-relaxed">
+              <div className="bg-state-warning/10 border border-state-warning/20 p-3 text-xs text-state-warning leading-relaxed">
                 <strong>Authorization code received.</strong> Exchange it for
                 tokens via the server-side Edge Function to complete the connection.
               </div>
             ) : (
-              <div className="bg-blue-500/10 border border-state-info/20 rounded-ds-md p-3 text-xs text-state-info leading-relaxed">
+              <div className="bg-blue-500/10 border border-state-info/20 p-3 text-xs text-state-info leading-relaxed">
                 Clicking connect opens the provider's real consent screen in a
                 popup. The authorization code is exchanged server-side by the
                 <strong> spapi-token-exchange</strong> function and stored encrypted
@@ -568,7 +568,7 @@ function ConnectWizard({ id, onClose }: WizardProps) {
                 label={f.label}
                 type={f.secret ? 'password' : 'text'}
                 placeholder={f.placeholder}
-                value={fieldValues[f.key] ?? ''}
+                value={fieldValues[f.key] ??''}
                 onChange={(e) =>
                   setFieldValues((prev) => ({ ...prev, [f.key]: e.target.value }))
                 }
@@ -584,7 +584,7 @@ function ConnectWizard({ id, onClose }: WizardProps) {
         )}
 
         {stepError && (
-          <div className="mb-4 bg-state-danger/10 border border-state-danger/20 rounded-ds-md p-3 text-xs text-state-danger flex items-start gap-2">
+          <div className="mb-4 bg-state-danger/10 border border-state-danger/20 p-3 text-xs text-state-danger flex items-start gap-2">
             <AlertTriangle className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" />
             <span>{stepError}</span>
           </div>
@@ -593,7 +593,7 @@ function ConnectWizard({ id, onClose }: WizardProps) {
         <div className="flex justify-between gap-2 mt-4">
           {/* Mock-first policy: a missing real credential must never block the
               platform. This runs the full connect flow against the Mock*
-              client — clearly labelled "(Mock)" in the UI, never treated as a
+              client — clearly labelled"(Mock)" in the UI, never treated as a
               verified production connection by gating code. */}
           <Button variant="ghost" onClick={simulateConnect} disabled={busy}>
             Simulate Connect (mock)
@@ -670,7 +670,7 @@ export function IntegrationsPanel() {
      canonical MetricBand tiles: the count comes from the SAME predicate and the
      drill-down is the SAME filter, so a tile can never disagree with the list. */
   const summaryMetrics: MetricTileData[] = SUMMARY_TILES.map((tile) => ({
-    id: `integrations-${tile.id}`,
+    id:`integrations-${tile.id}`,
     label: tile.label,
     value: String(INTEGRATION_ORDER.filter((id) => matchesFilter(tile.id, id)).length),
     size: tile.id === 'all' ? 'hero' : 'default',
@@ -680,8 +680,8 @@ export function IntegrationsPanel() {
     domain: 'compliance',
     onOpen: () => setFilter(filter === tile.id ? 'all' : tile.id),
     pressed: filter === tile.id,
-    testId: `integrations-tile-${tile.id}`,
-    valueTestId: `integrations-tile-${tile.id}-value`,
+    testId:`integrations-tile-${tile.id}`,
+    valueTestId:`integrations-tile-${tile.id}-value`,
   }));
 
   // Flat row list: category headings + cards, so ONE grid renders both and a
@@ -725,9 +725,9 @@ export function IntegrationsPanel() {
               <span role="status" className="text-ds-label text-muted">
                 {visibleIds.length} of {INTEGRATION_ORDER.length} providers shown
                 {filter !== 'all' &&
-                  ` · ${filter === 'attention' ? 'needs attention' : INTEGRATION_MODE_LABELS[filter]}`}
+                  `· ${filter === 'attention' ? 'needs attention' : INTEGRATION_MODE_LABELS[filter]}`}
               </span>
-              {(filter !== 'all' || query.trim() !== '') && (
+              {(filter !== 'all' || query.trim() !=='') && (
                 <Button
                   variant="ghost"
                   size="sm"
@@ -745,7 +745,7 @@ export function IntegrationsPanel() {
         }
       />
 
-      <div className="bg-blue-500/10 border border-state-info/20 rounded-ds-md p-3 text-xs text-state-info flex items-start gap-2">
+      <div className="bg-blue-500/10 border border-state-info/20 p-3 text-xs text-state-info flex items-start gap-2">
         <ShieldCheck className="w-4 h-4 mt-0.5 flex-shrink-0" />
         <span>
           Live OAuth exchanges and test calls run as server-side Edge Functions with
@@ -768,7 +768,7 @@ export function IntegrationsPanel() {
       {/* §Sprint 2 — the provider-state safety contract, stated where an
           operator actually reads it. This is a compliance rule, not styling:
           a provider is simulation-safe ONLY when its mode POSITIVELY resolves
-          to `simulation`; every other state fails closed. */}
+          to`simulation`; every other state fails closed. */}
       <ContextPanel title="Provider state — simulation safety">
         <RecordFieldList
           fields={[
@@ -791,15 +791,15 @@ export function IntegrationsPanel() {
       {attentionIds.length > 0 && (
         <div
           role="alert"
-          className="bg-state-danger/10 border border-red-500/25 rounded-ds-md p-3 text-xs text-state-danger flex items-start gap-2"
+          className="bg-state-danger/10 border border-red-500/25 p-3 text-xs text-state-danger flex items-start gap-2"
         >
           <AlertTriangle className="w-4 h-4 mt-0.5 flex-shrink-0" />
           <span>
             <strong>
-              {attentionIds.length} integration{attentionIds.length === 1 ? '' : 's'} need
-              {attentionIds.length === 1 ? 's' : ''} attention:
-            </strong>{' '}
-            {attentionIds.map((id) => INTEGRATION_REGISTRY[id].name).join(', ')}. Select{' '}
+              {attentionIds.length} integration{attentionIds.length === 1 ?'' : 's'} need
+              {attentionIds.length === 1 ? 's' :''} attention:
+            </strong>{''}
+            {attentionIds.map((id) => INTEGRATION_REGISTRY[id].name).join(', ')}. Select{''}
             <em>Needs attention</em> above to see the recorded cause, then run a health check
             or retry the connection on each card.
           </span>
@@ -836,8 +836,8 @@ export function IntegrationsPanel() {
                   {INTEGRATION_CATEGORY_LABELS[row.category]}
                 </h2>
                 <p className="text-ds-label text-muted mt-0.5">
-                  {CATEGORY_DESCRIPTIONS[row.category] ?? ''} · {row.count} provider
-                  {row.count === 1 ? '' : 's'}
+                  {CATEGORY_DESCRIPTIONS[row.category] ??''} · {row.count} provider
+                  {row.count === 1 ?'' : 's'}
                 </p>
               </div>
             );
@@ -867,7 +867,7 @@ export function IntegrationsPanel() {
               </div>
 
               {state.status === 'connected' && (
-                <div className="bg-tint border border-hairline rounded-ds-md p-3 mb-3 space-y-1">
+                <div className="bg-tint border border-hairline p-3 mb-3 space-y-1">
                   {Object.entries(state.metadata ?? {})
                     .filter(([k]) => k !== 'sandbox')
                     .map(([k, v]) => (
@@ -888,15 +888,15 @@ export function IntegrationsPanel() {
               )}
 
               {state.error && (
-                <div className="mb-3 bg-state-danger/10 border border-state-danger/20 rounded-ds-md p-2.5 text-ds-label text-state-danger">
+                <div className="mb-3 bg-state-danger/10 border border-state-danger/20 p-2.5 text-ds-label text-state-danger">
                   {state.error}
                 </div>
               )}
 
               {/* §PHASE B (2026-10-13) — truthful SERVER-held-secret hint.
 
-                  REPOINTED. This used to read `hasLiveCredentialHint(id)`, which
-                  checked `import.meta.env['VITE_…_API_KEY']` IN THE BROWSER — a
+                  REPOINTED. This used to read`hasLiveCredentialHint(id)`, which
+                  checked`import.meta.env['VITE_…_API_KEY']`IN THE BROWSER — a
                   value Vite inlines into the public bundle, so the hint was only
                   available by shipping the key to every visitor. It now reflects
                   whether the SERVER holds a key in Vault (`serverSecrets`), which
@@ -905,8 +905,8 @@ export function IntegrationsPanel() {
                   It remains a HINT, never a status: Mercenta holding a key is not
                   a verified connection, and it is never rendered as one. */}
               {serverSecrets[id] === true && mode !== 'live' && !connected && (
-                <div className="mb-3 bg-tint border border-hairline rounded-ds-md p-2.5 text-ds-micro text-muted leading-relaxed">
-                  <strong className="text-strong">Server-side key present.</strong>{' '}
+                <div className="mb-3 bg-tint border border-hairline p-2.5 text-ds-micro text-muted leading-relaxed">
+                  <strong className="text-strong">Server-side key present.</strong>{''}
                   Mercenta holds a key for {def.name} on the server ({serverSecretNameFor(id) ?? 'a Vault secret'}),
                   so the live test call can run. Holding a key is not a verified connection —
                   complete the connect flow for a real status.
@@ -915,13 +915,13 @@ export function IntegrationsPanel() {
 
               {/* §Priority-1 — provider control plane: simulation mode + safe mock config */}
               {mode === 'simulation' && (
-                <div className="mb-3 bg-state-warning/10 border border-state-warning/20 rounded-ds-md p-2.5 text-ds-micro text-state-warning leading-relaxed">
+                <div className="mb-3 bg-state-warning/10 border border-state-warning/20 p-2.5 text-ds-micro text-state-warning leading-relaxed">
                   <strong>Simulation mode.</strong> No live call is made and no real credential is
-                  used or stored. Safe mock configuration: {SIM_MOCK_LABELS[`${id}:${state.provider ?? ''}`] ?? 'deterministic mock adapter (see workflow surfaces)'}. Enter real credentials below to switch to LIVE later — no code change.
+                  used or stored. Safe mock configuration: {SIM_MOCK_LABELS[`${id}:${state.provider ??''}`] ?? 'deterministic mock adapter (see workflow surfaces)'}. Enter real credentials below to switch to LIVE later — no code change.
                 </div>
               )}
               {state.disabled && (
-                <div className="mb-3 bg-tint border border-hairline rounded-ds-md p-2.5 text-ds-micro text-muted leading-relaxed">
+                <div className="mb-3 bg-tint border border-hairline p-2.5 text-ds-micro text-muted leading-relaxed">
                   <strong>Disabled.</strong> Configuration kept; no workflow uses this provider.
                 </div>
               )}

@@ -37,11 +37,11 @@
 import {
   PRE_AUDIT_EDUCATIONAL_GAPS,
   type PreAuditEducationalGapId,
-} from '@/config/ukMarketFit';
+} from'@/config/ukMarketFit';
 
 /* ── 1. The five stages, in canonical order ──────────────────────────────── */
 
-export type LearningStageId = 'learn' | 'watch' | 'do' | 'validate' | 'complete';
+export type LearningStageId ='learn' |'watch' |'do' |'validate' |'complete';
 
 export const LEARNING_STAGE_ORDER: readonly LearningStageId[] = [
   'learn',
@@ -53,11 +53,11 @@ export const LEARNING_STAGE_ORDER: readonly LearningStageId[] = [
 
 /** The KIND of evidence that satisfies a stage. */
 export type LearningEvidenceKind =
-  | 'article_read'
-  | 'tour_completed'
-  | 'action_performed'
-  | 'validation_passed'
-  | 'closure';
+  |'article_read'
+  |'tour_completed'
+  |'action_performed'
+  |'validation_passed'
+  |'closure';
 
 export interface LearningStageDefinition {
   id: LearningStageId;
@@ -74,43 +74,43 @@ export interface LearningStageDefinition {
 
 export const LEARNING_STAGES: Record<LearningStageId, LearningStageDefinition> = {
   learn: {
-    id: 'learn',
-    label: 'Learn',
-    meaning: 'Understand the concept from the canonical Knowledge Base article.',
-    action: 'Read the article.',
-    evidenceKind: 'article_read',
+    id:'learn',
+    label:'Learn',
+    meaning:'Understand the concept from the canonical Knowledge Base article.',
+    action:'Read the article.',
+    evidenceKind:'article_read',
     gate: false,
   },
   watch: {
-    id: 'watch',
-    label: 'Watch',
-    meaning: 'See the real screen performed in the canonical guided tour.',
-    action: 'Complete the guided tour.',
-    evidenceKind: 'tour_completed',
+    id:'watch',
+    label:'Watch',
+    meaning:'See the real screen performed in the canonical guided tour.',
+    action:'Complete the guided tour.',
+    evidenceKind:'tour_completed',
     gate: false,
   },
   do: {
-    id: 'do',
-    label: 'Do',
-    meaning: 'Perform the real action in the product — not a simulation of it.',
-    action: 'Perform the step in the live product.',
-    evidenceKind: 'action_performed',
+    id:'do',
+    label:'Do',
+    meaning:'Perform the real action in the product — not a simulation of it.',
+    action:'Perform the step in the live product.',
+    evidenceKind:'action_performed',
     gate: false,
   },
   validate: {
-    id: 'validate',
-    label: 'Validate',
-    meaning: 'Prove the brand can actually do the step. A click is not proof.',
-    action: 'Pass the validation gate with a real signal.',
-    evidenceKind: 'validation_passed',
+    id:'validate',
+    label:'Validate',
+    meaning:'Prove the brand can actually do the step. A click is not proof.',
+    action:'Pass the validation gate with a real signal.',
+    evidenceKind:'validation_passed',
     gate: true,
   },
   complete: {
-    id: 'complete',
-    label: 'Complete',
-    meaning: 'The topic is closed — reached only once validation is satisfied.',
-    action: 'Nothing — this stage is reached automatically.',
-    evidenceKind: 'closure',
+    id:'complete',
+    label:'Complete',
+    meaning:'The topic is closed — reached only once validation is satisfied.',
+    action:'Nothing — this stage is reached automatically.',
+    evidenceKind:'closure',
     gate: false,
   },
 };
@@ -127,7 +127,7 @@ export const STAGES_ARE_SEQUENTIAL = true;
 export const LEARNING_LOOP_IS_DETERMINISTIC = true;
 
 /** The ONE gate stage. */
-export const LEARNING_GATE_STAGE: LearningStageId = 'validate';
+export const LEARNING_GATE_STAGE: LearningStageId ='validate';
 
 /* ── 3. The topics — DERIVED from the canonical educational gaps ──────────── */
 
@@ -144,23 +144,23 @@ export interface LearningSource {
 }
 
 export const GAP_LEARNING_SOURCE: Record<PreAuditEducationalGapId, LearningSource> = {
-  wholesale_cost_price: { articleId: 'kb-catalog', tourId: 'catalog' },
-  moq: { articleId: 'kb-catalog', tourId: 'catalog' },
-  case_pack: { articleId: 'kb-catalog', tourId: 'catalog' },
-  master_carton: { articleId: 'kb-catalog', tourId: 'catalog' },
-  sellable_unit: { articleId: 'kb-catalog', tourId: 'catalog' },
-  packaging_hierarchy: { articleId: 'kb-catalog', tourId: 'catalog' },
-  labelling: { articleId: 'kb-catalog', tourId: 'catalog' },
-  product_identifiers: { articleId: 'kb-catalog', tourId: 'catalog' },
-  dimensions_weight: { articleId: 'kb-catalog', tourId: 'catalog' },
-  product_images: { articleId: 'kb-catalog', tourId: 'catalog' },
-  compliance_documentation: { articleId: 'kb-compliance', tourId: 'compliance' },
-  category_requirements: { articleId: 'kb-compliance', tourId: 'compliance' },
-  purchase_orders: { articleId: 'kb-purchase-orders', tourId: 'po-acknowledgment' },
-  po_acknowledgement: { articleId: 'kb-purchase-orders', tourId: 'po-acknowledgment' },
-  shipping_fulfilment: { articleId: 'kb-shipments', tourId: 'shipping' },
-  invoices_payments: { articleId: 'kb-guidance', tourId: 'billing' },
-  returns_deductions: { articleId: 'kb-guidance', tourId: 'deductions' },
+  wholesale_cost_price: { articleId:'kb-catalog', tourId:'catalog' },
+  moq: { articleId:'kb-catalog', tourId:'catalog' },
+  case_pack: { articleId:'kb-catalog', tourId:'catalog' },
+  master_carton: { articleId:'kb-catalog', tourId:'catalog' },
+  sellable_unit: { articleId:'kb-catalog', tourId:'catalog' },
+  packaging_hierarchy: { articleId:'kb-catalog', tourId:'catalog' },
+  labelling: { articleId:'kb-catalog', tourId:'catalog' },
+  product_identifiers: { articleId:'kb-catalog', tourId:'catalog' },
+  dimensions_weight: { articleId:'kb-catalog', tourId:'catalog' },
+  product_images: { articleId:'kb-catalog', tourId:'catalog' },
+  compliance_documentation: { articleId:'kb-compliance', tourId:'compliance' },
+  category_requirements: { articleId:'kb-compliance', tourId:'compliance' },
+  purchase_orders: { articleId:'kb-purchase-orders', tourId:'po-acknowledgment' },
+  po_acknowledgement: { articleId:'kb-purchase-orders', tourId:'po-acknowledgment' },
+  shipping_fulfilment: { articleId:'kb-shipments', tourId:'shipping' },
+  invoices_payments: { articleId:'kb-guidance', tourId:'billing' },
+  returns_deductions: { articleId:'kb-guidance', tourId:'deductions' },
 };
 
 export interface LearningTopic {
@@ -187,7 +187,7 @@ export const LEARNING_TOPICS: readonly LearningTopic[] = PRE_AUDIT_EDUCATIONAL_G
 /* ── 4. The labelled DEMO signals ─────────────────────────────────────────── */
 
 /** The topic the founder surface illustrates the loop with. */
-export const DEMO_LEARNING_TOPIC_ID: PreAuditEducationalGapId = 'moq';
+export const DEMO_LEARNING_TOPIC_ID: PreAuditEducationalGapId ='moq';
 
 /**
  * A LABELLED DEMO signal set: the brand has read the article, watched the tour
@@ -213,7 +213,7 @@ export const LEARNING_LOOP_RULES: readonly string[] = [
 ] as const;
 
 export const LEARNING_LOOP_REFUSALS = {
-  unknownTopic: 'LEARNING_TOPIC_UNKNOWN — that topic is not one the loop declares, so it holds no stage.',
+  unknownTopic:'LEARNING_TOPIC_UNKNOWN — that topic is not one the loop declares, so it holds no stage.',
   validationWithoutAction:
     'VALIDATION_WITHOUT_ACTION — validation cannot be satisfied before the step has actually been performed.',
 } as const;
@@ -238,7 +238,7 @@ if (LEARNING_STAGES[LEARNING_GATE_STAGE].gate !== true) {
 for (const gap of PRE_AUDIT_EDUCATIONAL_GAPS) {
   const src = GAP_LEARNING_SOURCE[gap.id];
   if (!src || !src.articleId || !src.tourId) {
-    throw new Error(`[learningLoop] gap "${gap.id}" has no canonical learning source`);
+    throw new Error(`[learningLoop] gap"${gap.id}" has no canonical learning source`);
   }
 }
 if (LEARNING_TOPICS.length !== PRE_AUDIT_EDUCATIONAL_GAPS.length) {

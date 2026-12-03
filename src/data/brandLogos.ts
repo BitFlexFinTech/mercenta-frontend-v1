@@ -21,9 +21,9 @@ export interface BrandLogoIdentity {
 
 /** Example: a famous brand the UserTour/prospect flows may reference. */
 export const BRAND_LOGO_IDENTITIES: readonly BrandLogoIdentity[] = [
-  { term: 'manchester united', displayName: 'Manchester United', monogram: 'MU' },
-  { term: 'mercenta partners', displayName: 'Mercenta Partners', monogram: 'MP' },
-  { term: 'mercenta', displayName: 'Mercenta', monogram: 'M' },
+  { term:'manchester united', displayName:'Manchester United', monogram:'MU' },
+  { term:'mercenta partners', displayName:'Mercenta Partners', monogram:'MP' },
+  { term:'mercenta', displayName:'Mercenta', monogram:'M' },
 ];
 
 /** The demo tenant brands resolve their identity algorithmically; this map

@@ -54,7 +54,7 @@ import {
 import { Badge, Button, Card, DataTable } from '@/components/ui';
 import { cn } from '@/utils/cn';
 
-const MONO = 'font-mono text-ds-label';
+const MONO ='font-mono text-ds-label';
 
 /**
  * §S9 — the receipt result's automation fields, as this surface needs them: the
@@ -136,7 +136,7 @@ export function CommerceOperationsPanel() {
     const res = fn();
     setBusyId(null);
     if (!res.ok) {
-      setError(`${label}: ${res.error}${res.reasons?.length ? ` — ${res.reasons.join('; ')}` : ''}`);
+      setError(`${label}: ${res.error}${res.reasons?.length ?`— ${res.reasons.join(';')}`:''}`);
       return;
     }
     setNotice(`${label}: ${describe(res.value)}`);
@@ -147,7 +147,7 @@ export function CommerceOperationsPanel() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="text-sm font-semibold text-strong">
-            Operational commerce{' '}
+            Operational commerce{''}
             <Badge className="ml-1 text-ds-micro bg-accent-500/15 text-accent-400 border-accent-500/20">
               (sim)
             </Badge>
@@ -169,7 +169,7 @@ export function CommerceOperationsPanel() {
 
       {/* ── §Phase E5 (G1/G8) — ADMIN OPERATION of the simulated lifecycle ──
           Every action below calls the CANONICAL domain function with the
-          admin `CommerceActor`. RBAC and tenant scope are enforced INSIDE the
+          admin`CommerceActor`. RBAC and tenant scope are enforced INSIDE the
           domain; the disabled state is an affordance, never the authorisation. */}
       <div className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -192,7 +192,7 @@ export function CommerceOperationsPanel() {
 
         {simulatedPos.map((po) => {
           /* §P7 — `getCommerceInvoiceForPo` returns the invoice still IN FORCE. A
-             cancelled invoice therefore does not count as "has an invoice", so the
+             cancelled invoice therefore does not count as"has an invoice", so the
              PO can be corrected under a NEW number (`AV-022`). */
           const invoice = getCommerceInvoiceForPo(po.id);
           const activeInvoice = invoice && invoice.status !== 'cancelled' ? invoice : undefined;
@@ -202,9 +202,9 @@ export function CommerceOperationsPanel() {
           const chosenTerms = termChoice[po.id] ?? INVOICE_TERM_DAYS;
           const journal = getAllCommerceInvoicesForPo(po.id);
           const cancelledInvoice = journal.find((i) => i.status === 'cancelled');
-          const reason = cancelReason[po.id] ?? '';
+          const reason = cancelReason[po.id] ??'';
           return (
-            <div key={po.id} className="rounded-ds-md border border-hairline bg-surface-raised/60 p-3 space-y-2">
+            <div key={po.id} className="border border-hairline bg-surface-raised/60 p-3 space-y-2">
               <div className="flex flex-wrap items-center gap-2">
                 <span className={cn(MONO, 'text-accent')}>{po.poNumber}</span>
                 <span className="text-ds-micro text-muted">{po.brandId}</span>
@@ -238,7 +238,7 @@ export function CommerceOperationsPanel() {
                 )}
                 {cancelledInvoice && (
                   <span data-state="admin-commerce-cancelled-note" className="text-ds-micro text-state-warning/80">
-                    · {cancelledInvoice.number} cancelled{cancelledInvoice.cancellationReason ? `: ${cancelledInvoice.cancellationReason}` : ''} —
+                    · {cancelledInvoice.number} cancelled{cancelledInvoice.cancellationReason ?`: ${cancelledInvoice.cancellationReason}`:''} —
                     the number stays consumed; the correction needs a NEW Invoice ID
                   </span>
                 )}
@@ -256,7 +256,7 @@ export function CommerceOperationsPanel() {
                 <select
                   data-state="admin-commerce-terms-select"
                   aria-label={`Payment terms for ${po.poNumber} — carried on the invoice raised at receipt`}
-                  className="text-ds-label rounded-ds-sm border border-hairline bg-surface-raised px-2 py-1 text-strong disabled:opacity-50"
+                  className="text-ds-label border border-hairline bg-surface-raised px-2 py-1 text-strong disabled:opacity-50"
                   value={chosenTerms}
                   disabled={busy || !!activeInvoice || !(n.receive || n.invoice)}
                   onChange={(e) =>
@@ -277,7 +277,7 @@ export function CommerceOperationsPanel() {
                   data-state="admin-commerce-acknowledge"
                   disabled={busy || !n.ack}
                   onClick={() =>
-                    run(po.id, 'Acknowledge', () => acknowledgeCommercePurchaseOrder(po.id, actor), (p: PurchaseOrder) => `${p.poNumber} — ${p.status} (sim)`)
+                    run(po.id, 'Acknowledge', () => acknowledgeCommercePurchaseOrder(po.id, actor), (p: PurchaseOrder) =>`${p.poNumber} — ${p.status} (sim)`)
                   }
                 >
                   Acknowledge
@@ -288,7 +288,7 @@ export function CommerceOperationsPanel() {
                   data-state="admin-commerce-fulfil"
                   disabled={busy || !n.fulfil}
                   onClick={() =>
-                    run(po.id, 'Fulfil', () => fulfilCommercePurchaseOrder(po.id, actor), (r: { po: PurchaseOrder; shipmentId: string }) => `${r.shipmentId} — PO ${r.po.status} (sim)`)
+                    run(po.id, 'Fulfil', () => fulfilCommercePurchaseOrder(po.id, actor), (r: { po: PurchaseOrder; shipmentId: string }) =>`${r.shipmentId} — PO ${r.po.status} (sim)`)
                   }
                 >
                   Fulfil / ship
@@ -325,7 +325,7 @@ export function CommerceOperationsPanel() {
                   data-state="admin-commerce-issue-invoice"
                   disabled={busy || !n.invoice}
                   onClick={() =>
-                    run(po.id, 'Issue simulated invoice', () => issueCommerceInvoice(po.id, actor, { termDays: chosenTerms }), (i: CommerceInvoice) => `${i.number} — £${i.subtotalGbp.toFixed(2)} · ${invoiceTermDays(i)}-day terms, due ${invoiceDueDate(i)} (derived, sim)`)
+                    run(po.id, 'Issue simulated invoice', () => issueCommerceInvoice(po.id, actor, { termDays: chosenTerms }), (i: CommerceInvoice) =>`${i.number} — £${i.subtotalGbp.toFixed(2)} · ${invoiceTermDays(i)}-day terms, due ${invoiceDueDate(i)} (derived, sim)`)
                   }
                 >
                   Issue invoice
@@ -337,7 +337,7 @@ export function CommerceOperationsPanel() {
                   disabled={busy || !n.pay || !activeInvoice}
                   onClick={() =>
                     activeInvoice &&
-                    run(po.id, 'Record simulated payment', () => recordCommercePayment(activeInvoice.id, actor), (p: { amountGbp: number; invoiceId: string }) => `£${p.amountGbp.toFixed(2)} against ${p.invoiceId} (sim)`)
+                    run(po.id, 'Record simulated payment', () => recordCommercePayment(activeInvoice.id, actor), (p: { amountGbp: number; invoiceId: string }) =>`£${p.amountGbp.toFixed(2)} against ${p.invoiceId} (sim)`)
                   }
                 >
                   Record payment
@@ -350,7 +350,7 @@ export function CommerceOperationsPanel() {
                     <input
                       data-state="admin-commerce-cancel-reason"
                       aria-label={`Cancellation reason for ${activeInvoice.number}`}
-                      className="text-ds-label rounded-ds-sm border border-hairline bg-surface-raised px-2 py-1 text-strong placeholder:text-faint"
+                      className="text-ds-label border border-hairline bg-surface-raised px-2 py-1 text-strong placeholder:text-faint"
                       placeholder="Cancellation reason (required)"
                       value={reason}
                       disabled={busy}
@@ -383,7 +383,7 @@ export function CommerceOperationsPanel() {
                   data-state="admin-commerce-open-case"
                   disabled={busy}
                   onClick={() =>
-                    run(po.id, 'Open case', () => openCommerceCase(po.id, 'Operational review requested (sim)', actor), (r: { ticketId: string }) => `case ${r.ticketId}`)
+                    run(po.id, 'Open case', () => openCommerceCase(po.id, 'Operational review requested (sim)', actor), (r: { ticketId: string }) =>`case ${r.ticketId}`)
                   }
                 >
                   Open case
@@ -395,10 +395,10 @@ export function CommerceOperationsPanel() {
       </div>
 
       {error && (
-        <div className="bg-state-danger/10 border border-state-danger/20 rounded-ds-md p-3 text-ds-label text-state-danger">{error}</div>
+        <div className="bg-state-danger/10 border border-state-danger/20 p-3 text-ds-label text-state-danger">{error}</div>
       )}
       {notice && (
-        <div className="bg-sky-500/10 border border-sky-500/20 rounded-ds-md p-3 text-ds-label text-state-info">{notice}</div>
+        <div className="bg-sky-500/10 border border-sky-500/20 p-3 text-ds-label text-state-info">{notice}</div>
       )}
 
       {activityRows.length === 0 ? (
@@ -473,17 +473,17 @@ export function CommerceOperationsPanel() {
           {invoices.ok &&
             invoices.value.slice(0, 5).map((i) => (
               <div key={i.id} className="text-ds-label text-muted">
-                <span className={cn(MONO, 'text-accent')}>{i.number}</span> · {i.brandId} ·{' '}
+                <span className={cn(MONO, 'text-accent')}>{i.number}</span> · {i.brandId} ·{''}
                 <Badge className="text-ds-micro bg-tint text-strong border-hairline">
                   {i.status}
-                </Badge>{' '}
+                </Badge>{''}
                 £{i.subtotalGbp.toFixed(2)}
                 {i.status !== 'cancelled' && (
                   <>
-                    {' '}· {invoiceTermDays(i)}d terms · due {invoiceDueDate(i)}{' '}
+                    {''}· {invoiceTermDays(i)}d terms · due {invoiceDueDate(i)}{''}
                     <span className="text-ds-micro text-faint">(derived)</span>
                   </>
-                )}{' '}
+                )}{''}
                 <span className="text-ds-micro text-accent-400">(sim)</span>
               </div>
             ))}
@@ -522,7 +522,7 @@ export function CommerceOperationsPanel() {
             payments.value.slice(0, 5).map((p) => (
               <div key={p.id} className="text-ds-label text-muted">
                 <span className={MONO}>{p.invoiceId}</span> · {p.brandId} · £
-                {p.amountGbp.toFixed(2)} · {p.method}{' '}
+                {p.amountGbp.toFixed(2)} · {p.method}{''}
                 <span className="text-ds-micro text-accent-400">(sim)</span>
               </div>
             ))}
@@ -538,10 +538,10 @@ export function CommerceOperationsPanel() {
           {exceptions.ok &&
             exceptions.value.slice(0, 5).map((d) => (
               <div key={d.id} className="text-ds-label text-muted">
-                <span className={MONO}>{d.id}</span> · {d.brandId} · {d.type} ·{' '}
+                <span className={MONO}>{d.id}</span> · {d.brandId} · {d.type} ·{''}
                 <Badge className="text-ds-micro bg-tint text-strong border-hairline">
                   {d.status}
-                </Badge>{' '}
+                </Badge>{''}
                 £{d.amountGbp.toFixed(2)}
                 {d.simulated && <span className="text-ds-micro text-accent-400"> (sim)</span>}
                 {/*
@@ -569,7 +569,7 @@ export function CommerceOperationsPanel() {
                             d.id,
                             `Resolve dispute (${outcome})`,
                             () => resolveCommerceDispute(d.id, outcome, actor),
-                            (x) => `${x.id} — ${x.status} · outcome ${x.dispute?.outcome ?? 'n/a'}`
+                            (x) =>`${x.id} — ${x.status} · outcome ${x.dispute?.outcome ?? 'n/a'}`
                           )
                         }
                       >

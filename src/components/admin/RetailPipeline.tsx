@@ -5,7 +5,7 @@ import { useIntegrations } from '@/integrations/IntegrationsContext';
 import { useBrands, useDeductions, usePurchaseOrders, useCatalogSubmissions } from '@/data/queries';
 import { disputeDeduction, recordDisputeOutcome } from '@/data/api';
 import { COMMISSION_AUTO_APPROVE_THRESHOLD_PLACEHOLDER_GBP } from '@/config/commercial';
-import { DemoBanner } from "@/components/shared/DemoBanner";
+import { DemoBanner } from"@/components/shared/DemoBanner";
 import { latestSubmissionForProduct, reconcileDelivery, type DeliveryReconciliationResult } from '@/data/demoStore';
 import { useApp } from '@/context/GlobalStateContext';
 import { UK_MARKETPLACE_ID } from '@/lib/spapi/transform';
@@ -42,7 +42,7 @@ function LockedPipeline({ onGoToIntegrations }: { onGoToIntegrations?: () => voi
 
       <Card className="p-8 bg-surface-raised border-hairline">
         <div className="max-w-md mx-auto text-center">
-          <div className="w-12 h-12 rounded-full bg-tint flex items-center justify-center mx-auto mb-4">
+          <div className="w-12 h-12 bg-tint flex items-center justify-center mx-auto mb-4">
             <PlugZap className="w-6 h-6 text-muted" />
           </div>
           <h3 className="text-sm font-semibold text-strong mb-2">
@@ -121,7 +121,7 @@ function UnlockedPipeline() {
     await qc.invalidateQueries({ queryKey: ['deductions'] });
   }
 
-  async function closeDispute(id: string, outcome: 'won' | 'lost' | 'partial') {
+  async function closeDispute(id: string, outcome: 'won' |'lost' |'partial') {
     await recordDisputeOutcome(id, outcome);
     await qc.invalidateQueries({ queryKey: ['deductions'] });
   }
@@ -144,11 +144,11 @@ function UnlockedPipeline() {
                 <div className="text-sm font-medium text-strong truncate">{sub.productName}</div>
                 <div className="text-ds-label font-mono text-faint mt-0.5">
                   {sub.sku}
-                  {sub.asin ? ` · ASIN ${sub.asin}` : ''} · submitted{' '}
+                  {sub.asin ?`· ASIN ${sub.asin}`:''} · submitted{''}
                   {new Date(sub.submittedAt).toLocaleDateString()}
                 </div>
                 {sub.status === 'rejected' && sub.rejectionReason && (
-                  <div className="mt-1.5 bg-state-danger/10 border border-state-danger/20 rounded-ds-sm p-2 text-ds-label text-state-danger flex items-start gap-1.5">
+                  <div className="mt-1.5 bg-state-danger/10 border border-state-danger/20 p-2 text-ds-label text-state-danger flex items-start gap-1.5">
                     <AlertTriangle className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" />
                     <span>
                       {sub.rejectionReason}
@@ -170,10 +170,10 @@ function UnlockedPipeline() {
                 </StatusBadge>
                 {/* §Phase E5 (G2) — truthful provenance on the admin submission list. */}
                 {sub.simulated && (
-                  <span className="text-ds-micro px-1.5 py-0.5 rounded-ds-sm bg-accent-500/15 text-accent-400 border border-accent-500/20">(sim)</span>
+                  <span className="text-ds-micro px-1.5 py-0.5 bg-accent-500/15 text-accent-400 border border-accent-500/20">(sim)</span>
                 )}
                 {/* §Phase E5 (G9) — ONE canonical latest-submission derivation: the
-                    SAME `demoStore.latestSubmissionForProduct` the E3 domain and the
+                    SAME`demoStore.latestSubmissionForProduct`the E3 domain and the
                     Global Catalog use, so a superseded record can never be mistaken
                     for the product's current state. */}
                 {latestSubmissionForProduct(sub.brandId, sub.sku)?.id !== sub.id && (
@@ -199,7 +199,7 @@ function UnlockedPipeline() {
                   <span className="font-mono text-xs text-strong">{po.poNumber}</span>
                   {/* §Phase E5 (G2) — simulated POs are identified, never implied real. */}
                   {po.simulated === true && (
-                    <span className="text-ds-micro px-1.5 py-0.5 rounded-ds-sm bg-accent-500/15 text-accent-400 border border-accent-500/20">(sim)</span>
+                    <span className="text-ds-micro px-1.5 py-0.5 bg-accent-500/15 text-accent-400 border border-accent-500/20">(sim)</span>
                   )}
                   <span className="text-ds-micro text-muted">{brandNames.get(po.brandId) ?? po.brandId}</span>
                 </div>
@@ -273,7 +273,7 @@ function UnlockedPipeline() {
               primary: true,
               render: (d) => (
                 <span className="text-xs capitalize">
-                  {d.type.replace(/_/g, ' ')}
+                  {d.type.replace(/_/g,'')}
                   {/* §Phase E5 (G2) — in-cell marker only: column indices are
                       deliberately unchanged for the existing dispute assertions. */}
                   {d.simulated && <span className="ml-1 text-ds-micro text-accent-400">(sim)</span>}
@@ -358,7 +358,7 @@ function UnlockedPipeline() {
 
         {/* Dispute note entry */}
         {disputingId && (
-          <div className="mt-3 bg-blue-500/10 border border-state-info/20 rounded-ds-md p-3 space-y-2">
+          <div className="mt-3 bg-blue-500/10 border border-state-info/20 p-3 space-y-2">
             <p className="text-ds-label text-state-info">
               Opening a dispute marks this deduction as disputed and records your
               pushback notes for tracking against the retail channel.
@@ -368,7 +368,7 @@ function UnlockedPipeline() {
               onChange={(e) => setDisputeNotes(e.target.value)}
               rows={2}
               placeholder="Evidence / grounds for the dispute…"
-              className="w-full bg-surface border border-hairline rounded-ds-sm px-3 py-2 text-xs text-strong"
+              className="w-full bg-surface border border-hairline px-3 py-2 text-xs text-strong"
             />
             <Button className="text-xs" disabled={!disputeNotes.trim()} onClick={() => void openDispute(disputingId)}>
               Record dispute
@@ -447,12 +447,12 @@ export function DeliveryReconciliation({
                 setReceived({});
                 setResult(null);
               }}
-              className="bg-surface border border-hairline rounded-ds-sm px-2 py-1.5 text-xs text-strong"
+              className="bg-surface border border-hairline px-2 py-1.5 text-xs text-strong"
             >
               <option value="">Select a PO…</option>
               {eligible.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.poNumber} · £{p.poValue.toLocaleString()} · {p.status.replace(/_/g, ' ')}
+                  {p.poNumber} · £{p.poValue.toLocaleString()} · {p.status.replace(/_/g,'')}
                 </option>
               ))}
             </select>
@@ -467,18 +467,18 @@ export function DeliveryReconciliation({
                       <span className="font-mono text-ds-label text-strong w-24 truncate">{li.sku}</span>
                       <span className="text-ds-micro text-muted w-56 truncate">{li.productName}</span>
                       <Badge className="text-ds-micro bg-tint text-muted border-hairline">
-                        confirmed {confirmed || '—'}
+                        confirmed {confirmed ||'—'}
                       </Badge>
                       <input
                         type="number"
                         min={0}
                         placeholder="received qty"
-                        value={received[li.sku] ?? ''}
+                        value={received[li.sku] ??''}
                         onChange={(e) =>
                           setReceived((prev) => ({ ...prev, [li.sku]: Number(e.target.value) }))
                         }
                         disabled={!canCurrentUserMutate}
-                        className="w-28 bg-surface border border-hairline rounded-ds-sm px-2 py-1 text-ds-label text-strong disabled:opacity-50"
+                        className="w-28 bg-surface border border-hairline px-2 py-1 text-ds-label text-strong disabled:opacity-50"
                       />
                     </div>
                   );
@@ -502,7 +502,7 @@ export function DeliveryReconciliation({
             {result && (
               <div
                 className={cn(
-                  'rounded-ds-md p-3 text-ds-label border',
+                  ' p-3 text-ds-label border',
                   result.shortfalls.length === 0
                     ? 'bg-state-success/10 border-state-success/20 text-state-success'
                     : 'bg-state-warning/10 border-state-warning/20 text-state-warning'
@@ -512,10 +512,10 @@ export function DeliveryReconciliation({
                   <>Received quantities match confirmed quantities — no deduction raised.</>
                 ) : (
                   <>
-                    {result.shortfalls.length} shortfall line(s):{' '}
+                    {result.shortfalls.length} shortfall line(s):{''}
                     {result.shortfalls
-                      .map((s) => `${s.sku} (${s.receivedQty}/${s.confirmedQty})`)
-                      .join(', ')}
+                      .map((s) =>`${s.sku} (${s.receivedQty}/${s.confirmedQty})`)
+                      .join(',')}
                     . {result.deductionsCreated.length} shortage deduction(s) raised to the billing ledger.
                   </>
                 )}

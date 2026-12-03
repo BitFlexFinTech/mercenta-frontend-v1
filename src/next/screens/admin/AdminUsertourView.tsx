@@ -62,13 +62,13 @@ export function AdminUsertourView({
               onChange={(e) => onTourQueryChange(e.target.value)}
               placeholder="Search tours…"
               aria-label="Search onboarding tours"
-              className="w-52 px-2.5 py-1.5 rounded border border-zinc-300 bg-white text-[12px] text-zinc-950"
+              className="w-52 px-2.5 py-1.5 border border-zinc-300 bg-white text-[12px] text-zinc-950"
             />
             <select
               value={tourStatus}
               onChange={(e) => onTourStatusChange(e.target.value as TourStatusFilter)}
               aria-label="Filter tours by status"
-              className="px-2.5 py-1.5 rounded border border-zinc-300 bg-white text-[12px] text-zinc-950"
+              className="px-2.5 py-1.5 border border-zinc-300 bg-white text-[12px] text-zinc-950"
             >
               <option value="all">Status: all</option>
               <option value="published">Published</option>
@@ -135,7 +135,7 @@ export function AdminUsertourView({
               return (
                 <div
                   key={t.id}
-                  className="border border-zinc-200 rounded-md bg-white p-4 flex flex-col justify-between gap-3"
+                  className="border border-zinc-200 bg-white p-4 flex flex-col justify-between gap-3"
                 >
                   <div className="space-y-2">
                     <div className="flex items-start justify-between gap-2">
@@ -170,7 +170,7 @@ export function AdminUsertourView({
                           setStepIndex(0);
                           setPreviewTour(t);
                         }}
-                        className="px-2.5 py-1 rounded border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
+                        className="px-2.5 py-1 border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
                       >
                         Preview
                       </button>
@@ -208,7 +208,7 @@ export function AdminUsertourView({
               <button
                 type="button"
                 onClick={() => setPreviewTour(null)}
-                className="px-3 py-1.5 rounded border border-zinc-300 bg-white text-[12px] text-zinc-700"
+                className="px-3 py-1.5 border border-zinc-300 bg-white text-[12px] text-zinc-700"
               >
                 Close
               </button>
@@ -217,7 +217,7 @@ export function AdminUsertourView({
                   <button
                     type="button"
                     onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
-                    className="px-3 py-1.5 rounded border border-zinc-300 bg-white text-[12px] text-zinc-800"
+                    className="px-3 py-1.5 border border-zinc-300 bg-white text-[12px] text-zinc-800"
                   >
                     Previous
                   </button>
@@ -231,7 +231,7 @@ export function AdminUsertourView({
                       setPreviewTour(null);
                     }
                   }}
-                  className="px-3.5 py-1.5 rounded bg-[#C2410C] text-white text-[12px] font-medium hover:bg-[#9A3412]"
+                  className="px-3.5 py-1.5 bg-[#FF6A00] text-white text-[12px] font-medium hover:bg-[#E55F00]"
                 >
                   {stepIndex < previewTour.steps.length - 1 ? 'Next step' : 'Done'}
                 </button>
@@ -242,16 +242,16 @@ export function AdminUsertourView({
       >
         {previewTour && step && (
           <div className="space-y-4">
-            <div className="border border-zinc-200 rounded-md p-4 bg-zinc-50/60 space-y-2">
+            <div className="border border-zinc-200 p-4 bg-zinc-50/60 space-y-2">
               <div className="text-[11px] font-mono text-zinc-500">
                 Position: {step.position}
               </div>
               <h3 className="text-[15px] font-semibold text-zinc-950">{step.title}</h3>
               <p className="text-[13px] text-zinc-700 leading-relaxed">{step.description}</p>
             </div>
-            <div className="border border-zinc-200 rounded-md p-3 text-[12px]">
+            <div className="border border-zinc-200 p-3 text-[12px]">
               <div className="text-zinc-500 mb-1">Target selector</div>
-              <code className="font-mono text-[#C2410C]">{step.targetSelector}</code>
+              <code className="font-mono text-[#FF6A00]">{step.targetSelector}</code>
             </div>
             <ol className="list-decimal pl-5 space-y-1 text-[12px] text-zinc-600">
               {previewTour.steps.map((s, idx) => (

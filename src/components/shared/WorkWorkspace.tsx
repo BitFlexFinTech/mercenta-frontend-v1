@@ -11,7 +11,7 @@
  * Tenant scoping is not done here — the caller passes the session's own
  * `tenantId` and the store filters inside `getWorkItems`.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from'react';
 import {
   ActivityFeed,
   ContextPanel,
@@ -24,15 +24,15 @@ import {
   WorkspaceHeader,
   type MetricTileData,
   type QueueRowData,
-} from '@/components/shared/workspace';
-import { Button, Input, StatusBadge, type StatusTone } from '@/components/ui';
+} from'@/components/shared/workspace';
+import { Button, Input, StatusBadge, type StatusTone } from'@/components/ui';
 /**
  * §BATCH 7 (Part 4.1) — the ONE existing address layer (`navigateProductView`).
  * A work item names a canonical record, so its hand-off deep-links to that record
  * instead of dropping the operator on the generic list. No second mechanism.
  */
-import { navigateProductView } from '@/lib/runtime/productRoutes';
-import { useRecordDeepLink } from '@/lib/runtime/recordDeepLink';
+import { navigateProductView } from'@/lib/runtime/productRoutes';
+import { useRecordDeepLink } from'@/lib/runtime/recordDeepLink';
 import {
   WORK_COUNT_SETS,
   WORK_PRIORITY_LABELS,
@@ -50,7 +50,7 @@ import {
   resolveWorkItem,
   setWorkItemStatus,
   workCounts,
-} from '@/lib/work/workStore';
+} from'@/lib/work/workStore';
 import {
   addMonths,
   buildMonthGrid,
@@ -60,9 +60,9 @@ import {
   monthKey,
   monthLabel,
   WEEKDAY_LABELS,
-} from '@/lib/work/calendar';
-import { useWorkItems, useReminders } from '@/lib/work/useWork';
-import { requestAdminNav } from '@/data/adminNav';
+} from'@/lib/work/calendar';
+import { useWorkItems, useReminders } from'@/lib/work/useWork';
+import { requestAdminNav } from'@/data/adminNav';
 import {
   REMINDER_BUCKET_LABELS,
   REMINDER_DUE_SOON_DAYS,
@@ -70,7 +70,7 @@ import {
   dismissReminder,
   resetReminderStore,
   runReminderSweep,
-} from '@/lib/work/reminderRunner';
+} from'@/lib/work/reminderRunner';
 import type {
   Reminder,
   ReminderBucket,
@@ -79,31 +79,31 @@ import type {
   WorkPriority,
   WorkSource,
   WorkStatus,
-} from '@/lib/work/types';
-import { DOMAIN_COLOURS, type PaletteDomain } from '@/config/themes';
+} from'@/lib/work/types';
+import { DOMAIN_COLOURS, type PaletteDomain } from'@/config/themes';
 /** §SSOT S4 — the declared label for simulated operational state shown as work. */
-import { DEMO_OPERATIONAL_STATE_LABEL } from '@/config/demo';
-import { ChevronLeft, ChevronRight, RotateCcw, BellRing } from 'lucide-react';
+import { DEMO_OPERATIONAL_STATE_LABEL } from'@/config/demo';
+import { ChevronLeft, ChevronRight, RotateCcw, BellRing } from'lucide-react';
 
 /* ── Presentation maps (one source for all three views) ────────────────────── */
 
 const PRIORITY_TONE: Record<WorkPriority, StatusTone> = {
-  critical: 'danger',
-  high: 'warning',
-  normal: 'neutral',
+  critical:'danger',
+  high:'warning',
+  normal:'neutral',
 };
 
 const PRIORITY_DOMAIN: Record<WorkPriority, PaletteDomain> = {
-  critical: 'compliance',
-  high: 'finance',
-  normal: 'catalogue',
+  critical:'compliance',
+  high:'finance',
+  normal:'catalogue',
 };
 
 const STATUS_TONE: Record<WorkStatus, StatusTone> = {
-  open: 'neutral',
-  in_progress: 'info',
-  blocked: 'danger',
-  done: 'success',
+  open:'neutral',
+  in_progress:'info',
+  blocked:'danger',
+  done:'success',
 };
 
 /**
@@ -154,7 +154,7 @@ const SOURCE_OPTIONS: WorkSource[] = [
 ];
 
 export interface WorkWorkspaceProps {
-  scope: 'admin' | 'brand';
+  scope:'admin' |'brand';
   tenantId?: string | null;
   /** Actor recorded on every mutation (audit attribution). */
   actor: string;
@@ -168,7 +168,7 @@ export interface WorkWorkspaceProps {
   /** Extra panel rendered in the context rail (scope-specific). */
   contextExtra?: React.ReactNode;
   /** Landing view. The dedicated Calendar destination opens on `calendar`. */
-  initialView?: 'list' | 'board' | 'calendar' | 'reminders';
+  initialView?:'list' |'board' |'calendar' |'reminders';
   /**
    * §P3 — positively declare a Super-Admin session so the founder-console items
    * (Super-Admin-only Surfaces) are included. Defaults to FALSE and fails closed:
@@ -185,18 +185,18 @@ export function WorkWorkspace({
   title,
   description,
   onNavigate,
-  openLabel = 'Open record',
+  openLabel ='Open record',
   contextExtra,
-  initialView = 'list',
+  initialView ='list',
   includeSuperAdminOnly = false,
 }: WorkWorkspaceProps) {
-  const [view, setView] = useState<'list' | 'board' | 'calendar' | 'reminders'>(initialView);
+  const [view, setView] = useState<'list' |'board' |'calendar' |'reminders'>(initialView);
   const [priority, setPriority] = useState<'all' | WorkPriority>('all');
   const [source, setSource] = useState<'all' | WorkSource>('all');
   const [query, setQuery] = useState('');
   const [month, setMonth] = useState(() => monthKey(demoToday()));
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [density, setDensity] = useState<'compact' | 'comfortable'>('compact');
+  const [density, setDensity] = useState<'compact' |'comfortable'>('compact');
   /** §Sprint 2 — the last deterministic sweep's report (demo evidence). */
   const [sweep, setSweep] = useState<ReminderSweepResult | null>(null);
 
@@ -215,7 +215,7 @@ export function WorkWorkspace({
    */
   const openOwningRecord = (item: WorkItem) => {
     if (item.navTab) {
-      requestAdminNav({ view: item.actionView, tab: item.navTab, source: `work:${item.id}` });
+      requestAdminNav({ view: item.actionView, tab: item.navTab, source:`work:${item.id}`});
     }
     setSelectedId(null);
     /**
@@ -231,7 +231,7 @@ export function WorkWorkspace({
      * Wired for the `purchase_order` entity today (the same `?po=` contract the
      * Logistics Hub already consumes). Every other entity keeps the section hand-off.
      */
-    if (item.entity.type === 'purchase_order' && item.entity.label) {
+    if (item.entity.type ==='purchase_order' && item.entity.label) {
       navigateProductView(scope, item.actionView, { po: item.entity.label });
       return;
     }
@@ -243,15 +243,15 @@ export function WorkWorkspace({
   const everything = useWorkItems(scope, tenantId, { ...workScopeOpts, includeResolved: true });
   const reminders = useReminders(scope, tenantId);
   const reminderBuckets: Record<ReminderBucket, number> = {
-    overdue: reminders.filter((r) => r.bucket === 'overdue').length,
-    due_today: reminders.filter((r) => r.bucket === 'due_today').length,
-    due_soon: reminders.filter((r) => r.bucket === 'due_soon').length,
+    overdue: reminders.filter((r) => r.bucket ==='overdue').length,
+    due_today: reminders.filter((r) => r.bucket ==='due_today').length,
+    due_soon: reminders.filter((r) => r.bucket ==='due_soon').length,
   };
 
   const matches = (w: WorkItem, q: string) =>
-    (priority === 'all' || w.priority === priority) &&
-    (source === 'all' || w.source === source) &&
-    (q === '' ||
+    (priority ==='all' || w.priority === priority) &&
+    (source ==='all' || w.source === source) &&
+    (q ==='' ||
       w.title.toLowerCase().includes(q) ||
       w.detail.toLowerCase().includes(q) ||
       w.entity.label.toLowerCase().includes(q));
@@ -264,7 +264,7 @@ export function WorkWorkspace({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [everything, priority, source, query]
   );
-  const filtered = useMemo(() => filteredAll.filter((w) => w.status !== 'done'), [filteredAll]);
+  const filtered = useMemo(() => filteredAll.filter((w) => w.status !=='done'), [filteredAll]);
 
   const selected = useMemo(
     () => everything.find((w) => w.id === selectedId) ?? null,
@@ -292,7 +292,7 @@ export function WorkWorkspace({
     const d = daysBetween(today, w.dueDate);
     return d >= 0 && d <= 7;
   });
-  const critical = all.filter((w) => w.priority === 'critical');
+  const critical = all.filter((w) => w.priority ==='critical');
 
   /**
    * §SSOT S2/S3 — TWO SETS, LABELLED, so a count can never be read as its
@@ -300,7 +300,7 @@ export function WorkWorkspace({
    * tasks (the only items the work layer itself can resolve).
    */
   const recordQualified = all.filter((w) => w.derived).length;
-  const closedManually = everything.filter((w) => !w.derived && w.status === 'done').length;
+  const closedManually = everything.filter((w) => !w.derived && w.status ==='done').length;
 
   /**
    * §SSOT S5 — THE DECLARED NUMBERS, from the ONE counting owner.
@@ -314,80 +314,80 @@ export function WorkWorkspace({
 
   const metrics: MetricTileData[] = [
     {
-      id: 'work-attention',
+      id:'work-attention',
       label: WORK_COUNT_SETS.attention.label,
       value: String(counts.attention),
-      size: 'hero',
-      tone: critical.length > 0 ? 'danger' : 'success',
-      statusText: critical.length > 0 ? `${critical.length} critical` : 'No critical items',
+      size:'hero',
+      tone: critical.length > 0 ?'danger' :'success',
+      statusText: critical.length > 0 ?`${critical.length} critical`:'No critical items',
       context: WORK_COUNT_SETS.attention.definition,
-      domain: 'compliance',
+      domain:'compliance',
       onOpen: () => {
         setPriority('all');
         setSource('all');
         setQuery('');
         setView('list');
       },
-      testId: 'work-metric-attention',
-      valueTestId: 'work-metric-attention-value',
+      testId:'work-metric-attention',
+      valueTestId:'work-metric-attention-value',
     },
     {
-      id: 'work-overdue',
+      id:'work-overdue',
       label: WORK_COUNT_SETS.overdue.label,
       value: String(counts.overdue),
-      tone: counts.overdue > 0 ? 'danger' : 'success',
-      statusText: counts.overdue > 0 ? 'Past deadline' : 'Nothing overdue',
+      tone: counts.overdue > 0 ?'danger' :'success',
+      statusText: counts.overdue > 0 ?'Past deadline' :'Nothing overdue',
       context: WORK_COUNT_SETS.overdue.definition,
-      domain: 'logistics',
+      domain:'logistics',
       onOpen: () => setView('reminders'),
-      testId: 'work-metric-overdue',
-      valueTestId: 'work-metric-overdue-value',
+      testId:'work-metric-overdue',
+      valueTestId:'work-metric-overdue-value',
     },
     {
-      id: 'work-due-week',
-      label: 'Due this week',
+      id:'work-due-week',
+      label:'Due this week',
       value: String(dueThisWeek.length),
-      tone: dueThisWeek.length > 0 ? 'warning' : 'success',
-      statusText: dueThisWeek.length > 0 ? 'Inside 7 days' : 'Clear week',
-      context: 'Deadline inside the next 7 days',
-      domain: 'finance',
+      tone: dueThisWeek.length > 0 ?'warning' :'success',
+      statusText: dueThisWeek.length > 0 ?'Inside 7 days' :'Clear week',
+      context:'Deadline inside the next 7 days',
+      domain:'finance',
       onOpen: () => setView('board'),
-      testId: 'work-metric-due-week',
-      valueTestId: 'work-metric-due-week-value',
+      testId:'work-metric-due-week',
+      valueTestId:'work-metric-due-week-value',
     },
     {
-      id: 'work-reminders',
-      label: 'Reminders active',
+      id:'work-reminders',
+      label:'Reminders active',
       value: String(reminders.length),
-      tone: reminderBuckets.overdue > 0 ? 'danger' : reminders.length > 0 ? 'warning' : 'success',
+      tone: reminderBuckets.overdue > 0 ?'danger' : reminders.length > 0 ?'warning' :'success',
       statusText:
         reminderBuckets.overdue > 0
-          ? `${reminderBuckets.overdue} overdue`
+          ?`${reminderBuckets.overdue} overdue`
           : reminders.length > 0
-            ? 'Inside reminder window'
-            : 'Nothing to chase',
-      context: `Raised by the deterministic sweep (due-soon window ${REMINDER_DUE_SOON_DAYS} days)`,
-      domain: 'finance',
+            ?'Inside reminder window'
+            :'Nothing to chase',
+      context:`Raised by the deterministic sweep (due-soon window ${REMINDER_DUE_SOON_DAYS} days)`,
+      domain:'finance',
       onOpen: () => setView('reminders'),
-      testId: 'work-metric-reminders',
-      valueTestId: 'work-metric-reminders-value',
+      testId:'work-metric-reminders',
+      valueTestId:'work-metric-reminders-value',
     },
     {
-      id: 'work-open',
+      id:'work-open',
       label: WORK_COUNT_SETS.open.label,
       value: String(counts.open),
-      tone: 'info',
-      statusText: `${recordQualified} record-qualified · ${closedManually} resolved manually`,
+      tone:'info',
+      statusText:`${recordQualified} record-qualified · ${closedManually} resolved manually`,
       context: WORK_COUNT_SETS.open.definition,
-      domain: 'catalogue',
+      domain:'catalogue',
       onOpen: () => {
         setPriority('all');
         setSource('all');
         setQuery('');
         setView('list');
       },
-      testId: 'work-metric-open',
-      valueTestId: 'work-metric-open-value',
+      testId:'work-metric-open',
+      valueTestId:'work-metric-open-value',
     },
   ];
 
@@ -399,34 +399,34 @@ export function WorkWorkspace({
     status: {
       tone: PRIORITY_TONE[w.priority],
       label:
-        w.superAdminOnly && typeof w.rank === 'number'
-          ? `#${w.rank} · ${WORK_PRIORITY_LABELS[w.priority]}`
+        w.superAdminOnly && typeof w.rank ==='number'
+          ?`#${w.rank} · ${WORK_PRIORITY_LABELS[w.priority]}`
           : WORK_PRIORITY_LABELS[w.priority],
     },
     facts: [
-      { label: 'Due', value: w.dueDate ?? '—', emphasis: true },
-      { label: 'Owner', value: w.owner.replace(/^(brand|staff):/, '') },
+      { label:'Due', value: w.dueDate ??'—', emphasis: true },
+      { label:'Owner', value: w.owner.replace(/^(brand|staff):/,'') },
       /* §P3 — the founder console's rank and WHY travel with the item so the
          single action list shows the same declared arithmetic the retired
-         panel did (test id `work-why-<id>` for the browser contract). */
-      ...(w.superAdminOnly && typeof w.rank === 'number'
-        ? [{ label: 'Rank', value: `#${w.rank}`, emphasis: true }]
+         panel did (test id`work-why-<id>`for the browser contract). */
+      ...(w.superAdminOnly && typeof w.rank ==='number'
+        ? [{ label:'Rank', value:`#${w.rank}`, emphasis: true }]
         : []),
       ...(w.why
         ? [
             {
-              label: 'Why',
-              value: `score ${w.why.score} · ${w.why.factors
-                .map((f) => `${f.label} ${f.points}`)
-                .join(' + ')}`,
+              label:'Why',
+              value:`score ${w.why.score} · ${w.why.factors
+                .map((f) =>`${f.label} ${f.points}`)
+                .join(' +')}`,
             },
           ]
         : []),
     ],
     domain: PRIORITY_DOMAIN[w.priority],
     onOpen: () => setSelectedId(w.id),
-    actionLabel: 'Open',
-    testId: `work-row-${w.id}`,
+    actionLabel:'Open',
+    testId:`work-row-${w.id}`,
   }));
 
   const activity = useMemo(
@@ -437,10 +437,10 @@ export function WorkWorkspace({
         .slice(0, 12)
         .map(({ w, a }) => ({
           id: a.id,
-          title: `${a.action.replace(/_/g, ' ')} — ${w.title}`,
-          meta: `${a.actor} · ${a.detail}`,
+          title:`${a.action.replace(/_/g,'')} — ${w.title}`,
+          meta:`${a.actor} · ${a.detail}`,
           at: a.at,
-          tone: (a.action === 'resolved' ? 'success' : 'info') as StatusTone,
+          tone: (a.action ==='resolved' ?'success' :'info') as StatusTone,
           onOpen: () => setSelectedId(w.id),
         })),
     [everything]
@@ -458,7 +458,7 @@ export function WorkWorkspace({
               {all.length} open · {closedManually} resolved (manual tasks)
             </span>
             <span className="font-mono text-ds-label text-muted">
-              {reminders.length} reminder{reminders.length === 1 ? '' : 's'} active
+              {reminders.length} reminder{reminders.length === 1 ?'' :'s'} active
             </span>
             <span className="font-mono text-ds-label text-muted">As at {today}</span>
             {/*
@@ -500,12 +500,12 @@ export function WorkWorkspace({
             <SegmentedControl
               ariaLabel="Work view"
               active={view}
-              onSelect={(v) => setView(v as 'list' | 'board' | 'calendar' | 'reminders')}
+              onSelect={(v) => setView(v as'list' |'board' |'calendar' |'reminders')}
               items={[
-                { id: 'list', label: 'List', count: filtered.length },
-                { id: 'board', label: 'Kanban' },
-                { id: 'calendar', label: 'Calendar', count: overdue.length },
-                { id: 'reminders', label: 'Reminders', count: reminders.length },
+                { id:'list', label:'List', count: filtered.length },
+                { id:'board', label:'Kanban' },
+                { id:'calendar', label:'Calendar', count: overdue.length },
+                { id:'reminders', label:'Reminders', count: reminders.length },
               ]}
             />
             {/*
@@ -532,8 +532,8 @@ export function WorkWorkspace({
                 data-sweep-raised={sweep.raised.length}
                 data-sweep-duplicates={sweep.duplicatesSuppressed}
               >
-                sweep {sweep.sweptAt}: raised {sweep.raised.length} · suppressed{' '}
-                {sweep.duplicatesSuppressed} duplicate · {sweep.suppressedResolved} resolved ·{' '}
+                sweep {sweep.sweptAt}: raised {sweep.raised.length} · suppressed{''}
+                {sweep.duplicatesSuppressed} duplicate · {sweep.suppressedResolved} resolved ·{''}
                 {sweep.active} active
               </span>
             )}
@@ -548,9 +548,9 @@ export function WorkWorkspace({
             <select
               aria-label="Priority filter"
               value={priority}
-              onChange={(e) => setPriority(e.target.value as 'all' | WorkPriority)}
+              onChange={(e) => setPriority(e.target.value as'all' | WorkPriority)}
               data-testid="work-priority-filter"
-              className="cursor-pointer rounded-ds-sm border border-hairline bg-surface px-2 py-1.5 text-xs text-strong"
+              className="cursor-pointer border border-hairline bg-surface px-2 py-1.5 text-xs text-strong"
             >
               <option value="all">Priority: all</option>
               <option value="critical">Critical</option>
@@ -560,9 +560,9 @@ export function WorkWorkspace({
             <select
               aria-label="Source filter"
               value={source}
-              onChange={(e) => setSource(e.target.value as 'all' | WorkSource)}
+              onChange={(e) => setSource(e.target.value as'all' | WorkSource)}
               data-testid="work-source-filter"
-              className="cursor-pointer rounded-ds-sm border border-hairline bg-surface px-2 py-1.5 text-xs text-strong"
+              className="cursor-pointer border border-hairline bg-surface px-2 py-1.5 text-xs text-strong"
             >
               <option value="all">Source: all</option>
               {/*
@@ -582,23 +582,23 @@ export function WorkWorkspace({
             <SegmentedControl
               ariaLabel="Row density"
               active={density}
-              onSelect={(d) => setDensity(d as 'compact' | 'comfortable')}
+              onSelect={(d) => setDensity(d as'compact' |'comfortable')}
               items={[
-                { id: 'compact', label: 'Compact' },
-                { id: 'comfortable', label: 'Comfortable' },
+                { id:'compact', label:'Compact' },
+                { id:'comfortable', label:'Comfortable' },
               ]}
             />
           </div>
         }
       />
 
-      {/* §Sprint 2 — 4 + 2 so the reminder tile sits beside "Open work" without
+      {/* §Sprint 2 — 4 + 2 so the reminder tile sits beside"Open work" without
           leaving a ragged row in the band. */}
       <MetricBand items={metrics.slice(0, 4)} columns={4} />
       <MetricBand items={metrics.slice(4)} columns={2} />
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0 space-y-3" data-testid="work-primary" data-density={density}>
-          {view === 'list' && (
+          {view ==='list' && (
             <Queue
               rows={rows}
               density={density}
@@ -613,7 +613,7 @@ export function WorkWorkspace({
             />
           )}
 
-          {view === 'board' && (
+          {view ==='board' && (
             <KanbanBoard
               items={filteredAll}
               actor={actor}
@@ -622,7 +622,7 @@ export function WorkWorkspace({
             />
           )}
 
-          {view === 'calendar' && (
+          {view ==='calendar' && (
             <CalendarBoard
               entries={everything}
               month={month}
@@ -631,7 +631,7 @@ export function WorkWorkspace({
             />
           )}
 
-          {view === 'reminders' && (
+          {view ==='reminders' && (
             <ReminderList
               reminders={reminders}
               buckets={reminderBuckets}
@@ -646,12 +646,12 @@ export function WorkWorkspace({
           <ContextPanel title="Proactive reminders">
             <RecordFieldList
               fields={[
-                { label: 'Overdue', value: String(reminderBuckets.overdue) },
-                { label: 'Due today', value: String(reminderBuckets.due_today) },
-                { label: 'Due soon', value: String(reminderBuckets.due_soon) },
-                { label: 'Runner', value: 'On demand (deterministic)' },
-                { label: 'Due-soon window', value: `${REMINDER_DUE_SOON_DAYS} days` },
-                { label: 'Network calls', value: '0 (simulation only)' },
+                { label:'Overdue', value: String(reminderBuckets.overdue) },
+                { label:'Due today', value: String(reminderBuckets.due_today) },
+                { label:'Due soon', value: String(reminderBuckets.due_soon) },
+                { label:'Runner', value:'On demand (deterministic)' },
+                { label:'Due-soon window', value:`${REMINDER_DUE_SOON_DAYS} days`},
+                { label:'Network calls', value:'0 (simulation only)' },
               ]}
             />
             <p className="mt-2 text-ds-label leading-snug text-muted">
@@ -678,7 +678,7 @@ export function WorkWorkspace({
 
 /* ── KANBAN ────────────────────────────────────────────────────────────────── */
 
-const BOARD_COLUMNS: WorkStatus[] = ['open', 'in_progress', 'blocked', 'done'];
+const BOARD_COLUMNS: WorkStatus[] = ['open','in_progress','blocked','done'];
 
 function KanbanBoard({
   items,
@@ -702,7 +702,7 @@ function KanbanBoard({
             aria-label={`${WORK_STATUS_LABELS[status]} column`}
             data-testid={`work-column-${status}`}
             data-column-count={column.length}
-            className="flex min-h-[120px] flex-col overflow-hidden rounded-ds-lg border border-hairline bg-surface-raised"
+            className="flex min-h-[120px] flex-col overflow-hidden border border-hairline bg-surface-raised"
           >
             <header className="flex items-center justify-between gap-2 border-b border-hairline px-3 py-2">
               <span className="text-ds-micro font-semibold uppercase tracking-[0.14em] text-muted">
@@ -718,7 +718,7 @@ function KanbanBoard({
                 <li key={w.id} className="relative px-3 py-2.5" data-testid={`work-card-${w.id}`}>
                   <span
                     aria-hidden="true"
-                    className="absolute inset-y-2 left-0 w-[3px] rounded-full"
+                    className="absolute inset-y-2 left-0 w-[3px]"
                     style={{ backgroundColor: DOMAIN_COLOURS[PRIORITY_DOMAIN[w.priority]].solid }}
                   />
                   <div className="flex items-start justify-between gap-2">
@@ -737,28 +737,28 @@ function KanbanBoard({
                   </button>
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {/*
-                      §SSOT S3 — A RECORD-QUALIFIED CARD NEVER OFFERS "Resolve".
+                      §SSOT S3 — A RECORD-QUALIFIED CARD NEVER OFFERS"Resolve".
                       It offers the owning destination (the action that changes the
                       record) plus the operator's own annotation; the card leaves
                       this board when the record changes, not when a task is ticked.
                     */}
                     {w.derived ? (
                       <>
-                        {status !== 'in_progress' && (
+                        {status !=='in_progress' && (
                           <Button
                             variant="ghost"
                             className="text-ds-micro"
-                            onClick={() => setWorkItemStatus(w.id, 'in_progress', actor)}
+                            onClick={() => setWorkItemStatus(w.id,'in_progress', actor)}
                             data-testid={`work-progress-${w.id}`}
                           >
                             Start
                           </Button>
                         )}
-                        {status !== 'open' && (
+                        {status !=='open' && (
                           <Button
                             variant="ghost"
                             className="text-ds-micro"
-                            onClick={() => reopenWorkItem(w.id, actor, 'Cleared the operator mark from the kanban board')}
+                            onClick={() => reopenWorkItem(w.id, actor,'Cleared the operator mark from the kanban board')}
                             data-testid={`work-clear-${w.id}`}
                             title="Clear your own progress mark — the record is unchanged"
                           >
@@ -777,31 +777,31 @@ function KanbanBoard({
                       </>
                     ) : (
                       <>
-                        {status !== 'done' && status !== 'in_progress' && (
+                        {status !=='done' && status !=='in_progress' && (
                           <Button
                             variant="ghost"
                             className="text-ds-micro"
-                            onClick={() => setWorkItemStatus(w.id, 'in_progress', actor)}
+                            onClick={() => setWorkItemStatus(w.id,'in_progress', actor)}
                             data-testid={`work-progress-${w.id}`}
                           >
                             Start
                           </Button>
                         )}
-                        {status !== 'done' && (
+                        {status !=='done' && (
                           <Button
                             variant="ghost"
                             className="text-ds-micro"
-                            onClick={() => resolveWorkItem(w.id, actor, 'Resolved from the kanban board')}
+                            onClick={() => resolveWorkItem(w.id, actor,'Resolved from the kanban board')}
                             data-testid={`work-resolve-${w.id}`}
                           >
                             Resolve
                           </Button>
                         )}
-                        {status === 'done' && (
+                        {status ==='done' && (
                           <Button
                             variant="ghost"
                             className="text-ds-micro"
-                            onClick={() => reopenWorkItem(w.id, actor, 'Reopened from the kanban board')}
+                            onClick={() => reopenWorkItem(w.id, actor,'Reopened from the kanban board')}
                             data-testid={`work-reopen-${w.id}`}
                           >
                             Reopen
@@ -822,12 +822,12 @@ function KanbanBoard({
 
 /* ── REMINDERS (§Sprint 2 — the proactive reminder runner's output) ────────── */
 
-const BUCKET_ORDER: ReminderBucket[] = ['overdue', 'due_today', 'due_soon'];
+const BUCKET_ORDER: ReminderBucket[] = ['overdue','due_today','due_soon'];
 
 const BUCKET_TONE: Record<ReminderBucket, StatusTone> = {
-  overdue: 'danger',
-  due_today: 'warning',
-  due_soon: 'info',
+  overdue:'danger',
+  due_today:'warning',
+  due_soon:'info',
 };
 
 /**
@@ -848,7 +848,7 @@ function ReminderList({
 }) {
   return (
     <div
-      className="overflow-hidden rounded-ds-lg border border-hairline bg-surface-raised"
+      className="overflow-hidden border border-hairline bg-surface-raised"
       data-testid="work-reminders"
       data-reminder-count={reminders.length}
       data-reminder-overdue={buckets.overdue}
@@ -913,7 +913,7 @@ function ReminderList({
                   <Button
                     variant="ghost"
                     className="text-ds-micro"
-                    onClick={() => dismissReminder(r.id, actor, 'Dismissed from the reminder queue')}
+                    onClick={() => dismissReminder(r.id, actor,'Dismissed from the reminder queue')}
                     data-testid={`reminder-dismiss-${r.id}`}
                   >
                     Dismiss
@@ -956,7 +956,7 @@ function CalendarBoard({
         entity: w.entity,
         actionView: w.actionView,
         workItemId: w.id,
-        resolved: w.status === 'done',
+        resolved: w.status ==='done',
       }));
     return entriesByDate(inMonth);
   }, [entries, month]);
@@ -970,7 +970,7 @@ function CalendarBoard({
       data-testid="work-calendar"
       data-calendar-month={month}
       data-calendar-entries={monthTotal}
-      className="overflow-hidden rounded-ds-lg border border-hairline bg-surface-raised"
+      className="overflow-hidden border border-hairline bg-surface-raised"
     >
       <header className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline px-3 py-2">
         <div className="flex items-center gap-2">
@@ -1010,14 +1010,14 @@ function CalendarBoard({
               data-testid={`work-calendar-cell-${date}`}
               data-cell-count={day.length}
               className={
-                'min-h-[86px] border-b border-r border-hairline px-1.5 py-1.5 ' +
-                (isCurrentMonth ? '' : 'bg-tint opacity-50')
+                'min-h-[86px] border-b border-r border-hairline px-1.5 py-1.5' +
+                (isCurrentMonth ?'' :'bg-tint opacity-50')
               }
             >
               <span
                 className={
-                  'font-mono text-ds-micro ' +
-                  (date === today ? 'rounded-ds-sm bg-accent-500/25 px-1 text-accent-300' : 'text-faint')
+                  'font-mono text-ds-micro' +
+                  (date === today ?' bg-accent-500/25 px-1 text-accent-300' :'text-faint')
                 }
               >
                 {date.slice(8)}
@@ -1031,11 +1031,11 @@ function CalendarBoard({
                       title={`${e.title} — ${WORK_PRIORITY_LABELS[e.priority]}`}
                       data-testid={`work-calendar-entry-${e.workItemId}`}
                       className={
-                        'block w-full truncate rounded-ds-sm px-1 py-0.5 text-left text-ds-micro ' +
-                        (e.resolved ? 'text-faint line-through' : 'text-strong')
+                        'block w-full truncate px-1 py-0.5 text-left text-ds-micro' +
+                        (e.resolved ?'text-faint line-through' :'text-strong')
                       }
                       style={{
-                        borderLeft: `2px solid ${DOMAIN_COLOURS[PRIORITY_DOMAIN[e.priority]].solid}`,
+                        borderLeft:`2px solid ${DOMAIN_COLOURS[PRIORITY_DOMAIN[e.priority]].solid}`,
                       }}
                     >
                       {e.title}
@@ -1070,7 +1070,7 @@ export function NewTaskPanel({
   tenantId,
   actor,
 }: {
-  scope: 'admin' | 'brand';
+  scope:'admin' |'brand';
   tenantId?: string | null;
   actor: string;
 }) {
@@ -1096,14 +1096,14 @@ export function NewTaskPanel({
             value={dueDate}
             onChange={(e) => setDueDate(e.target.value)}
             data-testid="work-new-due"
-            className="flex-1 rounded-ds-sm border border-hairline bg-surface px-2 py-1.5 text-xs text-strong"
+            className="flex-1 border border-hairline bg-surface px-2 py-1.5 text-xs text-strong"
           />
           <select
             aria-label="Priority"
             value={priority}
             onChange={(e) => setPriority(e.target.value as WorkPriority)}
             data-testid="work-new-priority"
-            className="cursor-pointer rounded-ds-sm border border-hairline bg-surface px-2 py-1.5 text-xs text-strong"
+            className="cursor-pointer border border-hairline bg-surface px-2 py-1.5 text-xs text-strong"
           >
             <option value="normal">Normal</option>
             <option value="high">High</option>
@@ -1121,7 +1121,7 @@ export function NewTaskPanel({
                 title,
                 dueDate: dueDate || null,
                 priority,
-                tenantId: scope === 'brand' ? tenantId ?? null : null,
+                tenantId: scope ==='brand' ? tenantId ?? null : null,
               },
               actor
             );
@@ -1165,8 +1165,8 @@ function WorkRecordDrawer({
     <RecordDrawer
       open={item !== null}
       onClose={onClose}
-      title={item?.title ?? ''}
-      subtitle={item ? `${WORK_SOURCE_LABELS[item.source]} · ${item.entity.label}` : undefined}
+      title={item?.title ??''}
+      subtitle={item ?`${WORK_SOURCE_LABELS[item.source]} · ${item.entity.label}`: undefined}
       testId="work-record-drawer"
       footer={
         item && (
@@ -1187,34 +1187,34 @@ function WorkRecordDrawer({
                 >
                   {openLabel}
                 </Button>
-                {item.status !== 'in_progress' && (
+                {item.status !=='in_progress' && (
                   <Button
                     variant="ghost"
                     className="text-ds-label"
                     data-testid="work-drawer-start"
-                    onClick={() => setWorkItemStatus(item.id, 'in_progress', actor)}
+                    onClick={() => setWorkItemStatus(item.id,'in_progress', actor)}
                     title="Writes a note on THIS work record saying you have started it. It does not change the order, the deadline or anything on the record itself."
                   >
                     Mark in progress
                   </Button>
                 )}
-                {item.status !== 'blocked' && (
+                {item.status !=='blocked' && (
                   <Button
                     variant="ghost"
                     className="text-ds-label"
                     data-testid="work-drawer-block"
-                    onClick={() => setWorkItemStatus(item.id, 'blocked', actor)}
+                    onClick={() => setWorkItemStatus(item.id,'blocked', actor)}
                     title="Writes a note on THIS work record saying you cannot proceed. It does not stop the order, the deadline or the work."
                   >
                     Mark blocked
                   </Button>
                 )}
-                {item.status !== 'open' && (
+                {item.status !=='open' && (
                   <Button
                     variant="ghost"
                     className="text-ds-label"
                     data-testid="work-drawer-clear-mark"
-                    onClick={() => reopenWorkItem(item.id, actor, 'Cleared the operator mark from the work record')}
+                    onClick={() => reopenWorkItem(item.id, actor,'Cleared the operator mark from the work record')}
                     title="Removes your note and returns this item to Open."
                   >
                     Clear mark
@@ -1233,22 +1233,22 @@ function WorkRecordDrawer({
                   data-testid="work-drawer-actions-explainer"
                 >
                   <span className="text-muted">{openLabel}</span> takes you to the record where this is
-                  actually settled — this item closes by doing THAT work, not by ticking a box here.{' '}
-                  <span className="text-muted">Mark in progress</span> and{' '}
+                  actually settled — this item closes by doing THAT work, not by ticking a box here.{''}
+                  <span className="text-muted">Mark in progress</span> and{''}
                   <span className="text-muted">Mark blocked</span> only write a note on this list for you and
                   your colleagues; they change nothing on the order.
                 </p>
               </>
             ) : (
               <>
-                {item.status !== 'done' && (
+                {item.status !=='done' && (
                   <>
                     <Button
                       variant="primary"
                       className="text-ds-label"
                       data-testid="work-drawer-resolve"
                       onClick={() => {
-                        resolveWorkItem(item.id, actor, 'Resolved from the work record');
+                        resolveWorkItem(item.id, actor,'Resolved from the work record');
                         // The work is done: return the operator to the queue rather
                         // than leaving a resolved record open.
                         onClose();
@@ -1256,12 +1256,12 @@ function WorkRecordDrawer({
                     >
                       Resolve
                     </Button>
-                    {item.status !== 'in_progress' && (
+                    {item.status !=='in_progress' && (
                       <Button
                         variant="ghost"
                         className="text-ds-label"
                         data-testid="work-drawer-start"
-                        onClick={() => setWorkItemStatus(item.id, 'in_progress', actor)}
+                        onClick={() => setWorkItemStatus(item.id,'in_progress', actor)}
                         title="Writes a note on THIS work record saying you have started it. It does not change the record itself."
                       >
                         Mark in progress
@@ -1269,19 +1269,19 @@ function WorkRecordDrawer({
                     )}
                   </>
                 )}
-                {item.status === 'done' && (
+                {item.status ==='done' && (
                   <Button
                     variant="ghost"
                     className="text-ds-label"
                     data-testid="work-drawer-reopen"
-                    onClick={() => reopenWorkItem(item.id, actor, 'Reopened from the work record')}
+                    onClick={() => reopenWorkItem(item.id, actor,'Reopened from the work record')}
                   >
                     Reopen
                   </Button>
                 )}
               </>
             )}
-            {item.entity.type !== 'none' && !item.derived && (
+            {item.entity.type !=='none' && !item.derived && (
               <Button
                 variant="ghost"
                 className="text-ds-label"
@@ -1308,22 +1308,22 @@ function WorkRecordDrawer({
         <div className="space-y-4">
           <RecordFieldList
             fields={[
-              { label: 'Source', value: <SourceBadge source={item.source} /> },
-              { label: 'Priority', value: WORK_PRIORITY_LABELS[item.priority] },
-              ...(typeof item.rank === 'number'
-                ? [{ label: 'Founder rank', value: `#${item.rank}` }]
+              { label:'Source', value: <SourceBadge source={item.source} /> },
+              { label:'Priority', value: WORK_PRIORITY_LABELS[item.priority] },
+              ...(typeof item.rank ==='number'
+                ? [{ label:'Founder rank', value:`#${item.rank}`}]
                 : []),
-              { label: 'Status', value: WORK_STATUS_LABELS[item.status] },
+              { label:'Status', value: WORK_STATUS_LABELS[item.status] },
               /*
                 §SSOT S2/S3 — the operator's OWN mark is shown as an annotation, and
                 a record-qualified item names the action that closes it, so nobody
-                reads "Open" as "nobody is looking at this" or hunts for a way to
+                reads"Open" as"nobody is looking at this" or hunts for a way to
                 tick the record off.
               */
               ...(item.derived
                 ? [
                     {
-                      label: 'Closed by',
+                      label:'Closed by',
                       value: (
                         <span data-testid="work-drawer-closing">{describeWorkClosing(item.source)}</span>
                       ),
@@ -1333,17 +1333,17 @@ function WorkRecordDrawer({
               ...(item.annotation
                 ? [
                     {
-                      label: 'Your mark',
-                      value: `${WORK_STATUS_LABELS[item.annotation.status]} · ${item.annotation.actor} · ${item.annotation.at.slice(0, 10)}`,
+                      label:'Your mark',
+                      value:`${WORK_STATUS_LABELS[item.annotation.status]} · ${item.annotation.actor} · ${item.annotation.at.slice(0, 10)}`,
                     },
                   ]
                 : []),
-              { label: 'Owner', value: item.owner },
-              { label: 'Due', value: item.dueDate ? `${item.dueDate} · ${dueLabel(item.dueDate)}` : 'No deadline' },
-              { label: 'Entity', value: `${item.entity.type.replace(/_/g, ' ')} · ${item.entity.label}` },
-              { label: 'Tenant', value: item.tenantId ? brandLabel(item.tenantId) : 'Platform-wide' },
-              ...(item.navTab ? [{ label: 'Opens tab', value: item.navTab }] : []),
-              { label: 'Work id', value: <span className="font-mono text-ds-label">{item.id}</span> },
+              { label:'Owner', value: item.owner },
+              { label:'Due', value: item.dueDate ?`${item.dueDate} · ${dueLabel(item.dueDate)}`:'No deadline' },
+              { label:'Entity', value:`${item.entity.type.replace(/_/g,'')} · ${item.entity.label}`},
+              { label:'Tenant', value: item.tenantId ? brandLabel(item.tenantId) :'Platform-wide' },
+              ...(item.navTab ? [{ label:'Opens tab', value: item.navTab }] : []),
+              { label:'Work id', value: <span className="font-mono text-ds-label">{item.id}</span> },
             ]}
           />
           <p className="text-ds-label leading-snug text-muted">{item.detail}</p>
@@ -1381,10 +1381,10 @@ function WorkRecordDrawer({
             <ActivityFeed
               entries={item.activity.map((a) => ({
                 id: a.id,
-                title: a.action.replace(/_/g, ' '),
-                meta: `${a.actor} · ${a.detail}`,
+                title: a.action.replace(/_/g,''),
+                meta:`${a.actor} · ${a.detail}`,
                 at: a.at,
-                tone: (a.action === 'resolved' ? 'success' : 'info') as StatusTone,
+                tone: (a.action ==='resolved' ?'success' :'info') as StatusTone,
               }))}
               empty={<p className="text-ds-label text-faint">No activity recorded yet.</p>}
             />

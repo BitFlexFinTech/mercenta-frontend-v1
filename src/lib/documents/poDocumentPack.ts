@@ -31,27 +31,27 @@
  *   not on the record yet is `ready: false` with the reason. A document the
  *   platform cannot honestly produce is never shown as if it existed.
  */
-import type { AsnDetail } from '@/data/api';
-import type { ChannelInstruction, Product, PurchaseOrder, ShippingLane } from '@/types';
-import { destinationLabelForPo } from '@/config/destinationFc';
-import { DESTINATION_NOT_DECLARED } from '@/config/logisticsGeo';
-import { resolveShippingLane } from '@/lib/shipping/carrierRouting';
-import { generateCustomsDocBundle } from '@/lib/customsDocs';
-import { SSCC_GS1_PREFIX, SSCC_PLACEHOLDER_NOTICE, ssccForCarton } from './sscc';
-import { ASN_PALLET_PROFILE } from '@/config/shipping';
+import type { AsnDetail } from'@/data/api';
+import type { ChannelInstruction, Product, PurchaseOrder, ShippingLane } from'@/types';
+import { destinationLabelForPo } from'@/config/destinationFc';
+import { DESTINATION_NOT_DECLARED } from'@/config/logisticsGeo';
+import { resolveShippingLane } from'@/lib/shipping/carrierRouting';
+import { generateCustomsDocBundle } from'@/lib/customsDocs';
+import { SSCC_GS1_PREFIX, SSCC_PLACEHOLDER_NOTICE, ssccForCarton } from'./sscc';
+import { ASN_PALLET_PROFILE } from'@/config/shipping';
 
 export type PoDocumentKind =
-  | 'sscc_carton_labels'
-  | 'carrier_label'
-  | 'freight_waybill'
-  | 'packing_list_delivery_note'
-  | 'asn_sheet'
-  | 'customs_commercial_invoice'
-  | 'customs_packing_list'
-  | 'customs_ukca_declaration';
+  |'sscc_carton_labels'
+  |'carrier_label'
+  |'freight_waybill'
+  |'packing_list_delivery_note'
+  |'asn_sheet'
+  |'customs_commercial_invoice'
+  |'customs_packing_list'
+  |'customs_ukca_declaration';
 
 /** How a document is presented. The Hub dispatches on this — never on its title. */
-export type PoDocumentRenderer = 'inline_html' | 'carrier_label_dialog' | 'waybill_dialog';
+export type PoDocumentRenderer ='inline_html' |'carrier_label_dialog' |'waybill_dialog';
 
 export interface PoDocumentField {
   label: string;
@@ -84,7 +84,7 @@ export interface PoDocument {
   /** Why the document exists — rendered to the operator, not decorative. */
   purpose: string;
   /** The lane scope it applies to. */
-  laneScope: 'all_lanes' | 'international';
+  laneScope:'all_lanes' |'international';
   applicable: boolean;
   notApplicableReason?: string;
   ready: boolean;
@@ -127,10 +127,10 @@ export interface PoCarrierReference {
 
 function escapeHtml(value: string): string {
   return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
 }
 
 /**
@@ -142,7 +142,7 @@ function escapeHtml(value: string): string {
  * duplicated — only the presentation wrapper.
  */
 function printableShell(title: string, reference: string, body: string): string {
-  return `<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(title)} — ${escapeHtml(reference)}</title></head>
+  return`<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(title)} — ${escapeHtml(reference)}</title></head>
   <body style="font-family:Georgia,serif;max-width:760px;margin:32px auto;color:#0C1219">
     <h1 style="font-size:20px">${escapeHtml(title)}</h1>
     <p style="font-size:12px;color:#555">Reference ${escapeHtml(reference)}</p>
@@ -152,7 +152,7 @@ function printableShell(title: string, reference: string, body: string): string 
 }
 
 function fieldTable(fields: PoDocumentField[]): string {
-  return `<table cellpadding="3">${fields
+  return`<table cellpadding="3">${fields
     .map(
       (f) =>
         `<tr><td><strong>${escapeHtml(f.label)}</strong></td><td>${escapeHtml(f.value)}</td></tr>`
@@ -185,7 +185,7 @@ export function cartonIdentifiersFor(
       quantity: carton.quantity,
       sscc: ssccForCarton(poNumber, cartonNumber),
       weightKg: carton.weightKg,
-      dimensions: `${carton.lengthCm}×${carton.widthCm}×${carton.heightCm} cm`,
+      dimensions:`${carton.lengthCm}×${carton.widthCm}×${carton.heightCm} cm`,
       ...(pallet ? { pallet: pallet.pallet, palletSscc: pallet.sscc } : {}),
     };
   });
@@ -203,7 +203,7 @@ function ssccLabelsDocument(
   const ready = cartons.length > 0;
   const labels = cartons
     .map(
-      (carton) => `
+      (carton) =>`
       <div style="border:1px solid #0C1219;padding:12px;margin:10px 0">
         <div style="font-size:11px;text-transform:uppercase;letter-spacing:.08em">Carton label — SSCC</div>
         <div style="font-size:16px;font-weight:bold">${escapeHtml(brandName)} · ${escapeHtml(poNumber)}</div>
@@ -212,8 +212,8 @@ function ssccLabelsDocument(
         <div style="font-size:12px">Ship to: ${escapeHtml(destinationLabel)}</div>
         ${
           carton.pallet
-            ? `<div style="font-size:12px">Pallet ${carton.pallet}${carton.palletSscc ? ` · ${carton.palletSscc}` : ''}</div>`
-            : ''
+            ?`<div style="font-size:12px">Pallet ${carton.pallet}${carton.palletSscc ?`· ${carton.palletSscc}`:''}</div>`
+            :''
         }
         <div style="font-family:monospace;font-size:18px;letter-spacing:.12em;margin-top:8px">${carton.sscc}</div>
         <div style="font-size:10px;color:#7a1f1f">${escapeHtml(SSCC_GS1_PREFIX.placeholderLabel)}</div>
@@ -231,15 +231,15 @@ function ssccLabelsDocument(
    */
   const palletSection =
     pallets && pallets.length > 0
-      ? `
+      ?`
     <h2 style="font-size:15px;margin-top:28px">Pallet structure — label per pallet</h2>
     ${pallets
       .map(
-        (pallet) => `
+        (pallet) =>`
       <div style="border:1px solid #0C1219;padding:12px;margin:10px 0">
         <div style="font-size:11px;text-transform:uppercase;letter-spacing:.08em">Pallet label — SSCC</div>
         <div style="font-size:16px;font-weight:bold">${escapeHtml(brandName)} · ${escapeHtml(poNumber)}</div>
-        <div style="font-size:12px">Pallet ${pallet.pallet} of ${pallet.of} · cartons ${pallet.cartons.join(', ')} · ${pallet.weightKg} kg</div>
+        <div style="font-size:12px">Pallet ${pallet.pallet} of ${pallet.of} · cartons ${pallet.cartons.join(',')} · ${pallet.weightKg} kg</div>
         <div style="font-size:12px">Ship to: ${escapeHtml(destinationLabel)}</div>
         <div style="font-family:monospace;font-size:18px;letter-spacing:.12em;margin-top:8px">${pallet.sscc}</div>
         <div style="font-size:10px;color:#7a1f1f">${escapeHtml(SSCC_GS1_PREFIX.placeholderLabel)}</div>
@@ -247,14 +247,14 @@ function ssccLabelsDocument(
       )
       .join('\n')}
     <p style="font-size:11px;color:#555">${escapeHtml(ASN_PALLET_PROFILE.basis)}</p>`
-      : '';
+      :'';
 
   return {
-    kind: 'sscc_carton_labels',
-    title: 'SSCC carton labels',
+    kind:'sscc_carton_labels',
+    title:'SSCC carton labels',
     purpose:
       'One GS1 SSCC-18 container identifier per carton, and — where the ASN carries a pallet structure — one per pallet, which the ASN declares to the retail channel. Print one label per carton and per pallet and apply them before dispatch.',
-    laneScope: 'all_lanes',
+    laneScope:'all_lanes',
     applicable: true,
     ready,
     ...(ready
@@ -265,12 +265,12 @@ function ssccLabelsDocument(
         }),
     simulated: true,
     placeholderNotice: SSCC_PLACEHOLDER_NOTICE,
-    renderer: 'inline_html',
+    renderer:'inline_html',
     fields: [
-      { label: 'Cartons', value: String(cartons.length) },
-      { label: 'Pallets', value: String(pallets?.length ?? 0) },
-      { label: 'SSCC prefix status', value: 'unassigned placeholder (not a licensed GS1 prefix)' },
-      { label: 'Ship to', value: destinationLabel },
+      { label:'Cartons', value: String(cartons.length) },
+      { label:'Pallets', value: String(pallets?.length ?? 0) },
+      { label:'SSCC prefix status', value:'unassigned placeholder (not a licensed GS1 prefix)' },
+      { label:'Ship to', value: destinationLabel },
     ],
     ...(ready
       ? {
@@ -289,11 +289,11 @@ function carrierLabelDocument(
 ): PoDocument {
   const ready = !!carrier?.carrier;
   return {
-    kind: 'carrier_label',
-    title: 'Carrier shipping label',
+    kind:'carrier_label',
+    title:'Carrier shipping label',
     purpose:
       'The carriage label for the consignment, addressed to the fulfilment centre the purchase order declares.',
-    laneScope: 'all_lanes',
+    laneScope:'all_lanes',
     applicable: true,
     ready,
     ...(ready
@@ -303,11 +303,11 @@ function carrierLabelDocument(
             'No carrier is recorded on this consignment yet — the label follows the carrier booking.',
         }),
     simulated: true,
-    renderer: 'carrier_label_dialog',
+    renderer:'carrier_label_dialog',
     fields: [
-      { label: 'Carrier', value: carrier?.carrier ?? '—' },
-      { label: 'Tracking number', value: carrier?.trackingNumber ?? '—' },
-      { label: 'Ship to', value: destinationLabel },
+      { label:'Carrier', value: carrier?.carrier ??'—' },
+      { label:'Tracking number', value: carrier?.trackingNumber ??'—' },
+      { label:'Ship to', value: destinationLabel },
     ],
   };
 }
@@ -319,11 +319,11 @@ function waybillDocument(
 ): PoDocument {
   const ready = !!carrier?.waybill;
   return {
-    kind: 'freight_waybill',
-    title: 'Freight waybill',
+    kind:'freight_waybill',
+    title:'Freight waybill',
     purpose:
       'The consignment document that travels with the freight. It exists once the carrier has booked the consignment.',
-    laneScope: 'all_lanes',
+    laneScope:'all_lanes',
     applicable: true,
     ready,
     ...(ready
@@ -333,12 +333,12 @@ function waybillDocument(
             'No waybill is booked on this consignment yet — the waybill is issued by the carrier booking, never invented here.',
         }),
     simulated: true,
-    renderer: 'waybill_dialog',
+    renderer:'waybill_dialog',
     fields: [
-      { label: 'Waybill', value: carrier?.waybill ?? '—' },
-      { label: 'Carrier', value: carrier?.carrier ?? '—' },
-      { label: 'Purchase order', value: poNumber },
-      { label: 'Ship to', value: destinationLabel },
+      { label:'Waybill', value: carrier?.waybill ??'—' },
+      { label:'Carrier', value: carrier?.carrier ??'—' },
+      { label:'Purchase order', value: poNumber },
+      { label:'Ship to', value: destinationLabel },
     ],
   };
 }
@@ -374,7 +374,7 @@ function packingLines(
     const bySku = new Map<string, PackingLine>();
     for (const carton of cartons) {
       const existing = bySku.get(carton.sku);
-      const dimensions = `${carton.lengthCm}×${carton.widthCm}×${carton.heightCm} cm`;
+      const dimensions =`${carton.lengthCm}×${carton.widthCm}×${carton.heightCm} cm`;
       if (existing) {
         existing.units += carton.quantity;
         existing.cartons += 1;
@@ -387,26 +387,26 @@ function packingLines(
           cartons: 1,
           weightKg: carton.weightKg,
           dimensions,
-          basis: 'ASN carton structure filed by Mercenta',
+          basis:'ASN carton structure filed by Mercenta',
         });
       }
     }
-    return { lines: [...bySku.values()], basis: 'ASN carton structure filed by Mercenta' };
+    return { lines: [...bySku.values()], basis:'ASN carton structure filed by Mercenta' };
   }
 
   return {
     lines: po.lineItems
-      .filter((li) => li.ackStatus !== 'rejected')
+      .filter((li) => li.ackStatus !=='rejected')
       .map((li) => ({
         sku: li.sku,
         description: li.productName,
         units: li.acknowledgedQty ?? li.quantity,
         cartons: 0,
         weightKg: 0,
-        dimensions: '—',
-        basis: 'acknowledged PO volumes (no ASN carton structure on the record yet)',
+        dimensions:'—',
+        basis:'acknowledged PO volumes (no ASN carton structure on the record yet)',
       })),
-    basis: 'acknowledged PO volumes (no ASN carton structure on the record yet)',
+    basis:'acknowledged PO volumes (no ASN carton structure on the record yet)',
   };
 }
 
@@ -420,17 +420,17 @@ function packingListDocument(
   const { lines, basis } = packingLines(po, cartons);
   const rows = lines
     .map(
-      (line) => `<tr>
+      (line) =>`<tr>
         <td>${escapeHtml(line.sku)}</td><td>${escapeHtml(line.description)}</td>
         <td style="text-align:right">${line.units}</td>
-        <td style="text-align:right">${line.cartons || '—'}</td>
-        <td style="text-align:right">${line.weightKg ? `${line.weightKg} kg` : '—'}</td>
+        <td style="text-align:right">${line.cartons ||'—'}</td>
+        <td style="text-align:right">${line.weightKg ?`${line.weightKg} kg`:'—'}</td>
         <td>${escapeHtml(line.dimensions)}</td>
       </tr>`
     )
     .join('\n');
 
-  const body = `
+  const body =`
     <p>Packing list and delivery note for purchase order ${escapeHtml(po.poNumber)}.</p>
     <p style="font-size:12px">Consignment basis: ${escapeHtml(basis)}.</p>
     <table width="100%" cellpadding="4" style="border-collapse:collapse">
@@ -443,36 +443,36 @@ function packingListDocument(
     </table>
     <h2 style="font-size:15px;margin-top:24px">Delivery note</h2>
     ${fieldTable([
-      { label: 'Supplier (brand)', value: brandName },
-      { label: 'Delivery note', value: `DN-${po.poNumber}` },
-      { label: 'Deliver to (destination FC)', value: destinationLabel },
-      { label: 'Cartons', value: String(cartons.length || '—') },
+      { label:'Supplier (brand)', value: brandName },
+      { label:'Delivery note', value:`DN-${po.poNumber}`},
+      { label:'Deliver to (destination FC)', value: destinationLabel },
+      { label:'Cartons', value: String(cartons.length ||'—') },
       /** §BATCH 2n (`AV-016`) — the pallet structure the ASN declares. */
-      { label: 'Pallets', value: String(pallets?.length ?? 0) },
+      { label:'Pallets', value: String(pallets?.length ?? 0) },
     ])}
     <p style="font-size:12px;margin-top:16px">
-      Received by: ______________________  Date: ____________  Signature: ______________________
+      Received by: ______________________ Date: ____________ Signature: ______________________
     </p>`;
 
   return {
-    kind: 'packing_list_delivery_note',
-    title: 'Packing list & delivery note',
+    kind:'packing_list_delivery_note',
+    title:'Packing list & delivery note',
     purpose:
       'The carton-by-carton contents of the consignment, with the delivery note the destination signs on receipt.',
-    laneScope: 'all_lanes',
+    laneScope:'all_lanes',
     applicable: true,
     ready: lines.length > 0,
     ...(lines.length > 0
       ? {}
-      : { notReadyReason: 'The purchase order carries no acknowledged line to pack.' }),
+      : { notReadyReason:'The purchase order carries no acknowledged line to pack.' }),
     simulated: true,
-    renderer: 'inline_html',
+    renderer:'inline_html',
     fields: [
-      { label: 'Lines', value: String(lines.length) },
-      { label: 'Cartons', value: String(cartons.length) },
+      { label:'Lines', value: String(lines.length) },
+      { label:'Cartons', value: String(cartons.length) },
       /** §BATCH 2n (`AV-016`) — the pallet structure the ASN declares. */
-      { label: 'Pallets', value: String(pallets?.length ?? 0) },
-      { label: 'Basis', value: basis },
+      { label:'Pallets', value: String(pallets?.length ?? 0) },
+      { label:'Basis', value: basis },
     ],
     ...(lines.length > 0
       ? { html: printableShell('Packing list & delivery note', po.poNumber, body) }
@@ -495,19 +495,19 @@ function asnSheetDocument(
   const units = asn?.cartons.reduce((total, carton) => total + carton.quantity, 0) ?? 0;
 
   const fields: PoDocumentField[] = [
-    { label: 'Purchase order', value: po.poNumber },
-    { label: 'ASN reference', value: outcome?.asn?.reference ?? '—' },
-    { label: 'Filed with the channel', value: filed ? 'Yes' : 'No' },
-    { label: 'Channel call', value: mode ? `${mode}${mode === 'mock' ? ' (no live call)' : ''}` : '—' },
-    { label: 'Ship date', value: asn?.shipDate ?? '—' },
-    { label: 'Carrier', value: asn?.carrier ?? '—' },
-    { label: 'Cartons', value: String(asn?.cartons.length ?? 0) },
-    { label: 'Units', value: String(units) },
-    { label: 'SSCC identifiers', value: String(identifiers.length) },
-    { label: 'Pallets', value: String(asn?.pallets?.length ?? 0) },
-    { label: 'Destination FC', value: destinationLabel },
-    ...(asn?.lotNumber ? [{ label: 'Lot number', value: asn.lotNumber }] : []),
-    ...(asn?.expiryDate ? [{ label: 'Expiry date', value: asn.expiryDate }] : []),
+    { label:'Purchase order', value: po.poNumber },
+    { label:'ASN reference', value: outcome?.asn?.reference ??'—' },
+    { label:'Filed with the channel', value: filed ?'Yes' :'No' },
+    { label:'Channel call', value: mode ?`${mode}${mode ==='mock' ?' (no live call)' :''}`:'—' },
+    { label:'Ship date', value: asn?.shipDate ??'—' },
+    { label:'Carrier', value: asn?.carrier ??'—' },
+    { label:'Cartons', value: String(asn?.cartons.length ?? 0) },
+    { label:'Units', value: String(units) },
+    { label:'SSCC identifiers', value: String(identifiers.length) },
+    { label:'Pallets', value: String(asn?.pallets?.length ?? 0) },
+    { label:'Destination FC', value: destinationLabel },
+    ...(asn?.lotNumber ? [{ label:'Lot number', value: asn.lotNumber }] : []),
+    ...(asn?.expiryDate ? [{ label:'Expiry date', value: asn.expiryDate }] : []),
   ];
 
   /**
@@ -519,14 +519,14 @@ function asnSheetDocument(
   const palletRows = (asn?.pallets ?? [])
     .map(
       (pallet) =>
-        `<tr><td>${pallet.pallet} of ${pallet.of}</td><td>${pallet.cartons.join(', ')}</td>` +
-        `<td style="text-align:right">${pallet.weightKg} kg</td>` +
+        `<tr><td>${pallet.pallet} of ${pallet.of}</td><td>${pallet.cartons.join(',')}</td>`+
+        `<td style="text-align:right">${pallet.weightKg} kg</td>`+
         `<td style="font-family:monospace">${pallet.sscc}</td></tr>`
     )
     .join('\n');
   const palletSection =
     (asn?.pallets?.length ?? 0) > 0
-      ? `
+      ?`
     <h2 style="font-size:15px;margin-top:24px">Pallet structure</h2>
     <table width="100%" cellpadding="4" style="border-collapse:collapse">
       <thead><tr><th align="left">Pallet</th><th align="left">Cartons</th>
@@ -534,9 +534,9 @@ function asnSheetDocument(
       <tbody>${palletRows}</tbody>
     </table>
     <p style="font-size:11px;color:#555">${escapeHtml(ASN_PALLET_PROFILE.basis)}</p>`
-      : '';
+      :'';
 
-  const body = `
+  const body =`
     <p>Advance Shipment Notice filed by Mercenta for purchase order ${escapeHtml(po.poNumber)}.</p>
     ${fieldTable(fields)}
     <h2 style="font-size:15px;margin-top:24px">Carton structure</h2>
@@ -558,11 +558,11 @@ function asnSheetDocument(
     </p>`;
 
   return {
-    kind: 'asn_sheet',
-    title: 'ASN sheet',
+    kind:'asn_sheet',
+    title:'ASN sheet',
     purpose:
       'The record of the Advance Shipment Notice Mercenta filed with the retail channel, with the carton structure and SSCC identifiers it declared.',
-    laneScope: 'all_lanes',
+    laneScope:'all_lanes',
     applicable: true,
     ready: filed,
     ...(filed
@@ -573,7 +573,7 @@ function asnSheetDocument(
             'The ASN has not been filed on this purchase order yet — Mercenta files it automatically on acceptance.',
         }),
     simulated: true,
-    renderer: 'inline_html',
+    renderer:'inline_html',
     fields,
     html: printableShell('ASN sheet', po.poNumber, body),
   };
@@ -582,9 +582,9 @@ function asnSheetDocument(
 /* ── 6. customs documents (INTERNATIONAL LANES ONLY — delegated owner) ─────── */
 
 const CUSTOMS_KIND_BY_TYPE: Record<string, PoDocumentKind> = {
-  commercial_invoice: 'customs_commercial_invoice',
-  packing_list: 'customs_packing_list',
-  ukca_declaration: 'customs_ukca_declaration',
+  commercial_invoice:'customs_commercial_invoice',
+  packing_list:'customs_packing_list',
+  ukca_declaration:'customs_ukca_declaration',
 };
 
 function customsDocuments(
@@ -593,15 +593,15 @@ function customsDocuments(
   products: Product[],
   lane: ShippingLane
 ): PoDocument[] {
-  const applicable = lane === 'international';
+  const applicable = lane ==='international';
   const bundle = generateCustomsDocBundle({ po, brandName, products });
 
   return bundle.map((doc) => ({
-    kind: CUSTOMS_KIND_BY_TYPE[doc.type] ?? 'customs_commercial_invoice',
+    kind: CUSTOMS_KIND_BY_TYPE[doc.type] ??'customs_commercial_invoice',
     title: doc.title,
     purpose:
       'Customs documentation for an international lane, auto-generated and pre-filled for review. Mercenta is the Importer of Record.',
-    laneScope: 'international' as const,
+    laneScope:'international' as const,
     applicable,
     ...(applicable
       ? {}
@@ -611,7 +611,7 @@ function customsDocuments(
         }),
     ready: applicable,
     simulated: false,
-    renderer: 'inline_html' as const,
+    renderer:'inline_html' as const,
     fields: doc.preFilled,
     ...(applicable ? { html: doc.html } : {}),
   }));
@@ -674,11 +674,11 @@ export function buildPoDocumentPack(input: {
        * here would silently stop matching if that value changed.
        */
       destinationLabel === DESTINATION_NOT_DECLARED
-        ? 'This purchase order declares no ship-to party, so no document can name a destination — nothing is substituted.'
-        : `Every document names the destination fulfilment centre the purchase order declares: ${destinationLabel}.`,
-      lane === 'international'
-        ? 'International lane — customs documentation is included.'
-        : 'UK domestic lane — customs documentation does not apply and is not produced.',
+        ?'This purchase order declares no ship-to party, so no document can name a destination — nothing is substituted.'
+        :`Every document names the destination fulfilment centre the purchase order declares: ${destinationLabel}.`,
+      lane ==='international'
+        ?'International lane — customs documentation is included.'
+        :'UK domestic lane — customs documentation does not apply and is not produced.',
     ],
   };
 }
@@ -693,7 +693,7 @@ export function buildPoDocumentPack(input: {
  * and not yet shipped is therefore still inside that job window.
  */
 export function documentsAwaitingDownload(po: PurchaseOrder): boolean {
-  return po.status === 'accepted' || po.status === 'ready_to_fulfil';
+  return po.status ==='accepted' || po.status ==='ready_to_fulfil';
 }
 
 /* ── THE PACK AS A FILE (P1-fix, owner decision D3 = print AND download) ───── */
@@ -705,20 +705,20 @@ export function documentsAwaitingDownload(po: PurchaseOrder): boolean {
  */
 export function poDocumentFileStem(value: string): string {
   const stem = value
-    .replace(/[^A-Za-z0-9._-]+/g, '-')
-    .replace(/\.{2,}/g, '-')
-    .replace(/^[.-]+|[.-]+$/g, '');
-  return stem || 'document';
+    .replace(/[^A-Za-z0-9._-]+/g,'-')
+    .replace(/\.{2,}/g,'-')
+    .replace(/^[.-]+|[.-]+$/g,'');
+  return stem ||'document';
 }
 
 /** The filename ONE document downloads as (e.g. `PO-9002-packing_list_delivery_note.html`). */
 export function poDocumentFileName(doc: PoDocument, poNumber: string): string {
-  return `${poDocumentFileStem(poNumber)}-${poDocumentFileStem(doc.kind)}.html`;
+  return`${poDocumentFileStem(poNumber)}-${poDocumentFileStem(doc.kind)}.html`;
 }
 
 /** The filename the WHOLE pack downloads as. */
 export function poDocumentPackFileName(pack: PoDocumentPack): string {
-  return `${poDocumentFileStem(pack.poNumber)}-document-pack.html`;
+  return`${poDocumentFileStem(pack.poNumber)}-document-pack.html`;
 }
 
 /**
@@ -733,18 +733,18 @@ export function renderPoDocumentPackHtml(pack: PoDocumentPack): string {
   const sections = pack.documents
     .map((doc) => {
       if (doc.applicable && doc.ready && doc.html) {
-        return `<section style="page-break-after:always">${doc.html}</section>`;
+        return`<section style="page-break-after:always">${doc.html}</section>`;
       }
       const why =
-        doc.notApplicableReason ?? doc.notReadyReason ?? 'No printable content is on the record yet.';
-      return `<section style="page-break-after:always">
+        doc.notApplicableReason ?? doc.notReadyReason ??'No printable content is on the record yet.';
+      return`<section style="page-break-after:always">
         <h2 style="font-size:16px">${escapeHtml(doc.title)} — not included</h2>
         <p style="color:#555">${escapeHtml(why)}</p>
       </section>`;
     })
     .join('\n');
 
-  return `<!doctype html><html><head><meta charset="utf-8">
+  return`<!doctype html><html><head><meta charset="utf-8">
   <title>${escapeHtml(pack.poNumber)} — document pack</title></head>
   <body style="font-family:Georgia,serif;max-width:760px;margin:32px auto;color:#0C1219">
     <h1 style="font-size:20px">${escapeHtml(pack.poNumber)} — document pack</h1>
@@ -752,7 +752,7 @@ export function renderPoDocumentPackHtml(pack: PoDocumentPack): string {
       ${escapeHtml(pack.brandName)} · destination ${escapeHtml(pack.destinationLabel)} ·
       ${pack.readyCount}/${pack.applicableCount} documents ready · generated ${escapeHtml(pack.generatedAt)}
     </p>
-    ${pack.notices.map((notice) => `<p style="font-size:12px;color:#555">${escapeHtml(notice)}</p>`).join('\n')}
+    ${pack.notices.map((notice) =>`<p style="font-size:12px;color:#555">${escapeHtml(notice)}</p>`).join('\n')}
     <hr/>
     ${sections}
   </body></html>`;

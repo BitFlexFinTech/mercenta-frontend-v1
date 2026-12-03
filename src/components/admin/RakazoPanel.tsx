@@ -3,7 +3,7 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import { Bot, ExternalLink, RefreshCw, AlertTriangle } from 'lucide-react';
 import { cn } from '@/utils/cn';
 
-type LoadState = 'loading' | 'loaded' | 'error';
+type LoadState ='loading' |'loaded' |'error';
 
 const RAKAZO_URL =
   (typeof import.meta !== 'undefined' &&
@@ -71,7 +71,7 @@ return (
           <h2 className="text-lg font-semibold text-strong">Rakazo Bot Dashboard</h2>
           <span
             className={cn(
-              'inline-block w-2.5 h-2.5 rounded-full',
+              'inline-block w-2.5 h-2.5',
               loadState === 'loaded'
                 ? 'bg-emerald-500'
                 : loadState === 'loading'
@@ -91,7 +91,7 @@ return (
         <div className="flex items-center gap-2">
           <button
             onClick={openInNewTab}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-ds-sm text-xs font-medium
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium
                        bg-tint hover:bg-tint/[0.1] text-strong hover:text-strong
                        transition-colors"
           >
@@ -100,7 +100,7 @@ return (
           </button>
           <button
             onClick={handleRefresh}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-ds-sm text-xs font-medium
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium
                        bg-tint hover:bg-tint/[0.1] text-strong hover:text-strong
                        transition-colors"
           >
@@ -113,7 +113,7 @@ return (
       {/* ── Iframe (or error fallback) ──────────────────────────── */}
       <div className="flex-1 relative min-h-[300px]">
         {loadState === 'loading' && (
-          <div className="absolute inset-0 flex items-center justify-center bg-surface-overlay/50 rounded-ds-md z-10">
+          <div className="absolute inset-0 flex items-center justify-center bg-surface-overlay/50 z-10">
             <div className="flex flex-col items-center gap-3">
               <RefreshCw className="w-8 h-8 text-state-success animate-spin" />
               <span className="text-sm text-muted">Connecting to Rakazo droplet…</span>
@@ -123,21 +123,21 @@ return (
 
         {loadState === 'error' ? (
           <div className="absolute inset-0 flex items-center justify-center">
-            <div className="flex flex-col items-center gap-4 p-8 rounded-ds-lg border border-state-danger/20 bg-red-500/5 max-w-md text-center">
+            <div className="flex flex-col items-center gap-4 p-8 border border-state-danger/20 bg-red-500/5 max-w-md text-center">
               <AlertTriangle className="w-10 h-10 text-state-danger" />
               <div>
                 <h3 className="text-base font-semibold text-state-danger mb-1">
                   Unable to reach Rakazo droplet
                 </h3>
                 <p className="text-sm text-muted">
-                  The bot dashboard at <code className="text-xs bg-surface-hover px-1.5 py-0.5 rounded-ds-sm">{RAKAZO_URL}</code>{' '}
+                  The bot dashboard at <code className="text-xs bg-surface-hover px-1.5 py-0.5">{RAKAZO_URL}</code>{''}
                   did not respond within {TIMEOUT_MS / 1000} seconds.
                 </p>
               </div>
               <div className="flex items-center gap-3">
                 <button
                   onClick={openInNewTab}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-ds-sm text-sm font-medium
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium
                              bg-tint hover:bg-tint/[0.1] text-strong hover:text-strong
                              transition-colors"
                 >
@@ -146,7 +146,7 @@ return (
                 </button>
                 <button
                   onClick={retry}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-ds-sm text-sm font-medium
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium
                              bg-state-success/10 hover:bg-emerald-500/20 text-state-success hover:text-state-success
                              transition-colors"
                 >
@@ -166,7 +166,7 @@ return (
             title="Rakazo Bot Dashboard"
             allowFullScreen
             onLoad={handleLoad}
-            className="rounded-ds-md"
+            className=""
           />
         )}
       </div>

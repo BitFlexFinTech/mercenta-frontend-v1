@@ -44,20 +44,20 @@ import type {
   InvoiceTermDays,
   PurchaseOrder,
   ReceivingStatus,
-} from '@/types';
-import type { AcquisitionActor } from '@/lib/acquisition/outreachLifecycle';
-import { evaluateCatalogReadiness } from '@/lib/catalog/catalogLifecycle';
+} from'@/types';
+import type { AcquisitionActor } from'@/lib/acquisition/outreachLifecycle';
+import { evaluateCatalogReadiness } from'@/lib/catalog/catalogLifecycle';
 import {
   acknowledgePurchaseOrder,
   createShipmentForPO,
   createSimulatedPurchaseOrder,
   fetchPurchaseOrder,
-} from '@/data/api';
-import { createPersistenceMirror, getDomainRepository } from '@/data/domainRepository';
-import * as store from '@/data/demoStore';
-import { findOrCreateTicketForBrand } from '@/lib/helpdesk/ticketStore';
-import { notifyCanonicalStoreChange } from '@/lib/domain/canonicalSignal';
-import { getChannelInstructionForPO, markChannelInstructionActioned } from './channelInstructions';
+} from'@/data/api';
+import { createPersistenceMirror, getDomainRepository } from'@/data/domainRepository';
+import * as store from'@/data/demoStore';
+import { findOrCreateTicketForBrand } from'@/lib/helpdesk/ticketStore';
+import { notifyCanonicalStoreChange } from'@/lib/domain/canonicalSignal';
+import { getChannelInstructionForPO, markChannelInstructionActioned } from'./channelInstructions';
 /**
  * §BATCH 2d (`AV-008` / `AV-023`) — the invoice bills the price the acknowledgement
  * recorded, from the rule's ONE owner (`invoicePriceMatch.ts`). Before this the writer
@@ -65,29 +65,29 @@ import { getChannelInstructionForPO, markChannelInstructionActioned } from './ch
  * the channel had accepted — the exact divergence the channel's payment system compares
  * (`AV-023`) and that the acknowledgement's own warning told the platform to avoid.
  */
-import { acknowledgedUnitPriceFor } from './invoicePriceMatch';
+import { acknowledgedUnitPriceFor } from'./invoicePriceMatch';
 /** §P13 / S7 — the acknowledgement obligation family has ONE owner (the config). */
-import { PO_ACK_STATUSES_WITH_OBLIGATION } from '@/config/purchaseOrders';
-import { beginProxyProcessing } from './proxyProcessor';
+import { PO_ACK_STATUSES_WITH_OBLIGATION } from'@/config/purchaseOrders';
+import { beginProxyProcessing } from'./proxyProcessor';
 import {
   INVOICE_TERM_CHOICES,
   INVOICE_TERM_DAYS,
   invoiceDueDate,
   isInvoiceTermDays,
-} from './invoiceTerms';
+} from'./invoiceTerms';
 import {
   invoiceAmountIsValid,
   invoiceCannotBeCancelled,
   invoiceIdForOrdinal,
   nextInvoiceNumber,
-} from './invoiceRegistry';
-import { invoiceReceiptGate, RECEIVING_STATUS_LABELS, summariseReceiving } from './receivingStatus';
-import type { ReceivingSummary } from './receivingStatus';
+} from'./invoiceRegistry';
+import { invoiceReceiptGate, RECEIVING_STATUS_LABELS, summariseReceiving } from'./receivingStatus';
+import type { ReceivingSummary } from'./receivingStatus';
 import {
   applyChannelReceivingReading as applyChannelReceivingReadingOwner,
   type ChannelReceivingApplyResult,
   type ChannelReceivingReading,
-} from './channelReceivingSync';
+} from'./channelReceivingSync';
 /**
  * §S9 — THE RECEIPT → INVOICE AUTOMATION. The RECEIPT is its trigger; the owner
  * below holds the decision, the terms it carries and the refusals that stop it,
@@ -97,8 +97,8 @@ import {
 import {
   applyReceiptInvoiceAutomation,
   RECEIPT_INVOICE_AUTOMATION_ACTOR_ID,
-} from './receiptInvoiceAutomation';
-import type { ReceiptInvoiceAutomationOutcome } from './receiptInvoiceAutomation';
+} from'./receiptInvoiceAutomation';
+import type { ReceiptInvoiceAutomationOutcome } from'./receiptInvoiceAutomation';
 
 /**
  * The actor performing an operational commerce action. Extends the acquisition
@@ -114,10 +114,10 @@ export type CommerceResult<T> =
   | { ok: true; value: T }
   | { ok: false; error: string; reasons?: string[] };
 
-const FORBIDDEN = 'FORBIDDEN — the acting account is view-only.';
-const CROSS_TENANT = 'CROSS_TENANT — that operational record belongs to another tenant.';
-const NOT_FOUND = 'NOT_FOUND — no such operational record.';
-const NOT_ELIGIBLE = 'NOT_ELIGIBLE — the product has not completed the catalog lifecycle.';
+const FORBIDDEN ='FORBIDDEN — the acting account is view-only.';
+const CROSS_TENANT ='CROSS_TENANT — that operational record belongs to another tenant.';
+const NOT_FOUND ='NOT_FOUND — no such operational record.';
+const NOT_ELIGIBLE ='NOT_ELIGIBLE — the product has not completed the catalog lifecycle.';
 
 /** The ONLY mode reachable in this environment. Positively identified. */
 const SIMULATION = store.COMMERCE_SIMULATION_MODE;
@@ -146,7 +146,7 @@ export async function flushCommercePersistence(): Promise<void> {
 }
 
 /** The truthful mode of the operational commerce simulation. */
-export function commerceMode(): 'simulation' | 'live' {
+export function commerceMode():'simulation' |'live' {
   return SIMULATION;
 }
 
@@ -251,7 +251,7 @@ export async function evaluateCommerceEligibility(
   }
   if (!submission) {
     reasons.push('The product has no catalog submission — submit it before commerce.');
-  } else if (submission.status === 'rejected') {
+  } else if (submission.status ==='rejected') {
     reasons.push('The latest catalog submission was REJECTED — resubmit and pass before commerce.');
   }
 
@@ -298,7 +298,7 @@ export async function createCommercePurchaseOrder(
   const product = store.findCatalogProduct(brandId, sku);
   if (!product) return { ok: false, error: NOT_FOUND };
   if (!Number.isFinite(quantity) || quantity < 1) {
-    return { ok: false, error: 'INVALID_QUANTITY — a purchase order needs at least 1 unit.' };
+    return { ok: false, error:'INVALID_QUANTITY — a purchase order needs at least 1 unit.' };
   }
 
   const result = createSimulatedPurchaseOrder(
@@ -323,9 +323,9 @@ export async function createCommercePurchaseOrder(
   if (result.created) {
     recordStep({
       brandId,
-      type: 'po_created',
+      type:'po_created',
       status: po.status,
-      detail: `SIMULATED PO ${po.poNumber} created for ${sku} — ${Math.floor(quantity)} unit(s), GBP ${po.poValue.toFixed(2)}. No email sent; no live provider contacted.`,
+      detail:`SIMULATED PO ${po.poNumber} created for ${sku} — ${Math.floor(quantity)} unit(s), GBP ${po.poValue.toFixed(2)}. No email sent; no live provider contacted.`,
       actorId: actor.staffId,
       purchaseOrderId: po.id,
     });
@@ -356,7 +356,7 @@ export function acknowledgeCommercePurchaseOrder(
   if (!po) return { ok: false, error: NOT_FOUND };
   if (crossTenant(actor, po.brandId)) return { ok: false, error: CROSS_TENANT };
   if (po.acknowledgedAt) {
-    return { ok: false, error: 'ALREADY_ACKNOWLEDGED — duplicate acknowledgement refused.' };
+    return { ok: false, error:'ALREADY_ACKNOWLEDGED — duplicate acknowledgement refused.' };
   }
   /**
    * §P13 / S7 — the obligation family has ONE owner: the SAME config array the
@@ -367,13 +367,13 @@ export function acknowledgeCommercePurchaseOrder(
   if (!PO_ACK_STATUSES_WITH_OBLIGATION.includes(po.status)) {
     return {
       ok: false,
-      error: `ILLEGAL_TRANSITION — a PO in "${po.status}" cannot be acknowledged.`,
+      error:`ILLEGAL_TRANSITION — a PO in"${po.status}" cannot be acknowledged.`,
     };
   }
 
   const lineAcks = po.lineItems.map((l) => ({
     sku: l.sku,
-    ackStatus: 'accepted' as const,
+    ackStatus:'accepted' as const,
     acknowledgedQty: l.quantity,
   }));
   const res = acknowledgePurchaseOrder(
@@ -381,15 +381,15 @@ export function acknowledgeCommercePurchaseOrder(
     lineAcks,
     actor.tenantId ? undefined : actor.staffId
   );
-  if (!res.ok) return { ok: false, error: res.error ?? 'ACKNOWLEDGEMENT_FAILED' };
+  if (!res.ok) return { ok: false, error: res.error ??'ACKNOWLEDGEMENT_FAILED' };
 
   const updated = stampSimulation(fetchPurchaseOrder(poId) ?? po);
   mirrorPo(updated);
   recordStep({
     brandId: updated.brandId,
-    type: 'po_acknowledged',
+    type:'po_acknowledged',
     status: updated.status,
-    detail: `SIMULATED PO ${updated.poNumber} acknowledged — ${updated.lineItems.length} line(s) accepted`,
+    detail:`SIMULATED PO ${updated.poNumber} acknowledged — ${updated.lineItems.length} line(s) accepted`,
     actorId: actor.staffId,
     purchaseOrderId: updated.id,
   });
@@ -398,9 +398,9 @@ export function acknowledgeCommercePurchaseOrder(
   if (res.instructionId) {
     recordStep({
       brandId: updated.brandId,
-      type: 'po_acknowledged',
+      type:'po_acknowledged',
       status: updated.status,
-      detail: `SIMULATED INSTRUCTION ${res.instructionId} issued to Mercenta for PO ${updated.poNumber} — Mercenta performs the channel acknowledgement, the routing request and the ASN filing.`,
+      detail:`SIMULATED INSTRUCTION ${res.instructionId} issued to Mercenta for PO ${updated.poNumber} — Mercenta performs the channel acknowledgement, the routing request and the ASN filing.`,
       actorId: actor.staffId,
       purchaseOrderId: updated.id,
     });
@@ -429,18 +429,18 @@ export function acknowledgeCommercePurchaseOrder(
 export function fulfilCommercePurchaseOrder(
   poId: string,
   actor: CommerceActor,
-  carrier = 'dhl'
+  carrier ='dhl'
 ): CommerceResult<{ po: PurchaseOrder; shipmentId: string }> {
   if (!actor.canMutate) return forbidden();
   const po = fetchPurchaseOrder(poId);
   if (!po) return { ok: false, error: NOT_FOUND };
   if (crossTenant(actor, po.brandId)) return { ok: false, error: CROSS_TENANT };
-  if (po.status !== 'accepted' && po.status !== 'ready_to_fulfil') {
-    return { ok: false, error: `ILLEGAL_TRANSITION — a PO in "${po.status}" cannot be fulfilled.` };
+  if (po.status !=='accepted' && po.status !=='ready_to_fulfil') {
+    return { ok: false, error:`ILLEGAL_TRANSITION — a PO in"${po.status}" cannot be fulfilled.`};
   }
 
   const cartons = po.lineItems
-    .filter((l) => l.ackStatus !== 'rejected')
+    .filter((l) => l.ackStatus !=='rejected')
     .map((l) => ({
       sku: l.sku,
       quantity: l.acknowledgedQty ?? l.quantity,
@@ -450,7 +450,7 @@ export function fulfilCommercePurchaseOrder(
       heightCm: 30,
     }));
   if (cartons.length === 0) {
-    return { ok: false, error: 'NOTHING_TO_SHIP — this PO has no accepted lines.' };
+    return { ok: false, error:'NOTHING_TO_SHIP — this PO has no accepted lines.' };
   }
 
   const res = createShipmentForPO(
@@ -464,31 +464,31 @@ export function fulfilCommercePurchaseOrder(
        * ASN. These are SIMULATED values for a SIMULATED shipment — never real
        * warehouse or manufacturing data.
        */
-      lotNumber: `SIM-LOT-${po.poNumber}`,
+      lotNumber:`SIM-LOT-${po.poNumber}`,
       expiryDate: new Date(Date.now() + 548 * 864e5).toISOString().slice(0, 10),
     },
     actor.tenantId ? undefined : actor.staffId
   );
   if (!res.ok || !res.shipmentId) {
-    return { ok: false, error: res.error ?? 'FULFILMENT_FAILED' };
+    return { ok: false, error: res.error ??'FULFILMENT_FAILED' };
   }
 
-  const shipped = stampSimulation(store.setPurchaseOrderStatus(poId, 'shipped') ?? po);
+  const shipped = stampSimulation(store.setPurchaseOrderStatus(poId,'shipped') ?? po);
   mirrorPo(shipped);
   recordStep({
     brandId: shipped.brandId,
-    type: 'po_fulfilment_started',
+    type:'po_fulfilment_started',
     status: shipped.status,
-    detail: `SIMULATED shipment ${res.shipmentId} created for PO ${shipped.poNumber} via ${carrier}`,
+    detail:`SIMULATED shipment ${res.shipmentId} created for PO ${shipped.poNumber} via ${carrier}`,
     actorId: actor.staffId,
     purchaseOrderId: shipped.id,
     shipmentId: res.shipmentId,
   });
   recordStep({
     brandId: shipped.brandId,
-    type: 'shipment_advanced',
-    status: 'factory_intake',
-    detail: `SIMULATED shipment ${res.shipmentId} at factory intake`,
+    type:'shipment_advanced',
+    status:'factory_intake',
+    detail:`SIMULATED shipment ${res.shipmentId} at factory intake`,
     actorId: actor.staffId,
     purchaseOrderId: shipped.id,
     shipmentId: res.shipmentId,
@@ -498,17 +498,17 @@ export function fulfilCommercePurchaseOrder(
    * §P4 — record Mercenta's action on the brand's instruction, so the canonical
    * record shows the ASN was filed by MERCENTA (not by the brand).
    */
-  const instruction = getChannelInstructionForPO(poId, 'po_acknowledgement');
-  if (instruction && instruction.state === 'pending_mercenta_action') {
+  const instruction = getChannelInstructionForPO(poId,'po_acknowledgement');
+  if (instruction && instruction.state ==='pending_mercenta_action') {
     markChannelInstructionActioned(instruction.id, {
       actionedAt: new Date().toISOString(),
       routingRequest: {
         raised: true,
         carrier,
-        channelArrangesCarrier: po.freightTerm === 'collect',
-        reference: `RR-${po.poNumber}`,
+        channelArrangesCarrier: po.freightTerm ==='collect',
+        reference:`RR-${po.poNumber}`,
       },
-      asn: { filed: true, shipmentId: res.shipmentId, reference: `${carrier.slice(0, 2).toUpperCase()}-${po.poNumber}` },
+      asn: { filed: true, shipmentId: res.shipmentId, reference:`${carrier.slice(0, 2).toUpperCase()}-${po.poNumber}`},
     });
   }
   return { ok: true, value: { po: shipped, shipmentId: res.shipmentId } };
@@ -547,7 +547,7 @@ export function advanceCommerceShipment(
   if (index < 0 || index >= FREIGHT_TRACK.length - 1) {
     return {
       ok: false,
-      error: `ILLEGAL_TRANSITION — the shipment is already at "${shipment.status}".`,
+      error:`ILLEGAL_TRANSITION — the shipment is already at"${shipment.status}".`,
     };
   }
   const previous = shipment.status;
@@ -559,9 +559,9 @@ export function advanceCommerceShipment(
     .find((a) => a.shipmentId === shipmentId)?.purchaseOrderId;
   recordStep({
     brandId: shipment.brandId,
-    type: 'shipment_advanced',
+    type:'shipment_advanced',
     status: next,
-    detail: `SIMULATED shipment ${shipmentId}: ${previous} → ${next}`,
+    detail:`SIMULATED shipment ${shipmentId}: ${previous} → ${next}`,
     actorId: actor.staffId,
     purchaseOrderId: linkedPo,
     shipmentId,
@@ -621,15 +621,15 @@ export function receiveCommercePurchaseOrder(
   const po = fetchPurchaseOrder(poId);
   if (!po) return { ok: false, error: NOT_FOUND };
   if (crossTenant(actor, po.brandId)) return { ok: false, error: CROSS_TENANT };
-  if (po.status !== 'shipped' && po.status !== 'ready_to_fulfil' && po.status !== 'accepted') {
-    return { ok: false, error: `ILLEGAL_TRANSITION — a PO in "${po.status}" cannot be received.` };
+  if (po.status !=='shipped' && po.status !=='ready_to_fulfil' && po.status !=='accepted') {
+    return { ok: false, error:`ILLEGAL_TRANSITION — a PO in"${po.status}" cannot be received.`};
   }
 
   const received: Record<string, number> =
     receivedBySku ??
     Object.fromEntries(
       po.lineItems
-        .filter((l) => l.ackStatus !== 'rejected')
+        .filter((l) => l.ackStatus !=='rejected')
         .map((l) => [l.sku, l.acknowledgedQty ?? l.quantity] as const)
     );
 
@@ -637,7 +637,7 @@ export function receiveCommercePurchaseOrder(
   if (!reconciliation) return { ok: false, error: NOT_FOUND };
 
   const delivered = stampSimulation(
-    store.setPurchaseOrderStatus(poId, 'delivered') ?? reconciliation.po
+    store.setPurchaseOrderStatus(poId,'delivered') ?? reconciliation.po
   );
   mirrorPo(delivered);
   /**
@@ -650,12 +650,12 @@ export function receiveCommercePurchaseOrder(
   const receiving = summariseReceiving(delivered);
   recordStep({
     brandId: delivered.brandId,
-    type: 'po_received',
+    type:'po_received',
     status: delivered.status,
     detail:
       reconciliation.shortfalls.length === 0
-        ? `SIMULATED receiving complete for ${delivered.poNumber} — received matches acknowledged · receiving status ${RECEIVING_STATUS_LABELS[receiving.status]} (${receiving.receivedUnits}/${receiving.confirmedUnits} units)`
-        : `SIMULATED receiving logged ${reconciliation.shortfalls.length} shortfall line(s) on ${delivered.poNumber} · receiving status ${RECEIVING_STATUS_LABELS[receiving.status]} (${receiving.receivedUnits}/${receiving.confirmedUnits} units)`,
+        ?`SIMULATED receiving complete for ${delivered.poNumber} — received matches acknowledged · receiving status ${RECEIVING_STATUS_LABELS[receiving.status]} (${receiving.receivedUnits}/${receiving.confirmedUnits} units)`
+        :`SIMULATED receiving logged ${reconciliation.shortfalls.length} shortfall line(s) on ${delivered.poNumber} · receiving status ${RECEIVING_STATUS_LABELS[receiving.status]} (${receiving.receivedUnits}/${receiving.confirmedUnits} units)`,
     actorId: actor.staffId,
     purchaseOrderId: delivered.id,
   });
@@ -667,9 +667,9 @@ export function receiveCommercePurchaseOrder(
     deduction.simulated = true;
     recordStep({
       brandId: delivered.brandId,
-      type: 'exception_raised',
+      type:'exception_raised',
       status: deduction.status,
-      detail: `SIMULATED shortage exception ${deduction.id} raised by receiving: ${deduction.reason}`,
+      detail:`SIMULATED shortage exception ${deduction.id} raised by receiving: ${deduction.reason}`,
       actorId: actor.staffId,
       purchaseOrderId: delivered.id,
       deductionId: deduction.id,
@@ -698,7 +698,7 @@ export function receiveCommercePurchaseOrder(
         const issued = issueCommerceInvoice(
           invoicePoId,
           { staffId: RECEIPT_INVOICE_AUTOMATION_ACTOR_ID, canMutate: true },
-          { termDays, automatedBy: { triggerActorId, trigger: 'receipt' } }
+          { termDays, automatedBy: { triggerActorId, trigger:'receipt' } }
         );
         if (!issued.ok) return { ok: false, error: issued.error };
         return { ok: true, invoice: issued.value };
@@ -710,13 +710,13 @@ export function receiveCommercePurchaseOrder(
    * the refusal is recorded on the SAME canonical activity trail and audit log, so
    * a broken money chain is visible rather than implied.
    */
-  if (invoiceAutomation.action === 'refused') {
+  if (invoiceAutomation.action ==='refused') {
     recordStep({
       brandId: delivered.brandId,
-      type: 'invoice_automation_refused',
+      type:'invoice_automation_refused',
       status: invoiceAutomation.code,
       detail:
-        `SIMULATED invoice NOT raised automatically on receipt of ${delivered.poNumber} — ${invoiceAutomation.reason} ` +
+        `SIMULATED invoice NOT raised automatically on receipt of ${delivered.poNumber} — ${invoiceAutomation.reason}`+
         `The receipt stands; the invoice is raised manually once the cause is corrected.`,
       actorId: actor.staffId,
       purchaseOrderId: delivered.id,
@@ -827,12 +827,12 @@ export function issueCommerceInvoice(
   if (crossTenant(actor, po.brandId)) return { ok: false, error: CROSS_TENANT };
 
   const existing = store.getCommerceInvoiceForPo(poId);
-  if (existing && existing.status !== 'cancelled') return { ok: true, value: existing };
+  if (existing && existing.status !=='cancelled') return { ok: true, value: existing };
 
-  if (po.status !== 'delivered') {
+  if (po.status !=='delivered') {
     return {
       ok: false,
-      error: `ILLEGAL_TRANSITION — an invoice requires a DELIVERED PO (currently "${po.status}").`,
+      error:`ILLEGAL_TRANSITION — an invoice requires a DELIVERED PO (currently"${po.status}").`,
     };
   }
 
@@ -845,12 +845,12 @@ export function issueCommerceInvoice(
   if (!isInvoiceTermDays(termDays)) {
     return {
       ok: false,
-      error: `INVOICE_TERM_RULE — "${String(options.termDays)}" is not a declared term; Mercenta offers ${INVOICE_TERM_CHOICES.join('/')} days on an invoice (programme decision 2).`,
+      error:`INVOICE_TERM_RULE —"${String(options.termDays)}" is not a declared term; Mercenta offers ${INVOICE_TERM_CHOICES.join('/')} days on an invoice (programme decision 2).`,
     };
   }
 
   const goodsLines = po.lineItems
-    .filter((l) => l.ackStatus !== 'rejected')
+    .filter((l) => l.ackStatus !=='rejected')
     .map((l) => {
       const qty = l.receivedQty ?? l.acknowledgedQty ?? l.quantity;
       /**
@@ -861,7 +861,7 @@ export function issueCommerceInvoice(
        */
       const unitPrice = acknowledgedUnitPriceFor(l);
       return {
-        description: `${l.sku} — ${qty} × £${unitPrice.toFixed(2)} received on ${po.poNumber}`,
+        description:`${l.sku} — ${qty} × £${unitPrice.toFixed(2)} received on ${po.poNumber}`,
         amountGbp: round2(qty * unitPrice),
       };
     });
@@ -870,7 +870,7 @@ export function issueCommerceInvoice(
     ...(po.commissionAmount > 0
       ? [
           {
-            description: `Distribution commission on ${po.poNumber} (${(po.commissionRate * 100).toFixed(1)}%)`,
+            description:`Distribution commission on ${po.poNumber} (${(po.commissionRate * 100).toFixed(1)}%)`,
             amountGbp: round2(po.commissionAmount),
           },
         ]
@@ -883,7 +883,7 @@ export function issueCommerceInvoice(
   if (!invoiceAmountIsValid(subtotalGbp)) {
     return {
       ok: false,
-      error: `INVOICE_ZERO_VALUE — a zero-value invoice fails validation and was not issued (AV-022). The received quantity on ${po.poNumber} totals GBP 0.00.`,
+      error:`INVOICE_ZERO_VALUE — a zero-value invoice fails validation and was not issued (AV-022). The received quantity on ${po.poNumber} totals GBP 0.00.`,
     };
   }
 
@@ -900,9 +900,9 @@ export function issueCommerceInvoice(
     number,
     lines,
     subtotalGbp,
-    status: 'issued',
+    status:'issued',
     termDays,
-    currency: 'GBP',
+    currency:'GBP',
     mode: SIMULATION,
     simulated: true,
     issuedAt: new Date().toISOString(),
@@ -930,7 +930,7 @@ export function issueCommerceInvoice(
   );
   recordStep({
     brandId: invoice.brandId,
-    type: 'invoice_issued',
+    type:'invoice_issued',
     status: invoice.status,
     /**
      * §S9 — the AUTOMATIC path says so, and names the human whose receipt
@@ -938,12 +938,12 @@ export function issueCommerceInvoice(
      * issued the invoice by hand.
      */
     detail:
-      `SIMULATED invoice ${invoice.number} issued for ${po.poNumber} — GBP ${invoice.subtotalGbp.toFixed(2)} · ` +
-      `${termDays}-day terms (${receipt.reason}) · derived due ${invoiceDueDate(invoice)}. No accounting provider contacted.` +
+      `SIMULATED invoice ${invoice.number} issued for ${po.poNumber} — GBP ${invoice.subtotalGbp.toFixed(2)} ·`+
+      `${termDays}-day terms (${receipt.reason}) · derived due ${invoiceDueDate(invoice)}. No accounting provider contacted.`+
       (options.automatedBy
-        ? ` Raised AUTOMATICALLY by ${RECEIPT_INVOICE_AUTOMATION_ACTOR_ID} ` +
+        ?`Raised AUTOMATICALLY by ${RECEIPT_INVOICE_AUTOMATION_ACTOR_ID}`+
           `(${options.automatedBy.trigger} by ${options.automatedBy.triggerActorId}).`
-        : ''),
+        :''),
     actorId: actor.staffId,
     purchaseOrderId: po.id,
     invoiceId: invoice.id,
@@ -985,20 +985,20 @@ export function cancelCommerceInvoice(
   if (invoiceCannotBeCancelled(invoice)) {
     return {
       ok: false,
-      error: `INVOICE_NOT_CANCELLABLE — only an ISSUED invoice can be cancelled (this one is "${invoice.status}").`,
+      error:`INVOICE_NOT_CANCELLABLE — only an ISSUED invoice can be cancelled (this one is"${invoice.status}").`,
     };
   }
   if (store.getCommercePaymentsForInvoice(invoice.id).length > 0) {
     return {
       ok: false,
-      error: `INVOICE_NOT_CANCELLABLE — invoice ${invoice.number} has a settled payment; a paid invoice is corrected on the ledger, never cancelled.`,
+      error:`INVOICE_NOT_CANCELLABLE — invoice ${invoice.number} has a settled payment; a paid invoice is corrected on the ledger, never cancelled.`,
     };
   }
 
   const at = new Date().toISOString();
   const updated =
     store.updateCommerceInvoice(invoice.id, {
-      status: 'cancelled',
+      status:'cancelled',
       cancelledAt: at,
       cancellationReason: reason.trim(),
     }) ?? invoice;
@@ -1009,9 +1009,9 @@ export function cancelCommerceInvoice(
   );
   recordStep({
     brandId: updated.brandId,
-    type: 'invoice_cancelled',
+    type:'invoice_cancelled',
     status: updated.status,
-    detail: `SIMULATED invoice ${updated.number} CANCELLED for ${updated.poNumber} — ${reason.trim()}. The number stays consumed for ever; the correction must be issued under a NEW Invoice ID (AV-022).`,
+    detail:`SIMULATED invoice ${updated.number} CANCELLED for ${updated.poNumber} — ${reason.trim()}. The number stays consumed for ever; the correction must be issued under a NEW Invoice ID (AV-022).`,
     actorId: actor.staffId,
     purchaseOrderId: updated.purchaseOrderId,
     invoiceId: updated.id,
@@ -1040,19 +1040,19 @@ export function recordCommercePayment(
   if (existing) return { ok: true, value: existing };
 
   const payment: CommercePayment = {
-    id: `cpay-${invoice.brandId}-${invoice.id}`,
+    id:`cpay-${invoice.brandId}-${invoice.id}`,
     brandId: invoice.brandId,
     invoiceId: invoice.id,
     purchaseOrderId: invoice.purchaseOrderId,
     amountGbp: invoice.subtotalGbp,
-    status: 'settled',
-    method: 'simulated_bank_transfer',
+    status:'settled',
+    method:'simulated_bank_transfer',
     mode: SIMULATION,
     simulated: true,
     at: new Date().toISOString(),
   };
   store.recordCommercePayment(payment);
-  store.updateCommerceInvoice(invoice.id, { status: 'paid', paidAt: payment.at });
+  store.updateCommerceInvoice(invoice.id, { status:'paid', paidAt: payment.at });
   persistence.write('commerce_payments', payment.id, () =>
     getDomainRepository().persistCommercePayment(payment, payment.brandId)
   );
@@ -1064,9 +1064,9 @@ export function recordCommercePayment(
   );
   recordStep({
     brandId: payment.brandId,
-    type: 'payment_recorded',
+    type:'payment_recorded',
     status: payment.status,
-    detail: `SIMULATED payment of GBP ${payment.amountGbp.toFixed(2)} settled against ${invoice.number}. No payment provider contacted.`,
+    detail:`SIMULATED payment of GBP ${payment.amountGbp.toFixed(2)} settled against ${invoice.number}. No payment provider contacted.`,
     actorId: actor.staffId,
     purchaseOrderId: invoice.purchaseOrderId,
     invoiceId: invoice.id,
@@ -1097,7 +1097,7 @@ export function raiseCommerceException(
   const po = fetchPurchaseOrder(poId);
   if (!po) return { ok: false, error: NOT_FOUND };
   if (crossTenant(actor, po.brandId)) return { ok: false, error: CROSS_TENANT };
-  if (!reason.trim()) return { ok: false, error: 'A reason is required for an exception.' };
+  if (!reason.trim()) return { ok: false, error:'A reason is required for an exception.' };
 
   const deduction = store.createDeductionInStore({
     id: opts?.id,
@@ -1106,17 +1106,17 @@ export function raiseCommerceException(
     type,
     amountGbp: round2(amountGbp),
     reason: reason.trim(),
-    status: 'open',
+    status:'open',
     date: new Date().toISOString().slice(0, 10),
-    evidenceNotes: 'Raised by the operational commerce simulation (no live provider).',
+    evidenceNotes:'Raised by the operational commerce simulation (no live provider).',
     mode: SIMULATION,
     simulated: true,
   });
   recordStep({
     brandId: po.brandId,
-    type: 'exception_raised',
+    type:'exception_raised',
     status: deduction.status,
-    detail: `SIMULATED exception (${type}) on ${po.poNumber} — GBP ${deduction.amountGbp.toFixed(2)}: ${reason.trim()}`,
+    detail:`SIMULATED exception (${type}) on ${po.poNumber} — GBP ${deduction.amountGbp.toFixed(2)}: ${reason.trim()}`,
     actorId: actor.staffId,
     purchaseOrderId: po.id,
     deductionId: deduction.id,
@@ -1134,17 +1134,17 @@ export function openCommerceDispute(
   const existing = store.demoDeductions.find((d) => d.id === deductionId);
   if (!existing) return { ok: false, error: NOT_FOUND };
   if (crossTenant(actor, existing.brandId)) return { ok: false, error: CROSS_TENANT };
-  if (!notes.trim()) return { ok: false, error: 'Dispute notes are required.' };
+  if (!notes.trim()) return { ok: false, error:'Dispute notes are required.' };
 
   const updated = store.disputeDeduction(deductionId, notes);
-  if (!updated) return { ok: false, error: 'DISPUTE_FAILED' };
+  if (!updated) return { ok: false, error:'DISPUTE_FAILED' };
   updated.mode = SIMULATION;
   updated.simulated = true;
   recordStep({
     brandId: updated.brandId,
-    type: 'dispute_opened',
+    type:'dispute_opened',
     status: updated.status,
-    detail: `SIMULATED dispute opened on ${updated.type} (${updated.purchaseOrderId})`,
+    detail:`SIMULATED dispute opened on ${updated.type} (${updated.purchaseOrderId})`,
     actorId: actor.staffId,
     deductionId: updated.id,
   });
@@ -1179,21 +1179,21 @@ export function resolveCommerceDispute(
   if (!existing) return { ok: false, error: NOT_FOUND };
   if (crossTenant(actor, existing.brandId)) return { ok: false, error: CROSS_TENANT };
   if (!existing.dispute) {
-    return { ok: false, error: 'ILLEGAL_TRANSITION — the deduction has no open dispute.' };
+    return { ok: false, error:'ILLEGAL_TRANSITION — the deduction has no open dispute.' };
   }
-  if (existing.status === 'resolved') {
-    return { ok: false, error: 'ILLEGAL_TRANSITION — the dispute is already resolved.' };
+  if (existing.status ==='resolved') {
+    return { ok: false, error:'ILLEGAL_TRANSITION — the dispute is already resolved.' };
   }
 
   const updated = store.recordDisputeOutcome(deductionId, outcome);
-  if (!updated) return { ok: false, error: 'RESOLUTION_FAILED' };
+  if (!updated) return { ok: false, error:'RESOLUTION_FAILED' };
   updated.mode = SIMULATION;
   updated.simulated = true;
   recordStep({
     brandId: updated.brandId,
-    type: 'dispute_resolved',
+    type:'dispute_resolved',
     status: updated.status,
-    detail: `SIMULATED dispute resolved as ${outcome} on ${updated.purchaseOrderId}`,
+    detail:`SIMULATED dispute resolved as ${outcome} on ${updated.purchaseOrderId}`,
     actorId: actor.staffId,
     deductionId: updated.id,
   });
@@ -1214,12 +1214,12 @@ export function openCommerceCase(
   if (!po) return { ok: false, error: NOT_FOUND };
   if (crossTenant(actor, po.brandId)) return { ok: false, error: CROSS_TENANT };
 
-  const ticket = findOrCreateTicketForBrand(po.brandId, subject, 'email', 'fulfillment');
+  const ticket = findOrCreateTicketForBrand(po.brandId, subject,'email','fulfillment');
   recordStep({
     brandId: po.brandId,
-    type: 'exception_raised',
-    status: 'case_open',
-    detail: `SIMULATED operational case ${ticket.id} opened for ${po.poNumber}: ${subject}`,
+    type:'exception_raised',
+    status:'case_open',
+    detail:`SIMULATED operational case ${ticket.id} opened for ${po.poNumber}: ${subject}`,
     actorId: actor.staffId,
     purchaseOrderId: po.id,
   });

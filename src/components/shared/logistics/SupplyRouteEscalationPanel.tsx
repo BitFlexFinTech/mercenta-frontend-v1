@@ -15,23 +15,23 @@
  * recommended — the fail-closed posture the registry row requires is what the
  * operator actually sees.
  */
-import { useMemo, useState } from 'react';
-import { Badge, LoadingState, Select, StatusBadge, type StatusTone } from '@/components/ui';
-import { RecordFieldList } from '@/components/shared/workspace';
+import { useMemo, useState } from'react';
+import { Badge, LoadingState, Select, StatusBadge, type StatusTone } from'@/components/ui';
+import { RecordFieldList } from'@/components/shared/workspace';
 import {
   ROUTE_DERIVATION_BASIS,
   buildSupplyRouteProfile,
   deriveSupplyRouteInput,
   evaluateLogisticsEscalation,
   type LogisticsRouteDecision,
-} from '@/lib/fulfillment';
-import { INTEGRATION_MODE_LABELS } from '@/integrations/types';
-import { useIntegrations } from '@/integrations/IntegrationsContext';
+} from'@/lib/fulfillment';
+import { INTEGRATION_MODE_LABELS } from'@/integrations/types';
+import { useIntegrations } from'@/integrations/IntegrationsContext';
 import {
   DECLARED_3PL_PARTNER,
   FULFILLMENT_ESCALATION_THRESHOLDS,
   getFulfillmentPartner,
-} from '@/config/fulfillment';
+} from'@/config/fulfillment';
 
 /** The minimal consignment shape the panel reads — no private record is kept here. */
 export interface SupplyRouteConsignment {
@@ -62,9 +62,9 @@ export interface SupplyRouteEscalationPanelProps {
 }
 
 const DECISION_PRESENTATION: Record<LogisticsRouteDecision, { label: string; tone: StatusTone }> = {
-  review: { label: 'Human review required', tone: 'warning' },
-  direct_to_fc: { label: 'Direct to the channel FC', tone: 'success' },
-  escalate_to_3pl: { label: 'Escalate to a UK buffer (3PL)', tone: 'info' },
+  review: { label:'Human review required', tone:'warning' },
+  direct_to_fc: { label:'Direct to the channel FC', tone:'success' },
+  escalate_to_3pl: { label:'Escalate to a UK buffer (3PL)', tone:'info' },
 };
 
 export function SupplyRouteEscalationPanel({
@@ -74,10 +74,10 @@ export function SupplyRouteEscalationPanel({
 }: SupplyRouteEscalationPanelProps) {
   const { modes } = useIntegrations();
   const partner = getFulfillmentPartner(DECLARED_3PL_PARTNER);
-  const deltaMode = modes.delta_fulfillment;
+  const deltaMode = modes.dhl;
   const thresholds = FULFILLMENT_ESCALATION_THRESHOLDS;
 
-  const [selectedId, setSelectedId] = useState<string>(consignments[0]?.id ?? '');
+  const [selectedId, setSelectedId] = useState<string>(consignments[0]?.id ??'');
   const selected = consignments.find((c) => c.id === selectedId) ?? consignments[0] ?? null;
 
   const evaluated = useMemo(() => {
@@ -101,10 +101,10 @@ export function SupplyRouteEscalationPanel({
           <Badge>{partner.name}</Badge>
         </span>
         <StatusBadge tone="neutral" dataStatus={partner.role}>
-          {partner.role === '3pl' ? '3PL — fulfils, does not carry' : partner.role}
+          {partner.role ==='3pl' ?'3PL — fulfils, does not carry' : partner.role}
         </StatusBadge>
         <span data-testid="supply-route-partner-mode">
-          <StatusBadge tone={deltaMode === 'simulation' ? 'info' : 'neutral'} dataStatus={deltaMode}>
+          <StatusBadge tone={deltaMode ==='simulation' ?'info' :'neutral'} dataStatus={deltaMode}>
             {INTEGRATION_MODE_LABELS[deltaMode]}
           </StatusBadge>
         </span>
@@ -117,17 +117,17 @@ export function SupplyRouteEscalationPanel({
         <RecordFieldList
           fields={[
             {
-              label: 'Max direct door-to-FC days',
+              label:'Max direct door-to-FC days',
               value:
                 thresholds.maxDirectDoorToFcDays === null
-                  ? 'Not agreed'
+                  ?'Not agreed'
                   : String(thresholds.maxDirectDoorToFcDays),
             },
             {
-              label: 'Min PO frequency / month',
+              label:'Min PO frequency / month',
               value:
                 thresholds.minPoFrequencyPerMonth === null
-                  ? 'Not agreed'
+                  ?'Not agreed'
                   : String(thresholds.minPoFrequencyPerMonth),
             },
           ]}
@@ -147,37 +147,37 @@ export function SupplyRouteEscalationPanel({
             label="Consignment"
             value={selected.id}
             onChange={(e) => setSelectedId(e.target.value)}
-            options={consignments.map((c) => ({ value: c.id, label: `${c.poNumber} · ${c.brandName}` }))}
+            options={consignments.map((c) => ({ value: c.id, label:`${c.poNumber} · ${c.brandName}`}))}
             className="max-w-md"
           />
 
           <div data-testid="supply-route-profile">
             <RecordFieldList
               fields={[
-                { label: 'Origin', value: selected.origin ?? 'Not recorded' },
-                { label: 'Freight mode', value: evaluated.route.freightMode },
+                { label:'Origin', value: selected.origin ??'Not recorded' },
+                { label:'Freight mode', value: evaluated.route.freightMode },
                 {
-                  label: 'Customs required',
+                  label:'Customs required',
                   value: evaluated.route.customsRequired
-                    ? 'Yes — international lane'
-                    : 'No — UK domestic lane',
+                    ?'Yes — international lane'
+                    :'No — UK domestic lane',
                 },
                 {
-                  label: 'Appointment',
-                  value: evaluated.route.appointmentRequired ? 'Required' : 'Not required',
+                  label:'Appointment',
+                  value: evaluated.route.appointmentRequired ?'Required' :'Not required',
                 },
                 {
-                  label: 'Door-to-FC (days)',
+                  label:'Door-to-FC (days)',
                   value:
                     evaluated.route.totalDoorToFcDays === null
-                      ? 'Unknown'
+                      ?'Unknown'
                       : String(evaluated.route.totalDoorToFcDays),
                 },
                 {
-                  label: 'Planning lead time (days)',
+                  label:'Planning lead time (days)',
                   value:
                     evaluated.route.planningLeadTimeDays === null
-                      ? 'Unknown'
+                      ?'Unknown'
                       : String(evaluated.route.planningLeadTimeDays),
                 },
               ]}

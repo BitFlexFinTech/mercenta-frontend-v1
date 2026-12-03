@@ -11,7 +11,7 @@ export function InfoRow({ label, value }: { label: string; value: React.ReactNod
 }
 
 export function ScoreBar({ label, value, max, color }: { label: string; value: number; max: number; color: string }) {
-  return <div><div className="flex items-center justify-between text-ds-label mb-0.5"><span className="text-muted">{label}</span><span className={cn('font-medium', color)}>{value}/{max}</span></div><div className="w-full h-1.5 bg-surface-raised rounded-full overflow-hidden"><div className={cn('h-full rounded-full', color.replace('text-', 'bg-'))} style={{ width: `${(value / max) * 100}%` }} /></div></div>;
+  return <div><div className="flex items-center justify-between text-ds-label mb-0.5"><span className="text-muted">{label}</span><span className={cn('font-medium', color)}>{value}/{max}</span></div><div className="w-full h-1.5 bg-surface-raised overflow-hidden"><div className={cn('h-full', color.replace('text-', 'bg-'))} style={{ width:`${(value / max) * 100}%`}} /></div></div>;
 }
 export function OverviewTab({ p }: { p: BrandProspect }) {
   return <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -31,14 +31,14 @@ export function OverviewTab({ p }: { p: BrandProspect }) {
         <InfoRow label="ASINs" value={String(p.asins.length)} />
         <InfoRow label="Est. Sales/mo" value={String(p.asins.reduce((s, a) => s + (a.estimatedSales ?? 0), 0))} />
         <InfoRow label="Est. Revenue/mo" value={String(p.asins.reduce((s, a) => s + (a.estimatedRevenue ?? 0), 0))} />
-        <InfoRow label="Maturity" value={p.brandMaturity.replace(/_/g, ' ')} />
+        <InfoRow label="Maturity" value={p.brandMaturity.replace(/_/g,'')} />
         <InfoRow label="UK Presence" value={p.ukPresence ? 'Yes' : 'Unknown'} />
         <InfoRow label="Distributors" value={String(p.distributors.length)} />
         <InfoRow label="Contacts" value={String(p.contacts.length)} />
         <InfoRow label="Growth Signals" value={String(p.growthSignals.length)} />
         {p.lastChecked?<InfoRow label="Last checked" value={p.lastChecked.slice(0,10)} />:null}
         {p.nextCheck?<InfoRow label="Next check" value={p.nextCheck.slice(0,10)} />:null}
-        <InfoRow label="Status" value={p.outreachStatus.replace(/_/g, ' ')} />
+        <InfoRow label="Status" value={p.outreachStatus.replace(/_/g,'')} />
         {p.incumbentChallenged?.length ? <InfoRow label="Challenging" value={p.incumbentChallenged.join(', ')} /> : null}
       </div>
     </div>
@@ -47,11 +47,11 @@ export function OverviewTab({ p }: { p: BrandProspect }) {
 export function AmazonTab({ p }: { p: BrandProspect }) {
   const AB: Record<string, string> = { DIRECT_AMAZON_RETAIL: 'bg-state-success/10 text-state-success', AMAZON_PRESENT_BUT_UNCLEAR: 'bg-state-warning/10 text-state-warning', MARKETPLACE_HEAVY: 'bg-state-info/10 text-state-info', MARKETPLACE_ONLY_OBSERVED: 'bg-tint text-strong', NO_CURRENT_OFFER: 'bg-state-danger/10 text-state-danger', UNKNOWN: 'bg-tint text-muted' };
   return <div className="space-y-2">
-    <h4 className="text-xs font-semibold text-muted uppercase">{p.asins.length} ASIN{p.asins.length !== 1 ? 's' : ''}</h4>
-    {p.asins.map(a => <div key={a.asin} className="bg-surface-raised rounded-ds-md p-2.5 space-y-1">
+    <h4 className="text-xs font-semibold text-muted uppercase">{p.asins.length} ASIN{p.asins.length !== 1 ? 's' :''}</h4>
+    {p.asins.map(a => <div key={a.asin} className="bg-surface-raised p-2.5 space-y-1">
       <div className="flex items-center gap-2">
         <span className="text-xs font-medium text-strong">{a.title}</span>
-        <Badge className={cn('text-ds-micro border', AB[a.amazonOfferClass] ?? '')}>{a.amazonOfferClass.replace(/_/g, ' ')}</Badge>
+        <Badge className={cn('text-ds-micro border', AB[a.amazonOfferClass] ??'')}>{a.amazonOfferClass.replace(/_/g,'')}</Badge>
         <a href={a.amazonUrl} target="_blank" rel="noreferrer" className="ml-auto"><ExternalLink className="w-3 h-3 text-muted hover:text-accent-400" /></a>
       </div>
       <div className="flex items-center gap-3 text-ds-micro text-muted flex-wrap">
@@ -77,22 +77,22 @@ export function CommercialTab({ p }: { p: BrandProspect }) {
     </div>
     <div className="space-y-2">
       <h4 className="text-xs font-semibold text-muted uppercase">Distributors</h4>
-      {p.distributors.length === 0 ? <p className="text-xs text-faint">None identified</p> : p.distributors.map((d, i) => <div key={i} className="bg-surface-raised rounded-ds-md p-2 space-y-1">
+      {p.distributors.length === 0 ? <p className="text-xs text-faint">None identified</p> : p.distributors.map((d, i) => <div key={i} className="bg-surface-raised p-2 space-y-1">
         <div className="text-xs font-medium text-strong">{d.company}</div>
-        <div className="text-ds-micro text-muted">{d.territory}{d.exclusive ? ' · Exclusive' : ''}</div>
-        {d.suggestedApproach ? <div className="text-ds-micro text-accent-400">Approach: {d.suggestedApproach.replace(/_/g, ' ')}</div> : null}
+        <div className="text-ds-micro text-muted">{d.territory}{d.exclusive ? ' · Exclusive' :''}</div>
+        {d.suggestedApproach ? <div className="text-ds-micro text-accent-400">Approach: {d.suggestedApproach.replace(/_/g,'')}</div> : null}
       </div>)}
     </div>
   </div>;
 }
 export function PeopleTab({ p }: { p: BrandProspect }) {
   return <div className="space-y-2">
-    <h4 className="text-xs font-semibold text-muted uppercase">{p.contacts.length} Decision-maker{p.contacts.length !== 1 ? 's' : ''}</h4>
-    {p.contacts.length === 0 ? <p className="text-xs text-faint">No contacts identified</p> : p.contacts.map((c, i) => <div key={i} className="bg-surface-raised rounded-ds-md p-2.5 space-y-1">
+    <h4 className="text-xs font-semibold text-muted uppercase">{p.contacts.length} Decision-maker{p.contacts.length !== 1 ? 's' :''}</h4>
+    {p.contacts.length === 0 ? <p className="text-xs text-faint">No contacts identified</p> : p.contacts.map((c, i) => <div key={i} className="bg-surface-raised p-2.5 space-y-1">
       <div className="text-xs font-medium text-strong">{c.name}</div>
       <div className="text-ds-micro text-muted">{c.jobTitle} · {c.company}</div>
       {c.linkedInUrl ? <div className="text-ds-micro"><a href={c.linkedInUrl} target="_blank" rel="noreferrer" className="text-accent-400">LinkedIn <ExternalLink className="w-3 h-3 inline" /></a></div> : null}
-      {c.email ? <div className="text-ds-micro text-muted">{c.email} <Badge className="text-ds-micro ml-1 bg-tint text-muted">{c.emailConfidence.replace(/_/g, ' ')}</Badge></div> : null}
+      {c.email ? <div className="text-ds-micro text-muted">{c.email} <Badge className="text-ds-micro ml-1 bg-tint text-muted">{c.emailConfidence.replace(/_/g,'')}</Badge></div> : null}
     </div>)}
   </div>;
 }
@@ -111,14 +111,14 @@ export function MercentaFitTab({ p, tierColors: colors }: { p: BrandProspect; ti
     <div className="space-y-2">
       <h4 className="text-xs font-semibold text-muted uppercase">Recommendation</h4>
       {p.disqualified
-        ? <div className="bg-state-danger/10 border border-state-danger/20 rounded-ds-md p-3"><p className="text-xs text-state-danger font-medium">Disqualified</p><p className="text-ds-micro text-state-danger/70 mt-1">{p.disqualificationReason}</p></div>
+        ? <div className="bg-state-danger/10 border border-state-danger/20 p-3"><p className="text-xs text-state-danger font-medium">Disqualified</p><p className="text-ds-micro text-state-danger/70 mt-1">{p.disqualificationReason}</p></div>
         : <div className="space-y-1.5">
-            <div className="bg-surface-raised rounded-ds-md p-2.5 text-xs">
+            <div className="bg-surface-raised p-2.5 text-xs">
               <p className="text-strong">Score: <span className={cn('font-bold', colors[p.score.tier])}>{p.score.total}/100</span></p>
-              <p className="text-muted mt-1 capitalize">{p.score.tier.replace(/_/g, ' ')}</p>
+              <p className="text-muted mt-1 capitalize">{p.score.tier.replace(/_/g,'')}</p>
             </div>
             {p.contacts.length > 0
-              ? <div className="bg-accent-500/5 border border-accent-500/10 rounded-ds-md p-2.5">
+              ? <div className="bg-accent-500/5 border border-accent-500/10 p-2.5">
                   <p className="text-ds-micro text-accent-300">Contact <span className="font-medium">{p.contacts[0].name}</span> ({p.contacts[0].jobTitle})</p></div>
               : null}
           </div>}
@@ -140,11 +140,11 @@ export function HistoryTab({ p }: { p: BrandProspect }) {
   if (events.length === 0) return <p className="text-xs text-faint">No change events recorded yet.</p>;
   return <div className="space-y-1.5">
     {events.slice(-10).reverse().map((e) => (
-      <div key={e.id} className="flex items-start gap-2 bg-surface-raised border border-hairline rounded-ds-md p-2">
+      <div key={e.id} className="flex items-start gap-2 bg-surface-raised border border-hairline p-2">
         <Badge className={cn('text-ds-micro px-1.5 py-0.5 font-mono', CT_COLORS[e.changeType] ?? 'text-muted')}>{e.changeType}</Badge>
         <div className="flex-1 min-w-0">
           <p className="text-ds-label text-strong">{e.summary}</p>
-          <p className="text-ds-micro text-muted font-mono">{e.timestamp.slice(0, 16).replace('T', ' ')} · {e.runId}{e.field ? ` · ${e.field}` : ''}{e.before && e.after ? ` · ${e.before} → ${e.after}` : ''}</p>
+          <p className="text-ds-micro text-muted font-mono">{e.timestamp.slice(0, 16).replace('T','')} · {e.runId}{e.field ?`· ${e.field}`:''}{e.before && e.after ?`· ${e.before} → ${e.after}`:''}</p>
         </div>
       </div>
     ))}
@@ -162,23 +162,23 @@ export function NotesTab({ p, onChanged }: { p: BrandProspect; onChanged?: () =>
   // Boot the draft from the LIVE canonical store (never a stale prop) so a
   // remount after a save reflects what is actually persisted in-session.
   const live = getProspect(p.id) ?? p;
-  const [draft, setDraft] = useState(live.notes ?? '');
+  const [draft, setDraft] = useState(live.notes ??'');
   const [saved, setSaved] = useState<string | null>(null);
 
   const save = () => {
-    const before = (p.notes ?? '').trim();
-    const after = (draft ?? '').trim();
+    const before = (p.notes ??'').trim();
+    const after = (draft ??'').trim();
     const updated = { ...p, notes: after };
     updateProspect(updated);
     recordLifecycleEvent({
-      id: `evt-note-${p.id}-${Date.now()}`,
+      id:`evt-note-${p.id}-${Date.now()}`,
       runId: 'manual',
       prospectId: p.id,
       brand: p.brand,
       changeType: 'updated',
       field: 'notes',
-      before: before.slice(0, 80) || '(none)',
-      after: after.slice(0, 80) || '(cleared)',
+      before: before.slice(0, 80) ||'(none)',
+      after: after.slice(0, 80) ||'(cleared)',
       summary: 'Internal notes updated by operator',
       timestamp: new Date().toISOString(),
     });
@@ -192,7 +192,7 @@ export function NotesTab({ p, onChanged }: { p: BrandProspect; onChanged?: () =>
         <StickyNote className="w-3 h-3 text-accent-400" /> Internal Notes / Acquisition Rationale
       </h4>
       {p.whyInteresting && (
-        <div className="bg-accent-500/5 border border-accent-500/15 rounded-ds-md p-2">
+        <div className="bg-accent-500/5 border border-accent-500/15 p-2">
           <p className="text-ds-micro text-accent-300 uppercase">Why this prospect</p>
           <p className="text-ds-label text-accent-300 leading-relaxed">{p.whyInteresting}</p>
         </div>
@@ -202,7 +202,7 @@ export function NotesTab({ p, onChanged }: { p: BrandProspect; onChanged?: () =>
         onChange={(e) => setDraft(e.target.value)}
         placeholder="Internal notes: evidence, acquisition rationale, next-step rationale… (never shown to the brand)"
         rows={6}
-        className="w-full bg-surface border border-hairline rounded-ds-sm px-2.5 py-2 text-xs text-strong font-mono focus:outline-none focus:border-accent-500/40"
+        className="w-full bg-surface border border-hairline px-2.5 py-2 text-xs text-strong font-mono focus:outline-none focus:border-accent-500/40"
         aria-label="Internal notes"
       />
       <div className="flex items-center gap-2">

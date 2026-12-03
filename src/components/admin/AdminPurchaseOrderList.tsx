@@ -64,6 +64,8 @@ import type { DemoShipment } from '@/data/demoData';
 import { Search, Eye, RefreshCw, FlaskConical } from 'lucide-react';
 /** §BATCH 7 (Part 4.1) — read the `?po=` deep link so a work item can open its record. */
 import { useRecordDeepLink } from '@/lib/runtime/recordDeepLink';
+import { UnifiedBrandLogo } from '@/components/shared/UnifiedBrandLogo';
+import { CountryFlag } from '@/components/shared/CountryFlag';
 
 const STATUS_ORDER = ['received', 'under_review', 'accepted', 'ready_to_fulfil', 'shipped', 'delivered', 'rejected'];
 
@@ -118,7 +120,7 @@ export function AdminPurchaseOrderList() {
   const [holdNotice, setHoldNotice] = useState<string | null>(null);
   /* §UI/UX Wave 2 completion — workspace state: queue density (REAL — it changes
      the rendered row padding), the simulated-only filter, and the record preview. */
-  const [density, setDensity] = useState<'compact' | 'comfortable'>('compact');
+  const [density, setDensity] = useState<'compact' |'comfortable'>('compact');
   const [simOnly, setSimOnly] = useState(false);
   const [previewPoId, setPreviewPoId] = useState<string | null>(null);
 
@@ -256,16 +258,16 @@ export function AdminPurchaseOrderList() {
       const version = outcome?.po?.revisionNumber;
       setRevisionNotice(
         outcome?.status === 'revised'
-          ? `The simulated retail channel changed ${target.poNumber}; Mercenta's re-read recorded version ${version} (${
+          ?`The simulated retail channel changed ${target.poNumber}; Mercenta's re-read recorded version ${version} (${
               outcome.po?.revisions?.[outcome.po.revisions.length - 1]?.changeKinds.join(', ') ?? 'change recorded'
             }). No live channel call was made.`
-          : `The simulated retail channel changed ${target.poNumber}, but the re-read did not record a revision (${outcome?.status ?? 'no outcome stated'}). No live channel call was made.`
+          :`The simulated retail channel changed ${target.poNumber}, but the re-read did not record a revision (${outcome?.status ?? 'no outcome stated'}). No live channel call was made.`
       );
       qc.invalidateQueries();
     } catch (err) {
       setRevisionNotice(
         err instanceof Error
-          ? `The simulated channel change failed: ${err.message}. No live channel call was made.`
+          ?`The simulated channel change failed: ${err.message}. No live channel call was made.`
           : 'The simulated channel change failed. No live channel call was made.'
       );
     } finally {
@@ -312,9 +314,9 @@ export function AdminPurchaseOrderList() {
       setHoldNotice(
         result.ok
           ? result.written
-            ? `The simulated retail channel's hold statement for ${target.poNumber} was recorded as "${state}". No live channel call was made.`
-            : `${target.poNumber} already carries this hold statement — nothing was written twice.`
-          : `Refused: ${result.error}`
+            ?`The simulated retail channel's hold statement for ${target.poNumber} was recorded as"${state}". No live channel call was made.`
+            :`${target.poNumber} already carries this hold statement — nothing was written twice.`
+          :`Refused: ${result.error}`
       );
       qc.invalidateQueries();
     } finally {
@@ -332,16 +334,16 @@ return (
           <>
             <span className="text-ds-label text-muted">
               Queue value{' '}
-              <span className="font-mono text-strong">
+              <span className="font-sans tabular-nums text-strong">
                 GBP {queueMetrics.value.toLocaleString()}
               </span>
             </span>
             <span className="text-ds-label text-muted">
-              Awaiting action <span className="font-mono text-strong">{queueMetrics.awaiting}</span>
+              Awaiting action <span className="font-sans tabular-nums text-strong">{queueMetrics.awaiting}</span>
             </span>
             {queueMetrics.simulated > 0 && (
               <span className="text-ds-label text-muted">
-                Simulated <span className="font-mono text-strong">{queueMetrics.simulated}</span>
+                Simulated <span className="font-sans tabular-nums text-strong">{queueMetrics.simulated}</span>
               </span>
             )}
           </>
@@ -356,7 +358,7 @@ return (
             {ingestResult && !ingestError && (
               <span className="text-ds-micro text-state-success" role="status" data-state="po-ingest-summary">
                 {ingestResult.ok
-                  ? `${ingestResult.polled} read · ${ingestResult.ingested} filed · ${ingestResult.alreadyPresent} already held · ${ingestResult.refused} refused`
+                  ?`${ingestResult.polled} read · ${ingestResult.ingested} filed · ${ingestResult.alreadyPresent} already held · ${ingestResult.refused} refused`
                   : 'Channel read failed'}
               </span>
             )}
@@ -382,13 +384,13 @@ return (
               <input type="text" value={searchQuery} onChange={function(e) { setSearchQuery(e.target.value); }}
                 aria-label="Search purchase orders"
                 placeholder="Search by PO number or brand…"
-                className="w-full bg-surface border border-hairline rounded-ds-md pl-8 pr-3 py-1.5 text-xs text-strong placeholder-faint focus:outline-none focus:border-accent-500/40" />
+                className="w-full rounded-lg bg-surface border border-hairline pl-8 pr-3 py-1.5 text-xs text-strong placeholder-faint focus:outline-none focus:border-accent-500/40" />
             </div>
             <select value={statusFilter} onChange={function(e) { setStatusFilter(e.target.value); }}
               aria-label="Filter by status"
-              className="bg-surface border border-hairline rounded-ds-sm px-2.5 py-1.5 text-xs text-strong focus:outline-none focus:border-accent-500/40">
+              className="rounded-lg bg-surface border border-hairline px-2.5 py-1.5 text-xs text-strong focus:outline-none focus:border-accent-500/40">
               <option value="all">All Statuses</option>
-              {STATUS_ORDER.map(function(s) { return (<option key={s} value={s}>{s.replace(/_/g, ' ')}</option>); })}
+              {STATUS_ORDER.map(function(s) { return (<option key={s} value={s}>{s.replace(/_/g,'')}</option>); })}
             </select>
             <button
               type="button"
@@ -396,7 +398,7 @@ return (
               aria-pressed={simOnly}
               onClick={function() { setSimOnly(function(v) { return !v; }); }}
               className={cn(
-                'rounded-ds-md border px-2.5 py-1.5 text-ds-label font-medium transition-ds duration-ds-fast',
+                'rounded-lg border px-2.5 py-1.5 text-ds-label font-medium transition-ds duration-ds-fast',
                 simOnly
                   ? 'border-accent-500/40 bg-accent-500/15 text-accent-300'
                   : 'border-hairline bg-tint text-muted hover:text-strong'
@@ -411,7 +413,7 @@ return (
               <SegmentedControl
                 ariaLabel="Row density"
                 active={density}
-                onSelect={function(id) { setDensity(id as 'compact' | 'comfortable'); }}
+                onSelect={function(id) { setDensity(id as'compact' |'comfortable'); }}
                 items={[
                   { id: 'compact', label: 'Compact' },
                   { id: 'comfortable', label: 'Comfortable' },
@@ -436,7 +438,7 @@ return (
                   return (
                     <div key={row.label} className="flex items-center justify-between gap-3">
                       <dt className="text-ds-label text-muted">{row.label}</dt>
-                      <dd className="font-mono text-ds-label text-strong">{row.value}</dd>
+                      <dd className="font-sans tabular-nums text-ds-label text-strong">{row.value}</dd>
                     </div>
                   );
                 })}
@@ -459,7 +461,7 @@ return (
                         <StatusBadge className="text-ds-micro" dataStatus={p.dataStatus} tone={p.tone}>
                           {p.label}
                         </StatusBadge>
-                        <span className="font-mono text-ds-label text-strong">{n}</span>
+                        <span className="font-sans tabular-nums text-ds-label text-strong">{n}</span>
                       </li>
                     );
                   })}
@@ -476,13 +478,13 @@ return (
               id: 'po-queue-total',
               label: 'Purchase orders',
               value: String(queueMetrics.total),
-              context: `${brands.length} brands`,
+              context:`${brands.length} brands`,
               onOpen: function() { setStatusFilter('all'); setSearchQuery(''); setSimOnly(false); },
             },
             {
               id: 'po-queue-value',
               label: 'Value in queue',
-              value: `GBP ${queueMetrics.value.toLocaleString()}`,
+              value:`GBP ${queueMetrics.value.toLocaleString()}`,
               context: 'Net order value',
               onOpen: function() { setStatusFilter('all'); setSearchQuery(''); },
             },
@@ -517,7 +519,7 @@ return (
             <div className="flex flex-wrap items-center gap-2 text-ds-label">
               <span className="text-muted">
                 Channel read{' '}
-                <span className="font-mono text-strong" data-state="channel-mode">
+                <span className="font-sans text-strong" data-state="channel-mode">
                   {ingestResult
                     ? ingestResult.mode === 'mock'
                       ? 'Simulation (mock)'
@@ -528,7 +530,7 @@ return (
                 </span>
               </span>
               {ingestResult?.mode === 'mock' && (
-                <span className="rounded-ds-sm border border-accent-500/20 bg-accent-500/15 px-1.5 py-0.5 text-ds-micro text-accent-400">
+                <span className="rounded-md border border-accent-500/20 bg-accent-500/15 px-1.5 py-0.5 text-ds-micro text-accent-400">
                   Simulated read — no live channel call was made
                 </span>
               )}
@@ -642,7 +644,7 @@ return (
                     return (
                       <div key={row.label} className="flex items-center gap-2">
                         <dt className="text-muted">{row.label}</dt>
-                        <dd className="font-mono text-strong">{row.value}</dd>
+                        <dd className="font-sans tabular-nums text-strong">{row.value}</dd>
                       </div>
                     );
                   })}
@@ -667,20 +669,20 @@ return (
                                 type="button"
                                 data-testid={`channel-po-open-${o.channelPurchaseOrderId}`}
                                 onClick={function() { setPreviewPoId(o.po!.id); }}
-                                className="font-mono text-ds-label text-strong underline-offset-2 hover:underline"
+                                className="font-sans tabular-nums text-ds-label text-strong underline-offset-2 hover:underline"
                                 title="Open the filed purchase order"
                               >
                                 {o.channelPurchaseOrderId}
                               </button>
                             ) : (
-                              <span className="font-mono text-ds-label text-muted">
+                              <span className="font-sans tabular-nums text-ds-label text-muted">
                                 {o.channelPurchaseOrderId}
                               </span>
                             )}
                             <span
                               data-status={o.status}
                               className={cn(
-                                'rounded-ds-sm px-1.5 py-0.5 text-ds-micro capitalize',
+                                'rounded-md px-1.5 py-0.5 text-ds-micro capitalize',
                                 o.status === 'ingested'
                                   ? 'bg-state-success/10 text-state-success'
                                   : o.status === 'already_present'
@@ -688,7 +690,7 @@ return (
                                     : 'bg-state-danger/10 text-state-danger'
                               )}
                             >
-                              {o.status.replace(/_/g, ' ')}
+                              {o.status.replace(/_/g,' ')}
                             </span>
                             <span className="text-ds-micro text-muted">
                               {o.brandId ? brandName(o.brandId) : 'Not routed'}
@@ -718,27 +720,35 @@ return (
           description="Grouped by brand. Preview a record without leaving the queue, or open the full record page to act."
         >
           <div className="space-y-3">
-        {grouped.map(function([brandId, brandPos]) { return (
-          <Card key={brandId} title={brandName(brandId)}>
+        {grouped.map(function([brandId, brandPos]) {
+          const brandObj = brands.find((b) => b.id === brandId);
+          return (
+          <Card key={brandId}>
+            <div className="mb-2 flex items-center gap-2 pb-2 border-b border-hairline">
+              <UnifiedBrandLogo brandId={brandId} brandName={brandName(brandId)} size="xs" />
+              <span className="text-xs font-semibold text-strong">{brandName(brandId)}</span>
+              {brandObj?.nation && <CountryFlag country={brandObj.nation} size="xs" />}
+              <span className="ml-auto text-ds-micro font-sans tabular-nums text-muted">{brandPos.length} PO(s)</span>
+            </div>
             <div className="divide-y divide-hairline-06">
               {brandPos.map(function(po) {
                 const poDeductions = deductions.filter(function(d) { return d.purchaseOrderId === po.id; });
                 return (
                   <div key={po.id} data-density={density} className={cn('flex items-center justify-between px-1 hover:bg-tint', density === 'compact' ? 'py-2' : 'py-2.5')}>
                     <div className="flex items-center gap-3 min-w-0">
-                      <span className="font-mono text-xs text-strong font-medium">{po.poNumber}</span>
+                      <span className="font-sans tabular-nums text-xs text-strong font-medium">{po.poNumber}</span>
                       {/* §Phase E5 (G2) — truthful provenance on the admin PO list. */}
                       {po.simulated === true && (
-                        <span className="text-ds-micro px-1.5 py-0.5 rounded-ds-sm bg-accent-500/15 text-accent-400 border border-accent-500/20">(sim)</span>
+                        <span className="rounded-md text-ds-micro px-1.5 py-0.5 bg-accent-500/15 text-accent-400 border border-accent-500/20">(sim)</span>
                       )}
-                      <span className={cn('text-ds-micro px-1.5 py-0.5 rounded-ds-sm capitalize',
+                      <span className={cn('rounded-md text-ds-micro px-1.5 py-0.5 capitalize',
                         po.status === 'received' ? 'bg-state-info/10 text-state-info' :
                         po.status === 'accepted' ? 'bg-state-success/10 text-state-success' :
                         po.status === 'rejected' ? 'bg-state-danger/10 text-state-danger' :
                         po.status === 'shipped' || po.status === 'delivered' ? 'bg-purple-500/15 text-purple-300' :
                         'bg-state-warning/10 text-state-warning'
-                      )}>{po.status.replace(/_/g, ' ')}</span>
-                      <span className="font-mono text-ds-micro text-muted">GBP {po.poValue.toLocaleString()}</span>
+                      )}>{po.status.replace(/_/g,' ')}</span>
+                      <span className="font-sans tabular-nums text-ds-micro text-muted">GBP {po.poValue.toLocaleString()}</span>
                       <span className="text-ds-micro text-faint">{po.lineItems.length} items</span>
                       {po.acknowledgedAt && <span className="text-ds-micro text-emerald-500/70">Acknowledged</span>}
                       {poDeductions.length > 0 && <span className="text-ds-micro text-amber-500/70">{poDeductions.length} deduction(s)</span>}
@@ -748,13 +758,13 @@ return (
                         type="button"
                         data-testid={`po-preview-${po.id}`}
                         onClick={function() { setPreviewPoId(po.id); }}
-                        className="rounded-ds-sm border border-hairline px-2 py-1 text-ds-micro font-medium text-strong transition-ds duration-ds-fast hover:border-hairline-strong hover:text-strong"
+                        className="rounded-lg border border-hairline px-2 py-1 text-ds-micro font-medium text-strong transition-ds duration-ds-fast hover:border-hairline-strong hover:text-strong"
                         title="Preview record"
                       >
                         Preview
                       </button>
                       <button onClick={function() { setSelectedPoId(po.id); }}
-                        className="p-1.5 text-muted hover:text-strong" title="View detail">
+                        className="rounded-lg p-1.5 text-muted hover:text-strong" title="View detail">
                         <Eye className="w-3.5 h-3.5" />
                       </button>
                     </div>
@@ -774,11 +784,11 @@ return (
       {/* ── QUEUE → PREVIEW → RECORD PAGE ──────────────────────────────────
           The drawer is the preview step over the REAL PO record; the existing
           full record page (`AdminPurchaseOrderDetail`) is still reached by the
-          row's "View detail" control, so no workflow was replaced. */}
+          row's"View detail" control, so no workflow was replaced. */}
       <RecordDrawer
         open={previewPo !== null}
         onClose={function() { setPreviewPoId(null); }}
-        title={previewPo ? previewPo.poNumber : ''}
+        title={previewPo ? previewPo.poNumber :''}
         subtitle={previewPo ? brandName(previewPo.brandId) : undefined}
         testId="po-record-drawer"
         footer={
@@ -814,7 +824,7 @@ return (
         <AdminPurchaseOrderDetail poId={selectedPoId} onClose={function() { setSelectedPoId(null); qc.invalidateQueries(); }} />
       )}
 
-      {/* §P11 — REMOVED (decision 3): the "Create Purchase Order on Behalf of
+      {/* §P11 — REMOVED (decision 3): the"Create Purchase Order on Behalf of
           Brand" dialogue. Mercenta never creates a purchase order; POs arrive
           from the retail channel and are filed by the channel-read action above
           (`ingestChannelPurchaseOrders`). */}
@@ -886,7 +896,7 @@ function PoPreviewBody({
           </span>
         )}
         {po.simulated === true && (
-          <span className="rounded-ds-sm border border-accent-500/20 bg-accent-500/15 px-1.5 py-0.5 text-ds-micro text-accent-400">
+          <span className="border border-accent-500/20 bg-accent-500/15 px-1.5 py-0.5 text-ds-micro text-accent-400">
             (sim)
           </span>
         )}
@@ -896,17 +906,17 @@ function PoPreviewBody({
         fields={[
           { label: 'Brand', value: brandName },
           { label: 'Order date', value: orderDateLabel(po.orderDate) },
-          { label: 'Order value', value: `GBP ${po.poValue.toLocaleString()}` },
-          { label: 'Commission', value: `${po.commissionRate}% · GBP ${po.commissionAmount.toLocaleString()}` },
+          { label: 'Order value', value:`GBP ${po.poValue.toLocaleString()}`},
+          { label: 'Commission', value:`${po.commissionRate}% · GBP ${po.commissionAmount.toLocaleString()}`},
           { label: 'Line items', value: String(po.lineItems.length) },
-          { label: 'Freight term', value: po.freightTerm ? po.freightTerm.replace(/_/g, ' ') : '—' },
-          { label: 'Acknowledged', value: po.acknowledgedAt ? po.acknowledgedAt.slice(0, 16).replace('T', ' ') : 'Not yet' },
+          { label: 'Freight term', value: po.freightTerm ? po.freightTerm.replace(/_/g,'') : '—' },
+          { label: 'Acknowledged', value: po.acknowledgedAt ? po.acknowledgedAt.slice(0, 16).replace('T','') : 'Not yet' },
           {
             label: 'Ship / delivery window',
             value:
               po.freightTerm === 'collect'
-                ? [po.shipWindowStart, po.shipWindowEnd].filter(Boolean).join(' → ') || '—'
-                : [po.deliveryWindowStart, po.deliveryWindowEnd].filter(Boolean).join(' → ') || '—',
+                ? [po.shipWindowStart, po.shipWindowEnd].filter(Boolean).join(' →') ||'—'
+                : [po.deliveryWindowStart, po.deliveryWindowEnd].filter(Boolean).join(' →') ||'—',
           },
         ]}
       />
@@ -915,7 +925,7 @@ function PoPreviewBody({
         <h3 className="mb-1.5 text-ds-label font-semibold uppercase tracking-[0.14em] text-muted">
           Lines
         </h3>
-        <div className="overflow-hidden rounded-ds-md border border-hairline">
+        <div className="overflow-hidden rounded-xl border border-hairline">
           <table className="w-full text-left text-ds-label">
             <thead className="bg-tint text-ds-micro uppercase tracking-wider text-muted">
               <tr>
@@ -931,10 +941,10 @@ function PoPreviewBody({
                 const ack = ackStatusPresentation(line.ackStatus);
                 return (
                   <tr key={line.sku}>
-                    <td className="px-2 py-1.5 font-mono text-muted">{line.sku}</td>
+                    <td className="px-2 py-1.5 font-sans tabular-nums text-muted">{line.sku}</td>
                     <td className="px-2 py-1.5 text-strong">{line.productName}</td>
-                    <td className="px-2 py-1.5 text-right font-mono text-strong">{line.quantity}</td>
-                    <td className="px-2 py-1.5 text-right font-mono text-strong">
+                    <td className="px-2 py-1.5 text-right font-sans tabular-nums text-strong">{line.quantity}</td>
+                    <td className="px-2 py-1.5 text-right font-sans tabular-nums text-strong">
                       {line.unitPrice.toFixed(2)}
                     </td>
                     <td className="px-2 py-1.5">
@@ -957,7 +967,7 @@ function PoPreviewBody({
           </h3>
           <RecordFieldList
             fields={[
-              { label: 'Deductions', value: `${deductions.length} · GBP ${deductionsTotal.toFixed(2)}` },
+              { label: 'Deductions', value:`${deductions.length} · GBP ${deductionsTotal.toFixed(2)}`},
               { label: 'Shipments', value: String(shipments.length) },
             ]}
           />
@@ -966,7 +976,7 @@ function PoPreviewBody({
               {shipments.map(function(s) {
                 return (
                   <li key={s.id} className="flex flex-wrap items-center gap-2 text-ds-label">
-                    <span className="font-mono text-muted">{s.reference}</span>
+                    <span className="font-sans tabular-nums text-muted">{s.reference}</span>
                     <span className="text-strong">{s.carrier}</span>
                     <span className="text-muted">{s.status}</span>
                     {s.delayed && <span className="text-state-warning">delayed</span>}

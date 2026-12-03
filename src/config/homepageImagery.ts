@@ -34,52 +34,52 @@
 
 /** Every picture the homepage may use. The role IS the filename stem. */
 export type HomeImageRole =
-  | 'warehouse-aisle'
-  | 'warehouse-racks'
-  | 'port-containers'
-  | 'port-cranes'
-  | 'shelves-aisle'
-  | 'shelves-grocery'
-  | 'shelves-stock'
-  | 'boxes-stacked'
-  | 'desk-notebook'
-  | 'desk-laptop'
-  | 'desk-tablet'
-  | 'desk-phone';
+  |'warehouse-aisle'
+  |'warehouse-racks'
+  |'port-containers'
+  |'port-cranes'
+  |'shelves-aisle'
+  |'shelves-grocery'
+  |'shelves-stock'
+  |'boxes-stacked'
+  |'desk-notebook'
+  |'desk-laptop'
+  |'desk-tablet'
+  |'desk-phone';
 
 export interface HomeImageDefinition {
   /** What the picture shows, written for a screen reader. Never decorative. */
   alt: string;
   /** Which part of the business the picture belongs to. */
-  group: 'goods' | 'port' | 'retail' | 'work';
+  group:'goods' |'port' |'retail' |'work';
 }
 
 export const HOME_IMAGES: Record<HomeImageRole, HomeImageDefinition> = {
-  'warehouse-aisle': { alt: 'Racked storage aisles inside a distribution warehouse', group: 'goods' },
-  'warehouse-racks': { alt: 'High-bay racking in a distribution centre', group: 'goods' },
-  'port-containers': { alt: 'Stacked shipping containers at a container terminal', group: 'port' },
-  'port-cranes': { alt: 'Container cranes loading a ship at port', group: 'port' },
-  'shelves-aisle': { alt: 'A stocked grocery aisle in a UK supermarket', group: 'retail' },
-  'shelves-grocery': { alt: 'Retail shelving holding packaged goods', group: 'retail' },
-  'shelves-stock': { alt: 'Store floor during shelf replenishment', group: 'retail' },
-  'boxes-stacked': { alt: 'Stacked cardboard cartons ready for dispatch', group: 'goods' },
-  'desk-notebook': { alt: 'A work desk with a notebook and pen', group: 'work' },
-  'desk-laptop': { alt: 'A laptop showing performance charts on a desk', group: 'work' },
-  'desk-tablet': { alt: 'A tablet displaying a reporting dashboard', group: 'work' },
-  'desk-phone': { alt: 'A desk with a phone and an open notebook', group: 'work' },
+  'warehouse-aisle': { alt:'Racked storage aisles inside a distribution warehouse', group:'goods' },
+  'warehouse-racks': { alt:'High-bay racking in a distribution centre', group:'goods' },
+  'port-containers': { alt:'Stacked shipping containers at a container terminal', group:'port' },
+  'port-cranes': { alt:'Container cranes loading a ship at port', group:'port' },
+  'shelves-aisle': { alt:'A stocked grocery aisle in a UK supermarket', group:'retail' },
+  'shelves-grocery': { alt:'Retail shelving holding packaged goods', group:'retail' },
+  'shelves-stock': { alt:'Store floor during shelf replenishment', group:'retail' },
+  'boxes-stacked': { alt:'Stacked cardboard cartons ready for dispatch', group:'goods' },
+  'desk-notebook': { alt:'A work desk with a notebook and pen', group:'work' },
+  'desk-laptop': { alt:'A laptop showing performance charts on a desk', group:'work' },
+  'desk-tablet': { alt:'A tablet displaying a reporting dashboard', group:'work' },
+  'desk-phone': { alt:'A desk with a phone and an open notebook', group:'work' },
 };
 
 /** The public path prefix. Files live in `public/imagery/`. */
-export const HOME_IMAGE_BASE = '/imagery';
+export const HOME_IMAGE_BASE ='/imagery';
 
 /** The wide variant (up to ~1024px). */
 export function homeImageLarge(role: HomeImageRole): string {
-  return `${HOME_IMAGE_BASE}/${role}-lg.webp`;
+  return`${HOME_IMAGE_BASE}/${role}-lg.webp`;
 }
 
 /** The narrow variant (up to 700px). */
 export function homeImageSmall(role: HomeImageRole): string {
-  return `${HOME_IMAGE_BASE}/${role}-sm.webp`;
+  return`${HOME_IMAGE_BASE}/${role}-sm.webp`;
 }
 
 /* ── WHICH DESIGN USES WHICH PICTURES ─────────────────────────────────────── */
@@ -98,7 +98,7 @@ export const IMAGERY_B: readonly HomeImageRole[] = [
   'warehouse-aisle',
   /* NOT `shelves-aisle` here. On screen that photograph reads as an EMPTY store
      — stripped shelving and a bare floor, which for a distribution brand looks
-     like a closed shop rather than a stocked one. `shelves-grocery` shows full
+     like a closed shop rather than a stocked one.`shelves-grocery`shows full
      aisles, which is the signal the page needs. */
   'shelves-grocery',
   'boxes-stacked',
@@ -109,7 +109,7 @@ export const IMAGERY_B: readonly HomeImageRole[] = [
  * `C — Signal` is the data design: the pictures are the WORK surfaces, because
  * the argument is "you can see it", not "we have warehouses".
  */
-export const IMAGERY_C: readonly HomeImageRole[] = ['desk-laptop', 'desk-tablet'];
+export const IMAGERY_C: readonly HomeImageRole[] = ['desk-laptop','desk-tablet'];
 
 /**
  * `D — Mark` is architectural: large, dark, structural pictures with the mark

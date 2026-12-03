@@ -14,24 +14,24 @@
  * a network call to a government endpoint.
  */
 
-import { ALL_DEMO_BRANDS } from '@/data/demoData';
+import { ALL_DEMO_BRANDS } from'@/data/demoData';
 import {
   demoAuditLog,
   setCompanyVerification,
   pushHmrcFiling,
   latestHmrcFiling,
-} from '@/data/demoStore';
-import { emitEvent } from '@/lib/events/eventFeed';
+} from'@/data/demoStore';
+import { emitEvent } from'@/lib/events/eventFeed';
 import {
   createCompaniesHouseClientForConnection,
   createHmrcClientForConnection,
   seedCompaniesHouse,
-} from './index';
-import type { ChCompany } from './companiesHouseClient';
-import { isProviderSimulationSafe } from '@/integrations/types';
-import type { ProviderResolutionMode } from '@/integrations/types';
-import { notifyCanonicalStoreChange } from '@/lib/domain/canonicalSignal';
-import { isCompaniesHouseRegistrarSeeded } from './companiesHouseMock';
+} from'./index';
+import type { ChCompany } from'./companiesHouseClient';
+import { isProviderSimulationSafe } from'@/integrations/types';
+import type { ProviderResolutionMode } from'@/integrations/types';
+import { notifyCanonicalStoreChange } from'@/lib/domain/canonicalSignal';
+import { isCompaniesHouseRegistrarSeeded } from'./companiesHouseMock';
 
 export interface ComplianceInput {
   getMode?: (id: string) => ProviderResolutionMode;
@@ -40,7 +40,7 @@ export interface ComplianceInput {
   vrn?: string;
 }
 
-export type ComplianceStatus = 'ok' | 'safety_refused' | 'error';
+export type ComplianceStatus ='ok' |'safety_refused' |'error';
 
 export interface ComplianceResult {
   ok: boolean;
@@ -76,13 +76,13 @@ export interface ComplianceResult {
 export function primeCompaniesHouseRegistrar(): void {
   if (isCompaniesHouseRegistrarSeeded()) return;
   seedCompaniesHouse(
-    ALL_DEMO_BRANDS.map((b) => ({ id: b.id, name: b.name, dissolved: b.id === 'brand-kalahari' }))
+    ALL_DEMO_BRANDS.map((b) => ({ id: b.id, name: b.name, dissolved: b.id ==='brand-kalahari' }))
   );
 }
 
 /** Resolve provider mode with a hard default of `unknown` (never safe). */
 function modeFor(ctx: ComplianceInput, provider: string): ProviderResolutionMode {
-  return (ctx.getMode ?? (() => 'unknown' as const))(provider);
+  return (ctx.getMode ?? (() =>'unknown' as const))(provider);
 }
 
 function audit(
@@ -94,7 +94,7 @@ function audit(
   reason: string,
   metadata?: Record<string, unknown>
 ): string {
-  const id = `comp-audit-${Date.now()}-${demoAuditLog.length}`;
+  const id =`comp-audit-${Date.now()}-${demoAuditLog.length}`;
   demoAuditLog.push({
     id,
     createdAt: new Date().toISOString(),
@@ -121,13 +121,13 @@ export async function verifyBrandCompany(
 ): Promise<ComplianceResult> {
   const auditIds: string[] = [];
   let eventsEmitted = 0;
-  const actor = ctx.actorId ?? 'system';
-  const mode = modeFor(ctx, 'companies_house');
+  const actor = ctx.actorId ??'system';
+  const mode = modeFor(ctx,'companies_house');
   if (!isProviderSimulationSafe(mode)) {
     return {
       ok: false,
-      status: 'safety_refused',
-      safetyReason: `Companies House resolved '${mode}' (not positively SIMULATION). Company verification refused.`,
+      status:'safety_refused',
+      safetyReason:`Companies House resolved'${mode}' (not positively SIMULATION). Company verification refused.`,
       auditIds,
       eventsEmitted,
     };
@@ -137,77 +137,77 @@ export async function verifyBrandCompany(
   // and the real Companies House search also queries by company name.
   const brand = ALL_DEMO_BRANDS.find((b) => b.id === brandId);
   const searchName = brand?.name ?? brandId;
-  const { client } = createCompaniesHouseClientForConnection(() => null, '/functions/v1/companies-house');
+  const { client } = createCompaniesHouseClientForConnection(() => null,'/functions/v1/companies-house');
   const lookup = await client.lookupCompany({ companyName: searchName });
 
   if (!lookup.ok) {
     // Registrar/transport error — recorded; the retry succeeds.
-    auditIds.push(audit(brandId, actor, 'compliance_verification_error', 'company', brandId, `Companies House lookup failed (simulated): ${lookup.error ?? 'provider error'}`));
+    auditIds.push(audit(brandId, actor,'compliance_verification_error','company', brandId,`Companies House lookup failed (simulated): ${lookup.error ??'provider error'}`));
     emitEvent({
-      type: 'provider_failure',
-      severity: 'important',
-      title: 'Companies House lookup failed (simulated)',
-      description: `${brandId} — ${lookup.error ?? 'provider error'}. Retry to recover.`,
+      type:'provider_failure',
+      severity:'important',
+      title:'Companies House lookup failed (simulated)',
+      description:`${brandId} — ${lookup.error ??'provider error'}. Retry to recover.`,
       entityId: brandId,
-      metadata: { provider: 'companies_house', brandId },
+      metadata: { provider:'companies_house', brandId },
     });
     eventsEmitted += 1;
-    return { ok: false, status: 'error', error: lookup.error, auditIds, eventsEmitted };
+    return { ok: false, status:'error', error: lookup.error, auditIds, eventsEmitted };
   }
 
   const match = lookup.match as ChCompany | null;
   if (!match) {
     setCompanyVerification(brandId, {
-      companyNumber: `MOCK-CH-NF-${brandId.slice(-6)}`,
+      companyNumber:`MOCK-CH-NF-${brandId.slice(-6)}`,
       companyName: brandId,
-      status: 'not_found',
-      source: 'simulation',
+      status:'not_found',
+      source:'simulation',
     });
-    auditIds.push(audit(brandId, actor, 'company_not_found', 'company', brandId, `Companies House returned no match for ${brandId} (simulated)`));
+    auditIds.push(audit(brandId, actor,'company_not_found','company', brandId,`Companies House returned no match for ${brandId} (simulated)`));
     emitEvent({
-      type: 'provider_failure',
-      severity: 'important',
-      title: 'Company not found at Companies House',
-      description: `No active company matched ${brandId}.`,
+      type:'provider_failure',
+      severity:'important',
+      title:'Company not found at Companies House',
+      description:`No active company matched ${brandId}.`,
       entityId: brandId,
-      metadata: { provider: 'companies_house', brandId },
+      metadata: { provider:'companies_house', brandId },
     });
     eventsEmitted += 1;
-    return { ok: false, status: 'error', error: 'No company match (simulated registrar)', auditIds, eventsEmitted };
+    return { ok: false, status:'error', error:'No company match (simulated registrar)', auditIds, eventsEmitted };
   }
 
-  const isActive = match.status === 'active' || match.status === 'voluntary-arrangement';
+  const isActive = match.status ==='active' || match.status ==='voluntary-arrangement';
   setCompanyVerification(brandId, {
     companyNumber: match.companyNumber,
     companyName: match.companyName,
-    status: isActive ? 'verified' : 'dissolved',
+    status: isActive ?'verified' :'dissolved',
     incorporatedAt: match.incorporationDate,
     sicCodes: match.sicCodes,
     verifiedAt: new Date().toISOString(),
-    source: 'simulation',
+    source:'simulation',
   });
   auditIds.push(audit(
     brandId,
     actor,
-    isActive ? 'company_verified' : 'company_dissolved',
+    isActive ?'company_verified' :'company_dissolved',
     'company',
     match.companyNumber,
-    `${brandId} ${isActive ? 'verified' : `status ${match.status}`} at Companies House (simulated) — ${match.companyName}`,
+    `${brandId} ${isActive ?'verified' :`status ${match.status}`} at Companies House (simulated) — ${match.companyName}`,
     { companyNumber: match.companyNumber, registrarStatus: match.status, sicCodes: match.sicCodes }
   ));
   emitEvent({
-    type: 'company_verified',
-    severity: 'informational',
-    title: `${isActive ? 'Company verified' : `Company status: ${match.status}`} — ${match.companyName}`,
-    description: `${brandId} · ${match.companyNumber} · ${match.status} (simulated registrar)`,
+    type:'company_verified',
+    severity:'informational',
+    title:`${isActive ?'Company verified' :`Company status: ${match.status}`} — ${match.companyName}`,
+    description:`${brandId} · ${match.companyNumber} · ${match.status} (simulated registrar)`,
     entityId: brandId,
-    metadata: { provider: 'companies_house', brandId, companyNumber: match.companyNumber },
+    metadata: { provider:'companies_house', brandId, companyNumber: match.companyNumber },
   });
   eventsEmitted += 1;
 
   return {
     ok: true,
-    status: 'ok',
+    status:'ok',
     company: match.companyName,
     companyNumber: match.companyNumber,
     registrarStatus: match.status,
@@ -222,37 +222,37 @@ export async function checkHmrcStatus(
 ): Promise<ComplianceResult> {
   const auditIds: string[] = [];
   let eventsEmitted = 0;
-  const actor = ctx.actorId ?? 'system';
-  const mode = modeFor(ctx, 'hmrc');
-  const vrn = ctx.vrn ?? `MOCK-VRN-${brandId.slice(-6)}`;
+  const actor = ctx.actorId ??'system';
+  const mode = modeFor(ctx,'hmrc');
+  const vrn = ctx.vrn ??`MOCK-VRN-${brandId.slice(-6)}`;
   if (!isProviderSimulationSafe(mode)) {
     return {
       ok: false,
-      status: 'safety_refused',
-      safetyReason: `HMRC resolved '${mode}' (not positively SIMULATION). VAT status check refused.`,
+      status:'safety_refused',
+      safetyReason:`HMRC resolved'${mode}' (not positively SIMULATION). VAT status check refused.`,
       auditIds,
       eventsEmitted,
       vrn,
     };
   }
-  const { client } = createHmrcClientForConnection(() => null, '/functions/v1/hmrc');
+  const { client } = createHmrcClientForConnection(() => null,'/functions/v1/hmrc');
   const result = await client.getVatStatus(vrn);
   if (!result.ok) {
-    auditIds.push(audit(brandId, actor, 'hmrc_status_error', 'vat', vrn, `HMRC VAT status failed (simulated): ${result.error ?? 'provider error'}`));
-    return { ok: false, status: 'error', error: result.error, auditIds, eventsEmitted, vrn };
+    auditIds.push(audit(brandId, actor,'hmrc_status_error','vat', vrn,`HMRC VAT status failed (simulated): ${result.error ??'provider error'}`));
+    return { ok: false, status:'error', error: result.error, auditIds, eventsEmitted, vrn };
   }
   emitEvent({
-    type: 'company_verified',
-    severity: 'informational',
-    title: `VAT status: ${result.status === 'registered' ? 'Registered' : 'Not registered'}`,
-    description: `${brandId} · VRN ${vrn} · next return due ${result.nextReturnDue ?? '—'} (simulated)`,
+    type:'company_verified',
+    severity:'informational',
+    title:`VAT status: ${result.status ==='registered' ?'Registered' :'Not registered'}`,
+    description:`${brandId} · VRN ${vrn} · next return due ${result.nextReturnDue ??'—'} (simulated)`,
     entityId: brandId,
-    metadata: { provider: 'hmrc', brandId, vrn, status: result.status },
+    metadata: { provider:'hmrc', brandId, vrn, status: result.status },
   });
   eventsEmitted += 1;
   return {
     ok: true,
-    status: 'ok',
+    status:'ok',
     vatStatus: result.status,
     nextReturnDue: result.nextReturnDue,
     vrn,
@@ -269,20 +269,20 @@ export async function fileHmrcReturn(
 ): Promise<ComplianceResult> {
   const auditIds: string[] = [];
   let eventsEmitted = 0;
-  const actor = ctx.actorId ?? 'system';
-  const mode = modeFor(ctx, 'hmrc');
-  const vrn = ctx.vrn ?? `MOCK-VRN-${brandId.slice(-6)}`;
+  const actor = ctx.actorId ??'system';
+  const mode = modeFor(ctx,'hmrc');
+  const vrn = ctx.vrn ??`MOCK-VRN-${brandId.slice(-6)}`;
   if (!isProviderSimulationSafe(mode)) {
     return {
       ok: false,
-      status: 'safety_refused',
-      safetyReason: `HMRC resolved '${mode}' (not positively SIMULATION). VAT filing refused.`,
+      status:'safety_refused',
+      safetyReason:`HMRC resolved'${mode}' (not positively SIMULATION). VAT filing refused.`,
       auditIds,
       eventsEmitted,
       vrn,
     };
   }
-  const { client } = createHmrcClientForConnection(() => null, '/functions/v1/hmrc');
+  const { client } = createHmrcClientForConnection(() => null,'/functions/v1/hmrc');
   const filing = await client.fileReturn({
     vrn,
     period: input.period,
@@ -295,49 +295,49 @@ export async function fileHmrcReturn(
     brandId,
     vrn,
     period: input.period,
-    type: 'vat_return',
-    status: filing.ok ? 'accepted' : filing.status === 'rejected' ? 'rejected' : 'error',
+    type:'vat_return',
+    status: filing.ok ?'accepted' : filing.status ==='rejected' ?'rejected' :'error',
     submissionId: filing.submissionId,
     rejectionReason: filing.rejectionReason,
     filedAt: new Date().toISOString(),
-    agency: 'simulation',
+    agency:'simulation',
   });
   auditIds.push(audit(
     brandId,
     actor,
     filing.ok
-      ? 'hmrc_filing_accepted'
-      : filing.status === 'rejected'
-        ? 'hmrc_filing_rejected'
-        : 'hmrc_filing_error',
+      ?'hmrc_filing_accepted'
+      : filing.status ==='rejected'
+        ?'hmrc_filing_rejected'
+        :'hmrc_filing_error',
     'hmrc_filing',
     record.id,
     filing.ok
-      ? `VAT return ${input.period} accepted (simulated) — ${filing.submissionId ?? ''}`
-      : filing.status === 'rejected'
-        ? `VAT return ${input.period} REJECTED (simulated): ${filing.rejectionReason ?? 'schema error'}`
-        : `VAT return ${input.period} errored (simulated): ${filing.error ?? filing.rejectionReason ?? 'provider error'}`,
-    { provider: 'hmrc', vrn, period: input.period, totalSalesGbp: input.totalSalesGbp, vatDueGbp: input.vatDueGbp }
+      ?`VAT return ${input.period} accepted (simulated) — ${filing.submissionId ??''}`
+      : filing.status ==='rejected'
+        ?`VAT return ${input.period} REJECTED (simulated): ${filing.rejectionReason ??'schema error'}`
+        :`VAT return ${input.period} errored (simulated): ${filing.error ?? filing.rejectionReason ??'provider error'}`,
+    { provider:'hmrc', vrn, period: input.period, totalSalesGbp: input.totalSalesGbp, vatDueGbp: input.vatDueGbp }
   ));
   emitEvent({
-    type: 'hmrc_filing',
-    severity: filing.ok ? 'informational' : 'important',
+    type:'hmrc_filing',
+    severity: filing.ok ?'informational' :'important',
     title: filing.ok
-      ? `VAT return ${input.period} accepted`
-      : filing.status === 'rejected'
-        ? `VAT return ${input.period} rejected — needs correction`
-        : `VAT return ${input.period} errored`,
+      ?`VAT return ${input.period} accepted`
+      : filing.status ==='rejected'
+        ?`VAT return ${input.period} rejected — needs correction`
+        :`VAT return ${input.period} errored`,
     description: filing.ok
-      ? `${brandId} · VRN ${vrn} · accepted (simulated) · ${filing.submissionId ?? ''}`
-      : `${brandId} · VRN ${vrn} · ${filing.rejectionReason ?? filing.error ?? 'provider error'}`,
+      ?`${brandId} · VRN ${vrn} · accepted (simulated) · ${filing.submissionId ??''}`
+      :`${brandId} · VRN ${vrn} · ${filing.rejectionReason ?? filing.error ??'provider error'}`,
     entityId: brandId,
-    metadata: { provider: 'hmrc', brandId, vrn, period: input.period, status: record.status },
+    metadata: { provider:'hmrc', brandId, vrn, period: input.period, status: record.status },
   });
   eventsEmitted += 1;
 
   return {
     ok: filing.ok,
-    status: filing.ok ? 'ok' : 'error',
+    status: filing.ok ?'ok' :'error',
     filingId: record.id,
     submissionId: filing.submissionId,
     filingStatus: record.status,
@@ -350,6 +350,6 @@ export async function fileHmrcReturn(
 
 /** Read the latest stored filing state for a brand (pure store read). */
 export function getLatestVatFiling(brandId: string) {
-  return latestHmrcFiling(brandId, 'vat_return');
+  return latestHmrcFiling(brandId,'vat_return');
 }
-export { demoCompanyVerifications } from '@/data/demoStore';
+export { demoCompanyVerifications } from'@/data/demoStore';

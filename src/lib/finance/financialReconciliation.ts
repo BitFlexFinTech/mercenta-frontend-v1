@@ -26,7 +26,7 @@ import type {
   PaymentReconciliation,
   PayoutState,
   VatTreatment,
-} from '@/types';
+} from'@/types';
 import {
   demoBrands,
   demoCommercePayments,
@@ -39,22 +39,22 @@ import {
   getCommercePaymentsForInvoice,
   listCommissionsForPayout,
   recordCommerceAudit,
-} from '@/data/demoStore';
+} from'@/data/demoStore';
 import {
   VAT_RATE_PCT_PLACEHOLDER,
   VAT_TREATMENT,
   VAT_TREATMENT_CONFIGURED,
-} from '@/config/commercial';
+} from'@/config/commercial';
 import {
   computeBrandNetShare,
   FINANCED_FULFILMENT_FEE_PLACEHOLDER_GBP,
   normalisePayoutTrack,
   resolveCommissionRatePct,
-} from '@/lib/billing/payouts';
-import { defaultIntegrationMode } from '@/integrations/registry';
-import type { ProviderResolutionMode } from '@/integrations/types';
-import { selectAccountingClient } from './accountingSeam';
-import { notifyCanonicalStoreChange } from '@/lib/domain/canonicalSignal';
+} from'@/lib/billing/payouts';
+import { defaultIntegrationMode } from'@/integrations/registry';
+import type { ProviderResolutionMode } from'@/integrations/types';
+import { selectAccountingClient } from'./accountingSeam';
+import { notifyCanonicalStoreChange } from'@/lib/domain/canonicalSignal';
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
@@ -77,8 +77,8 @@ export interface VatResolution {
 }
 
 export function resolveVatTreatment(): VatResolution {
-  if (!VAT_TREATMENT_CONFIGURED) return { treatment: 'configuration_required', configured: false };
-  const rated = VAT_TREATMENT === 'standard_20';
+  if (!VAT_TREATMENT_CONFIGURED) return { treatment:'configuration_required', configured: false };
+  const rated = VAT_TREATMENT ==='standard_20';
   return {
     treatment: VAT_TREATMENT,
     configured: true,
@@ -143,21 +143,21 @@ function brandNameFor(brandId: string): string {
   return demoBrands.find((b) => b.id === brandId)?.profile.businessName ?? brandId;
 }
 
-function fulfilmentTrackFor(brandId: string): 'direct_fulfillment' | 'financed' {
-  return normalisePayoutTrack(demoBrands.find((b) => b.id === brandId)?.track ?? 'financed');
+function fulfilmentTrackFor(brandId: string):'direct_fulfillment' |'financed' {
+  return normalisePayoutTrack(demoBrands.find((b) => b.id === brandId)?.track ??'financed');
 }
 
 /** Deductions on a PO that are NOT yet resolved — these block a payout. */
 export function unresolvedDeductionsForPo(poNumber: string): Deduction[] {
   return demoDeductions.filter(
-    (d) => d.purchaseOrderId === poNumber && (d.status === 'open' || d.status === 'disputed')
+    (d) => d.purchaseOrderId === poNumber && (d.status ==='open' || d.status ==='disputed')
   );
 }
 
 /** Deductions on a PO that the brand must bear (accepted or resolved). */
 export function appliedDeductionsForPo(poNumber: string): Deduction[] {
   return demoDeductions.filter(
-    (d) => d.purchaseOrderId === poNumber && (d.status === 'accepted' || d.status === 'resolved')
+    (d) => d.purchaseOrderId === poNumber && (d.status ==='accepted' || d.status ==='resolved')
   );
 }
 
@@ -188,12 +188,12 @@ export async function reconcilePayment(
   actor: FinanceActor,
   opts: ReconcileOptions = {}
 ): Promise<FinanceResult<PaymentReconciliation>> {
-  if (!actor.canMutate) return { ok: false, error: 'this account cannot mutate financial records' };
+  if (!actor.canMutate) return { ok: false, error:'this account cannot mutate financial records' };
 
   const payment: CommercePayment | undefined = demoCommercePayments.find((p) => p.id === paymentId);
-  if (!payment) return { ok: false, error: `unknown payment ${paymentId}` };
+  if (!payment) return { ok: false, error:`unknown payment ${paymentId}`};
   if (actor.tenantId && actor.tenantId !== payment.brandId) {
-    return { ok: false, error: `payment ${paymentId} does not belong to this brand` };
+    return { ok: false, error:`payment ${paymentId} does not belong to this brand`};
   }
 
   // DUPLICATE-RECONCILIATION GUARD: one reconciliation per payment, ever.
@@ -205,16 +205,16 @@ export async function reconcilePayment(
   const identityMismatch =
     !!po && !!opts.confirmPurchaseOrderNumber && opts.confirmPurchaseOrderNumber !== po.poNumber;
 
-  let state: PaymentReconciliation['state'] = 'reconciled';
+  let state: PaymentReconciliation['state'] ='reconciled';
   let exceptionReason: string | undefined;
   if (!invoice || !po) {
-    state = 'exception';
-    exceptionReason = `payment ${paymentId} could not be matched to a PO/invoice identity (invoice ${
-      invoice ? 'found' : 'missing'
-    }, PO ${po ? 'found' : 'missing'})`;
+    state ='exception';
+    exceptionReason =`payment ${paymentId} could not be matched to a PO/invoice identity (invoice ${
+      invoice ?'found' :'missing'
+    }, PO ${po ?'found' :'missing'})`;
   } else if (identityMismatch) {
-    state = 'exception';
-    exceptionReason = `asserted PO ${opts.confirmPurchaseOrderNumber} does not match the payment's recorded PO ${po.poNumber}`;
+    state ='exception';
+    exceptionReason =`asserted PO ${opts.confirmPurchaseOrderNumber} does not match the payment's recorded PO ${po.poNumber}`;
   }
 
   const ratePct = po
@@ -230,7 +230,7 @@ export async function reconcilePayment(
   const appliedGbp = round2(applied.reduce((s, d) => s + d.amountGbp, 0));
   const unresolvedGbp = round2(unresolved.reduce((s, d) => s + d.amountGbp, 0));
   const track = fulfilmentTrackFor(payment.brandId);
-  const fees = track === 'financed' ? FINANCED_FULFILMENT_FEE_PLACEHOLDER_GBP : 0;
+  const fees = track ==='financed' ? FINANCED_FULFILMENT_FEE_PLACEHOLDER_GBP : 0;
   const grossNet = po
     ? computeBrandNetShare({ poValue: po.poValue, commissionRatePct: ratePct, fulfillmentTrack: track })
     : 0;
@@ -238,14 +238,14 @@ export async function reconcilePayment(
   const vat = resolveVatTreatment();
   const vatAmount = vatAmountFor(netToBrand);
 
-  const reconciliationId = `rec-${payment.id}`;
+  const reconciliationId =`rec-${payment.id}`;
   const destination = getDestinationForBrand(payment.brandId);
   const payoutEligible =
-    state === 'reconciled' && unresolved.length === 0 && destination?.status === 'verified';
+    state ==='reconciled' && unresolved.length === 0 && destination?.status ==='verified';
 
   // The accounting representation goes through the canonical seam.
   const getMode = opts.getMode ?? defaultIntegrationMode;
-  const providerKey = opts.providerKey ?? 'xero';
+  const providerKey = opts.providerKey ??'xero';
   const mode = getMode(providerKey);
   const accountingClient = selectAccountingClient({ mode, partnerId: payment.brandId });
   const posting = await accountingClient.post({
@@ -255,7 +255,7 @@ export async function reconcilePayment(
     purchaseOrderNumber: poNumber,
     invoiceId: payment.invoiceId,
     paymentId: payment.id,
-    currency: 'GBP',
+    currency:'GBP',
     amountGbp: payment.amountGbp,
     poValueGbp: po?.poValue ?? payment.amountGbp,
     commissionAmountGbp: po?.commissionAmount ?? 0,
@@ -275,7 +275,7 @@ export async function reconcilePayment(
     purchaseOrderNumber: poNumber,
     brandId: payment.brandId,
     amountGbp: payment.amountGbp,
-    currency: 'GBP',
+    currency:'GBP',
     paymentSource: payment.method,
     paymentDate: payment.at,
     state,
@@ -309,13 +309,13 @@ export async function reconcilePayment(
       ? {}
       : {
           payoutBlockedReason:
-            state !== 'reconciled'
-              ? exceptionReason ?? 'reconciliation is an exception'
+            state !=='reconciled'
+              ? exceptionReason ??'reconciliation is an exception'
               : unresolved.length > 0
-                ? `${unresolved.length} unresolved deduction(s) on ${poNumber}`
-                : 'no verified payout destination on file',
+                ?`${unresolved.length} unresolved deduction(s) on ${poNumber}`
+                :'no verified payout destination on file',
         }),
-    mode: 'simulation',
+    mode:'simulation',
     simulated: true,
   };
 
@@ -331,7 +331,7 @@ export async function reconcilePayment(
     record.id,
     record.brandId,
     `Payment ${payment.id} reconciled to ${poNumber} — GBP ${payment.amountGbp.toFixed(2)}; accounting representation via ${posting.provider} (${
-      posting.represented ? 'represented' : `NOT represented: ${posting.error ?? 'unknown'}`
+      posting.represented ?'represented' :`NOT represented: ${posting.error ??'unknown'}`
     })`,
     actor.staffId,
     {
@@ -369,13 +369,13 @@ export function ensureCommissionPayout(
   const existing = getPayoutForCommission(commission.id);
   const eligibility = evaluatePayoutEligibility(commission.id, reconciliation);
   if (existing) {
-    if (existing.state === 'pending' || existing.state === 'eligible') {
-      existing.state = eligibility.eligible ? 'eligible' : 'pending';
-      existing.blockedReason = eligibility.eligible ? undefined : eligibility.blockers.join('; ');
+    if (existing.state ==='pending' || existing.state ==='eligible') {
+      existing.state = eligibility.eligible ?'eligible' :'pending';
+      existing.blockedReason = eligibility.eligible ? undefined : eligibility.blockers.join(';');
     }
     // Derived links/amounts are refreshed whenever the record is not yet settled
     // (a settled payout is immutable).
-    if (existing.state !== 'settled') {
+    if (existing.state !=='settled') {
       if (eligibility.reconciliation) existing.reconciliationId = eligibility.reconciliation.id;
       if (eligibility.destination) existing.destinationId = eligibility.destination.id;
       existing.netAmountGbp = eligibility.netAmountGbp;
@@ -384,18 +384,18 @@ export function ensureCommissionPayout(
     return existing;
   }
   const payout: CommissionPayout = {
-    id: `payout-${commission.id}`,
+    id:`payout-${commission.id}`,
     commissionId: commission.id,
     brandId: commission.brandId,
     purchaseOrderId: commission.purchaseOrderId,
     ...(eligibility.reconciliation ? { reconciliationId: eligibility.reconciliation.id } : {}),
     ...(eligibility.destination ? { destinationId: eligibility.destination.id } : {}),
     netAmountGbp: eligibility.netAmountGbp,
-    currency: 'GBP',
-    state: eligibility.eligible ? 'eligible' : 'pending',
+    currency:'GBP',
+    state: eligibility.eligible ?'eligible' :'pending',
     attempts: 0,
-    mode: 'mock',
-    ...(eligibility.eligible ? {} : { blockedReason: eligibility.blockers.join('; ') }),
+    mode:'mock',
+    ...(eligibility.eligible ? {} : { blockedReason: eligibility.blockers.join(';') }),
     vatTreatment: resolveVatTreatment().treatment,
     simulated: true,
   };
@@ -442,7 +442,7 @@ export function evaluatePayoutEligibility(
     poValue: commission.poValue,
   });
   const track = fulfilmentTrackFor(commission.brandId);
-  const fees = track === 'financed' ? FINANCED_FULFILMENT_FEE_PLACEHOLDER_GBP : 0;
+  const fees = track ==='financed' ? FINANCED_FULFILMENT_FEE_PLACEHOLDER_GBP : 0;
   const appliedGbp = round2(appliedDeductionsForPo(poNumber).reduce((s, d) => s + d.amountGbp, 0));
   const netAmountGbp = round2(
     computeBrandNetShare({
@@ -454,22 +454,22 @@ export function evaluatePayoutEligibility(
       fees
   );
 
-  if (commission.status === 'paid') blockers.push('the commission is already paid');
+  if (commission.status ==='paid') blockers.push('the commission is already paid');
   if (!rec) blockers.push(`no payment has been reconciled to ${poNumber}`);
-  else if (rec.state === 'exception') {
-    blockers.push(rec.exceptionReason ?? 'the reconciliation is an exception');
+  else if (rec.state ==='exception') {
+    blockers.push(rec.exceptionReason ??'the reconciliation is an exception');
   }
   const unresolved = unresolvedDeductionsForPo(poNumber);
   if (unresolved.length > 0) {
     blockers.push(`${unresolved.length} unresolved deduction(s) on ${poNumber} must be resolved first`);
   }
   if (!destination) blockers.push('no payout destination is on file');
-  else if (destination.status !== 'verified') {
+  else if (destination.status !=='verified') {
     blockers.push(
       `the payout destination is ${destination.status} — it must be verified before payment`
     );
   }
-  if (payout && (payout.state === 'submitted' || payout.state === 'settled')) {
+  if (payout && (payout.state ==='submitted' || payout.state ==='settled')) {
     blockers.push(`the payout is already ${payout.state}`);
   }
 
@@ -490,7 +490,7 @@ export function evaluatePayoutEligibility(
 export function markPayoutSubmitted(commissionId: string): CommissionPayout | undefined {
   const payout = getPayoutForCommission(commissionId);
   if (!payout) return undefined;
-  payout.state = 'submitted';
+  payout.state ='submitted';
   payout.attempts += 1;
   payout.submittedAt = new Date().toISOString();
   payout.failedAt = undefined;
@@ -502,11 +502,11 @@ export function markPayoutSubmitted(commissionId: string): CommissionPayout | un
 export function markPayoutSettled(
   commissionId: string,
   transferId: string,
-  mode: 'mock' | 'real'
+  mode:'mock' |'real'
 ): CommissionPayout | undefined {
   const payout = getPayoutForCommission(commissionId);
   if (!payout) return undefined;
-  payout.state = 'settled';
+  payout.state ='settled';
   payout.transferId = transferId;
   payout.mode = mode;
   payout.settledAt = new Date().toISOString();
@@ -518,7 +518,7 @@ export function markPayoutSettled(
 export function markPayoutFailed(commissionId: string, reason: string): CommissionPayout | undefined {
   const payout = getPayoutForCommission(commissionId);
   if (!payout) return undefined;
-  payout.state = 'failed';
+  payout.state ='failed';
   payout.failedAt = new Date().toISOString();
   payout.failureReason = reason;
   return payout;
@@ -526,17 +526,17 @@ export function markPayoutFailed(commissionId: string, reason: string): Commissi
 
 /** A failed payout is retryable: it returns to `eligible` for the next attempt. */
 export function retryPayout(commissionId: string, actor: FinanceActor): FinanceResult<CommissionPayout> {
-  if (!actor.canMutate) return { ok: false, error: 'this account cannot mutate financial records' };
+  if (!actor.canMutate) return { ok: false, error:'this account cannot mutate financial records' };
   const payout = getPayoutForCommission(commissionId);
-  if (!payout) return { ok: false, error: `no payout identity for ${commissionId}` };
-  if (payout.state !== 'failed') {
-    return { ok: false, error: `payout ${payout.id} is ${payout.state} — only a failed payout is retryable` };
+  if (!payout) return { ok: false, error:`no payout identity for ${commissionId}`};
+  if (payout.state !=='failed') {
+    return { ok: false, error:`payout ${payout.id} is ${payout.state} — only a failed payout is retryable`};
   }
   const eligibility = evaluatePayoutEligibility(commissionId);
   if (!eligibility.eligible) {
-    return { ok: false, error: `payout is still blocked: ${eligibility.blockers.join('; ')}` };
+    return { ok: false, error:`payout is still blocked: ${eligibility.blockers.join(';')}`};
   }
-  payout.state = 'eligible';
+  payout.state ='eligible';
   payout.failureReason = undefined;
   delete payout.blockedReason;
   recordCommerceAudit(
@@ -561,17 +561,17 @@ export function ensurePayoutDestination(brandId: string): BrandPayoutDestination
   const existing = getDestinationForBrand(brandId);
   if (existing) return existing;
   const name = brandNameFor(brandId);
-  const slug = brandId.replace(/^brand-/, '').toUpperCase();
+  const slug = brandId.replace(/^brand-/,'').toUpperCase();
   const destination: BrandPayoutDestination = {
-    id: `dest-${brandId}`,
+    id:`dest-${brandId}`,
     brandId,
     accountName: name,
-    accountRefMasked: `••••••${String(Math.abs(hashText(slug)) % 10000).padStart(4, '0')}`,
-    bankName: 'Destination awaiting verification (no bank provider contacted)',
-    country: 'United Kingdom',
-    currency: 'GBP',
-    status: 'unverified',
-    mode: 'simulation',
+    accountRefMasked:`••••••${String(Math.abs(hashText(slug)) % 10000).padStart(4,'0')}`,
+    bankName:'Destination awaiting verification (no bank provider contacted)',
+    country:'United Kingdom',
+    currency:'GBP',
+    status:'unverified',
+    mode:'simulation',
     simulated: true,
   };
   demoPayoutDestinations.push(destination);
@@ -590,33 +590,33 @@ export function setDestinationStatus(
   actor: FinanceActor,
   detail: { reason?: string; verificationMethod?: string; verificationRef?: string } = {}
 ): FinanceResult<BrandPayoutDestination> {
-  if (!actor.canMutate) return { ok: false, error: 'this account cannot mutate financial records' };
+  if (!actor.canMutate) return { ok: false, error:'this account cannot mutate financial records' };
   const destination = demoPayoutDestinations.find((d) => d.id === destinationId);
-  if (!destination) return { ok: false, error: `unknown payout destination ${destinationId}` };
-  if (status === 'verified' && !detail.verificationRef) {
-    return { ok: false, error: 'verifying a destination requires a verification reference' };
+  if (!destination) return { ok: false, error:`unknown payout destination ${destinationId}`};
+  if (status ==='verified' && !detail.verificationRef) {
+    return { ok: false, error:'verifying a destination requires a verification reference' };
   }
   destination.status = status;
-  if (status === 'verified') {
-    destination.verificationMethod = detail.verificationMethod ?? 'Founder / Super Admin review';
+  if (status ==='verified') {
+    destination.verificationMethod = detail.verificationMethod ??'Founder / Super Admin review';
     destination.verificationRef = detail.verificationRef;
     destination.verifiedAt = new Date().toISOString();
     destination.verifiedBy = actor.staffId;
     destination.failureReason = undefined;
-  } else if (status === 'unverified') {
+  } else if (status ==='unverified') {
     destination.verificationMethod = undefined;
     destination.verificationRef = undefined;
     destination.verifiedAt = undefined;
     destination.verifiedBy = undefined;
   } else {
-    destination.failureReason = detail.reason ?? `destination ${status} by ${actor.staffId}`;
+    destination.failureReason = detail.reason ??`destination ${status} by ${actor.staffId}`;
   }
   recordCommerceAudit(
     `payout_destination_${status}`,
     destination.id,
     destination.brandId,
     `Payout destination ${destination.accountRefMasked} (${destination.bankName}) → ${status}${
-      detail.reason ? ` — ${detail.reason}` : ''
+      detail.reason ?`— ${detail.reason}`:''
     }`,
     actor.staffId,
     {
@@ -650,10 +650,10 @@ export function financialStandingForBrand(brandId: string): BrandFinancialStandi
     ...(getDestinationForBrand(brandId) ? { destination: getDestinationForBrand(brandId) } : {}),
     reconciliations: listReconciliationsForBrand(brandId),
     payouts,
-    blockedPayoutCount: payouts.filter((p) => p.state === 'pending' || p.state === 'failed').length,
-    settledPayoutCount: payouts.filter((p) => p.state === 'settled').length,
+    blockedPayoutCount: payouts.filter((p) => p.state ==='pending' || p.state ==='failed').length,
+    settledPayoutCount: payouts.filter((p) => p.state ==='settled').length,
     netSettledGbp: round2(
-      payouts.filter((p) => p.state === 'settled').reduce((s, p) => s + p.netAmountGbp, 0)
+      payouts.filter((p) => p.state ==='settled').reduce((s, p) => s + p.netAmountGbp, 0)
     ),
   };
 }

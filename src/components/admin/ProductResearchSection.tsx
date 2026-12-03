@@ -32,7 +32,7 @@ export function ProductResearchSection() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'product-research-report-' + report.generatedAt.slice(0, 10) + '.txt';
+    a.download ='product-research-report-' + report.generatedAt.slice(0, 10) +'.txt';
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -60,11 +60,11 @@ export function ProductResearchSection() {
       <p className="text-ds-label text-muted mb-3">
         Cross-references UK marketplace data (via Keepa) against Mercenta&apos;s current catalog
         to surface product opportunities. The acceptance-probability score is an <strong>internal
-        heuristic</strong> defined by Mercenta, not a real prediction. Data source:{' '}
+        heuristic</strong> defined by Mercenta, not a real prediction. Data source:{''}
         {report ? report.sourceLabel : 'Keepa (Mock) - add API key in Integrations to go live'}
       </p>
 
-      {error && <div className="bg-state-danger/10 border border-state-danger/20 rounded-ds-md p-3 text-xs text-state-danger mb-3">{error}</div>}
+      {error && <div className="bg-state-danger/10 border border-state-danger/20 p-3 text-xs text-state-danger mb-3">{error}</div>}
 
       {!report && !loading && (
         <div className="text-center py-8">
@@ -83,19 +83,19 @@ export function ProductResearchSection() {
 
 <>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
-            <div className="bg-surface rounded-ds-md p-2">
+            <div className="bg-surface p-2">
               <p className="text-ds-micro text-muted">Scanned</p>
               <p className="text-sm font-semibold text-strong">{report.scannedCount}</p>
             </div>
-            <div className="bg-surface rounded-ds-md p-2">
+            <div className="bg-surface p-2">
               <p className="text-ds-micro text-muted">Gaps</p>
               <p className="text-sm font-semibold text-strong">{report.gaps.length}</p>
             </div>
-            <div className="bg-surface rounded-ds-md p-2">
+            <div className="bg-surface p-2">
               <p className="text-ds-micro text-muted">Top Opportunities</p>
               <p className="text-sm font-semibold text-accent-400">{report.topGaps.length}</p>
             </div>
-            <div className="bg-surface rounded-ds-md p-2">
+            <div className="bg-surface p-2">
               <p className="text-ds-micro text-muted">Source</p>
               <p className="text-sm font-semibold text-strong">{report.sourceLabel}</p>
             </div>
@@ -110,7 +110,7 @@ export function ProductResearchSection() {
               const scoreColor = gap.acceptanceScore >= 80 ? 'text-state-success' : gap.acceptanceScore >= 60 ? 'text-state-warning' : 'text-muted';
               return (
                 <div key={gap.asin}
-                  className={cn('rounded-ds-md border p-2.5 cursor-pointer transition-all',
+                  className={cn(' border p-2.5 cursor-pointer transition-all',
                     isSelected ? 'bg-accent-500/10 border-accent-500/30' : 'bg-surface border-hairline hover:border-hairline-strong'
                   )}
                   onClick={() => setSelectedGap(isSelected ? null : gap.asin)}
@@ -141,19 +141,19 @@ export function ProductResearchSection() {
                     <div className="mt-2 pt-2 border-t border-hairline space-y-1.5">
                       <p className="text-ds-micro text-muted leading-relaxed">{gap.reasoning}</p>
                       <div className="grid grid-cols-4 gap-1.5">
-                        <div className="bg-surface-overlay rounded-ds-sm p-1.5 text-center">
+                        <div className="bg-surface-overlay p-1.5 text-center">
                           <p className="text-ds-micro text-muted">Category</p>
                           <p className={cn('text-ds-micro font-mono font-bold', gap.acceptanceFactors.categoryFit >= 20 ? 'text-state-success' : 'text-state-danger')}>{gap.acceptanceFactors.categoryFit}/25</p>
                         </div>
-                        <div className="bg-surface-overlay rounded-ds-sm p-1.5 text-center">
+                        <div className="bg-surface-overlay p-1.5 text-center">
                           <p className="text-ds-micro text-muted">Compliance</p>
                           <p className={cn('text-ds-micro font-mono font-bold', gap.acceptanceFactors.complianceFit >= 20 ? 'text-state-success' : 'text-state-danger')}>{gap.acceptanceFactors.complianceFit}/25</p>
                         </div>
-                        <div className="bg-surface-overlay rounded-ds-sm p-1.5 text-center">
+                        <div className="bg-surface-overlay p-1.5 text-center">
                           <p className="text-ds-micro text-muted">Margin</p>
                           <p className={cn('text-ds-micro font-mono font-bold', gap.acceptanceFactors.marginFit >= 20 ? 'text-state-success' : 'text-state-danger')}>{gap.acceptanceFactors.marginFit}/25</p>
                         </div>
-                        <div className="bg-surface-overlay rounded-ds-sm p-1.5 text-center">
+                        <div className="bg-surface-overlay p-1.5 text-center">
                           <p className="text-ds-micro text-muted">IP</p>
                           <p className={cn('text-ds-micro font-mono font-bold', gap.acceptanceFactors.ipConflictFree >= 20 ? 'text-state-success' : 'text-state-danger')}>{gap.acceptanceFactors.ipConflictFree}/25</p>
                         </div>

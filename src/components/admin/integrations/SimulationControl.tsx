@@ -159,7 +159,7 @@ function EnvironmentSwitch() {
 
   return (
     <Card className="p-4" data-testid="environment-switch">
-      <div data-environment-banner={mode} className="mt-3 rounded-ds-md border border-hairline bg-tint p-2 text-ds-label text-strong flex items-start gap-2">
+      <div data-environment-banner={mode} className="mt-3 border border-hairline bg-tint p-2 text-ds-label text-strong flex items-start gap-2">
         <AlertTriangle className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" />
         <span>{isDemo ? 'DEMO MODE: you are viewing demo data. No real data or API calls.' : 'LIVE MODE: some integrations are not yet connected. Connect them in Settings.'}</span>
       </div>
@@ -360,7 +360,7 @@ export function SimulationControl() {
                 <Button
                   onClick={() => void runOne(id)}
                   disabled={running !== null || runningAll || !safe}
-                  className={cn('text-xs flex-shrink-0', !safe && 'opacity-50')}
+                  className={cn('text-xs flex-shrink-0', !safe &&'opacity-50')}
                 >
                   {running === id ? <><Loader2 className="w-3.5 h-3.5 animate-spin mr-1" /> Running…</> : <><Play className="w-3.5 h-3.5 mr-1" /> Run</>}
                 </Button>
@@ -401,7 +401,7 @@ function ScenarioResultView({ result }: { result: ScenarioResult & { eventsEmitt
     : result.status === 'safety_refused' ? 'Safety refused' : 'Error';
 
   return (
-    <div className="mt-3 bg-tint border border-hairline rounded-ds-md p-3 space-y-2">
+    <div className="mt-3 bg-tint border border-hairline p-3 space-y-2">
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div className="flex items-center gap-2">
           <Badge className={cn('text-ds-micro border', statusCls)}>
@@ -411,18 +411,18 @@ function ScenarioResultView({ result }: { result: ScenarioResult & { eventsEmitt
           <span className="text-ds-label text-muted">runId: <span className="font-mono text-muted">{result.runId}</span></span>
         </div>
         <div className="text-ds-label text-muted">
-          {result.auditIds.length} audit row{result.auditIds.length === 1 ? '' : 's'} · {result.eventsEmitted} event{result.eventsEmitted === 1 ? '' : 's'} · {result.steps.length} step{result.steps.length === 1 ? '' : 's'}
+          {result.auditIds.length} audit row{result.auditIds.length === 1 ?'' : 's'} · {result.eventsEmitted} event{result.eventsEmitted === 1 ?'' : 's'} · {result.steps.length} step{result.steps.length === 1 ?'' : 's'}
         </div>
       </div>
 
       {result.safetyReason && (
-        <div className="bg-state-danger/10 border border-state-danger/20 rounded-ds-sm px-2.5 py-1.5 text-ds-label text-state-danger">
+        <div className="bg-state-danger/10 border border-state-danger/20 px-2.5 py-1.5 text-ds-label text-state-danger">
           {result.safetyReason}
         </div>
       )}
 
       {result.error && (
-        <div className="bg-state-warning/10 border border-state-warning/20 rounded-ds-sm px-2.5 py-1.5 text-ds-label text-state-warning">
+        <div className="bg-state-warning/10 border border-state-warning/20 px-2.5 py-1.5 text-ds-label text-state-warning">
           {result.error}
         </div>
       )}
@@ -460,7 +460,7 @@ function CreatedEntities({ result }: { result: ScenarioResult }) {
   if (c.ticketId) items.push({ label: 'Case / ticket', value: c.ticketId });
   if (c.productSku) items.push({ label: 'Product SKU', value: c.productSku });
   if (c.submissionId) items.push({ label: 'Catalog submission', value: c.submissionId });
-  if (c.deductions.length) items.push({ label: 'Deductions', value: c.deductions.join(', ') });
+  if (c.deductions.length) items.push({ label: 'Deductions', value: c.deductions.join(',') });
 
   if (items.length === 0) return null;
   return (

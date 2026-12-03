@@ -30,7 +30,7 @@ import {
 const gbp = (n: number) =>
   `£${n.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-const pct = (n: number | null) => (n === null ? '—' : `${(n * 100).toFixed(1)}%`);
+const pct = (n: number | null) => (n === null ? '—' :`${(n * 100).toFixed(1)}%`);
 
 const REC_STATUS_LABEL: Record<AdSpendRecommendation['status'], string> = {
   proposed: 'Awaiting your decision',
@@ -100,7 +100,7 @@ export function BrandAdvertising() {
 
   const selectedCampaignRow = campaigns.find((c) => c.id === selectedCampaign) ?? null;
 
-  async function decideRec(rec: AdSpendRecommendation, decision: 'approved' | 'amended' | 'rejected') {
+  async function decideRec(rec: AdSpendRecommendation, decision: 'approved' |'amended' |'rejected') {
     if (recBusyId) return;
     setRecBusyId(rec.id);
     setError(null);
@@ -224,7 +224,7 @@ return (
                 ['ACOS', pct(selectedCampaignRow.acos)],
                 ['Budget', gbp(selectedCampaignRow.monthlyBudgetGbp)],
               ].map(([k, v]) => (
-                <div key={String(k)} className="rounded-ds-md border border-hairline bg-surface-raised px-3 py-2">
+                <div key={String(k)} className="border border-hairline bg-surface-raised px-3 py-2">
                   <div className="text-ds-micro uppercase tracking-wide text-muted">{k}</div>
                   <div className="mt-1 font-medium text-strong">{v}</div>
                 </div>
@@ -254,7 +254,7 @@ return (
             </p>
             <div className="space-y-3">
               {recommendations.map((rec) => (
-                <div key={rec.id} className="rounded-ds-md border border-hairline bg-surface-raised px-3 py-3" data-testid={`ba-recommendation-row-${rec.id}`}>
+                <div key={rec.id} className="border border-hairline bg-surface-raised px-3 py-3" data-testid={`ba-recommendation-row-${rec.id}`}>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <span className="text-xs font-medium text-strong">{rec.month}</span>
@@ -267,7 +267,7 @@ return (
                   <p className="text-ds-label text-muted mt-1.5">{rec.basis}</p>
                   {rec.reviewedAt && (
                     <p className="text-ds-micro text-faint mt-1">
-                      Decided {rec.reviewedAt.slice(0, 16).replace('T', ' ')} · final £{(rec.amendedBudgetGbp ?? 0).toLocaleString('en-GB')}/mo{rec.note ? ` · note: ${rec.note}` : ''}
+                      Decided {rec.reviewedAt.slice(0, 16).replace('T','')} · final £{(rec.amendedBudgetGbp ?? 0).toLocaleString('en-GB')}/mo{rec.note ?`· note: ${rec.note}`:''}
                     </p>
                   )}
                   {rec.status === 'proposed' && amendingRec !== rec.id && (

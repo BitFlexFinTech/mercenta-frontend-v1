@@ -43,25 +43,25 @@
 
 /** Every rejection reason this gate can return (one vocabulary, no free text). */
 export type ApplicationSubmissionCode =
-  | 'accepted'
-  | 'missing_company'
-  | 'invalid_company'
-  | 'missing_country'
-  | 'unknown_country'
-  | 'missing_phone'
-  | 'no_link'
-  | 'invalid_website_url'
-  | 'invalid_instagram_url'
-  | 'invalid_facebook_url'
-  | 'invalid_phone'
-  | 'invalid_sku_count'
-  | 'field_too_long'
-  | 'payload_too_large'
-  | 'honeypot_filled'
-  | 'too_fast'
-  | 'duplicate_submission'
-  | 'attempt_limit'
-  | 'verification_unavailable';
+  |'accepted'
+  |'missing_company'
+  |'invalid_company'
+  |'missing_country'
+  |'unknown_country'
+  |'missing_phone'
+  |'no_link'
+  |'invalid_website_url'
+  |'invalid_instagram_url'
+  |'invalid_facebook_url'
+  |'invalid_phone'
+  |'invalid_sku_count'
+  |'field_too_long'
+  |'payload_too_large'
+  |'honeypot_filled'
+  |'too_fast'
+  |'duplicate_submission'
+  |'attempt_limit'
+  |'verification_unavailable';
 
 /**
  * The ONE honest sentence shown for each outcome. A rejection is never silent and
@@ -70,20 +70,20 @@ export type ApplicationSubmissionCode =
  * declared below by `applicationMessage()` — never re-typed by a component.
  */
 export const APPLICATION_SUBMISSION_MESSAGES: Record<ApplicationSubmissionCode, string> = {
-  accepted: '',
-  missing_company: 'Company name is required.',
-  invalid_company: 'Company name must be between {min} and {max} characters.',
-  missing_country: 'Please select your country.',
-  unknown_country: 'Please choose your country from the list provided.',
-  missing_phone: 'Please enter a phone number so we can contact you about your application.',
-  no_link: 'Please provide at least one link so we can verify your brand.',
-  invalid_website_url: 'Please enter a valid website address, for example https://your-company.com.',
-  invalid_instagram_url: 'Please enter a valid Instagram profile URL, for example https://instagram.com/your-brand.',
-  invalid_facebook_url: 'Please enter a valid Facebook page URL, for example https://facebook.com/your-brand.',
-  invalid_phone: 'Please enter a phone number of {min}–{max} digits.',
-  invalid_sku_count: 'Please enter the number of products as a whole number.',
-  field_too_long: 'Please keep this answer under {max} characters.',
-  payload_too_large: 'This application is too large to submit. Please shorten your answers and try again.',
+  accepted:'',
+  missing_company:'Company name is required.',
+  invalid_company:'Company name must be between {min} and {max} characters.',
+  missing_country:'Please select your country.',
+  unknown_country:'Please choose your country from the list provided.',
+  missing_phone:'Please enter a phone number so we can contact you about your application.',
+  no_link:'Please provide at least one link so we can verify your brand.',
+  invalid_website_url:'Please enter a valid website address, for example https://your-company.com.',
+  invalid_instagram_url:'Please enter a valid Instagram profile URL, for example https://instagram.com/your-brand.',
+  invalid_facebook_url:'Please enter a valid Facebook page URL, for example https://facebook.com/your-brand.',
+  invalid_phone:'Please enter a phone number of {min}–{max} digits.',
+  invalid_sku_count:'Please enter the number of products as a whole number.',
+  field_too_long:'Please keep this answer under {max} characters.',
+  payload_too_large:'This application is too large to submit. Please shorten your answers and try again.',
   honeypot_filled:
     'This submission was flagged as automated and was NOT recorded. If you are a real applicant, please re-open the form and submit again without filling the optional fax field.',
   too_fast:
@@ -132,10 +132,10 @@ export const APPLICATION_SPAM_POLICY = {
    * DOM, so it must not look like a trap to an assistive technology).
    */
   honeypot: {
-    fieldName: 'company_fax',
-    label: 'Fax (optional)',
+    fieldName:'company_fax',
+    label:'Fax (optional)',
     /** Off-screen, not display:none — some bots skip display:none inputs. */
-    cssClassName: 'mr-honeypot-field',
+    cssClassName:'mr-honeypot-field',
   },
   /**
    * A person cannot read and complete this form in under ~2.5 seconds; a script
@@ -173,7 +173,7 @@ export const APPLICATION_VERIFICATION_PROMISE = {
 } as const;
 
 /** The three optional brand links, in the order the form presents them. */
-export const APPLICATION_LINK_KINDS = ['website', 'instagram', 'facebook'] as const;
+export const APPLICATION_LINK_KINDS = ['website','instagram','facebook'] as const;
 export type ApplicationLinkKind = (typeof APPLICATION_LINK_KINDS)[number];
 
 /** The refusal codes caused by the applicant's own answers (they can fix these). */
@@ -207,8 +207,8 @@ export function applicationMessage(
   vars: { min?: number | string; max?: number | string } = {}
 ): string {
   return APPLICATION_SUBMISSION_MESSAGES[code]
-    .replace('{min}', String(vars.min ?? ''))
-    .replace('{max}', String(vars.max ?? ''));
+    .replace('{min}', String(vars.min ??''))
+    .replace('{max}', String(vars.max ??''));
 }
 
 /**
@@ -221,41 +221,41 @@ export function applicationMessage(
  * country outside it could be typed in and accepted.)
  */
 export const PARTNER_APPLICATION_COUNTRIES = [
-  { name: 'United States', code: '+1' },
-  { name: 'Canada', code: '+1' },
-  { name: 'United Kingdom', code: '+44' },
-  { name: 'Germany', code: '+49' },
-  { name: 'France', code: '+33' },
-  { name: 'Italy', code: '+39' },
-  { name: 'Netherlands', code: '+31' },
-  { name: 'Spain', code: '+34' },
-  { name: 'Denmark', code: '+45' },
-  { name: 'Sweden', code: '+46' },
-  { name: 'Norway', code: '+47' },
-  { name: 'Poland', code: '+48' },
-  { name: 'Zimbabwe', code: '+263' },
-  { name: 'South Africa', code: '+27' },
-  { name: 'Kenya', code: '+254' },
-  { name: 'Nigeria', code: '+234' },
-  { name: 'Ghana', code: '+233' },
-  { name: 'Ethiopia', code: '+251' },
-  { name: 'Tanzania', code: '+255' },
-  { name: 'Rwanda', code: '+250' },
-  { name: 'Morocco', code: '+212' },
-  { name: 'Botswana', code: '+267' },
-  { name: 'Mauritius', code: '+230' },
-  { name: 'Egypt', code: '+20' },
-  { name: 'Australia', code: '+61' },
-  { name: 'New Zealand', code: '+64' },
-  { name: 'Japan', code: '+81' },
-  { name: 'South Korea', code: '+82' },
-  { name: 'China', code: '+86' },
-  { name: 'India', code: '+91' },
-  { name: 'Brazil', code: '+55' },
-  { name: 'Mexico', code: '+52' },
-  { name: 'UAE', code: '+971' },
-  { name: 'Turkey', code: '+90' },
-  { name: 'Israel', code: '+972' },
+  { name:'United States', code:'+1' },
+  { name:'Canada', code:'+1' },
+  { name:'United Kingdom', code:'+44' },
+  { name:'Germany', code:'+49' },
+  { name:'France', code:'+33' },
+  { name:'Italy', code:'+39' },
+  { name:'Netherlands', code:'+31' },
+  { name:'Spain', code:'+34' },
+  { name:'Denmark', code:'+45' },
+  { name:'Sweden', code:'+46' },
+  { name:'Norway', code:'+47' },
+  { name:'Poland', code:'+48' },
+  { name:'Zimbabwe', code:'+263' },
+  { name:'South Africa', code:'+27' },
+  { name:'Kenya', code:'+254' },
+  { name:'Nigeria', code:'+234' },
+  { name:'Ghana', code:'+233' },
+  { name:'Ethiopia', code:'+251' },
+  { name:'Tanzania', code:'+255' },
+  { name:'Rwanda', code:'+250' },
+  { name:'Morocco', code:'+212' },
+  { name:'Botswana', code:'+267' },
+  { name:'Mauritius', code:'+230' },
+  { name:'Egypt', code:'+20' },
+  { name:'Australia', code:'+61' },
+  { name:'New Zealand', code:'+64' },
+  { name:'Japan', code:'+81' },
+  { name:'South Korea', code:'+82' },
+  { name:'China', code:'+86' },
+  { name:'India', code:'+91' },
+  { name:'Brazil', code:'+55' },
+  { name:'Mexico', code:'+52' },
+  { name:'UAE', code:'+971' },
+  { name:'Turkey', code:'+90' },
+  { name:'Israel', code:'+972' },
 ] as const;
 
 export type PartnerApplicationCountry = (typeof PARTNER_APPLICATION_COUNTRIES)[number];
@@ -266,7 +266,7 @@ const DECLARED_COUNTRY_NAMES: ReadonlySet<string> = new Set(
 
 /** True ONLY for a country this form actually offers (fail closed on anything else). */
 export function isDeclaredCountry(name: unknown): name is string {
-  return typeof name === 'string' && DECLARED_COUNTRY_NAMES.has(name);
+  return typeof name ==='string' && DECLARED_COUNTRY_NAMES.has(name);
 }
 
 /** The dialling code for a declared country, or `null`. */

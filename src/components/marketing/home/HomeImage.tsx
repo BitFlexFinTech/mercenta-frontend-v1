@@ -31,7 +31,7 @@ import {
   type HomeImageRole,
 } from '@/config/homepageImagery';
 
-export type HomeImageRatio = '21/9' | '16/9' | '3/2' | '4/3' | '1/1' | '3/4';
+export type HomeImageRatio ='21/9' |'16/9' |'3/2' |'4/3' |'1/1' |'3/4';
 
 export interface HomeImageProps {
   role: HomeImageRole;
@@ -56,7 +56,7 @@ export interface HomeImageProps {
 export function HomeImage({
   role,
   className,
-  ratio = '4/3',
+  ratio ='4/3',
   priority = false,
 }: HomeImageProps) {
   const { alt } = HOME_IMAGES[role];
@@ -67,7 +67,7 @@ export function HomeImage({
         'relative overflow-hidden bg-[var(--mr-surface)]',
         className
       )}
-      style={{ aspectRatio: ratio.replace('/', ' / ') }}
+      style={{ aspectRatio: ratio.replace('/', ' /') }}
     >
       <picture>
         <source media="(min-width: 900px)" srcSet={homeImageLarge(role)} />

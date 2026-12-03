@@ -44,12 +44,12 @@ import {
   PO_ACK_VERIFICATION_RULE_TEXT,
   PO_ACK_VERIFICATION_STATE_LABELS,
   PO_ACK_VERIFICATION_WINDOW_MINUTES,
-} from '@/config/purchaseOrders';
+} from'@/config/purchaseOrders';
 import type {
   ChannelPurchaseOrderStatus,
   ChannelPurchaseOrdersStatusResult,
-} from '@/lib/spapi/client';
-import type { PoAckVerificationState } from '@/types';
+} from'@/lib/spapi/client';
+import type { PoAckVerificationState } from'@/types';
 
 const MINUTE_MS = 60_000;
 
@@ -89,18 +89,18 @@ export interface PoAcknowledgementVerification {
  * order does NOT imply an acknowledgement, so it is not treated as confirmation.
  */
 function channelStateReportsAcknowledged(state: AckVerificationChannelState): boolean {
-  return state === 'acknowledged' || state === 'received' || state === 'closed';
+  return state ==='acknowledged' || state ==='received' || state ==='closed';
 }
 
 function parseInstant(value: string | null | undefined): number | null {
-  if (value === null || value === undefined || value === '') return null;
+  if (value === null || value === undefined || value ==='') return null;
   const ms = Date.parse(value);
   return Number.isFinite(ms) ? ms : null;
 }
 
 function instantMs(value: Date | string | number): number {
   if (value instanceof Date) return value.getTime();
-  if (typeof value === 'number') return value;
+  if (typeof value ==='number') return value;
   const ms = Date.parse(value);
   return Number.isFinite(ms) ? ms : Number.NaN;
 }
@@ -151,7 +151,7 @@ export function verifyAcknowledgement(input: {
   const ruleText = PO_ACK_VERIFICATION_RULE_TEXT;
   const simulated = !!input.simulated;
   const hasSubmission =
-    input.submittedAt !== null && input.submittedAt !== undefined && String(input.submittedAt) !== '';
+    input.submittedAt !== null && input.submittedAt !== undefined && String(input.submittedAt) !=='';
   const submittedMs = parseInstant(input.submittedAt ?? null);
   const base: VerdictBase = {
     ruleText,
@@ -168,7 +168,7 @@ export function verifyAcknowledgement(input: {
       appearanceDeadline: null,
       minutesElapsed: null,
       statement:
-        'No acknowledgement has been transmitted for this order, so there is nothing to confirm yet. ' + ruleText,
+        'No acknowledgement has been transmitted for this order, so there is nothing to confirm yet.' + ruleText,
     });
   }
 
@@ -180,8 +180,8 @@ export function verifyAcknowledgement(input: {
       appearanceDeadline: null,
       minutesElapsed: null,
       statement:
-        'An acknowledgement was transmitted for this order but its transmission time cannot be read, so the ' +
-        'appearance window cannot be measured and it cannot be confirmed. ' +
+        'An acknowledgement was transmitted for this order but its transmission time cannot be read, so the' +
+        'appearance window cannot be measured and it cannot be confirmed.' +
         ruleText,
     });
   }
@@ -198,8 +198,8 @@ export function verifyAcknowledgement(input: {
       appearanceDeadline,
       minutesElapsed: null,
       statement:
-        'The acknowledgement was transmitted but the channel’s own order state could not be read, so the ' +
-        'acknowledgement cannot be confirmed (an unread state is never reported as confirmed). ' +
+        'The acknowledgement was transmitted but the channel’s own order state could not be read, so the' +
+        'acknowledgement cannot be confirmed (an unread state is never reported as confirmed).' +
         ruleText,
     });
   }
@@ -212,8 +212,8 @@ export function verifyAcknowledgement(input: {
       appearanceDeadline,
       minutesElapsed: null,
       statement:
-        'The retail channel’s own order state reports this order as acknowledged, so the acknowledgement ' +
-        `appeared.${simulated ? ' (Simulated channel read — no live channel call was made.)' : ''}`,
+        'The retail channel’s own order state reports this order as acknowledged, so the acknowledgement' +
+        `appeared.${simulated ?' (Simulated channel read — no live channel call was made.)' :''}`,
     });
   }
 
@@ -225,8 +225,8 @@ export function verifyAcknowledgement(input: {
       appearanceDeadline,
       minutesElapsed: null,
       statement:
-        'An acknowledgement was transmitted and the channel’s own order state does not report it acknowledged, ' +
-        'but the current instant cannot be read, so the appearance window cannot be judged. ' +
+        'An acknowledgement was transmitted and the channel’s own order state does not report it acknowledged,' +
+        'but the current instant cannot be read, so the appearance window cannot be judged.' +
         ruleText,
     });
   }
@@ -241,8 +241,8 @@ export function verifyAcknowledgement(input: {
       appearanceDeadline,
       minutesElapsed,
       statement:
-        `The acknowledgement was transmitted ${minutesElapsed} minute(s) ago and the channel’s documented ` +
-        `${PO_ACK_VERIFICATION_WINDOW_MINUTES}-minute appearance window has not yet elapsed — nothing is ` +
+        `The acknowledgement was transmitted ${minutesElapsed} minute(s) ago and the channel’s documented`+
+        `${PO_ACK_VERIFICATION_WINDOW_MINUTES}-minute appearance window has not yet elapsed — nothing is`+
         `concluded yet. ${ruleText}`,
     });
   }
@@ -254,10 +254,10 @@ export function verifyAcknowledgement(input: {
     appearanceDeadline,
     minutesElapsed,
     statement:
-      `The acknowledgement was transmitted ${minutesElapsed} minute(s) ago and the channel’s own order state ` +
-      `still does NOT report it acknowledged — past the documented ` +
-      `${PO_ACK_VERIFICATION_WINDOW_MINUTES}-minute appearance window, so the acknowledgement may not have ` +
-      `landed and is AT RISK.${simulated ? ' (Simulated channel read — no live channel call was made.)' : ''} ` +
+      `The acknowledgement was transmitted ${minutesElapsed} minute(s) ago and the channel’s own order state`+
+      `still does NOT report it acknowledged — past the documented`+
+      `${PO_ACK_VERIFICATION_WINDOW_MINUTES}-minute appearance window, so the acknowledgement may not have`+
+      `landed and is AT RISK.${simulated ?' (Simulated channel read — no live channel call was made.)' :''}`+
       ruleText,
   });
 }

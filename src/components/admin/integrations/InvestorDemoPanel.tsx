@@ -195,7 +195,7 @@ export function InvestorDemoPanel() {
         <Card className="p-4 space-y-3">
           <div className="flex flex-wrap items-center gap-2">
             <Badge className="text-ds-micro bg-state-success/10 text-state-success border-state-success/20">
-              <CheckCircle2 className="w-3 h-3 mr-1" />{' '}
+              <CheckCircle2 className="w-3 h-3 mr-1" />{''}
               <span data-state="investor-demo-summary">
                 {run.summary.ok}/{run.summary.total} stages OK
               </span>
@@ -216,12 +216,12 @@ export function InvestorDemoPanel() {
 
           <div className="text-ds-label text-muted space-y-0.5">
             <div>
-              Run <span className="font-mono text-muted">{run.runId}</span> · brand{' '}
-              <span className="text-strong">{run.brandName}</span> · onboarding{' '}
+              Run <span className="font-mono text-muted">{run.runId}</span> · brand{''}
+              <span className="text-strong">{run.brandName}</span> · onboarding{''}
               <span className="font-mono text-muted">{run.onboardingId}</span>
             </div>
             <div>
-              Replay digest:{' '}
+              Replay digest:{''}
               <span className="font-mono text-strong" data-state="investor-demo-digest">
                 {run.digest}
               </span>
@@ -243,7 +243,7 @@ export function InvestorDemoPanel() {
               <li
                 key={stage.id}
                 data-state={`investor-demo-stage-${stage.id}`}
-                className="border border-hairline rounded-ds-md p-2.5 bg-tint"
+                className="border border-hairline p-2.5 bg-tint"
               >
                 <div className="flex items-start justify-between gap-2 flex-wrap">
                   <div className="min-w-0 flex items-start gap-2">
@@ -259,7 +259,7 @@ export function InvestorDemoPanel() {
                 </div>
                 {stage.entityIds.length > 0 && (
                   <p className="text-ds-micro text-faint mt-1 break-all">
-                    <span className="text-muted">records:</span>{' '}
+                    <span className="text-muted">records:</span>{''}
                     <span className="font-mono">{stage.entityIds.join(', ')}</span>
                   </p>
                 )}
@@ -279,9 +279,9 @@ export function InvestorDemoPanel() {
       {!run && (
         <Card className="p-4">
           <p className="text-ds-label text-muted leading-relaxed">
-            {INVESTOR_DEMO_STAGES.length} stages will run in order:{' '}
+            {INVESTOR_DEMO_STAGES.length} stages will run in order:{''}
             <span className="text-muted">
-              {INVESTOR_DEMO_STAGES.map((s) => s.label).join(' → ')}
+              {INVESTOR_DEMO_STAGES.map((s) => s.label).join(' →')}
             </span>
           </p>
         </Card>

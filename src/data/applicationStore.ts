@@ -20,9 +20,9 @@
  *    created first and `updateApplicationLinkStatus` attaches the outcome when it
  *    resolves.
  */
-import type { BrandApplication, ApplicationStatus, LinkVerificationStatus } from '@/types';
-import { APPLICATION_SPAM_POLICY, type ApplicationSubmissionCode } from '@/config/partnerApplication';
-import { applicationFingerprint } from '@/lib/onboarding/applicationGuard';
+import type { BrandApplication, ApplicationStatus, LinkVerificationStatus } from'@/types';
+import { APPLICATION_SPAM_POLICY, type ApplicationSubmissionCode } from'@/config/partnerApplication';
+import { applicationFingerprint } from'@/lib/onboarding/applicationGuard';
 
 export const demoApplications: BrandApplication[] = [];
 
@@ -46,8 +46,8 @@ let appIdCounter = 0;
 /** Milliseconds from an injected clock value; falls back to the real clock. */
 function instantOf(value: Date | string | number | undefined): number {
   if (value instanceof Date) return value.getTime();
-  if (typeof value === 'number') return Number.isFinite(value) ? value : Date.now();
-  if (typeof value === 'string') {
+  if (typeof value ==='number') return Number.isFinite(value) ? value : Date.now();
+  if (typeof value ==='string') {
     const parsed = Date.parse(value);
     return Number.isFinite(parsed) ? parsed : Date.now();
   }
@@ -62,7 +62,7 @@ export function recordApplicationAttempt(input: {
   at?: number;
 }): ApplicationAttempt {
   const attempt: ApplicationAttempt = {
-    at: typeof input.at === 'number' && Number.isFinite(input.at) ? input.at : Date.now(),
+    at: typeof input.at ==='number' && Number.isFinite(input.at) ? input.at : Date.now(),
     fingerprint: input.fingerprint,
     code: input.code,
     recorded: input.recorded,
@@ -163,9 +163,9 @@ export function submitApplication(input: {
 
   appIdCounter += 1;
   const app: BrandApplication = {
-    id: opts?.id ?? `app-${String(appIdCounter).padStart(4, '0')}`,
+    id: opts?.id ??`app-${String(appIdCounter).padStart(4,'0')}`,
     ...fields,
-    status: 'pending',
+    status:'pending',
     adminNotes: null,
     createdAt: new Date(nowMs).toISOString(),
     reviewedAt: null,
@@ -235,7 +235,7 @@ export interface ApprovedBrandEntry {
   country: string;
   email: string;
   signatory: string;
-  track: 'direct_fulfillment' | 'financed';
+  track:'direct_fulfillment' |'financed';
 }
 
 /** Brands created via application approval or manual creation. */

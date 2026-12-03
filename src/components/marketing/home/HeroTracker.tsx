@@ -33,7 +33,7 @@ import type { HomepageContent } from '@/config/homepageContent';
 export interface HeroTrackerProps {
   content: HomepageContent;
   /** `md` for tablet, `lg` for the standard hero, `xl` for the boldest design. */
-  size?: 'md' | 'lg' | 'xl';
+  size?: 'md' |'lg' |'xl';
   /** Extra classes from the design that places it. */
   className?: string;
   /** A design may draw its own separators around it. */
@@ -46,7 +46,7 @@ const TRACKER_SCALE = {
   xl: { node: 'h-16', pt: 'h-8 w-8', dot: 'h-5 w-5', title: 'text-lg' },
 } as const;
 
-export function HeroTracker({ content, size = 'lg', className, bare = false }: HeroTrackerProps) {
+export function HeroTracker({ content, size ='lg', className, bare = false }: HeroTrackerProps) {
   const t = content.tracker;
   const s = TRACKER_SCALE[size];
 
@@ -56,7 +56,7 @@ export function HeroTracker({ content, size = 'lg', className, bare = false }: H
       className={cn(
         /* §DE-CARDED: no enclosing panel border or fill — only hairline
            separators, so the tracker sits ON the hero surface. */
-        bare ? '' : 'border-y border-hairline py-7',
+        bare ?'' : 'border-y border-hairline py-7',
         className
       )}
     >
@@ -68,11 +68,11 @@ export function HeroTracker({ content, size = 'lg', className, bare = false }: H
         <span className="flex items-center gap-2 font-mono text-ds-label uppercase tracking-[0.16em] text-[var(--mr-accent)]">
           <span className="relative flex h-2 w-2">
             <span
-              className="animate-tracker-ping absolute inline-flex h-full w-full rounded-full opacity-75"
+              className="animate-tracker-ping absolute inline-flex h-full w-full opacity-75"
               style={{ backgroundColor: 'var(--mr-accent)' }}
             />
             <span
-              className="relative inline-flex h-2 w-2 rounded-full"
+              className="relative inline-flex h-2 w-2"
               style={{ backgroundColor: 'var(--mr-accent)' }}
             />
           </span>
@@ -88,14 +88,14 @@ export function HeroTracker({ content, size = 'lg', className, bare = false }: H
         <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 border-t-2 border-dotted border-[var(--mr-tracker-route)]" />
         <span className="animate-route-dot absolute top-1/2 flex -translate-y-1/2 items-center justify-center">
           <span
-            className={cn('rounded-full', s.dot)}
+            className={cn('', s.dot)}
             style={{ backgroundColor: 'var(--mr-accent)', boxShadow: '0 0 16px var(--mr-accent)' }}
           />
         </span>
-        <span className="absolute left-0 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full border-2 border-[var(--mr-tracker-route)] bg-[var(--mr-surface)]" />
-        <span className="absolute left-1/2 top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[var(--mr-tracker-route)] bg-[var(--mr-surface)]" />
+        <span className="absolute left-0 top-1/2 h-2.5 w-2.5 -translate-y-1/2 border-2 border-[var(--mr-tracker-route)] bg-[var(--mr-surface)]" />
+        <span className="absolute left-1/2 top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 border-2 border-[var(--mr-tracker-route)] bg-[var(--mr-surface)]" />
         <span
-          className="absolute right-0 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full border-2 bg-[var(--mr-surface)]"
+          className="absolute right-0 top-1/2 h-2.5 w-2.5 -translate-y-1/2 border-2 bg-[var(--mr-surface)]"
           style={{ borderColor: 'var(--mr-accent)' }}
         />
       </div>
@@ -110,7 +110,7 @@ export function HeroTracker({ content, size = 'lg', className, bare = false }: H
         {t.stages.map((stage) => (
           <li key={stage.label} className={cn('flex items-center gap-4', s.node)}>
             <span
-              className={cn('flex flex-shrink-0 items-center justify-center rounded-full border-2', s.pt)}
+              className={cn('flex flex-shrink-0 items-center justify-center border-2', s.pt)}
               style={
                 stage.done
                   ? { backgroundColor: 'var(--mr-accent)', borderColor: 'var(--mr-accent)' }

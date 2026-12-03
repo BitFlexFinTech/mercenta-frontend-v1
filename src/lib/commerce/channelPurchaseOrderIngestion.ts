@@ -62,22 +62,22 @@
  * `ingested`/`alreadyPresent`/`refused` keep their existing meanings, so no existing
  * consumer's number changes meaning.
  */
-import type { PurchaseOrder, ShipToParty } from '@/types';
-import { demoAuditLog, demoPurchaseOrders } from '@/data/demoStore';
-import { COMMISSION_RATE_PLACEHOLDER } from '@/config/commercial';
-import { fcByCode } from '@/config/destinationFc';
-import { notifyCanonicalStoreChange } from '@/lib/domain/canonicalSignal';
+import type { PurchaseOrder, ShipToParty } from'@/types';
+import { demoAuditLog, demoPurchaseOrders } from'@/data/demoStore';
+import { COMMISSION_RATE_PLACEHOLDER } from'@/config/commercial';
+import { fcByCode } from'@/config/destinationFc';
+import { notifyCanonicalStoreChange } from'@/lib/domain/canonicalSignal';
 import {
   applyChannelPoRevision,
   deriveChannelPoRevision,
-} from '@/lib/commerce/poRevisions';
+} from'@/lib/commerce/poRevisions';
 import type {
   ChannelPurchaseOrder,
   ChannelPurchaseOrderReadResult,
-} from '@/lib/spapi/client';
+} from'@/lib/spapi/client';
 
 /** The channel this ingestion path reads. Declared once (never re-typed). */
-export const CHANNEL_PO_SOURCE = 'amazon_vendor_central';
+export const CHANNEL_PO_SOURCE ='amazon_vendor_central';
 
 /**
  * The routing catalogue: the products Mercenta may sell on the channel. A
@@ -93,9 +93,9 @@ export interface ChannelCatalogueEntry {
 
 /** Why a channel PO could not be routed. Fail-closed codes, never free text. */
 export type ChannelRoutingRefusal =
-  | 'CHANNEL_PO_EMPTY'
-  | 'CHANNEL_PO_LINE_NOT_IN_CATALOGUE'
-  | 'CHANNEL_PO_CROSSES_TENANTS';
+  |'CHANNEL_PO_EMPTY'
+  |'CHANNEL_PO_LINE_NOT_IN_CATALOGUE'
+  |'CHANNEL_PO_CROSSES_TENANTS';
 
 export type ChannelRoutingVerdict =
   | { ok: true; brandId: string }
@@ -116,23 +116,23 @@ export function routeChannelPurchaseOrder(
   if (lines.length === 0) {
     return {
       ok: false,
-      code: 'CHANNEL_PO_EMPTY',
-      reason: `${po.purchaseOrderId}: the channel returned a purchase order with no lines — nothing to route.`,
+      code:'CHANNEL_PO_EMPTY',
+      reason:`${po.purchaseOrderId}: the channel returned a purchase order with no lines — nothing to route.`,
     };
   }
 
   const brands = new Set<string>();
   for (const line of lines) {
     const bySku = catalogue.find(
-      (e) => e.sku.toLowerCase() === (line.vendorSku ?? '').toLowerCase()
+      (e) => e.sku.toLowerCase() === (line.vendorSku ??'').toLowerCase()
     );
     const match =
       bySku ?? (line.asin ? catalogue.find((e) => e.asin && e.asin === line.asin) : undefined);
     if (!match) {
       return {
         ok: false,
-        code: 'CHANNEL_PO_LINE_NOT_IN_CATALOGUE',
-        reason: `${po.purchaseOrderId}: line SKU ${line.vendorSku} matches no product in the Mercenta catalogue — out of scope, held for Mercenta review.`,
+        code:'CHANNEL_PO_LINE_NOT_IN_CATALOGUE',
+        reason:`${po.purchaseOrderId}: line SKU ${line.vendorSku} matches no product in the Mercenta catalogue — out of scope, held for Mercenta review.`,
       };
     }
     brands.add(match.brandId);
@@ -141,10 +141,10 @@ export function routeChannelPurchaseOrder(
   if (brands.size > 1) {
     return {
       ok: false,
-      code: 'CHANNEL_PO_CROSSES_TENANTS',
-      reason: `${po.purchaseOrderId}: lines map to more than one brand (${[...brands]
+      code:'CHANNEL_PO_CROSSES_TENANTS',
+      reason:`${po.purchaseOrderId}: lines map to more than one brand (${[...brands]
         .sort()
-        .join(', ')}) — a channel PO is one brand's order and is held for Mercenta review.`,
+        .join(',')}) — a channel PO is one brand's order and is held for Mercenta review.`,
     };
   }
 
@@ -159,11 +159,11 @@ export interface ChannelPoReader {
 export interface ChannelIngestionOutcome {
   channelPurchaseOrderId: string;
   status:
-    | 'ingested'
+    |'ingested'
     /** §BATCH 2c (`AV-024`) — the channel CHANGED an order this record already held. */
-    | 'revised'
-    | 'already_present'
-    | 'refused';
+    |'revised'
+    |'already_present'
+    |'refused';
   /** The tenant the PO was routed to, or null when it was refused. */
   brandId: string | null;
   reason?: string;
@@ -176,7 +176,7 @@ export interface ChannelIngestionResult {
    * Which seam produced the read — stated by the CALLER that selected the client
    * (`src/lib/spapi`), never guessed here. `mock` means NO live channel call.
    */
-  mode?: 'mock' | 'real';
+  mode?:'mock' |'real';
   /** How many POs the channel returned for this read. */
   polled: number;
   ingested: number;
@@ -218,7 +218,7 @@ function buildPurchaseOrder(
   const poValue =
     Math.round(channelPo.lines.reduce((s, l) => s + l.quantity * l.unitPrice, 0) * 100) / 100;
   const windows =
-    channelPo.freightTerm === 'collect'
+    channelPo.freightTerm ==='collect'
       ? {
           shipWindowStart: channelPo.shipWindowStart,
           shipWindowEnd: channelPo.shipWindowEnd,
@@ -228,7 +228,7 @@ function buildPurchaseOrder(
           deliveryWindowEnd: channelPo.deliveryWindowEnd,
         };
   const declaredWindow =
-    channelPo.freightTerm === 'collect'
+    channelPo.freightTerm ==='collect'
       ? windows.shipWindowStart && windows.shipWindowEnd
         ? windows
         : {}
@@ -237,11 +237,11 @@ function buildPurchaseOrder(
         : {};
   return {
     /** Deterministic: replaying the same channel PO cannot mint a second record. */
-    id: `po-channel-${channelPo.purchaseOrderId}`,
+    id:`po-channel-${channelPo.purchaseOrderId}`,
     brandId,
     /** Decision 3 — the record's number IS the channel's own PO number. */
     poNumber: channelPo.purchaseOrderId,
-    status: 'received',
+    status:'received',
     shipToParty: shipToPartyFor(channelPo.shipToPartyId),
     poValue,
     commissionRate: COMMISSION_RATE_PLACEHOLDER,
@@ -254,10 +254,10 @@ function buildPurchaseOrder(
       productName: l.productName ?? l.vendorSku,
       quantity: l.quantity,
       unitPrice: l.unitPrice,
-      commodityCode: l.commodityCode ?? '00000000',
+      commodityCode: l.commodityCode ??'00000000',
     })),
     /** Truthful provenance — present only when the seam says it was simulated. */
-    ...(channelPo.simulated ? { mode: 'simulation' as const, simulated: true } : {}),
+    ...(channelPo.simulated ? { mode:'simulation' as const, simulated: true } : {}),
     /**
      * §BATCH 2c (`AV-024`) — the channel's declared BASELINE, recorded at ingestion
      * so a later poll compares against what the channel actually said rather than
@@ -333,20 +333,20 @@ export async function ingestChannelPurchaseOrders(input: {
       if (!verdict.ok) {
         outcomes.push({
           channelPurchaseOrderId: channelPo.purchaseOrderId,
-          status: 'refused',
+          status:'refused',
           brandId: null,
-          reason: `${verdict.reason} The order already held is left exactly as it is.`,
+          reason:`${verdict.reason} The order already held is left exactly as it is.`,
         });
         continue;
       }
       if (verdict.brandId !== existing.brandId) {
         outcomes.push({
           channelPurchaseOrderId: channelPo.purchaseOrderId,
-          status: 'refused',
+          status:'refused',
           brandId: null,
           reason:
-            `${channelPo.purchaseOrderId} is held for ${existing.brandId}, but the channel's read now routes to ` +
-            `${verdict.brandId} — a channel order is one brand's order and never moves between tenants. Held for ` +
+            `${channelPo.purchaseOrderId} is held for ${existing.brandId}, but the channel's read now routes to`+
+            `${verdict.brandId} — a channel order is one brand's order and never moves between tenants. Held for`+
             `Mercenta review; nothing was changed.`,
         });
         continue;
@@ -355,20 +355,20 @@ export async function ingestChannelPurchaseOrders(input: {
       const now = clock();
       const derived = deriveChannelPoRevision(existing, channelPo, now.toISOString());
       if (!derived.ok) {
-        if (derived.code === 'CHANNEL_REVISION_UNCHANGED') {
+        if (derived.code ==='CHANNEL_REVISION_UNCHANGED') {
           outcomes.push({
             channelPurchaseOrderId: channelPo.purchaseOrderId,
-            status: 'already_present',
+            status:'already_present',
             brandId: existing.brandId,
             po: existing,
             reason:
-              `${channelPo.purchaseOrderId} is already held for ${existing.brandId} at version ` +
+              `${channelPo.purchaseOrderId} is already held for ${existing.brandId} at version`+
               `${existing.revisionNumber ?? 0} — the channel's read carries no change against it.`,
           });
         } else {
           outcomes.push({
             channelPurchaseOrderId: channelPo.purchaseOrderId,
-            status: 'refused',
+            status:'refused',
             brandId: null,
             reason: derived.reason,
           });
@@ -387,16 +387,16 @@ export async function ingestChannelPurchaseOrders(input: {
       applyChannelPoRevision(existing, revision, channelPo);
       notifyCanonicalStoreChange();
       demoAuditLog.push({
-        id: `audit-${now.getTime()}-${Math.random().toString(36).slice(2, 6)}`,
+        id:`audit-${now.getTime()}-${Math.random().toString(36).slice(2, 6)}`,
         createdAt: now.toISOString(),
         actorId: input.actorId,
-        action: 'po_revision_received',
-        entityType: 'purchase_order',
+        action:'po_revision_received',
+        entityType:'purchase_order',
         entityId: existing.id,
         brandId: existing.brandId,
         reason:
-          `${input.actorId}: the retail channel changed ${channelPo.purchaseOrderId} — revision ` +
-          `${revision.revisionNumber} recorded (${revision.changeKinds.join(', ')})${revision.simulated ? '. Simulated channel read; no live channel call was made.' : '.'}`,
+          `${input.actorId}: the retail channel changed ${channelPo.purchaseOrderId} — revision`+
+          `${revision.revisionNumber} recorded (${revision.changeKinds.join(',')})${revision.simulated ?'. Simulated channel read; no live channel call was made.' :'.'}`,
         metadata: {
           actorId: input.actorId,
           channelSource: CHANNEL_PO_SOURCE,
@@ -411,10 +411,10 @@ export async function ingestChannelPurchaseOrders(input: {
       });
       outcomes.push({
         channelPurchaseOrderId: channelPo.purchaseOrderId,
-        status: 'revised',
+        status:'revised',
         brandId: existing.brandId,
         po: existing,
-        reason: `${channelPo.purchaseOrderId}: revision ${revision.revisionNumber} recorded — ${revision.changeKinds.join(', ')}.`,
+        reason:`${channelPo.purchaseOrderId}: revision ${revision.revisionNumber} recorded — ${revision.changeKinds.join(',')}.`,
       });
       continue;
     }
@@ -423,7 +423,7 @@ export async function ingestChannelPurchaseOrders(input: {
     if (!verdict.ok) {
       outcomes.push({
         channelPurchaseOrderId: channelPo.purchaseOrderId,
-        status: 'refused',
+        status:'refused',
         brandId: null,
         reason: verdict.reason,
       });
@@ -441,15 +441,15 @@ export async function ingestChannelPurchaseOrders(input: {
      */
     notifyCanonicalStoreChange();
     demoAuditLog.push({
-      id: `audit-${now.getTime()}-${Math.random().toString(36).slice(2, 6)}`,
+      id:`audit-${now.getTime()}-${Math.random().toString(36).slice(2, 6)}`,
       createdAt: now.toISOString(),
       actorId: input.actorId,
-      action: 'po_ingested',
-      entityType: 'purchase_order',
+      action:'po_ingested',
+      entityType:'purchase_order',
       entityId: po.id,
       brandId: verdict.brandId,
-      reason: `${input.actorId}: routed channel PO ${channelPo.purchaseOrderId} to ${verdict.brandId} — ${channelPo.lines.length} line(s), GBP ${po.poValue.toFixed(2)}${
-        channelPo.simulated ? '. Simulated channel read; no live channel call was made.' : '.'
+      reason:`${input.actorId}: routed channel PO ${channelPo.purchaseOrderId} to ${verdict.brandId} — ${channelPo.lines.length} line(s), GBP ${po.poValue.toFixed(2)}${
+        channelPo.simulated ?'. Simulated channel read; no live channel call was made.' :'.'
       }`,
       metadata: {
         actorId: input.actorId,
@@ -462,7 +462,7 @@ export async function ingestChannelPurchaseOrders(input: {
     });
     outcomes.push({
       channelPurchaseOrderId: channelPo.purchaseOrderId,
-      status: 'ingested',
+      status:'ingested',
       brandId: verdict.brandId,
       po,
     });
@@ -473,15 +473,15 @@ export async function ingestChannelPurchaseOrders(input: {
   return {
     ok: true,
     polled: received.length,
-    ingested: outcomes.filter((o) => o.status === 'ingested').length,
-    alreadyPresent: outcomes.filter((o) => o.status === 'already_present').length,
-    refused: outcomes.filter((o) => o.status === 'refused').length,
+    ingested: outcomes.filter((o) => o.status ==='ingested').length,
+    alreadyPresent: outcomes.filter((o) => o.status ==='already_present').length,
+    refused: outcomes.filter((o) => o.status ==='refused').length,
     /**
      * §BATCH 2c (`AV-024`) — a channel-issued revision is counted SEPARATELY from an
      * ingestion, so a read's report can never present a revised order as a new one
      * (or hide the change inside `already_present`).
      */
-    revised: outcomes.filter((o) => o.status === 'revised').length,
+    revised: outcomes.filter((o) => o.status ==='revised').length,
     outcomes,
   };
 }

@@ -1,443 +1,593 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { cn } from '@/utils/cn';
-import { useApp } from '@/context/GlobalStateContext';
-import { Avatar } from '@/components/shared/Avatar';
-import { DOMAIN_COLOURS, sectionDomain } from '@/config/themes';
+import React from 'react';
+import {
+  Activity,
+  Award,
+  BarChart3,
+  BookOpen,
+  Boxes,
+  Building2,
+  Calendar,
+  CheckSquare,
+  ClipboardCheck,
+  ClipboardList,
+  Compass,
+  Crown,
+  FileCheck2,
+  FileText,
+  FolderKanban,
+  GitBranch,
+  Globe2,
+  Handshake,
+  HelpCircle,
+  Image,
+  Layers,
+  LayoutDashboard,
+  Lock,
+  Megaphone,
+  MessageSquare,
+  Package,
+  PoundSterling,
+  Rocket,
+  RotateCcw,
+  Search,
+  Settings,
+  ShieldCheck,
+  Ship,
+  ShoppingBag,
+  Sliders,
+  Store,
+  Target,
+  TrendingUp,
+  Truck,
+  Users,
+  X,
+  ArrowLeftRight,
+} from 'lucide-react';
 import { BrandMark } from '@/components/shared/BrandMark';
-import { ChevronDown, Pin, PanelLeftClose, PanelLeft, Search } from 'lucide-react';
+import { CountryFlag } from '@/components/shared/CountryFlag';
+import { AgencyLogo } from '@/components/talent/common/AgencyLogo';
+import type { OperatingVertical } from '@/data/verticalData';
+import type { AgencyLogoVariant } from '@/lib/api/platformClient';
+import type { SessionTier } from '@/lib/auth/rbac';
+import { canAccessView } from '@/lib/auth/rbac';
+import type { NavSectionId as BwsNavSectionId } from '@/types/bws';
 
-/**
- * §Phase 6 §UI/UX Wave 2 — grouped navigation model with SATURATED feature
- * identity. Section items keep the exact same view ids/targets as before;
- * sections are pure presentation grouping so navigation behaviour and RBAC are
- * unchanged.
- *
- * Wave 2 adds, all presentation-only:
- *  - solid saturated section identity resolved once from `sectionDomain`
- *    (src/config/themes.ts) instead of a per-label string heuristic;
- *  - optional per-item attention counts (`badge`) supplied by the shell from
- *    data that shell's role is already entitled to see;
- *  - collapsible sections (expanded by default) and pinning, both stored as
- *    user preferences in localStorage;
- *  - an opt-in compact rail (`compact`). Compact mode is an explicit user
- *    preference, never breakpoint-forced, so navigation labels stay available
- *    to assistive technology and to the role-specific navigation contract at
- *    every desktop width.
- */
-export interface NavItem {
+export interface UnifiedNavItem {
   id: string;
   label: string;
-  icon: ReactNode;
-  tourAttr?: string;
-  /** Optional outstanding-work count (numeric pill + accessible label). */
+  group: string;
+  icon: React.FC<{ className?: string }>;
+  prominent?: boolean;
   badge?: number;
-  /**
-   * §SSOT S5 — the DECLARED set the badge number belongs to ("Needs attention",
-   * "Overdue work", …). A badge number is never rendered without it, so a count
-   * can never be read as a different set than the one it counts.
-   */
-  badgeLabel?: string;
+  superAdminOnly?: boolean;
+  rbacViewId?: string;
 }
 
-export interface NavSection {
+/**
+ * Verbatim Dash-1 BWS Ops Navigation (4 groups, 22 sections).
+ */
+export interface NavItemConfig {
+  id: BwsNavSectionId;
   label: string;
-  items: NavItem[];
+  group:
+    | 'Core Intelligence'
+    | 'Commercial & Portfolio'
+    | 'Operations & Compliance'
+    | 'Growth & Platform';
+  icon: React.FC<{ className?: string }>;
+  prominent?: boolean;
 }
 
-interface SidebarProps {
-  /** Sections (one implied for ungrouped navs). */
-  sections: NavSection[];
-  activeView: string;
-  setActiveView: (v: string) => void;
-  userName: string;
-  userEmail?: string;
-  themeAccent?: string;
-  /** Icon-only rail. Opt-in user preference (never breakpoint-forced). */
-  compact?: boolean;
-  onToggleCompact?: () => void;
-  /** Optional footer slot (kept for shell-level affordances). */
-  footer?: ReactNode;
+export const NAV_ITEMS: NavItemConfig[] = [
+  { id: 'overview', label: 'Overview', group: 'Core Intelligence', icon: LayoutDashboard },
+  { id: 'country-discovery', label: 'Country Discovery', group: 'Core Intelligence', icon: Globe2, prominent: true },
+  { id: 'brand-discovery', label: 'Brand Discovery', group: 'Core Intelligence', icon: Search },
+  { id: 'brand-intelligence', label: 'Brand Intelligence', group: 'Core Intelligence', icon: Building2 },
+  { id: 'uk-distribution', label: 'UK Distribution Research', group: 'Core Intelligence', icon: Compass },
+  { id: 'amazon-uk', label: 'Amazon UK Research', group: 'Core Intelligence', icon: ShoppingBag },
+  { id: 'pitch-targets', label: '1P Pitch Targets', group: 'Core Intelligence', icon: Target, prominent: true },
+  { id: 'opportunity-assessment', label: 'Opportunity Assessment', group: 'Core Intelligence', icon: ClipboardCheck },
+
+  { id: 'acquisition-pipeline', label: 'Acquisition Pipeline', group: 'Commercial & Portfolio', icon: GitBranch },
+  { id: 'brand-portfolio', label: 'Brand Portfolio', group: 'Commercial & Portfolio', icon: BookOpen },
+  { id: 'product-catalogue', label: 'Product Catalogue', group: 'Commercial & Portfolio', icon: Package },
+  { id: 'brand-onboarding', label: 'Brand Onboarding', group: 'Commercial & Portfolio', icon: FileCheck2 },
+  { id: 'partner-portal', label: 'Partner Portal', group: 'Commercial & Portfolio', icon: Users, prominent: true },
+
+  { id: 'compliance-regulatory', label: 'Compliance & Regulatory', group: 'Operations & Compliance', icon: ShieldCheck },
+  { id: 'import-excise', label: 'Import & Excise', group: 'Operations & Compliance', icon: Ship },
+  { id: 'wholesale-distribution', label: 'Wholesale Distribution', group: 'Operations & Compliance', icon: Truck },
+  { id: 'inventory-fulfilment', label: 'Inventory & Fulfilment', group: 'Operations & Compliance', icon: Boxes },
+  { id: 'dhl-hub', label: 'DHL Express Hub (MyDHL+)', group: 'Operations & Compliance', icon: Truck, prominent: true },
+
+  { id: 'campaign-studio', label: 'Campaign Studio', group: 'Growth & Platform', icon: Megaphone },
+  { id: 'brand-growth', label: 'Brand Growth', group: 'Growth & Platform', icon: TrendingUp },
+  { id: 'financials', label: 'Financials', group: 'Growth & Platform', icon: PoundSterling },
+  { id: 'reports-analytics', label: 'Reports & Analytics', group: 'Growth & Platform', icon: BarChart3 },
+  { id: 'settings', label: 'Admin & Settings', group: 'Growth & Platform', icon: Settings },
+];
+
+const BWS_GROUPS: NavItemConfig['group'][] = [
+  'Core Intelligence',
+  'Commercial & Portfolio',
+  'Operations & Compliance',
+  'Growth & Platform',
+];
+
+/**
+ * Isolated External BWS Partner Portal Navigation (pinned to 1 brand).
+ */
+const BWS_PARTNER_NAV_ITEMS: UnifiedNavItem[] = [
+  { id: 'overview', label: 'Dashboard', group: 'Overview', icon: LayoutDashboard, prominent: true },
+  { id: 'purchase-orders', label: 'Purchase Orders', group: 'Operations', icon: ClipboardList, prominent: true },
+  { id: 'dhl-hub', label: 'DHL Express MyDHL+', group: 'Operations', icon: Truck, prominent: true },
+  { id: 'logistics-bond', label: 'Logistics & Bond', group: 'Operations', icon: Truck },
+  { id: 'catalogue', label: 'Catalogue & ASINs', group: 'Catalogue & Policy', icon: Package },
+  { id: 'compliance', label: 'Excise & Compliance', group: 'Catalogue & Policy', icon: ShieldCheck },
+  { id: 'advertising', label: 'Advertising (18+)', group: 'Growth & Payouts', icon: Megaphone },
+  { id: 'payouts', label: 'Payout Statements', group: 'Growth & Payouts', icon: PoundSterling, prominent: true },
+  { id: 'cases', label: 'Support & Cases', group: 'Support', icon: HelpCircle },
+  { id: 'messages', label: 'Live Team Chat', group: 'Support', icon: MessageSquare },
+  { id: 'settings', label: 'Account Settings', group: 'Support', icon: Settings },
+];
+
+/**
+ * Isolated External Talent Partner Portal Navigation (pinned to 1 talent/brand).
+ */
+const TALENT_PARTNER_NAV_ITEMS: UnifiedNavItem[] = [
+  { id: 'dashboard', label: 'Store & Dashboard', group: 'Storefront & Approvals', icon: LayoutDashboard, prominent: true },
+  { id: 'approvals', label: 'Concept Approvals', group: 'Storefront & Approvals', icon: CheckSquare, prominent: true },
+  { id: 'brands', label: 'My Brands & Products', group: 'Portfolio & UK Intel', icon: Building2 },
+  { id: 'uk-opportunities', label: 'UK Opportunities', group: 'Portfolio & UK Intel', icon: Globe2 },
+  { id: 'collections', label: 'Collections', group: 'Portfolio & UK Intel', icon: Layers },
+  { id: 'campaigns', label: 'Amazon UK Growth', group: 'Portfolio & UK Intel', icon: Store },
+  { id: 'purchase-orders', label: 'Purchase Orders', group: 'Supply & Royalties', icon: ClipboardList },
+  { id: 'dhl-hub', label: 'DHL Express MyDHL+', group: 'Supply & Royalties', icon: Truck },
+  { id: 'inventory', label: 'Logistics & Inventory', group: 'Supply & Royalties', icon: Boxes },
+  { id: 'royalties', label: 'Royalties & Payouts', group: 'Supply & Royalties', icon: PoundSterling, prominent: true },
+  { id: 'cases', label: 'Support & Cases', group: 'Support', icon: HelpCircle },
+  { id: 'messages', label: 'Live Team Chat', group: 'Support', icon: MessageSquare },
+  { id: 'settings', label: 'Account Settings', group: 'Support', icon: Settings },
+];
+
+export function buildTalentNavItems(badges?: {
+  totalTalents?: number;
+  brandsDiscovered?: number;
+  activeAcquisitionsCount?: number;
+  brandStoresCount?: number;
+  outstandingApprovals?: number;
+}): UnifiedNavItem[] {
+  return [
+    { id: 'dashboard', label: 'Dashboard', group: 'Intelligence', icon: LayoutDashboard },
+    {
+      id: 'agency-team',
+      label: 'Agency Team & Talent Access',
+      group: 'Agency Management',
+      icon: ShieldCheck,
+      prominent: true,
+    },
+    {
+      id: 'roster-directory',
+      label: 'Agency Portfolio & Roster',
+      group: 'Agency Management',
+      icon: Users,
+      prominent: true,
+    },
+    {
+      id: 'profile',
+      label: 'Talent Directory',
+      group: 'Intelligence',
+      icon: Users,
+      prominent: true,
+      badge: badges?.totalTalents,
+    },
+    {
+      id: 'brands',
+      label: 'Brands & Products',
+      group: 'Intelligence',
+      icon: Building2,
+      badge: badges?.brandsDiscovered,
+    },
+    { id: 'uk-opportunities', label: 'UK Opportunities', group: 'Intelligence', icon: Globe2 },
+    {
+      id: 'acquisition',
+      label: 'Brand Acquisition',
+      group: 'Intelligence',
+      icon: Handshake,
+      badge: badges?.activeAcquisitionsCount,
+    },
+    { id: 'campaigns', label: 'Amazon Campaigns & Growth', group: 'Intelligence', icon: Megaphone },
+    {
+      id: 'brand-stores',
+      label: 'Amazon UK Storefront Studio',
+      group: 'Intelligence',
+      icon: Store,
+      prominent: true,
+      badge: badges?.brandStoresCount,
+    },
+    { id: 'concepts', label: 'Product Concepts', group: 'Operations', icon: Package },
+    { id: 'development', label: 'Product Development', group: 'Operations', icon: FolderKanban },
+    { id: 'collections', label: 'Collections', group: 'Operations', icon: Layers },
+    { id: 'assets', label: 'Creative Assets', group: 'Operations', icon: Image },
+    {
+      id: 'approvals',
+      label: 'Revisions & Approvals',
+      group: 'Operations',
+      icon: CheckSquare,
+      prominent: true,
+      badge: badges?.outstandingApprovals,
+    },
+    { id: 'purchase-orders', label: 'Purchase Orders', group: 'Operations', icon: ClipboardList },
+    { id: 'fulfilment', label: 'Orders & Fulfilment', group: 'Operations', icon: Truck },
+    { id: 'inventory', label: 'Inventory', group: 'Operations', icon: Boxes },
+    { id: 'royalties', label: 'Royalties', group: 'Operations', icon: PoundSterling },
+    { id: 'financials', label: 'Financial Reports', group: 'Operations', icon: BarChart3 },
+    { id: 'settings', label: 'Settings', group: 'Operations', icon: Settings },
+  ];
 }
 
-/** §UI/UX Wave 2 — solid saturated section colour, resolved from one source. */
-function sectionAccentVar(label: string): string {
-  return DOMAIN_COLOURS[sectionDomain(label)].solid;
-}
+const CORE_BRAND_NAV_ITEMS: UnifiedNavItem[] = [
+  { id: 'overview', label: 'Dashboard', group: 'Overview', icon: LayoutDashboard, prominent: true },
+  { id: 'purchase_orders', label: 'Purchase Orders', group: 'Operations', icon: ClipboardList, prominent: true },
+  { id: 'dhl_hub', label: 'DHL Express MyDHL+', group: 'Operations', icon: Truck, prominent: true },
+  { id: 'logistics', label: 'Logistics Hub', group: 'Operations', icon: Truck },
+  { id: 'returns', label: 'Returns', group: 'Operations', icon: RotateCcw },
+  { id: 'work', label: 'Tasks & Deadlines', group: 'Operations', icon: CheckSquare },
+  { id: 'calendar', label: 'Calendar', group: 'Operations', icon: Calendar },
+  { id: 'catalog', label: 'Product Catalog', group: 'Catalogue', icon: Package },
+  { id: 'inventory', label: 'Inventory', group: 'Catalogue', icon: Boxes },
+  { id: 'commercial_readiness', label: 'Commercial Readiness', group: 'Catalogue', icon: ClipboardCheck },
+  { id: 'lift_off', label: 'Lift Off', group: 'Programme', icon: Rocket },
+  { id: 'onboarding', label: 'Onboarding & Legal', group: 'Compliance', icon: FileCheck2 },
+  { id: 'compliance', label: 'UK Compliance', group: 'Compliance', icon: ShieldCheck },
+  { id: 'contracts', label: 'Contracts', group: 'Compliance', icon: FileText },
+  { id: 'analytics', label: 'Analytics', group: 'Insights & Growth', icon: BarChart3 },
+  { id: 'ads_management', label: 'Advertising', group: 'Insights & Growth', icon: Megaphone },
+  { id: 'market', label: 'Market Intel', group: 'Insights & Growth', icon: Globe2 },
+  { id: 'reports', label: 'Reports', group: 'Insights & Growth', icon: TrendingUp },
+  { id: 'documents', label: 'Documents & Account', group: 'Account', icon: FolderKanban },
+  { id: 'cases', label: 'Support & Cases', group: 'Account', icon: HelpCircle },
+  { id: 'team', label: 'Support & Team', group: 'Account', icon: MessageSquare },
+  { id: 'settings', label: 'Settings', group: 'Account', icon: Settings },
+];
 
-const PIN_KEY = 'mercenta.nav.pinned';
-const COLLAPSED_KEY = 'mercenta.nav.collapsed';
+const CORE_ADMIN_NAV_ITEMS: UnifiedNavItem[] = [
+  { id: 'unified_control_centre', label: 'Unified Control Centre', group: 'Unified Platform', icon: Crown, superAdminOnly: true, prominent: true },
+  { id: 'dhl_hub', label: 'DHL Express MyDHL+', group: 'Unified Platform', icon: Truck, prominent: true },
+  { id: 'unified_onboarding', label: 'Unified Onboarding', group: 'Unified Platform', icon: GitBranch, superAdminOnly: true },
+  { id: 'unified_operations', label: 'Unified POs & Payouts', group: 'Unified Platform', icon: PoundSterling, superAdminOnly: true },
+  { id: 'unified_helpdesk', label: 'Unified Helpdesk', group: 'Unified Platform', icon: HelpCircle, superAdminOnly: true },
+  { id: 'unified_messages', label: 'Unified Live Chat', group: 'Unified Platform', icon: MessageSquare, superAdminOnly: true },
 
-function readList(key: string): string[] {
-  try {
-    const raw = window.localStorage.getItem(key);
-    if (raw) return JSON.parse(raw) as string[];
-  } catch {
-    /* storage unavailable (private mode) — fall back to empty preference */
+  { id: 'overview', label: 'Overview', group: 'Core Overview', icon: LayoutDashboard },
+  { id: 'control_centre', label: 'Core Control Centre', group: 'Core Overview', icon: Sliders, superAdminOnly: true },
+  { id: 'work', label: 'Work Management', group: 'Core Operations', icon: CheckSquare },
+  { id: 'purchase_orders_admin', label: 'Core Purchase Orders', group: 'Core Operations', icon: ClipboardList },
+  { id: 'logistics', label: 'Logistics Hub', group: 'Core Operations', icon: Truck },
+  { id: 'returns_tracking', label: 'Returns Tracking', group: 'Core Operations', icon: RotateCcw },
+  { id: 'calendar', label: 'Calendar', group: 'Core Operations', icon: Calendar },
+  { id: 'crm', label: 'Brand CRM & Support', group: 'Brands & Growth', icon: Users },
+  { id: 'onboarding_pipeline', label: 'Core Onboarding', group: 'Brands & Growth', icon: GitBranch },
+  { id: 'marketing_studio', label: 'Marketing Studio', group: 'Brands & Growth', icon: Megaphone, rbacViewId: 'marketing' },
+  { id: 'outreach', label: 'Outreach & Lead Sourcing', group: 'Brands & Growth', icon: Target, rbacViewId: 'marketing' },
+  { id: 'ads_management', label: 'Ads Manager & Spend', group: 'Brands & Growth', icon: ShoppingBag, rbacViewId: 'marketing', prominent: true },
+  { id: 'brand_intelligence', label: 'Brand Intelligence', group: 'Brands & Growth', icon: Building2, superAdminOnly: true },
+  { id: 'catalog', label: 'Global Catalog', group: 'Catalogue & Commerce', icon: Package },
+  { id: 'fulfillment_track', label: 'Fulfillment Track', group: 'Catalogue & Commerce', icon: Boxes },
+  { id: 'retail_pipeline', label: 'Retail Pipeline', group: 'Catalogue & Commerce', icon: TrendingUp },
+  { id: 'billing', label: 'Billing', group: 'Finance & Legal', icon: PoundSterling },
+  { id: 'contracts_admin', label: 'Contract Cycle', group: 'Finance & Legal', icon: FileText },
+  { id: 'compliance', label: 'Compliance Approvals', group: 'Governance & Support', icon: ShieldCheck },
+  { id: 'messages', label: 'Core Messages', group: 'Governance & Support', icon: MessageSquare },
+  { id: 'helpdesk', label: 'Core Helpdesk', group: 'Governance & Support', icon: HelpCircle },
+  { id: 'monitoring', label: 'Monitoring', group: 'Governance & Support', icon: Activity },
+  { id: 'super_admin', label: 'Super Admin & RBAC', group: 'Administration', icon: Crown, superAdminOnly: true },
+  { id: 'audit_log', label: 'Audit Log', group: 'Administration', icon: FileCheck2, superAdminOnly: true },
+  { id: 'usertour', label: 'Onboarding Tours', group: 'Administration', icon: Compass },
+  { id: 'integrations', label: 'Integration Settings', group: 'Administration', icon: Settings, superAdminOnly: true },
+  { id: 'founder_centre', label: 'Founder Investor Centre', group: 'Founder', icon: Award, superAdminOnly: true },
+  { id: 'partnerships', label: 'Partnerships & Fundraising', group: 'Founder', icon: Handshake, superAdminOnly: true },
+];
+
+export function getNavItemsForVertical(
+  vertical: OperatingVertical,
+  sessionTier: SessionTier | null,
+  talentBadges?: Parameters<typeof buildTalentNavItems>[0]
+): UnifiedNavItem[] {
+  if (vertical === 'bws') {
+    if (sessionTier === 'brand') {
+      return BWS_PARTNER_NAV_ITEMS;
+    }
+    return NAV_ITEMS.map((item) => ({
+      id: item.id,
+      label: item.label,
+      group: item.group,
+      icon: item.icon,
+      prominent: item.prominent,
+    }));
   }
-  return [];
+  if (vertical === 'talent_commerce') {
+    if (sessionTier === 'brand') {
+      return TALENT_PARTNER_NAV_ITEMS;
+    }
+    const items = buildTalentNavItems(talentBadges);
+    if (!sessionTier || sessionTier === 'super_admin' || sessionTier === 'admin_staff') {
+      return items;
+    }
+    return items.filter((item) => canAccessView(sessionTier, item.rbacViewId ?? item.id));
+  }
+  if (sessionTier === 'brand') {
+    return CORE_BRAND_NAV_ITEMS;
+  }
+  const isSuper = sessionTier === 'super_admin';
+  return CORE_ADMIN_NAV_ITEMS.filter((item) => {
+    if (item.superAdminOnly) return isSuper;
+    if (!sessionTier) return true;
+    const checkId = item.rbacViewId ?? item.id;
+    return isSuper || canAccessView(sessionTier, checkId);
+  });
 }
 
+function getGroupOrder(
+  vertical: OperatingVertical,
+  sessionTier: SessionTier | null,
+  items: UnifiedNavItem[]
+): string[] {
+  if (vertical === 'bws' && sessionTier !== 'brand') {
+    return BWS_GROUPS;
+  }
+  const seen: string[] = [];
+  for (const item of items) {
+    if (!seen.includes(item.group)) seen.push(item.group);
+  }
+  return seen;
+}
 
-export function Sidebar({
-  sections,
-  activeView,
-  setActiveView,
-  userName,
-  userEmail,
-  compact = false,
-  onToggleCompact,
-  footer,
-}: SidebarProps) {
-  const { environment, session, brandProfile, actingStaff } = useApp();
-  /** §UI/UX Wave 2 — user preferences (presentation only). */
-  const [pinned, setPinned] = useState<string[]>(() => readList(PIN_KEY));
-  const [collapsed, setCollapsed] = useState<string[]>(() => readList(COLLAPSED_KEY));
-  /**
-   * §UI/UX Wave 3 — NAVIGATION FILTER.
-   *
-   * The Super Admin rail is 30+ destinations across 8 sections and the only way
-   * to reach one was to scroll the whole rail. This filters what is RENDERED —
-   * it is presentation-only and derives from the sections the SHELL already
-   * scoped, so no destination can be revealed by searching for it. RBAC is
-   * unchanged (§18: the UI is never the authority).
-   */
-  const [query, setQuery] = useState('');
+export const Sidebar: React.FC<{
+  vertical: OperatingVertical;
+  sessionTier?: SessionTier | null;
+  activeSection: string;
+  onSelectSection: (id: string) => void;
+  mobileOpen: boolean;
+  onCloseMobile: () => void;
+  sessionLabel?: string;
+  workspaceSubtitle?: string;
+  talentBadges?: Parameters<typeof buildTalentNavItems>[0];
+  agencyBranding?: {
+    shortCode: string;
+    name: string;
+    logoVariant: AgencyLogoVariant;
+    customLogoUrl?: string;
+    accentHex?: string;
+    headquarters?: string;
+  } | null;
+  onReturnToCore?: () => void;
+  onSignOut?: () => void;
+}> = ({
+  vertical,
+  sessionTier = null,
+  activeSection,
+  onSelectSection,
+  mobileOpen,
+  onCloseMobile,
+  sessionLabel,
+  workspaceSubtitle,
+  talentBadges,
+  agencyBranding,
+  onReturnToCore,
+  onSignOut,
+}) => {
+  const navItems = getNavItemsForVertical(vertical, sessionTier, talentBadges);
+  const groups = getGroupOrder(vertical, sessionTier, navItems);
+  const verticalSuffix =
+    vertical === 'bws'
+      ? sessionTier === 'brand'
+        ? 'BWS PARTNER'
+        : 'BWS'
+      : vertical === 'talent_commerce'
+        ? sessionTier === 'brand'
+          ? 'TALENT'
+          : agencyBranding?.shortCode ?? 'TALENT'
+        : sessionTier === 'brand'
+          ? 'PARTNERS'
+          : sessionTier === 'super_admin'
+            ? 'UNIFIED'
+            : 'CORE';
 
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(PIN_KEY, JSON.stringify(pinned));
-    } catch {
-      /* non-fatal */
-    }
-  }, [pinned]);
+  const defaultSectionId =
+    vertical === 'talent_commerce'
+      ? 'dashboard'
+      : vertical === 'core' && sessionTier === 'super_admin'
+        ? 'unified_control_centre'
+        : 'overview';
 
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(COLLAPSED_KEY, JSON.stringify(collapsed));
-    } catch {
-      /* non-fatal */
-    }
-  }, [collapsed]);
+  const defaultFooterTitle =
+    vertical === 'bws'
+      ? sessionTier === 'brand'
+        ? 'BWS Brand Partner'
+        : 'Amazon Vendor Central UK (1P)'
+      : vertical === 'talent_commerce'
+        ? sessionTier === 'brand'
+          ? 'Talent Brand Partner'
+          : agencyBranding?.name ?? 'Talent IP & Licensing Ops'
+        : sessionTier === 'brand'
+          ? 'Mercenta Partner Portal'
+          : 'Mercenta Unified Operations';
 
-  const togglePin = (id: string) =>
-    setPinned((p) => (p.includes(id) ? p.filter((x) => x !== id) : p.concat([id])));
+  const defaultFooterSubtitle =
+    vertical === 'bws'
+      ? 'UK BWS Wholesale & WePrep Ops'
+      : vertical === 'talent_commerce'
+        ? `${agencyBranding?.shortCode ?? 'Agency'} Studio · Powered by Mercenta`
+        : 'MERCENTA PARTNERS LTD · 1P UK';
 
-  const toggleSection = (label: string) =>
-    setCollapsed((c) => (c.includes(label) ? c.filter((x) => x !== label) : c.concat([label])));
-
-  /**
-   * §UI/UX Wave 3 — derived filter over the shell's already-RBAC-scoped sections.
-   * While a filter is active every matching section is shown expanded, because a
-   * collapsed section would hide the very result the user just searched for.
-   */
-  const navQuery = query.trim().toLowerCase();
-  const navFilterActive = navQuery.length > 0;
-  const visibleSections = navFilterActive
-    ? sections
-        .map((s) => ({
-          ...s,
-          items: s.items.filter((i) => i.label.toLowerCase().includes(navQuery)),
-        }))
-        .filter((s) => s.items.length > 0)
-    : sections;
-  const navFilterEmpty = navFilterActive && visibleSections.length === 0;
-
-  /**
-   * §P9 (programme decision 4) — REPOINTED. The old chain ended in a
-   * `'Carrier View'` fallback, but the carrier environment is gone and
-   * `Environment` is now exactly home | login | brand | admin, so the only
-   * non-brand value a SHELL can render is admin.
-   */
-  const envLabel =
-    environment === 'brand' ? 'Brand Portal' : 'Admin Hub';
-
-  /** Avatar identity derived exactly like Header's session identity. */
-  const avatarEmail =
-    environment === 'brand'
-      ? brandProfile.email || undefined
-      : environment === 'admin'
-        ? actingStaff?.email || userEmail
-        : userEmail;
-
-  return (
-    /*
-     * §OPENSHIP BATCH 5 — ACCESSIBILITY FIX FOUND BY THE BATCH'S OWN REVIEW (better-accessibility,
-     * "one landmark, one name"): this `<aside>` and the `<nav>` inside it BOTH carried
-     * `aria-label="Primary"`, so a screen reader's landmark list offered "Primary" twice —
-     * two navigation landmarks with the SAME accessible name, which is ambiguous to navigate
-     * by. The label belongs to the navigation landmark, not to the complementary wrapper
-     * around it, so it is removed here and kept on the `<nav>`. `#app-sidebar` (the tour
-     * engine's hook) and the complementary role are unchanged. Pinned by
-     * `scripts/validate-shared-surfaces.mjs`, which now requires exactly ONE "Primary" label
-     * in this file.
-     */
-    <aside
-      id="app-sidebar"
-      data-nav-compact={compact ? 'true' : 'false'}
-      /*
-       * §OPENSHIP BATCH 5 — THE RAIL IS A FLOATING CARD (spec §3.2/§3.3, the
-       * reference's `my-3 ms-3 rounded-2xl border-border/50 bg-card`, and its
-       * biggest single visual change). It is no longer a full-height rail with an
-       * edge border: it floats with a 12px inset on the top and start sides, has a
-       * 16px radius (`rounded-ds-lg`, the container step) and is clipped so the
-       * navigation scrolls INSIDE the rounded corners.
-       *
-       * `.ds-rail` is the edge (it derives the theme's own hairline — see
-       * `src/index.css`); the fill stays `bg-surface` (the theme's surface role),
-       * which is exactly what this element draws today in `bold` and equals the
-       * card role in the other four themes, so no theme's rail changes colour.
-       */
-      className="ds-rail my-3 ms-3 flex min-h-0 flex-1 flex-col overflow-hidden rounded-ds-lg border bg-surface"
-    >
-      {/* Brand block + rail controls — §BATCH 5 geometry: `px-5 py-6`, a 26px mark
-          and the reference's 16px tracking-tight wordmark (spec §3.3). Collapsed,
-          the header stacks (a 72px card cannot hold a 26px mark and a 32px control
-          side by side). */}
-      <div className="border-b border-hairline">
-        <div className={cn('flex items-center gap-3 px-5 pt-6', compact ? 'flex-col pb-3' : 'pb-6')}>
-          <BrandMark alt="Mercenta Partners mark" className="h-[26px] w-[26px] flex-shrink-0" />
-          {!compact && (
-            <div className="min-w-0 flex-1">
-              <div className="truncate text-ds-title font-semibold tracking-tight text-strong">Mercenta</div>
-              <div className="truncate text-ds-micro uppercase tracking-wider text-muted">
-                {envLabel}
-              </div>
-            </div>
+  const renderNavContent = () => (
+    <div className="flex flex-col h-full bg-white dark:bg-[#050506] border-r border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100">
+      {/* Mercenta Brand Header */}
+      <div className="h-14 px-4 flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 shrink-0 gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            onSelectSection(defaultSectionId);
+            onCloseMobile();
+          }}
+          className="flex items-center gap-2 text-left cursor-pointer min-w-0"
+        >
+          {agencyBranding ? (
+            <>
+              <AgencyLogo
+                variant={agencyBranding.logoVariant}
+                shortCode={agencyBranding.shortCode}
+                agencyName={agencyBranding.name}
+                customLogoUrl={agencyBranding.customLogoUrl}
+                accentHex={agencyBranding.accentHex}
+                size="sm"
+              />
+              {agencyBranding.headquarters ? (
+                <CountryFlag country={agencyBranding.headquarters} size="xs" />
+              ) : null}
+              <span className="inline-flex items-center gap-1 rounded-md border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 px-1.5 py-0.5 text-[10px] font-medium text-zinc-500 dark:text-zinc-400 shrink-0">
+                <span>Powered by</span>
+                <BrandMark className="h-3.5 w-3.5" alt="Mercenta" />
+              </span>
+            </>
+          ) : (
+            <>
+              <BrandMark className="h-7 w-7 shrink-0" alt="Mercenta Partners mark" />
+              <span className="font-display font-bold text-sm tracking-tight text-black dark:text-white whitespace-nowrap truncate">
+                Mercenta <span className="text-[#FF6A00]">{verticalSuffix}</span>
+              </span>
+            </>
           )}
-          {onToggleCompact && (
-            <button
-              type="button"
-              onClick={onToggleCompact}
-              aria-label={compact ? 'Expand navigation' : 'Collapse navigation'}
-              aria-pressed={compact}
-              data-testid="nav-compact-toggle"
-              className="flex size-8 flex-shrink-0 items-center justify-center rounded-ds-md text-muted transition-ds duration-ds-fast hover:bg-tint hover:text-strong"
-            >
-              {compact ? (
-                <PanelLeft className="h-4 w-4" aria-hidden="true" />
-              ) : (
-                <PanelLeftClose className="h-4 w-4" aria-hidden="true" />
-              )}
-            </button>
-          )}
-        </div>
+        </button>
+        <button
+          type="button"
+          onClick={onCloseMobile}
+          className="lg:hidden p-1.5 rounded-lg text-zinc-500 hover:text-black dark:hover:text-white cursor-pointer"
+          aria-label="Close navigation menu"
+        >
+          <X className="w-4 h-4" />
+        </button>
       </div>
 
-      {/* §UI/UX Wave 3 — find a destination without scrolling the whole rail. */}
-      {!compact && (
-        <div className="border-b border-hairline px-3 py-2.5">
-          <div className="relative">
-            <Search
-              className="pointer-events-none absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-faint"
-              aria-hidden="true"
-            />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Filter navigation…"
-              aria-label="Filter navigation"
-              data-testid="nav-filter"
-              className="w-full rounded-ds-md border border-hairline bg-tint py-1.5 pl-7 pr-2 text-ds-label text-strong transition-ds duration-ds-fast placeholder:text-faint focus:border-hairline-strong focus:outline-none"
-            />
+      {/* Scrollable Navigation */}
+      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5" aria-label="Primary Sidebar Navigation">
+        {groups.map((groupName) => {
+          const items = navItems.filter((item) => item.group === groupName);
+          return (
+            <div key={groupName}>
+              <div className="px-2.5 mb-1.5 text-[11px] font-medium text-zinc-400 dark:text-zinc-500">
+                {groupName}
+              </div>
+              <ul className="space-y-0.5">
+                {items.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = activeSection === item.id;
+                  return (
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onSelectSection(item.id);
+                          onCloseMobile();
+                        }}
+                        aria-current={isActive ? 'page' : undefined}
+                        className={`w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-lg text-[13px] transition-colors text-left cursor-pointer ${
+                          isActive
+                            ? 'bg-black text-white dark:bg-white dark:text-black font-semibold'
+                            : item.prominent
+                              ? 'text-black dark:text-white font-semibold hover:bg-zinc-100 dark:hover:bg-zinc-900'
+                              : 'text-zinc-600 dark:text-zinc-400 hover:text-black dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-900/70'
+                        }`}
+                      >
+                        <span className="flex items-center gap-2.5 min-w-0">
+                          <Icon
+                            className={`w-4 h-4 shrink-0 ${
+                              isActive
+                                ? 'text-[#FF6A00]'
+                                : item.prominent
+                                  ? 'text-[#FF6A00]'
+                                  : 'text-zinc-400 dark:text-zinc-500'
+                            }`}
+                          />
+                          <span className="truncate">{item.label}</span>
+                        </span>
+                        {typeof item.badge === 'number' && item.badge > 0 ? (
+                          <span
+                            className={`font-sans tabular-nums text-[11px] rounded-md px-1.5 py-0.5 shrink-0 ${
+                              isActive
+                                ? 'bg-[#FF6A00] text-white'
+                                : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-800'
+                            }`}
+                          >
+                            {item.badge}
+                          </span>
+                        ) : (
+                          item.prominent &&
+                          !isActive && (
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#FF6A00] shrink-0" aria-hidden="true" />
+                          )
+                        )}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          );
+        })}
+      </nav>
+
+      {/* Quiet Workspace Context Footer */}
+      <div className="px-4 py-3 border-t border-zinc-200 dark:border-zinc-800 text-[11px] text-zinc-500 dark:text-zinc-400 shrink-0 space-y-2">
+        <div>
+          <div className="font-medium text-zinc-800 dark:text-zinc-200 truncate">
+            {sessionLabel || defaultFooterTitle}
+          </div>
+          <div className="mt-0.5 truncate">{workspaceSubtitle || defaultFooterSubtitle}</div>
+        </div>
+        {onReturnToCore && vertical !== 'core' && (
+          <button
+            type="button"
+            onClick={onReturnToCore}
+            className="w-full inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-black dark:bg-white text-white dark:text-black hover:bg-[#FF6A00] dark:hover:bg-[#FF6A00] hover:text-white dark:hover:text-white text-[11px] font-semibold transition-colors cursor-pointer"
+          >
+            <Crown className="w-3 h-3 shrink-0" />
+            <span>Return to Core / Unified Admin</span>
+          </button>
+        )}
+        {onSignOut && (
+          <button
+            type="button"
+            onClick={onSignOut}
+            className="w-full inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:border-[#FF6A00] hover:text-black dark:hover:text-white text-[11px] font-medium transition-colors cursor-pointer"
+          >
+            <ArrowLeftRight className="w-3 h-3 text-[#FF6A00] shrink-0" />
+            <span>Switch Workspace / Sign Out</span>
+          </button>
+        )}
+      </div>
+    </div>
+  );
+
+  return (
+    <>
+      <aside className="hidden lg:block w-[260px] shrink-0 h-screen sticky top-0">
+        {renderNavContent()}
+      </aside>
+
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden flex">
+          <div
+            className="fixed inset-0 bg-black/50"
+            onClick={onCloseMobile}
+            aria-hidden="true"
+          />
+          <div className="relative w-[270px] max-w-[85vw] h-full z-10">
+            {renderNavContent()}
           </div>
         </div>
       )}
-
-      {/* Primary navigation — §BATCH 5: the scroll region is wrapped so the
-          reference's scroll fade can sit over it (a fade INSIDE a scroller would
-          scroll away with the content). */}
-      <div className="relative min-h-0 flex-1">
-        <nav aria-label="Primary" className="h-full overflow-y-auto px-3 pb-12 pt-3">
-          {visibleSections.map((section) => {
-            const accent = sectionAccentVar(section.label);
-            /**
-             * While a filter is active, a collapsed section would hide the result
-             * the user just searched for — so every match is shown expanded.
-             */
-            const isCollapsed = navFilterActive
-              ? false
-              : section.label
-                ? collapsed.includes(section.label)
-                : false;
-            /**
-             * §UI/UX Wave 2 — pinned destinations sort FIRST inside their own
-             * section, so a destination is never duplicated (no second
-             * aria-current, no ambiguous nav target).
-             */
-            const ordered = [...section.items].sort((a, b) => {
-              const pa = pinned.includes(a.id) ? 0 : 1;
-              const pb = pinned.includes(b.id) ? 0 : 1;
-              return pa - pb;
-            });
-            const sectionBadge = section.items.reduce((a, i) => a + (i.badge ?? 0), 0);
-            return (
-              <div key={section.label} className="mt-5 first:mt-0">
-                {section.label && (
-                  <div className="flex items-center gap-1">
-                    <p className="mb-2 min-w-0 flex-1 truncate px-2 text-ds-micro font-semibold uppercase tracking-[0.14em] text-faint">
-                      {section.label}
-                    </p>
-                    {!compact && sectionBadge > 0 && (
-                      <span
-                        aria-hidden="true"
-                        className="mb-2 font-mono text-ds-micro text-muted"
-                      >
-                        {sectionBadge}
-                      </span>
-                    )}
-                    {!compact && (
-                      <button
-                        type="button"
-                        onClick={() => toggleSection(section.label)}
-                        aria-expanded={!isCollapsed}
-                        aria-label={`${isCollapsed ? 'Expand' : 'Collapse'} ${section.label}`}
-                        data-testid={`nav-collapse-${section.label}`}
-                        className="mb-2 rounded-ds-sm p-0.5 text-faint transition-ds duration-ds-fast hover:text-strong"
-                      >
-                        <ChevronDown
-                          className={cn(
-                            'h-3 w-3 transition-transform duration-ds-fast',
-                            isCollapsed && '-rotate-90'
-                          )}
-                          aria-hidden="true"
-                        />
-                      </button>
-                    )}
-                  </div>
-                )}
-                {!isCollapsed && (
-                <ul className="flex flex-col gap-1">
-                  {ordered.map((item) => {
-                    const active = activeView === item.id;
-                    const itemPinned = pinned.includes(item.id);
-                    return (
-                      <li key={item.id} className="group/navitem relative">
-                        <button
-                          type="button"
-                          onClick={() => setActiveView(item.id)}
-                          data-tour={item.tourAttr}
-                          data-state={active ? 'active' : 'idle'}
-                          data-compact={compact ? 'true' : 'false'}
-                          aria-current={active ? 'page' : undefined}
-                          title={compact ? item.label : undefined}
-                          className={cn(
-                            'flex w-full items-center gap-3 rounded-ds-md text-ds-body font-medium transition-ds duration-ds-fast',
-                            compact ? 'justify-center px-0 py-2.5' : 'px-3 py-2.5',
-                            active
-                              ? 'text-strong'
-                              : 'text-muted hover:bg-tint hover:text-strong'
-                          )}
-                          style={
-                            active
-                              ? {
-                                  backgroundColor: `color-mix(in srgb, ${accent} 18%, transparent)`,
-                                }
-                              : undefined
-                          }
-                        >
-                          <span
-                            className="h-5 w-5 flex-shrink-0"
-                            style={{ color: active ? accent : undefined }}
-                          >
-                            {item.icon}
-                          </span>
-                          {!compact && (
-                            <span className="min-w-0 flex-1 truncate text-left font-medium">
-                              {item.label}
-                            </span>
-                          )}
-                          {!compact && typeof item.badge === 'number' && item.badge > 0 && (
-                            <span
-                              data-testid={`nav-badge-${item.id}`}
-                              /* §SSOT S5 — the number travels with its DECLARED set. */
-                              data-badge-label={item.badgeLabel}
-                              title={item.badgeLabel ? `${item.badge} ${item.badgeLabel}` : undefined}
-                              aria-label={item.badgeLabel ? `${item.badge} ${item.badgeLabel}` : undefined}
-                              className="flex-shrink-0 rounded-full px-1.5 py-0.5 font-mono text-ds-micro font-semibold leading-none"
-                              style={{ backgroundColor: accent, color: 'var(--mr-on-palette)' }}
-                            >
-                              {item.badge}
-                            </span>
-                          )}
-                          {active && (
-                            <span
-                              aria-hidden="true"
-                              className="h-3.5 w-[3px] flex-shrink-0 rounded-full"
-                              style={{ backgroundColor: accent }}
-                            />
-                          )}
-                        </button>
-                        {!compact && (
-                          <button
-                            type="button"
-                            onClick={() => togglePin(item.id)}
-                            aria-label={
-                              itemPinned ? `Unpin ${item.label}` : `Pin ${item.label} to the top`
-                            }
-                            data-testid={`nav-pin-${item.id}`}
-                            className={cn(
-                              'absolute right-1 top-1/2 -translate-y-1/2 rounded-ds-sm p-0.5 transition-ds duration-ds-fast',
-                              itemPinned
-                                ? 'text-strong hover:text-strong'
-                                : 'text-transparent hover:text-strong group-hover/navitem:text-muted'
-                            )}
-                          >
-                            <Pin className="h-3 w-3" aria-hidden="true" />
-                          </button>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
-                )}
-              </div>
-            );
-          })}
-          {navFilterEmpty && (
-            <p className="px-2 py-3 text-ds-label text-faint" data-testid="nav-filter-empty">
-              No destinations match “{query.trim()}”.
-            </p>
-          )}
-        </nav>
-
-      {/* §BATCH 5 — the reference's 56px scroll fade (spec §3.3), so a partly
-          scrolled rail reads as scrollable instead of cut off. It never
-          intercepts a click, and it fades into the CARD's own fill. */}
-      <div
-        aria-hidden="true"
-        data-testid="nav-scroll-fade"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-ink-900 to-transparent"
-      />
-      </div>
-
-      {footer}
-
-      {/* Session footer — Avatar + identity. §BATCH 5: the reference's ACCOUNT AREA
-          geometry (`px-3 pb-4 pt-1`, a 12px gap, a 14px name over a 12px second
-          line). The avatar keeps the design system's own step and its circular
-          form rather than the reference's 36px square — the avatar is a shared
-          primitive, so its shape belongs to the system, not to this rail. */}
-      <div className="border-t border-hairline px-3 pb-4 pt-2">
-        <div
-          className={cn(
-            'flex items-center gap-3 rounded-ds-md px-2 py-2 hover:bg-tint',
-            compact && 'justify-center px-0'
-          )}
-        >
-          <Avatar name={userName} email={avatarEmail} size="md" />
-          {!compact && (
-            <div className="min-w-0">
-              <div className="truncate text-ds-body font-semibold leading-tight text-strong">{userName}</div>
-              <div className="truncate text-ds-label leading-tight text-muted">
-                {session?.tier === 'brand'
-                  ? envLabel
-                  : `${envLabel} · ${actingStaff?.role ?? ''}`.trim()}
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-    </aside>
+    </>
   );
-}
+};

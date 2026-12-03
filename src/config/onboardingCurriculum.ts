@@ -40,19 +40,19 @@
  * orientation stage legitimately carries ZERO gap-topics (it is orientation, not a
  * gap); that fact is asserted by the gate, never assumed.
  */
-import { LEARNING_TOPICS, type LearningTopic } from '@/config/learningLoop';
+import { LEARNING_TOPICS, type LearningTopic } from'@/config/learningLoop';
 
 /* ── 1. The stages, in canonical order ───────────────────────────────────── */
 
-export type AcademyStageKind = 'orientation' | 'teaching' | 'readiness';
+export type AcademyStageKind ='orientation' |'teaching' |'readiness';
 
 export type AcademyStageId =
-  | 'understand_mercenta'
-  | 'commercial'
-  | 'product_packaging'
-  | 'product_readiness'
-  | 'operations'
-  | 'catalogue_readiness';
+  |'understand_mercenta'
+  |'commercial'
+  |'product_packaging'
+  |'product_readiness'
+  |'operations'
+  |'catalogue_readiness';
 
 export const ACADEMY_STAGE_ORDER: readonly AcademyStageId[] = [
   'understand_mercenta',
@@ -86,58 +86,58 @@ export interface AcademyStageDefinition {
 
 export const ACADEMY_STAGES: Record<AcademyStageId, AcademyStageDefinition> = {
   understand_mercenta: {
-    id: 'understand_mercenta',
+    id:'understand_mercenta',
     order: 1,
-    label: 'Understand Mercenta',
+    label:'Understand Mercenta',
     purpose:
       'How the brand works with Mercenta: the channel places orders with Mercenta, which routes them into the brand workspace for the brand’s decision.',
-    kind: 'orientation',
+    kind:'orientation',
     academyStageNumber: 1,
     gating: false,
   },
   commercial: {
-    id: 'commercial',
+    id:'commercial',
     order: 2,
-    label: 'Commercial',
-    purpose: 'The commercial concepts a brand must supply: cost price, pricing and the commercial relationship.',
-    kind: 'teaching',
+    label:'Commercial',
+    purpose:'The commercial concepts a brand must supply: cost price, pricing and the commercial relationship.',
+    kind:'teaching',
     academyStageNumber: 2,
     gating: true,
   },
   product_packaging: {
-    id: 'product_packaging',
+    id:'product_packaging',
     order: 3,
-    label: 'Product & Packaging',
-    purpose: 'How the physical product is made up: sellable unit, case pack, master carton, packaging hierarchy and labelling.',
-    kind: 'teaching',
+    label:'Product & Packaging',
+    purpose:'How the physical product is made up: sellable unit, case pack, master carton, packaging hierarchy and labelling.',
+    kind:'teaching',
     academyStageNumber: 3,
     gating: true,
   },
   product_readiness: {
-    id: 'product_readiness',
+    id:'product_readiness',
     order: 4,
-    label: 'Product Readiness',
-    purpose: 'What makes a product listable: identifiers, dimensions and weight, images, compliance documentation and category requirements.',
-    kind: 'teaching',
+    label:'Product Readiness',
+    purpose:'What makes a product listable: identifiers, dimensions and weight, images, compliance documentation and category requirements.',
+    kind:'teaching',
     academyStageNumber: 4,
     gating: true,
   },
   operations: {
-    id: 'operations',
+    id:'operations',
     order: 5,
-    label: 'Operations',
-    purpose: 'The day-to-day flow: purchase orders, confirming them, shipping and fulfilment, invoices and payments, returns and deductions.',
-    kind: 'teaching',
+    label:'Operations',
+    purpose:'The day-to-day flow: purchase orders, confirming them, shipping and fulfilment, invoices and payments, returns and deductions.',
+    kind:'teaching',
     academyStageNumber: 5,
     gating: true,
   },
   catalogue_readiness: {
-    id: 'catalogue_readiness',
+    id:'catalogue_readiness',
     order: 6,
-    label: 'Product & catalogue readiness',
+    label:'Product & catalogue readiness',
     purpose:
       'The final stage: reached ONLY once every teaching stage is actually complete. It is a RESULT of the curriculum, never a button the brand presses.',
-    kind: 'readiness',
+    kind:'readiness',
     academyStageNumber: null,
     gating: false,
   },
@@ -155,7 +155,7 @@ export const FINAL_READINESS_REQUIRES_ALL_STAGES = true;
 export const STAGES_REUSE_CANONICAL_GAPS = true;
 
 /** The final readiness stage — the capstone. */
-export const READINESS_STAGE_ID: AcademyStageId = 'catalogue_readiness';
+export const READINESS_STAGE_ID: AcademyStageId ='catalogue_readiness';
 
 /* ── 3. The topics per stage — DERIVED from the canonical gap topics ─────── */
 
@@ -190,7 +190,7 @@ export const CURRICULUM_RULES: readonly string[] = [
 ] as const;
 
 export const CURRICULUM_REFUSALS = {
-  unknownStage: 'CURRICULUM_STAGE_UNKNOWN — that stage is not one the curriculum declares, so it holds no progress.',
+  unknownStage:'CURRICULUM_STAGE_UNKNOWN — that stage is not one the curriculum declares, so it holds no progress.',
 } as const;
 
 export const CURRICULUM_BASIS =
@@ -207,10 +207,10 @@ if (ACADEMY_STAGE_ORDER.length !== 6) {
 if (ACADEMY_STAGE_ORDER[ACADEMY_STAGE_ORDER.length - 1] !== READINESS_STAGE_ID) {
   throw new Error('[onboardingCurriculum] the final readiness stage must be LAST');
 }
-if (ACADEMY_STAGE_ORDER.filter((id) => ACADEMY_STAGES[id].kind === 'readiness').length !== 1) {
+if (ACADEMY_STAGE_ORDER.filter((id) => ACADEMY_STAGES[id].kind ==='readiness').length !== 1) {
   throw new Error('[onboardingCurriculum] exactly ONE readiness stage must exist');
 }
-if (ACADEMY_STAGE_ORDER.filter((id) => ACADEMY_STAGES[id].kind !== 'readiness').length !== 5) {
+if (ACADEMY_STAGE_ORDER.filter((id) => ACADEMY_STAGES[id].kind !=='readiness').length !== 5) {
   throw new Error('[onboardingCurriculum] there must be exactly five stages before the readiness stage');
 }
 /* Every teaching/orientation stage must map to a distinct academyStage number. */

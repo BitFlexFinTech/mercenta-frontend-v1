@@ -26,7 +26,7 @@
  * the set is complete and mutually exclusive, so the exclusive-gateway evaluator
  * the router reuses never faces a genuine ambiguity.
  */
-export type FinancingRouteId = 'self_funded' | 'facility_draw' | 'external_referral';
+export type FinancingRouteId ='self_funded' |'facility_draw' |'external_referral';
 
 /** ONE declared financing route, with what it does and where the operator acts. */
 export interface FinancingRouteDefinition {
@@ -65,9 +65,9 @@ export const FINANCING_ROUTING_CONFIGURED = false;
 
 /** The declared precedence rule — stated ONCE, quoted by the router and the gate. */
 export const FINANCING_ROUTING_RULE =
-  'Exactly one route applies to each purchase: self-funded when the advance is at or below ' +
-  'the own-cash buffer; otherwise a facility draw when the advance fits the facility’s ' +
-  'remaining capital; otherwise an external referral. The three are mutually exclusive and ' +
+  'Exactly one route applies to each purchase: self-funded when the advance is at or below' +
+  'the own-cash buffer; otherwise a facility draw when the advance fits the facility’s' +
+  'remaining capital; otherwise an external referral. The three are mutually exclusive and' +
   'complete, and the decision is deterministic — no AI, no model call, no clock.';
 
 /**
@@ -81,29 +81,29 @@ export const DEMO_FINANCING_ROUTING: FinancingRoutingConfig = {
   ownCashBufferGbp: 5_000,
   routes: [
     {
-      routeId: 'self_funded',
-      label: 'Self-funded (own cash)',
+      routeId:'self_funded',
+      label:'Self-funded (own cash)',
       action:
         'Fund the purchase from Mercenta’s own cash — no facility draw, no financing fee.',
-      destination: 'control_centre',
+      destination:'control_centre',
     },
     {
-      routeId: 'facility_draw',
-      label: 'Draw on the working-capital facility',
+      routeId:'facility_draw',
+      label:'Draw on the working-capital facility',
       action:
         'Draw the advance on the revolving facility and repay it when the channel settles.',
-      destination: 'control_centre',
+      destination:'control_centre',
     },
     {
-      routeId: 'external_referral',
-      label: 'Refer to an external financier',
+      routeId:'external_referral',
+      label:'Refer to an external financier',
       action:
         'The advance exceeds the facility’s remaining capital — refer the purchase to an external financing partner (Phase 7 universe; a human decides).',
-      destination: 'control_centre',
+      destination:'control_centre',
     },
   ],
   rule: FINANCING_ROUTING_RULE,
-  label: 'Illustrative example — a financing routing policy (not Mercenta’s actual policy)',
+  label:'Illustrative example — a financing routing policy (not Mercenta’s actual policy)',
   disclaimer:
     'Illustration only. Mercenta’s real financing-routing thresholds are an external commercial decision and are NOT configured; the own-cash buffer shown is an example value chosen to demonstrate the routing, and the routing is internal — it is never shown to a brand.',
 };

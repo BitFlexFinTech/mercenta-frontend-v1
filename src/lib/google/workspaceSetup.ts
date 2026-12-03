@@ -8,14 +8,14 @@
  * silently skipped. When the mock client is in use the results are labelled
  * `simulated: true`, so the wizard can never present a simulated Drive as real.
  */
-import type { GoogleWorkspacePlanItem } from '@/config/google';
-import type { GoogleItem } from './googleClient';
+import type { GoogleWorkspacePlanItem } from'@/config/google';
+import type { GoogleItem } from'./googleClient';
 
 export interface GoogleSetupStepResult {
   itemId: string;
   kind: GoogleWorkspacePlanItem['kind'];
   name: string;
-  status: 'created' | 'failed' | 'skipped';
+  status:'created' |'failed' |'skipped';
   url?: string;
   error?: string;
   simulated: boolean;
@@ -40,15 +40,15 @@ async function create(
   parentId: string | null
 ): Promise<{ ok: boolean; item?: GoogleItem; error?: string; simulated?: boolean }> {
   switch (plan.kind) {
-    case 'folder':
+    case'folder':
       return client.createFolder({ name: plan.name, parentId });
-    case 'sheet':
+    case'sheet':
       return client.createSheet({ name: plan.name, parentId, tabs: plan.tabs });
-    case 'doc':
+    case'doc':
       return client.createDoc({ name: plan.name, parentId });
-    case 'slides':
+    case'slides':
       return client.createSlides({ name: plan.name, parentId });
-    case 'calendar_event':
+    case'calendar_event':
       return client.createCalendarEvent({ name: plan.name });
   }
 }
@@ -75,8 +75,8 @@ export async function runGoogleWorkspaceSetup(input: {
           itemId: plan.id,
           kind: plan.kind,
           name: plan.name,
-          status: 'skipped',
-          error: `Parent "${plan.parent}" was not created, so this item was skipped.`,
+          status:'skipped',
+          error:`Parent"${plan.parent}" was not created, so this item was skipped.`,
           simulated: false,
           attempts: 0,
           parentId: null,
@@ -105,7 +105,7 @@ export async function runGoogleWorkspaceSetup(input: {
         itemId: plan.id,
         kind: plan.kind,
         name: plan.name,
-        status: 'created',
+        status:'created',
         url: outcome.item.url,
         simulated: Boolean(outcome.simulated),
         attempts,
@@ -117,8 +117,8 @@ export async function runGoogleWorkspaceSetup(input: {
         itemId: plan.id,
         kind: plan.kind,
         name: plan.name,
-        status: 'failed',
-        error: outcome.error ?? 'The Google API call failed.',
+        status:'failed',
+        error: outcome.error ??'The Google API call failed.',
         simulated: Boolean(outcome.simulated),
         attempts,
         parentId,
@@ -142,11 +142,11 @@ export function summariseGoogleRun(steps: GoogleSetupStepResult[]): {
   const caps = steps.filter((s) => s.capabilityTest);
   return {
     total: steps.length,
-    created: steps.filter((s) => s.status === 'created').length,
-    failed: steps.filter((s) => s.status === 'failed').length,
-    skipped: steps.filter((s) => s.status === 'skipped').length,
+    created: steps.filter((s) => s.status ==='created').length,
+    failed: steps.filter((s) => s.status ==='failed').length,
+    skipped: steps.filter((s) => s.status ==='skipped').length,
     simulated: steps.some((s) => s.simulated),
-    capabilityTestsPassed: caps.filter((s) => s.status === 'created').length,
+    capabilityTestsPassed: caps.filter((s) => s.status ==='created').length,
     capabilityTestsTotal: caps.length,
   };
 }

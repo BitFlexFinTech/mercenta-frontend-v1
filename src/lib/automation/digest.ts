@@ -10,8 +10,8 @@
  * engine.handleInboundReply) — never this digest.
  */
 
-import { isBorderline } from './scoringBridge';
-import { shouldAutoApproveCommission } from './autoApprove';
+import { isBorderline } from'./scoringBridge';
+import { shouldAutoApproveCommission } from'./autoApprove';
 
 export const RENEWAL_WINDOW_DAYS = 60;
 
@@ -31,8 +31,8 @@ export interface DigestCommission {
   commissionAmount: number;
   status: CommissionLike;
 }
-export type DigestCadence = 'morning' | 'evening';
-type CommissionLike = 'accrued' | 'invoiced' | 'paid';
+export type DigestCadence ='morning' |'evening';
+type CommissionLike ='accrued' |'invoiced' |'paid';
 export interface DigestRejectedSubmission {
   id: string;
   rejectionReason: string;
@@ -67,7 +67,7 @@ export interface DailyDigest {
     po: string;
     value: number;
     commission: number;
-    decision: 'auto_sent' | 'held_for_approval' | 'already_processed';
+    decision:'auto_sent' |'held_for_approval' |'already_processed';
     reason: string;
   }[];
   rejectedSubmissionsNeedingHuman: DigestRejectedSubmission[];
@@ -99,13 +99,13 @@ export function buildDailyDigest(input: DailyDigestInput): DailyDigest {
     .sort((a, b) => a.daysLeft - b.daysLeft);
 
   const commissionsOvernight = input.commissions.map((c) => {
-    if (c.status !== 'accrued') {
+    if (c.status !=='accrued') {
       return {
         po: c.purchaseOrderId,
         value: c.poValue,
         commission: c.commissionAmount,
-        decision: 'already_processed' as const,
-        reason: `status ${c.status} — no action`,
+        decision:'already_processed' as const,
+        reason:`status ${c.status} — no action`,
       };
     }
     const decision = shouldAutoApproveCommission(c.commissionAmount);
@@ -142,8 +142,8 @@ export function buildDailyDigest(input: DailyDigestInput): DailyDigest {
       plannedToday: input.plannedToday ?? [],
       emailsSent: input.emailsSent ?? 0,
       hotLeadsToday: input.hotLeadsToday ?? 0,
-      codePushSummary: input.codePushSummary ?? 'No pushes today',
-      platformPerformance: input.platformPerformance ?? 'No performance data',
+      codePushSummary: input.codePushSummary ??'No pushes today',
+      platformPerformance: input.platformPerformance ??'No performance data',
     };
   }
 
@@ -155,20 +155,20 @@ export function buildDailyDigest(input: DailyDigestInput): DailyDigest {
  * Cadence-aware: morning digests are more forward-looking, evening ones retrospective.
  */
 export function formatDigestAsText(digest: DailyDigest): string {
-  const greeting = digest.cadence === 'morning' ? '☀️ Good morning' : '🌙 Good evening';
+  const greeting = digest.cadence ==='morning' ?'☀️ Good morning' :'🌙 Good evening';
   const lines: string[] = [
     `${greeting} — Mercenta Digest`,
-    `📅 ${new Date(digest.date).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}`,
+    `📅 ${new Date(digest.date).toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'long', year:'numeric' })}`,
     '',
   ];
 
   if (digest.chiefOfStaffBriefing) {
     const b = digest.chiefOfStaffBriefing;
     if (b.completedYesterday.length > 0) {
-      lines.push('✅ Completed yesterday:', ...b.completedYesterday.map((i) => `  • ${i}`), '');
+      lines.push('✅ Completed yesterday:', ...b.completedYesterday.map((i) =>`• ${i}`),'');
     }
     if (b.plannedToday.length > 0) {
-      lines.push('📋 Planned today:', ...b.plannedToday.map((i) => `  • ${i}`), '');
+      lines.push('📋 Planned today:', ...b.plannedToday.map((i) =>`• ${i}`),'');
     }
     lines.push(`📧 Emails sent: ${b.emailsSent}`);
     lines.push(`🔥 Hot leads today: ${b.hotLeadsToday}`);
@@ -177,13 +177,13 @@ export function formatDigestAsText(digest: DailyDigest): string {
     lines.push('');
   }
 
-  lines.push(`📬 New leads: ${digest.newLeads.count} — ${digest.newLeads.companies.join(', ') || 'none'}`);
-  lines.push(`💬 Non-urgent replies: ${digest.nonUrgentReplies.count} — ${digest.nonUrgentReplies.subjects.join(', ') || 'none'}`);
+  lines.push(`📬 New leads: ${digest.newLeads.count} — ${digest.newLeads.companies.join(',') ||'none'}`);
+  lines.push(`💬 Non-urgent replies: ${digest.nonUrgentReplies.count} — ${digest.nonUrgentReplies.subjects.join(',') ||'none'}`);
   lines.push(`📋 Fulfillment needing review: ${digest.fulfillmentNeedsReview.length} brands`);
   lines.push(`📄 Contracts in renewal window: ${digest.contractsInRenewalWindow.length}`);
   if (digest.commissionsOvernight.length > 0) {
-    const autoSent = digest.commissionsOvernight.filter((c) => c.decision === 'auto_sent').length;
-    const held = digest.commissionsOvernight.filter((c) => c.decision === 'held_for_approval').length;
+    const autoSent = digest.commissionsOvernight.filter((c) => c.decision ==='auto_sent').length;
+    const held = digest.commissionsOvernight.filter((c) => c.decision ==='held_for_approval').length;
     lines.push(`💰 Commissions: ${autoSent} auto-sent, ${held} held for approval`);
   }
   lines.push(`❌ Rejected submissions needing human: ${digest.rejectedSubmissionsNeedingHuman.length}`);

@@ -178,7 +178,7 @@ const PO_STATUS: Record<PurchaseOrderStatus, StatusPresentation> = {
   rejected: { label: 'Rejected', tone: 'danger', dataStatus: 'rejected', actionable: false },
   ready_to_fulfil: {
     label: 'Ready to Fulfil',
-    tone: 'brass',
+    tone: 'accent',
     dataStatus: 'ready_to_fulfil',
     actionable: true,
   },
@@ -305,7 +305,7 @@ const SHIPMENT_TONES: Record<ShipmentStatus, StatusTone> = {
   air_transit: 'info',
   uk_customs_cleared: 'success',
   /** §P5 — the pre-live arrival state, renamed from the retired hub status. */
-  destination_fc: 'brass',
+  destination_fc: 'accent',
   live_amazon: 'success',
 };
 

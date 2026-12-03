@@ -63,7 +63,7 @@ export function AcquisitionRelationships() {
 
         {/* §Phase D4 — honest persistence status (never claims storage it lacks). */}
         <div className="text-ds-micro text-muted" data-section="persistence-status">
-          Persistence:{' '}
+          Persistence:{''}
           <span
             className={cn(
               'font-mono',
@@ -78,7 +78,7 @@ export function AcquisitionRelationships() {
           </span>
           {persistence.state === 'memory-only' &&
             ' — no Supabase connection in this environment: acquisition state is session-only, not durable.'}
-          {persistence.state === 'failed' && ` — write failed: ${persistence.error ?? 'unknown error'}`}
+          {persistence.state === 'failed' &&`— write failed: ${persistence.error ?? 'unknown error'}`}
         </div>
 
         {rows.length === 0 ? (
@@ -105,7 +105,7 @@ export function AcquisitionRelationships() {
                   {/* §Phase E1 — the hand-off status once onboarding has begun. */}
                   {onboarding && (
                     <span className="block text-ds-micro text-muted" data-onboarding-row={onboarding.status}>
-                      Onboarding {onboarding.status.replace('_', ' ')} · tenant {onboarding.brandId}
+                      Onboarding {onboarding.status.replace('_','')} · tenant {onboarding.brandId}
                     </span>
                   )}
                 </span>
@@ -113,7 +113,7 @@ export function AcquisitionRelationships() {
                   <Badge className={cn('text-ds-micro border capitalize', STAGE_STYLES[r.opportunity?.stage ?? 'new'])}>
                     {r.opportunity?.stage}
                   </Badge>
-                  <ChevronRight className={cn('w-3.5 h-3.5 text-muted transition-transform', openId === r.prospect.id && 'rotate-90')} />
+                  <ChevronRight className={cn('w-3.5 h-3.5 text-muted transition-transform', openId === r.prospect.id &&'rotate-90')} />
                 </span>
               </button>
             ))}
@@ -121,7 +121,7 @@ export function AcquisitionRelationships() {
         )}
 
         {open && (
-          <div className="border border-hairline rounded-ds-md p-3" data-section="crm-acquisition-relationship">
+          <div className="border border-hairline p-3" data-section="crm-acquisition-relationship">
             <div className="flex items-center justify-between pb-2">
               <p className="text-ds-micro font-semibold text-muted uppercase">
                 Relationship — {open.prospect.brand}

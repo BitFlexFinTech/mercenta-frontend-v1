@@ -27,21 +27,21 @@
  *
  * PURE: every function takes the records it needs. No store access, no clock.
  */
-import type { PurchaseOrder, PurchaseOrderLineItem } from '@/types';
+import type { PurchaseOrder, PurchaseOrderLineItem } from'@/types';
 
 /** R1/R3 — the channel's documented match rule, in its own words, attributed to it. */
 export const ACK_INVOICE_PRICE_RULE_TEXT =
-  'The retail channel documented that the cost price in the acknowledgement must match the invoiced unit ' +
-  'cost, and that its payment systems compare the two and may delay payment when they do not match ' +
+  'The retail channel documented that the cost price in the acknowledgement must match the invoiced unit' +
+  'cost, and that its payment systems compare the two and may delay payment when they do not match' +
   '(register AV-008 / AV-023).';
 
 /** R2 — the channel's documented ceiling, in its own words, attributed to it. */
 export const PO_ACK_PRICE_CEILING_RULE_TEXT =
-  'The retail channel documented that the acknowledged cost price cannot be higher than the price submitted ' +
+  'The retail channel documented that the acknowledged cost price cannot be higher than the price submitted' +
   'in the purchase order (register AV-008).';
 
 /** The ONE title the surfaces render for a divergence (never re-typed). */
-export const ACK_PRICE_DISCREPANCY_TITLE = 'Acknowledged price differs from the order price';
+export const ACK_PRICE_DISCREPANCY_TITLE ='Acknowledged price differs from the order price';
 
 /** The smallest difference treated as a real divergence (one thousandth of a pound). */
 export const PRICE_MATCH_EPSILON = 0.001;
@@ -91,7 +91,7 @@ export function ackPriceDivergence(line: PurchaseOrderLineItem): AckPriceDiverge
 }
 
 /** Every line whose acknowledged price diverges from the order price, in line order. */
-export function ackPriceDivergences(po: Pick<PurchaseOrder, 'lineItems'>): AckPriceDivergence[] {
+export function ackPriceDivergences(po: Pick<PurchaseOrder,'lineItems'>): AckPriceDivergence[] {
   return po.lineItems
     .map(ackPriceDivergence)
     .filter((d): d is AckPriceDivergence => d !== null);
@@ -103,8 +103,8 @@ export function ackPriceDivergences(po: Pick<PurchaseOrder, 'lineItems'>): AckPr
  */
 export function ackPriceDivergenceWarning(d: AckPriceDivergence): string {
   return (
-    `Line ${d.sku}: the acknowledged unit price (£${d.acknowledgedUnitPrice.toFixed(2)}) differs from the order ` +
-    `unit price (£${d.poUnitPrice.toFixed(2)}). The invoice bills the acknowledged price. ` +
+    `Line ${d.sku}: the acknowledged unit price (£${d.acknowledgedUnitPrice.toFixed(2)}) differs from the order`+
+    `unit price (£${d.poUnitPrice.toFixed(2)}). The invoice bills the acknowledged price.`+
     ACK_INVOICE_PRICE_RULE_TEXT
   );
 }
@@ -129,21 +129,21 @@ export interface AckPriceCeilingSubmissionLine {
  * rather than silently accepted — an unreadable price is never treated as valid.
  */
 export function ackPriceCeilingRefusal(
-  po: Pick<PurchaseOrder, 'lineItems'>,
+  po: Pick<PurchaseOrder,'lineItems'>,
   submission: readonly AckPriceCeilingSubmissionLine[]
 ): string | null {
   for (const line of po.lineItems) {
     const ack = submission.find((a) => a.sku === line.sku);
-    if (!ack || ack.unitPrice === undefined || ack.ackStatus === 'rejected') continue;
+    if (!ack || ack.unitPrice === undefined || ack.ackStatus ==='rejected') continue;
     if (!Number.isFinite(ack.unitPrice)) {
       return (
-        `Line ${line.sku}: the acknowledged unit price is not a number, so it cannot be checked against the ` +
+        `Line ${line.sku}: the acknowledged unit price is not a number, so it cannot be checked against the`+
         `order price. The acknowledgement is refused (fail-closed).`
       );
     }
     if (ack.unitPrice - line.unitPrice > PRICE_MATCH_EPSILON) {
       return (
-        `Line ${line.sku}: the acknowledged unit price (£${ack.unitPrice.toFixed(2)}) cannot be higher than the ` +
+        `Line ${line.sku}: the acknowledged unit price (£${ack.unitPrice.toFixed(2)}) cannot be higher than the`+
         `order unit price (£${line.unitPrice.toFixed(2)}). ${PO_ACK_PRICE_CEILING_RULE_TEXT}`
       );
     }

@@ -54,7 +54,7 @@ export function ListingAnalyzer() {
   const { session, brandProfile, products } = useApp();
   const tenantId = session?.tenantId;
   const brandCategory = brandProfile?.category ?? 'Home';
-  const [selectedSku, setSelectedSku] = useState<string>(products[0]?.sku ?? '');
+  const [selectedSku, setSelectedSku] = useState<string>(products[0]?.sku ??'');
   const [editingRec, setEditingRec] = useState<string | null>(null);
   const [editCopy, setEditCopy] = useState<string>('');
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -81,20 +81,20 @@ export function ListingAnalyzer() {
     return applyListingReviewOverrides(raw, tenantId);
   }, [selectedProduct, brandCategory, tenantId, competitorBrandCount, mutationStamp]);
 
-  async function decide(rec: ListingRecommendation, action: 'approved' | 'edited' | 'rejected') {
+  async function decide(rec: ListingRecommendation, action: 'approved' |'edited' |'rejected') {
     if (!tenantId || busyId) return;
     setBusyId(rec.id);
     setError(null);
     setNotice(null);
     const result = await reviewListingRecommendation(tenantId, rec.id, action, {
       editedCopy: action === 'edited' ? editCopy : undefined,
-      actorId: `brand:${tenantId}`,
+      actorId:`brand:${tenantId}`,
     });
     setBusyId(null);
     if (!result.ok) {
       setError(result.error ?? 'Decision refused.');
     } else {
-      setNotice(`Your decision is recorded — improvement "${rec.title}" is now ${action}.`);
+      setNotice(`Your decision is recorded — improvement"${rec.title}" is now ${action}.`);
     }
     setEditingRec(null);
     setEditCopy('');
@@ -133,7 +133,7 @@ export function ListingAnalyzer() {
 return (
     <div className="space-y-4" data-testid="listing-analyzer">
       <div className="flex items-center gap-3 flex-wrap">
-        <div className="w-10 h-10 rounded-ds-lg bg-accent-500/15 flex items-center justify-center">
+        <div className="w-10 h-10 bg-accent-500/15 flex items-center justify-center">
           <ScanSearch className="w-5 h-5 text-accent-400" />
         </div>
         <div className="flex-1 min-w-[220px]">
@@ -156,7 +156,7 @@ return (
           label="Catalogue product"
           value={selectedSku}
           onChange={(e) => setSelectedSku(e.target.value)}
-          options={products.map((p) => ({ value: p.sku, label: `${p.name} (${p.sku})` }))}
+          options={products.map((p) => ({ value: p.sku, label:`${p.name} (${p.sku})`}))}
         />
         {analysis && (
           <div className="flex flex-wrap items-center gap-2 mt-3" data-testid="la-health">
@@ -168,7 +168,7 @@ return (
           </div>
         )}
         {analysis && (
-          <div className="mt-2 h-2 rounded-full bg-surface border border-hairline overflow-hidden">
+          <div className="mt-2 h-2 bg-surface border border-hairline overflow-hidden">
             <div
               className={cn(
                 'h-full',
@@ -176,7 +176,7 @@ return (
                 analysis.healthLevel === 'good' ? 'bg-blue-400' :
                 analysis.healthLevel === 'fair' ? 'bg-amber-400' : 'bg-rose-400'
               )}
-              style={{ width: `${Math.max(2, analysis.healthScore)}%` }}
+              style={{ width:`${Math.max(2, analysis.healthScore)}%`}}
             />
           </div>
         )}
@@ -191,8 +191,8 @@ return (
                 <span className="block text-ds-micro text-muted truncate">{d.note}</span>
               </div>
               <div className="flex items-center gap-2">
-                <div className="w-24 h-1.5 rounded-full bg-surface overflow-hidden">
-                  <div className={cn('h-full', d.score >= 70 ? 'bg-emerald-400' : d.score >= 45 ? 'bg-amber-400' : 'bg-rose-400')} style={{ width: `${Math.max(2, d.score)}%` }} />
+                <div className="w-24 h-1.5 bg-surface overflow-hidden">
+                  <div className={cn('h-full', d.score >= 70 ? 'bg-emerald-400' : d.score >= 45 ? 'bg-amber-400' : 'bg-rose-400')} style={{ width:`${Math.max(2, d.score)}%`}} />
                 </div>
                 <span className="w-8 text-right text-ds-label font-mono text-strong">{d.score}</span>
               </div>
@@ -205,23 +205,23 @@ return (
         <Card title="Estimated market position" subtitle="Deterministic simulation over the planning dataset — never live data." className="p-0">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 px-4 py-3">
             {[
-              ['Est. units / month', `${analysis.estimates.monthlyUnitsLow}–${analysis.estimates.monthlyUnitsHigh}`],
+              ['Est. units / month',`${analysis.estimates.monthlyUnitsLow}–${analysis.estimates.monthlyUnitsHigh}`],
               ['Est. revenue / month', gbp(analysis.estimates.monthlyRevenueMidGbp)],
               ['Est. revenue / year', gbp(analysis.estimates.annualRevenueMidGbp)],
-              ['Retail price', `£${analysis.estimates.priceGbp.toFixed(2)}`],
+              ['Retail price',`£${analysis.estimates.priceGbp.toFixed(2)}`],
               ['Est. BSR band', analysis.estimates.bsrBand],
               ['Velocity / month', String(analysis.estimates.velocityPerMonth)],
               ['Demand signal', analysis.estimates.demandSignal],
               ['Category position', analysis.estimates.categoryPosition],
             ].map(([k, v]) => (
-              <div key={String(k)} className="rounded-ds-md border border-hairline bg-surface-raised px-3 py-2">
+              <div key={String(k)} className="border border-hairline bg-surface-raised px-3 py-2">
                 <div className="text-ds-micro uppercase tracking-wide text-muted">{k}</div>
                 <div className="mt-1 text-ds-label font-medium text-strong">{v}</div>
               </div>
             ))}
           </div>
           <div className="px-4 py-2 text-ds-micro text-faint">
-            Competitive position: {analysis.estimates.competitivePosition} · Opportunities: {analysis.estimates.opportunityIndicators.join(' · ') || 'none flagged'}
+            Competitive position: {analysis.estimates.competitivePosition} · Opportunities: {analysis.estimates.opportunityIndicators.join(' ·') ||'none flagged'}
           </div>
         </Card>
       )}
@@ -233,7 +233,7 @@ return (
           ) : (
             <div className="space-y-3 px-4 py-3" data-testid="la-recommendations">
               {analysis.recommendations.map((rec) => (
-                <div key={rec.id} className="rounded-ds-md border border-hairline bg-surface-raised px-3 py-3" data-testid={`la-rec-${rec.id}`}>
+                <div key={rec.id} className="border border-hairline bg-surface-raised px-3 py-3" data-testid={`la-rec-${rec.id}`}>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <span className="text-xs font-medium text-strong flex items-center gap-1.5">
@@ -255,14 +255,14 @@ return (
                     </p>
                   )}
                   {rec.reviewedAt && (
-                    <p className="text-ds-micro text-faint mt-1">Reviewed {rec.reviewedAt.slice(0, 16).replace('T', ' ')}</p>
+                    <p className="text-ds-micro text-faint mt-1">Reviewed {rec.reviewedAt.slice(0, 16).replace('T','')}</p>
                   )}
                   {rec.status === 'suggested' && editingRec !== rec.id && (
                     <div className="flex flex-wrap gap-2 mt-2">
                       <Button variant="primary" size="sm" disabled={busyId === rec.id} onClick={() => void decide(rec, 'approved')}>
                         <Check className="w-3.5 h-3.5" /> Approve
                       </Button>
-                      <Button variant="secondary" size="sm" disabled={busyId === rec.id} onClick={() => { setEditingRec(rec.id); setEditCopy(rec.suggestedCopy ?? ''); }}>
+                      <Button variant="secondary" size="sm" disabled={busyId === rec.id} onClick={() => { setEditingRec(rec.id); setEditCopy(rec.suggestedCopy ??''); }}>
                         <Pencil className="w-3.5 h-3.5" /> Edit
                       </Button>
                       <Button variant="tertiary" size="sm" disabled={busyId === rec.id} onClick={() => void decide(rec, 'rejected')}>
@@ -278,7 +278,7 @@ return (
                         rows={3}
                         aria-label="Your edited improvement"
                         data-testid={`la-edit-input-${rec.id}`}
-                        className="w-full bg-surface border border-hairline rounded-ds-md px-3 py-2 text-sm text-strong placeholder-faint focus:border-accent-500/50"
+                        className="w-full bg-surface border border-hairline px-3 py-2 text-sm text-strong placeholder-faint focus:border-accent-500/50"
                       />
                       <div className="flex flex-wrap gap-2">
                         <Button variant="primary" size="sm" disabled={busyId === rec.id} onClick={() => void decide(rec, 'edited')}>

@@ -22,9 +22,9 @@
  *   · a document that does not apply to the lane is shown as NOT APPLICABLE with
  *     the reason, so it is never silently missing from the list.
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Button } from '@/components/ui';
-import { cn } from '@/utils/cn';
+import { useEffect, useMemo, useRef, useState } from'react';
+import { Button } from'@/components/ui';
+import { cn } from'@/utils/cn';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -34,9 +34,9 @@ import {
   Info,
   Printer,
   X,
-} from 'lucide-react';
-import type { ChannelInstruction, Product, PurchaseOrder } from '@/types';
-import { asnForInstruction } from '@/lib/commerce/proxyProcessor';
+} from'lucide-react';
+import type { ChannelInstruction, Product, PurchaseOrder } from'@/types';
+import { asnForInstruction } from'@/lib/commerce/proxyProcessor';
 import {
   buildPoDocumentPack,
   poDocumentFileName,
@@ -44,26 +44,26 @@ import {
   renderPoDocumentPackHtml,
   type PoCarrierReference,
   type PoDocument,
-} from '@/lib/documents/poDocumentPack';
+} from'@/lib/documents/poDocumentPack';
 /**
  * §P1-fix — the ONE file-export helper. `downloadHtml` is the platform's existing
  * browser file-download seam (no dependency, no network), so the download control
  * reuses it rather than hand-rolling a second `createObjectURL` copy.
  */
-import { downloadHtml } from '@/lib/founder/documentExport';
-import { buildCollectChain, type CollectChain } from '@/lib/shipping/collectChain';
+import { downloadHtml } from'@/lib/founder/documentExport';
+import { buildCollectChain, type CollectChain } from'@/lib/shipping/collectChain';
 /** §P12 — the channel's label rule is read from its ONE canonical owner. */
-import { channelShipmentLabelsAvailability } from '@/config/shipping';
-import { UK_MARKETPLACE_ID } from '@/lib/spapi/transform';
+import { channelShipmentLabelsAvailability } from'@/config/shipping';
+import { UK_MARKETPLACE_ID } from'@/lib/spapi/transform';
 
 
 /* ── status presentation ──────────────────────────────────────────────────── */
 
-type DocumentStanding = 'ready' | 'not_ready' | 'not_applicable';
+type DocumentStanding ='ready' |'not_ready' |'not_applicable';
 
 function standingOf(doc: PoDocument): DocumentStanding {
-  if (!doc.applicable) return 'not_applicable';
-  return doc.ready ? 'ready' : 'not_ready';
+  if (!doc.applicable) return'not_applicable';
+  return doc.ready ?'ready' :'not_ready';
 }
 
 const STANDING_PRESENTATION: Record<
@@ -71,18 +71,18 @@ const STANDING_PRESENTATION: Record<
   { label: string; className: string; Icon: typeof CheckCircle2 }
 > = {
   ready: {
-    label: 'Ready',
-    className: 'border-state-success/40 bg-state-success/10 text-state-success',
+    label:'Ready',
+    className:'border-state-success/40 bg-state-success/10 text-state-success',
     Icon: CheckCircle2,
   },
   not_ready: {
-    label: 'Not ready',
-    className: 'border-state-warning/40 bg-state-warning/10 text-state-warning',
+    label:'Not ready',
+    className:'border-state-warning/40 bg-state-warning/10 text-state-warning',
     Icon: AlertTriangle,
   },
   not_applicable: {
-    label: 'Not applicable',
-    className: 'border-hairline-strong bg-tint text-muted',
+    label:'Not applicable',
+    className:'border-hairline-strong bg-tint text-muted',
     Icon: Info,
   },
 };
@@ -94,7 +94,7 @@ function DocumentDialog({ doc, onClose }: { doc: PoDocument; onClose: () => void
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
+      if (event.key ==='Escape') onClose();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -109,7 +109,7 @@ function DocumentDialog({ doc, onClose }: { doc: PoDocument; onClose: () => void
       data-testid="po-document-dialog"
     >
       <div className="absolute inset-0 bg-surface-hover backdrop-blur-sm" onClick={onClose} />
-      <div className="relative max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-t-ds-lg border border-hairline bg-surface-raised shadow-ds-overlay sm:rounded-ds-lg">
+      <div className="relative max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-xl border border-hairline bg-surface-raised shadow-ds-overlay">
         <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-hairline bg-surface-raised/95 px-4 py-3 backdrop-blur">
           <div className="min-w-0">
             <h2 className="text-ds-title font-semibold text-strong">{doc.title}</h2>
@@ -119,7 +119,7 @@ function DocumentDialog({ doc, onClose }: { doc: PoDocument; onClose: () => void
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="rounded-ds-sm p-1.5 text-muted transition-ds duration-ds-fast hover:bg-tint hover:text-strong"
+            className="rounded-lg p-1.5 text-muted transition-ds duration-ds-fast hover:bg-tint hover:text-strong"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -145,7 +145,7 @@ function DocumentDialog({ doc, onClose }: { doc: PoDocument; onClose: () => void
         ) : (
           <div className="p-4">
             <p className="text-ds-body text-muted">
-              {doc.notReadyReason ?? 'This document has no printable content yet.'}
+              {doc.notReadyReason ??'This document has no printable content yet.'}
             </p>
           </div>
         )}
@@ -153,8 +153,8 @@ function DocumentDialog({ doc, onClose }: { doc: PoDocument; onClose: () => void
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-hairline p-4">
           <span className="text-ds-micro text-muted">
             {doc.cartonIdentifiers?.length
-              ? `${doc.cartonIdentifiers.length} carton identifier(s) on this document.`
-              : `Lane scope: ${doc.laneScope === 'international' ? 'international lanes' : 'all lanes'}.`}
+              ?`${doc.cartonIdentifiers.length} carton identifier(s) on this document.`
+              :`Lane scope: ${doc.laneScope ==='international' ?'international lanes' :'all lanes'}.`}
           </span>
           <div className="flex gap-2">
             <Button variant="secondary" onClick={onClose}>
@@ -183,23 +183,23 @@ const CHAIN_STATE_PRESENTATION: Record<
   { label: string; className: string; Icon: typeof CheckCircle2 }
 > = {
   done: {
-    label: 'Done',
-    className: 'text-state-success',
+    label:'Done',
+    className:'text-state-success',
     Icon: CheckCircle2,
   },
   scheduled: {
-    label: 'Scheduled',
-    className: 'text-state-info',
+    label:'Scheduled',
+    className:'text-state-info',
     Icon: Clock,
   },
   awaiting_channel: {
-    label: 'Awaiting the channel',
-    className: 'text-muted',
+    label:'Awaiting the channel',
+    className:'text-muted',
     Icon: Clock,
   },
   not_applicable: {
-    label: 'Not applicable',
-    className: 'text-faint',
+    label:'Not applicable',
+    className:'text-faint',
     Icon: Info,
   },
 };
@@ -238,7 +238,7 @@ export function CollectChainPanel({ chain }: { chain: CollectChain }) {
                 <span className="text-ds-label text-strong">
                   {index + 1}. {step.label}
                 </span>
-                <span className={cn('ml-2 font-mono text-ds-micro', presentation.className)}>
+                <span className={cn('ml-2 font-sans tabular-nums text-ds-micro', presentation.className)}>
                   {presentation.label}
                 </span>
                 <span className="mt-0.5 block text-ds-micro leading-relaxed text-muted">
@@ -271,7 +271,7 @@ export interface PoDocumentPackPanelProps {
    * Opens the EXISTING waybill / carrier-label dialogue. The pack declares the
    * renderer; the Hub owns the dialogues, so no second renderer exists.
    */
-  onOpenCarrierArtefact: (kind: 'carrier_label' | 'freight_waybill') => void;
+  onOpenCarrierArtefact: (kind:'carrier_label' |'freight_waybill') => void;
 }
 
 export function PoDocumentPackPanel({
@@ -334,9 +334,9 @@ export function PoDocumentPackPanel({
           Documents for this PO
         </p>
         <div className="flex items-center gap-2">
-          <span className="font-mono text-ds-micro text-muted" data-testid="po-documents-summary">
+          <span className="font-sans tabular-nums text-ds-micro text-muted" data-testid="po-documents-summary">
             {pack.readyCount}/{pack.applicableCount} ready ·{' '}
-            {pack.lane === 'international' ? 'International' : 'UK domestic'}
+            {pack.lane ==='international' ?'International' :'UK domestic'}
           </span>
           {/* §P1-fix (owner D3 = print AND download) — the WHOLE pack as one file. */}
           <Button
@@ -362,11 +362,11 @@ export function PoDocumentPackPanel({
           const presentation = STANDING_PRESENTATION[standing];
           const Icon = presentation.Icon;
           const reason = doc.notApplicableReason ?? doc.notReadyReason;
-          const openable = standing === 'ready';
+          const openable = standing ==='ready';
           return (
             <li
               key={doc.kind}
-              className="rounded-ds-md border border-hairline bg-tint p-2.5"
+              className="rounded-xl border border-hairline bg-tint p-2.5"
               data-testid={`po-document-${doc.kind}`}
             >
               <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1.5">
@@ -382,7 +382,7 @@ export function PoDocumentPackPanel({
                 <div className="flex flex-shrink-0 items-center gap-2">
                   <span
                     className={cn(
-                      'inline-flex items-center gap-1 rounded-ds-sm border px-1.5 py-px text-ds-micro font-medium',
+                      'inline-flex items-center gap-1 rounded-md border px-1.5 py-px text-ds-micro font-medium',
                       presentation.className
                     )}
                     data-testid={`po-document-status-${doc.kind}`}
@@ -399,20 +399,20 @@ export function PoDocumentPackPanel({
                     data-testid={`po-document-open-${doc.kind}`}
                     onClick={() => {
                       if (!openable) return;
-                      if (doc.renderer === 'inline_html') setOpenDoc(doc);
+                      if (doc.renderer ==='inline_html') setOpenDoc(doc);
                       else {
                         onOpenCarrierArtefact(
-                          doc.kind === 'carrier_label' ? 'carrier_label' : 'freight_waybill'
+                          doc.kind ==='carrier_label' ?'carrier_label' :'freight_waybill'
                         );
                       }
                     }}
                   >
-                    {doc.renderer === 'inline_html' ? 'Open' : 'Print'}
+                    {doc.renderer ==='inline_html' ?'Open' :'Print'}
                   </Button>
                   {/*
                     §P1-fix (owner D3 = print AND download) — DOWNLOAD beside Open/Print.
                     Shown only for a document this pack produces as a file (an
-                    `inline_html` document); a carrier label / waybill is downloaded
+                    `inline_html`document); a carrier label / waybill is downloaded
                     from the dialogue that renders it, so this never offers a file
                     that does not exist.
                   */}
@@ -444,7 +444,7 @@ export function PoDocumentPackPanel({
                 {doc.fields.map((field) => (
                   <div key={field.label} className="flex items-baseline gap-1 text-ds-micro">
                     <dt className="text-faint">{field.label}:</dt>
-                    <dd className="font-mono text-muted">{field.value}</dd>
+                    <dd className="font-sans tabular-nums text-muted">{field.value}</dd>
                   </div>
                 ))}
               </dl>
@@ -463,7 +463,7 @@ export function PoDocumentPackPanel({
 
       {chain.applies && <CollectChainPanel chain={chain} />}
 
-      {/* §P12 — THE CHANNEL'S OWN LABEL SERVICE IS NA-ONLY. `GetShipmentLabels`
+      {/* §P12 — THE CHANNEL'S OWN LABEL SERVICE IS NA-ONLY.`GetShipmentLabels`
           ("Generate shipping labels from Amazon") is offered in NA only, so the
           pack states the rule here rather than letting a brand expect a
           channel-generated label for a UK/EU consignment. The labels this pack

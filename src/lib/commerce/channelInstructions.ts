@@ -41,12 +41,12 @@ import type {
   ChannelInstructionType,
   PurchaseOrder,
   PurchaseOrderLineItem,
-} from '@/types';
-import { demoAuditLog } from '@/data/demoStore';
-import { notifyCanonicalStoreChange } from '@/lib/domain/canonicalSignal';
+} from'@/types';
+import { demoAuditLog } from'@/data/demoStore';
+import { notifyCanonicalStoreChange } from'@/lib/domain/canonicalSignal';
 
 /** The only mode reachable in this environment. Positively identified. */
-const SIMULATION = 'simulation' as const;
+const SIMULATION ='simulation' as const;
 
 /**
  * ONE canonical instruction store, process-wide. Module-level so every surface
@@ -92,12 +92,12 @@ export function getChannelInstructionForPO(
  * processor drains exactly this set.
  */
 export function pendingChannelInstructions(): ChannelInstruction[] {
-  return channelInstructions.filter((i) => i.state === 'pending_mercenta_action');
+  return channelInstructions.filter((i) => i.state ==='pending_mercenta_action');
 }
 
 /** §P4 — the deterministic id: one acknowledgement instruction per PO (idempotent). */
 export function channelInstructionId(type: ChannelInstructionType, purchaseOrderId: string): string {
-  return `instr-${type === 'po_acknowledgement' ? 'ack' : 'pack'}-${purchaseOrderId}`;
+  return`instr-${type ==='po_acknowledgement' ?'ack' :'pack'}-${purchaseOrderId}`;
 }
 
 /**
@@ -112,11 +112,11 @@ export function channelInstructionId(type: ChannelInstructionType, purchaseOrder
  */
 function audit(action: string, instruction: ChannelInstruction, reason: string, metadata?: Record<string, unknown>): void {
   demoAuditLog.push({
-    id: `audit-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    id:`audit-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     createdAt: new Date().toISOString(),
     actorId: instruction.issuedBy,
     action,
-    entityType: 'channel_instruction',
+    entityType:'channel_instruction',
     entityId: instruction.id,
     brandId: instruction.brandId,
     reason,
@@ -144,16 +144,16 @@ function audit(action: string, instruction: ChannelInstruction, reason: string, 
  */
 export function instructionLineFor(po: PurchaseOrder, line: PurchaseOrderLineItem): ChannelInstructionLine {
   const ackStatus: ChannelInstructionLine['ackStatus'] =
-    line.ackStatus === 'accepted' || line.ackStatus === 'backordered' || line.ackStatus === 'rejected'
+    line.ackStatus ==='accepted' || line.ackStatus ==='backordered' || line.ackStatus ==='rejected'
       ? line.ackStatus
-      : po.status === 'rejected'
-        ? 'rejected'
-        : 'accepted';
+      : po.status ==='rejected'
+        ?'rejected'
+        :'accepted';
   return {
     sku: line.sku,
     ackStatus,
     orderedQty: line.quantity,
-    acknowledgedQty: ackStatus === 'rejected' ? 0 : (line.acknowledgedQty ?? line.quantity),
+    acknowledgedQty: ackStatus ==='rejected' ? 0 : (line.acknowledgedQty ?? line.quantity),
     ...(line.scheduledShipDate ? { scheduledShipDate: line.scheduledShipDate } : {}),
     ...(line.rejectionCode ? { rejectionCode: line.rejectionCode } : {}),
     unitPrice: line.acknowledgedUnitPrice ?? line.unitPrice,
@@ -190,7 +190,7 @@ export interface IssueInstructionResult {
  */
 export function issueChannelInstruction(input: IssueInstructionInput): IssueInstructionResult {
   if (input.lines.length === 0) {
-    return { ok: false, created: false, error: 'INSTRUCTION_EMPTY — an instruction needs at least one line.' };
+    return { ok: false, created: false, error:'INSTRUCTION_EMPTY — an instruction needs at least one line.' };
   }
   const id = channelInstructionId(input.type, input.purchaseOrderId);
   const existing = getChannelInstruction(id);
@@ -204,7 +204,7 @@ export function issueChannelInstruction(input: IssueInstructionInput): IssueInst
     poNumber: input.poNumber,
     issuedBy: input.issuedBy,
     issuedAt: new Date().toISOString(),
-    state: 'pending_mercenta_action',
+    state:'pending_mercenta_action',
     lines: input.lines.map((l) => ({ ...l })),
     ...(input.cartons ? { cartons: input.cartons.map((c) => ({ ...c })) } : {}),
     ...(input.note ? { note: input.note } : {}),
@@ -215,7 +215,7 @@ export function issueChannelInstruction(input: IssueInstructionInput): IssueInst
   audit(
     'channel_instruction_issued',
     instruction,
-    `${input.issuedBy}: instruction "${input.type}" issued to Mercenta for PO ${input.poNumber} — ` +
+    `${input.issuedBy}: instruction"${input.type}" issued to Mercenta for PO ${input.poNumber} —`+
       `${input.lines.length} line(s). No channel action performed by the brand; Mercenta performs it.`,
     { lineCount: input.lines.length }
   );
@@ -228,16 +228,16 @@ export function markChannelInstructionActioned(
   outcome: ChannelInstructionOutcome
 ): ChannelInstruction | undefined {
   const instruction = getChannelInstruction(id);
-  if (!instruction || instruction.state === 'actioned') return instruction;
-  instruction.state = 'actioned';
+  if (!instruction || instruction.state ==='actioned') return instruction;
+  instruction.state ='actioned';
   instruction.outcome = outcome;
   audit(
     'channel_instruction_actioned',
     instruction,
-    `mercenta-proxy: instruction "${instruction.type}" for PO ${instruction.poNumber} actioned — ` +
-      `channel acknowledgement ${outcome.channelAcknowledgement?.ok ? 'accepted' : 'not accepted'}` +
-      `${outcome.channelAcknowledgement?.acknowledgementId ? ` (${outcome.channelAcknowledgement.acknowledgementId})` : ''}` +
-      `${outcome.asn?.filed ? `, ASN ${outcome.asn.shipmentId} filed` : ', ASN not filed'}.`,
+    `mercenta-proxy: instruction"${instruction.type}" for PO ${instruction.poNumber} actioned —`+
+      `channel acknowledgement ${outcome.channelAcknowledgement?.ok ?'accepted' :'not accepted'}`+
+      `${outcome.channelAcknowledgement?.acknowledgementId ?`(${outcome.channelAcknowledgement.acknowledgementId})`:''}`+
+      `${outcome.asn?.filed ?`, ASN ${outcome.asn.shipmentId} filed`:', ASN not filed'}.`,
     { outcome }
   );
   return instruction;
@@ -247,16 +247,16 @@ export function markChannelInstructionActioned(
 export function markChannelInstructionRefused(
   id: string,
   reason: string,
-  partialOutcome?: Omit<ChannelInstructionOutcome, 'actionedAt' | 'refusedReason'>
+  partialOutcome?: Omit<ChannelInstructionOutcome,'actionedAt' |'refusedReason'>
 ): ChannelInstruction | undefined {
   const instruction = getChannelInstruction(id);
-  if (!instruction || instruction.state === 'refused') return instruction;
-  instruction.state = 'refused';
+  if (!instruction || instruction.state ==='refused') return instruction;
+  instruction.state ='refused';
   instruction.outcome = { actionedAt: new Date().toISOString(), ...(partialOutcome ?? {}), refusedReason: reason };
   audit(
     'channel_instruction_refused',
     instruction,
-    `mercenta-proxy: instruction "${instruction.type}" for PO ${instruction.poNumber} could NOT be completed — ${reason}`,
+    `mercenta-proxy: instruction"${instruction.type}" for PO ${instruction.poNumber} could NOT be completed — ${reason}`,
     { reason }
   );
   return instruction;
@@ -300,9 +300,9 @@ export function recordChannelRoutingInstructions(
   audit(
     'channel_routing_instructions_recorded',
     instruction,
-    `${actorId}: channel routing instructions recorded for PO ${instruction.poNumber} — ` +
-      `ARN ${instructions.arn ?? 'not returned'}${
-        instructions.mode === 'mock' ? '. Simulated channel read; no live channel call was made.' : '.'
+    `${actorId}: channel routing instructions recorded for PO ${instruction.poNumber} —`+
+      `ARN ${instructions.arn ??'not returned'}${
+        instructions.mode ==='mock' ?'. Simulated channel read; no live channel call was made.' :'.'
       }`,
     { instructions }
   );
@@ -323,14 +323,14 @@ export function requeueChannelInstruction(
 ): ChannelInstruction | undefined {
   const instruction = getChannelInstruction(id);
   if (!instruction) return undefined;
-  if (instruction.state === 'pending_mercenta_action') return instruction;
+  if (instruction.state ==='pending_mercenta_action') return instruction;
   const previous = instruction.state;
-  instruction.state = 'pending_mercenta_action';
+  instruction.state ='pending_mercenta_action';
   instruction.outcome = undefined;
   audit(
     'channel_instruction_requeued',
     instruction,
-    `${actorId}: instruction "${instruction.type}" for PO ${instruction.poNumber} requeued for retry (was ${previous}) — ${reason}`,
+    `${actorId}: instruction"${instruction.type}" for PO ${instruction.poNumber} requeued for retry (was ${previous}) — ${reason}`,
     { previousState: previous, reason }
   );
   return instruction;

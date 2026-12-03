@@ -23,6 +23,7 @@ import {
 import type { BwsIntelligenceSection } from '@/next/screens/bws/BwsIntelligenceView';
 import type { BwsPortfolioOpsSection } from '@/next/screens/bws/BwsPortfolioOpsView';
 import type { TalentWorkspaceSection } from '@/next/screens/talent/TalentWorkspaceView';
+import { IntegrationsProvider } from '@/integrations/IntegrationsContext';
 import '../next.css';
 
 /* ── LAZY SCREEN IMPORTS ──────────────────────────────────────────────────── */
@@ -787,7 +788,7 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
           type="button"
           onClick={() => setMobileNavOpen(false)}
           aria-label="Close navigation menu"
-          className="lg:hidden p-1.5 rounded text-zinc-500 hover:text-zinc-900"
+          className="lg:hidden p-1.5 text-zinc-500 hover:text-zinc-900"
         >
           <X className="w-4 h-4" />
         </button>
@@ -808,7 +809,7 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
                       type="button"
                       onClick={() => selectNavItem(item.id)}
                       aria-current={isActive ? 'page' : undefined}
-                      className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded text-[14px] text-left transition-colors focus-visible:outline-2 focus-visible:outline-[#C2410C] ${
+                      className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 text-[14px] text-left transition-colors focus-visible:outline-2 focus-visible:outline-[#FF6A00] ${
                         isActive
                           ? 'bg-zinc-950 text-white font-medium'
                           : 'text-zinc-900 hover:bg-zinc-100 font-medium'
@@ -825,7 +826,7 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
       </nav>
 
       <div className="p-3 border-t border-zinc-200 space-y-2 text-[12px]">
-        <div className="px-2 py-1.5 rounded bg-zinc-50 border border-zinc-200">
+        <div className="px-2 py-1.5 bg-zinc-50 border border-zinc-200">
           <div className="text-[11px] uppercase tracking-[0.06em] text-zinc-500">Session</div>
           <div className="font-medium text-zinc-950 truncate">
             {session
@@ -837,7 +838,7 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
           <button
             type="button"
             onClick={onOpenLegacy}
-            className="flex-1 inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded border border-zinc-300 bg-white text-[12px] font-medium text-zinc-800 hover:bg-zinc-50"
+            className="flex-1 inline-flex items-center justify-center gap-1 px-2.5 py-1.5 border border-zinc-300 bg-white text-[12px] font-medium text-zinc-800 hover:bg-zinc-50"
           >
             Legacy UI
             <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -846,7 +847,7 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
             <button
               type="button"
               onClick={signOut}
-              className="px-2.5 py-1.5 rounded border border-zinc-200 bg-white text-[12px] text-zinc-600 hover:text-zinc-950"
+              className="px-2.5 py-1.5 border border-zinc-200 bg-white text-[12px] text-zinc-600 hover:text-zinc-950"
             >
               Sign out
             </button>
@@ -857,7 +858,8 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
   );
 
   return (
-    <div className="mercenta-next min-h-screen flex bg-[#FAFAFA] text-[#09090B]">
+    <IntegrationsProvider>
+      <div className="mercenta-next min-h-screen flex bg-[#FAFAFA] text-[#09090B]">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:shrink-0 border-r border-zinc-200 bg-white">
         {sidebarContent}
@@ -887,7 +889,7 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
                 type="button"
                 onClick={() => setMobileNavOpen(true)}
                 aria-label="Open navigation menu"
-                className="lg:hidden p-2 -ml-2 rounded border border-zinc-200 text-zinc-700 hover:bg-zinc-50"
+                className="lg:hidden p-2 -ml-2 border border-zinc-200 text-zinc-700 hover:bg-zinc-50"
               >
                 <Menu className="w-4 h-4" />
               </button>
@@ -895,7 +897,7 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
               <div
                 role="tablist"
                 aria-label="Operating model surface"
-                className="inline-flex flex-wrap items-center gap-1 rounded-md border border-zinc-200 bg-zinc-50 p-0.5"
+                className="inline-flex flex-wrap items-center gap-1 border border-zinc-200 bg-zinc-50 p-0.5"
               >
                 {(
                   ['core_brand', 'core_admin', 'bws', 'talent_commerce'] as OperatingSurfaceId[]
@@ -909,7 +911,7 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
                       role="tab"
                       aria-selected={active}
                       onClick={() => selectSurface(sId)}
-                      className={`px-2.5 py-1 rounded text-[12px] font-medium transition-colors whitespace-nowrap ${
+                      className={`px-2.5 py-1 text-[12px] font-medium transition-colors whitespace-nowrap ${
                         active
                           ? 'bg-white text-zinc-950 shadow-xs border border-zinc-200'
                           : 'text-zinc-600 hover:text-zinc-950'
@@ -940,7 +942,7 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
                   }
                   onChange={(e) => {
                     const val = e.target.value;
-                    if (val.startsWith('brand:')) {
+                    if (val.startsWith('brand: ')) {
                       const bId = val.slice(6);
                       activateDemoBrand(bId);
                       setSurface('core_brand');
@@ -952,7 +954,7 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
                       if (surface === 'core_brand') setSurface('core_admin');
                     }
                   }}
-                  className="px-2 py-1 rounded border border-zinc-300 bg-white text-zinc-950"
+                  className="px-2 py-1 border border-zinc-300 bg-white text-zinc-950"
                 >
                   {!session && <option value="none">Select session…</option>}
                   <optgroup label="Partner Brand Accounts">
@@ -976,7 +978,7 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
                     aria-label="Acting staff member"
                     value={actingStaffId}
                     onChange={(e) => setActingStaffId(e.target.value)}
-                    className="px-2 py-1 rounded border border-zinc-300 bg-white text-zinc-950"
+                    className="px-2 py-1 border border-zinc-300 bg-white text-zinc-950"
                   >
                     {staff.map((st) => (
                       <option key={st.id} value={st.id}>
@@ -996,7 +998,7 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
               <button
                 type="button"
                 onClick={onOpenPreview}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-zinc-300 bg-white text-[12px] font-medium text-zinc-800 hover:bg-zinc-50"
+                className="inline-flex items-center gap-1 px-2.5 py-1 border border-zinc-300 bg-white text-[12px] font-medium text-zinc-800 hover:bg-zinc-50"
               >
                 <Eye className="w-3.5 h-3.5" aria-hidden="true" />
                 Preview Harness
@@ -1020,7 +1022,7 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
                   aria-label="Filter portfolio by vertical"
                   value={verticalFilter}
                   onChange={(e) => setVerticalFilter(e.target.value as VerticalFilterValue)}
-                  className="px-2 py-1 rounded border border-zinc-300 bg-white text-zinc-950"
+                  className="px-2 py-1 border border-zinc-300 bg-white text-zinc-950"
                 >
                   <option value="all">All verticals</option>
                   <option value="core">Core</option>
@@ -1035,7 +1037,7 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
                   aria-label="Filter portfolio by nation"
                   value={nationFilter}
                   onChange={(e) => setNationFilter(e.target.value)}
-                  className="px-2 py-1 rounded border border-zinc-300 bg-white text-zinc-950"
+                  className="px-2 py-1 border border-zinc-300 bg-white text-zinc-950"
                 >
                   <option value="all">All nations</option>
                   {nations.map((n) => (
@@ -1052,7 +1054,7 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
                   aria-label="Filter portfolio by fulfillment track"
                   value={trackFilter}
                   onChange={(e) => setTrackFilter(e.target.value)}
-                  className="px-2 py-1 rounded border border-zinc-300 bg-white text-zinc-950"
+                  className="px-2 py-1 border border-zinc-300 bg-white text-zinc-950"
                 >
                   <option value="all">All tracks</option>
                   <option value="financed">Financed</option>
@@ -1067,7 +1069,7 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
                   aria-label="Filter portfolio by contract status"
                   value={contractFilter}
                   onChange={(e) => setContractFilter(e.target.value)}
-                  className="px-2 py-1 rounded border border-zinc-300 bg-white text-zinc-950"
+                  className="px-2 py-1 border border-zinc-300 bg-white text-zinc-950"
                 >
                   <option value="all">All statuses</option>
                   {contractStatuses.map((s) => (
@@ -1087,7 +1089,7 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
             {verticalFilter !== 'all' && (
               <div
                 role="status"
-                className="flex items-start gap-2 rounded border border-amber-200 bg-amber-50/80 px-3 py-2 text-[12px] text-amber-950"
+                className="flex items-start gap-2 border border-amber-200 bg-amber-50/80 px-3 py-2 text-[12px] text-amber-950"
               >
                 <AlertCircle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
                 <span>
@@ -1106,7 +1108,8 @@ export function NextShell({ onOpenLegacy, onOpenPreview }: NextShellProps) {
         <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 max-w-[1440px] w-full mx-auto">
           <Suspense fallback={<LoadingRows rows={6} />}>{renderMainContent()}</Suspense>
         </main>
+        </div>
       </div>
-    </div>
+    </IntegrationsProvider>
   );
 }

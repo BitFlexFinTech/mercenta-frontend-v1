@@ -46,16 +46,16 @@ const UNCONFIRMED_NOTE =
  * preserved so the record reads in the order it was given.
  */
 export const AMAZON_VENDOR_CODES: readonly AmazonVendorCode[] = [
-  { code: '310JT', category: 'Baby', categoryConfirmed: true },
-  { code: '3X0JM', category: 'Kitchen', categoryConfirmed: true },
-  { code: '7HGME', category: 'Office', categoryConfirmed: true },
-  { code: 'AP4KM', category: 'Grocery', categoryConfirmed: true },
-  { code: 'RWOOY', category: 'Personal Computers Office', categoryConfirmed: true },
-  { code: 'SURX3', category: 'Home & Kitchen', categoryConfirmed: true },
-  { code: 'SV5QE', category: null, categoryConfirmed: false, note: UNCONFIRMED_NOTE },
-  { code: 'SV5UD', category: 'HPCA (Health & Personal Care', categoryConfirmed: true },
-  { code: 'SV76D', category: null, categoryConfirmed: false, note: UNCONFIRMED_NOTE },
-  { code: 'X10KV', category: 'Automotive', categoryConfirmed: true },
+  { code:'310JT', category:'Baby', categoryConfirmed: true },
+  { code:'3X0JM', category:'Kitchen', categoryConfirmed: true },
+  { code:'7HGME', category:'Office', categoryConfirmed: true },
+  { code:'AP4KM', category:'Grocery', categoryConfirmed: true },
+  { code:'RWOOY', category:'Personal Computers Office', categoryConfirmed: true },
+  { code:'SURX3', category:'Home & Kitchen', categoryConfirmed: true },
+  { code:'SV5QE', category: null, categoryConfirmed: false, note: UNCONFIRMED_NOTE },
+  { code:'SV5UD', category:'HPCA (Health & Personal Care', categoryConfirmed: true },
+  { code:'SV76D', category: null, categoryConfirmed: false, note: UNCONFIRMED_NOTE },
+  { code:'X10KV', category:'Automotive', categoryConfirmed: true },
 ] as const;
 
 /**

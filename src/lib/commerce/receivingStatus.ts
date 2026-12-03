@@ -33,7 +33,7 @@
  * it, so `AV-018`'s rule still holds and a simulated channel quantity can never
  * become a canonical receipt.
  */
-import type { PurchaseOrder, ReceivingStatus } from '@/types';
+import type { PurchaseOrder, ReceivingStatus } from'@/types';
 
 /**
  * The per-line quantity that counts as "confirmed" — exactly the rule
@@ -41,12 +41,12 @@ import type { PurchaseOrder, ReceivingStatus } from '@/types';
  * disagree with the deduction arithmetic raised beside it.
  */
 function confirmedQty(line: PurchaseOrder['lineItems'][number]): number {
-  return line.acknowledgedQty ?? (line.ackStatus === 'accepted' ? line.quantity : 0);
+  return line.acknowledgedQty ?? (line.ackStatus ==='accepted' ? line.quantity : 0);
 }
 
 /** Whether a line was rejected outright (never expected to arrive). */
 function lineWasRejected(line: PurchaseOrder['lineItems'][number]): boolean {
-  return line.ackStatus === 'rejected';
+  return line.ackStatus ==='rejected';
 }
 
 export interface ReceivingSummary {
@@ -70,9 +70,9 @@ export interface ReceivingSummary {
  * - every in-scope line received in full ⇒ `received`
  * - anything in between ⇒ `partially_received`
  */
-export function deriveReceivingStatus(po: Pick<PurchaseOrder, 'lineItems'>): ReceivingStatus {
+export function deriveReceivingStatus(po: Pick<PurchaseOrder,'lineItems'>): ReceivingStatus {
   const lines = po.lineItems.filter((l) => !lineWasRejected(l));
-  if (lines.length === 0) return 'not_received';
+  if (lines.length === 0) return'not_received';
   let anyReceived = false;
   let allComplete = true;
   for (const line of lines) {
@@ -80,12 +80,12 @@ export function deriveReceivingStatus(po: Pick<PurchaseOrder, 'lineItems'>): Rec
     if (received > 0) anyReceived = true;
     if (received < confirmedQty(line)) allComplete = false;
   }
-  if (!anyReceived) return 'not_received';
-  return allComplete ? 'received' : 'partially_received';
+  if (!anyReceived) return'not_received';
+  return allComplete ?'received' :'partially_received';
 }
 
 /** The full receipt picture, in ONE place, for the surfaces and the validator. */
-export function summariseReceiving(po: Pick<PurchaseOrder, 'lineItems'>): ReceivingSummary {
+export function summariseReceiving(po: Pick<PurchaseOrder,'lineItems'>): ReceivingSummary {
   const lines = po.lineItems.filter((l) => !lineWasRejected(l));
   let orderedUnits = 0;
   let confirmedUnits = 0;
@@ -123,16 +123,16 @@ export function summariseReceiving(po: Pick<PurchaseOrder, 'lineItems'>): Receiv
  * "Received from channel").
  */
 export const RECEIVING_STATUS_LABELS: Record<ReceivingStatus, string> = {
-  not_received: 'Goods not received at the FC',
-  partially_received: 'Goods partly received at the FC',
-  received: 'Goods received at the FC',
+  not_received:'Goods not received at the FC',
+  partially_received:'Goods partly received at the FC',
+  received:'Goods received at the FC',
 };
 
 /** The receiving-status presentation token used by the shared StatusBadge. */
 export const RECEIVING_STATUS_TONES: Record<ReceivingStatus, string> = {
-  not_received: 'neutral',
-  partially_received: 'warning',
-  received: 'success',
+  not_received:'neutral',
+  partially_received:'warning',
+  received:'success',
 };
 
 export interface InvoiceReceiptGate {
@@ -150,9 +150,9 @@ export interface InvoiceReceiptGate {
  * were received — `commerceLifecycle` uses `receivedQty` on every line), but a
  * complete absence of receipt may not.
  */
-export function invoiceReceiptGate(po: Pick<PurchaseOrder, 'lineItems'>): InvoiceReceiptGate {
+export function invoiceReceiptGate(po: Pick<PurchaseOrder,'lineItems'>): InvoiceReceiptGate {
   const summary = summariseReceiving(po);
-  if (summary.status === 'not_received') {
+  if (summary.status ==='not_received') {
     return {
       allowed: false,
       status: summary.status,
@@ -164,8 +164,8 @@ export function invoiceReceiptGate(po: Pick<PurchaseOrder, 'lineItems'>): Invoic
     allowed: true,
     status: summary.status,
     reason:
-      summary.status === 'received'
-        ? 'received in full'
-        : `partially received — ${summary.shortfallUnits} unit(s) short, invoiced on the received quantity`,
+      summary.status ==='received'
+        ?'received in full'
+        :`partially received — ${summary.shortfallUnits} unit(s) short, invoiced on the received quantity`,
   };
 }

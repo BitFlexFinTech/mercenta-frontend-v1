@@ -160,7 +160,7 @@ export function LogisticsControl({
   const today = demoToday();
 
   /* §Sprint 2 — metric drill-downs narrow the SAME grouped shipment list. */
-  const [focus, setFocus] = useState<'all' | 'in_transit' | 'delayed' | 'exceptions'>('all');
+  const [focus, setFocus] = useState<'all' |'in_transit' |'delayed' |'exceptions'>('all');
 
   /* ── §Logistics — the Mercenta-side counterpart of the brand hub. It is
      deliberately cross-tenant: the ops team's job is to see every brand's
@@ -266,14 +266,14 @@ export function LogisticsControl({
         setShipmentMilestone(shipment.id, res.to);
         if (res.waybill) {
           addApiLog({
-            id: `api-${shipment.id}-${Date.now()}`,
+            id:`api-${shipment.id}-${Date.now()}`,
             timestamp: new Date().toLocaleTimeString('en-GB', {
               hour: '2-digit',
               minute: '2-digit',
               second: '2-digit',
             }),
             method: 'GET',
-            endpoint: `/v1/dhl/shipments/${res.waybill}`,
+            endpoint:`/v1/dhl/shipments/${res.waybill}`,
             payload: { milestone: res.milestone, exception: res.exception, delayed: res.delayed },
             status: 200,
           });
@@ -281,18 +281,18 @@ export function LogisticsControl({
         setLastCarrierResult((prev) => ({
           ...prev,
           [shipment.id]: res.exception
-            ? `exception: ${res.milestone ?? 'hold'} (retry recovers)`
-            : `${res.from ?? ''} → ${res.to} · ${res.milestone ?? ''}`,
+            ?`exception: ${res.milestone ?? 'hold'} (retry recovers)`
+            :`${res.from ??''} → ${res.to} · ${res.milestone ??''}`,
         }));
       } else if (res.status === 'safety_refused') {
         setLastCarrierResult((prev) => ({
           ...prev,
-          [shipment.id]: `refused: ${res.safetyReason ?? 'not simulation-safe'}`,
+          [shipment.id]:`refused: ${res.safetyReason ?? 'not simulation-safe'}`,
         }));
       } else {
         setLastCarrierResult((prev) => ({
           ...prev,
-          [shipment.id]: `${res.error ?? 'provider error'} — retry`,
+          [shipment.id]:`${res.error ?? 'provider error'} — retry`,
         }));
       }
     } finally {
@@ -364,7 +364,7 @@ export function LogisticsControl({
       value: String(inTransit.length),
       size: 'hero',
       tone: 'info',
-      statusText: `${shipments.length} shipments total`,
+      statusText:`${shipments.length} shipments total`,
       context: 'Shipments in a transit state across every brand',
       domain: 'logistics',
       onOpen: () => setFocus('in_transit'),
@@ -400,7 +400,7 @@ export function LogisticsControl({
       label: 'Open logistics work',
       value: String(logisticsWork.length),
       tone: logisticsWork.length > 0 ? 'warning' : 'success',
-      statusText: `${overdueWork.length} overdue`,
+      statusText:`${overdueWork.length} overdue`,
       context: 'Acknowledgement, fulfilment-window and shipment-exception items',
       domain: 'catalogue',
       onOpen: () => setFocus('all'),
@@ -419,7 +419,7 @@ export function LogisticsControl({
           <>
             <span className="font-mono text-ds-label text-muted">{shipments.length} shipments</span>
             <span className="font-mono text-ds-label text-muted">{groups.length} brands</span>
-            <span className="font-mono text-ds-label text-muted">focus: {focus.replace(/_/g, ' ')}</span>
+            <span className="font-mono text-ds-label text-muted">focus: {focus.replace(/_/g,'')}</span>
             <span className="font-mono text-ds-label text-muted">
               deterministic simulation · no live carrier call
             </span>
@@ -435,11 +435,11 @@ export function LogisticsControl({
                 data-testid={`logistics-focus-${f}`}
                 className={
                   focus === f
-                    ? 'rounded-ds-md bg-accent-500 px-2.5 py-1 text-ds-label font-medium text-on-accent'
-                    : 'rounded-ds-md bg-tint px-2.5 py-1 text-ds-label font-medium text-muted hover:bg-tint hover:text-strong'
+                    ? ' bg-accent-500 px-2.5 py-1 text-ds-label font-medium text-on-accent'
+                    : ' bg-tint px-2.5 py-1 text-ds-label font-medium text-muted hover:bg-tint hover:text-strong'
                 }
               >
-                {f.replace(/_/g, ' ')}
+                {f.replace(/_/g,'')}
               </button>
             ))}
           </div>
@@ -465,7 +465,7 @@ export function LogisticsControl({
                 {logisticsWork.slice(0, 5).map((w) => (
                   <li key={w.id} className="text-ds-label leading-snug text-muted">
                     <span className="font-medium text-strong">{WORK_SOURCE_LABELS[w.source]}</span>
-                    {' · '}
+                    {' ·'}
                     {w.title}
                     {w.dueDate && <span className="font-mono text-faint"> · due {w.dueDate}</span>}
                   </li>
@@ -499,12 +499,12 @@ export function LogisticsControl({
                   <RecordFieldList
                     fields={[
                       { label: 'Reference', value: selectedLeg.reference },
-                      { label: 'PO', value: selectedLeg.poNumber || '—' },
+                      { label: 'PO', value: selectedLeg.poNumber ||'—' },
                       { label: 'Brand', value: brandName(selectedLeg.brandId) },
                       { label: 'Carrier', value: selectedLeg.carrier },
-                      { label: 'Origin', value: selectedLeg.origin.raw || '—' },
-                      { label: 'Destination', value: selectedLeg.destination.raw || '—' },
-                      { label: 'Value', value: `£${selectedLeg.value.toLocaleString()}` },
+                      { label: 'Origin', value: selectedLeg.origin.raw ||'—' },
+                      { label: 'Destination', value: selectedLeg.destination.raw ||'—' },
+                      { label: 'Value', value:`£${selectedLeg.value.toLocaleString()}`},
                     ]}
                   />
                   <p className="text-ds-micro leading-relaxed text-muted" data-testid="admin-logistics-truth-reason">
@@ -539,8 +539,8 @@ export function LogisticsControl({
         <Card className="p-6">
           <p className="text-xs text-muted">
             No shipments are in transit. A shipment appears here only after one of
-            your purchase orders reaches <span className="text-strong">ready to fulfil</span>,{' '}
-            <span className="text-strong">shipped</span> or{' '}
+            your purchase orders reaches <span className="text-strong">ready to fulfil</span>,{''}
+            <span className="text-strong">shipped</span> or{''}
             <span className="text-strong">delivered</span> — Mercenta never shows a
             placeholder shipment.
           </p>
@@ -577,7 +577,7 @@ export function LogisticsControl({
                   <span className="font-mono text-accent">
                     {s.poNumber}
                     {poFor(s.poNumber)?.simulated === true && (
-                      <span className="ml-2 text-ds-micro px-1.5 py-0.5 rounded-ds-sm bg-accent-500/15 text-accent-400 border border-accent-500/20">
+                      <span className="ml-2 text-ds-micro px-1.5 py-0.5 bg-accent-500/15 text-accent-400 border border-accent-500/20">
                         (sim)
                       </span>
                     )}
@@ -587,7 +587,7 @@ export function LogisticsControl({
               {
                 key: 'carrier',
                 label: 'Carrier',
-                render: (s) => <span className="capitalize">{s.carrier.replace('_', ' ')}</span>,
+                render: (s) => <span className="capitalize">{s.carrier.replace('_','')}</span>,
               },
               {
                 key: 'reference',
@@ -632,7 +632,7 @@ export function LogisticsControl({
           />
         </WorkspaceSection>
       ))}
-      {/* ── §P10 — CARRIER PROVIDER CONFIGURATION (matrix `D10-10`) ───────────
+      {/* ── §P10 — CARRIER PROVIDER CONFIGURATION (matrix`D10-10`) ───────────
           The operator's view of how each Mercenta carrier account is configured and what
           state it is actually in — derived, fail-closed, and handed off to the ONE place
           that owns credentials rather than duplicated here. */}
@@ -754,7 +754,7 @@ export function LogisticsControl({
               {
                 key: 'carrier',
                 label: 'Carrier',
-                render: (s) => <span className="capitalize">{s.carrier.replace('_', ' ')}</span>,
+                render: (s) => <span className="capitalize">{s.carrier.replace('_','')}</span>,
               },
               {
                 key: 'status',
@@ -787,20 +787,20 @@ export function LogisticsControl({
                          */
                         if (setShipmentMilestone(s.id, next)) {
                           addApiLog({
-                            id: `api-${s.id}-${Date.now()}`,
+                            id:`api-${s.id}-${Date.now()}`,
                             timestamp: new Date().toLocaleTimeString('en-GB', {
                               hour: '2-digit',
                               minute: '2-digit',
                               second: '2-digit',
                             }),
                             method: 'PUT',
-                            endpoint: `/v1/shipments/${s.reference}/status`,
+                            endpoint:`/v1/shipments/${s.reference}/status`,
                             payload: { status: next, carrier: s.carrier },
                             status: 200,
                           });
                         }
                       }}
-                      className="w-full cursor-pointer rounded-ds-sm border border-hairline bg-surface px-2.5 py-1.5 text-xs text-strong transition-colors focus:border-accent-500/60 focus:outline-none md:w-auto"
+                      className="w-full cursor-pointer border border-hairline bg-surface px-2.5 py-1.5 text-xs text-strong transition-colors focus:border-accent-500/60 focus:outline-none md:w-auto"
                     >
                       {CARRIER_MILESTONES.map((opt) => (
                         <option key={opt} value={opt} className="bg-surface">
@@ -846,9 +846,9 @@ export function LogisticsControl({
               {apiLogs.map((log) => (
                 <div
                   key={log.id}
-                  className="rounded-ds-sm border border-hairline p-2 font-mono text-ds-label text-muted"
+                  className="border border-hairline p-2 font-mono text-ds-label text-muted"
                 >
-                  <span className="text-faint">{log.timestamp}</span>{' '}
+                  <span className="text-faint">{log.timestamp}</span>{''}
                   <span className="text-accent-400">{log.method}</span> {log.endpoint}
                   <span className="ml-2 text-state-success">{log.status}</span>
                 </div>

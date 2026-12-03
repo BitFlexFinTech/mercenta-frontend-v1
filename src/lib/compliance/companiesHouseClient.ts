@@ -28,7 +28,7 @@ export interface ChCompany {
   companyNumber: string;
   companyName: string;
   /** Registrar status — only 'active' (and 'voluntary-arrangement') verify. */
-  status: 'active' | 'dissolved' | 'voluntary-arrangement' | 'receivership';
+  status:'active' |'dissolved' |'voluntary-arrangement' |'receivership';
   incorporationDate?: string;
   registeredOfficeAddress?: string;
   sicCodes: string[];
@@ -54,7 +54,7 @@ export type ChFetchLike = (
  * complianceSync/scenarioEngine. */
 
 /** Where a returned value came from — the panel labels every figure with it. */
-export type ChDataSource = 'registrar' | 'simulated_registrar' | 'founder_supplied';
+export type ChDataSource ='registrar' |'simulated_registrar' |'founder_supplied';
 
 export interface ChCompanyRecord {
   companyNumber: string;
@@ -116,8 +116,8 @@ export interface ChRecordResult<T> {
 
 const defaultFetch: ChFetchLike = async (url, init) => {
   const res = await fetch(url, {
-    method: init?.method ?? 'GET',
-    headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
+    method: init?.method ??'GET',
+    headers: {'Content-Type':'application/json', ...(init?.headers ?? {}) },
     body: init?.body !== undefined ? JSON.stringify(init.body) : undefined,
   });
   return { ok: res.ok, status: res.status, json: () => res.json() };
@@ -149,32 +149,32 @@ export function createCompaniesHouseClient(
   async function read<T>(path: string): Promise<ChRecordResult<T>> {
     const creds = requireCredentials();
     const res = await transport(`${edgeFunctionBase}${path}`, {
-      method: 'GET',
-      headers: { 'X-Secret-Ref': creds.secretRef },
+      method:'GET',
+      headers: {'X-Secret-Ref': creds.secretRef },
     });
     const body = (await res.json()) as { items?: T[]; error?: string } | T;
     if (!res.ok) {
       return {
         ok: false,
-        error: (body as { error?: string }).error ?? `HTTP ${res.status}`,
-        dataSource: 'registrar',
+        error: (body as { error?: string }).error ??`HTTP ${res.status}`,
+        dataSource:'registrar',
       };
     }
     const items = (body as { items?: T[] }).items;
-    return { ok: true, data: (items ? items : body) as T, dataSource: 'registrar' };
+    return { ok: true, data: (items ? items : body) as T, dataSource:'registrar' };
   }
 
   return {
     /** Search the registrar for a company by number or name. */
     async lookupCompany(query: { companyNumber?: string; companyName?: string }): Promise<ChLookupResult> {
       const creds = requireCredentials();
-      const params = new URLSearchParams({ items_per_page: '1' });
+      const params = new URLSearchParams({ items_per_page:'1' });
       if (query.companyNumber) params.set('q', query.companyNumber);
       else if (query.companyName) params.set('q', query.companyName);
-      else return { ok: false, error: 'A company number or name is required.' };
+      else return { ok: false, error:'A company number or name is required.' };
       const res = await transport(
         `${edgeFunctionBase}/search/companies?${params.toString()}`,
-        { method: 'GET', headers: { 'X-Secret-Ref': creds.secretRef } }
+        { method:'GET', headers: {'X-Secret-Ref': creds.secretRef } }
       );
       const body = (await res.json()) as {
         items?: {
@@ -187,15 +187,15 @@ export function createCompaniesHouseClient(
         }[];
         error?: string;
       };
-      if (!res.ok) return { ok: false, error: body.error ?? `HTTP ${res.status}` };
+      if (!res.ok) return { ok: false, error: body.error ??`HTTP ${res.status}`};
       const item = body.items?.[0];
       if (!item?.company_number) return { ok: true, match: null, notFound: true };
       return {
         ok: true,
         match: {
           companyNumber: item.company_number,
-          companyName: item.company_name ?? 'Unknown Ltd',
-          status: item.company_status ?? 'active',
+          companyName: item.company_name ??'Unknown Ltd',
+          status: item.company_status ??'active',
           incorporationDate: item.date_of_creation,
           registeredOfficeAddress: item.address_snippet,
           sicCodes: item.sic_codes ?? [],
@@ -221,25 +221,25 @@ export function createCompaniesHouseClient(
       }>(`/company/${encodeURIComponent(companyNumber)}`);
       if (!res.ok) return res as ChRecordResult<ChCompanyRecord>;
       const d = res.data;
-      if (!d?.company_number) return { ok: true, notFound: true, dataSource: 'registrar' };
+      if (!d?.company_number) return { ok: true, notFound: true, dataSource:'registrar' };
       return {
         ok: true,
-        dataSource: 'registrar',
+        dataSource:'registrar',
         data: {
           companyNumber: d.company_number,
-          companyName: d.company_name ?? '',
-          status: d.company_status ?? 'active',
+          companyName: d.company_name ??'',
+          status: d.company_status ??'active',
           companyType: d.type,
           incorporationDate: d.date_of_creation,
           registeredOfficeAddress: d.registered_office_address
-            ? Object.values(d.registered_office_address).filter(Boolean).join(', ')
+            ? Object.values(d.registered_office_address).filter(Boolean).join(',')
             : undefined,
           sicCodes: d.sic_codes ?? [],
           nextConfirmationStatementDue: d.confirmation_statement?.next_due,
           nextAccountsDue: d.accounts?.next_due,
           hasCharges: Boolean(d.has_charges),
           hasInsolvencyHistory: Boolean(d.has_insolvency_history),
-          dataSource: 'registrar',
+          dataSource:'registrar',
         },
       };
     },
@@ -258,10 +258,10 @@ export function createCompaniesHouseClient(
       const list = Array.isArray(raw) ? raw : [];
       return {
         ok: true,
-        dataSource: 'registrar',
+        dataSource:'registrar',
         data: list.map((o) => ({
-          name: o.name ?? '',
-          role: o.officer_role ?? 'officer',
+          name: o.name ??'',
+          role: o.officer_role ??'officer',
           appointedOn: o.appointed_on,
           resignedOn: o.resigned_on,
           nationality: o.nationality,
@@ -287,10 +287,10 @@ export function createCompaniesHouseClient(
       const list = Array.isArray(raw) ? raw : [];
       return {
         ok: true,
-        dataSource: 'registrar',
+        dataSource:'registrar',
         data: list.map((p) => ({
-          name: p.name ?? '',
-          kind: p.kind ?? 'person-with-significant-control',
+          name: p.name ??'',
+          kind: p.kind ??'person-with-significant-control',
           naturesOfControl: p.natures_of_control ?? [],
           notifiedOn: p.notified_on,
           ceasedOn: p.ceased_on,
@@ -310,12 +310,12 @@ export function createCompaniesHouseClient(
       const list = Array.isArray(raw) ? raw : [];
       return {
         ok: true,
-        dataSource: 'registrar',
+        dataSource:'registrar',
         data: list.map((f) => ({
-          transactionId: f.transaction_id ?? '',
-          date: f.date ?? '',
-          type: f.type ?? '',
-          description: f.description ?? '',
+          transactionId: f.transaction_id ??'',
+          date: f.date ??'',
+          type: f.type ??'',
+          description: f.description ??'',
           category: f.category,
         })),
       };
@@ -334,13 +334,13 @@ export function createCompaniesHouseClient(
       const list = Array.isArray(raw) ? raw : [];
       return {
         ok: true,
-        dataSource: 'registrar',
+        dataSource:'registrar',
         data: list.map((c) => ({
-          chargeId: c.id ?? '',
-          createdAt: c.created_on ?? '',
+          chargeId: c.id ??'',
+          createdAt: c.created_on ??'',
           description: c.particulars?.description,
           status: c.status,
-          personsEntitled: (c.persons_entitled ?? []).map((p) => p.name ?? '').filter(Boolean),
+          personsEntitled: (c.persons_entitled ?? []).map((p) => p.name ??'').filter(Boolean),
         })),
       };
     },

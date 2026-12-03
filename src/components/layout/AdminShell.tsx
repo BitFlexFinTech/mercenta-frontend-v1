@@ -13,18 +13,18 @@ import { currentPathname, pushProductPath, resolveProductView } from '@/lib/runt
 /*
   §ADMIN-SHELL-CHUNK (2026-10-05) — the admin portal's view panels are LAZY.
 
-  WHY. `discovered-adminshell-chunk-size` measured the single `AdminShell-*.js`
+  WHY.`discovered-adminshell-chunk-size`measured the single`AdminShell-*.js`
   chunk at 909 kB (230 kB gzip): the shell imported all ~34 panels EAGERLY, so
-  every operator downloaded every panel to open any one of them, and `vite build`
+  every operator downloaded every panel to open any one of them, and`vite build`
   warned that a chunk exceeded 500 kB. Each panel is now reached by a dynamic
-  import (`React.lazy`) and rendered inside the `<Suspense>` in the view switch
+  import (`React.lazy`) and rendered inside the`<Suspense>`in the view switch
   below, so the shell ships small and a panel's chunk loads only when its view is
-  opened. This is APP-code splitting only — `node_modules` still lands in the ONE
-  `vendor` chunk required by the §P3 initialisation-cycle fix (asserted by
-  `scripts/validate-admin-shell-bundle.mjs` and `validate-production-boot.mjs`).
+  opened. This is APP-code splitting only —`node_modules`still lands in the ONE
+  `vendor`chunk required by the §P3 initialisation-cycle fix (asserted by
+  `scripts/validate-admin-shell-bundle.mjs`and`validate-production-boot.mjs`).
 
-  §P9 (programme decision 4) — `import { CarrierIntegrationMonitor } from
-  '@/components/admin/CarrierMonitor'` is REMOVED: the admin "Carrier Monitor"
+  §P9 (programme decision 4) —`import { CarrierIntegrationMonitor } from
+  '@/components/admin/CarrierMonitor'`is REMOVED: the admin"Carrier Monitor"
   destination (matrix D04-18 / D10-13) is gone. Provider/connection health is
   owned by the canonical Integrations surface (`IntegrationsPanel`), which reads
   the provider-mode registry rather than a second, hand-written health feed.
@@ -83,7 +83,7 @@ const ADMIN_SECTIONS = [
       { id: 'control_centre', label: 'Control Centre', icon: <Gauge className="w-4 h-4" /> },
       /* §BATCH 4 (2026-10-10) — REMOVED: the 'brain' nav item ('Mercenta Brain').
          The owner instructed the Mercenta Brain's complete removal (it serves no
-         purpose). Its absence is guarded by `scripts/validate-mercenta-brain.mjs`
+         purpose). Its absence is guarded by`scripts/validate-mercenta-brain.mjs`
          (rewritten into an ABSENCE guard, rule 08). */
     ],
   },
@@ -270,16 +270,16 @@ export default function AdminShell() {
         .sort((a, b) => b.poNumber.localeCompare(a.poNumber))
         .slice(0, 40)
         .map((p) => ({
-          id: `po-${p.id}`,
+          id:`po-${p.id}`,
           label: p.poNumber,
-          meta: `${p.status.replace(/_/g, ' ')} · £${p.poValue.toLocaleString()}`,
+          meta:`${p.status.replace(/_/g,'')} · £${p.poValue.toLocaleString()}`,
           onSelect: () => setAdminView('purchase_orders_admin'),
         })),
     },
   ];
 
   /* §P9 repoint — the `carriers: 'logistics'` department mapping and the
-     `carriers: 'Carrier Monitor'` breadcrumb are REMOVED with the destination. */
+     `carriers: 'Carrier Monitor'`breadcrumb are REMOVED with the destination. */
   const deptMap: Record<string, AdminDepartment> = { overview: 'business_dev', crm: 'business_dev', logistics: 'logistics', compliance: 'compliance' };
   const breadcrumb: Record<string, string> = {
     overview: 'Admin Overview', crm: 'Brand CRM', fulfillment_track: 'Fulfillment Track', retail_pipeline: 'Retail Pipeline', purchase_orders_admin: 'Purchase Orders',
@@ -297,7 +297,7 @@ export default function AdminShell() {
 
   return (
     <AppShell navSections={navSections} activeView={adminView} setActiveView={setAdminView}
-      breadcrumb={breadcrumb[adminView] || 'Admin'}
+      breadcrumb={breadcrumb[adminView] ||'Admin'}
       userName={actingStaff?.name ?? role ?? 'Admin'}
       onNavSettings={() => setAdminView('super_admin')}
       onNavBilling={() => setAdminView('billing')}
@@ -318,8 +318,8 @@ export default function AdminShell() {
                 founder surfaces. */}
             {adminView === 'control_centre' && (isSuper ? <FounderControlCentre onNavigate={setAdminView} /> : <AccessDenied />)}
             {/* §BATCH 4 (2026-10-10) — REMOVED: the Mercenta Brain render branch.
-                A `/admin/brain` address resolves to the default view via
-                `resolveProductView` (the view is no longer in ADMIN_VIEW_IDS), so it
+                A`/admin/brain`address resolves to the default view via
+                `resolveProductView`(the view is no longer in ADMIN_VIEW_IDS), so it
                 can never render a blank workspace. */}
             {/* §Sprint — canonical work layer: tasks/deadlines + derived calendar. */}
             {adminView === 'work' && <AdminWorkManagement onNavigate={setAdminView} />}
@@ -346,7 +346,7 @@ export default function AdminShell() {
                 onOpenIntegrations={isSuper ? () => setAdminView('integrations') : undefined}
               />
             )}
-            {/* §P9 (programme decision 4) — `{adminView === 'carriers' && <CarrierIntegrationMonitor />}`
+            {/* §P9 (programme decision 4) —`{adminView === 'carriers' && <CarrierIntegrationMonitor />}`
                 is REMOVED. The retired destination rendered a hand-written per-carrier
                 health feed (including FedEx/BAK, which are not Mercenta accounts).
                 Provider connection health lives on the Integrations surface. */}
@@ -392,8 +392,8 @@ function AdminViewFallback() {
     <WorkspaceFrame className="space-y-4">
       {/* §Wave 3 Part 5 — ONE owner for the loading region (`LoadingState`),
           which announces itself to assistive technology. This fallback used to
-          be a bare "Loading…" word. */}
-      <div className="rounded-ds-lg border border-hairline-strong bg-surface-raised" data-testid="admin-view-loading">
+          be a bare"Loading…" word. */}
+      <div className="border border-hairline-strong bg-surface-raised" data-testid="admin-view-loading">
         <LoadingState rows={3} label="Loading view…" />
       </div>
     </WorkspaceFrame>

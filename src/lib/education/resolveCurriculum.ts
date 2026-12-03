@@ -26,16 +26,16 @@ import {
   READINESS_STAGE_ID,
   type AcademyStageDefinition,
   type AcademyStageId,
-} from '@/config/onboardingCurriculum';
+} from'@/config/onboardingCurriculum';
 import {
   resolveLearningProgress,
   type LearningSignals,
-} from '@/lib/education/resolveLearningProgress';
+} from'@/lib/education/resolveLearningProgress';
 
 /** The real signals a brand's curriculum progress is derived from, per topic. */
 export type CurriculumSignals = Record<string, LearningSignals>;
 
-export type AcademyStageState = 'complete' | 'in_progress' | 'locked';
+export type AcademyStageState ='complete' |'in_progress' |'locked';
 
 export interface AcademyStageProgress {
   id: AcademyStageId;
@@ -48,7 +48,7 @@ export interface AcademyStageProgress {
   state: AcademyStageState;
 }
 
-export type CurriculumRefusal = 'CURRICULUM_STAGE_UNKNOWN';
+export type CurriculumRefusal ='CURRICULUM_STAGE_UNKNOWN';
 
 export interface CurriculumProgress {
   stages: AcademyStageProgress[];
@@ -80,16 +80,16 @@ export function resolveCurriculumProgress(signals: CurriculumSignals = {}): Curr
     const completedTopicIds = topics.filter((t) => topicComplete(t.id, signals)).map((t) => t.id);
 
     let state: AcademyStageState;
-    if (def.kind === 'orientation') {
+    if (def.kind ==='orientation') {
       // Orientation is provided when the brand onboards; it is not a gap, so it
       // never blocks and is treated as settled.
-      state = 'complete';
-    } else if (def.kind === 'readiness') {
+      state ='complete';
+    } else if (def.kind ==='readiness') {
       // The capstone is reached ONLY once every gating stage is complete.
-      state = priorGatingComplete ? 'complete' : 'locked';
+      state = priorGatingComplete ?'complete' :'locked';
     } else {
       const allDone = topics.length > 0 && completedTopicIds.length === topics.length;
-      state = allDone ? 'complete' : priorGatingComplete ? 'in_progress' : 'locked';
+      state = allDone ?'complete' : priorGatingComplete ?'in_progress' :'locked';
     }
 
     stages.push({
@@ -103,14 +103,14 @@ export function resolveCurriculumProgress(signals: CurriculumSignals = {}): Curr
       state,
     });
 
-    if (def.gating && state !== 'complete') priorGatingComplete = false;
+    if (def.gating && state !=='complete') priorGatingComplete = false;
   }
 
   const currentStageId =
-    ACADEMY_STAGE_ORDER.find((id) => stages.find((s) => s.id === id)?.state !== 'complete') ??
+    ACADEMY_STAGE_ORDER.find((id) => stages.find((s) => s.id === id)?.state !=='complete') ??
     READINESS_STAGE_ID;
 
-  const readinessReached = stages.find((s) => s.id === READINESS_STAGE_ID)?.state === 'complete';
+  const readinessReached = stages.find((s) => s.id === READINESS_STAGE_ID)?.state ==='complete';
 
   return { stages, currentStageId, readinessReached, refused: null };
 }
@@ -126,8 +126,8 @@ export function resolveCurriculumStage(
   stageId: string | null | undefined,
   signals: CurriculumSignals = {}
 ): StageResolution {
-  if (typeof stageId !== 'string' || !ACADEMY_STAGE_ORDER.includes(stageId as AcademyStageId)) {
-    return { stage: null, refused: 'CURRICULUM_STAGE_UNKNOWN' };
+  if (typeof stageId !=='string' || !ACADEMY_STAGE_ORDER.includes(stageId as AcademyStageId)) {
+    return { stage: null, refused:'CURRICULUM_STAGE_UNKNOWN' };
   }
   const progress = resolveCurriculumProgress(signals);
   return { stage: progress.stages.find((s) => s.id === stageId) ?? null, refused: null };
@@ -208,7 +208,7 @@ export function buildOnboardingCurriculumSummary(): OnboardingCurriculumSummary 
       topicCount: ACADEMY_STAGE_TOPICS[id].length,
     })),
     stageCount: ACADEMY_STAGE_ORDER.length,
-    teachingStageCount: ACADEMY_STAGE_ORDER.filter((id) => ACADEMY_STAGES[id].kind !== 'readiness').length,
+    teachingStageCount: ACADEMY_STAGE_ORDER.filter((id) => ACADEMY_STAGES[id].kind !=='readiness').length,
     readinessStageId: READINESS_STAGE_ID,
     topicCount: ACADEMY_STAGE_ORDER.reduce((sum, id) => sum + ACADEMY_STAGE_TOPICS[id].length, 0),
     finalReadinessRequiresAllStages: FINAL_READINESS_REQUIRES_ALL_STAGES,

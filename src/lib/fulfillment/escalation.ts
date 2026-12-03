@@ -19,16 +19,16 @@
  * this explicitly). No AI, no network, deterministic.
  */
 
-import type { SupplyRouteProfile } from './supplyRoute';
+import type { SupplyRouteProfile } from'./supplyRoute';
 import {
   DECLARED_3PL_PARTNER,
   FULFILLMENT_ESCALATION_THRESHOLDS,
   getFulfillmentPartner,
   type FulfillmentEscalationThresholds,
   type FulfillmentPartnerId,
-} from '@/config/fulfillment';
+} from'@/config/fulfillment';
 
-export type LogisticsRouteDecision = 'direct_to_fc' | 'escalate_to_3pl' | 'review';
+export type LogisticsRouteDecision ='direct_to_fc' |'escalate_to_3pl' |'review';
 
 export interface LogisticsEscalationInput {
   route: SupplyRouteProfile;
@@ -49,7 +49,7 @@ export interface LogisticsEscalationResult {
 }
 
 function isNum(value: number | null | undefined): value is number {
-  return typeof value === 'number' && Number.isFinite(value);
+  return typeof value ==='number' && Number.isFinite(value);
 }
 
 function review(
@@ -57,7 +57,7 @@ function review(
   thresholds: FulfillmentEscalationThresholds
 ): LogisticsEscalationResult {
   return {
-    decision: 'review',
+    decision:'review',
     partnerId: null,
     partnerName: null,
     reasons,
@@ -85,7 +85,7 @@ export function evaluateLogisticsEscalation(
     return review(
       [
         'The door-to-fulfilment-centre time is not known, so no escalation is recommended (fail closed).',
-        `Unknown: ${input.route.unknowns.join('; ') || 'route components'}.`,
+        `Unknown: ${input.route.unknowns.join(';') ||'route components'}.`,
       ],
       thresholds
     );
@@ -115,7 +115,7 @@ export function evaluateLogisticsEscalation(
   if (doorToFc > maxDirect && frequency >= minFreq) {
     const partner = getFulfillmentPartner(DECLARED_3PL_PARTNER);
     return {
-      decision: 'escalate_to_3pl',
+      decision:'escalate_to_3pl',
       partnerId: partner.id,
       partnerName: partner.name,
       reasons: [
@@ -129,7 +129,7 @@ export function evaluateLogisticsEscalation(
   }
 
   return {
-    decision: 'direct_to_fc',
+    decision:'direct_to_fc',
     partnerId: null,
     partnerName: null,
     reasons: [

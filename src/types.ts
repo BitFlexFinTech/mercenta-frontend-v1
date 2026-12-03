@@ -58,6 +58,7 @@ export function isApprovedCategory(value: unknown): value is ApprovedCategory {
  */
 export type SessionRole =
   | 'Brand Partner'
+  | 'Agency Admin'
   | 'Mercenta Admin'
   | 'Super Admin';
 

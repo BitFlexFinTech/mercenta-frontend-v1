@@ -127,10 +127,10 @@ export function BrandInventoryView({
         const p = products.find((x) => x.sku === r.sku);
         return (
           <div className="flex items-center gap-2.5 min-w-0">
-            <ProductThumb product={p ?? { name: r.sku }} size={32} className="rounded" />
+            <ProductThumb product={p ?? { name: r.sku }} size={32} className="" />
             <div className="min-w-0">
               <div className="font-medium text-zinc-950 truncate">{p?.name ?? r.sku}</div>
-              <div className="text-[12px] font-mono text-zinc-500">{r.sku}</div>
+              <div className="text-[12px] font-sans tabular-nums text-zinc-500">{r.sku}</div>
             </div>
           </div>
         );
@@ -143,7 +143,7 @@ export function BrandInventoryView({
         <div data-testid={`inventory-asin-${r.sku}`}>
           {r.asin ? (
             <>
-              <div className="font-mono text-[12px] text-zinc-950">{r.asin}</div>
+              <div className="font-sans tabular-nums text-[12px] text-zinc-950">{r.asin}</div>
               <div className="text-[11px] text-zinc-500">
                 {r.asinSource ? ASIN_SOURCE_LABELS[r.asinSource] : ''}
                 {r.asinSimulated ? ' (simulated)' : ''}
@@ -216,7 +216,7 @@ export function BrandInventoryView({
             e.stopPropagation();
             openManager(r);
           }}
-          className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-zinc-200 bg-white text-[12px] font-medium text-zinc-800 hover:bg-zinc-50"
+          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-zinc-200 bg-white text-[12px] font-medium text-zinc-800 hover:bg-zinc-50"
         >
           <PackageSearch className="w-3.5 h-3.5" aria-hidden="true" />
           Manage
@@ -297,7 +297,7 @@ export function BrandInventoryView({
                   <select
                     value={movementType}
                     onChange={(e) => setMovementType(e.target.value as InventoryMovementType)}
-                    className="w-full px-2.5 py-1.5 rounded border border-zinc-300 bg-white text-zinc-950"
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 bg-white text-zinc-950"
                   >
                     {INVENTORY_MOVEMENT_TYPES.map((t) => (
                       <option key={t} value={t}>
@@ -312,7 +312,7 @@ export function BrandInventoryView({
                     type="number"
                     value={quantity}
                     onChange={(e) => setQuantity(e.target.value)}
-                    className="w-full px-2.5 py-1.5 rounded border border-zinc-300 bg-white text-zinc-950 tabular-nums"
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 bg-white text-zinc-950 tabular-nums"
                   />
                 </label>
                 <label className="space-y-1">
@@ -320,7 +320,7 @@ export function BrandInventoryView({
                   <select
                     value={entryUom}
                     onChange={(e) => setEntryUom(e.target.value as InventoryUom)}
-                    className="w-full px-2.5 py-1.5 rounded border border-zinc-300 bg-white text-zinc-950"
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 bg-white text-zinc-950"
                   >
                     {INVENTORY_UOMS.map((u) => (
                       <option key={u} value={u}>
@@ -335,7 +335,7 @@ export function BrandInventoryView({
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
                     placeholder="e.g. Warehouse intake"
-                    className="w-full px-2.5 py-1.5 rounded border border-zinc-300 bg-white text-zinc-950"
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 bg-white text-zinc-950"
                   />
                 </label>
               </div>
@@ -350,7 +350,7 @@ export function BrandInventoryView({
                     reason,
                   })
                 }
-                className="px-3.5 py-1.5 rounded bg-[#C2410C] text-white text-[12px] font-medium hover:bg-[#9A3412]"
+                className="px-3.5 py-1.5 rounded-lg bg-[#FF6A00] text-white text-[12px] font-medium hover:bg-[#E55F00]"
               >
                 Record movement
               </button>
@@ -366,7 +366,7 @@ export function BrandInventoryView({
                   <select
                     value={entryUom}
                     onChange={(e) => setEntryUom(e.target.value as InventoryUom)}
-                    className="w-full px-2.5 py-1.5 rounded border border-zinc-300 bg-white text-zinc-950"
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 bg-white text-zinc-950"
                   >
                     {INVENTORY_UOMS.map((u) => (
                       <option key={u} value={u}>
@@ -381,7 +381,7 @@ export function BrandInventoryView({
                     type="number"
                     value={safetyStock}
                     onChange={(e) => setSafetyStock(e.target.value)}
-                    className="w-full px-2.5 py-1.5 rounded border border-zinc-300 bg-white text-zinc-950 tabular-nums"
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 bg-white text-zinc-950 tabular-nums"
                   />
                 </label>
               </div>
@@ -394,7 +394,7 @@ export function BrandInventoryView({
                     safetyStock: Number(safetyStock),
                   })
                 }
-                className="px-3.5 py-1.5 rounded border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
+                className="px-3.5 py-1.5 rounded-lg border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
               >
                 Save inventory settings
               </button>
@@ -417,7 +417,7 @@ export function BrandInventoryView({
                   value={asinInput}
                   onChange={(e) => setAsinInput(e.target.value)}
                   placeholder="10-character ASIN (e.g. B08N5WRWNW)"
-                  className="w-full px-2.5 py-1.5 rounded border border-zinc-300 bg-white font-mono text-zinc-950"
+                  className="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 bg-white font-sans tabular-nums text-zinc-950"
                 />
                 <button
                   type="button"
@@ -428,7 +428,7 @@ export function BrandInventoryView({
                       productExistsOnChannel: existsOnChannel,
                     })
                   }
-                  className="px-3.5 py-1.5 rounded border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
+                  className="px-3.5 py-1.5 rounded-lg border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
                 >
                   Record ASIN declaration
                 </button>
@@ -442,7 +442,7 @@ export function BrandInventoryView({
               {ledger.length === 0 ? (
                 <p className="text-[12px] text-zinc-500">No ledger movements recorded yet.</p>
               ) : (
-                <ul className="divide-y divide-zinc-200 border border-zinc-200 rounded-md">
+                <ul className="divide-y divide-zinc-200 rounded-xl border border-zinc-200 overflow-hidden">
                   {ledger.slice(0, 15).map((m) => (
                     <li key={m.id} className="px-3 py-2 flex items-center justify-between gap-3 text-[12px]">
                       <div className="min-w-0">
@@ -451,7 +451,7 @@ export function BrandInventoryView({
                         </div>
                         <div className="text-zinc-500 truncate">{m.reason}</div>
                       </div>
-                      <span className="font-mono text-[11px] text-zinc-500 shrink-0">
+                      <span className="font-sans tabular-nums text-[11px] text-zinc-500 shrink-0">
                         {m.recordedAt.slice(0, 10)}
                       </span>
                     </li>

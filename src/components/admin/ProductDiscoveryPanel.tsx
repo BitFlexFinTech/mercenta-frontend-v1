@@ -34,7 +34,7 @@ interface ProductRow {
   estSales: number;
   estRevenue: number;
   sellers: number;
-  demand: 'High' | 'Medium' | 'Low' | 'Limited';
+  demand: 'High' |'Medium' |'Low' |'Limited';
 }
 
 /**
@@ -50,10 +50,10 @@ interface ProductRow {
 function demandSignal(a: ProspectASIN): ProductRow['demand'] {
   const sales = a.estimatedSales ?? 0;
   const reviews = a.reviewCount ?? 0;
-  if (sales >= 500 || reviews >= 2000) return 'High';
-  if (sales >= 100 || reviews >= 400) return 'Medium';
-  if (a.estimatedSales !== undefined || (a.reviewCount ?? 0) > 0) return 'Low';
-  return 'Limited';
+  if (sales >= 500 || reviews >= 2000) return'High';
+  if (sales >= 100 || reviews >= 400) return'Medium';
+  if (a.estimatedSales !== undefined || (a.reviewCount ?? 0) > 0) return'Low';
+  return'Limited';
 }
 
 export function ProductDiscoveryPanel() {
@@ -120,8 +120,8 @@ return (
               <tr key={`${r.prospectId}-${r.asin}`} className="hover:bg-tint">
                 <td className="py-1 px-2 font-mono text-strong">{r.brand}</td>
                 <td className="py-1 px-2 text-strong truncate max-w-[220px]">{r.product}</td>
-                <td className="py-1 px-2 text-muted">{r.category}{r.eligible ? '' : ' ⚠'}</td>
-                <td className="py-1 px-2 text-right font-mono text-strong">{r.price ? `£${r.price.toFixed(2)}` : '—'}</td>
+                <td className="py-1 px-2 text-muted">{r.category}{r.eligible ?'' : ' ⚠'}</td>
+                <td className="py-1 px-2 text-right font-mono text-strong">{r.price ?`£${r.price.toFixed(2)}`: '—'}</td>
                 <td className="py-1 px-2 text-right font-mono text-strong">{r.bsr ?? '—'}</td>
                 <td className="py-1 px-2 text-right font-mono text-strong">{r.reviews.toLocaleString()}</td>
                 <td className="py-1 px-2 text-right font-mono text-strong">{r.estSales.toLocaleString()}</td>

@@ -31,7 +31,7 @@ async function handleRun() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'manufacturer-sourcing-report-' + report.generatedAt.slice(0, 10) + '.txt';
+    a.download ='manufacturer-sourcing-report-' + report.generatedAt.slice(0, 10) +'.txt';
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -62,7 +62,7 @@ async function handleRun() {
         Uses only public, non-authenticated page data.
       </p>
 
-      {error && <div className="bg-state-danger/10 border border-state-danger/20 rounded-ds-md p-3 text-xs text-state-danger mb-3">{error}</div>}
+      {error && <div className="bg-state-danger/10 border border-state-danger/20 p-3 text-xs text-state-danger mb-3">{error}</div>}
 
       {!report && !loading && (
         <div className="text-center py-8">
@@ -80,19 +80,19 @@ async function handleRun() {
       {report && (
 <>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
-            <div className="bg-surface rounded-ds-md p-2">
+            <div className="bg-surface p-2">
               <p className="text-ds-micro text-muted">Scanned</p>
               <p className="text-sm font-semibold text-strong">{report.scannedCount}</p>
             </div>
-            <div className="bg-surface rounded-ds-md p-2">
+            <div className="bg-surface p-2">
               <p className="text-ds-micro text-muted">Qualified</p>
               <p className="text-sm font-semibold text-strong">{report.suppliers.length}</p>
             </div>
-            <div className="bg-surface rounded-ds-md p-2">
+            <div className="bg-surface p-2">
               <p className="text-ds-micro text-muted">Top Suppliers</p>
               <p className="text-sm font-semibold text-accent-400">{report.topSuppliers.length}</p>
             </div>
-            <div className="bg-surface rounded-ds-md p-2">
+            <div className="bg-surface p-2">
               <p className="text-ds-micro text-muted">Source</p>
               <p className="text-sm font-semibold text-strong">{report.sourceLabel}</p>
             </div>
@@ -107,7 +107,7 @@ async function handleRun() {
               const score = scoreSupplierForDisplay(s);
               return (
                 <div key={s.id}
-                  className={cn('rounded-ds-md border p-2.5 cursor-pointer transition-all',
+                  className={cn(' border p-2.5 cursor-pointer transition-all',
                     isSelected ? 'bg-accent-500/10 border-accent-500/30' : 'bg-surface border-hairline hover:border-hairline-strong'
                   )}
                   onClick={() => setSelectedSupplier(isSelected ? null : s.id)}
@@ -136,19 +136,19 @@ async function handleRun() {
                   {isSelected && (
                     <div className="mt-2 pt-2 border-t border-hairline space-y-1.5">
                       <div className="grid grid-cols-2 gap-2 text-ds-micro">
-                        <div className="bg-surface-overlay rounded-ds-sm p-1.5">
+                        <div className="bg-surface-overlay p-1.5">
                           <span className="text-muted">Capacity: </span>
                           <span className="text-strong">{s.capacity ?? 'N/A'}</span>
                         </div>
-                        <div className="bg-surface-overlay rounded-ds-sm p-1.5">
+                        <div className="bg-surface-overlay p-1.5">
                           <span className="text-muted">MOQ: </span>
                           <span className="text-strong">{s.moq ?? 'N/A'}</span>
                         </div>
-                        <div className="bg-surface-overlay rounded-ds-sm p-1.5">
+                        <div className="bg-surface-overlay p-1.5">
                           <span className="text-muted">Response: </span>
                           <span className="text-strong">{s.responseRate ?? 'N/A'}%</span>
                         </div>
-                        <div className="bg-surface-overlay rounded-ds-sm p-1.5">
+                        <div className="bg-surface-overlay p-1.5">
                           <span className="text-muted">Rating: </span>
                           <span className="text-strong">{s.rating ?? 'N/A'}/5</span>
                         </div>

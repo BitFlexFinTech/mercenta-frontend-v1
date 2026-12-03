@@ -42,7 +42,7 @@ const KIND_STYLES: Record<TimelineEntry['kind'], string> = {
  */
 export function BrandCrmDepth({ brandId }: { brandId: string }) {
   const { staff, actingStaffId, canCurrentUserMutate } = useApp();
-  const [tab, setTab] = useState<'timeline' | 'tasks' | 'notes' | 'relationship'>('timeline');
+  const [tab, setTab] = useState<'timeline' |'tasks' |'notes' |'relationship'>('timeline');
   const [version, setVersion] = useState(0);
   const bump = () => setVersion((v) => v + 1);
 
@@ -77,7 +77,7 @@ export function BrandCrmDepth({ brandId }: { brandId: string }) {
               key={t}
               onClick={() => setTab(t)}
               className={cn(
-                'px-2 py-1 rounded-ds-sm text-ds-label capitalize',
+                'px-2 py-1 text-ds-label capitalize',
                 tab === t ? 'bg-accent-500/15 text-accent-300' : 'text-muted hover:text-strong'
               )}
             >
@@ -92,7 +92,7 @@ export function BrandCrmDepth({ brandId }: { brandId: string }) {
         </div>
 
         {error && (
-          <p className="text-ds-label text-state-danger bg-state-danger/10 border border-state-danger/20 rounded-ds-sm px-2 py-1 mb-2">
+          <p className="text-ds-label text-state-danger bg-state-danger/10 border border-state-danger/20 px-2 py-1 mb-2">
             {error}
           </p>
         )}
@@ -131,7 +131,7 @@ export function BrandCrmDepth({ brandId }: { brandId: string }) {
                 <select
                   value={taskAssignee}
                   onChange={(e) => setTaskAssignee(e.target.value)}
-                  className="w-full bg-surface border border-hairline rounded-ds-sm px-2 py-1.5 text-xs text-strong"
+                  className="w-full bg-surface border border-hairline px-2 py-1.5 text-xs text-strong"
                 >
                   {staff.map((s) => (
                     <option key={s.id} value={s.id}>{s.name}</option>
@@ -194,7 +194,7 @@ export function BrandCrmDepth({ brandId }: { brandId: string }) {
                       }}
                       disabled={!canCurrentUserMutate}
                       className={cn(
-                        'text-ds-micro px-2 py-0.5 rounded-ds-sm border',
+                        'text-ds-micro px-2 py-0.5 border',
                         canCurrentUserMutate
                           ? 'border-hairline-strong text-muted hover:text-strong hover:border-accent-500/40'
                           : 'border-hairline text-faint cursor-not-allowed'
@@ -216,7 +216,7 @@ export function BrandCrmDepth({ brandId }: { brandId: string }) {
               onChange={(e) => setNoteBody(e.target.value)}
               rows={2}
               placeholder="Internal note (timestamped, attributed — never shown to the brand)…"
-              className="w-full bg-surface border border-hairline rounded-ds-sm px-3 py-2 text-xs text-strong focus:outline-none focus:border-accent-500/40"
+              className="w-full bg-surface border border-hairline px-3 py-2 text-xs text-strong focus:outline-none focus:border-accent-500/40"
             />
             <Button
               variant="accent"
@@ -237,7 +237,7 @@ export function BrandCrmDepth({ brandId }: { brandId: string }) {
             {brandNotes.map((n) => (
               <div key={n.id} className="border-b border-hairline pb-1.5">
                 <span className="text-ds-micro font-mono text-faint">
-                  {new Date(n.createdAt).toLocaleString()} ·{' '}
+                  {new Date(n.createdAt).toLocaleString()} ·{''}
                   {staff.find((s) => s.id === n.authorStaffId)?.name ?? n.authorStaffId}
                 </span>
                 <p className="text-ds-label text-strong mt-0.5">{n.body}</p>
@@ -262,11 +262,11 @@ export function BrandCrmDepth({ brandId }: { brandId: string }) {
                       bump();
                     }}
                     className={cn(
-                      'text-ds-micro px-1 py-1.5 rounded-ds-md border capitalize transition-colors',
+                      'text-ds-micro px-1 py-1.5 border capitalize transition-colors',
                       meta.lifecycleStage === stage
                         ? 'border-accent-500/50 bg-accent-500/10 text-strong'
                         : 'border-hairline text-muted',
-                      !canCurrentUserMutate && 'cursor-not-allowed opacity-50'
+                      !canCurrentUserMutate &&'cursor-not-allowed opacity-50'
                     )}
                   >
                     {CRM_LIFECYCLE_LABELS[stage]}
@@ -308,14 +308,14 @@ export function BrandCrmDepth({ brandId }: { brandId: string }) {
             <div>
               <label className="block text-ds-micro text-muted mb-1">Account owner</label>
               <select
-                value={meta.accountOwnerStaffId ?? ''}
+                value={meta.accountOwnerStaffId ??''}
                 disabled={!canCurrentUserMutate}
                 onChange={(e) => {
                   if (!guard()) return;
                   setBrandAccountOwner(brandId, e.target.value || null, actingStaffId);
                   bump();
                 }}
-                className="w-full bg-surface border border-hairline rounded-ds-sm px-2 py-1.5 text-xs text-strong disabled:opacity-50"
+                className="w-full bg-surface border border-hairline px-2 py-1.5 text-xs text-strong disabled:opacity-50"
               >
                 <option value="">(unassigned)</option>
                 {staff.map((s) => (

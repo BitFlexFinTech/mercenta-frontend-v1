@@ -18,12 +18,12 @@
  * Shapes mirror the live integration payloads so src/data/api.ts can swap
  * seed → live without any UI change.
  */
-import { DEFAULT_PRODUCT_TAX_CODE } from '@/types';
+import { DEFAULT_PRODUCT_TAX_CODE } from'@/types';
 import {
   PO_ACKNOWLEDGEMENT_HOURS,
   PO_ACK_ON_BEHALF_WINDOW_HOURS,
   PO_ACK_STATUSES_WITH_OBLIGATION,
-} from '@/config/purchaseOrders';
+} from'@/config/purchaseOrders';
 import type {
   ComplianceDocument,
   Contract,
@@ -37,22 +37,22 @@ import type {
   PurchaseOrderStatus,
   ShipmentEta,
   DeliveryAppointment,
-} from '@/types';
-import { COMMISSION_RATE_PLACEHOLDER, MONTHLY_FEE_PLACEHOLDER_GBP } from '@/config/commercial';
-import { AMAZON_PARTNERED_CARRIER } from '@/config/shipping';
-import { declaredShipToParty, destinationLabelForPo } from '@/config/destinationFc';
-import { resolveShippingLane, selectCarrierForLane } from '@/lib/shipping/carrierRouting';
-import type { CommercialModel } from '@/config/commercialModel';
+} from'@/types';
+import { COMMISSION_RATE_PLACEHOLDER, MONTHLY_FEE_PLACEHOLDER_GBP } from'@/config/commercial';
+import { AMAZON_PARTNERED_CARRIER } from'@/config/shipping';
+import { declaredShipToParty, destinationLabelForPo } from'@/config/destinationFc';
+import { resolveShippingLane, selectCarrierForLane } from'@/lib/shipping/carrierRouting';
+import type { CommercialModel } from'@/config/commercialModel';
 
 export interface DemoBrand {
   id: string;
   name: string;
   category: string;
-  region: 'north_america' | 'europe' | 'africa';
+  region:'north_america' |'europe' |'africa';
   nation: string;
   email: string;
   signatory: string;
-  track: 'direct_fulfillment' | 'financed';
+  track:'direct_fulfillment' |'financed';
   contractStatus: Contract['status'];
   /**
    * §5/M12 — this brand's commercial relationship with Mercenta. INTERNAL to
@@ -66,7 +66,7 @@ export interface DemoBrand {
    * first-class in the SAME acquisition/distribution architecture — there is
    * deliberately no UK-only platform and no separate navigation.
    */
-  market: 'uk' | 'international';
+  market:'uk' |'international';
   /** §Phase 4 — the real brand's public website (evidence for §12). */
   website: string;
 }
@@ -77,10 +77,10 @@ export interface DemoBrand {
  *  those ids no longer resolve to a brand, so the extra keys were dead references
  *  kept alive only here. It now declares exactly the four canonical brands. */
 const BRAND_SITE: Record<string, string> = {
-  'brand-astonish': 'https://astonishcleaning.com',
-  'brand-tapatio': 'https://tapatiohotsauce.com',
-  'brand-lecreuset': 'https://www.lecreuset.co.uk',
-  'brand-kitkin': 'https://kitandkin.com',
+  'brand-astonish':'https://astonishcleaning.com',
+  'brand-tapatio':'https://tapatiohotsauce.com',
+  'brand-lecreuset':'https://www.lecreuset.co.uk',
+  'brand-kitkin':'https://kitandkin.com',
 };
 
 /**
@@ -90,8 +90,8 @@ const BRAND_SITE: Record<string, string> = {
  * Model A (commission-style) runs on a real UK brand; Model B (buy/resell)
  * runs on a real international brand — both models are exercised.
  */
-export const DEMO_MODEL_A_BRAND_ID = 'brand-astonish';
-export const DEMO_MODEL_B_BRAND_ID = 'brand-tapatio';
+export const DEMO_MODEL_A_BRAND_ID ='brand-astonish';
+export const DEMO_MODEL_B_BRAND_ID ='brand-tapatio';
 
 /**
  * §P2 (owner decision D1, 2026-10-02) — the demo universe is THREE businesses,
@@ -114,16 +114,16 @@ export const DEMO_MODEL_B_BRAND_ID = 'brand-tapatio';
  */
 export const DEMO_BRANDS: DemoBrand[] = [
   // Brand A — Astonish (Model A, commission/agent); CLEARED, trading tenant.
-  { id: 'brand-astonish', name: 'Astonish', category: 'Home', region: 'europe', nation: 'United Kingdom', email: 'trade@astonish.example', signatory: 'Trade team (contact TBC)', track: 'financed', contractStatus: 'active', commercialModel: 'commission_agent', market: 'uk', website: BRAND_SITE['brand-astonish'] },
+  { id:'brand-astonish', name:'Astonish', category:'Home', region:'europe', nation:'United Kingdom', email:'trade@astonish.example', signatory:'Trade team (contact TBC)', track:'financed', contractStatus:'active', commercialModel:'commission_agent', market:'uk', website: BRAND_SITE['brand-astonish'] },
   // Brand B — Tapatío (Model B, buy/resell); CLEARED, trading tenant.
-  { id: 'brand-tapatio', name: 'Tapatío', category: 'Grocery', region: 'north_america', nation: 'United States', email: 'trade@tapatio.example', signatory: 'Trade team (contact TBC)', track: 'direct_fulfillment', contractStatus: 'active', commercialModel: 'buy_resell', market: 'international', website: BRAND_SITE['brand-tapatio'] },
+  { id:'brand-tapatio', name:'Tapatío', category:'Grocery', region:'north_america', nation:'United States', email:'trade@tapatio.example', signatory:'Trade team (contact TBC)', track:'direct_fulfillment', contractStatus:'active', commercialModel:'buy_resell', market:'international', website: BRAND_SITE['brand-tapatio'] },
   // Brand C — Le Creuset (Model B, buy/resell); BLOCKED compliance-scenario tenant.
-  { id: 'brand-lecreuset', name: 'Le Creuset', category: 'Kitchen', region: 'europe', nation: 'France', email: 'trade@lecreuset.example', signatory: 'Trade team (contact TBC)', track: 'direct_fulfillment', contractStatus: 'signed', commercialModel: 'buy_resell', market: 'international', website: BRAND_SITE['brand-lecreuset'] },
+  { id:'brand-lecreuset', name:'Le Creuset', category:'Kitchen', region:'europe', nation:'France', email:'trade@lecreuset.example', signatory:'Trade team (contact TBC)', track:'direct_fulfillment', contractStatus:'signed', commercialModel:'buy_resell', market:'international', website: BRAND_SITE['brand-lecreuset'] },
   // Brand D — Kit & Kin: a brand STILL IN ONBOARDING (not yet in the portal). It
   // demonstrates the onboarding wizard AND an UNAPPROVED brand (contract 'sent',
   // so the shell keeps it in the onboarding wizard rather than the operational
   // workspace). No operational data.
-  { id: 'brand-kitkin', name: 'Kit & Kin', category: 'Baby', region: 'europe', nation: 'United Kingdom', email: 'trade@kitandkin.example', signatory: 'Trade team (contact TBC)', track: 'direct_fulfillment', contractStatus: 'sent', commercialModel: 'commission_agent', market: 'uk', website: BRAND_SITE['brand-kitkin'] },
+  { id:'brand-kitkin', name:'Kit & Kin', category:'Baby', region:'europe', nation:'United Kingdom', email:'trade@kitandkin.example', signatory:'Trade team (contact TBC)', track:'direct_fulfillment', contractStatus:'sent', commercialModel:'commission_agent', market:'uk', website: BRAND_SITE['brand-kitkin'] },
 ];
 
 // §P2 — the retired single-PC re-export (`DEMO_BRAND_PC`) is gone with the
@@ -143,7 +143,7 @@ export const DEMO_BRANDS: DemoBrand[] = [
  * (single source of truth).
  */
 export const DEMO_BRANDS_COMPLIANCE_SCENARIOS: DemoBrand[] = [
-  DEMO_BRANDS.find((b) => b.id === 'brand-lecreuset')!,
+  DEMO_BRANDS.find((b) => b.id ==='brand-lecreuset')!,
 ];
 
 /**
@@ -234,8 +234,8 @@ export interface DemoBrandRow {
  * Deterministic placeholder product images using picsum.photos with product-id seed.
  * Each product gets a unique, repeatable photo that looks like a real product shot.
  */
-function productImageUrl(productId: string, slot: string = 'main'): string {
-  return `https://picsum.photos/seed/${productId}${slot === 'main' ? '' : '-' + slot}/400/400`;
+function productImageUrl(productId: string, slot: string ='main'): string {
+  return`https://picsum.photos/seed/${productId}${slot ==='main' ?'' :'-' + slot}/400/400`;
 }
 
 const CATEGORY_EMOJI: Record<string, string> = {}; // kept for backward compat; image URLs used instead
@@ -253,24 +253,24 @@ export interface DemoProduct extends Product {
 }
 
 function skuFor(brand: DemoBrand, n: number): string {
-  return `${brand.id.slice(6, 10).toUpperCase()}-${String(n).padStart(3, '0')}`;
+  return`${brand.id.slice(6, 10).toUpperCase()}-${String(n).padStart(3,'0')}`;
 }
 
 export const DEMO_PRODUCTS: DemoProduct[] = ALL_DEMO_BRANDS
   .filter((b) => CLEARED_BRAND_IDS.includes(b.id))
   .flatMap((brand, bi) =>
   [1, 2].map((n) => ({
-    id: `${brand.id}-p${n}`,
+    id:`${brand.id}-p${n}`,
     brandId: brand.id,
-    name: `${brand.name.split(' ')[0]} ${brand.category} Line ${n}`,
+    name:`${brand.name.split('')[0]} ${brand.category} Line ${n}`,
     sku: skuFor(brand, n),
-    barcode: `600${String(bi + 1).padStart(2, '0')}${String(n).padStart(3, '0')}${n}45`,
+    barcode:`600${String(bi + 1).padStart(2,'0')}${String(n).padStart(3,'0')}${n}45`,
     image: productImageUrl(`${brand.id}-p${n}`),
     exWorksPrice: 8 + n * 4 + bi,
     ukRetailPrice: 24 + n * 9 + bi * 2,
-    commodityCode: brand.category === 'Grocery' ? '2106909899' : brand.category === 'Apparel' ? '6115950090' : '3304990090',
-    vatStatus: n === 1 ? 'Standard 20%' : 'Zero-rated',
-    hazmat: brand.category === 'Automotive' && n === 2,
+    commodityCode: brand.category ==='Grocery' ?'2106909899' : brand.category ==='Apparel' ?'6115950090' :'3304990090',
+    vatStatus: n === 1 ?'Standard 20%' :'Zero-rated',
+    hazmat: brand.category ==='Automotive' && n === 2,
     length: 12 + n, width: 10 + n, height: 18 + n, weight: 0.4 + n * 0.2,
     // §Stage-24 item setup — case-pack + product tax code (not a bare quantity).
     unitsPerCase: 6 + bi * 2 + n * 4,
@@ -286,8 +286,8 @@ export function productsForBrand(brandId: string): DemoProduct[] {
 /* ── Purchase orders — every workflow state represented ─────────────── */
 
 const PO_STATUSES: PurchaseOrderStatus[] = [
-  'received', 'under_review', 'accepted', 'rejected',
-  'ready_to_fulfil', 'shipped', 'delivered',
+  'received','under_review','accepted','rejected',
+  'ready_to_fulfil','shipped','delivered',
 ];
 
 const REJECTION_REASONS = [
@@ -397,16 +397,16 @@ export const DEMO_WORKFLOW_PURCHASE_ORDERS: PurchaseOrder[] = ALL_DEMO_BRANDS
                 : (pi + 1) * 3 * 3_600_000)
           ).toISOString()
         : new Date(Date.now() - (pi + 1) * 9 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
-      const freightTerm: import('@/types').FreightTerm = bi % 2 === 0 ? 'collect' : 'prepaid';
+      const freightTerm: import('@/types').FreightTerm = bi % 2 === 0 ?'collect' :'prepaid';
       const orderDateObj = new Date(orderDate);
       const shipWindowStart = new Date(orderDateObj.getTime() + 14 * 864e5).toISOString().slice(0, 10);
       const shipWindowEnd = new Date(orderDateObj.getTime() + 21 * 864e5).toISOString().slice(0, 10);
       const deliveryWindowStart = new Date(orderDateObj.getTime() + 21 * 864e5).toISOString().slice(0, 10);
       const deliveryWindowEnd = new Date(orderDateObj.getTime() + 28 * 864e5).toISOString().slice(0, 10);
       return {
-        id: `po-${brand.id}-${pi + 1}`,
+        id:`po-${brand.id}-${pi + 1}`,
         brandId: brand.id,
-        poNumber: `PO-${String(9000 + bi * 2 + pi)}`,
+        poNumber:`PO-${String(9000 + bi * 2 + pi)}`,
         status,
         /**
          * §P5 — the destination the channel declared on this PO (its ship-to
@@ -422,10 +422,10 @@ export const DEMO_WORKFLOW_PURCHASE_ORDERS: PurchaseOrder[] = ALL_DEMO_BRANDS
           Math.round(((poValue * COMMISSION_RATE_PLACEHOLDER) / 100) * 100) / 100,
         orderDate,
         freightTerm,
-        ...(freightTerm === 'collect'
+        ...(freightTerm ==='collect'
           ? { shipWindowStart, shipWindowEnd }
           : { deliveryWindowStart, deliveryWindowEnd }),
-        ...(status === 'rejected'
+        ...(status ==='rejected'
           ? { rejectionReason: REJECTION_REASONS[bi % REJECTION_REASONS.length] }
           : {}),
         lineItems: items,
@@ -486,11 +486,11 @@ export const DEMO_LIFECYCLE_PURCHASE_ORDERS: PurchaseOrder[] = ALL_DEMO_BRANDS
        * MERCENTA-ARRANGED labels are both exercised — never merely declared.
        */
       const freightTerm: FreightTerm =
-        li === 0 ? (bi % 2 === 0 ? 'collect' : 'prepaid') : 'prepaid';
+        li === 0 ? (bi % 2 === 0 ?'collect' :'prepaid') :'prepaid';
       return {
-        id: `po-lifecycle-${brand.id}-${li}`,
+        id:`po-lifecycle-${brand.id}-${li}`,
         brandId: brand.id,
-        poNumber: `PO-${9200 + bi * 10 + li}`,
+        poNumber:`PO-${9200 + bi * 10 + li}`,
         status,
         /** §P5 — the seeded lifecycle PO declares its destination FC (see above). */
         shipToParty: declaredShipToParty(bi * 3 + li + 1),
@@ -500,7 +500,7 @@ export const DEMO_LIFECYCLE_PURCHASE_ORDERS: PurchaseOrder[] = ALL_DEMO_BRANDS
           Math.round(((poValue * COMMISSION_RATE_PLACEHOLDER) / 100) * 100) / 100,
         orderDate,
         freightTerm,
-        ...(freightTerm === 'collect'
+        ...(freightTerm ==='collect'
           ? {
               shipWindowStart: new Date(base.getTime() + 14 * 864e5).toISOString().slice(0, 10),
               shipWindowEnd: new Date(base.getTime() + 21 * 864e5).toISOString().slice(0, 10),
@@ -535,9 +535,9 @@ export const DEMO_PURCHASE_ORDERS: PurchaseOrder[] = [
  * retired carrier set must not reappear now that consignments actually exist.
  */
 const SHIPMENT_STATUS_BY_PO: Partial<Record<PurchaseOrderStatus, string>> = {
-  ready_to_fulfil: 'factory_intake',
-  shipped: 'sea_transit',
-  delivered: 'live_amazon',
+  ready_to_fulfil:'factory_intake',
+  shipped:'sea_transit',
+  delivered:'live_amazon',
 };
 
 export interface DemoShipment {
@@ -593,7 +593,7 @@ export const DEMO_SHIPMENTS: DemoShipment[] = DEMO_PURCHASE_ORDERS
   .filter((po) => po.status in SHIPMENT_STATUS_BY_PO)
   .map((po) => {
     const brand = ALL_DEMO_BRANDS.find((b) => b.id === po.brandId)!;
-    const id = `shipment-${po.id}`;
+    const id =`shipment-${po.id}`;
     /**
      * §SSOT — THE DEMO'S IN-TRANSIT EXCEPTION SCENARIO, NAMED.
      *
@@ -617,7 +617,7 @@ export const DEMO_SHIPMENTS: DemoShipment[] = DEMO_PURCHASE_ORDERS
      * international → DHL.
      */
     const carrier =
-      po.freightTerm === 'collect'
+      po.freightTerm ==='collect'
         ? AMAZON_PARTNERED_CARRIER
         : selectCarrierForLane(resolveShippingLane({ brandNation: brand.nation }));
     return {
@@ -625,11 +625,11 @@ export const DEMO_SHIPMENTS: DemoShipment[] = DEMO_PURCHASE_ORDERS
       brandId: po.brandId,
       poNumber: po.poNumber,
       carrier,
-      reference: `${carrier.slice(0, 2).toUpperCase()}-${po.poNumber}`,
-      title: `${brand.name.split(' ')[0]} — ${po.poNumber}`,
+      reference:`${carrier.slice(0, 2).toUpperCase()}-${po.poNumber}`,
+      title:`${brand.name.split('')[0]} — ${po.poNumber}`,
       value: po.poValue,
       status: SHIPMENT_STATUS_BY_PO[po.status]!,
-      origin: `${brand.nation} depot`,
+      origin:`${brand.nation} depot`,
       /**
        * §P5 REPOINTED THIS (old contract, for the record): every seeded
        * consignment was given `destination: 'Mercenta UK Hub'`. The destination is
@@ -653,14 +653,14 @@ export const DEMO_SHIPMENTS: DemoShipment[] = DEMO_PURCHASE_ORDERS
 export const DEMO_CONTRACTS: Contract[] = ALL_DEMO_BRANDS.map((brand, i) => {
   const year = 2026;
   return {
-    id: `contract-${brand.id}`,
+    id:`contract-${brand.id}`,
     brandId: brand.id,
-    type: 'distribution_agreement',
+    type:'distribution_agreement',
     status: brand.contractStatus,
     commissionRate: COMMISSION_RATE_PLACEHOLDER,
     monthlyFee: MONTHLY_FEE_PLACEHOLDER_GBP,
     fulfillmentTrack: brand.track,
-    effectiveDate: `${year}-0${(i % 8) + 1}-01`,
+    effectiveDate:`${year}-0${(i % 8) + 1}-01`,
     /**
      * First brand renews INSIDE the §13 60-day window — exercises the urgency
      * badge + renewal-draft path in demo data (staggered renewals).
@@ -675,10 +675,10 @@ export const DEMO_CONTRACTS: Contract[] = ALL_DEMO_BRANDS.map((brand, i) => {
      */
     renewalDate: i === 0
       ? new Date(Date.now() + 12 * 864e5).toISOString().slice(0, 10)
-      : `${year + 1}-0${(i % 8) + 1}-01`,
-    documentUrl: '',
+      :`${year + 1}-0${(i % 8) + 1}-01`,
+    documentUrl:'',
     signatories:
-      brand.contractStatus === 'draft' || brand.contractStatus === 'sent'
+      brand.contractStatus ==='draft' || brand.contractStatus ==='sent'
         ? []
         : [{ name: brand.signatory, email: brand.email }],
     version: 1,
@@ -741,13 +741,13 @@ export interface ComplianceDocumentScenario {
 export const DEMO_COMPLIANCE_SCENARIOS = {
   /** Both base and category documents cleared — an operational tenant can trade. */
   gate_cleared: {
-    why: 'Trading tenant: every required document is approved.',
+    why:'Trading tenant: every required document is approved.',
     base: {
-      letter_of_authorization: 'approved',
-      product_safety_ukca: 'approved',
-      insurance_certificate: 'approved',
+      letter_of_authorization:'approved',
+      product_safety_ukca:'approved',
+      insurance_certificate:'approved',
     },
-    categoryDocument: 'approved',
+    categoryDocument:'approved',
   },
 
   /**
@@ -759,13 +759,13 @@ export const DEMO_COMPLIANCE_SCENARIOS = {
    * the compliance matrix assert.
    */
   gate_blocked: {
-    why: 'Compliance matrix: 0 of 4 documents approved, with a missing and a rejected outcome exercised.',
+    why:'Compliance matrix: 0 of 4 documents approved, with a missing and a rejected outcome exercised.',
     base: {
-      letter_of_authorization: 'uploaded',
-      product_safety_ukca: 'under_review',
-      insurance_certificate: 'missing',
+      letter_of_authorization:'uploaded',
+      product_safety_ukca:'under_review',
+      insurance_certificate:'missing',
     },
-    categoryDocument: 'rejected',
+    categoryDocument:'rejected',
   },
 } satisfies Record<string, ComplianceDocumentScenario>;
 
@@ -780,10 +780,10 @@ export type ComplianceScenarioName = keyof typeof DEMO_COMPLIANCE_SCENARIOS;
  * `CLEARED_BRAND_IDS` and the `gate_cleared` assignment cannot drift apart.
  */
 export const DEMO_COMPLIANCE_SCENARIO_BY_BRAND: Record<string, ComplianceScenarioName> = {
-  'brand-astonish': 'gate_cleared', // Brand A — cleared, trading tenant (Home)
-  'brand-tapatio': 'gate_cleared', // Brand B — cleared, trading tenant (Grocery)
-  'brand-lecreuset': 'gate_blocked', // Brand C — blocked compliance-scenario tenant (Kitchen)
-  'brand-kitkin': 'gate_blocked', // Brand D — in-onboarding tenant (Baby); no operational data
+  'brand-astonish':'gate_cleared', // Brand A — cleared, trading tenant (Home)
+  'brand-tapatio':'gate_cleared', // Brand B — cleared, trading tenant (Grocery)
+  'brand-lecreuset':'gate_blocked', // Brand C — blocked compliance-scenario tenant (Kitchen)
+  'brand-kitkin':'gate_blocked', // Brand D — in-onboarding tenant (Baby); no operational data
 };
 
 /**
@@ -795,7 +795,7 @@ export function complianceScenarioFor(brandId: string): ComplianceDocumentScenar
   const name = DEMO_COMPLIANCE_SCENARIO_BY_BRAND[brandId];
   if (!name) {
     throw new Error(
-      `No declared compliance scenario for brand '${brandId}' — refusing to fabricate document state. ` +
+      `No declared compliance scenario for brand'${brandId}' — refusing to fabricate document state.`+
         'Add an explicit entry to DEMO_COMPLIANCE_SCENARIO_BY_BRAND.',
     );
   }
@@ -826,14 +826,14 @@ const COMPLIANCE_TYPES = BASE_COMPLIANCE_TYPES;
 
 /** Category-specific extra compliance docs, driven by UK/EU product law (§AV-031). */
 const CATEGORY_EXTRA_DOCS: Record<string, { type: ComplianceDocument['type']; label: string }[]> = {
-  'Baby': [{ type: 'baby_product_safety', label: 'Baby Product Safety (EN 71 / EN 1888)' }],
-  'Health & Personal Care': [{ type: 'cosmetic_notification_cpnp', label: 'Cosmetic Product Notification (CPNP/SCNP)' }],
-  'Kitchen': [{ type: 'food_contact_material', label: 'Food Contact Material Compliance' }],
-  'Consumer Electronics': [{ type: 'weee_compliance', label: 'WEEE Compliance Registration' }],
-  'Automotive': [{ type: 'type_approval', label: 'Type Approval Documentation' }],
-  'Grocery': [{ type: 'food_safety_certificate', label: 'Food Safety Certificate (HACCP/BRC)' }],
-  'Personal Computer': [{ type: 'weee_compliance', label: 'WEEE Compliance Registration' }],
-  'Apparel': [{ type: 'textile_labelling_compliance', label: 'Textile Labelling Compliance' }],
+  'Baby': [{ type:'baby_product_safety', label:'Baby Product Safety (EN 71 / EN 1888)' }],
+  'Health & Personal Care': [{ type:'cosmetic_notification_cpnp', label:'Cosmetic Product Notification (CPNP/SCNP)' }],
+  'Kitchen': [{ type:'food_contact_material', label:'Food Contact Material Compliance' }],
+  'Consumer Electronics': [{ type:'weee_compliance', label:'WEEE Compliance Registration' }],
+  'Automotive': [{ type:'type_approval', label:'Type Approval Documentation' }],
+  'Grocery': [{ type:'food_safety_certificate', label:'Food Safety Certificate (HACCP/BRC)' }],
+  'Personal Computer': [{ type:'weee_compliance', label:'WEEE Compliance Registration' }],
+  'Apparel': [{ type:'textile_labelling_compliance', label:'Textile Labelling Compliance' }],
 };
 
 export const DEMO_COMPLIANCE_DOCS: ComplianceDocument[] = ALL_DEMO_BRANDS.flatMap(
@@ -853,12 +853,12 @@ export const DEMO_COMPLIANCE_DOCS: ComplianceDocument[] = ALL_DEMO_BRANDS.flatMa
      * submitted (`missing`) has NO artefact and can never pass verification.
      */
     const evidence = (type: ComplianceDocument['type'], status: ComplianceDocument['status']) =>
-      status === 'missing'
+      status ==='missing'
         ? {}
         : {
-            fileUrl: `simulated://compliance/${brand.id}/${type}`,
-            reference: `SIM-${type.toUpperCase()}-${brand.id.replace(/^brand-/, '').toUpperCase()}`,
-            issuer: 'Simulated issuing body (no external provider)',
+            fileUrl:`simulated://compliance/${brand.id}/${type}`,
+            reference:`SIM-${type.toUpperCase()}-${brand.id.replace(/^brand-/,'').toUpperCase()}`,
+            issuer:'Simulated issuing body (no external provider)',
           };
 
     // Base documents: the status is the scenario's DECLARED value. Nothing here
@@ -866,7 +866,7 @@ export const DEMO_COMPLIANCE_DOCS: ComplianceDocument[] = ALL_DEMO_BRANDS.flatMa
     const baseDocs = COMPLIANCE_TYPES.map((type, ti) => {
       const status = scenario.base[type];
       return {
-        id: `cd-${brand.id}-${ti}`,
+        id:`cd-${brand.id}-${ti}`,
         brandId: brand.id,
         type,
         status,
@@ -880,7 +880,7 @@ export const DEMO_COMPLIANCE_DOCS: ComplianceDocument[] = ALL_DEMO_BRANDS.flatMa
     const extraDocs = (CATEGORY_EXTRA_DOCS[brand.category] ?? []).map((extra, ei) => {
       const status = scenario.categoryDocument;
       return {
-        id: `cd-${brand.id}-extra-${ei}`,
+        id:`cd-${brand.id}-extra-${ei}`,
         brandId: brand.id,
         type: extra.type,
         status,
@@ -899,13 +899,13 @@ export const DEMO_MESSAGES: Message[] = ALL_DEMO_BRANDS.flatMap((brand, bi) => {
   const base = new Date(Date.now() - (bi + 1) * 36e5).toISOString();
   const thread: Message[] = [
     {
-      id: `msg-${brand.id}-1`,
+      id:`msg-${brand.id}-1`,
       brandId: brand.id,
-      channel: 'email' as const,
-      direction: 'outbound' as const,
-      subject: 'Welcome to Mercenta Partners onboarding',
-      body: `Hi ${brand.signatory.split(' ')[0]}, your onboarding is underway. Next step: compliance review.`,
-      sentBy: 'automation' as const,
+      channel:'email' as const,
+      direction:'outbound' as const,
+      subject:'Welcome to Mercenta Partners onboarding',
+      body:`Hi ${brand.signatory.split('')[0]}, your onboarding is underway. Next step: compliance review.`,
+      sentBy:'automation' as const,
       requiresHuman: false,
       createdAt: base,
     },
@@ -913,13 +913,13 @@ export const DEMO_MESSAGES: Message[] = ALL_DEMO_BRANDS.flatMap((brand, bi) => {
   // Every third brand has a hot-lead inbound reply.
   if (bi % 3 === 0) {
     thread.push({
-      id: `msg-${brand.id}-2`,
+      id:`msg-${brand.id}-2`,
       brandId: brand.id,
-      channel: 'email' as const,
-      direction: 'inbound' as const,
-      subject: 'Re: onboarding',
-      body: 'Thanks — can we talk about pricing and the first purchase order this week?',
-      sentBy: 'automation' as const,
+      channel:'email' as const,
+      direction:'inbound' as const,
+      subject:'Re: onboarding',
+      body:'Thanks — can we talk about pricing and the first purchase order this week?',
+      sentBy:'automation' as const,
       requiresHuman: true,
       createdAt: new Date(new Date(base).getTime() + 18e5).toISOString(),
     });

@@ -63,9 +63,9 @@ export function PublicLegalDocument({
       <main className="pt-24 pb-16">
         <section className="px-6 pb-12">
           {/*
-            The eyebrow is the FIRST `font-mono` paragraph in `<main>`, which is
+            The eyebrow is the FIRST`font-mono`paragraph in`<main>`, which is
             the element the live check measures for its one-line assertion, and it
-            steps down to the 11px micro floor below `sm` so it holds one line at
+            steps down to the 11px micro floor below`sm`so it holds one line at
             390px exactly as it does on the marketing pages.
           */}
           <div className="mx-auto max-w-3xl">

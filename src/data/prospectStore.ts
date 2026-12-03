@@ -18,10 +18,10 @@
  * only that no live provider produced them. History is tracked by
  * IntelligenceRun + ProspectChangeEvent + IntelligenceSnapshot below.
  */
-import { SEED_PROSPECTS } from './brandProspectSeed';
-import { EXTRA_PROSPECTS } from './brandExtraSeed';
-import { createBrandIntelligenceClient } from '@/lib/intelligence/brandIntelligenceClient';
-import { buildAcquisitionLead, normalizeBrandKey } from '@/lib/intelligence/prospectPipeline';
+import { SEED_PROSPECTS } from'./brandProspectSeed';
+import { EXTRA_PROSPECTS } from'./brandExtraSeed';
+import { createBrandIntelligenceClient } from'@/lib/intelligence/brandIntelligenceClient';
+import { buildAcquisitionLead, normalizeBrandKey } from'@/lib/intelligence/prospectPipeline';
 import {
   createPersistenceMirror,
   getDomainRepository,
@@ -30,14 +30,14 @@ import {
   type HydratedDomainState,
   type PersistenceStatus,
   type TenantScope,
-} from './domainRepository';
+} from'./domainRepository';
 import type {
   BrandProspect,
   IntelligenceRun,
   Lead,
   ProspectChangeEvent,
   IntelligenceSnapshot,
-} from '@/types';
+} from'@/types';
 
 const client = createBrandIntelligenceClient();
 
@@ -71,25 +71,25 @@ function boot(): void {
   if (initialized) return;
   initialized = true;
   const stamp = new Date().toISOString();
-  const runId = 'run-seed-baseline';
+  const runId ='run-seed-baseline';
   prospects = [...SEED_PROSPECTS, ...EXTRA_PROSPECTS].map((p) => client.scoreProspect(p));
   changes = prospects.map((p, i) => ({
-    id: `evt-seed-${i}-${normalizeBrandKey(p.brand)}`,
+    id:`evt-seed-${i}-${normalizeBrandKey(p.brand)}`,
     runId,
     prospectId: p.id,
     brand: p.brand,
-    changeType: 'created' as const,
+    changeType:'created' as const,
     timestamp: stamp,
-    summary: `Canonical prospect "${p.brand}" loaded into the authoritative universe (category ${p.category}${p.disqualified ? ` · ${p.disqualificationReason ?? 'disqualified'}` : ''}).`,
+    summary:`Canonical prospect"${p.brand}" loaded into the authoritative universe (category ${p.category}${p.disqualified ?`· ${p.disqualificationReason ??'disqualified'}`:''}).`,
   }));
   runs = [
     {
       runId,
       startedAt: stamp,
       completedAt: stamp,
-      status: 'completed',
-      trigger: 'seed',
-      mode: 'mock',
+      status:'completed',
+      trigger:'seed',
+      mode:'mock',
       scannedCount: prospects.length,
       newCount: prospects.length,
       updatedCount: 0,
@@ -98,7 +98,7 @@ function boot(): void {
       changedProspectIds: prospects.map((p) => p.id),
       candidatesCount: 0,
       errorCount: 0,
-      summary: `Seed baseline — ${prospects.length} canonical prospects loaded (${prospects.filter((p) => !p.disqualified).length} active, ${prospects.filter((p) => p.disqualified).length} disqualified).`,
+      summary:`Seed baseline — ${prospects.length} canonical prospects loaded (${prospects.filter((p) => !p.disqualified).length} active, ${prospects.filter((p) => p.disqualified).length} disqualified).`,
     },
   ];
   notifyCanonicalStoreChange();
@@ -122,7 +122,7 @@ import {
   getCanonicalStoreVersion,
   notifyCanonicalStoreChange,
   subscribeCanonicalStore,
-} from '@/lib/domain/canonicalSignal';
+} from'@/lib/domain/canonicalSignal';
 
 /**
  * Re-exported so every existing import path keeps working. NOTE: these are
@@ -235,7 +235,7 @@ export function applyRunResult(
     );
   }
   for (const s of snap) {
-    mirror(DOMAIN_TABLES.snapshots, `${s.brandId}-${s.snapshotDate}`, () =>
+    mirror(DOMAIN_TABLES.snapshots,`${s.brandId}-${s.snapshotDate}`, () =>
       getDomainRepository().persistSnapshot(s, MERCENTA_OPS_TENANT)
     );
   notifyCanonicalStoreChange();
@@ -282,9 +282,9 @@ export async function hydrateProspectStoreFromPersistence(
       changeIds.add(c.id);
     }
   }
-  const snapKeys = new Set(snapshots.map((s) => `${s.brandId}-${s.snapshotDate}`));
+  const snapKeys = new Set(snapshots.map((s) =>`${s.brandId}-${s.snapshotDate}`));
   for (const s of h.snapshots) {
-    const k = `${s.brandId}-${s.snapshotDate}`;
+    const k =`${s.brandId}-${s.snapshotDate}`;
     if (!snapKeys.has(k)) {
       snapshots = [...snapshots, s];
       snapKeys.add(k);

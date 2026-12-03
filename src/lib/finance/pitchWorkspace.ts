@@ -29,24 +29,24 @@ import {
   type PitchProducer,
   type PitchSection,
   type PitchSectionKind,
-} from '@/config/pitchWorkspace';
+} from'@/config/pitchWorkspace';
 
 export type PitchRefusal =
-  | 'PITCH_SECTION_UNKNOWN'
-  | 'PITCH_FINANCIAL_REQUIRES_DETERMINISTIC_SOURCE'
-  | 'PITCH_AI_MAY_ONLY_DRAFT_NARRATIVE'
-  | 'PITCH_REQUIRES_ALL_REQUIRED_SECTIONS';
+  |'PITCH_SECTION_UNKNOWN'
+  |'PITCH_FINANCIAL_REQUIRES_DETERMINISTIC_SOURCE'
+  |'PITCH_AI_MAY_ONLY_DRAFT_NARRATIVE'
+  |'PITCH_REQUIRES_ALL_REQUIRED_SECTIONS';
 
 /** A human label for each section kind — quoted by a surface or a gate. */
 export const PITCH_SECTION_KIND_LABELS: Record<PitchSectionKind, string> = {
-  deterministic_financial: 'Deterministic (canonical owner)',
-  narrative: 'Narrative',
-  reference: 'Reference',
-  activity: 'Activity (real records)',
+  deterministic_financial:'Deterministic (canonical owner)',
+  narrative:'Narrative',
+  reference:'Reference',
+  activity:'Activity (real records)',
 };
 
 export function isPitchSection(value: string | null | undefined): value is string {
-  return typeof value === 'string' && PITCH_SECTION_IDS.includes(value);
+  return typeof value ==='string' && PITCH_SECTION_IDS.includes(value);
 }
 
 /** The declared section, or null (refused) for an unknown id — fail closed. */
@@ -80,28 +80,28 @@ export function evaluatePitchContribution(
       section: null,
       producer,
       allowed: false,
-      refusal: 'PITCH_SECTION_UNKNOWN',
-      reason: 'That is not a declared workspace section, so it is refused rather than guessed.',
+      refusal:'PITCH_SECTION_UNKNOWN',
+      reason:'That is not a declared workspace section, so it is refused rather than guessed.',
     };
   }
-  if (section.kind === 'deterministic_financial' && producer !== 'canonical_owner') {
+  if (section.kind ==='deterministic_financial' && producer !=='canonical_owner') {
     return {
       sectionId,
       section,
       producer,
       allowed: false,
-      refusal: 'PITCH_FINANCIAL_REQUIRES_DETERMINISTIC_SOURCE',
-      reason: `“${section.label}” carries figures, so it must be produced by its deterministic canonical owner (${section.sourceOwner}) — never by AI.`,
+      refusal:'PITCH_FINANCIAL_REQUIRES_DETERMINISTIC_SOURCE',
+      reason:`“${section.label}” carries figures, so it must be produced by its deterministic canonical owner (${section.sourceOwner}) — never by AI.`,
     };
   }
-  if (producer === 'ai' && section.kind !== 'narrative') {
+  if (producer ==='ai' && section.kind !=='narrative') {
     return {
       sectionId,
       section,
       producer,
       allowed: false,
-      refusal: 'PITCH_AI_MAY_ONLY_DRAFT_NARRATIVE',
-      reason: `AI may draft only narrative sections — “${section.label}” is ${section.kind}.`,
+      refusal:'PITCH_AI_MAY_ONLY_DRAFT_NARRATIVE',
+      reason:`AI may draft only narrative sections — “${section.label}” is ${section.kind}.`,
     };
   }
   return {
@@ -110,7 +110,7 @@ export function evaluatePitchContribution(
     producer,
     allowed: true,
     refusal: null,
-    reason: `Allowed: “${section.label}” produced by ${producer}.`,
+    reason:`Allowed: “${section.label}” produced by ${producer}.`,
   };
 }
 
@@ -142,8 +142,8 @@ export function evaluatePitchReadiness(
       missingRequired,
       requiredCount: REQUIRED_PITCH_SECTION_IDS.length,
       ready: false,
-      refusal: 'PITCH_REQUIRES_ALL_REQUIRED_SECTIONS',
-      reason: `A complete pitch is not ready while a required section is missing: ${missingRequired.join(', ')}.`,
+      refusal:'PITCH_REQUIRES_ALL_REQUIRED_SECTIONS',
+      reason:`A complete pitch is not ready while a required section is missing: ${missingRequired.join(',')}.`,
     };
   }
   return {
@@ -153,8 +153,8 @@ export function evaluatePitchReadiness(
     ready,
     refusal: null,
     reason: ready
-      ? 'Every required section is present.'
-      : `${missingRequired.length} required section(s) still missing.`,
+      ?'Every required section is present.'
+      :`${missingRequired.length} required section(s) still missing.`,
   };
 }
 
@@ -210,8 +210,8 @@ export function buildPitchWorkspaceSummary(): PitchWorkspaceSummary {
     sections,
     sectionCount: sections.length,
     requiredCount: REQUIRED_PITCH_SECTION_IDS.length,
-    financialCount: sections.filter((s) => s.kind === 'deterministic_financial').length,
-    narrativeCount: sections.filter((s) => s.kind === 'narrative').length,
+    financialCount: sections.filter((s) => s.kind ==='deterministic_financial').length,
+    narrativeCount: sections.filter((s) => s.kind ==='narrative').length,
     aiDraftableCount: sections.filter((s) => s.aiMayDraft).length,
     demo,
     demoPresentCount: demoPresent.length,

@@ -107,7 +107,7 @@ export function BrandOverviewView(props: BrandOverviewViewProps) {
       key: 'poNumber',
       header: 'Purchase order',
       mobilePrimary: true,
-      render: (c) => <span className="font-mono font-medium text-zinc-950">{c.poNumber}</span>,
+      render: (c) => <span className="font-sans tabular-nums font-medium text-zinc-950">{c.poNumber}</span>,
     },
     {
       key: 'poValue',
@@ -138,7 +138,7 @@ export function BrandOverviewView(props: BrandOverviewViewProps) {
       header: 'Accrued',
       align: 'right',
       hideOnMobile: true,
-      render: (c) => <span className="font-mono text-[12px] text-zinc-600">{c.createdAt.slice(0, 10)}</span>,
+      render: (c) => <span className="font-sans tabular-nums text-[12px] text-zinc-600">{c.createdAt.slice(0, 10)}</span>,
     },
   ];
 
@@ -162,7 +162,7 @@ export function BrandOverviewView(props: BrandOverviewViewProps) {
             <button
               type="button"
               onClick={() => onNavigate('purchase_orders')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-[#C2410C] text-white text-[12px] font-medium hover:bg-[#9A3412]"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#FF6A00] text-white text-[12px] font-medium hover:bg-[#E55F00]"
             >
               Purchase Orders
               <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -170,7 +170,7 @@ export function BrandOverviewView(props: BrandOverviewViewProps) {
             <button
               type="button"
               onClick={() => onNavigate('work')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
             >
               Tasks & Deadlines
             </button>
@@ -215,7 +215,7 @@ export function BrandOverviewView(props: BrandOverviewViewProps) {
                   <button
                     type="button"
                     onClick={() => onNavigate('purchase_orders')}
-                    className="text-[12px] font-medium text-[#C2410C] hover:underline"
+                    className="text-[12px] font-medium text-[#FF6A00] hover:underline"
                   >
                     Open full PO queue
                   </button>
@@ -231,16 +231,16 @@ export function BrandOverviewView(props: BrandOverviewViewProps) {
                           <button
                             type="button"
                             onClick={() => onNavigate('purchase_orders', po.poNumber)}
-                            className="font-mono text-[14px] font-medium text-zinc-950 hover:text-[#C2410C]"
+                            className="font-sans tabular-nums text-[14px] font-medium text-zinc-950 hover:text-[#FF6A00]"
                           >
                             {po.poNumber}
                           </button>
-                          <div className="text-[12px] text-zinc-500 font-mono">
+                          <div className="text-[12px] text-zinc-500 font-sans tabular-nums">
                             {po.orderDateLabel} · {po.unitCount} units
                           </div>
                         </div>
                         <div className="text-right shrink-0 space-y-0.5">
-                          <div className="font-mono text-[14px] tabular-nums font-medium text-zinc-950">
+                          <div className="font-sans tabular-nums text-[14px] font-medium text-zinc-950">
                             {formatGbp(po.poValue)}
                           </div>
                           <InlineStatus label={po.statusLabel} tone={po.statusTone} />
@@ -257,7 +257,7 @@ export function BrandOverviewView(props: BrandOverviewViewProps) {
                   <button
                     type="button"
                     onClick={() => onNavigate('logistics')}
-                    className="text-[12px] font-medium text-[#C2410C] hover:underline"
+                    className="text-[12px] font-medium text-[#FF6A00] hover:underline"
                   >
                     Open Logistics Hub
                   </button>
@@ -273,7 +273,7 @@ export function BrandOverviewView(props: BrandOverviewViewProps) {
                           <button
                             type="button"
                             onClick={() => onNavigate('logistics', s.poNumber)}
-                            className="font-mono text-[14px] font-medium text-zinc-950 hover:text-[#C2410C]"
+                            className="font-sans tabular-nums text-[14px] font-medium text-zinc-950 hover:text-[#FF6A00]"
                           >
                             {s.reference} ({s.carrier})
                           </button>
@@ -314,7 +314,7 @@ export function BrandOverviewView(props: BrandOverviewViewProps) {
                   <button
                     type="button"
                     onClick={() => onNavigate('compliance')}
-                    className="text-[12px] font-medium text-[#C2410C] hover:underline"
+                    className="text-[12px] font-medium text-[#FF6A00] hover:underline"
                   >
                     Manage
                   </button>
@@ -336,7 +336,7 @@ export function BrandOverviewView(props: BrandOverviewViewProps) {
                   <button
                     type="button"
                     onClick={() => onNavigate('team')}
-                    className="text-[12px] font-medium text-[#C2410C] hover:underline"
+                    className="text-[12px] font-medium text-[#FF6A00] hover:underline"
                   >
                     Inbox
                   </button>

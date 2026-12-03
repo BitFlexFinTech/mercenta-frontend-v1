@@ -26,7 +26,7 @@
  * module (see `src/config/commercial.ts` + `src/config/vat.ts`).
  */
 
-export type CommercialModel = 'commission_agent' | 'buy_resell';
+export type CommercialModel ='commission_agent' |'buy_resell';
 
 export interface CommercialModelDefinition {
   id: CommercialModel;
@@ -42,8 +42,8 @@ export interface CommercialModelDefinition {
 
 export const COMMERCIAL_MODELS: Record<CommercialModel, CommercialModelDefinition> = {
   commission_agent: {
-    id: 'commission_agent',
-    label: 'Model A — Commission / agent-style',
+    id:'commission_agent',
+    label:'Model A — Commission / agent-style',
     summary:
       'The retail channel pays Mercenta. Mercenta retains an agreed commission; the remainder is the brand’s economic amount.',
     // Mercenta is the vendor of record, so the retail PO remains the external
@@ -55,8 +55,8 @@ export const COMMERCIAL_MODELS: Record<CommercialModel, CommercialModelDefinitio
     ],
   },
   buy_resell: {
-    id: 'buy_resell',
-    label: 'Model B — Buy / resell / distribution',
+    id:'buy_resell',
+    label:'Model B — Buy / resell / distribution',
     summary:
       'Mercenta acquires the goods from the brand and resells them into the retail channel. Mercenta’s gross commercial spread is retail-channel revenue minus the brand acquisition cost.',
     issuesMercentaBrandOrder: true,
@@ -86,10 +86,10 @@ export const RETAIL_CHANNEL_COMPLIANCE_IS_MODEL_INDEPENDENT = true;
  * relationship; a brand with no selection recorded is reported as
  * `not_selected` rather than being silently assumed (§3 fails closed).
  */
-export type CommercialModelSelection = CommercialModel | 'not_selected';
+export type CommercialModelSelection = CommercialModel |'not_selected';
 
 export function isCommercialModel(value: string | null | undefined): value is CommercialModel {
-  return value === 'commission_agent' || value === 'buy_resell';
+  return value ==='commission_agent' || value ==='buy_resell';
 }
 
 export interface ResolvedCommercialModel {
@@ -112,9 +112,9 @@ export function resolveCommercialModel(
     return { model: recorded, selected: true, illustrativeFallback: recorded };
   }
   return {
-    model: 'not_selected',
+    model:'not_selected',
     selected: false,
-    illustrativeFallback: 'commission_agent',
+    illustrativeFallback:'commission_agent',
   };
 }
 
@@ -134,7 +134,7 @@ export const COMMERCIAL_MODEL_SELECTION_IS_MANDATORY = true;
 export const COMMERCIAL_MODEL_CHANGEABLE_BY: readonly string[] = ['Super Admin'];
 
 /** The operator-facing name of the fail-closed unselected state. */
-export const COMMERCIAL_MODEL_NOT_SELECTED_LABEL = 'Not selected — commercial relationship required';
+export const COMMERCIAL_MODEL_NOT_SELECTED_LABEL ='Not selected — commercial relationship required';
 
 /** §4/§19 — the DEMO/illustrative Model A commission rate (20%). */
 export const DEMO_COMMISSION_RATE_PCT = 20;
@@ -149,12 +149,12 @@ export const DEMO_ACQUISITION_SHARE_PCT = 75;
  */
 export function checkCommercialModelSelection(
   recorded: string | null | undefined
-): { ok: true; model: CommercialModel; reason: string } | { ok: false; model: 'not_selected'; reason: string } {
+): { ok: true; model: CommercialModel; reason: string } | { ok: false; model:'not_selected'; reason: string } {
   const resolved = resolveCommercialModel(recorded);
   if (!resolved.selected || !isCommercialModel(resolved.model)) {
     return {
       ok: false,
-      model: 'not_selected',
+      model:'not_selected',
       reason:
         'No commercial relationship has been recorded for this brand. Choose Model A (commission/agent-style) or Model B (buy/resell/distribution) before continuing — the platform never assumes one.',
     };
@@ -162,7 +162,7 @@ export function checkCommercialModelSelection(
   return {
     ok: true,
     model: resolved.model,
-    reason: `Commercial relationship recorded: ${COMMERCIAL_MODELS[resolved.model].label}.`,
+    reason:`Commercial relationship recorded: ${COMMERCIAL_MODELS[resolved.model].label}.`,
   };
 }
 

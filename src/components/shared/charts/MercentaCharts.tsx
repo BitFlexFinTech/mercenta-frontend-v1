@@ -16,10 +16,10 @@
  * never rely on colour alone, and are plain SVG (no chart-library chrome).
  * Everything is reduced-motion safe (src/index.css collapses the animations).
  */
-import { useId, useMemo, useState } from 'react';
-import { useTheme } from '@/context/ThemeContext';
-import { THEMES } from '@/config/themes';
-import { cn } from '@/utils/cn';
+import { useId, useMemo, useState } from'react';
+import { useTheme } from'@/context/ThemeContext';
+import { THEMES } from'@/config/themes';
+import { cn } from'@/utils/cn';
 
 
 /* ── helpers ─────────────────────────────────────────────────────────── */
@@ -45,7 +45,7 @@ function niceTicks(max: number, count = 4): number[] {
  * `data-chart-lines` already does with `${meta.strokeWidth}px`.
  */
 function svgNum(v: number): string {
-  return `${Math.round(v * 100) / 100}`;
+  return`${Math.round(v * 100) / 100}`;
 }
 
 /* ── LINE CHART ──────────────────────────────────────────────────────── */
@@ -68,13 +68,13 @@ export interface MercentaLineChartProps {
 export function MercentaLineChart({
   series,
   height = 180,
-  yFormat = (v) => `${v}`,
+  yFormat = (v) =>`${v}`,
   xFormat = (v) => v,
   ariaLabel,
 }: MercentaLineChartProps) {
   const { theme } = useTheme();
   const meta = THEMES[theme].chart;
-  const gradId = useId().replace(/[:]/g, '');
+  const gradId = useId().replace(/[:]/g,'');
   /**
    * §UI/UX Wave 2 — interaction state. `hover` holds the point index the
    * pointer/keyboard is on; the guide line + tooltip are then drawn in SVG so
@@ -102,8 +102,8 @@ export function MercentaLineChart({
   const summary =
     ariaLabel ||
     series
-      .map((s) => `${s.name}: ${s.points.map((p) => `${p.label}=${p.value}`).join(', ')}`)
-      .join('; ');
+      .map((s) =>`${s.name}: ${s.points.map((p) =>`${p.label}=${p.value}`).join(',')}`)
+      .join(';');
 
   return (
     <svg
@@ -174,10 +174,10 @@ export function MercentaLineChart({
         const pts = s.points.map((p, i) => ({ x: toX(i), y: toY(p.value), p }));
         const areaPath =
           pts.length > 1
-            ? `M ${svgNum(pts[0].x)} ${svgNum(PAD.top + plotH)} ` +
-              pts.map((pt) => `L ${svgNum(pt.x)} ${svgNum(pt.y)}`).join(' ') +
-              ` L ${svgNum(pts[pts.length - 1].x)} ${svgNum(PAD.top + plotH)} Z`
-            : '';
+            ?`M ${svgNum(pts[0].x)} ${svgNum(PAD.top + plotH)}`+
+              pts.map((pt) =>`L ${svgNum(pt.x)} ${svgNum(pt.y)}`).join('') +
+              `L ${svgNum(pts[pts.length - 1].x)} ${svgNum(PAD.top + plotH)} Z`
+            :'';
         return (
           <g key={s.name} data-series={s.name}>
             {/* Area fill is decorative depth only — the line carries the data. */}
@@ -187,7 +187,7 @@ export function MercentaLineChart({
             {/* Draw-in progression: pathLength normalises the dash maths so the
                 line renders itself from left to right on mount. */}
             <polyline
-              points={pts.map((pt) => `${svgNum(pt.x)},${svgNum(pt.y)}`).join(' ')}
+              points={pts.map((pt) =>`${svgNum(pt.x)},${svgNum(pt.y)}`).join('')}
               fill="none"
               stroke={color}
               strokeWidth={meta.strokeWidth}
@@ -197,7 +197,7 @@ export function MercentaLineChart({
               pathLength={1000}
               strokeDasharray={1000}
               className="animate-chart-draw"
-              style={{ ['--mr-draw-length' as string]: '1000' }}
+              style={{ ['--mr-draw-length' as string]:'1000' }}
             />
             {pts.map((pt, i) => (
               <g key={i}>
@@ -229,11 +229,11 @@ export function MercentaLineChart({
                      an ACTIVATION that did not exist (hover/focus showed the
                      tooltip, but a click or Enter/Space did nothing). A click,
                      Enter or Space now reveals the point's value, so the control
-                     does what its role announces. `Enter` is the key SVG elements
-                     report for both Enter and NumpadEnter; Space is `' '`. */
+                     does what its role announces.`Enter`is the key SVG elements
+                     report for both Enter and NumpadEnter; Space is`''`. */
                   onClick={() => setHover(i)}
                   onKeyDown={(ev) => {
-                    if (ev.key === 'Enter' || ev.key === ' ') {
+                    if (ev.key ==='Enter' || ev.key ==='') {
                       ev.preventDefault();
                       setHover(i);
                     }
@@ -322,7 +322,7 @@ export function MercentaDoughnut({
   }, [segments, total]);
 
   const label =
-    ariaLabel || `Doughnut: ${segments.map((s) => `${s.label} ${s.value}`).join(', ')}`;
+    ariaLabel ||`Doughnut: ${segments.map((s) =>`${s.label} ${s.value}`).join(',')}`;
 
   return (
     <div data-chart-doughnut-wrap="true">
@@ -362,9 +362,9 @@ export function MercentaDoughnut({
               strokeDashoffset={`${-start * r}`}
               className="animate-chart-arc"
               style={{
-                ['--mr-arc-from' as string]: `${-start * r}`,
-                ['--mr-arc-to' as string]: `${-start * r}`,
-                transition: 'stroke-width var(--mr-motion-fast) var(--mr-ease-standard)',
+                ['--mr-arc-from' as string]:`${-start * r}`,
+                ['--mr-arc-to' as string]:`${-start * r}`,
+                transition:'stroke-width var(--mr-motion-fast) var(--mr-ease-standard)',
               }}
               tabIndex={0}
               onMouseEnter={() => setActive(s.label)}
@@ -402,7 +402,7 @@ export function MercentaDoughnut({
               <li key={s.label} className="flex items-center gap-2 text-ds-label">
                 <span
                   aria-hidden="true"
-                  className="h-2 w-2 flex-shrink-0 rounded-ds-sm"
+                  className="h-2 w-2 flex-shrink-0"
                   style={{ backgroundColor: color }}
                 />
                 <span className="min-w-0 flex-1 truncate text-strong">{s.label}</span>
@@ -467,7 +467,7 @@ export function MercentaSparkline({
     >
       <title>{ariaLabel}</title>
       <polyline
-        points={coords.map((c) => `${svgNum(c.x)},${svgNum(c.y)}`).join(' ')}
+        points={coords.map((c) =>`${svgNum(c.x)},${svgNum(c.y)}`).join('')}
         fill="none"
         stroke={color}
         strokeWidth={meta.strokeWidth}
@@ -476,7 +476,7 @@ export function MercentaSparkline({
         pathLength={1000}
         strokeDasharray={1000}
         className="animate-chart-draw"
-        style={{ ['--mr-draw-length' as string]: '1000' }}
+        style={{ ['--mr-draw-length' as string]:'1000' }}
       />
     </svg>
   );
@@ -497,7 +497,7 @@ export interface MercentaBar {
 export function MercentaBars({
   bars,
   height = 140,
-  valueFormat = (v) => `${v}`,
+  valueFormat = (v) =>`${v}`,
   ariaLabel,
   paletteIndex = 0,
 }: {
@@ -554,7 +554,7 @@ export function MercentaBars({
               fontSize="9"
               fill={meta.axis}
             >
-              {b.label.length > 8 ? `${b.label.slice(0, 7)}…` : b.label}
+              {b.label.length > 8 ?`${b.label.slice(0, 7)}…`: b.label}
             </text>
             <text
               x={x + barW / 2}

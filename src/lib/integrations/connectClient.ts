@@ -13,7 +13,7 @@
 
 export interface ServerConnectResult {
   ok: boolean;
-  mode?: 'real' | 'simulation' | string;
+  mode?:'real' |'simulation' | string;
   simulated?: boolean;
   secretRef?: string;
   httpStatus?: number;
@@ -28,16 +28,16 @@ type FetchLike = (url: string, init?: RequestInit) => Promise<Response>;
 /** `${supabaseUrl}/functions/v1/...`, or the same-origin proxy fallback. */
 export function functionsBase(): string {
   const supabaseUrl =
-    typeof import.meta !== 'undefined' && import.meta.env.VITE_SUPABASE_URL
-      ? (import.meta.env.VITE_SUPABASE_URL as string).replace(/\/$/, '')
-      : '';
-  return supabaseUrl ? `${supabaseUrl}/functions/v1` : '/api/functions/v1';
+    typeof import.meta !=='undefined' && import.meta.env.VITE_SUPABASE_URL
+      ? (import.meta.env.VITE_SUPABASE_URL as string).replace(/\/$/,'')
+      :'';
+  return supabaseUrl ?`${supabaseUrl}/functions/v1`:'/api/functions/v1';
 }
 
 function anonKey(): string {
-  return typeof import.meta !== 'undefined' && import.meta.env.VITE_SUPABASE_ANON_KEY
+  return typeof import.meta !=='undefined' && import.meta.env.VITE_SUPABASE_ANON_KEY
     ? (import.meta.env.VITE_SUPABASE_ANON_KEY as string)
-    : '';
+    :'';
 }
 
 async function postFunction(
@@ -48,22 +48,22 @@ async function postFunction(
 ): Promise<ServerConnectResult> {
   try {
     const res = await fetchImpl(`${functionsBase()}/${name}`, {
-      method: 'POST',
+      method:'POST',
       headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${accessToken ?? anonKey()}`,
+        'Content-Type':'application/json',
+        Authorization:`Bearer ${accessToken ?? anonKey()}`,
       },
       body: JSON.stringify(payload),
     });
     const data = (await res.json()) as ServerConnectResult;
-    if (typeof data?.ok !== 'boolean') throw new Error('unexpected response shape');
+    if (typeof data?.ok !=='boolean') throw new Error('unexpected response shape');
     return data;
   } catch (err) {
     return {
       ok: false,
-      code: 'CONNECT_SERVICE_UNAVAILABLE',
+      code:'CONNECT_SERVICE_UNAVAILABLE',
       error:
-        `The connect service (${name}) could not be reached, so NOTHING was verified or stored. ` +
+        `The connect service (${name}) could not be reached, so NOTHING was verified or stored.`+
         `Deploy the Supabase Edge Function first. (${err instanceof Error ? err.message : String(err)})`,
     };
   }

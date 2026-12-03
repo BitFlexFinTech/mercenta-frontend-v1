@@ -32,8 +32,8 @@ const QUALITATIVE_POSITION: Record<string, string> = {
   niche: 'Niche brand',
 };
 function qualitativePosition(p: { brandMaturity?: string }, selfBrand: boolean): string {
-  if (selfBrand) return 'Your brand';
-  const known = QUALITATIVE_POSITION[p.brandMaturity ?? ''];
+  if (selfBrand) return'Your brand';
+  const known = QUALITATIVE_POSITION[p.brandMaturity ??''];
   return known ?? 'Comparable brand';
 }
 
@@ -70,14 +70,14 @@ export function BrandIntelligence() {
      tiles open the existing detail (competitor list / product table / insights)
      and never expose an internal score or tier. */
   const [showAllCompetitors, setShowAllCompetitors] = useState(false);
-  const [detail, setDetail] = useState<'none' | 'competitors' | 'products' | 'insights'>('none');
+  const [detail, setDetail] = useState<'none' |'competitors' |'products' |'insights'>('none');
   const competitorRows = showAllCompetitors ? catData.sameCat : catData.sameCat.slice(0, 9);
 
   const metrics: MetricTileData[] = [
     {
       id: 'bi-category-size',
       label: 'Category Size',
-      value: `£${(totalEst / 1000).toFixed(0)}k/mo`,
+      value:`£${(totalEst / 1000).toFixed(0)}k/mo`,
       size: 'hero',
       tone: 'info',
       statusText: 'Estimated',
@@ -145,7 +145,7 @@ export function BrandIntelligence() {
               {catData.sameCat.length} in {brandCategory}
             </span>
             <span className="font-mono text-ds-label text-muted">
-              showing {competitorRows.length} competitor{competitorRows.length === 1 ? '' : 's'}
+              showing {competitorRows.length} competitor{competitorRows.length === 1 ?'' : 's'}
             </span>
           </>
         }
@@ -159,8 +159,8 @@ export function BrandIntelligence() {
                 data-testid={`bi-detail-${d}`}
                 className={
                   detail === d
-                    ? 'rounded-ds-md bg-accent-500 px-2.5 py-1 text-ds-label font-medium text-strong'
-                    : 'rounded-ds-md bg-tint px-2.5 py-1 text-ds-label font-medium text-muted hover:bg-tint hover:text-strong'
+                    ? ' bg-accent-500 px-2.5 py-1 text-ds-label font-medium text-strong'
+                    : ' bg-tint px-2.5 py-1 text-ds-label font-medium text-muted hover:bg-tint hover:text-strong'
                 }
               >
                 {d === 'none' ? 'Overview' : d === 'competitors' ? 'Competitors' : d === 'products' ? 'Your products' : 'Insights'}
@@ -175,7 +175,7 @@ export function BrandIntelligence() {
       {/* §BATCH 4 (2026-10-10) — REMOVED: the tenant-scoped relationship graph
           (`BrandRelationshipMap`). It was the same relationship builder as the
           Mercenta Brain, which the owner instructed us to remove completely.
-          Its absence is guarded by `scripts/validate-mercenta-brain.mjs`. */}
+          Its absence is guarded by`scripts/validate-mercenta-brain.mjs`. */}
 
       {(detail === 'none' || detail === 'competitors') && (
       <WorkspaceSection
@@ -190,7 +190,7 @@ export function BrandIntelligence() {
               data-testid="bi-toggle-competitors"
               className="text-ds-label text-accent-400 hover:text-accent-300"
             >
-              {showAllCompetitors ? 'Show fewer' : `Show all ${catData.sameCat.length}`}
+              {showAllCompetitors ? 'Show fewer' :`Show all ${catData.sameCat.length}`}
             </button>
           ) : undefined
         }
@@ -221,7 +221,7 @@ export function BrandIntelligence() {
           {productPerformance.length === 0 ? (
             <p className="text-xs text-faint">No catalogue products yet — add products to see estimated performance.</p>
           ) : (
-            <ul className="divide-y divide-hairline-06 rounded-ds-md border border-hairline bg-surface-raised">
+            <ul className="divide-y divide-hairline-06 border border-hairline bg-surface-raised">
               {productPerformance.map(({ product: p, analysis: a }) => (
                 <li key={p.sku} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3.5 py-2.5" data-testid={`bi-sku-${p.sku}`}>
                   <div className="min-w-0 flex-1">

@@ -150,7 +150,7 @@ function carrierLabel(carrier: string): string {
 
 function mapTone(tone: string) {
   if (tone === 'success') return 'success' as const;
-  if (tone === 'warning' || tone === 'brass') return 'warning' as const;
+  if (tone === 'warning' || tone === 'accent') return 'warning' as const;
   if (tone === 'danger') return 'danger' as const;
   if (tone === 'info') return 'info' as const;
   return 'neutral' as const;
@@ -373,9 +373,9 @@ export function BrandLogisticsView({
       render: (leg) => (
         <div className="space-y-0.5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono font-semibold text-zinc-950">{leg.reference}</span>
+            <span className="font-sans tabular-nums font-semibold text-zinc-950">{leg.reference}</span>
             {leg.poNumber && (
-              <span className="font-mono text-[12px] text-zinc-500">{leg.poNumber}</span>
+              <span className="font-sans tabular-nums text-[12px] text-zinc-500">{leg.poNumber}</span>
             )}
           </div>
           <div className="text-[12px] text-zinc-600 truncate max-w-[260px]">{leg.title}</div>
@@ -429,7 +429,7 @@ export function BrandLogisticsView({
       align: 'right',
       hideOnMobile: true,
       render: (leg) => (
-        <div className="font-mono text-right">
+        <div className="font-sans tabular-nums text-right">
           <div className="text-zinc-950 font-semibold">£{leg.value.toLocaleString('en-GB')}</div>
           <div className="text-[11px] text-zinc-500">{leg.cbm} CBM</div>
         </div>
@@ -444,7 +444,7 @@ export function BrandLogisticsView({
             type="button"
             data-testid={`logistics-waybill-${leg.id}`}
             onClick={() => setWaybillId(leg.id)}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-zinc-200 bg-white text-[12px] font-medium text-zinc-800 hover:bg-zinc-50"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-zinc-200 bg-white text-[12px] font-medium text-zinc-800 hover:bg-zinc-50"
           >
             <Printer className="w-3 h-3" aria-hidden="true" />
             Waybill
@@ -453,7 +453,7 @@ export function BrandLogisticsView({
             type="button"
             data-testid={`logistics-labels-${leg.id}`}
             onClick={() => setLabelsId(leg.id)}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-zinc-200 bg-white text-[12px] font-medium text-zinc-800 hover:bg-zinc-50"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-zinc-200 bg-white text-[12px] font-medium text-zinc-800 hover:bg-zinc-50"
           >
             <Barcode className="w-3 h-3" aria-hidden="true" />
             Labels
@@ -462,7 +462,7 @@ export function BrandLogisticsView({
             type="button"
             data-testid={`logistics-track-${leg.id}`}
             onClick={() => setTrackingId(leg.id)}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-zinc-200 bg-white text-[12px] font-medium text-zinc-800 hover:bg-zinc-50"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-zinc-200 bg-white text-[12px] font-medium text-zinc-800 hover:bg-zinc-50"
           >
             <Truck className="w-3 h-3" aria-hidden="true" />
             Track
@@ -558,7 +558,7 @@ export function BrandLogisticsView({
             />
             <span aria-hidden="true">·</span>
             <span data-testid="logistics-scope-count">
-              <strong className="font-mono text-zinc-950">{model.legs.length}</strong> in scope
+              <strong className="font-sans tabular-nums text-zinc-950">{model.legs.length}</strong> in scope
             </span>
           </>
         }
@@ -568,7 +568,7 @@ export function BrandLogisticsView({
               <button
                 type="button"
                 onClick={() => setAsnDrawerOpen(true)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-[#C2410C] text-white text-[12px] font-medium hover:bg-[#9A3412] whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#FF6A00] text-white text-[12px] font-medium hover:bg-[#E55F00] whitespace-nowrap"
               >
                 <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                 Create ASN consignment
@@ -577,7 +577,7 @@ export function BrandLogisticsView({
             <button
               type="button"
               onClick={onRetry}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50 whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50 whitespace-nowrap"
             >
               <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
               Refresh feed
@@ -589,7 +589,7 @@ export function BrandLogisticsView({
       {asnNotice && (
         <div
           role="status"
-          className="border border-emerald-200 bg-emerald-50/70 rounded-md px-4 py-3 text-[14px] text-zinc-900 flex items-center justify-between gap-3"
+          className="rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-[14px] text-zinc-900 flex items-center justify-between gap-3"
         >
           <span>{asnNotice}</span>
           <button
@@ -609,7 +609,7 @@ export function BrandLogisticsView({
       {/* Insight drill-down panel when On-time delivery or ETA coverage is clicked */}
       {insight && (
         <div
-          className="border border-zinc-200 bg-white rounded-md p-4 space-y-3"
+          className="rounded-xl border border-zinc-200 bg-white p-4 space-y-3"
           data-testid={`logistics-insight-${insight}`}
         >
           <div className="flex items-center justify-between border-b border-zinc-200 pb-2.5">
@@ -620,7 +620,7 @@ export function BrandLogisticsView({
               type="button"
               onClick={() => setInsight(null)}
               aria-label="Close insight detail"
-              className="p-1 rounded text-zinc-500 hover:text-zinc-900"
+              className="p-1 rounded-lg text-zinc-500 hover:text-zinc-900"
             >
               <X className="w-4 h-4" />
             </button>
@@ -641,9 +641,9 @@ export function BrandLogisticsView({
                     value: `${performance.verifiedDelivered} of ${performance.delivered}`,
                   },
                 ].map((item) => (
-                  <div key={item.label} className="border border-zinc-200 rounded px-3 py-2 bg-zinc-50/40">
+                  <div key={item.label} className="rounded-lg border border-zinc-200 px-3 py-2 bg-zinc-50/40">
                     <div className="text-[11px] uppercase tracking-[0.06em] text-zinc-500">{item.label}</div>
-                    <div className="mt-0.5 font-mono text-[14px] font-semibold text-zinc-950">
+                    <div className="mt-0.5 font-sans tabular-nums text-[14px] font-semibold text-zinc-950">
                       {item.value}
                     </div>
                   </div>
@@ -676,7 +676,7 @@ export function BrandLogisticsView({
                         className="py-2 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[12px]"
                         data-testid={`eta-basis-${row.reference}`}
                       >
-                        <span className="font-mono font-semibold text-zinc-950">{row.reference}</span>
+                        <span className="font-sans tabular-nums font-semibold text-zinc-950">{row.reference}</span>
                         <span className="font-medium text-zinc-800">{pres.label}</span>
                         <span className="text-zinc-600">{pres.detail}</span>
                         {isEtaAtRisk(
@@ -703,7 +703,7 @@ export function BrandLogisticsView({
       )}
 
       {/* Shipping Documents Download Queue */}
-      <section className="border border-zinc-200 bg-white rounded-md p-5 space-y-3">
+      <section className="rounded-xl border border-zinc-200 bg-white p-5 space-y-3">
         <div>
           <h2 className="text-[16px] font-semibold text-zinc-950">Shipping documents</h2>
           <p className="text-[12px] text-zinc-600">
@@ -728,14 +728,14 @@ export function BrandLogisticsView({
             placeholder="Search reference, PO, origin…"
             aria-label="Search consignments"
             data-testid="logistics-search"
-            className="pl-9 pr-3 py-1.5 text-[14px] border border-zinc-300 rounded-md bg-white text-zinc-950 w-64 focus:outline-2 focus:outline-[#C2410C]"
+            className="pl-9 pr-3 py-1.5 rounded-lg text-[14px] border border-zinc-300 bg-white text-zinc-950 w-64 focus:outline-2 focus:outline-[#FF6A00]"
           />
         </div>
         <select
           value={truthFilter}
           onChange={(e) => setTruthFilter(e.target.value)}
           aria-label="Filter by travel evidence"
-          className="px-3 py-1.5 text-[14px] border border-zinc-300 rounded-md bg-white text-zinc-950"
+          className="px-3 py-1.5 rounded-lg text-[14px] border border-zinc-300 bg-white text-zinc-950"
         >
           <option value="all">Evidence: all</option>
           <option value="live_verified">
@@ -752,7 +752,7 @@ export function BrandLogisticsView({
           value={laneFilter}
           onChange={(e) => setLaneFilter(e.target.value)}
           aria-label="Filter by lane"
-          className="px-3 py-1.5 text-[14px] border border-zinc-300 rounded-md bg-white text-zinc-950"
+          className="px-3 py-1.5 rounded-lg text-[14px] border border-zinc-300 bg-white text-zinc-950"
         >
           <option value="all">Lane: all</option>
           <option value="international">International origin</option>
@@ -763,7 +763,7 @@ export function BrandLogisticsView({
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
           aria-label="Filter by status"
-          className="px-3 py-1.5 text-[14px] border border-zinc-300 rounded-md bg-white text-zinc-950"
+          className="px-3 py-1.5 rounded-lg text-[14px] border border-zinc-300 bg-white text-zinc-950"
         >
           <option value="all">Status: all</option>
           {statusOptions.map((s) => (
@@ -781,7 +781,7 @@ export function BrandLogisticsView({
               setLaneFilter('all');
               setStatusFilter('all');
             }}
-            className="px-3 py-1.5 rounded-md border border-zinc-200 bg-white text-[12px] font-medium text-zinc-700 hover:bg-zinc-50"
+            className="px-3 py-1.5 rounded-lg border border-zinc-200 bg-white text-[12px] font-medium text-zinc-700 hover:bg-zinc-50"
           >
             Clear filters
           </button>
@@ -822,7 +822,7 @@ export function BrandLogisticsView({
 
         {/* Context Rail: Eligibility + Carrier Providers */}
         <aside className="space-y-4">
-          <div className="border border-zinc-200 bg-white rounded-md p-4 space-y-3">
+          <div className="rounded-xl border border-zinc-200 bg-white p-4 space-y-3">
             <h2 className="text-[14px] font-semibold text-zinc-950">How carriage is arranged</h2>
             <div className="space-y-1">
               <div className="text-[12px] font-medium text-indigo-900">
@@ -833,7 +833,7 @@ export function BrandLogisticsView({
               </p>
             </div>
             <div className="space-y-1">
-              <div className="text-[12px] font-medium text-[#C2410C]">
+              <div className="text-[12px] font-medium text-[#FF6A00]">
                 Freight Prepaid — Mercenta-arranged
               </div>
               <p className="text-[12px] text-zinc-600">
@@ -852,7 +852,7 @@ export function BrandLogisticsView({
               {eligibility.permitted.length > 0 && (
                 <div className="text-[12px] text-zinc-900" data-testid="carrier-eligibility-permitted">
                   Permitted:{' '}
-                  <span className="font-mono">
+                  <span className="font-sans">
                     {eligibility.permitted
                       .map((c) => `${carrierLabel(c)} (${providerModeFor(providerModes, c)})`)
                       .join(', ')}
@@ -862,7 +862,7 @@ export function BrandLogisticsView({
               {eligibility.overrideCandidates.length > 0 && (
                 <div className="text-[12px] text-zinc-600" data-testid="carrier-eligibility-override">
                   Override only:{' '}
-                  <span className="font-mono">
+                  <span className="font-sans">
                     {eligibility.overrideCandidates.map((c) => carrierLabel(c)).join(', ')}
                   </span>
                 </div>
@@ -871,7 +871,7 @@ export function BrandLogisticsView({
                 <ul className="space-y-0.5 text-[12px] text-zinc-500" data-testid="carrier-eligibility-blocked">
                   {eligibility.blocked.map((entry) => (
                     <li key={entry.carrier}>
-                      <span className="font-mono">{entry.carrier}</span> refused — {entry.reason}
+                      <span className="font-sans font-medium">{entry.carrier}</span> refused — {entry.reason}
                       {!isCarrierOperational(providerModeFor(providerModes, entry.carrier)) && (
                         <span> ({providerModeFor(providerModes, entry.carrier)})</span>
                       )}
@@ -887,7 +887,7 @@ export function BrandLogisticsView({
             </div>
           </div>
 
-          <div className="border border-zinc-200 bg-white rounded-md p-4 space-y-2" data-testid="brand-carrier-providers">
+          <div className="rounded-xl border border-zinc-200 bg-white p-4 space-y-2" data-testid="brand-carrier-providers">
             <h2 className="text-[14px] font-semibold text-zinc-950">Carrier providers</h2>
             {providerConfigsSlot}
           </div>
@@ -907,7 +907,7 @@ export function BrandLogisticsView({
               <button
                 type="button"
                 onClick={() => setWaybillId(selectedLeg.id)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
               >
                 <Printer className="w-3.5 h-3.5" aria-hidden="true" />
                 Waybill
@@ -915,7 +915,7 @@ export function BrandLogisticsView({
               <button
                 type="button"
                 onClick={() => setLabelsId(selectedLeg.id)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
               >
                 <Barcode className="w-3.5 h-3.5" aria-hidden="true" />
                 Labels
@@ -923,7 +923,7 @@ export function BrandLogisticsView({
               <button
                 type="button"
                 onClick={() => setTrackingId(selectedLeg.id)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#C2410C] text-white text-[12px] font-medium hover:bg-[#9A3412]"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FF6A00] text-white text-[12px] font-medium hover:bg-[#E55F00]"
               >
                 <Truck className="w-3.5 h-3.5" aria-hidden="true" />
                 Track timeline
@@ -954,7 +954,7 @@ export function BrandLogisticsView({
               )}
             </div>
 
-            <dl className="grid grid-cols-2 gap-3 text-[12px] border border-zinc-200 rounded-md p-3">
+            <dl className="grid grid-cols-2 gap-3 text-[12px] rounded-xl border border-zinc-200 p-3">
               <div>
                 <dt className="text-zinc-500">Stage</dt>
                 <dd className="font-medium text-zinc-950">
@@ -963,7 +963,7 @@ export function BrandLogisticsView({
               </div>
               <div>
                 <dt className="text-zinc-500">PO Reference</dt>
-                <dd className="font-mono font-medium text-zinc-950">{selectedLeg.poNumber || '—'}</dd>
+                <dd className="font-sans tabular-nums font-medium text-zinc-950">{selectedLeg.poNumber || '—'}</dd>
               </div>
               <div>
                 <dt className="text-zinc-500">Carrier</dt>
@@ -971,26 +971,26 @@ export function BrandLogisticsView({
               </div>
               <div>
                 <dt className="text-zinc-500">Value / Volume</dt>
-                <dd className="font-mono font-medium text-zinc-950">
+                <dd className="font-sans tabular-nums font-medium text-zinc-950">
                   £{selectedLeg.value.toLocaleString('en-GB')} · {selectedLeg.cbm} CBM
                 </dd>
               </div>
               <div>
                 <dt className="text-zinc-500">Declared Origin</dt>
-                <dd className="font-mono text-zinc-900">{selectedLeg.origin.raw || '—'}</dd>
+                <dd className="font-sans text-zinc-900">{selectedLeg.origin.raw || '—'}</dd>
               </div>
               <div>
                 <dt className="text-zinc-500">Declared Destination</dt>
-                <dd className="font-mono text-zinc-900">{selectedLeg.destination.raw || '—'}</dd>
+                <dd className="font-sans text-zinc-900">{selectedLeg.destination.raw || '—'}</dd>
               </div>
             </dl>
 
             {/* ETA & Appointment */}
-            <div className="border border-zinc-200 rounded-md p-3 space-y-1.5 text-[12px]">
+            <div className="rounded-xl border border-zinc-200 p-3 space-y-1.5 text-[12px]">
               <div className="flex items-baseline justify-between gap-2">
                 <span className="text-zinc-500 uppercase tracking-[0.06em] text-[11px]">ETA Projection</span>
                 <span
-                  className="font-mono font-semibold text-zinc-950"
+                  className="font-sans tabular-nums font-semibold text-zinc-950"
                   data-testid="logistics-eta-value"
                   data-eta-basis={selectedRow.eta?.basis ?? 'none'}
                 >
@@ -1023,7 +1023,7 @@ export function BrandLogisticsView({
             </div>
 
             {/* Evidence Explanation */}
-            <div className="border border-zinc-200 bg-zinc-50/70 rounded-md p-3 space-y-1 text-[12px]">
+            <div className="rounded-xl border border-zinc-200 bg-zinc-50/70 p-3 space-y-1 text-[12px]">
               <div className="font-semibold text-zinc-900 flex items-center gap-1.5">
                 <Info className="w-3.5 h-3.5" aria-hidden="true" />
                 Why this leg is {OPERATIONAL_TRUTH[selectedLeg.truth].short}
@@ -1037,7 +1037,7 @@ export function BrandLogisticsView({
             </div>
 
             {/* Freight Term & Carriage Responsibility */}
-            <div className="border border-zinc-200 rounded-md p-3 space-y-1.5 text-[12px]">
+            <div className="rounded-xl border border-zinc-200 p-3 space-y-1.5 text-[12px]">
               <div className="text-[11px] uppercase tracking-[0.06em] text-zinc-500">
                 Carriage responsibility
               </div>
@@ -1047,7 +1047,7 @@ export function BrandLogisticsView({
                     className={`font-semibold ${
                       freightSemantics(selectedLeg.freightTerm)!.channelArranged
                         ? 'text-indigo-900'
-                        : 'text-[#C2410C]'
+                        : 'text-[#FF6A00]'
                     }`}
                   >
                     {selectedLeg.freightTerm === 'collect'
@@ -1066,7 +1066,7 @@ export function BrandLogisticsView({
               {selectedLeg.expectedCarrier && (
                 <p className="text-zinc-600">
                   Lane rule expects{' '}
-                  <span className="font-mono font-medium">{carrierLabel(selectedLeg.expectedCarrier)}</span>.
+                  <span className="font-sans font-medium">{carrierLabel(selectedLeg.expectedCarrier)}</span>.
                 </p>
               )}
               {selectedLeg.channelArranged && (
@@ -1078,7 +1078,7 @@ export function BrandLogisticsView({
             </div>
 
             {/* Documents for this PO */}
-            <div className="border border-zinc-200 rounded-md p-3 space-y-2">
+            <div className="rounded-xl border border-zinc-200 p-3 space-y-2">
               <h3 className="text-[14px] font-semibold text-zinc-950">Documents for this PO</h3>
               {renderDocumentPackSlot(selectedLeg, selectedRow, (kind, sId) => {
                 if (kind === 'carrier_label') setLabelsId(sId);
@@ -1133,7 +1133,7 @@ export function BrandLogisticsView({
             <select
               value={asnPoId}
               onChange={(e) => setAsnPoId(e.target.value)}
-              className="w-full px-3 py-2 text-[14px] border border-zinc-300 rounded-md bg-white text-zinc-950"
+              className="w-full px-3 py-2 text-[14px] rounded-lg border border-zinc-300 bg-white text-zinc-950"
             >
               {acceptedUnshippedPos.map((po) => (
                 <option key={po.id} value={po.id}>
@@ -1158,20 +1158,20 @@ export function BrandLogisticsView({
                       type="date"
                       value={asnShipDate}
                       onChange={(e) => setAsnShipDate(e.target.value)}
-                      className="w-full px-3 py-2 text-[14px] border border-zinc-300 rounded-md bg-white"
+                      className="w-full px-3 py-2 text-[14px] rounded-lg border border-zinc-300 bg-white"
                     />
                   </div>
                   <div>
                     <label className="block text-[12px] font-medium text-zinc-700 mb-1">
                       Assigned carrier (rule)
                     </label>
-                    <div className="px-3 py-2 text-[14px] border border-zinc-200 rounded-md bg-zinc-50 text-zinc-800">
+                    <div className="px-3 py-2 text-[14px] rounded-lg border border-zinc-200 bg-zinc-50 text-zinc-800">
                       {carrierLabel(po.defaultCarrier)}
                     </div>
                   </div>
                 </div>
                 {requiresLot && (
-                  <div className="grid grid-cols-2 gap-3 border border-amber-200 bg-amber-50/50 rounded-md p-3">
+                  <div className="grid grid-cols-2 gap-3 rounded-xl border border-amber-200 bg-amber-50/50 p-3">
                     <div>
                       <label className="block text-[12px] font-medium text-zinc-800 mb-1">
                         Lot number (required)
@@ -1181,7 +1181,7 @@ export function BrandLogisticsView({
                         value={asnLotNumber}
                         onChange={(e) => setAsnLotNumber(e.target.value)}
                         placeholder="e.g. LOT-2026-01"
-                        className="w-full px-3 py-1.5 text-[14px] border border-zinc-300 rounded bg-white"
+                        className="w-full px-3 py-1.5 text-[14px] rounded-lg border border-zinc-300 bg-white"
                       />
                     </div>
                     <div>
@@ -1192,18 +1192,18 @@ export function BrandLogisticsView({
                         type="date"
                         value={asnExpiryDate}
                         onChange={(e) => setAsnExpiryDate(e.target.value)}
-                        className="w-full px-3 py-1.5 text-[14px] border border-zinc-300 rounded bg-white"
+                        className="w-full px-3 py-1.5 text-[14px] rounded-lg border border-zinc-300 bg-white"
                       />
                     </div>
                   </div>
                 )}
-                <div className="border border-zinc-200 rounded-md divide-y divide-zinc-200">
+                <div className="rounded-xl border border-zinc-200 divide-y divide-zinc-200 overflow-hidden">
                   {po.lineItems
                     .filter((l) => l.ackStatus !== 'rejected')
                     .map((l) => (
                       <div key={l.sku} className="px-3 py-2.5 flex items-center justify-between gap-3">
                         <div className="min-w-0">
-                          <div className="font-mono text-[12px] font-semibold text-zinc-950">
+                          <div className="font-sans tabular-nums text-[12px] font-semibold text-zinc-950">
                             {l.sku}
                           </div>
                           <div className="text-[12px] text-zinc-600 truncate">{l.productName}</div>
@@ -1221,7 +1221,7 @@ export function BrandLogisticsView({
                                 [l.sku]: Number(e.target.value),
                               }))
                             }
-                            className="w-20 px-2 py-1 border border-zinc-300 rounded text-right font-mono"
+                            className="w-20 px-2 py-1 rounded-lg border border-zinc-300 text-right font-sans tabular-nums"
                           />
                         </label>
                       </div>
@@ -1231,7 +1231,7 @@ export function BrandLogisticsView({
             );
           })()}
           {asnError && (
-            <div className="border border-red-200 bg-red-50 rounded-md p-3 text-[12px] text-red-800">
+            <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-[12px] text-red-800">
               {asnError}
             </div>
           )}
@@ -1240,14 +1240,14 @@ export function BrandLogisticsView({
               type="button"
               disabled={asnBusy || !asnPoId}
               onClick={() => void handleSubmitAsn()}
-              className="px-4 py-2 rounded-md bg-[#C2410C] text-white text-[12px] font-medium hover:bg-[#9A3412] disabled:opacity-50"
+              className="px-4 py-2 rounded-lg bg-[#FF6A00] text-white text-[12px] font-medium hover:bg-[#E55F00] disabled:opacity-50"
             >
               {asnBusy ? 'Submitting…' : 'Create consignment ASN'}
             </button>
             <button
               type="button"
               onClick={() => setAsnDrawerOpen(false)}
-              className="px-4 py-2 rounded-md border border-zinc-200 text-[12px] font-medium text-zinc-700"
+              className="px-4 py-2 rounded-lg border border-zinc-200 text-[12px] font-medium text-zinc-700"
             >
               Cancel
             </button>
@@ -1284,7 +1284,7 @@ function WaybillDialog({
           <button
             type="button"
             onClick={onClose}
-            className="px-3.5 py-2 rounded-md border border-zinc-200 bg-white text-[12px] font-medium text-zinc-700"
+            className="px-3.5 py-2 rounded-lg border border-zinc-200 bg-white text-[12px] font-medium text-zinc-700"
           >
             Close
           </button>
@@ -1299,7 +1299,7 @@ function WaybillDialog({
                 'Freight waybill'
               )
             }
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
             Download
@@ -1307,7 +1307,7 @@ function WaybillDialog({
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-[#C2410C] text-white text-[12px] font-medium hover:bg-[#9A3412]"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#FF6A00] text-white text-[12px] font-medium hover:bg-[#E55F00]"
           >
             <Printer className="w-3.5 h-3.5" aria-hidden="true" />
             Print
@@ -1315,7 +1315,7 @@ function WaybillDialog({
         </div>
       }
     >
-      <div ref={printableRef} className="rounded-md bg-zinc-50 border border-zinc-200 p-5 text-zinc-950">
+      <div ref={printableRef} className="rounded-xl bg-zinc-50 border border-zinc-200 p-5 text-zinc-950">
         <div className="mb-4 flex items-center justify-between border-b-2 border-zinc-300 pb-3">
           <div>
             <div className="text-[16px] font-bold uppercase tracking-tight">{brandDisplayName}</div>
@@ -1323,7 +1323,7 @@ function WaybillDialog({
           </div>
           <div className="text-right">
             <div className="text-[11px] text-zinc-500 uppercase">Tracking no.</div>
-            <div className="font-mono text-[14px] font-bold">{shipment.trackingNumber}</div>
+            <div className="font-sans tabular-nums text-[14px] font-bold">{shipment.trackingNumber}</div>
           </div>
         </div>
         <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-[12px]">
@@ -1349,7 +1349,7 @@ function WaybillDialog({
           </div>
           <div>
             <dt className="text-zinc-500">Value / Volume</dt>
-            <dd className="font-mono font-semibold">
+            <dd className="font-sans tabular-nums font-semibold">
               £{shipment.value.toLocaleString('en-GB')} · {shipment.cbm} CBM
             </dd>
           </div>
@@ -1358,9 +1358,9 @@ function WaybillDialog({
             <dd className="font-semibold uppercase">{carrierLabel(shipment.carrier)}</dd>
           </div>
         </dl>
-        <div className="mt-4 border-2 border-dashed border-zinc-400 p-4 text-center">
+        <div className="mt-4 rounded-lg border-2 border-dashed border-zinc-400 p-4 text-center">
           <div className="mb-1 text-[11px] text-zinc-500 uppercase">Barcode</div>
-          <div className="font-mono text-[20px] tracking-widest">{shipment.trackingNumber}</div>
+          <div className="font-sans tabular-nums text-[20px] tracking-widest">{shipment.trackingNumber}</div>
           <div className="mt-3 flex justify-center gap-0.5">
             {Array.from({ length: 40 }).map((_, i) => (
               <div
@@ -1404,7 +1404,7 @@ function LabelsDialog({
           <button
             type="button"
             onClick={onClose}
-            className="px-3.5 py-2 rounded-md border border-zinc-200 bg-white text-[12px] font-medium text-zinc-700"
+            className="px-3.5 py-2 rounded-lg border border-zinc-200 bg-white text-[12px] font-medium text-zinc-700"
           >
             Close
           </button>
@@ -1419,7 +1419,7 @@ function LabelsDialog({
                 'Shipping label'
               )
             }
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
             Download
@@ -1427,7 +1427,7 @@ function LabelsDialog({
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-[#C2410C] text-white text-[12px] font-medium hover:bg-[#9A3412]"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#FF6A00] text-white text-[12px] font-medium hover:bg-[#E55F00]"
           >
             <Printer className="w-3.5 h-3.5" aria-hidden="true" />
             Print labels
@@ -1437,7 +1437,7 @@ function LabelsDialog({
     >
       <div
         ref={printableRef}
-        className="rounded-md bg-zinc-50 border border-zinc-200 p-6 font-mono text-zinc-950"
+        className="rounded-xl bg-zinc-50 border border-zinc-200 p-6 font-sans tabular-nums text-zinc-950"
       >
         <div className="mb-4 border-b-2 border-zinc-300 pb-3 text-center">
           <div className="text-[16px] font-bold uppercase">Shipping Label</div>
@@ -1485,7 +1485,7 @@ function TrackingDialog({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-md bg-zinc-950 text-white text-[12px] font-medium hover:bg-zinc-800"
+            className="px-4 py-2 rounded-lg bg-zinc-950 text-white text-[12px] font-medium hover:bg-zinc-800"
           >
             Close
           </button>
@@ -1493,7 +1493,7 @@ function TrackingDialog({
       }
     >
       <div className="space-y-5">
-        <div className="flex flex-wrap items-center gap-2 border border-zinc-200 rounded-md px-3 py-2 bg-zinc-50">
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-zinc-200 px-3 py-2 bg-zinc-50">
           <InlineStatus
             label={status.label}
             tone={mapTone(status.tone)}
@@ -1514,7 +1514,7 @@ function TrackingDialog({
               <li key={m.status} className="flex gap-3">
                 <div className="flex flex-col items-center">
                   <span
-                    className={`flex h-7 w-7 items-center justify-center rounded-full border ${
+                    className={`flex h-7 w-7 items-center justify-center rounded-lg border ${
                       isCompleted
                         ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
                         : isCurrent
@@ -1543,7 +1543,7 @@ function TrackingDialog({
                     >
                       {m.label}
                     </span>
-                    <span className="text-[11px] font-mono text-zinc-500">
+                    <span className="text-[11px] font-sans text-zinc-500">
                       {isCurrent ? 'CURRENT' : isCompleted ? 'DONE' : ''}
                     </span>
                   </div>

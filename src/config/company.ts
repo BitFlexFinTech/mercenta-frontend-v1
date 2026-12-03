@@ -15,14 +15,14 @@
  * `src/data/companyStore.ts`). No credential belongs in source, Git, docs,
  * prompts, Sheets or the review ZIP.
  */
-import { BRAND_LEGAL_NAME } from './brand';
+import { BRAND_LEGAL_NAME } from'./brand';
 
 /** Provenance labels — the same claim discipline the opportunity engine uses. */
 export type ComplianceValueSource =
-  | 'founder_supplied'
-  | 'registrar_read'
-  | 'simulated_registrar'
-  | 'not_read_yet';
+  |'founder_supplied'
+  |'registrar_read'
+  |'simulated_registrar'
+  |'not_read_yet';
 
 export interface CompanyRegistration {
   legalName: string;
@@ -45,8 +45,8 @@ export interface CompanyRegistration {
 
 export const COMPANY_REGISTRATION: CompanyRegistration = {
   legalName: BRAND_LEGAL_NAME,
-  companyNumber: '17457777',
-  jurisdiction: 'England & Wales',
+  companyNumber:'17457777',
+  jurisdiction:'England & Wales',
   incorporated: true,
   /**
    * §BATCH — read from the public register (2026-09-28). The values below are the
@@ -55,16 +55,16 @@ export const COMPANY_REGISTRATION: CompanyRegistration = {
    * company number, the registered office and a contact address — never the
    * incorporation date, the status or the SIC codes.
    */
-  source: 'registrar_read',
+  source:'registrar_read',
   registrar: {
-    status: 'Active',
-    incorporationDate: '2026-09-14',
-    registeredOfficeAddress: '128 City Road, London, United Kingdom, EC1V 2NX',
-    sicCodes: ['45310', '46342', '46900', '47910'],
-    nextConfirmationStatementDue: '2027-09-27',
-    nextAccountsDue: '2028-06-14',
+    status:'Active',
+    incorporationDate:'2026-09-14',
+    registeredOfficeAddress:'128 City Road, London, United Kingdom, EC1V 2NX',
+    sicCodes: ['45310','46342','46900','47910'],
+    nextConfirmationStatementDue:'2027-09-27',
+    nextAccountsDue:'2028-06-14',
   },
-  registrarStatusLabel: 'read_from_register',
+  registrarStatusLabel:'read_from_register',
 };
 
 /**
@@ -74,14 +74,14 @@ export const COMPANY_REGISTRATION: CompanyRegistration = {
  * nothing may pass it automatically.
  */
 export const CONFIRMATION_STATEMENT_WORKFLOW = [
-  { id: 'detect', label: 'Detect', detail: 'Read the register and detect the next confirmation statement date.' },
-  { id: 'prepare', label: 'Prepare', detail: 'Assemble the confirmation statement data from the company record.' },
-  { id: 'notify', label: 'Notify', detail: 'Raise the founder task with the due date and what is required.' },
-  { id: 'review', label: 'Review', detail: 'Founder reviews the prepared statement before any submission.' },
-  { id: 'approve', label: 'Approve', detail: 'Founder approval. Nothing is filed without it.' },
-  { id: 'file', label: 'File', detail: 'Submission through an official channel Mercenta is authorised to use.' },
-  { id: 'verify', label: 'Verify', detail: 'Re-read the register and confirm the filing landed.' },
-  { id: 'verified', label: 'Verified', detail: 'The register itself confirms the filing.' },
+  { id:'detect', label:'Detect', detail:'Read the register and detect the next confirmation statement date.' },
+  { id:'prepare', label:'Prepare', detail:'Assemble the confirmation statement data from the company record.' },
+  { id:'notify', label:'Notify', detail:'Raise the founder task with the due date and what is required.' },
+  { id:'review', label:'Review', detail:'Founder reviews the prepared statement before any submission.' },
+  { id:'approve', label:'Approve', detail:'Founder approval. Nothing is filed without it.' },
+  { id:'file', label:'File', detail:'Submission through an official channel Mercenta is authorised to use.' },
+  { id:'verify', label:'Verify', detail:'Re-read the register and confirm the filing landed.' },
+  { id:'verified', label:'Verified', detail:'The register itself confirms the filing.' },
 ] as const;
 
 export type ConfirmationStatementStage = (typeof CONFIRMATION_STATEMENT_WORKFLOW)[number]['id'];
@@ -101,14 +101,14 @@ export const COMPLIANCE_DEADLINE_THRESHOLDS = [90, 60, 30, 7, 0] as const;
 export const OFFICIAL_CONFIRMATION_STATEMENT_FILING_CONFIGURED = false;
 
 export const COMPANIES_HOUSE_MANUAL_ACTIONS = {
-  filing: 'https://find-and-update.company-information.service.gov.uk/',
-  register: 'https://find-and-update.company-information.service.gov.uk/company/17457777',
-  apiKey: 'https://developer.company-information.service.gov.uk/manage-account',
+  filing:'https://find-and-update.company-information.service.gov.uk/',
+  register:'https://find-and-update.company-information.service.gov.uk/company/17457777',
+  apiKey:'https://developer.company-information.service.gov.uk/manage-account',
 } as const;
 
 export const GOV_UK_MANUAL_ACTIONS = {
-  oneLogin: 'https://www.gov.uk/one-login',
-  oneLoginManage: 'https://www.gov.uk/one-login/manage-account',
+  oneLogin:'https://www.gov.uk/one-login',
+  oneLoginManage:'https://www.gov.uk/one-login/manage-account',
 } as const;
 
 /**
@@ -118,22 +118,22 @@ export const GOV_UK_MANUAL_ACTIONS = {
  */
 export const GOVERNMENT_SECRET_KINDS = [
   {
-    id: 'ch_authentication_code',
-    label: 'Companies House authentication code',
+    id:'ch_authentication_code',
+    label:'Companies House authentication code',
     purpose:
       'The code Companies House posts to the registered office. Required to file with Companies House.',
-    enterAt: 'Companies House — WebFiling / authentication code',
+    enterAt:'Companies House — WebFiling / authentication code',
     manualActionUrl: COMPANIES_HOUSE_MANUAL_ACTIONS.filing,
-    relatedProvider: 'companies_house',
+    relatedProvider:'companies_house',
   },
   {
-    id: 'govuk_one_login_personal_code',
-    label: 'GOV.UK One Login personal code',
+    id:'govuk_one_login_personal_code',
+    label:'GOV.UK One Login personal code',
     purpose:
       'The personal code from the GOV.UK One Login account. GOV.UK does not provide a supported API for the company actions Mercenta needs, so this is held only as a masked reference with a manual-action link.',
-    enterAt: 'GOV.UK One Login — manage account',
+    enterAt:'GOV.UK One Login — manage account',
     manualActionUrl: GOV_UK_MANUAL_ACTIONS.oneLoginManage,
-    relatedProvider: 'govuk_one_login',
+    relatedProvider:'govuk_one_login',
   },
 ] as const;
 
@@ -150,10 +150,10 @@ export type GovernmentSecretKind = (typeof GOVERNMENT_SECRET_KINDS)[number]['id'
  * an explicit owner instruction (2026-11-19).
  */
 export const COMPANY_TAX_REGISTRATION = {
-  vatNumber: 'GB532445309',
+  vatNumber:'GB532445309',
   vatRegistered: true,
   /** INTERNAL ONLY — never publish. */
-  eoriNumber: 'GB532445309000',
+  eoriNumber:'GB532445309000',
   eoriPublicationAllowed: false,
 } as const;
 
@@ -168,11 +168,11 @@ export const COMPANY_TAX_REGISTRATION = {
  * is the API connection itself, not the registration.
  */
 export const HMRC_READINESS = {
-  state: 'ready_not_connected' as const,
+  state:'ready_not_connected' as const,
   reason:
     'Mercenta Partners Ltd is VAT-registered. The HMRC API connection and Making Tax Digital credentials have not yet been set up, so nothing is filed automatically.',
-  blocker: 'The HMRC API connection must be set up before HMRC can be connected.',
-  providerId: 'hmrc' as const,
+  blocker:'The HMRC API connection must be set up before HMRC can be connected.',
+  providerId:'hmrc' as const,
 };
 
 export const COMPANY_CENTRE_DISCLAIMER =

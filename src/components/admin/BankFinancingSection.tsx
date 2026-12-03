@@ -16,22 +16,22 @@ const REGION_LABELS: Record<BrandRegion, string> = {
 
 function formatPitchDeck(): string {
   const report = getTamSamReport();
-  let out = '# Mercenta Partners — Bank Financing Partner Deck\n\n';
-  out += '## UK Import Market Context\n';
-  out += 'Total TAM: GBP ' + report.totalTamGbp.toFixed(0) + 'B across ' + report.categories.length + ' categories\n';
-  out += 'Serviceable SAM: GBP ' + report.totalSamGbp.toFixed(1) + 'B\nSource: ' + report.source + '\n\n';
-  out += '## Mercenta Positioning\n"B2B wholesale distribution platform" — revenue from wholesale/logistics margin and commission, with SaaS-like platform layer.\n\n';
-  out += '## Regional Financing Partners\nOne relationship per major sourcing region:\n\n';
+  let out ='# Mercenta Partners — Bank Financing Partner Deck\n\n';
+  out +='## UK Import Market Context\n';
+  out +='Total TAM: GBP' + report.totalTamGbp.toFixed(0) +'B across' + report.categories.length +' categories\n';
+  out +='Serviceable SAM: GBP' + report.totalSamGbp.toFixed(1) +'B\nSource: ' + report.source +'\n\n';
+  out +='## Mercenta Positioning\n"B2B wholesale distribution platform" — revenue from wholesale/logistics margin and commission, with SaaS-like platform layer.\n\n';
+  out +='## Regional Financing Partners\nOne relationship per major sourcing region:\n\n';
 
   for (const region of ['north_america', 'europe', 'africa'] as BrandRegion[]) {
     const partners = getFinancingPartnerForRegion(region);
-    out += '### ' + REGION_LABELS[region] + '\n';
+    out +='###' + REGION_LABELS[region] +'\n';
     for (const p of partners) {
-      out += '- ' + p.name + ' (' + p.type.replace(/_/g, ' ') + ')\n  Advance: ' + (p.advanceRate * 100).toFixed(0) + '% | Fee: ' + p.feeRange + ' | Turnaround: ' + p.turnaroundDays + ' | Deal size: ' + p.minDealSize + ' - ' + p.maxDealSize + '\n  ' + p.description + '\n';
+      out +='-' + p.name +' (' + p.type.replace(/_/g,'') +')\n Advance: ' + (p.advanceRate * 100).toFixed(0) +'% | Fee: ' + p.feeRange +' | Turnaround: ' + p.turnaroundDays +' | Deal size: ' + p.minDealSize +' -' + p.maxDealSize +'\n' + p.description +'\n';
     }
-    out += '\n';
+    out +='\n';
   }
-  out += '## Why One Per Region\nMercenta sources from US, Europe, and Africa but distributes only into the UK. One relationship per region matches expertise to each trade corridor.\n';
+  out +='## Why One Per Region\nMercenta sources from US, Europe, and Africa but distributes only into the UK. One relationship per region matches expertise to each trade corridor.\n';
   return out;
 }
 
@@ -44,7 +44,7 @@ export function BankFinancingSection() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'mercenta-bank-financing-pitch-deck.txt';
+    a.download ='mercenta-bank-financing-pitch-deck.txt';
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -68,15 +68,15 @@ export function BankFinancingSection() {
       </p>
 
       <div className="grid grid-cols-3 gap-2 text-ds-micro mb-4">
-        <div className="bg-surface rounded-ds-sm p-2 border border-hairline">
+        <div className="bg-surface p-2 border border-hairline">
           <p className="text-muted">Total UK Import TAM</p>
           <p className="font-semibold text-strong">GBP {report.totalTamGbp.toFixed(0)}B</p>
         </div>
-        <div className="bg-surface rounded-ds-sm p-2 border border-hairline">
+        <div className="bg-surface p-2 border border-hairline">
           <p className="text-muted">Serviceable SAM</p>
           <p className="font-semibold text-accent-400">GBP {report.totalSamGbp.toFixed(1)}B</p>
         </div>
-        <div className="bg-surface rounded-ds-sm p-2 border border-hairline">
+        <div className="bg-surface p-2 border border-hairline">
           <p className="text-muted">Categories</p>
           <p className="font-semibold text-strong">{report.categories.length}</p>
         </div>
@@ -88,7 +88,7 @@ export function BankFinancingSection() {
             <p className="text-ds-label font-medium text-strong mb-1.5">{REGION_LABELS[region]}</p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               {getFinancingPartnerForRegion(region).map(function(p: FinancingPartner) { return (
-                <div key={p.id} className="bg-surface rounded-ds-md border border-hairline p-2.5">
+                <div key={p.id} className="bg-surface border border-hairline p-2.5">
                   <div className="flex items-center justify-between mb-1">
                     <span className="text-ds-label font-medium text-strong">{p.name}</span>
                     {p.isMock && <Badge className="text-ds-micro bg-state-warning/10 text-state-warning">(Mock)</Badge>}
@@ -111,7 +111,7 @@ export function BankFinancingSection() {
         );})}
       </div>
 
-      <div className="mt-4 bg-emerald-500/5 border border-state-success/20 rounded-ds-md p-2.5">
+      <div className="mt-4 bg-emerald-500/5 border border-state-success/20 p-2.5">
         <div className="flex items-center gap-1.5 mb-1">
           <AlertTriangle className="w-3 h-3 text-state-success" />
           <span className="text-ds-micro font-medium text-state-success">Notable Partner — Africa</span>

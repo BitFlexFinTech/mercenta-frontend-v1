@@ -38,29 +38,29 @@ export interface AvatarProps {
 
 function initialsOf(name: string): string {
   const parts = name
-    .split(' ')
+    .split('')
     .filter((p) => p.length > 0 && /[a-z0-9]/i.test(p));
-  if (parts.length === 0) return '?';
+  if (parts.length === 0) return'? ';
   return parts
     .slice(0, 2)
-    .map((p) => (p[0] ?? '').toUpperCase())
+    .map((p) => (p[0] ??'').toUpperCase())
     .join('');
 }
 
 export function Avatar({
   name,
   email,
-  size = 'md',
+  size ='md',
   className,
   alt,
 }: AvatarProps) {
   const { isDark } = useTheme();
   const key = profileImageKey({ email });
   const image = getProfileImage(key);
-  const label = alt || name || 'Profile';
-  const initials = initialsOf(name || email || '?');
+  const label = alt || name ||'Profile';
+  const initials = initialsOf(name || email ||'? ');
 
-  const base = `relative inline-flex items-center justify-center overflow-hidden rounded-full shrink-0 ${SIZES[size]}`;
+  const base =`relative inline-flex items-center justify-center overflow-hidden shrink-0 ${SIZES[size]}`;
 
   if (image) {
     return (
@@ -68,7 +68,7 @@ export function Avatar({
         src={image}
         alt={label}
         title={name}
-        className={`${base} ${className ?? ''}`}
+        className={`${base} ${className ??''}`}
       />
     );
   }
@@ -76,16 +76,16 @@ export function Avatar({
   // Initials fallback with deterministic hue derived from the name;
   // theme-aware (darker stronger hue on dark themes).
   let h = 0;
-  const seed = (name || 'profile').toLowerCase();
+  const seed = (name ||'profile').toLowerCase();
   for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) % 360;
-  const bg = isDark ? `hsl(${h} 28% 26%)` : `hsl(${h} 34% 88%)`;
-  const fg = isDark ? `hsl(${h} 40% 82%)` : `hsl(${h} 55% 30%)`;
+  const bg = isDark ?`hsl(${h} 28% 26%)`:`hsl(${h} 34% 88%)`;
+  const fg = isDark ?`hsl(${h} 40% 82%)`:`hsl(${h} 55% 30%)`;
 
   return (
     <span
       role="img"
       aria-label={`${label} avatar`}
-      className={base + (className ? ` ${className}` : '')}
+      className={base + (className ?`${className}`:'')}
       style={{ backgroundColor: bg, color: fg }}
     >
       <span aria-hidden="true" className="font-semibold tracking-wide">

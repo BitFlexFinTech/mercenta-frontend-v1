@@ -1,6 +1,6 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { AlertTriangle, ShieldCheck } from 'lucide-react';
-import { cn } from '@/utils/cn';
+import { useEffect, useId, useRef, useState, type ReactNode } from'react';
+import { AlertTriangle, ShieldCheck } from'lucide-react';
+import { cn } from'@/utils/cn';
 
 interface CardProps {
   children: ReactNode;
@@ -34,27 +34,27 @@ export function Card({
            hairline border and NO shadow, so on every theme it sat flat against the
            canvas and the surfaces read as one undifferentiated mass — the single
            biggest reason the product looked utilitarian rather than considered.
-           `shadow-ds-subtle` is theme-driven (`--mr-shadow-subtle`), so a light
+           `shadow-ds-subtle`is theme-driven (`--mr-shadow-subtle`), so a light
            theme gets a soft grey lift and a dark theme a deeper one, with no
            per-theme branching here.
 
            §OPENSHIP BATCH 4 (2026-10-15) — REPOINTED AGAIN, and the §PHASE C
-           sentence that read "The border is KEPT: on dark themes a shadow alone is
+           sentence that read"The border is KEPT: on dark themes a shadow alone is
            nearly invisible, so the pair carries the separation" is SUPERSEDED here
            rather than left standing (a live describer must not outlive the thing it
            describes). The reference makes a container BORDERLESS in all three of
            its designs (`--th-card-bd: transparent`, spec §2.3–§2.5, §2.7), and the
-           colour is now the theme's own token, applied by `.ds-card` in
+           colour is now the theme's own token, applied by`.ds-card`in
            `src/index.css`:
 
-             'ds-card bg-surface-raised border rounded-ds-lg shadow-ds-subtle'
+             'ds-card bg-surface-raised border shadow-ds-subtle'
 
-           `border` (the 1px width) is KEPT deliberately: the border BOX is
+           `border`(the 1px width) is KEPT deliberately: the border BOX is
            unchanged, so no card moves by a pixel, and a caller that supplies its own
-           border utility still wins (the token is applied in the `components`
-           layer). `bold`'s token reproduces exactly the colour it draws today, so
+           border utility still wins (the token is applied in the`components`
+           layer).`bold`'s token reproduces exactly the colour it draws today, so
            that theme is preserved by mechanism. */
-        'ds-card bg-surface-raised border rounded-ds-lg shadow-ds-subtle',
+        'ds-card rounded-xl bg-surface-raised border shadow-ds-subtle',
         className
       )}
       data-state={dataState}
@@ -65,7 +65,7 @@ export function Card({
           <div>
             {title && (
               /* §PHASE C — REPOINTED from `text-sm` (14px) to the canonical
-                 `ds-title` step (15px), so a card heading uses the design system's
+                 `ds-title`step (15px), so a card heading uses the design system's
                  own type scale instead of a raw Tailwind size that sits outside
                  it. Hierarchy, not decoration: the card title now reads a step
                  above its own body copy rather than level with it. */
@@ -112,7 +112,7 @@ export function Badge({ children, className }: BadgeProps) {
          * and take precedence at equal specificity. VERIFIED in a real browser — the
          * tinted badges on Market Intel still compute their own state colour.
          */
-        'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium border border-hairline',
+        'inline-flex items-center gap-1 rounded-md px-2.5 py-0.5 text-xs font-medium border border-hairline',
         className
       )}
     >
@@ -124,12 +124,12 @@ export function Badge({ children, className }: BadgeProps) {
 interface ButtonProps {
   children: ReactNode;
   onClick?: () => void;
-  variant?: 'primary' | 'accent' | 'secondary' | 'tertiary' | 'ghost' | 'danger' | 'destructive' | 'link';
-  size?: 'sm' | 'md' | 'lg';
+  variant?:'primary' |'accent' |'secondary' |'tertiary' |'ghost' |'danger' |'destructive' |'link';
+  size?:'sm' |'md' |'lg';
   className?: string;
   disabled?: boolean;
   loading?: boolean;
-  type?: 'button' | 'submit';
+  type?:'button' |'submit';
   'data-state'?: string;
   /** §Sprint — test hook passthrough. Hyphenated JSX attributes are dropped by
    *  TypeScript's checker but NOT forwarded by this component, so an explicit
@@ -141,68 +141,60 @@ interface ButtonProps {
 export function Button({
   children,
   onClick,
-  variant = 'primary',
-  size = 'md',
+  variant ='primary',
+  size ='md',
   className,
   disabled,
   loading,
-  type = 'button',
+  type ='button',
   'data-state': dataState,
   'data-testid': dataTestId,
   title,
 }: ButtonProps) {
   const variants = {
     /* §OPENSHIP MAPPING BATCH 3 — THE PAGE PRIMARY ACTION IS THE SOLID BUTTON.
-       The reference's own `.th-btn` is a solid fill from `--th-btn-bg` with
-       `--th-btn-text` on it (spec §2.7) — near-black with white text on its two
+       The reference's own`.th-btn`is a solid fill from`--th-btn-bg`with
+       `--th-btn-text`on it (spec §2.7) — near-black with white text on its two
        LIGHT designs, white with black text on dim and dark (§2.3–§2.5). Those
        values live in the theme (`--mr-btn-*`, one set per design) and reach the
-       button through the `.ds-btn` utility in src/index.css. `bold`'s three
+       button through the`.ds-btn`utility in src/index.css.`bold`'s three
        tokens reproduce exactly what this variant painted before, so that theme
        moves no pixel. */
-    primary: 'ds-btn font-semibold shadow-ds-raised',
+    primary:'ds-btn font-semibold shadow-ds-raised',
     /* §OPENSHIP MAPPING BATCH 3 — THE ACCENT GRADIENT CTA, RESERVED FOR
-       CREATE-STYLE ACTIONS. This is the treatment `primary` used to carry, moved
+       CREATE-STYLE ACTIONS. This is the treatment`primary`used to carry, moved
        onto its own variant: the reference keeps its gradient for actions that
-       CREATE something (its empty state's "Create project", spec §5.4, and its
+       CREATE something (its empty state's"Create project", spec §5.4, and its
        header CTA, §5.1) rather than for every primary action, because an accent
-       on every button is no accent at all. `bg-accent-500` STAYS as the flat
-       colour, which is both the fallback for a browser without `in oklab`
-       support AND the whole treatment in `bold`, whose two gradient tokens are
+       on every button is no accent at all.`bg-accent-500`STAYS as the flat
+       colour, which is both the fallback for a browser without`in oklab`
+       support AND the whole treatment in`bold`, whose two gradient tokens are
        `none`. No prop, size or API changed. */
-    /* §BATCH 5 (2026-11-21) — `text-ink` -> `text-on-accent`, a REAL CONTRAST
-       DEFECT FIXED AT SOURCE. `text-ink` resolves to `--mr-surface`, which is
-       DARK in the dark appearance but LIGHT in the light one — so the accent
-       button's label was light-on-orange in the light appearance, where the
-       project's own config records that white on #FF6A00 measures only
-       2.34:1. `--mr-on-accent` is black in BOTH appearances, which is the token
-       declared for exactly this pairing. (The comment sits ABOVE the key, never
-       between the key and its value: `validate-theme-distinctness` reads the
-       variant with `accent:\s*'…'`.) */
-    accent: 'ds-btn-accent bg-accent-500 hover:bg-accent-600 text-on-accent font-semibold shadow-ds-raised',
-    secondary: 'bg-tint hover:bg-tint/[0.1] text-strong border border-hairline',
-    tertiary: 'bg-surface-overlay hover:bg-surface-hover text-strong border border-hairline',
-    ghost: 'hover:bg-tint text-muted hover:text-strong',
+    /* `--mr-on-accent` is black in BOTH appearances for WCAG contrast on #FF6A00. */
+    accent:'ds-btn-accent bg-accent-500 hover:bg-accent-600 text-on-accent font-semibold shadow-ds-raised',
+    secondary:'bg-tint hover:bg-tint/[0.1] text-strong border border-hairline',
+    tertiary:'bg-surface-overlay hover:bg-surface-hover text-strong border border-hairline',
+    ghost:'hover:bg-tint text-muted hover:text-strong',
     // `danger` retained for backward compatibility; `destructive` is canonical.
-    danger: 'bg-crimson-accent hover:bg-red-700 text-strong',
-    destructive: 'bg-state-danger hover:bg-red-700 text-on-fill',
-    link: 'text-accent-400 hover:underline underline-offset-4 p-0 h-auto shadow-ds-none',
+    danger:'bg-crimson-accent hover:bg-red-700 text-strong',
+    destructive:'bg-state-danger hover:bg-red-700 text-on-fill',
+    link:'text-accent-400 hover:underline underline-offset-4 p-0 h-auto shadow-ds-none',
   } as const;
   const sizes = {
-    sm: 'px-3 py-1.5 text-ds-label',
-    md: 'px-4 py-2 text-ds-body',
+    sm:'px-3 py-1.5 text-ds-label',
+    md:'px-4 py-2 text-ds-body',
     /* §PHASE C — REPOINTED, and §PHASE C4 corrected the note below. `lg` used to
-       be `px-6 py-2.5 text-sm`. It now sits on the canonical body step
+       be`px-6 py-2.5 text-sm`. It now sits on the canonical body step
        (`ds-body`, 14px since §PHASE C4) with more generous padding and a 44px
        minimum height — the WCAG 2.5.5 touch-target size.
-       HONEST STATE: with `ds-body` at 14px, `lg` and `md` are the SAME text size
-       again, so the hierarchy of `lg` is carried by PADDING and HEIGHT, not by
-       font size (the earlier claim that "size carries real hierarchy" is no
+       HONEST STATE: with`ds-body`at 14px,`lg`and`md`are the SAME text size
+       again, so the hierarchy of`lg`is carried by PADDING and HEIGHT, not by
+       font size (the earlier claim that"size carries real hierarchy" is no
        longer true and was corrected rather than left standing). A button label
        larger than body copy is deliberately NOT introduced here: that is a
        visual decision for the application-wide pass, not a side effect of the
        type scale. */
-    lg: 'px-6 py-3 text-ds-body min-h-[44px]',
+    lg:'px-6 py-3 text-ds-body min-h-[44px]',
   } as const;
   const isDisabled = disabled || loading;
   return (
@@ -214,14 +206,14 @@ export function Button({
       aria-busy={loading || undefined}
       title={title}
       data-testid={dataTestId}
-      data-state={dataState ?? (loading ? 'loading' : disabled ? 'disabled' : undefined)}
+      data-state={dataState ?? (loading ?'loading' : disabled ?'disabled' : undefined)}
       className={cn(
-        'rounded-ds-md inline-flex items-center justify-center gap-2 font-medium',
+        'rounded-lg inline-flex items-center justify-center gap-2 font-medium',
         'transition-ds duration-200',
-        variant === 'link' ? 'h-auto leading-none' : 'min-h-[36px]',
+        variant ==='link' ?'h-auto leading-none' :'min-h-[36px]',
         variants[variant],
         sizes[size],
-        isDisabled && 'opacity-60 cursor-not-allowed',
+        isDisabled &&'opacity-60 cursor-not-allowed',
         className
       )}
     >
@@ -259,7 +251,7 @@ interface InputProps {
 
 export function Input({
   label,
-  type = 'text',
+  type ='text',
   value,
   onChange,
   placeholder,
@@ -285,20 +277,20 @@ export function Input({
   const inputId =
     id ||
     (label
-      ? `input-${label.toLowerCase().replace(/\W+/g, '-')}-${uid.replace(/:/g, '')}`
+      ?`input-${label.toLowerCase().replace(/\W+/g,'-')}-${uid.replace(/:/g,'')}`
       : undefined);
   const describedBy =
-    [helper ? `${inputId}-helper` : null, error ? `${inputId}-error` : null].filter(Boolean).join(' ') ||
+    [helper ?`${inputId}-helper`: null, error ?`${inputId}-error`: null].filter(Boolean).join('') ||
     undefined;
   return (
     <div className={className}>
       {label && (
         /* §OPENSHIP BATCH 4 — the label step is the reference's measured 14px
-           (spec §7.4: `text-sm font-medium`; the measured gap is "input label
-           12px → 14px", spec §12). It is the canonical `ds-body` step — the same
+           (spec §7.4:`text-sm font-medium`; the measured gap is"input label
+           12px → 14px", spec §12). It is the canonical`ds-body`step — the same
            14px by name, not a raw Tailwind size — because the reference labels a
            control at its body size. The label's own association, id derivation,
-           `required` marker, helper and error wiring are UNCHANGED. */
+           `required`marker, helper and error wiring are UNCHANGED. */
         <label htmlFor={inputId} className="block text-ds-body font-medium text-muted mb-1.5">
           {label} {required && <span className="text-state-danger">*</span>}
         </label>
@@ -321,11 +313,11 @@ export function Input({
         /* §OPENSHIP BATCH 4 — the reference's control METRICS (spec §7.3, and the
            measured gaps in §12: height +8px, radius already 12px, padding 14px):
            a 44px control (`h-11`, which is also the WCAG 2.5.5 touch target), the
-           14px horizontal padding of `px-3.5`, and the SAME radius step the ramp
-           already declares (`ds-md` = 12px, spec §2.2). No prop, id, ARIA or
+           14px horizontal padding of`px-3.5`, and the SAME radius step the ramp
+           already declares (`ds-md`= 12px, spec §2.2). No prop, id, ARIA or
            behaviour changes; the focus treatment stays the product's own
            accent-tinted border + ring. */
-        className="w-full bg-surface border border-hairline rounded-ds-md h-11 px-3.5 py-2 text-sm text-strong placeholder-faint focus:border-accent-500/50 focus:ring-1 focus:ring-accent-500/30 transition-colors"
+        className="w-full rounded-lg bg-surface border border-hairline h-11 px-3.5 py-2 text-sm text-strong placeholder-faint focus:border-accent-500/50 focus:ring-1 focus:ring-accent-500/30 transition-colors"
       />
       {helper && !error && (
         <p id={`${inputId}-helper`} className="text-ds-label text-muted mt-1">{helper}</p>
@@ -370,7 +362,7 @@ export function Select({
    * a unique id per instance (two selects can share a label such as "Country").
    */
   const uid = useId();
-  const selectId = id ?? (label ? `select-${label.toLowerCase().replace(/\W+/g, '-')}-${uid.replace(/:/g, '')}` : undefined);
+  const selectId = id ?? (label ?`select-${label.toLowerCase().replace(/\W+/g,'-')}-${uid.replace(/:/g,'')}`: undefined);
   return (
     <div className={className}>
       {label && (
@@ -392,7 +384,7 @@ export function Select({
            form row cannot mix a 44px field with a 38px field, so this control
            takes the ONE control height the ramp and the reference's input already
            agree on (`h-11`). The radius stays on the canonical control step. */
-        className="w-full bg-surface border border-hairline rounded-ds-md h-11 px-3 py-2 text-sm text-strong focus:outline-none focus:border-accent-500/50 focus:ring-1 focus:ring-accent-500/30 transition-colors appearance-none cursor-pointer"
+        className="w-full rounded-lg bg-surface border border-hairline h-11 px-3 py-2 text-sm text-strong focus:outline-none focus:border-accent-500/50 focus:ring-1 focus:ring-accent-500/30 transition-colors appearance-none cursor-pointer"
       >
         {options.map((opt) => (
           <option key={opt.value} value={opt.value} className="bg-surface">
@@ -435,7 +427,7 @@ export function Textarea({
    * the brand Support surface and elsewhere).
    */
   const uid = useId();
-  const areaId = id ?? (label ? `textarea-${label.toLowerCase().replace(/\W+/g, '-')}-${uid.replace(/:/g, '')}` : undefined);
+  const areaId = id ?? (label ?`textarea-${label.toLowerCase().replace(/\W+/g,'-')}-${uid.replace(/:/g,'')}`: undefined);
   return (
     <div className={className}>
       {label && (
@@ -452,7 +444,7 @@ export function Textarea({
         placeholder={placeholder}
         rows={rows}
         aria-label={ariaLabel}
-        className="w-full bg-surface border border-hairline rounded-ds-md px-3 py-2 text-sm text-strong placeholder-faint focus:outline-none focus:border-accent-500/50 focus:ring-1 focus:ring-accent-500/30 transition-colors resize-none"
+        className="w-full rounded-lg bg-surface border border-hairline px-3 py-2 text-sm text-strong placeholder-faint focus:outline-none focus:border-accent-500/50 focus:ring-1 focus:ring-accent-500/30 transition-colors resize-none"
       />
     </div>
   );
@@ -482,10 +474,10 @@ export function Checkbox({
         />
         <span
           className={cn(
-            'w-4 h-4 rounded-ds-sm border transition-all flex items-center justify-center',
+            'w-4 h-4 rounded border transition-all flex items-center justify-center',
             checked
-              ? 'bg-accent-500 border-accent-500'
-              : 'border-hairline-strong group-hover:border-hairline-strong'
+              ?'bg-accent-500 border-accent-500'
+              :'border-hairline-strong group-hover:border-hairline-strong'
           )}
         >
           {checked && (
@@ -510,15 +502,15 @@ export function Checkbox({
 /* ── §Phase 5 — canonical status / feedback primitives ───────────────────── */
 
 /** Semantic status — machine + human readable, never colour-only. */
-export type StatusTone = 'success' | 'warning' | 'danger' | 'info' | 'neutral' | 'brass';
+export type StatusTone ='success' |'warning' |'danger' |'info' |'neutral' |'accent';
 
 const STATUS_STYLES: Record<StatusTone, { badge: string; dot: string; label: string }> = {
-  success: { badge: 'bg-state-success/15 text-state-success border-state-success/25', dot: 'bg-state-success', label: 'Success' },
-  warning: { badge: 'bg-state-warning/15 text-state-warning border-state-warning/25', dot: 'bg-state-warning', label: 'Warning' },
-  danger: { badge: 'bg-state-danger/15 text-state-danger border-state-danger/30', dot: 'bg-state-danger', label: 'Error' },
-  info: { badge: 'bg-state-info/15 text-state-info border-state-info/25', dot: 'bg-state-info', label: 'Info' },
-  neutral: { badge: 'bg-tint text-muted border-hairline', dot: 'bg-state-muted', label: 'Neutral' },
-  brass: { badge: 'bg-accent-500/15 text-accent-300 border-accent-500/25', dot: 'bg-accent-400', label: 'Accent' },
+  success: { badge:'bg-state-success/15 text-state-success border-state-success/25', dot:'bg-state-success', label:'Success' },
+  warning: { badge:'bg-state-warning/15 text-state-warning border-state-warning/25', dot:'bg-state-warning', label:'Warning' },
+  danger: { badge:'bg-state-danger/15 text-state-danger border-state-danger/30', dot:'bg-state-danger', label:'Error' },
+  info: { badge:'bg-state-info/15 text-state-info border-state-info/25', dot:'bg-state-info', label:'Info' },
+  neutral: { badge:'bg-tint text-muted border-hairline', dot:'bg-state-muted', label:'Neutral' },
+  accent: { badge:'bg-accent-500/15 text-accent-300 border-accent-500/25', dot:'bg-accent-400', label:'Accent' },
 };
 
 /**
@@ -536,9 +528,9 @@ export function StatusBadge(props: {
   return (
     <span
       role="status"
-      aria-label={typeof children === 'string' ? children : s.label}
+      aria-label={typeof children ==='string' ? children : s.label}
       data-status={dataStatus ?? tone}
-      className={cn('inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium border', s.badge, className)}
+      className={cn('inline-flex items-center gap-1.5 rounded-md px-2.5 py-0.5 text-xs font-medium border', s.badge, className)}
     >
       <span aria-hidden="true" className={cn('status-dot', s.dot)} />
       {children}
@@ -546,13 +538,13 @@ export function StatusBadge(props: {
   );
 }
 
-export type AlertTone = 'success' | 'warning' | 'error' | 'info';
+export type AlertTone ='success' |'warning' |'error' |'info';
 
 const ALERT_STYLES: Record<AlertTone, string> = {
-  success: 'border-state-success/25 bg-state-success/10 text-state-success',
-  warning: 'border-state-warning/25 bg-state-warning/10 text-state-warning',
-  error: 'border-state-danger/30 bg-state-danger/10 text-state-danger',
-  info: 'border-state-info/25 bg-state-info/10 text-state-info',
+  success:'border-state-success/25 bg-state-success/10 text-state-success',
+  warning:'border-state-warning/25 bg-state-warning/10 text-state-warning',
+  error:'border-state-danger/30 bg-state-danger/10 text-state-danger',
+  info:'border-state-info/25 bg-state-info/10 text-state-info',
 };
 
 export function Alert({
@@ -567,7 +559,7 @@ export function Alert({
   className?: string;
 }) {
   return (
-    <div role="alert" className={cn('rounded-ds-sm border px-3.5 py-2.5 text-sm', ALERT_STYLES[tone], className)}>
+    <div role="alert" className={cn('rounded-lg border px-3.5 py-2.5 text-sm', ALERT_STYLES[tone], className)}>
       <p className="font-semibold">{title}</p>
       {children && <div className="mt-1 text-ds-body opacity-90">{children}</div>}
     </div>
@@ -589,7 +581,7 @@ export function Tabs({
   className?: string;
 }) {
   return (
-    <div role="tablist" aria-label={ariaLabel ?? 'Tabs'} className={cn('flex gap-1 border-b border-hairline', className)}>
+    <div role="tablist" aria-label={ariaLabel ??'Tabs'} className={cn('flex gap-1 border-b border-hairline', className)}>
       {items.map((it) => {
         const selected = active === it.id;
         return (
@@ -597,12 +589,12 @@ export function Tabs({
             key={it.id}
             role="tab"
             aria-selected={selected}
-            data-state={selected ? 'active' : 'inactive'}
+            data-state={selected ?'active' :'inactive'}
             onClick={() => onSelect(it.id)}
             data-testid={it.testId}
             className={cn(
               'px-3.5 py-2 text-sm font-medium border-b-2 transition-colors',
-              selected ? 'text-accent-300 border-accent-500' : 'text-muted border-transparent hover:text-strong'
+              selected ?'text-accent-300 border-accent-500' :'text-muted border-transparent hover:text-strong'
             )}
           >
             {it.label}
@@ -660,7 +652,7 @@ export function Modal({
     // Move focus into the dialog for keyboard users.
     panelRef.current?.focus();
     function onKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') onClose();
+      if (e.key ==='Escape') onClose();
     }
     document.addEventListener('keydown', onKey);
     return () => {
@@ -672,16 +664,16 @@ export function Modal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="presentation">
       {/* §OPENSHIP BATCH 4 (2026-10-15) — THE SCRIM IS THE THEME'S OWN TOKEN, by the
-          reference's own mechanism (`style={{ background: "var(--th-overlay)" }}`,
+          reference's own mechanism (`style={{ background:"var(--th-overlay)" }}`,
           spec §7.5) plus its defining backdrop BLUR. The value was hardcoded
-          `bg-black/70`, which ignored the theme completely — and `serious` (whose
+          `bg-black/70`, which ignored the theme completely — and`serious`(whose
           page is pure BLACK) needs the reference's INVERTED scrim, or a black veil
           over a black page dims nothing and the dialog reads as floating with no
-          separation (spec §2.3, "the `--th-overlay` inversion — do not miss this").
-          The same pattern is already used by `CommandPalette` and `workspace.tsx`. */}
+          separation (spec §2.3,"the`--th-overlay`inversion — do not miss this").
+          The same pattern is already used by`CommandPalette`and`workspace.tsx`. */}
       <div
         className="absolute inset-0 backdrop-blur-lg"
-        style={{ background: 'var(--mr-overlay-tint)' }}
+        style={{ background:'var(--mr-overlay-tint)' }}
         onClick={onClose}
         aria-hidden="true"
       />
@@ -693,11 +685,11 @@ export function Modal({
         ref={panelRef}
         /* §PHASE C4 — REPOINTED from the CONTROL step to the CONTAINER step. The
            rename onto the scale preserved pixels, and in doing so preserved a
-           pre-existing inconsistency: `Card` was `rounded-xl` (12px) while `Modal`
-           was `rounded-lg` (8px), although both are containers — and every OTHER
+           pre-existing inconsistency:`Card`was``(12px) while`Modal`
+           was``(8px), although both are containers — and every OTHER
            overlay in the app (drawers, popovers, floating cards) was already 12px.
-           A dialog is a container, so it now sits on `ds-lg` with the rest. */
-        className="relative w-full max-w-lg bg-surface-raised border border-hairline rounded-ds-lg shadow-ds-overlay"
+           A dialog is a container, so it now sits on`ds-lg`with the rest. */
+        className="relative w-full max-w-lg rounded-xl bg-surface-raised border border-hairline shadow-ds-overlay"
       >
         <div className="flex items-center justify-between px-5 py-4 border-b border-hairline">
           <h3 className="text-sm font-semibold text-strong">{title}</h3>
@@ -706,13 +698,13 @@ export function Modal({
             onClick={onClose}
             aria-label="Close dialog"
             /* §OPENSHIP BATCH 4 — the reference's own close control (a surfaced
-               chip: `p-1.5 rounded-lg bg-card hover:bg-muted text-muted-foreground
+               chip:`p-1.5 bg-card hover:bg-muted text-muted-foreground
                hover:text-foreground`, spec §7.5). The visible glyph is unchanged;
                what this adds is a real TARGET (≈30px instead of the ~18px a bare
-               `×` gave, which was below every touch-target guideline) and a
-               hover state that reads. Tokens, so it follows the theme; `text-lg`
+               `×`gave, which was below every touch-target guideline) and a
+               hover state that reads. Tokens, so it follows the theme;`text-lg`
                is kept so the glyph stays the same size. */
-            className="rounded-ds-sm bg-surface-overlay hover:bg-surface-hover p-1.5 text-lg text-muted hover:text-strong leading-none transition-colors"
+            className="rounded-lg bg-surface-overlay hover:bg-surface-hover p-1.5 text-lg text-muted hover:text-strong leading-none transition-colors"
           >
             ×
           </button>
@@ -736,13 +728,13 @@ export function Pagination({
   if (pageCount <= 1) return null;
   return (
     <nav aria-label="Pagination" className="flex items-center gap-2 text-xs">
-      <button type="button" disabled={page <= 1} onClick={() => onPage(page - 1)} className="px-2.5 py-1 rounded-ds-sm border border-hairline disabled:opacity-40 hover:bg-tint">
+      <button type="button" disabled={page <= 1} onClick={() => onPage(page - 1)} className="rounded-lg px-2.5 py-1 border border-hairline disabled:opacity-40 hover:bg-tint">
         Previous
       </button>
       <span className="text-muted" data-testid="pagination-page">
         Page {page} of {pageCount}
       </span>
-      <button type="button" disabled={page >= pageCount} onClick={() => onPage(page + 1)} className="px-2.5 py-1 rounded-ds-sm border border-hairline disabled:opacity-40 hover:bg-tint">
+      <button type="button" disabled={page >= pageCount} onClick={() => onPage(page + 1)} className="rounded-lg px-2.5 py-1 border border-hairline disabled:opacity-40 hover:bg-tint">
         Next
       </button>
     </nav>
@@ -785,7 +777,7 @@ export function EmptyState({
       {icon && (
         <span
           aria-hidden="true"
-          className="mb-1 flex h-10 w-10 items-center justify-center rounded-ds-md bg-tint text-muted"
+          className="mb-1 flex h-10 w-10 items-center justify-center rounded-lg bg-tint text-muted"
         >
           {icon}
         </span>
@@ -816,7 +808,7 @@ export function EmptyState({
  * `e2e/state-coverage.spec.ts` (the fill must differ from the surface behind it).
  */
 export function Skeleton({ className }: { className?: string }) {
-  return <div aria-hidden="true" className={cn('animate-pulse rounded-ds-sm bg-tint', className)} />;
+  return <div aria-hidden="true" className={cn('animate-pulse rounded-md bg-tint', className)} />;
 }
 
 /**
@@ -847,7 +839,7 @@ export function Skeleton({ className }: { className?: string }) {
  */
 export function LoadingState({
   rows = 3,
-  label = 'Loading…',
+  label ='Loading…',
   className,
 }: {
   /** Number of skeleton rows; match the region's rough height. */
@@ -896,9 +888,8 @@ export function LoadingState({
  *    instead of the hardcoded `border-white/[0.06]`, so `bold` keeps the border
  *    it draws today while the four replaced themes take the reference's
  *    borderless container rule (BATCH 4);
- *  · the recovery control is the CANONICAL control, so it carries the reference's
- *    per-theme CTA gradient (BATCH 3) and the canonical metrics rather than a
- *    one-off flat brass button;
+ *  · the recovery control is the CANONICAL control, so it carries the theme CTA
+ *    treatment and canonical metrics rather than a one-off flat accent button;
  *  · `role="alert"` — a region that has crashed is an interruption an operator
  *    must hear, and the previous fallback announced nothing.
  */
@@ -907,7 +898,7 @@ export function ErrorState({
   description,
   details,
   onRetry,
-  retryLabel = 'Try again',
+  retryLabel ='Try again',
   action,
   className,
 }: {
@@ -927,17 +918,17 @@ export function ErrorState({
       role="alert"
       data-testid="error-state"
     >
-      <div className="ds-card mx-4 max-w-md rounded-ds-lg border bg-surface-raised p-8 text-center shadow-ds-overlay">
+      <div className="ds-card mx-4 max-w-md rounded-xl border bg-surface-raised p-8 text-center shadow-ds-overlay">
         <span
           aria-hidden="true"
-          className="mx-auto mb-4 flex h-10 w-10 items-center justify-center rounded-ds-md bg-state-danger/15 text-state-danger"
+          className="mx-auto mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-state-danger/15 text-state-danger"
         >
           <AlertTriangle className="h-5 w-5" />
         </span>
         <h2 className="mb-1 text-ds-title font-semibold tracking-tight text-strong">{title}</h2>
         {description && <p className="mb-4 text-ds-body leading-relaxed text-muted">{description}</p>}
         {details && (
-          <details className="mb-4 rounded-ds-md bg-surface-tint p-3 text-left">
+          <details className="mb-4 rounded-lg bg-surface-tint p-3 text-left">
             <summary className="cursor-pointer text-ds-micro text-faint hover:text-muted">
               Technical details
             </summary>
@@ -979,7 +970,7 @@ export function NoPermissionState({
   title,
   description,
   action,
-  variant = 'inline',
+  variant ='inline',
   className,
   icon,
 }: {
@@ -987,25 +978,25 @@ export function NoPermissionState({
   title?: string;
   description: string;
   action?: ReactNode;
-  variant?: 'inline' | 'page';
+  variant?:'inline' |'page';
   className?: string;
   icon?: ReactNode;
 }) {
-  const heading = title ?? (variant === 'page' ? null : 'Super Admin access required');
-  const glyph = icon ?? <ShieldCheck className={variant === 'page' ? 'h-6 w-6' : 'h-5 w-5'} />;
-  if (variant === 'page') {
+  const heading = title ?? (variant ==='page' ? null :'Super Admin access required');
+  const glyph = icon ?? <ShieldCheck className={variant ==='page' ?'h-6 w-6' :'h-5 w-5'} />;
+  if (variant ==='page') {
     return (
       <div
         role="status"
         data-testid="no-permission-state"
         className={cn(
-          'mx-auto max-w-md rounded-ds-lg border border-state-danger/20 bg-surface-raised p-8 text-center',
+          'mx-auto max-w-md rounded-xl border border-state-danger/20 bg-surface-raised p-8 text-center',
           className
         )}
       >
         <span
           aria-hidden="true"
-          className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-state-danger/15 text-state-danger"
+          className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-state-danger/15 text-state-danger"
         >
           {glyph}
         </span>
@@ -1021,12 +1012,12 @@ export function NoPermissionState({
     <div
       role="status"
       data-testid="no-permission-state"
-      className={cn('ds-card rounded-ds-lg border bg-surface-raised p-6', className)}
+      className={cn('ds-card rounded-xl border bg-surface-raised p-6', className)}
     >
       <div className="flex items-center gap-3">
         <span
           aria-hidden="true"
-          className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-ds-md bg-state-danger/15 text-state-danger"
+          className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-state-danger/15 text-state-danger"
         >
           {glyph}
         </span>
@@ -1110,11 +1101,11 @@ export interface DataTableColumn<T> {
   key: string;
   label: string;
   render?: (row: T) => ReactNode;
-  align?: 'left' | 'right' | 'center';
+  align?:'left' |'right' |'center';
   /** The column used as the mobile card title. Defaults to the first column. */
   primary?: boolean;
   /** Hide this column below the given breakpoint (keep it at/above it). */
-  hideBelow?: 'sm' | 'md' | 'lg';
+  hideBelow?:'sm' |'md' |'lg';
   /**
    * §Wave-3 Part 4 — extra classes for this column's header AND cells, so a
    * caller can express per-column presentation (e.g. `text-right` for money) that
@@ -1135,7 +1126,7 @@ export interface DataTableColumn<T> {
  */
 function useMediaQuery(query: string): boolean {
   const [matches, setMatches] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia(query).matches
+    () => typeof window !=='undefined' && window.matchMedia(query).matches
   );
   useEffect(() => {
     const mql = window.matchMedia(query);
@@ -1159,8 +1150,8 @@ export function DataTable<T>({
   rowActions,
   onRowClick,
   rowClassName,
-  mobile = 'cards',
-  caption = 'Data table',
+  mobile ='cards',
+  caption ='Data table',
   dataTable,
   className,
 }: {
@@ -1176,7 +1167,7 @@ export function DataTable<T>({
   onRowClick?: (row: T) => void;
   /** Optional per-row styling hook (e.g. highlighting a delayed shipment). */
   rowClassName?: (row: T) => string | undefined;
-  mobile?: 'cards' | 'scroll';
+  mobile?:'cards' |'scroll';
   caption?: string;
   /** Stable hook for the semantic `<table>` (`data-table="…"`), used by E2E
    *  selectors that assert real row counts rather than incidental text. */
@@ -1195,25 +1186,25 @@ export function DataTable<T>({
     return <LoadingState rows={3} />;
   }
   if (rows.length === 0) {
-    return <EmptyState title={emptyMessage ?? 'No data to display'} action={emptyAction} />;
+    return <EmptyState title={emptyMessage ??'No data to display'} action={emptyAction} />;
   }
 
   const cell = (c: DataTableColumn<T>, r: T): ReactNode =>
-    c.render ? c.render(r) : String((r as Record<string, unknown>)[c.key] ?? '');
+    c.render ? c.render(r) : String((r as Record<string, unknown>)[c.key] ??'');
   const alignClass = (c: DataTableColumn<T>) =>
-    c.align === 'right' ? 'text-right' : c.align === 'center' ? 'text-center' : 'text-left';
+    c.align ==='right' ?'text-right' : c.align ==='center' ?'text-center' :'text-left';
   const hideClass = (c: DataTableColumn<T>) =>
-    c.hideBelow === 'sm'
-      ? 'hidden sm:table-cell'
-      : c.hideBelow === 'md'
-        ? 'hidden md:table-cell'
-        : c.hideBelow === 'lg'
-          ? 'hidden lg:table-cell'
-          : '';
+    c.hideBelow ==='sm'
+      ?'hidden sm:table-cell'
+      : c.hideBelow ==='md'
+        ?'hidden md:table-cell'
+        : c.hideBelow ==='lg'
+          ?'hidden lg:table-cell'
+          :'';
   const primaryColumn = columns.find((c) => c.primary) ?? columns[0];
   const detailColumns = columns.filter((c) => c !== primaryColumn);
-  const showCards = mobile === 'cards' && !isDesktop;
-  const showTable = mobile === 'scroll' || isDesktop;
+  const showCards = mobile ==='cards' && !isDesktop;
+  const showTable = mobile ==='scroll' || isDesktop;
 
   return (
     <div className={className}>
@@ -1225,8 +1216,8 @@ export function DataTable<T>({
               key={rowKey(r)}
               onClick={onRowClick ? () => onRowClick(r) : undefined}
               className={cn(
-                'rounded-ds-md border border-hairline bg-surface-raised p-3',
-                onRowClick && 'cursor-pointer hover:border-hairline-strong transition-ds',
+                'rounded-xl border border-hairline bg-surface-raised p-3',
+                onRowClick &&'cursor-pointer hover:border-hairline-strong transition-ds',
                 rowClassName?.(r)
               )}
             >
@@ -1262,13 +1253,13 @@ export function DataTable<T>({
                     key={c.key}
                     scope="col"
                     /* §PHASE C4 — REPOINTED to the canonical type scale and given a
-                       real header treatment. It used `text-xs` (12px, a raw
-                       Tailwind size outside the design system) with `py-2` (8px),
+                       real header treatment. It used`text-xs`(12px, a raw
+                       Tailwind size outside the design system) with`py-2`(8px),
                        which made the header cramped and visually level with the
-                       rows beneath it. Now: the `ds-label` step, generous padding,
+                       rows beneath it. Now: the`ds-label`step, generous padding,
                        and uppercase micro-tracking — the standard premium-table
                        convention for separating a column heading from its data.
-                       `uppercase` is CSS-only, so no DOM text changes and no
+                       `uppercase`is CSS-only, so no DOM text changes and no
                        selector or test is affected. */
                     className={cn(
                       'px-4 py-3 text-ds-label font-semibold uppercase tracking-wider text-muted',
@@ -1301,7 +1292,7 @@ export function DataTable<T>({
                      changing the information density or any behaviour. */
                   className={cn(
                     'border-b border-hairline hover:bg-tint transition-colors',
-                    onRowClick && 'cursor-pointer',
+                    onRowClick &&'cursor-pointer',
                     rowClassName?.(r)
                   )}
                 >

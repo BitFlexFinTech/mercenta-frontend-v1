@@ -106,7 +106,7 @@ export function PublicContentPage({ page, onNavigate, onOpenPortal }: PublicCont
                       <li key={item} className="flex gap-3 text-base leading-relaxed">
                         <span
                           aria-hidden="true"
-                          className="mt-2 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-[var(--mr-accent)]"
+                          className="mt-2 h-1.5 w-1.5 flex-shrink-0 bg-[var(--mr-accent)]"
                         />
                         <span className="text-[var(--mr-text-muted)]">{item}</span>
                       </li>

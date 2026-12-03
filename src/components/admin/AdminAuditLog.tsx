@@ -26,7 +26,7 @@ export function AdminAuditLog() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [actionFilter, setActionFilter] = useState('all');
-  const [range, setRange] = useState<'all' | '24h' | '7d'>('all');
+  const [range, setRange] = useState<'all' |'24h' |'7d'>('all');
 
   useEffect(() => {
     let cancelled = false;
@@ -59,10 +59,10 @@ export function AdminAuditLog() {
       (e) =>
         (actionFilter === 'all' || e.action === actionFilter) &&
         (cutoff === null || new Date(e.createdAt).getTime() >= cutoff) &&
-        (q === '' ||
+        (q ==='' ||
           e.actorId.toLowerCase().includes(q) ||
           e.action.toLowerCase().includes(q) ||
-          (e.brandId ?? '').toLowerCase().includes(q) ||
+          (e.brandId ??'').toLowerCase().includes(q) ||
           e.entityId.toLowerCase().includes(q) ||
           e.reason.toLowerCase().includes(q))
     );
@@ -87,7 +87,7 @@ export function AdminAuditLog() {
         value: String(rows.length),
         size: 'hero',
         tone: 'info',
-        statusText: `${actions.length} distinct actions`,
+        statusText:`${actions.length} distinct actions`,
         context: 'Every significant action, one immutable record',
         domain: 'catalogue',
         onOpen: () => {
@@ -152,7 +152,7 @@ export function AdminAuditLog() {
         meta={
           <>
             <span className="font-mono text-ds-label text-muted">
-              {entries === null ? 'Loading…' : `${entries.length} entries`}
+              {entries === null ? 'Loading…' :`${entries.length} entries`}
             </span>
             <span className="font-mono text-ds-label text-muted">
               {actions.length} distinct actions
@@ -177,7 +177,7 @@ export function AdminAuditLog() {
               onChange={(e) => setActionFilter(e.target.value)}
               aria-label="Action filter"
               data-testid="audit-action-filter"
-              className="cursor-pointer rounded-ds-sm border border-hairline bg-surface px-2 py-1.5 text-xs text-strong"
+              className="cursor-pointer border border-hairline bg-surface px-2 py-1.5 text-xs text-strong"
             >
               <option value="all">Action: all</option>
               {actions.map((a) => (
@@ -187,7 +187,7 @@ export function AdminAuditLog() {
             <SegmentedControl
               ariaLabel="Audit range"
               active={range}
-              onSelect={(v) => setRange(v as 'all' | '24h' | '7d')}
+              onSelect={(v) => setRange(v as'all' |'24h' |'7d')}
               items={[
                 { id: 'all', label: 'All time' },
                 { id: '24h', label: '24h' },
@@ -274,8 +274,8 @@ export function AdminAuditLog() {
               fields={[
                 { label: 'Action filter', value: actionFilter },
                 { label: 'Range', value: range === 'all' ? 'All time' : range },
-                { label: 'Search', value: query.trim() === '' ? '(none)' : query.trim() },
-                { label: 'Rows shown', value: `${filtered.length} of ${entries?.length ?? 0}` },
+                { label: 'Search', value: query.trim() ==='' ? '(none)' : query.trim() },
+                { label: 'Rows shown', value:`${filtered.length} of ${entries?.length ?? 0}`},
               ]}
             />
           </ContextPanel>

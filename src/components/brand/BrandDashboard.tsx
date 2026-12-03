@@ -294,7 +294,7 @@ export function BrandDashboard({ onNavigate }: { onNavigate?: (view: string) => 
   const complianceLabel =
     docs.length === 0
       ? 'No compliance documents on file'
-      : `${approvedDocs.length}/${docs.length} documents approved`;
+      :`${approvedDocs.length}/${docs.length} documents approved`;
 
   /**
    * §Dashboard-cleanup P0 (2026-09-22) — the payout tiles used to route to
@@ -318,7 +318,7 @@ export function BrandDashboard({ onNavigate }: { onNavigate?: (view: string) => 
       domain: 'orders',
       label: 'Active purchase orders',
       value: String(openPos.length),
-      context: `£${openPosValue.toLocaleString()} across ${openPos.length} PO${openPos.length === 1 ? '' : 's'}`,
+      context:`£${openPosValue.toLocaleString()} across ${openPos.length} PO${openPos.length === 1 ?'' : 's'}`,
       onOpen: go('purchase_orders'),
     },
     {
@@ -344,7 +344,7 @@ export function BrandDashboard({ onNavigate }: { onNavigate?: (view: string) => 
       domain: 'catalogue',
       label: 'Live products',
       value: String(products.length),
-      context: `${products.length} SKU${products.length === 1 ? '' : 's'} in your catalogue`,
+      context:`${products.length} SKU${products.length === 1 ?'' : 's'} in your catalogue`,
       onOpen: go('catalog'),
     },
     {
@@ -363,7 +363,7 @@ export function BrandDashboard({ onNavigate }: { onNavigate?: (view: string) => 
         are the brand's money, and the money reads first). They are not duplicated
         here: one tile, one place. The §Dashboard-cleanup P0 behaviour (both tiles
         land on the brand's own payout ledger, never on a dead end) is preserved
-        by `focusPayouts` in `earningsCells`.
+        by`focusPayouts`in`earningsCells`.
       */
       id: 'open-deductions',
       domain: 'finance',
@@ -372,7 +372,7 @@ export function BrandDashboard({ onNavigate }: { onNavigate?: (view: string) => 
       context:
         openDeductions.length === 0
           ? 'No open deductions on your account.'
-          : `£${openDeductions.reduce((s, d) => s + d.amountGbp, 0).toFixed(2)} awaiting a decision — work them in Statements & Account.`,
+          :`£${openDeductions.reduce((s, d) => s + d.amountGbp, 0).toFixed(2)} awaiting a decision — work them in Statements & Account.`,
       tone: openDeductions.length > 0 ? 'warning' : 'success',
       statusText: openDeductions.length > 0 ? 'Decision needed' : 'None open',
       onOpen: go('documents'),
@@ -395,7 +395,7 @@ export function BrandDashboard({ onNavigate }: { onNavigate?: (view: string) => 
       domain: 'logistics',
       label: 'Returns recorded',
       value: String(brandReturns.length),
-      context: `${brandReturns.length} inbound return(s) on your account — track them in Returns.`,
+      context:`${brandReturns.length} inbound return(s) on your account — track them in Returns.`,
       onOpen: go('returns'),
     },
     {
@@ -406,7 +406,7 @@ export function BrandDashboard({ onNavigate }: { onNavigate?: (view: string) => 
       context:
         brandUnpaidInvoices.length === 0
           ? 'No issued-and-unpaid invoice recorded for your account.'
-          : `£${brandUnpaidInvoices.reduce((s, i) => s + i.subtotalGbp, 0).toFixed(2)} · (sim) simulated invoice(s) — no live payment provider contacted.`,
+          :`£${brandUnpaidInvoices.reduce((s, i) => s + i.subtotalGbp, 0).toFixed(2)} · (sim) simulated invoice(s) — no live payment provider contacted.`,
       tone: brandUnpaidInvoices.length > 0 ? 'warning' : 'success',
       statusText: brandUnpaidInvoices.length > 0 ? 'Payment outstanding' : 'Nothing outstanding',
       onOpen: go('documents'),
@@ -416,7 +416,7 @@ export function BrandDashboard({ onNavigate }: { onNavigate?: (view: string) => 
       domain: 'compliance',
       label: 'Contract status',
       value: activeContract ? 'Active' : '—',
-      context: activeContract ? `Distribution agreement v${activeContract.version} signed` : 'No active contract on file',
+      context: activeContract ?`Distribution agreement v${activeContract.version} signed`: 'No active contract on file',
       tone: activeContract ? 'success' : 'warning',
       statusText: activeContract ? 'Contract active' : 'Action required',
       onOpen: go('contracts'),
@@ -450,8 +450,8 @@ export function BrandDashboard({ onNavigate }: { onNavigate?: (view: string) => 
       id: 'earnings-total',
       domain: 'finance',
       label: 'Total earnings',
-      value: `£${totalEarningsValue.toFixed(2)}`,
-      context: `Net of Mercenta's commission across ${brandCommissions.length} accrued payout(s) — pending and settled together.`,
+      value:`£${totalEarningsValue.toFixed(2)}`,
+      context:`Net of Mercenta's commission across ${brandCommissions.length} accrued payout(s) — pending and settled together.`,
       tone: brandCommissions.length > 0 ? 'info' : 'neutral',
       statusText: brandCommissions.length > 0 ? 'Net of commission' : 'No accrual yet',
       onOpen: focusPayouts,
@@ -460,8 +460,8 @@ export function BrandDashboard({ onNavigate }: { onNavigate?: (view: string) => 
       id: 'open-po-value',
       domain: 'orders',
       label: 'Open PO value',
-      value: `£${openPosValue.toLocaleString('en-GB')}`,
-      context: `Purchase-order value across your ${openPos.length} active PO(s) — received, under review, accepted or ready-to-fulfil.`,
+      value:`£${openPosValue.toLocaleString('en-GB')}`,
+      context:`Purchase-order value across your ${openPos.length} active PO(s) — received, under review, accepted or ready-to-fulfil.`,
       onOpen: go('purchase_orders'),
     },
     {
@@ -469,7 +469,7 @@ export function BrandDashboard({ onNavigate }: { onNavigate?: (view: string) => 
       domain: 'finance',
       label: 'Payouts due',
       value: String(pendingPayouts.length),
-      context: `£${pendingPayoutValue.toFixed(2)} net owed to you`,
+      context:`£${pendingPayoutValue.toFixed(2)} net owed to you`,
       tone: pendingPayouts.length > 0 ? 'info' : 'success',
       statusText: pendingPayouts.length > 0 ? 'Awaiting settlement' : 'Nothing outstanding',
       onOpen: focusPayouts,
@@ -479,7 +479,7 @@ export function BrandDashboard({ onNavigate }: { onNavigate?: (view: string) => 
       domain: 'finance',
       label: 'Payouts settled',
       value: String(settledPayouts.length),
-      context: `£${settledPayoutValue.toFixed(2)} net paid`,
+      context:`£${settledPayoutValue.toFixed(2)} net paid`,
       tone: 'success',
       statusText: settledPayouts.length > 0 ? 'Paid' : 'None settled yet',
       onOpen: focusPayouts,
@@ -490,7 +490,7 @@ export function BrandDashboard({ onNavigate }: { onNavigate?: (view: string) => 
   const messageEntries: ActivityEntry[] = recentMessages.map((m) => ({
     id: m.id,
     title: m.subject ?? m.body,
-    meta: `${m.direction} · ${m.channel.toUpperCase()}`,
+    meta:`${m.direction} · ${m.channel.toUpperCase()}`,
     at: m.createdAt,
     tone: m.direction === 'inbound' ? 'info' : undefined,
     onOpen: go('team'),
@@ -501,8 +501,8 @@ export function BrandDashboard({ onNavigate }: { onNavigate?: (view: string) => 
     return {
       id: p.id,
       ref: p.poNumber,
-      title: `${p.lineItems.length} line${p.lineItems.length === 1 ? '' : 's'} · £${p.poValue.toLocaleString()}`,
-      meta: `ordered ${orderDateLabel(p.orderDate)}`,
+      title:`${p.lineItems.length} line${p.lineItems.length === 1 ?'' : 's'} · £${p.poValue.toLocaleString()}`,
+      meta:`ordered ${orderDateLabel(p.orderDate)}`,
       status: { tone: s.tone, label: s.label },
       domain: 'orders',
       onOpen: go('purchase_orders'),
@@ -516,7 +516,7 @@ export function BrandDashboard({ onNavigate }: { onNavigate?: (view: string) => 
       id: s.id,
       ref: s.reference,
       title: s.title,
-      meta: `£${s.value.toLocaleString()} · ${s.origin} → ${s.destination} · ${s.carrier}`,
+      meta:`£${s.value.toLocaleString()} · ${s.origin} → ${s.destination} · ${s.carrier}`,
       status: { tone: p.tone, label: p.label },
       domain: 'logistics',
       onOpen: go('logistics'),
@@ -535,7 +535,7 @@ export function BrandDashboard({ onNavigate }: { onNavigate?: (view: string) => 
       <WorkspaceHeader
         eyebrow="BRAND PORTAL · OPERATIONS"
         title="Brand Overview"
-        description={`${brandProfile.businessName || 'Brand portal'}${brandProfile.category ? ` · ${brandProfile.category}` : ''} — your earnings, what is moving and what is blocked. The work itself is in Operations.`}
+        description={`${brandProfile.businessName ||'Brand portal'}${brandProfile.category ?`· ${brandProfile.category}`:''} — your earnings, what is moving and what is blocked. The work itself is in Operations.`}
         status={
           activeContract ? (
             <StatusBadge tone="success" dataStatus="success">
@@ -604,7 +604,7 @@ export function BrandDashboard({ onNavigate }: { onNavigate?: (view: string) => 
                 <FileText className="w-4 h-4 flex-shrink-0 text-muted" aria-hidden="true" />
                 <span className="text-ds-label leading-snug text-muted">
                   {activeContract
-                    ? `Distribution agreement v${activeContract.version} — ${activeContract.status}`
+                    ?`Distribution agreement v${activeContract.version} — ${activeContract.status}`
                     : 'No active distribution agreement on file'}
                 </span>
               </div>
@@ -619,7 +619,7 @@ export function BrandDashboard({ onNavigate }: { onNavigate?: (view: string) => 
             </ContextPanel>
 
             {/*
-              §P2 — the "Next actions" rail panel is REMOVED (not relocated):
+              §P2 — the"Next actions" rail panel is REMOVED (not relocated):
               every destination it offered is in the Operations nav group, and the
               outstanding-work counts are carried by the rail badges. The brand's
               single action list is Operations → Tasks & Deadlines.
@@ -667,14 +667,14 @@ export function BrandDashboard({ onNavigate }: { onNavigate?: (view: string) => 
               description={`Your net payout accrues as purchase orders are accepted. ${pendingPayouts.length} payout(s) totalling £${pendingPayoutValue.toFixed(2)} are outstanding; a monthly trend appears once more than one month carries accrual.`}
             />
           ) : (
-            <div className="rounded-ds-lg border border-hairline bg-surface px-2 pb-2 pt-3">
+            <div className="border border-hairline bg-surface px-2 pb-2 pt-3">
               <MercentaBars
                 bars={earningsSeries}
                 height={180}
                 paletteIndex={0}
-                valueFormat={(v) => `£${v.toFixed(2)}`}
+                valueFormat={(v) =>`£${v.toFixed(2)}`}
                 ariaLabel={`Net payout accrued by month: ${earningsSeries
-                  .map((b) => `${b.label} £${b.value.toFixed(2)}`)
+                  .map((b) =>`${b.label} £${b.value.toFixed(2)}`)
                   .join(', ')}`}
               />
             </div>
@@ -730,11 +730,11 @@ export function BrandDashboard({ onNavigate }: { onNavigate?: (view: string) => 
           are the same number.
 
           §Dashboard-cleanup P0 — anchored + pulse target for the payout tiles
-          above, so "Payouts due" lands HERE instead of on Documents & Account. */}
+          above, so"Payouts due" lands HERE instead of on Documents & Account. */}
       <div
         id="brand-payouts"
         data-payouts-pulse={payoutsPulse ? 'true' : undefined}
-        className={payoutsPulse ? 'rounded-ds-lg ring-1 ring-hairline-strong' : undefined}
+        className={payoutsPulse ? ' ring-1 ring-hairline-strong' : undefined}
       >
       <WorkspaceSection
         title="Payouts"

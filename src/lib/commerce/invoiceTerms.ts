@@ -18,9 +18,9 @@
  *
  * Pure: every function takes the records it needs. No store access, no clock.
  */
-import type { CommerceInvoice, CommercePayment, InvoiceTermDays } from '@/types';
-import { INVOICE_TERM_CHOICES } from '@/types';
-import { addDays } from '@/lib/dates';
+import type { CommerceInvoice, CommercePayment, InvoiceTermDays } from'@/types';
+import { INVOICE_TERM_CHOICES } from'@/types';
+import { addDays } from'@/lib/dates';
 
 /** The terms Mercenta offers on a retail-channel invoice (programme decision 2). */
 export { INVOICE_TERM_CHOICES };
@@ -56,7 +56,7 @@ export function isInvoiceTermDays(value: unknown): value is InvoiceTermDays {
  * legacy row written before the choice existed. Never guessed per caller.
  */
 export function invoiceTermDays(
-  invoice: Pick<CommerceInvoice, 'termDays'>
+  invoice: Pick<CommerceInvoice,'termDays'>
 ): InvoiceTermDays {
   return isInvoiceTermDays(invoice.termDays) ? invoice.termDays : INVOICE_TERM_DAYS;
 }
@@ -66,14 +66,14 @@ export function invoiceTermDays(
  * the invoice date plus a global constant.
  */
 export function invoiceDueDate(
-  invoice: Pick<CommerceInvoice, 'issuedAt' | 'termDays'>
+  invoice: Pick<CommerceInvoice,'issuedAt' |'termDays'>
 ): string {
   return addDays(invoice.issuedAt.slice(0, 10), invoiceTermDays(invoice));
 }
 
 /** Days from `today` until the invoice falls due (negative ⇒ overdue). */
 export function invoiceDaysUntilDue(
-  invoice: Pick<CommerceInvoice, 'issuedAt' | 'termDays'>,
+  invoice: Pick<CommerceInvoice,'issuedAt' |'termDays'>,
   today: string
 ): number {
   return Math.round(
@@ -83,10 +83,10 @@ export function invoiceDaysUntilDue(
 
 /** A settled payment exists for the invoice (settlement is the payment record). */
 export function invoiceHasSettledPayment(
-  invoice: Pick<CommerceInvoice, 'id' | 'status'>,
-  payments: readonly Pick<CommercePayment, 'invoiceId'>[]
+  invoice: Pick<CommerceInvoice,'id' |'status'>,
+  payments: readonly Pick<CommercePayment,'invoiceId'>[]
 ): boolean {
-  return invoice.status === 'paid' || payments.some((p) => p.invoiceId === invoice.id);
+  return invoice.status ==='paid' || payments.some((p) => p.invoiceId === invoice.id);
 }
 
 /**
@@ -97,17 +97,17 @@ export function invoiceHasSettledPayment(
  * taken by its replacement under a new number (`AV-022`).
  */
 export function invoiceIsOutstanding(
-  invoice: Pick<CommerceInvoice, 'id' | 'status'>,
-  payments: readonly Pick<CommercePayment, 'invoiceId'>[]
+  invoice: Pick<CommerceInvoice,'id' |'status'>,
+  payments: readonly Pick<CommercePayment,'invoiceId'>[]
 ): boolean {
-  if (invoice.status !== 'issued') return false;
+  if (invoice.status !=='issued') return false;
   return !payments.some((p) => p.invoiceId === invoice.id);
 }
 
 /** Whether the invoice's DERIVED due date has already passed. */
 export function invoiceIsOverdue(
-  invoice: Pick<CommerceInvoice, 'id' | 'status' | 'issuedAt' | 'termDays'>,
-  payments: readonly Pick<CommercePayment, 'invoiceId'>[],
+  invoice: Pick<CommerceInvoice,'id' |'status' |'issuedAt' |'termDays'>,
+  payments: readonly Pick<CommercePayment,'invoiceId'>[],
   today: string
 ): boolean {
   return invoiceIsOutstanding(invoice, payments) && invoiceDueDate(invoice) < today;
@@ -115,8 +115,8 @@ export function invoiceIsOverdue(
 
 /** Whether the invoice falls due within the declared upcoming-payments horizon. */
 export function invoiceIsUpcoming(
-  invoice: Pick<CommerceInvoice, 'id' | 'status' | 'issuedAt' | 'termDays'>,
-  payments: readonly Pick<CommercePayment, 'invoiceId'>[],
+  invoice: Pick<CommerceInvoice,'id' |'status' |'issuedAt' |'termDays'>,
+  payments: readonly Pick<CommercePayment,'invoiceId'>[],
   today: string,
   horizonDays: number = UPCOMING_PAYMENTS_HORIZON_DAYS
 ): boolean {

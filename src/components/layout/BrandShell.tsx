@@ -21,8 +21,8 @@ import { UsertourBrandBridge } from '@/components/shared/UsertourBrandBridge';
 import { ErrorBoundary } from '@/components/shared/ErrorBoundary';
 /*
   §ADMIN-SHELL-CHUNK (2026-10-05) — the brand portal's view panels, LAZY.
-  (See the file header for why.) `OnboardingWizard` is needed IMMEDIATELY by an
-  un-onboarded brand, so the early return below wraps it in its own `<Suspense>`.
+  (See the file header for why.)`OnboardingWizard`is needed IMMEDIATELY by an
+  un-onboarded brand, so the early return below wraps it in its own`<Suspense>`.
 */
 const BrandDashboard = lazy(() => import('@/components/brand/BrandDashboard').then((m) => ({ default: m.BrandDashboard })));
 const OnboardingWizard = lazy(() => import('@/components/brand/OnboardingWizard').then((m) => ({ default: m.OnboardingWizard })));
@@ -150,7 +150,7 @@ const BRAND_VIEW_IDS: readonly string[] = BRAND_SECTIONS.flatMap((s) =>
  */
 function BrandViewFallback() {
   return (
-    <div className="rounded-ds-lg border border-hairline-strong bg-surface-raised" data-testid="brand-view-loading">
+    <div className="border border-hairline-strong bg-surface-raised" data-testid="brand-view-loading">
       {/* §Wave 3 Part 5 — ONE owner for the loading region (`LoadingState`). */}
       <LoadingState rows={3} label="Loading view…" />
     </div>
@@ -197,7 +197,7 @@ export default function BrandShell() {
   }));
 
   /* §ADMIN-SHELL-CHUNK — `OnboardingWizard` is lazy, and this early return sits
-     OUTSIDE the main view `<Suspense>` below, so it carries its own boundary. */
+     OUTSIDE the main view`<Suspense>`below, so it carries its own boundary. */
   if (!brandProfile.onboarded) {
     return (
       <Suspense fallback={<BrandViewFallback />}>
@@ -228,7 +228,7 @@ export default function BrandShell() {
   return (
     <AppShell navSections={navSections} activeView={brandView} setActiveView={setBrandView}
       breadcrumb={bc}
-      userName={brandProfile.signatory || brandProfile.businessName || 'Brand Partner'}
+      userName={brandProfile.signatory || brandProfile.businessName ||'Brand Partner'}
       onNavSettings={() => setBrandView('settings')}
       onNavBilling={() => setBrandView('settings')}
       onNavApiKeys={() => setBrandView('settings')}

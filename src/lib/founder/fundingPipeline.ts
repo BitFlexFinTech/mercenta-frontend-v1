@@ -19,24 +19,24 @@
  *      (`lintOutwardWording` + `lintAmazonWording`); unsafe copy is REPORTED, not
  *      silently sanitised. Zero network calls anywhere in this module.
  */
-import { BRAND_DOMAIN, BRAND_LEGAL_NAME, BRAND_NAME } from '@/config/brand';
-import { FOUNDER_HONESTY_NOTICE, FOUNDER_PITCHES } from '@/config/founderContent';
-import { lintOutwardWording } from '@/lib/discovery/wordingSafety';
-import { lintAmazonWording } from '@/lib/intelligence/amazonWording';
-import { CLAIM_LABELS, type ClaimClass } from '@/lib/intelligence/opportunityDiscovery';
-import { notifyCanonicalStoreChange } from '@/lib/domain/canonicalSignal';
+import { BRAND_DOMAIN, BRAND_LEGAL_NAME, BRAND_NAME } from'@/config/brand';
+import { FOUNDER_HONESTY_NOTICE, FOUNDER_PITCHES } from'@/config/founderContent';
+import { lintOutwardWording } from'@/lib/discovery/wordingSafety';
+import { lintAmazonWording } from'@/lib/intelligence/amazonWording';
+import { CLAIM_LABELS, type ClaimClass } from'@/lib/intelligence/opportunityDiscovery';
+import { notifyCanonicalStoreChange } from'@/lib/domain/canonicalSignal';
 
 /* ── §10 — the real founder opportunities (researched, NOT verified) ──────── */
 
 export type FundingOpportunityType =
-  | 'accelerator_programme'
-  | 'residency_programme'
-  | 'ecosystem_membership';
+  |'accelerator_programme'
+  |'residency_programme'
+  |'ecosystem_membership';
 
 export const FUNDING_OPPORTUNITY_TYPE_LABELS: Record<FundingOpportunityType, string> = {
-  accelerator_programme: 'Accelerator programme',
-  residency_programme: 'Residency programme',
-  ecosystem_membership: 'Ecosystem / membership',
+  accelerator_programme:'Accelerator programme',
+  residency_programme:'Residency programme',
+  ecosystem_membership:'Ecosystem / membership',
 };
 
 /** A researched fact that can never be quoted without its claim class + source. */
@@ -69,7 +69,7 @@ export interface FounderFundingOpportunity {
   submissionClaimed: false;
 }
 
-const RESEARCH_DATE = 'founder-supplied research, 2026-09-15';
+const RESEARCH_DATE ='founder-supplied research, 2026-09-15';
 
 /**
  * The three REAL founder opportunities (§10). Each is a live route the founder
@@ -78,30 +78,30 @@ const RESEARCH_DATE = 'founder-supplied research, 2026-09-15';
  */
 export const FOUNDER_FUNDING_OPPORTUNITIES: readonly FounderFundingOpportunity[] = [
   {
-    id: 'fund-solo-founders',
-    organisation: 'Solo Founders Program',
-    url: 'https://solofounders.com/program',
-    opportunityType: 'accelerator_programme',
-    geography: 'San Francisco, United States — in person',
+    id:'fund-solo-founders',
+    organisation:'Solo Founders Program',
+    url:'https://solofounders.com/program',
+    opportunityType:'accelerator_programme',
+    geography:'San Francisco, United States — in person',
     fundingAmount: {
       value:
         'USD 100,000 investment on founder-friendly terms (as researched — verify the current terms before relying on them)',
-      claim: 'third_party_research',
-      source: `https://solofounders.com/program (${RESEARCH_DATE})`,
+      claim:'third_party_research',
+      source:`https://solofounders.com/program (${RESEARCH_DATE})`,
     },
     equityTerms: {
-      value: '2.5% equity (as researched — verify the current terms before relying on them)',
-      claim: 'third_party_research',
-      source: `https://solofounders.com/program (${RESEARCH_DATE})`,
+      value:'2.5% equity (as researched — verify the current terms before relying on them)',
+      claim:'third_party_research',
+      source:`https://solofounders.com/program (${RESEARCH_DATE})`,
     },
     eligibility: {
       value:
         'A three-month in-person San Francisco programme for solo founders (as researched — verify current eligibility and application requirements before submission)',
-      claim: 'third_party_research',
-      source: `https://solofounders.com/program (${RESEARCH_DATE})`,
+      claim:'third_party_research',
+      source:`https://solofounders.com/program (${RESEARCH_DATE})`,
     },
     applicationDeadline: null,
-    deadlineClaim: 'pending_confirmation',
+    deadlineClaim:'pending_confirmation',
     requiredDocuments: [
       'Founder statement',
       'One-page company profile',
@@ -116,22 +116,22 @@ export const FOUNDER_FUNDING_OPPORTUNITIES: readonly FounderFundingOpportunity[]
     submissionClaimed: false,
   },
   {
-    id: 'fund-the-bridge',
-    organisation: 'The Bridge',
-    url: 'https://www.join-thebridge.com/',
-    opportunityType: 'residency_programme',
-    geography: 'San Francisco, United States — residency',
+    id:'fund-the-bridge',
+    organisation:'The Bridge',
+    url:'https://www.join-thebridge.com/',
+    opportunityType:'residency_programme',
+    geography:'San Francisco, United States — residency',
     fundingAmount: null,
     equityTerms: null,
     eligibility: {
       value:
         'A San Francisco residency aimed at very early non-US founders (as researched — verify current eligibility and application requirements before submission)',
-      claim: 'third_party_research',
-      source: `https://www.join-thebridge.com/ (${RESEARCH_DATE})`,
+      claim:'third_party_research',
+      source:`https://www.join-thebridge.com/ (${RESEARCH_DATE})`,
     },
     applicationDeadline: null,
-    deadlineClaim: 'pending_confirmation',
-    requiredDocuments: ['Founder statement', 'One-page company profile', 'Product description'],
+    deadlineClaim:'pending_confirmation',
+    requiredDocuments: ['Founder statement','One-page company profile','Product description'],
     nextAction:
       'Founder verifies the current eligibility and application requirements on the programme site, then prepares the application from the generated draft.',
     notes:
@@ -140,22 +140,22 @@ export const FOUNDER_FUNDING_OPPORTUNITIES: readonly FounderFundingOpportunity[]
     submissionClaimed: false,
   },
   {
-    id: 'fund-ignyte-difc',
-    organisation: 'Ignyte by DIFC',
-    url: 'https://www.ignyte.ae/',
-    opportunityType: 'ecosystem_membership',
-    geography: 'Dubai International Financial Centre, United Arab Emirates',
+    id:'fund-ignyte-difc',
+    organisation:'Ignyte by DIFC',
+    url:'https://www.ignyte.ae/',
+    opportunityType:'ecosystem_membership',
+    geography:'Dubai International Financial Centre, United Arab Emirates',
     fundingAmount: null,
     equityTerms: null,
     eligibility: {
       value:
         'A DIFC-backed startup ecosystem connecting startups with investors, mentors, corporate opportunities and other ecosystem resources; the site currently describes a free community tier as well as paid membership options (as researched — verify current application/membership requirements before submitting)',
-      claim: 'third_party_research',
-      source: `https://www.ignyte.ae/ (${RESEARCH_DATE})`,
+      claim:'third_party_research',
+      source:`https://www.ignyte.ae/ (${RESEARCH_DATE})`,
     },
     applicationDeadline: null,
-    deadlineClaim: 'pending_confirmation',
-    requiredDocuments: ['One-page company profile', 'Product description', 'Founder statement'],
+    deadlineClaim:'pending_confirmation',
+    requiredDocuments: ['One-page company profile','Product description','Founder statement'],
     nextAction:
       'Founder verifies the current membership/application requirements on the site, then prepares the membership application from the generated draft.',
     notes:
@@ -182,15 +182,15 @@ export const FUNDING_APPLICATION_STAGES = [
 export type FundingApplicationStage = (typeof FUNDING_APPLICATION_STAGES)[number];
 
 export const FUNDING_STAGE_LABELS: Record<FundingApplicationStage, string> = {
-  discovered: 'Discovered',
-  qualified: 'Qualified',
-  preparing: 'Preparing',
-  ready_for_review: 'Ready for review',
-  founder_approval: 'Founder approval',
-  submitted: 'Submitted (founder-recorded)',
-  follow_up: 'Follow-up',
-  interview: 'Interview',
-  decision: 'Decision',
+  discovered:'Discovered',
+  qualified:'Qualified',
+  preparing:'Preparing',
+  ready_for_review:'Ready for review',
+  founder_approval:'Founder approval',
+  submitted:'Submitted (founder-recorded)',
+  follow_up:'Follow-up',
+  interview:'Interview',
+  decision:'Decision',
 };
 
 /** Stages that mean an application EXISTS externally. Never reachable by inference. */
@@ -247,16 +247,16 @@ export interface FundingTransition {
 /* ── §31 — the founder's next action at every stage ──────────────────────── */
 
 export const FUNDING_STAGE_NEXT_ACTION: Record<FundingApplicationStage, string> = {
-  discovered: 'Qualify it: verify the current eligibility on the programme’s own site.',
-  qualified: 'Generate the application draft and assemble the required documents.',
-  preparing: 'Finish the required documents, then mark it ready for review.',
-  ready_for_review: 'Read the draft yourself; record your approval only if it is right.',
+  discovered:'Qualify it: verify the current eligibility on the programme’s own site.',
+  qualified:'Generate the application draft and assemble the required documents.',
+  preparing:'Finish the required documents, then mark it ready for review.',
+  ready_for_review:'Read the draft yourself; record your approval only if it is right.',
   founder_approval:
     'Submit it yourself through the programme’s own channel, then record the submission reference here.',
-  submitted: 'Wait for their response and schedule the follow-up.',
-  follow_up: 'Send the follow-up; move it to interview when they respond.',
-  interview: 'Prepare with Founder Investor Centre practice mode; record the decision when it lands.',
-  decision: 'Record the outcome and the reasoning here.',
+  submitted:'Wait for their response and schedule the follow-up.',
+  follow_up:'Send the follow-up; move it to interview when they respond.',
+  interview:'Prepare with Founder Investor Centre practice mode; record the decision when it lands.',
+  decision:'Record the outcome and the reasoning here.',
 };
 
 export function nextActionForStage(stage: FundingApplicationStage): string {
@@ -286,7 +286,7 @@ export function ensureFundingPipeline(): void {
   if (entries.length > 0) return;
   entries = FOUNDER_FUNDING_OPPORTUNITIES.map((o) => ({
     opportunityId: o.id,
-    stage: 'discovered' as FundingApplicationStage,
+    stage:'discovered' as FundingApplicationStage,
     approval: null,
     submission: null,
     draftGeneratedAt: null,
@@ -352,13 +352,13 @@ export function advanceFundingStage(input: {
   ensureFundingPipeline();
   const entry = entries.find((e) => e.opportunityId === input.opportunityId);
   if (!entry || !getFounderFundingOpportunity(input.opportunityId)) {
-    return { ok: false, error: `Unknown funding opportunity: ${input.opportunityId}` };
+    return { ok: false, error:`Unknown funding opportunity: ${input.opportunityId}`};
   }
   if (!isFundingStage(input.to)) {
-    return { ok: false, error: `Unknown funding stage: ${String(input.to)}` };
+    return { ok: false, error:`Unknown funding stage: ${String(input.to)}`};
   }
   if (entry.stage === input.to) {
-    return { ok: false, error: `Already at ${FUNDING_STAGE_LABELS[input.to]}.` };
+    return { ok: false, error:`Already at ${FUNDING_STAGE_LABELS[input.to]}.`};
   }
   const to = input.to;
   const forwarding = STAGE_INDEX[to] > STAGE_INDEX[entry.stage];
@@ -367,13 +367,13 @@ export function advanceFundingStage(input: {
     if (!entry.approval) {
       return {
         ok: false,
-        error: `${FUNDING_STAGE_LABELS[to]} requires a recorded FOUNDER APPROVAL first — Mercenta never records a submission that has not happened.`,
+        error:`${FUNDING_STAGE_LABELS[to]} requires a recorded FOUNDER APPROVAL first — Mercenta never records a submission that has not happened.`,
       };
     }
     if (!entry.submission) {
       return {
         ok: false,
-        error: `${FUNDING_STAGE_LABELS[to]} requires your own submission reference first — record it with "record submission".`,
+        error:`${FUNDING_STAGE_LABELS[to]} requires your own submission reference first — record it with"record submission".`,
       };
     }
   }
@@ -391,7 +391,7 @@ export function advanceFundingStage(input: {
     to,
     input.actor,
     at,
-    input.reason ?? `Stage moved to ${FUNDING_STAGE_LABELS[to]}.`
+    input.reason ??`Stage moved to ${FUNDING_STAGE_LABELS[to]}.`
   );
   return { ok: true, entry: { ...entry } };
 }
@@ -413,13 +413,13 @@ export function recordFounderApproval(input: {
   ensureFundingPipeline();
   const entry = entries.find((e) => e.opportunityId === input.opportunityId);
   if (!entry || !getFounderFundingOpportunity(input.opportunityId)) {
-    return { ok: false, error: `Unknown funding opportunity: ${input.opportunityId}` };
+    return { ok: false, error:`Unknown funding opportunity: ${input.opportunityId}`};
   }
   if (!input.approvedBy.trim()) {
-    return { ok: false, error: 'An approval must name the founder who gave it.' };
+    return { ok: false, error:'An approval must name the founder who gave it.' };
   }
   if (entry.approval) {
-    return { ok: false, error: 'An approval is already recorded for this opportunity.' };
+    return { ok: false, error:'An approval is already recorded for this opportunity.' };
   }
   const at = input.at ?? new Date().toISOString();
   entry.approval = { approvedBy: input.approvedBy.trim(), approvedAt: at };
@@ -450,19 +450,19 @@ export function recordFundingSubmission(input: {
   ensureFundingPipeline();
   const entry = entries.find((e) => e.opportunityId === input.opportunityId);
   if (!entry || !getFounderFundingOpportunity(input.opportunityId)) {
-    return { ok: false, error: `Unknown funding opportunity: ${input.opportunityId}` };
+    return { ok: false, error:`Unknown funding opportunity: ${input.opportunityId}`};
   }
   if (!input.confirmed) {
     return {
       ok: false,
-      error: 'Refused: recording a submission requires an explicit founder confirmation.',
+      error:'Refused: recording a submission requires an explicit founder confirmation.',
     };
   }
   if (!entry.approval) {
-    return { ok: false, error: 'Refused: record your approval before recording a submission.' };
+    return { ok: false, error:'Refused: record your approval before recording a submission.' };
   }
   if (entry.submission) {
-    return { ok: false, error: 'A submission is already recorded for this opportunity.' };
+    return { ok: false, error:'A submission is already recorded for this opportunity.' };
   }
   if (input.reference.trim().length < 3) {
     return {
@@ -498,9 +498,9 @@ export interface FundingApplicationDraft {
   content: string;
   requiredDocuments: readonly string[];
   /** Always `deterministic_template`: no model call, identical on every replay. */
-  basis: 'deterministic_template';
+  basis:'deterministic_template';
   /** Always true: generating a draft never submits anything. */
-  submissionStatus: 'NOT SUBMITTED — draft for founder review';
+  submissionStatus:'NOT SUBMITTED — draft for founder review';
   generatedAt: string;
   lintPassed: boolean;
   lintReasons: string[];
@@ -508,9 +508,9 @@ export interface FundingApplicationDraft {
 
 function describeClaim(claim: SourcedFundingClaim | null, label: string): string {
   if (!claim) {
-    return `${label}: NOT STATED in the research — verify it on the programme site before relying on it.`;
+    return`${label}: NOT STATED in the research — verify it on the programme site before relying on it.`;
   }
-  return `${label}: ${claim.value} [${CLAIM_LABELS[claim.claim]} · source: ${claim.source}]`;
+  return`${label}: ${claim.value} [${CLAIM_LABELS[claim.claim]} · source: ${claim.source}]`;
 }
 
 /**
@@ -527,7 +527,7 @@ export function generateFundingApplication(
   if (!opp) return null;
 
   const founderStatement =
-    FOUNDER_PITCHES.find((p) => p.id === 'sixty_seconds')?.body ?? '';
+    FOUNDER_PITCHES.find((p) => p.id ==='sixty_seconds')?.body ??'';
 
   const content = [
     `Application draft — ${opp.organisation}`,
@@ -538,9 +538,9 @@ export function generateFundingApplication(
     `Geography: ${opp.geography}`,
     '',
     '## Terms as researched (NOT verified by the founder)',
-    describeClaim(opp.fundingAmount, 'Funding amount'),
-    describeClaim(opp.equityTerms, 'Equity / terms'),
-    describeClaim(opp.eligibility, 'Eligibility'),
+    describeClaim(opp.fundingAmount,'Funding amount'),
+    describeClaim(opp.equityTerms,'Equity / terms'),
+    describeClaim(opp.eligibility,'Eligibility'),
     `Application deadline: ${
       opp.applicationDeadline ??
       'NOT STATED in the research — verify the current deadline on the programme site'
@@ -550,7 +550,7 @@ export function generateFundingApplication(
     founderStatement,
     '',
     '## Required documents for this application',
-    ...opp.requiredDocuments.map((d) => `- ${d}`),
+    ...opp.requiredDocuments.map((d) =>`- ${d}`),
     '',
     '## Next action',
     opp.nextAction,
@@ -577,11 +577,11 @@ export function generateFundingApplication(
     opportunityId: opp.id,
     organisation: opp.organisation,
     url: opp.url,
-    subject: `Mercenta — application to ${opp.organisation}`,
+    subject:`Mercenta — application to ${opp.organisation}`,
     content,
     requiredDocuments: opp.requiredDocuments,
-    basis: 'deterministic_template',
-    submissionStatus: 'NOT SUBMITTED — draft for founder review',
+    basis:'deterministic_template',
+    submissionStatus:'NOT SUBMITTED — draft for founder review',
     generatedAt,
     lintPassed: outward.safe && programme.fullySafe,
     lintReasons,
@@ -609,7 +609,7 @@ export function fundingPipelineSummary(): FundingPipelineSummary {
     total: pipeline.length,
     byStage,
     awaitingFounderApproval: pipeline
-      .filter((e) => !e.approval && e.stage === 'ready_for_review')
+      .filter((e) => !e.approval && e.stage ==='ready_for_review')
       .map((e) => e.opportunityId),
     approvedNotYetSubmitted: pipeline
       .filter((e) => Boolean(e.approval) && !e.submission)

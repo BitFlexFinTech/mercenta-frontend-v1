@@ -34,7 +34,7 @@ import { Home } from '@/components/marketing/Home';
 import { Badge, Button, Card, Input } from '@/components/ui';
 import { AlertTriangle, CheckCircle2, Eye, RotateCcw, Save, Send } from 'lucide-react';
 
-type HeroField = 'eyebrow' | 'headingStart' | 'headingHighlight' | 'subheading' | 'primaryCta' | 'secondaryCta';
+type HeroField ='eyebrow' |'headingStart' |'headingHighlight' |'subheading' |'primaryCta' |'secondaryCta';
 
 function LintableInput({
   label,
@@ -50,7 +50,7 @@ function LintableInput({
     <div>
       <Input label={label} value={value} onChange={(e) => onChange(e.target.value)} />
       {!lint.safe && (
-        <p className="text-ds-micro text-stamp mt-1 flex items-center gap-1">
+        <p className="text-ds-micro text-[#FF6A00] mt-1 flex items-center gap-1">
           <AlertTriangle className="w-3 h-3" />
           Unsafe wording ({lint.hits[0]?.reason}) — fix before saving
         </p>
@@ -80,10 +80,10 @@ function LintableTextarea({
         value={value}
         rows={rows}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full bg-surface border border-hairline rounded-ds-sm px-2.5 py-2 text-xs text-strong"
+        className="w-full bg-surface border border-hairline px-2.5 py-2 text-xs text-strong"
       />
       {!lint.safe && (
-        <p className="text-ds-micro text-stamp mt-1 flex items-center gap-1">
+        <p className="text-ds-micro text-[#FF6A00] mt-1 flex items-center gap-1">
           <AlertTriangle className="w-3 h-3" />
           Unsafe wording ({lint.hits[0]?.reason}) — fix before saving
         </p>
@@ -124,7 +124,7 @@ function PointsEditor({
           Points ({points.length})
         </p>
         {points.map((p, i) => (
-          <div key={i} className="rounded-ds-md border border-hairline bg-tint p-2.5">
+          <div key={i} className="border border-hairline bg-tint p-2.5">
             <LintableInput
               label={`Point ${i + 1} title`}
               value={p.title}
@@ -197,10 +197,10 @@ export function HomepageEditor() {
       content.protection.subheading,
       content.finalCta.heading,
       content.finalCta.subheading,
-      ...content.services.cards.map((c) => `${c.title} ${c.description}`),
-      ...content.route.steps.map((s) => `${s.title} ${s.description}`),
-      ...content.visibility.points.map((p) => `${p.title} ${p.description}`),
-      ...content.protection.points.map((p) => `${p.title} ${p.description}`),
+      ...content.services.cards.map((c) =>`${c.title} ${c.description}`),
+      ...content.route.steps.map((s) =>`${s.title} ${s.description}`),
+      ...content.visibility.points.map((p) =>`${p.title} ${p.description}`),
+      ...content.protection.points.map((p) =>`${p.title} ${p.description}`),
     ];
     return texts.some((t) => !lintOutwardWording(t).safe);
   }, [content]);
@@ -213,12 +213,12 @@ export function HomepageEditor() {
    * had lint coverage but no form. Each write touches ONLY its own section, so an
    * edit here can never mutate unrelated homepage content.
    */
-  const setSectionHeading = (section: 'visibility' | 'protection', v: string) =>
+  const setSectionHeading = (section: 'visibility' |'protection', v: string) =>
     setContent((prev) => ({ ...prev, [section]: { ...prev[section], heading: v } }));
-  const setSectionSubheading = (section: 'visibility' | 'protection', v: string) =>
+  const setSectionSubheading = (section: 'visibility' |'protection', v: string) =>
     setContent((prev) => ({ ...prev, [section]: { ...prev[section], subheading: v } }));
   const setSectionPoint = (
-    section: 'visibility' | 'protection',
+    section: 'visibility' |'protection',
     index: number,
     patch: Partial<HomeCardItem>
   ) =>
@@ -284,22 +284,22 @@ export function HomepageEditor() {
             The four approved compositions. Selecting one changes the DRAFT ONLY:
             nothing reaches the public homepage until Publish is pressed. The
             "Preview" control shows the draft in the embedded preview below, which
-            renders the REAL `Home` component — so what the owner sees is what
+            renders the REAL`Home`component — so what the owner sees is what
             publishes. Previewing never publishes. */}
         <div className="mt-6 border-t border-hairline pt-5" data-testid="homepage-design-picker">
           <p className="mb-1 text-ds-label uppercase tracking-wider text-muted">
             Homepage design
           </p>
           <p className="mb-3 text-ds-micro text-muted">
-            Published:{' '}
+            Published:{''}
             <span className="font-semibold text-strong">{HOMEPAGE_DESIGNS[publishedDesign].label}</span>
             {content.design !== publishedDesign && (
               <>
-                {' '}
-                · draft selection:{' '}
+                {''}
+                · draft selection:{''}
                 <span className="font-semibold text-strong">
                   {HOMEPAGE_DESIGNS[content.design].label}
-                </span>{' '}
+                </span>{''}
                 — not published
               </>
             )}
@@ -316,7 +316,7 @@ export function HomepageEditor() {
                   data-state={active ? 'active' : 'idle'}
                   onClick={() => setContent((prev) => ({ ...prev, design: id }))}
                   className={
-                    'rounded-ds-lg border p-3 text-left transition-colors ' +
+                    ' border p-3 text-left transition-colors' +
                     (active
                       ? 'border-accent-500 bg-accent-500/10'
                       : 'border-hairline bg-surface-raised hover:border-accent-500/40')
@@ -327,7 +327,7 @@ export function HomepageEditor() {
                     {d.description}
                   </span>
                   {publishedDesign === id && (
-                    <span className="mt-2 inline-block rounded-ds-sm border border-emerald-500/30 bg-state-success/10 px-1.5 py-0.5 text-ds-micro text-state-success">
+                    <span className="mt-2 inline-block border border-emerald-500/30 bg-state-success/10 px-1.5 py-0.5 text-ds-micro text-state-success">
                       Live
                     </span>
                   )}
@@ -375,10 +375,10 @@ export function HomepageEditor() {
             value={content.hero.subheading}
             onChange={(e) => setHero('subheading', e.target.value)}
             rows={4}
-            className="w-full bg-surface border border-hairline rounded-ds-sm px-2.5 py-2 text-xs text-strong"
+            className="w-full bg-surface border border-hairline px-2.5 py-2 text-xs text-strong"
           />
           {!lintOutwardWording(content.hero.subheading).safe && (
-            <p className="text-ds-micro text-stamp mt-1">Unsafe wording in hero subheading</p>
+            <p className="text-ds-micro text-[#FF6A00] mt-1">Unsafe wording in hero subheading</p>
           )}
         </div>
       </Card>
@@ -415,7 +415,7 @@ export function HomepageEditor() {
 
       {previewDraft && (
         <Card title="Draft Preview (renders the actual homepage component)">
-          <div className="h-[520px] overflow-y-auto overflow-x-hidden rounded-ds-md border border-hairline bg-surface">
+          <div className="h-[520px] overflow-y-auto overflow-x-hidden border border-hairline bg-surface">
             <div style={{ width: '1280px', transform: 'scale(0.75)', transformOrigin: 'top left' }}>
               <Home content={content} />
             </div>

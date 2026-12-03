@@ -24,9 +24,9 @@
  * on any error, the answer is "no secrets known" — so no hint is shown and no
  * provider is claimed to be connectable. The demo never depends on this.
  */
-import { isSupabaseConfigured, supabase } from '@/lib/supabase';
-import { INTEGRATION_ORDER } from './registry';
-import type { IntegrationId } from './types';
+import { isSupabaseConfigured, supabase } from'@/lib/supabase';
+import { INTEGRATION_ORDER } from'./registry';
+import type { IntegrationId } from'./types';
 
 export type ServerSecretPresence = Partial<Record<IntegrationId, boolean>>;
 
@@ -47,17 +47,17 @@ export async function probeServerSecrets(): Promise<ServerSecretPresence> {
     const { data, error } = await supabase.functions.invoke('integration-secrets-status', {
       body: { providers: INTEGRATION_ORDER },
     });
-    if (error || !data || typeof data !== 'object') return NO_SECRETS;
+    if (error || !data || typeof data !=='object') return NO_SECRETS;
 
     const present = (data as { present?: unknown }).present;
-    if (!present || typeof present !== 'object') return NO_SECRETS;
+    if (!present || typeof present !=='object') return NO_SECRETS;
 
     /* Defensive: accept ONLY boolean values, and ONLY for providers this build
        actually knows about. A server answer can never widen the surface. */
     const safe: ServerSecretPresence = {};
     for (const id of INTEGRATION_ORDER) {
       const value = (present as Record<string, unknown>)[id];
-      if (typeof value === 'boolean') safe[id] = value;
+      if (typeof value ==='boolean') safe[id] = value;
     }
     return safe;
   } catch {

@@ -30,7 +30,7 @@ import {
   FINANCIER_UNIVERSE_RULES,
   ONE_FINANCIER_UNIVERSE_OWNER,
   type FinancierRecord,
-} from '@/config/financierUniverse';
+} from'@/config/financierUniverse';
 
 const PROVIDER_TYPE_IDS = new Set(FINANCIER_PROVIDER_TYPES.map((t) => t.id));
 const MARKET_IDS = new Set(FINANCIER_MARKETS.map((m) => m.id));
@@ -38,11 +38,11 @@ const PROVIDER_TYPE_LABEL = new Map(FINANCIER_PROVIDER_TYPES.map((t) => [t.id, t
 const MARKET_LABEL = new Map(FINANCIER_MARKETS.map((m) => [m.id, m.label]));
 
 export function isFinancierProviderType(value: string | null | undefined): boolean {
-  return typeof value === 'string' && PROVIDER_TYPE_IDS.has(value);
+  return typeof value ==='string' && PROVIDER_TYPE_IDS.has(value);
 }
 
 export function isFinancierMarket(value: string | null | undefined): boolean {
-  return typeof value === 'string' && MARKET_IDS.has(value);
+  return typeof value ==='string' && MARKET_IDS.has(value);
 }
 
 /**
@@ -50,18 +50,18 @@ export function isFinancierMarket(value: string | null | undefined): boolean {
  * purpose: it reads NO clock, so the universe stays deterministic.
  */
 export function isFinancierResearchDate(value: string | null | undefined): boolean {
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  if (typeof value !=='string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const month = Number(value.slice(5, 7));
   const day = Number(value.slice(8, 10));
   return month >= 1 && month <= 12 && day >= 1 && day <= 31;
 }
 
 export type FinancierUniverseRefusal =
-  | 'FINANCIER_PROVIDER_TYPE_UNKNOWN'
-  | 'FINANCIER_MARKET_UNKNOWN'
-  | 'FINANCIER_IS_ILLUSTRATIVE_NOT_A_RESEARCHED_PROVIDER'
-  | 'FINANCIER_REQUIRES_NAMED_SOURCE'
-  | 'FINANCIER_REQUIRES_RESEARCH_DATE';
+  |'FINANCIER_PROVIDER_TYPE_UNKNOWN'
+  |'FINANCIER_MARKET_UNKNOWN'
+  |'FINANCIER_IS_ILLUSTRATIVE_NOT_A_RESEARCHED_PROVIDER'
+  |'FINANCIER_REQUIRES_NAMED_SOURCE'
+  |'FINANCIER_REQUIRES_RESEARCH_DATE';
 
 export interface FinancierEntryDecision {
   id: string;
@@ -75,9 +75,9 @@ function hasNamedSource(record: FinancierRecord): boolean {
   const s = record.source;
   return (
     s !== null &&
-    typeof s.publisher === 'string' &&
+    typeof s.publisher ==='string' &&
     s.publisher.trim().length >= 3 &&
-    typeof s.reference === 'string' &&
+    typeof s.reference ==='string' &&
     s.reference.trim().length >= 3 &&
     isFinancierResearchDate(s.publishedOn)
   );
@@ -130,7 +130,7 @@ export function evaluateFinancierEntry(record: FinancierRecord): FinancierEntryD
     id: record.id,
     allowed: true,
     refusal: null,
-    reason: 'A fully-sourced, dated, real provider — accepted into the universe.',
+    reason:'A fully-sourced, dated, real provider — accepted into the universe.',
   };
 }
 
@@ -203,9 +203,9 @@ export function buildFinancierUniverseSummary(): FinancierUniverseSummary {
     requiresResearchDate: FINANCIER_UNIVERSE_REQUIRES_RESEARCH_DATE,
     failsClosed: FINANCIER_UNIVERSE_FAILS_CLOSED,
     exampleRefusal: {
-      legalName: first?.legalName ?? '',
+      legalName: first?.legalName ??'',
       refusal: first?.refusal ?? null,
-      reason: first?.reason ?? '',
+      reason: first?.reason ??'',
     },
     rules: FINANCIER_UNIVERSE_RULES,
     basis: FINANCIER_UNIVERSE_BASIS,

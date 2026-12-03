@@ -18,7 +18,7 @@ export function InvestorPitchSection() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'mercenta-investor-market-report-' + report.generatedAt.slice(0, 10) + '.txt';
+    a.download ='mercenta-investor-market-report-' + report.generatedAt.slice(0, 10) +'.txt';
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -47,7 +47,7 @@ export function InvestorPitchSection() {
         <TamSamBreakdown />
       </div>
 
-      <div className="mt-4 bg-surface border border-hairline rounded-ds-md p-3">
+      <div className="mt-4 bg-surface border border-hairline p-3">
         <div className="flex items-center gap-2 mb-1.5">
           <TrendingUp className="w-3.5 h-3.5 text-accent-400" />
           <span className="text-ds-label font-medium text-strong">Positioning Frame</span>

@@ -7,15 +7,15 @@
  * touch Stripe — it is event-driven from real purchase orders and invoiced
  * internally (see invoice.ts).
  */
-import type { FetchLike } from '@/lib/spapi/client';
-import { createMockStripeClient } from './stripeMock';
+import type { FetchLike } from'@/lib/spapi/client';
+import { createMockStripeClient } from'./stripeMock';
 
 export interface StripeCredentials {
   secretRef: string;
   verified: boolean;
 }
 
-export type PlanTier = 'starter' | 'growth';
+export type PlanTier ='starter' |'growth';
 
 /** Placeholder pricing — pending commercial sign-off (§0 money rule). */
 export const PLAN_FEES_PLACEHOLDER_GBP: Record<PlanTier, number> = {
@@ -31,8 +31,8 @@ export interface SubscriptionResult {
 
 const defaultFetch: FetchLike = async (url, init) => {
   const res = await fetch(url, {
-    method: init?.method ?? 'GET',
-    headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
+    method: init?.method ??'GET',
+    headers: {'Content-Type':'application/json', ...(init?.headers ?? {}) },
     body: init?.body !== undefined ? JSON.stringify(init.body) : undefined,
   });
   return { ok: res.ok, status: res.status, json: () => res.json() };
@@ -65,12 +65,12 @@ export function createStripeClient(
     ): Promise<SubscriptionResult> {
       const creds = requireCredentials();
       const res = await transport(`${edgeFunctionBase}/subscriptions`, {
-        method: 'POST',
-        headers: { 'X-Secret-Ref': creds.secretRef },
+        method:'POST',
+        headers: {'X-Secret-Ref': creds.secretRef },
         body: { brandId, planTier, customerEmail },
       });
       const body = (await res.json()) as SubscriptionResult;
-      if (!res.ok) return { ok: false, error: body.error ?? `HTTP ${res.status}` };
+      if (!res.ok) return { ok: false, error: body.error ??`HTTP ${res.status}`};
       return { ok: true, stripeSubscriptionId: body.stripeSubscriptionId };
     },
 
@@ -78,13 +78,13 @@ export function createStripeClient(
     async cancelSubscription(stripeSubscriptionId: string): Promise<{ ok: boolean; error?: string }> {
       const creds = requireCredentials();
       const res = await transport(`${edgeFunctionBase}/subscriptions/cancel`, {
-        method: 'POST',
-        headers: { 'X-Secret-Ref': creds.secretRef },
+        method:'POST',
+        headers: {'X-Secret-Ref': creds.secretRef },
         body: { stripeSubscriptionId },
       });
       if (!res.ok) {
         const body = (await res.json()) as { error?: string };
-        return { ok: false, error: body.error ?? `HTTP ${res.status}` };
+        return { ok: false, error: body.error ??`HTTP ${res.status}`};
       }
       return { ok: true };
     },
@@ -96,10 +96,10 @@ export function createStripeClient(
       const creds = requireCredentials();
       const res = await transport(
         `${edgeFunctionBase}/subscriptions/${encodeURIComponent(stripeSubscriptionId)}`,
-        { method: 'GET', headers: { 'X-Secret-Ref': creds.secretRef } }
+        { method:'GET', headers: {'X-Secret-Ref': creds.secretRef } }
       );
       const body = (await res.json()) as { status?: string; error?: string };
-      if (!res.ok) return { ok: false, error: body.error ?? `HTTP ${res.status}` };
+      if (!res.ok) return { ok: false, error: body.error ??`HTTP ${res.status}`};
       return { ok: true, status: body.status };
     },
   };

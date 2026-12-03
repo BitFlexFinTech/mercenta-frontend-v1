@@ -26,7 +26,7 @@ const STATUS_TONES: { tone: StatusTone; label: string }[] = [
   { tone: 'danger', label: 'Blocked' },
   { tone: 'info', label: 'Pending' },
   { tone: 'neutral', label: 'Inactive' },
-  { tone: 'brass', label: 'Accent' },
+  { tone: 'accent', label: 'Accent' },
 ];
 
 const TABLE_ROWS = [
@@ -55,10 +55,10 @@ export function DesignSystemShowcase() {
 {/* Typography */}
       <section className="space-y-2" aria-labelledby="ds-typography">
         <h2 id="ds-typography" className="text-xs uppercase tracking-wider text-muted">Typography</h2>
-        <p className="font-display text-3xl font-semibold text-strong">Display — Fraunces</p>
+        <p className="font-display text-3xl font-semibold text-strong">Display — Plus Jakarta Sans</p>
         <p className="text-2xl font-semibold text-strong">Page title</p>
         <p className="text-lg font-semibold text-strong">Section title</p>
-        <p className="text-sm text-strong">Body — Plus Jakarta Sans. Regular reading copy.</p>
+        <p className="text-sm text-strong">Body — DM Sans. Regular reading copy.</p>
         <p className="text-xs text-muted">Label / caption — secondary info and meta.</p>
         <p className="font-mono text-sm text-accent-300">Numeric / KPI — 12,480.50</p>
       </section>
@@ -171,7 +171,7 @@ export function DesignSystemShowcase() {
                   ],
                 },
               ]}
-              yFormat={(v) => (v >= 1000 ? `£${Math.round(v / 1000)}k` : `£${v}`)}
+              yFormat={(v) => (v >= 1000 ?`£${Math.round(v / 1000)}k`:`£${v}`)}
             />
             <MercentaDoughnut
               ariaLabel="Example doughnut: fulfilment split — delivered 68, awaiting invoice 22, exception 10."
@@ -207,7 +207,7 @@ export function DesignSystemShowcase() {
                   dark: false,
                 }).url ?? undefined}
                 alt="Demo identity — Manchester United"
-                className="h-10 w-10 rounded-ds-md border border-hairline-strong"
+                className="h-10 w-10 border border-hairline-strong"
               />
               <p className="text-xs text-muted">
                 Brand logo identity seam — deterministic demo resolution (Manchester United → monogram), tenant-scoped override ahead.

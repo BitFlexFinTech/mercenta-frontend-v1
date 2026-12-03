@@ -22,12 +22,12 @@
  * transport, which performs ZERO network calls. UNKNOWN is never treated as
  * live, and a live send is never fabricated.
  */
-import { integrationMeta } from '@/integrations/registry';
+import { integrationMeta } from'@/integrations/registry';
 import {
   modeForState,
   type IntegrationState,
   type ProviderResolutionMode,
-} from '@/integrations/types';
+} from'@/integrations/types';
 
 export interface OutreachTransportRequest {
   to: string;
@@ -44,7 +44,7 @@ export interface OutreachTransportResult {
 
 export interface OutreachTransport {
   /** 'simulation' = no live provider connected; 'live' = connected provider. */
-  readonly mode: 'simulation' | 'live';
+  readonly mode:'simulation' |'live';
   /** §Phase D3 — the provider state this transport was resolved from (audit/labels). */
   readonly providerState: OutreachProviderState;
   /**
@@ -63,33 +63,33 @@ export interface OutreachTransport {
  */
 export type OutreachProviderState =
   /** Connected, non-sandbox, credentials verified. */
-  | 'live'
+  |'live'
   /** Connected in sandbox — no real delivery (no network). */
-  | 'sandbox'
+  |'sandbox'
   /** No connection exists: the documented deterministic simulation default. */
-  | 'not_configured'
+  |'not_configured'
   /** The provider reported a problem (degraded/error/disabled) or claimed live without verified credentials. */
-  | 'unavailable';
+  |'unavailable';
 
 /**
  * §Phase D3 — true only when a transport both claims `live` AND proves its
  * credentials are verified. THE fail-closed check used by the send path.
  */
 export function isVerifiedLiveTransport(transport: OutreachTransport): boolean {
-  return transport.mode === 'live' && Boolean(transport.isVerifiedLive?.());
+  return transport.mode ==='live' && Boolean(transport.isVerifiedLive?.());
 }
 
 /** Honest operator-facing description of the resolved provider state. */
 export function describeOutreachProvider(state: OutreachProviderState): string {
   switch (state) {
-    case 'live':
-      return 'connected provider (verified)';
-    case 'sandbox':
-      return 'sandbox provider (no real delivery)';
-    case 'unavailable':
-      return 'provider unavailable — simulation (no provider connected)';
+    case'live':
+      return'connected provider (verified)';
+    case'sandbox':
+      return'sandbox provider (no real delivery)';
+    case'unavailable':
+      return'provider unavailable — simulation (no provider connected)';
     default:
-      return 'simulation (no provider connected)';
+      return'simulation (no provider connected)';
   }
 }
 
@@ -99,8 +99,8 @@ export function describeOutreachProvider(state: OutreachProviderState): string {
  * connected.
  */
 export const simulationOutreachTransport: OutreachTransport = {
-  mode: 'simulation',
-  providerState: 'not_configured',
+  mode:'simulation',
+  providerState:'not_configured',
   async send(): Promise<OutreachTransportResult> {
     return { ok: true, sandbox: true };
   },
@@ -123,8 +123,8 @@ export function transportFromEmailClient(
   live: boolean
 ): OutreachTransport {
   return {
-    mode: live ? 'live' : 'simulation',
-    providerState: live ? 'live' : 'sandbox',
+    mode: live ?'live' :'simulation',
+    providerState: live ?'live' :'sandbox',
     /** A live claim is honoured ONLY when the client itself verifies credentials. */
     isVerifiedLive: () => Boolean(live && (client.isLive?.() ?? false)),
     send: (req) => client.send(req),
@@ -162,23 +162,23 @@ export function resolveOutreachTransport(
     live: false,
   });
 
-  if (resolvedMode === 'live') {
+  if (resolvedMode ==='live') {
     if (!client) return simulate('unavailable');
     const transport = transportFromEmailClient(client, true);
     return isVerifiedLiveTransport(transport)
-      ? { transport, providerState: 'live', resolvedMode, live: true }
+      ? { transport, providerState:'live', resolvedMode, live: true }
       : simulate('unavailable');
   }
-  if (resolvedMode === 'simulation') {
+  if (resolvedMode ==='simulation') {
     if (!client) return simulate('not_configured');
     return {
       transport: transportFromEmailClient(client, false),
-      providerState: 'sandbox',
+      providerState:'sandbox',
       resolvedMode,
       live: false,
     };
   }
-  if (resolvedMode === 'degraded' || resolvedMode === 'error' || resolvedMode === 'disabled') {
+  if (resolvedMode ==='degraded' || resolvedMode ==='error' || resolvedMode ==='disabled') {
     return simulate('unavailable');
   }
   return simulate('not_configured');

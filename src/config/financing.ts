@@ -67,9 +67,9 @@ export const DEMO_CAPITAL_FACILITY: CapitalFacilityTerms = {
   feeRatePctPerTerm: 2.5,
   termDays: 60,
   concentrationLimitPct: 40,
-  currency: 'GBP',
+  currency:'GBP',
   configured: false,
-  label: 'Illustrative example — a working-capital facility (not Mercenta’s actual facility)',
+  label:'Illustrative example — a working-capital facility (not Mercenta’s actual facility)',
   disclaimer:
     'Illustration only. Mercenta’s real facility terms are an external commercial decision and are NOT configured; the advance rate, fee, term, capacity and concentration limit shown are example values chosen to demonstrate the arithmetic.',
 };

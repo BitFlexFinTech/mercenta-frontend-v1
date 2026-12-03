@@ -43,11 +43,11 @@ import {
   ACQUISITION_STAGES,
   type AcquisitionRecord,
   type AcquisitionStageId,
-} from '@/lib/acquisition/acquisitionEngine';
+} from'@/lib/acquisition/acquisitionEngine';
 
 /* ── The funnel definition (the ONE place it lives) ───────────────────────── */
 
-export type FunnelStepId = 'contacted' | 'replied' | 'engaged' | 'converted';
+export type FunnelStepId ='contacted' |'replied' |'engaged' |'converted';
 
 export interface FunnelStepDefinition {
   id: FunnelStepId;
@@ -62,31 +62,31 @@ export interface FunnelStepDefinition {
 
 export const ACQUISITION_FUNNEL_STEPS: readonly FunnelStepDefinition[] = [
   {
-    id: 'contacted',
-    label: 'Contacted',
-    description: 'A canonical outreach was sent to this prospect.',
-    thresholdStage: 'follow_up',
+    id:'contacted',
+    label:'Contacted',
+    description:'A canonical outreach was sent to this prospect.',
+    thresholdStage:'follow_up',
     exact: false,
   },
   {
-    id: 'replied',
-    label: 'Replied',
-    description: 'A canonical response record exists for this prospect.',
-    thresholdStage: 'response',
+    id:'replied',
+    label:'Replied',
+    description:'A canonical response record exists for this prospect.',
+    thresholdStage:'response',
     exact: false,
   },
   {
-    id: 'engaged',
-    label: 'Engaged',
-    description: 'A meeting, negotiation or pilot is in progress.',
-    thresholdStage: 'meeting',
+    id:'engaged',
+    label:'Engaged',
+    description:'A meeting, negotiation or pilot is in progress.',
+    thresholdStage:'meeting',
     exact: false,
   },
   {
-    id: 'converted',
-    label: 'Converted',
-    description: 'A canonical onboarding completed — the prospect is now a tenant.',
-    thresholdStage: 'active_brand',
+    id:'converted',
+    label:'Converted',
+    description:'A canonical onboarding completed — the prospect is now a tenant.',
+    thresholdStage:'active_brand',
     exact: true,
   },
 ];
@@ -184,7 +184,7 @@ function groupBy(
 ): ConversionSegment[] {
   const groups = new Map<string, AcquisitionRecord[]>();
   for (const record of records) {
-    const key = keyOf(record) || '(unassigned)';
+    const key = keyOf(record) ||'(unassigned)';
     const list = groups.get(key) ?? [];
     list.push(record);
     groups.set(key, list);
@@ -212,6 +212,6 @@ export function computeConversionMetrics(records: AcquisitionRecord[]): Acquisit
 
 /** A percentage label for a rate, or an honest em-dash when it is undefined. */
 export function formatRate(value: number | null): string {
-  return value === null ? '—' : `${Math.round(value * 100)}%`;
+  return value === null ?'—' :`${Math.round(value * 100)}%`;
 }
 

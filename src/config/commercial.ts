@@ -30,13 +30,13 @@ export const COMMISSION_AUTO_APPROVE_THRESHOLD_PLACEHOLDER_GBP = 10_000;
  * reconciliation, the payout and the accounting representation all agree.
  */
 export type ConfiguredVatTreatment =
-  | 'configuration_required'
-  | 'standard_20'
-  | 'zero_rated'
-  | 'exempt'
-  | 'reverse_charge';
+  |'configuration_required'
+  |'standard_20'
+  |'zero_rated'
+  |'exempt'
+  |'reverse_charge';
 
-export const VAT_TREATMENT: ConfiguredVatTreatment = 'configuration_required';
+export const VAT_TREATMENT: ConfiguredVatTreatment ='configuration_required';
 export const VAT_TREATMENT_CONFIGURED = false;
 /** Only meaningful once a treatment is configured and it is a rated one. */
 export const VAT_RATE_PCT_PLACEHOLDER = 20;

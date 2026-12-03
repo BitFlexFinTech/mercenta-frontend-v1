@@ -34,7 +34,7 @@ import { CheckCircle2, Circle, Zap } from 'lucide-react';
 
 export function LiftOffProgramme() {
   const { brandProfile, session, products } = useApp();
-  const tenantId = session?.tenantId ?? '';
+  const tenantId = session?.tenantId ??'';
   const [complianceCleared, setComplianceCleared] = useState<boolean | null>(null);
 
   useEffect(() => {
@@ -62,7 +62,7 @@ export function LiftOffProgramme() {
   );
 
   const loading = complianceCleared === null;
-  const wordmark = `${LIFT_OFF_NAME} | ${LIFT_OFF_ENDORSEMENT}`;
+  const wordmark =`${LIFT_OFF_NAME} | ${LIFT_OFF_ENDORSEMENT}`;
 
   return (
     <div data-testid={LIFT_OFF_TESTIDS.brandSection}>
@@ -107,7 +107,7 @@ export function LiftOffProgramme() {
               ) : (
                 <>
                   <p className="mb-3 text-xs text-muted">
-                    {eligibility.met} of {eligibility.total} criteria met.{' '}
+                    {eligibility.met} of {eligibility.total} criteria met.{''}
                     {eligibility.eligible
                       ? 'Your brand satisfies every criterion Mercenta can check here.'
                       : 'The criteria below are not all met yet.'}

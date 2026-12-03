@@ -1,19 +1,19 @@
 /**
  * §Batch-12 — Brand onboarding tour engine + checklist.
  */
-import { useState, useMemo, useEffect } from 'react';
-import { useApp } from '@/context/GlobalStateContext';
-import { cn } from '@/utils/cn';
-import { CHECKLIST_ITEMS, DEFAULT_TOUR_PROGRESS, type TourProgress, type KBArticle } from '@/types';
-import { getKnowledgeArticle } from '@/data/knowledgeBase';
-import { Button } from '@/components/ui';
-import { X, ChevronRight, CheckCircle2, Circle, HelpCircle, AlertTriangle, BookOpen } from 'lucide-react';
+import { useState, useMemo, useEffect } from'react';
+import { useApp } from'@/context/GlobalStateContext';
+import { cn } from'@/utils/cn';
+import { CHECKLIST_ITEMS, DEFAULT_TOUR_PROGRESS, type TourProgress, type KBArticle } from'@/types';
+import { getKnowledgeArticle } from'@/data/knowledgeBase';
+import { Button } from'@/components/ui';
+import { X, ChevronRight, CheckCircle2, Circle, HelpCircle, AlertTriangle, BookOpen } from'lucide-react';
 import {
   ALL_TOUR_DEFINITIONS,
   TOUR_REGISTRY,
   type TourDefinition,
   type TourStep,
-} from '@/config/tours/tourDefinitions';
+} from'@/config/tours/tourDefinitions';
 
 /* ── Reactive per-brand progress store ───────────────────────────── */
 // Module-level Map persists progress across renders.
@@ -28,16 +28,16 @@ import {
 // brand still gets its orientation tour.
 
 const tourProgressMap = new Map<string, TourProgress>();
-const TOUR_STORAGE_PREFIX = 'mercenta.tour.';
+const TOUR_STORAGE_PREFIX ='mercenta.tour.';
 
 /** The persisted record for a brand, or null. Fail-closed on anything malformed. */
 function readPersistedTour(brandId: string): TourProgress | null {
-  if (typeof window === 'undefined') return null;
+  if (typeof window ==='undefined') return null;
   try {
     const raw = window.sessionStorage.getItem(TOUR_STORAGE_PREFIX + brandId);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as TourProgress;
-    if (!parsed || typeof parsed !== 'object') return null;
+    if (!parsed || typeof parsed !=='object') return null;
     return { ...DEFAULT_TOUR_PROGRESS, ...parsed, currentTourId: null };
   } catch {
     return null;
@@ -45,7 +45,7 @@ function readPersistedTour(brandId: string): TourProgress | null {
 }
 
 function writePersistedTour(brandId: string, progress: TourProgress): void {
-  if (typeof window === 'undefined') return;
+  if (typeof window ==='undefined') return;
   try {
     window.sessionStorage.setItem(TOUR_STORAGE_PREFIX + brandId, JSON.stringify(progress));
   } catch {
@@ -255,7 +255,7 @@ function TourStepCard(props: {
   const [targetRect, setTargetRect] = useState<{ top: number; left: number; width: number; height: number } | null>(null);
   useEffect(function() {
     const el = document.querySelector(step.targetSelector);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (el) el.scrollIntoView({ behavior:'smooth', block:'center' });
     const measure = function() { setTargetRect(getTargetRect(step.targetSelector)); };
     measure();
     // Re-measure after the smooth scroll settles, then keep following the target.
@@ -284,12 +284,12 @@ function TourStepCard(props: {
     const isNarrow = window.innerWidth < 1024;
     if (isNarrow) {
       return {
-        position: 'fixed',
-        left: '8px',
-        right: '8px',
-        bottom: '12px',
-        maxWidth: `${tooltipWidth}px`,
-        marginLeft: 'auto',
+        position:'fixed',
+        left:'8px',
+        right:'8px',
+        bottom:'12px',
+        maxWidth:`${tooltipWidth}px`,
+        marginLeft:'auto',
         zIndex: 50,
       };
     }
@@ -305,9 +305,9 @@ function TourStepCard(props: {
     if (!targetRect) {
       // Fallback: centred within the workspace area, never over the rail.
       return {
-        position: 'fixed',
-        top: '40%',
-        left: `${clampLeft(window.innerWidth / 2 - tooltipWidth / 2)}px`,
+        position:'fixed',
+        top:'40%',
+        left:`${clampLeft(window.innerWidth / 2 - tooltipWidth / 2)}px`,
         zIndex: 50,
       };
     }
@@ -319,19 +319,19 @@ function TourStepCard(props: {
       return Math.max(8, Math.min(raw, Math.max(8, window.innerHeight - 200)));
     };
 
-    if (step.position === 'right') {
+    if (step.position ==='right') {
       return {
-        position: 'fixed',
-        top: `${clampTop(targetRect.top + targetRect.height / 2 - 80)}px`,
-        left: `${clampLeft(targetRect.left + targetRect.width + gap)}px`,
+        position:'fixed',
+        top:`${clampTop(targetRect.top + targetRect.height / 2 - 80)}px`,
+        left:`${clampLeft(targetRect.left + targetRect.width + gap)}px`,
         zIndex: 50,
       };
     }
     // 'bottom' or default: below the target
     return {
-      position: 'fixed',
-      top: `${clampTop(targetRect.top + targetRect.height + gap)}px`,
-      left: `${clampLeft(targetRect.left + targetRect.width / 2 - tooltipWidth / 2)}px`,
+      position:'fixed',
+      top:`${clampTop(targetRect.top + targetRect.height + gap)}px`,
+      left:`${clampLeft(targetRect.left + targetRect.width / 2 - tooltipWidth / 2)}px`,
       zIndex: 50,
     };
   }, [targetRect, step.position]);
@@ -345,8 +345,8 @@ function TourStepCard(props: {
        * re-enable pointer events. Before this, the card sat over real UI (nav
        * items, settings tabs) and swallowed the click.
        */
-      style={{ ...tooltipStyle, pointerEvents: 'none' }}
-      className="w-[400px] bg-surface border border-hairline rounded-ds-lg shadow-ds-overlay p-4 animate-fade-in [&_button]:pointer-events-auto"
+      style={{ ...tooltipStyle, pointerEvents:'none' }}
+      className="w-[400px] bg-surface border border-hairline shadow-ds-overlay p-4 animate-fade-in [&_button]:pointer-events-auto"
     >
       <div className="flex items-start justify-between gap-3 mb-2">
         <div className="flex items-center gap-2">
@@ -359,7 +359,7 @@ function TourStepCard(props: {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1">
           {dots.map(function(i) {
-            return <span key={i} className={cn('w-1.5 h-1.5 rounded-full', i === currentIndex ? 'bg-accent-500' : 'bg-surface-overlay')} />;
+            return <span key={i} className={cn('w-1.5 h-1.5', i === currentIndex ?'bg-accent-500' :'bg-surface-overlay')} />;
           })}
           {step.learnMore && onLearnMore && (
             <button
@@ -373,7 +373,7 @@ function TourStepCard(props: {
           )}
         </div>
         <div className="flex items-center gap-2">
-          {step.action === 'finish' ? (
+          {step.action ==='finish' ? (
             <Button className="text-ds-micro" onClick={onFinish}><CheckCircle2 className="w-3 h-3 mr-1" /> Got it</Button>
           ) : (
             <Button className="text-ds-micro" onClick={onNext}>Next <ChevronRight className="w-3 h-3 ml-1" /></Button>
@@ -394,18 +394,18 @@ function SkipConfirmModal(props: {
   const { tourName, onConfirm, onCancel } = props;
   return (
     /* §BRAND REDESIGN (2026-11-19) — the same opaque-veil defect as the tour
-       backdrop: `bg-surface-hover` is a SOLID colour, so confirming a skip
+       backdrop:`bg-surface-hover`is a SOLID colour, so confirming a skip
        blanked the whole product behind the dialog. The canonical translucent
-       scrim (`--mr-overlay-tint` + blur) keeps the dialog legible while the page
+       scrim (`--mr-overlay-tint`+ blur) keeps the dialog legible while the page
        stays visible behind it. */
     <div
       className="fixed inset-0 z-50 flex items-center justify-center backdrop-blur-sm"
-      style={{ backgroundColor: 'var(--mr-overlay-tint)' }}
+      style={{ backgroundColor:'var(--mr-overlay-tint)' }}
       role="dialog"
       aria-modal="true"
       aria-label="Skip tour confirmation"
     >
-      <div className="bg-surface border border-hairline rounded-ds-lg shadow-ds-overlay p-6 max-w-sm w-full mx-4">
+      <div className="bg-surface border border-hairline shadow-ds-overlay p-6 max-w-sm w-full mx-4">
         <div className="flex items-center gap-2 mb-3">
           <AlertTriangle className="w-5 h-5 text-state-warning" />
           <span className="text-sm font-semibold text-strong">Skip Tour?</span>
@@ -429,7 +429,7 @@ function ChecklistWidget(props: { brandId: string; compact?: boolean }) {
   const completed = progress.checklistCompleted;
 
   return (
-    <div className={cn(compact ? '' : 'bg-surface border border-hairline rounded-ds-md p-3')}>
+    <div className={cn(compact ?'' :'bg-surface border border-hairline p-3')}>
       {!compact && (
         <div className="flex items-center gap-2 mb-2">
           <CheckCircle2 className="w-3.5 h-3.5 text-accent-400" />
@@ -444,7 +444,7 @@ function ChecklistWidget(props: { brandId: string; compact?: boolean }) {
               {done
                 ? <CheckCircle2 className="w-3 h-3 text-emerald-500 flex-shrink-0" />
                 : <Circle className="w-3 h-3 text-faint flex-shrink-0" />}
-              <span className={cn(done ? 'text-muted line-through' : 'text-muted')}>{item.label}</span>
+              <span className={cn(done ?'text-muted line-through' :'text-muted')}>{item.label}</span>
             </div>
           );
         })}
@@ -462,8 +462,8 @@ function ChecklistWidget(props: { brandId: string; compact?: boolean }) {
  *  1. It measured and scrolled the target inside the render body (`querySelector`
  *     + `scrollIntoView` in an IIFE), so every re-render re-scrolled the page and
  *     React's render-phase purity was broken. Measurement now lives in an effect.
- *  2. Its glow was hardcoded `rgba(212, 168, 83, …)` — the RETIRED brass palette.
- *     The approved identity is black, white and orange, so the ring is the brand
+ *  2. Its glow previously used a retired hardcoded rgba value.
+ *     The approved identity is black, white and #FF6A00, so the ring uses the brand
  *     accent token and follows the active theme automatically.
  */
 function TourSpotlight(props: { targetSelector: string }) {
@@ -478,7 +478,7 @@ function TourSpotlight(props: { targetSelector: string }) {
       setRect({ top: r.top, left: r.left, width: r.width, height: r.height });
     }
     const el = document.querySelector(targetSelector);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (el) el.scrollIntoView({ behavior:'smooth', block:'center' });
     measure();
     const t = window.setTimeout(measure, 340);
     window.addEventListener('resize', measure);
@@ -499,9 +499,9 @@ function TourSpotlight(props: { targetSelector: string }) {
         left: rect.left - 4,
         width: rect.width + 8,
         height: rect.height + 8,
-        borderRadius: 8,
-        boxShadow: '0 0 0 4px var(--mr-accent), 0 0 20px var(--mr-accent)',
-        transition: 'top 0.3s ease, left 0.3s ease, width 0.3s ease, height 0.3s ease',
+        borderRadius: 0,
+        boxShadow:'0 0 0 4px var(--mr-accent), 0 0 20px var(--mr-accent)',
+        transition:'top 0.3s ease, left 0.3s ease, width 0.3s ease, height 0.3s ease',
       }}
       data-testid="tour-spotlight"
     />
@@ -515,7 +515,7 @@ interface TourEngineProps { currentView: string; isBrandPortal: boolean; }
 export function TourEngine(props: TourEngineProps) {
   const { currentView, isBrandPortal } = props;
   const { session } = useApp();
-  const brandId = session?.tenantId ?? '';
+  const brandId = session?.tenantId ??'';
   const progress = useTourProgressReactive(brandId);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [showSkipConfirm, setShowSkipConfirm] = useState(false);
@@ -536,10 +536,10 @@ export function TourEngine(props: TourEngineProps) {
     if (progress.currentTourId) return;
 
     // Tour 1: Orientation — auto-start if no tours completed/skipped at all
-    if (!isTourDoneOrSkipped(brandId, 'orientation')) {
+    if (!isTourDoneOrSkipped(brandId,'orientation')) {
       const hasAnyTourProgress = progress.toursCompleted.length > 0 || progress.toursSkipped.length > 0;
       if (!hasAnyTourProgress) {
-        startTour(brandId, 'orientation');
+        startTour(brandId,'orientation');
         return;
       }
     }
@@ -580,11 +580,11 @@ export function TourEngine(props: TourEngineProps) {
     if (!isBrandPortal || !activeTour || remainingSteps.length === 0) return;
     if (currentStepIndex >= remainingSteps.length) return;
     const navMap: Record<string, string> = {
-      'nav-purchase_orders': 'purchase_orders', 'nav-catalog': 'catalog',
-      'nav-logistics': 'logistics', 'nav-compliance': 'compliance', 'nav-settings': 'settings',
+      'nav-purchase_orders':'purchase_orders','nav-catalog':'catalog',
+      'nav-logistics':'logistics','nav-compliance':'compliance','nav-settings':'settings',
     };
     const step = remainingSteps[currentStepIndex];
-    const navId = step.targetSelector.replace('[data-tour="nav-', '').replace('"]', '');
+    const navId = step.targetSelector.replace('[data-tour="nav-','').replace('"]','');
     if (navMap[navId] && currentView === navMap[navId]) {
       setCurrentStepIndex(function(i) { return Math.min(i + 1, remainingSteps.length - 1); });
     }
@@ -652,7 +652,7 @@ export function TourEngine(props: TourEngineProps) {
             */}
           <div
             className="fixed inset-0 z-40 backdrop-blur-sm pointer-events-none"
-            style={{ backgroundColor: 'var(--mr-overlay-tint)' }}
+            style={{ backgroundColor:'var(--mr-overlay-tint)' }}
             data-testid="tour-scrim"
           />
           <TourSpotlight targetSelector={currentStep.targetSelector} />
@@ -665,15 +665,15 @@ export function TourEngine(props: TourEngineProps) {
         if (!article) return null;
         return (
           /* §BRAND REDESIGN (2026-11-19) — `bg-surface-tint` resolves to a SOLID
-             colour (#161616 in the dark appearance), so opening a "Learn more"
+             colour (#161616 in the dark appearance), so opening a"Learn more"
              article covered the whole product with a flat panel. Same canonical
              scrim as the tour backdrop. */
           <div
             className="fixed z-50 inset-0 flex items-center justify-center backdrop-blur-sm"
-            style={{ backgroundColor: 'var(--mr-overlay-tint)' }}
+            style={{ backgroundColor:'var(--mr-overlay-tint)' }}
             data-testid="kb-article-panel"
           >
-            <div className="bg-surface border border-hairline rounded-ds-lg shadow-ds-overlay w-[560px] max-h-[70vh] overflow-y-auto p-5">
+            <div className="bg-surface border border-hairline shadow-ds-overlay w-[560px] max-h-[70vh] overflow-y-auto p-5">
               <div className="flex items-center justify-between gap-2 mb-2">
                 <span className="flex items-center gap-2">
                   <BookOpen className="w-4 h-4 text-accent-400" />
@@ -684,7 +684,7 @@ export function TourEngine(props: TourEngineProps) {
               <p className="text-ds-label text-muted mb-3">{article.summary}</p>
               <div className="space-y-2.5 text-ds-label text-strong">
                 {article.sections.map((sec) => (
-                  <div key={sec.heading} className="rounded-ds-md border border-hairline bg-surface-raised px-3 py-2">
+                  <div key={sec.heading} className="border border-hairline bg-surface-raised px-3 py-2">
                     <div className="text-ds-micro uppercase tracking-wide text-accent-400">{sec.heading}</div>
                     <p className="mt-1">{sec.body}</p>
                   </div>

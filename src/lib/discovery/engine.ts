@@ -12,8 +12,8 @@
  * the full pipeline runs today with zero credentials.
  */
 
-import { chargeService, remainingBudget } from './budget';
-import { authoriseAiCall, recordAiCallOutcome } from '@/lib/costs/usageLog';
+import { chargeService, remainingBudget } from'./budget';
+import { authoriseAiCall, recordAiCallOutcome } from'@/lib/costs/usageLog';
 /**
  * §PHASE 13 — the outreach copy is checked against the CLAIMS REGISTRY (the ONE
  * governance index over every claim, `src/lib/compliance/claimsRegistry.ts`),
@@ -22,7 +22,7 @@ import { authoriseAiCall, recordAiCallOutcome } from '@/lib/costs/usageLog';
  * the channel-naming owner PLUS the programme-claim owner), so the copy that
  * passed before still passes, and a programme claim now fails as well.
  */
-import { lintClaims } from '@/lib/compliance/claimsRegistry';
+import { lintClaims } from'@/lib/compliance/claimsRegistry';
 
 export interface RawDiscoveryLead {
   companyName: string;
@@ -48,20 +48,20 @@ export type FetchLike = (
 /* ── Directory stage ─────────────────────────────────────────────────── */
 
 export interface DirectoryClient {
-  readonly mode: 'mock' | 'real';
+  readonly mode:'mock' |'real';
   fetchLeads(segments: string[]): Promise<RawDiscoveryLead[]>;
 }
 
 const MOCK_DIRECTORY_POOL: RawDiscoveryLead[] = [
-  { companyName: 'Clipper Teas', country: 'United Kingdom', segment: 'Grocery', sourceDirectory: 'UK retailer supplier directory', website: 'clipper-teas.com' },
-  { companyName: 'Regatta', country: 'United Kingdom', segment: 'Apparel', sourceDirectory: 'UK apparel exporter directory', website: 'regatta.com' },
-  { companyName: 'Logitech', country: 'Switzerland', segment: 'Personal Computer', sourceDirectory: 'EU electronics directory', website: 'logitech.com' },
-  { companyName: 'Seep', country: 'United Kingdom', segment: 'Home', sourceDirectory: 'UK consumer goods directory', website: 'seepuk.com' },
-  { companyName: 'Autoglym', country: 'United Kingdom', segment: 'Automotive', sourceDirectory: 'UK automotive care directory', website: 'autoglym.com' },
+  { companyName:'Clipper Teas', country:'United Kingdom', segment:'Grocery', sourceDirectory:'UK retailer supplier directory', website:'clipper-teas.com' },
+  { companyName:'Regatta', country:'United Kingdom', segment:'Apparel', sourceDirectory:'UK apparel exporter directory', website:'regatta.com' },
+  { companyName:'Logitech', country:'Switzerland', segment:'Personal Computer', sourceDirectory:'EU electronics directory', website:'logitech.com' },
+  { companyName:'Seep', country:'United Kingdom', segment:'Home', sourceDirectory:'UK consumer goods directory', website:'seepuk.com' },
+  { companyName:'Autoglym', country:'United Kingdom', segment:'Automotive', sourceDirectory:'UK automotive care directory', website:'autoglym.com' },
 ];
 
 export class MockDirectoryClient implements DirectoryClient {
-  readonly mode = 'mock' as const;
+  readonly mode ='mock' as const;
   async fetchLeads(segments: string[]): Promise<RawDiscoveryLead[]> {
     const seg = new Set(segments.map((s) => s.toLowerCase()));
     return MOCK_DIRECTORY_POOL.filter((l) => seg.size === 0 || seg.has(l.segment.toLowerCase()));
@@ -71,7 +71,7 @@ export class MockDirectoryClient implements DirectoryClient {
 /** Real client: fetches published directory pages for offline parsing.
  *  Parsing is deliberately conservative — only structured list data. */
 export class RealDirectoryClient implements DirectoryClient {
-  readonly mode = 'real' as const;
+  readonly mode ='real' as const;
   constructor(private readonly transport: FetchLike) {}
   async fetchLeads(_segments: string[]): Promise<RawDiscoveryLead[]> {
     // Directory sites publish static listings without a JSON API; the real
@@ -84,7 +84,7 @@ export class RealDirectoryClient implements DirectoryClient {
 /* ── OpenRouter grounded research ────────────────────────────────────── */
 
 export interface ResearchClient {
-  readonly mode: 'mock' | 'real';
+  readonly mode:'mock' |'real';
   /** Returns a 0–100 fit score + one-line evidence note per lead. */
   scoreFit(lead: RawDiscoveryLead, icpDescription: string): Promise<{ fitScore: number; note: string }>;
 }
@@ -92,7 +92,7 @@ export interface ResearchClient {
 const ESTIMATED_COST_PER_RESEARCH_CALL_GBP = 0.02;
 
 export class MockResearchClient implements ResearchClient {
-  readonly mode = 'mock' as const;
+  readonly mode ='mock' as const;
   async scoreFit(lead: RawDiscoveryLead, _icpDescription: string) {
     void _icpDescription;
     // Deterministic pseudo-score from the company name so tests are stable.
@@ -100,13 +100,13 @@ export class MockResearchClient implements ResearchClient {
     for (const c of lead.companyName) h = (h * 31 + c.charCodeAt(0)) % 101;
     return {
       fitScore: 40 + (h % 55),
-      note: `Simulated research note: ${lead.companyName} exports in ${lead.segment} (${lead.sourceDirectory}).`,
+      note:`Simulated research note: ${lead.companyName} exports in ${lead.segment} (${lead.sourceDirectory}).`,
     };
   }
 }
 
 export class RealOpenRouterResearchClient implements ResearchClient {
-  readonly mode = 'real' as const;
+  readonly mode ='real' as const;
   constructor(
     private readonly apiKey: string,
     private readonly transport: FetchLike
@@ -114,7 +114,7 @@ export class RealOpenRouterResearchClient implements ResearchClient {
   async scoreFit(lead: RawDiscoveryLead, icpDescription: string): Promise<{ fitScore: number; note: string }> {
     // §27 — the model is chosen by the runtime policy, never hardcoded here, and
     // the call is authorised (or refused) by the runtime usage log/ceilings.
-    const decision = authoriseAiCall({ taskId: 'discovery_fit_scoring', entity: lead.companyName });
+    const decision = authoriseAiCall({ taskId:'discovery_fit_scoring', entity: lead.companyName });
     if (!decision.allowed || !decision.decision.model) {
       throw new Error(`AI call not authorised: ${decision.reason}`);
     }
@@ -122,18 +122,18 @@ export class RealOpenRouterResearchClient implements ResearchClient {
       throw new Error(`OpenRouter budget cap reached (£${remainingBudget('openrouter').toFixed(2)} left)`);
     }
     const res = await this.transport('https://openrouter.ai/api/v1/chat/completions', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${this.apiKey}` },
+      method:'POST',
+      headers: { Authorization:`Bearer ${this.apiKey}`},
       body: {
         model: decision.decision.model,
         messages: [
-          { role: 'system', content: 'You score B2B export-fit 0-100 with one-line evidence. Respond as JSON {"fitScore":n,"note":"…"}.' },
-          { role: 'user', content: `ICP: ${icpDescription}\nCompany: ${lead.companyName} (${lead.country}, ${lead.segment})` },
+          { role:'system', content:'You score B2B export-fit 0-100 with one-line evidence. Respond as JSON {"fitScore":n,"note":"…"}.' },
+          { role:'user', content:`ICP: ${icpDescription}\nCompany: ${lead.companyName} (${lead.country}, ${lead.segment})`},
         ],
       },
     });
     if (!res.ok) {
-      recordAiCallOutcome({ taskId: 'discovery_fit_scoring', tokens: 0, status: 'error', note: `OpenRouter HTTP ${res.status}` });
+      recordAiCallOutcome({ taskId:'discovery_fit_scoring', tokens: 0, status:'error', note:`OpenRouter HTTP ${res.status}`});
       throw new Error(`OpenRouter HTTP ${res.status}`);
     }
     const body = (await res.json()) as {
@@ -141,40 +141,40 @@ export class RealOpenRouterResearchClient implements ResearchClient {
       usage?: { total_tokens?: number };
     };
     recordAiCallOutcome({
-      taskId: 'discovery_fit_scoring',
+      taskId:'discovery_fit_scoring',
       tokens: Number(body.usage?.total_tokens ?? 0),
-      status: 'ok',
+      status:'ok',
     });
-    const parsed = JSON.parse(body.choices?.[0]?.message?.content ?? '{}') as { fitScore?: number; note?: string };
-    return { fitScore: Math.max(0, Math.min(100, Number(parsed.fitScore ?? 0))), note: String(parsed.note ?? '') };
+    const parsed = JSON.parse(body.choices?.[0]?.message?.content ??'{}') as { fitScore?: number; note?: string };
+    return { fitScore: Math.max(0, Math.min(100, Number(parsed.fitScore ?? 0))), note: String(parsed.note ??'') };
   }
 }
 
 /* ── Enrichment (Companies House) + email verification (Hunter) ──────── */
 
 export interface EnrichmentClient {
-  readonly mode: 'mock' | 'real';
+  readonly mode:'mock' |'real';
   enrich(lead: RawDiscoveryLead): Promise<{ companiesHouseNumber?: string; incorporatedYear?: number }>;
 }
 
 export class MockEnrichmentClient implements EnrichmentClient {
-  readonly mode = 'mock' as const;
+  readonly mode ='mock' as const;
   async enrich(lead: RawDiscoveryLead) {
     if (!lead.website) return {};
     let h = 0;
     for (const c of lead.companyName) h = (h * 17 + c.charCodeAt(0)) % 900000;
-    return { companiesHouseNumber: `MOCK-CH-${String(100000 + h)}`, incorporatedYear: 2012 + (h % 12) };
+    return { companiesHouseNumber:`MOCK-CH-${String(100000 + h)}`, incorporatedYear: 2012 + (h % 12) };
   }
 }
 
 export class RealCompaniesHouseClient implements EnrichmentClient {
-  readonly mode = 'real' as const;
+  readonly mode ='real' as const;
   constructor(private readonly apiKey: string, private readonly transport: FetchLike) {}
   async enrich(lead: RawDiscoveryLead) {
     if (!chargeService('companieshouse', 0)) throw new Error('Companies House budget cap reached');
     if (!/united kingdom|uk/i.test(lead.country)) return {}; // CH is UK-only
-    const url = `https://api.company-information.service.gov.uk/search/companies?q=${encodeURIComponent(lead.companyName)}&items_per_page=1`;
-    const auth = 'Basic ' + btoa(`${this.apiKey}:`);
+    const url =`https://api.company-information.service.gov.uk/search/companies?q=${encodeURIComponent(lead.companyName)}&items_per_page=1`;
+    const auth ='Basic' + btoa(`${this.apiKey}:`);
     const res = await this.transport(url, { headers: { Authorization: auth } });
     if (!res.ok) throw new Error(`Companies House HTTP ${res.status}`);
     const body = (await res.json()) as { items?: { company_number?: string; date_of_creation?: string }[] };
@@ -187,24 +187,24 @@ export class RealCompaniesHouseClient implements EnrichmentClient {
 }
 
 export interface EmailVerificationClient {
-  readonly mode: 'mock' | 'real';
+  readonly mode:'mock' |'real';
   /** Returns a plausible contact email + verified flag. */
   findVerifiedEmail(lead: RawDiscoveryLead): Promise<{ contactEmail: string; verified: boolean }>;
 }
 
 export class MockEmailClient implements EmailVerificationClient {
-  readonly mode = 'mock' as const;
+  readonly mode ='mock' as const;
   async findVerifiedEmail(lead: RawDiscoveryLead) {
-    const domain = lead.website?.replace(/^https?:\/\//, '').replace(/\/$/, '') ?? 'example.com';
-    return { contactEmail: `trade@${domain}`, verified: true };
+    const domain = lead.website?.replace(/^https?:\/\//,'').replace(/\/$/,'') ??'example.com';
+    return { contactEmail:`trade@${domain}`, verified: true };
   }
 }
 
 export class RealHunterClient implements EmailVerificationClient {
-  readonly mode = 'real' as const;
+  readonly mode ='real' as const;
   constructor(private readonly apiKey: string, private readonly transport: FetchLike) {}
   async findVerifiedEmail(lead: RawDiscoveryLead): Promise<{ contactEmail: string; verified: boolean }> {
-    const domain = lead.website?.replace(/^https?:\/\//, '').split('/')[0];
+    const domain = lead.website?.replace(/^https?:\/\//,'').split('/')[0];
     if (!domain || !chargeService('hunter', 0.02)) {
       throw new Error(`Hunter skipped (no domain or budget cap; £${remainingBudget('hunter').toFixed(2)} left)`);
     }
@@ -215,8 +215,8 @@ export class RealHunterClient implements EmailVerificationClient {
     const body = (await res.json()) as { data?: { emails?: { value?: string; verification?: { status?: string } }[] } };
     const first = body.data?.emails?.[0];
     return {
-      contactEmail: first?.value ?? `trade@${domain}`,
-      verified: first?.verification?.status === 'valid',
+      contactEmail: first?.value ??`trade@${domain}`,
+      verified: first?.verification?.status ==='valid',
     };
   }
 }
@@ -224,7 +224,7 @@ export class RealHunterClient implements EmailVerificationClient {
 /* ── Outreach enrolment (Instantly) + wording lint ───────────────────── */
 
 export interface OutreachClient {
-  readonly mode: 'mock' | 'real';
+  readonly mode:'mock' |'real';
   /** Enrols a lead into the outreach campaign. Cold domain, sending only. */
   enrol(lead: { contactEmail: string; companyName: string }, copySubject: string): Promise<{ ok: boolean; error?: string }>;
 }
@@ -236,7 +236,7 @@ export function resetMockOutreach(): void {
 }
 
 export class MockOutreachClient implements OutreachClient {
-  readonly mode = 'mock' as const;
+  readonly mode ='mock' as const;
   async enrol(lead: { contactEmail: string; companyName: string }, copySubject: string) {
     enrolledMock.push({ email: lead.contactEmail, subject: copySubject });
     return { ok: true };
@@ -247,17 +247,17 @@ export class MockOutreachClient implements OutreachClient {
 }
 
 export class RealInstantlyClient implements OutreachClient {
-  readonly mode = 'real' as const;
+  readonly mode ='real' as const;
   constructor(private readonly apiKey: string, private readonly transport: FetchLike) {}
   async enrol(lead: { contactEmail: string; companyName: string }, _copySubject: string): Promise<{ ok: boolean; error?: string }> {
     void _copySubject;
     if (!chargeService('instantly', 0.01)) throw new Error('Instantly budget cap reached');
     const res = await this.transport('https://api.instantly.ai/api/v1/lead/add', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${this.apiKey}` },
+      method:'POST',
+      headers: { Authorization:`Bearer ${this.apiKey}`},
       body: { leads: [{ email: lead.contactEmail, company_name: lead.companyName }] },
     });
-    if (!res.ok) return { ok: false, error: `Instantly HTTP ${res.status}` };
+    if (!res.ok) return { ok: false, error:`Instantly HTTP ${res.status}`};
     return { ok: true };
   }
 }
@@ -312,18 +312,18 @@ export async function runDiscoveryPipeline(
 
     if (fitScore < minFitScore) {
       dropped += 1;
-      opts.onLead?.(lead, false, `fit score ${fitScore} < ${minFitScore}`);
+      opts.onLead?.(lead, false,`fit score ${fitScore} < ${minFitScore}`);
       continue;
     }
 
-    const subject = (opts.subjectTemplate ?? 'UK retail placement for {{company}}').replace(
+    const subject = (opts.subjectTemplate ??'UK retail placement for {{company}}').replace(
       '{{company}}',
       raw.companyName
     );
-    const lint = lintClaims(subject, 'acquisition');
+    const lint = lintClaims(subject,'acquisition');
     if (!lint.safe) {
       dropped += 1;
-      opts.onLead?.(lead, false, `wording lint: ${lint.hits[0]?.reason}`);
+      opts.onLead?.(lead, false,`wording lint: ${lint.hits[0]?.reason}`);
       continue;
     }
 
@@ -343,7 +343,7 @@ export async function runDiscoveryPipeline(
 
 /* ── Inbound reply routing (wires the previously-dead classifier) ────── */
 
-import { classifyInboundReply } from '@/lib/marketing';
+import { classifyInboundReply } from'@/lib/marketing';
 
 export interface ReplyEvent {
   leadEmail: string;
@@ -368,7 +368,7 @@ export function handleInboundReply(ev: ReplyEvent): ReplyRouteResult {
     requiresHuman: classification.wantsHuman,
     classification,
     ...(classification.wantsHuman
-      ? { hotLeadNotification: { leadEmail: ev.leadEmail, reason: 'reply signals wanting a human' } }
+      ? { hotLeadNotification: { leadEmail: ev.leadEmail, reason:'reply signals wanting a human' } }
       : {}),
   };
 }

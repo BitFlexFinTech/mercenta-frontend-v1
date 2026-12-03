@@ -20,9 +20,9 @@
  * (reconcile → represent → payout eligibility → payout) never changes.
  */
 
-import type { VatTreatment } from '@/types';
-import { isProviderSimulationSafe, type ProviderResolutionMode } from '@/integrations/types';
-import { createXeroClient, type RemittanceSyncData } from '@/services/xero';
+import type { VatTreatment } from'@/types';
+import { isProviderSimulationSafe, type ProviderResolutionMode } from'@/integrations/types';
+import { createXeroClient, type RemittanceSyncData } from'@/services/xero';
 
 export interface AccountingPostingInput {
   reconciliationId: string;
@@ -31,7 +31,7 @@ export interface AccountingPostingInput {
   purchaseOrderNumber: string;
   invoiceId: string;
   paymentId: string;
-  currency: 'GBP';
+  currency:'GBP';
   amountGbp: number;
   poValueGbp: number;
   commissionAmountGbp: number;
@@ -46,7 +46,7 @@ export interface AccountingPostingInput {
 export interface AccountingPostingResult {
   ok: boolean;
   provider: string;
-  mode: 'simulation' | 'live' | 'unavailable';
+  mode:'simulation' |'live' |'unavailable';
   /** TRUE only when the representation was actually written. */
   represented: boolean;
   representationId?: string;
@@ -57,7 +57,7 @@ export interface AccountingPostingResult {
 
 export interface AccountingClient {
   readonly id: string;
-  readonly mode: 'simulation' | 'live' | 'unavailable';
+  readonly mode:'simulation' |'live' |'unavailable';
   readonly simulated: boolean;
   readonly external: boolean;
   readonly available: boolean;
@@ -67,8 +67,8 @@ export interface AccountingClient {
 /* ── Simulation ──────────────────────────────────────────────────────────── */
 
 export class SimulatedAccountingClient implements AccountingClient {
-  readonly id = 'simulated_accounting_representation';
-  readonly mode = 'simulation' as const;
+  readonly id ='simulated_accounting_representation';
+  readonly mode ='simulation' as const;
   readonly simulated = true;
   readonly external = false;
   readonly available = true;
@@ -77,9 +77,9 @@ export class SimulatedAccountingClient implements AccountingClient {
     return {
       ok: true,
       provider: this.id,
-      mode: 'simulation',
+      mode:'simulation',
       represented: true,
-      representationId: `SIM-XERO-REC-${input.reconciliationId}`,
+      representationId:`SIM-XERO-REC-${input.reconciliationId}`,
       simulated: true,
       external: false,
     };
@@ -89,8 +89,8 @@ export class SimulatedAccountingClient implements AccountingClient {
 /* ── Real Xero (existing service layer) ──────────────────────────────────── */
 
 export class XeroAccountingClient implements AccountingClient {
-  readonly id = 'xero';
-  readonly mode = 'live' as const;
+  readonly id ='xero';
+  readonly mode ='live' as const;
   readonly simulated = false;
   readonly external = true;
   readonly available = true;
@@ -109,7 +109,7 @@ export class XeroAccountingClient implements AccountingClient {
           grossValue: input.poValueGbp,
           commission: input.commissionAmountGbp,
           deductions: input.deductionsAppliedGbp
-            ? [{ type: 'applied_deductions', amountGbp: input.deductionsAppliedGbp }]
+            ? [{ type:'applied_deductions', amountGbp: input.deductionsAppliedGbp }]
             : [],
         },
       ],
@@ -122,19 +122,19 @@ export class XeroAccountingClient implements AccountingClient {
         return {
           ok: false,
           provider: this.id,
-          mode: 'live',
+          mode:'live',
           represented: false,
           simulated: false,
           external: false,
-          error: result.error ?? 'Xero refused the reconciliation posting',
+          error: result.error ??'Xero refused the reconciliation posting',
         };
       }
       return {
         ok: true,
         provider: this.id,
-        mode: 'live',
+        mode:'live',
         represented: true,
-        representationId: `XERO-REC-${input.reconciliationId}`,
+        representationId:`XERO-REC-${input.reconciliationId}`,
         simulated: false,
         external: true,
       };
@@ -142,7 +142,7 @@ export class XeroAccountingClient implements AccountingClient {
       return {
         ok: false,
         provider: this.id,
-        mode: 'live',
+        mode:'live',
         represented: false,
         simulated: false,
         external: false,
@@ -155,8 +155,8 @@ export class XeroAccountingClient implements AccountingClient {
 /* ── Fail-closed ─────────────────────────────────────────────────────────── */
 
 export class UnavailableAccountingClient implements AccountingClient {
-  readonly id = 'unavailable_accounting_representation';
-  readonly mode = 'unavailable' as const;
+  readonly id ='unavailable_accounting_representation';
+  readonly mode ='unavailable' as const;
   readonly simulated = false;
   readonly external = false;
   readonly available = false;
@@ -167,7 +167,7 @@ export class UnavailableAccountingClient implements AccountingClient {
     return {
       ok: false,
       provider: this.id,
-      mode: 'unavailable',
+      mode:'unavailable',
       represented: false,
       simulated: false,
       external: false,
@@ -186,9 +186,9 @@ export function selectAccountingClient(opts: {
   partnerId?: string;
 }): AccountingClient {
   if (isProviderSimulationSafe(opts.mode)) return new SimulatedAccountingClient();
-  if (opts.mode === 'live') return new XeroAccountingClient(opts.partnerId ?? 'mercenta');
+  if (opts.mode ==='live') return new XeroAccountingClient(opts.partnerId ??'mercenta');
   return new UnavailableAccountingClient(
-    `accounting representation is unavailable in provider mode "${opts.mode}"`
+    `accounting representation is unavailable in provider mode"${opts.mode}"`
   );
 }
 

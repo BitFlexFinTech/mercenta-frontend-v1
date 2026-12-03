@@ -8,7 +8,7 @@ import { CheckCircle2, MessageSquare, ShieldCheck } from 'lucide-react';
 export function OnboardingSummary({ onNavigate }: { onNavigate?: (view: string) => void }) {
   const { brandProfile, session, gateDocs } = useApp();
   const brandAgreements = useBrandAgreements().data?.data ?? [];
-  const brandId = session?.tenantId ?? '';
+  const brandId = session?.tenantId ??'';
   const logisticsSlaAccepted = brandAgreements.some((a) => a.brandId === brandId && a.agreementType === 'logistics_sla');
   const chargebackIndemnityAccepted = brandAgreements.some((a) => a.brandId === brandId && a.agreementType === 'chargeback_indemnity');
   const allDocsApproved = gateDocs.every((d) => d.status === 'approved');
@@ -19,10 +19,10 @@ export function OnboardingSummary({ onNavigate }: { onNavigate?: (view: string) 
       <WorkspaceHeader
         eyebrow="BRAND PORTAL · ONBOARDING"
         title="Onboarding Complete"
-        description={`${brandProfile.businessName || 'Your brand'} is fully onboarded.`}
+        description={`${brandProfile.businessName ||'Your brand'} is fully onboarded.`}
       />
       {gateCleared ? (
-        <div className="bg-state-success/10 border border-state-success/20 rounded-ds-md p-4 text-sm text-state-success flex items-start gap-3">
+        <div className="bg-state-success/10 border border-state-success/20 p-4 text-sm text-state-success flex items-start gap-3">
           <CheckCircle2 className="w-5 h-5 mt-0.5 flex-shrink-0" />
           <div>
             <p className="font-medium">Compliance Gate Cleared</p>
@@ -30,7 +30,7 @@ export function OnboardingSummary({ onNavigate }: { onNavigate?: (view: string) 
           </div>
         </div>
       ) : (
-        <div className="bg-state-warning/10 border border-state-warning/20 rounded-ds-md p-4 text-sm text-state-warning flex items-start gap-3">
+        <div className="bg-state-warning/10 border border-state-warning/20 p-4 text-sm text-state-warning flex items-start gap-3">
           <ShieldCheck className="w-5 h-5 mt-0.5 flex-shrink-0" />
           <div>
             <p className="font-medium">Compliance Gate In Progress</p>
@@ -44,7 +44,7 @@ export function OnboardingSummary({ onNavigate }: { onNavigate?: (view: string) 
           <div className="space-y-2 px-1 pb-1">
             <Row label="Business Name" value={brandProfile.businessName} />
             <Row label="Category" value={brandProfile.category} />
-            <Row label="Region" value={brandProfile.region?.replace(/_/g, ' ')} />
+            <Row label="Region" value={brandProfile.region?.replace(/_/g,'')} />
             <Row label="Country" value={brandProfile.nation} />
             <Row label="Tax ID" value={brandProfile.taxId} />
             <Row label="Email" value={brandProfile.email} />
@@ -75,7 +75,7 @@ export function OnboardingSummary({ onNavigate }: { onNavigate?: (view: string) 
         </Card>
         <Card title="Fulfillment Track" subtitle="Assigned">
           <div className="space-y-2 px-1 pb-1">
-            <Row label="Track" value={brandProfile.fulfillmentTrack?.replace(/_/g, ' ')} />
+            <Row label="Track" value={brandProfile.fulfillmentTrack?.replace(/_/g,'')} />
             <div className="flex items-center gap-2 text-xs text-muted">
               <CheckCircle2 className="w-3.5 h-3.5 text-state-success" />
               <span>{brandProfile.fulfillmentTrack === 'direct_fulfillment' ? 'Brand handles fulfilment' : 'Mercenta handles fulfilment'}</span>
@@ -112,13 +112,13 @@ export function OnboardingSummary({ onNavigate }: { onNavigate?: (view: string) 
         </Card>
       </div>
 
-      <div className="bg-surface-raised border border-state-warning/20 rounded-ds-md p-4">
+      <div className="bg-surface-raised border border-state-warning/20 p-4">
         <div className="flex items-start gap-3">
           <MessageSquare className="w-4 h-4 text-state-warning mt-0.5 flex-shrink-0" />
           <div>
             <p className="text-sm font-medium text-strong">Need to change your onboarding details?</p>
             <p className="text-xs text-muted mt-1">
-              Your onboarding is locked as submitted. To request changes, open a support ticket in{' '}
+              Your onboarding is locked as submitted. To request changes, open a support ticket in{''}
               <button onClick={() => onNavigate?.('settings')} className="text-accent-400 hover:text-accent-300 underline underline-offset-2">Settings</button>.
             </p>
           </div>
@@ -132,7 +132,7 @@ function Row({ label, value }: { label: string; value?: string }) {
   return (
     <div className="flex items-center justify-between border-b border-hairline py-1">
       <span className="text-ds-label text-muted">{label}</span>
-      <span className="text-ds-label text-strong font-medium truncate ml-4 max-w-[200px]">{value || '\u2014'}</span>
+      <span className="text-ds-label text-strong font-medium truncate ml-4 max-w-[200px]">{value ||'\u2014'}</span>
     </div>
   );
 }

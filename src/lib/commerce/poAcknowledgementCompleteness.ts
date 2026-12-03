@@ -23,8 +23,8 @@
  * The verdict is PURE and is computed BEFORE the write, from the submission the caller
  * sent and the order's own lines. No store access, no clock.
  */
-import { PO_ACK_COMPLETENESS_RULE_TEXT } from '@/config/purchaseOrders';
-import type { PurchaseOrder } from '@/types';
+import { PO_ACK_COMPLETENESS_RULE_TEXT } from'@/config/purchaseOrders';
+import type { PurchaseOrder } from'@/types';
 
 /**
  * A line of an acknowledgement submission, as far as completeness needs it.
@@ -57,7 +57,7 @@ export interface PoAcknowledgementCompleteness {
 /** Is this line decided by the submission? An omitted or `unacknowledged` line is NOT. */
 function lineIsDecided(sku: string, submission: readonly AckCompletenessSubmissionLine[]): boolean {
   const ack = submission.find((a) => a.sku === sku);
-  return !!ack && ack.ackStatus !== undefined && ack.ackStatus !== 'unacknowledged';
+  return !!ack && ack.ackStatus !== undefined && ack.ackStatus !=='unacknowledged';
 }
 
 /**
@@ -66,7 +66,7 @@ function lineIsDecided(sku: string, submission: readonly AckCompletenessSubmissi
  * appear complete.
  */
 export function poAcknowledgementCompleteness(
-  po: Pick<PurchaseOrder, 'poNumber' | 'lineItems'>,
+  po: Pick<PurchaseOrder,'poNumber' |'lineItems'>,
   submission: readonly AckCompletenessSubmissionLine[]
 ): PoAcknowledgementCompleteness {
   const ruleText = PO_ACK_COMPLETENESS_RULE_TEXT;
@@ -78,7 +78,7 @@ export function poAcknowledgementCompleteness(
       missing: [],
       ruleText,
       statement:
-        `Order ${po.poNumber} carries no readable line items, so the completeness of an acknowledgement cannot be ` +
+        `Order ${po.poNumber} carries no readable line items, so the completeness of an acknowledgement cannot be`+
         `judged. Nothing is accepted as complete on an unreadable order (fail-closed).`,
     };
   }
@@ -95,7 +95,7 @@ export function poAcknowledgementCompleteness(
     missing,
     ruleText,
     statement:
-      `This acknowledgement leaves ${missing.length} of the order's ${po.lineItems.length} lines undecided ` +
-      `(${missing.join(', ')}). ${ruleText}`,
+      `This acknowledgement leaves ${missing.length} of the order's ${po.lineItems.length} lines undecided`+
+      `(${missing.join(',')}). ${ruleText}`,
   };
 }

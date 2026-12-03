@@ -1,49 +1,42 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { fulfillmentTrackLabel } from '@/config/fulfillmentTrack';
-import { brandInboxAddress, useBrandComms } from '@/components/shared/BrandComm';
 import { useApp } from '@/context/GlobalStateContext';
-import {
-  demoProfileChangeRequests,
-  renameBrand,
-  reviewProfileChangeRequest,
-  setBrandTrack,
-} from '@/data/api';
 import {
   useBrandAgreements,
   useBrands,
   useCanonicalStoreVersion,
   useComplianceDocuments,
   useContracts,
-  useMessages,
-  usePurchaseOrders,
 } from '@/data/queries';
 import { getAcquisitionSummary, listAcquisitionProspects } from '@/lib/acquisition/outreachLifecycle';
 import {
-  addCrmNote,
-  addCrmTask,
-  buildBrandTimeline,
-  crmNotes,
-  crmTasks,
-  getCrmMeta,
-  setBrandAccountOwner,
-  setBrandLifecycle,
-  setBrandTags,
-  setCrmTaskStatus,
-} from '@/lib/crm/crmStore';
-import { downloadCsv } from '@/lib/csv';
+  fetchAdminOverview,
+  fetchDhlDocumentHtml,
+  fetchDhlShipments,
+  replyAdminCase,
+  saveCollectionAddress,
+  sendAdminMessage,
+  updateAdminCaseStatus,
+  updateBrandCommercialSettings,
+  updateTenantFulfillmentTrack,
+  addAdminCrmNote,
+  toggleAdminCrmTask,
+  type AdminOverviewResponse,
+  type BrandCommercialSettingsDto,
+  type CollectionAddressDto,
+  type DhlBookedShipmentDto,
+  type FulfillmentTrackDto,
+  type UnifiedCaseDto,
+} from '@/lib/api/platformClient';
 import { getOnboardingForProspect } from '@/lib/onboarding/onboardingLifecycle';
 import { getPersistenceStatus } from '@/data/acquisitionStore';
+import { downloadCsv } from '@/lib/csv';
 import {
   complianceDocStatusPresentation,
   contractStatusPresentation,
   poStatusPresentation,
 } from '@/lib/statusPresentation';
-import {
-  APPROVED_CATEGORIES,
-  CRM_LIFECYCLE_LABELS,
-  CRM_LIFECYCLE_STAGES,
-  type CrmLifecycleStage,
-} from '@/types';
+import type { OperatingVertical } from '@/data/verticalData';
 import {
   BrandCrmView,
   type CrmBrandListItem,
@@ -55,68 +48,118 @@ function mapTone(t: string): 'success' | 'warning' | 'danger' | 'info' | 'neutra
   return 'neutral';
 }
 
+function triggerHtmlDownload(filename: string, html: string) {
+  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 export function BrandCrmScreen() {
-  const { staff, actingStaffId, canCurrentUserMutate } = useApp();
-  const comms = useBrandComms();
+  const { canCurrentUserMutate } = useApp();
   const brandsQuery = useBrands();
   const contractsQuery = useContracts();
-  const posQuery = usePurchaseOrders();
   const docsQuery = useComplianceDocuments();
   const agreementsQuery = useBrandAgreements();
-  const messagesQuery = useMessages();
   const canonicalVersion = useCanonicalStoreVersion();
+
+  const [overview, setOverview] = useState<AdminOverviewResponse | null>(null);
+  const [shipments, setShipments] = useState<DhlBookedShipmentDto[]>([]);
+  const [backendLoading, setBackendLoading] = useState(true);
+  const [backendError, setBackendError] = useState<string | null>(null);
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [cohort, setCohort] = useState<CrmCohort>('all');
-  const [categoryFilter, setCategoryFilter] = useState('all');
+  const [verticalFilter, setVerticalFilter] = useState<'all' | OperatingVertical>('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [crmTick, setCrmTick] = useState(0);
 
-  const brandsRaw = useMemo(() => brandsQuery.data?.data ?? [], [brandsQuery.data]);
+  const loadBackend = useCallback(async () => {
+    setBackendLoading(true);
+    setBackendError(null);
+    try {
+      const [ov, ships] = await Promise.all([
+        fetchAdminOverview('all'),
+        fetchDhlShipments(),
+      ]);
+      setOverview(ov);
+      setShipments(ships.shipments);
+    } catch (err) {
+      setBackendError(err instanceof Error ? err.message : 'Unable to load Brand CRM workspace');
+    } finally {
+      setBackendLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadBackend();
+  }, [loadBackend]);
+
+  const localBrands = useMemo(() => brandsQuery.data?.data ?? [], [brandsQuery.data]);
   const contractsRaw = useMemo(() => contractsQuery.data?.data ?? [], [contractsQuery.data]);
-  const posRaw = useMemo(() => posQuery.data?.data ?? [], [posQuery.data]);
   const docsRaw = useMemo(() => docsQuery.data?.data ?? [], [docsQuery.data]);
   const agreementsRaw = useMemo(() => agreementsQuery.data?.data ?? [], [agreementsQuery.data]);
-  const messagesRaw = useMemo(() => messagesQuery.data?.data ?? [], [messagesQuery.data]);
 
   const items: CrmBrandListItem[] = useMemo(() => {
-    void crmTick;
-    void canonicalVersion;
-    const todayStr = new Date().toISOString().slice(0, 10);
-    return brandsRaw.map((b) => {
-      const meta = getCrmMeta(b.id);
-      const owner = staff.find((s) => s.id === meta.accountOwnerStaffId)?.name ?? '(unassigned)';
-      const bPos = posRaw.filter((p) => p.brandId === b.id);
-      const bContracts = contractsRaw.filter((c) => c.brandId === b.id);
-      const bDocs = docsRaw.filter((d) => d.brandId === b.id);
-      const bAgreements = agreementsRaw.filter((a) => a.brandId === b.id);
-      const bMessages = messagesRaw
-        .filter((m) => m.brandId === b.id)
-        .sort((x, y) => x.createdAt.localeCompare(y.createdAt));
+    const tenants = overview?.tenants ?? [];
+    const allCases = overview?.cases ?? [];
+    const allMessages = overview?.liveMessages ?? [];
+    const allPos = overview?.purchaseOrders ?? [];
+    const allNotes = overview?.crmNotes ?? [];
+
+    return tenants.map((t) => {
+      const localMatch = localBrands.find(
+        (lb) =>
+          lb.id === t.id ||
+          lb.profile.businessName.toLowerCase() === t.name.toLowerCase()
+      );
+      const localId = localMatch?.id ?? t.id;
+      const tCases = allCases.filter((c) => c.brandId === t.id);
+      const tMessages = allMessages.filter((m) => m.brandId === t.id);
+      const tPos = allPos.filter((p) => p.brandId === t.id);
+      const tShipments = shipments.filter((s) => s.brandId === t.id);
+      const tNotes = allNotes.filter((n) => n.brandId === t.id);
+      const bContracts = contractsRaw.filter((c) => c.brandId === localId);
+      const bDocs = docsRaw.filter((d) => d.brandId === localId);
+      const bAgreements = agreementsRaw.filter((a) => a.brandId === localId);
+
+      const openCasesCount = tCases.filter((c) => c.status !== 'resolved').length;
 
       return {
-        id: b.id,
-        businessName: b.profile.businessName,
-        category: b.category,
-        track: b.track,
-        trackLabel: fulfillmentTrackLabel(b.track),
-        contractStatus: b.contractStatus,
-        lifecycleLabel: CRM_LIFECYCLE_LABELS[meta.lifecycleStage],
-        tags: meta.tags,
-        accountOwnerName: owner,
-        changeRequests: demoProfileChangeRequests
-          .filter((r) => r.brandId === b.id && r.status === 'pending')
-          .map((r) => ({
-            id: r.id,
-            field: r.field,
-            currentValue: r.currentValue,
-            requestedValue: r.requestedValue,
-            reason: r.reason,
-          })),
-        recentPos: bPos.slice(0, 5).map((po) => {
-          const p = poStatusPresentation(po.status);
-          return { poNumber: po.poNumber, statusLabel: p.label, statusTone: mapTone(p.tone) };
+        id: t.id,
+        businessName: t.name,
+        vertical: t.vertical,
+        country: t.country,
+        category: t.category,
+        vendorCode: t.vendorCode,
+        fulfillmentTrack: t.fulfillmentTrack,
+        fulfillmentTrackDisplay:
+          t.fulfillmentTrack === 'local_storage_weprep'
+            ? 'Local Storage (WePrep)'
+            : 'Direct Shipment (DHL)',
+        complianceStatus: t.complianceStatus,
+        accountOwnerName: t.accountManager,
+        portalEmail: t.portalEmail,
+        ownedAsins: t.ownedAsins,
+        monthlyWholesaleGbp: t.monthlyWholesaleGbp,
+        payoutYtdGbp: t.payoutYtdGbp,
+        collectionAddresses: t.collectionAddresses || [],
+        openCasesCount,
+        cases: tCases,
+        liveMessages: tMessages,
+        purchaseOrders: tPos.map((po) => {
+          const p = poStatusPresentation(po.status === 'acknowledged' ? 'accepted' : po.status);
+          return {
+            ...po,
+            statusLabel: po.status.replace(/_/g, ' '),
+            statusTone: mapTone(p.tone),
+          };
         }),
+        shipments: tShipments,
         contracts: bContracts.map((c) => {
           const p = contractStatusPresentation(c.status);
           return {
@@ -143,55 +186,31 @@ export function BrandCrmScreen() {
           version: a.version,
           acceptedAt: new Date(a.acceptedAt).toLocaleDateString('en-GB'),
         })),
-        timeline: buildBrandTimeline(b.id).map((e) => ({
-          id: e.id,
-          kind: e.kind,
-          label: e.label,
-          at: new Date(e.at).toLocaleString(),
-          detail: e.detail,
-        })),
-        tasks: crmTasks
-          .filter((t) => t.brandId === b.id)
-          .map((t) => ({
-            id: t.id,
-            title: t.title,
-            dueDate: t.dueDate,
-            assigneeName: staff.find((s) => s.id === t.assignedToStaffId)?.name ?? 'unassigned',
-            status: t.status,
-            overdue: t.status === 'open' && t.dueDate < todayStr,
-          })),
-        notes: crmNotes
-          .filter((n) => n.brandId === b.id)
-          .map((n) => ({
-            id: n.id,
-            createdAt: new Date(n.createdAt).toLocaleString(),
-            authorName: staff.find((s) => s.id === n.authorStaffId)?.name ?? n.authorStaffId,
-            body: n.body,
-          })),
-        messages: bMessages.slice(-6).map((m) => ({
-          id: m.id,
-          createdAt: new Date(m.createdAt).toLocaleString(),
-          channel: m.channel,
-          direction: m.direction,
-          body: m.body,
-        })),
+        crmNotes: tNotes,
+        commercialSettings: overview?.commercialSettings?.[t.id],
       };
     });
-  }, [brandsRaw, contractsRaw, posRaw, docsRaw, agreementsRaw, messagesRaw, staff, crmTick, canonicalVersion]);
+  }, [overview, shipments, localBrands, contractsRaw, docsRaw, agreementsRaw]);
 
   const filtered = useMemo(
     () =>
       items.filter((b) => {
-        if (cohort === 'with_po' && b.recentPos.length === 0) return false;
-        if (cohort === 'with_docs' && b.docs.length === 0) return false;
-        if (cohort === 'no_contract' && b.contractStatus === 'active') return false;
-        if (categoryFilter !== 'all' && b.category !== categoryFilter) return false;
-        if (searchQuery.trim() && !b.businessName.toLowerCase().includes(searchQuery.toLowerCase())) {
+        if (cohort === 'open_cases' && b.openCasesCount === 0) return false;
+        if (cohort === 'direct_shipment' && b.fulfillmentTrack !== 'direct_shipment') return false;
+        if (cohort === 'local_storage_weprep' && b.fulfillmentTrack !== 'local_storage_weprep') return false;
+        if (cohort === 'with_po' && b.purchaseOrders.length === 0) return false;
+        if (verticalFilter !== 'all' && b.vertical !== verticalFilter) return false;
+        if (
+          searchQuery.trim() &&
+          !b.businessName.toLowerCase().includes(searchQuery.toLowerCase()) &&
+          !b.vendorCode.toLowerCase().includes(searchQuery.toLowerCase()) &&
+          !b.category.toLowerCase().includes(searchQuery.toLowerCase())
+        ) {
           return false;
         }
         return true;
       }),
-    [items, cohort, categoryFilter, searchQuery]
+    [items, cohort, verticalFilter, searchQuery]
   );
 
   const acqState = useMemo(() => {
@@ -226,114 +245,90 @@ export function BrandCrmScreen() {
     };
   }, [canonicalVersion]);
 
-  const errObj = brandsQuery.error || contractsQuery.error || posQuery.error || docsQuery.error;
-  const error =
-    errObj instanceof Error ? errObj.message : errObj ? 'Failed to load Brand CRM.' : null;
+  const selectedBrand = items.find((b) => b.id === selectedId) ?? null;
 
   return (
     <BrandCrmView
-      loading={
-        brandsQuery.isPending ||
-        contractsQuery.isPending ||
-        posQuery.isPending ||
-        docsQuery.isPending
-      }
-      error={error}
-      onRetry={() => {
-        void brandsQuery.refetch();
-        void contractsQuery.refetch();
-        void posQuery.refetch();
-        void docsQuery.refetch();
-      }}
+      loading={backendLoading && !overview}
+      error={backendError}
+      onRetry={() => void loadBackend()}
       canMutate={canCurrentUserMutate}
       totalBrands={items.length}
-      withPosCount={items.filter((b) => b.recentPos.length > 0).length}
-      withDocsCount={items.filter((b) => b.docs.length > 0).length}
-      noContractCount={items.filter((b) => b.contractStatus !== 'active').length}
+      openCasesTotal={items.reduce((s, b) => s + b.openCasesCount, 0)}
+      directCount={items.filter((b) => b.fulfillmentTrack === 'direct_shipment').length}
+      weprepCount={items.filter((b) => b.fulfillmentTrack === 'local_storage_weprep').length}
       cohort={cohort}
       onCohortChange={setCohort}
-      categoryFilter={categoryFilter}
-      categories={['all', ...APPROVED_CATEGORIES]}
-      onCategoryFilterChange={setCategoryFilter}
+      verticalFilter={verticalFilter}
+      onVerticalFilterChange={setVerticalFilter}
       searchQuery={searchQuery}
       onSearchQueryChange={setSearchQuery}
       onExportCsv={() =>
         downloadCsv(
-          'brands.csv',
-          ['Name', 'Category', 'Track', 'Contract'],
-          filtered.map((b) => [b.businessName, b.category, b.track, b.contractStatus])
+          'mercenta-brand-crm.csv',
+          ['Brand', 'Vertical', 'Category', 'Track', 'Open Cases', 'POs', 'Shipments', 'Monthly GBP'],
+          filtered.map((b) => [
+            b.businessName,
+            b.vertical,
+            b.category,
+            b.fulfillmentTrackDisplay,
+            b.openCasesCount,
+            b.purchaseOrders.length,
+            b.shipments.length,
+            b.monthlyWholesaleGbp,
+          ])
         )
       }
       brands={filtered}
-      selectedBrand={items.find((b) => b.id === selectedId) ?? null}
+      selectedBrand={selectedBrand}
       onSelectBrand={setSelectedId}
       acquisitionSummary={acqState.summary}
       acquisitionRows={acqState.rows}
-      staffOptions={staff.map((s) => ({ id: s.id, name: s.name }))}
-      lifecycleStages={CRM_LIFECYCLE_STAGES.map((st) => ({
-        id: st,
-        label: CRM_LIFECYCLE_LABELS[st],
-      }))}
-      trackOptions={[
-        { value: 'direct_fulfillment', label: fulfillmentTrackLabel('direct_fulfillment') },
-        { value: 'financed', label: fulfillmentTrackLabel('financed') },
-      ]}
-      onRenameBrand={(brandId, name) => {
-        renameBrand(brandId, name);
-        void brandsQuery.refetch();
+      onUpdateFulfillmentTrack={async (brandId: string, track: FulfillmentTrackDto) => {
+        await updateTenantFulfillmentTrack(brandId, track);
+        await loadBackend();
       }}
-      onOverrideTrack={(brandId, track, reason) => {
-        setBrandTrack(brandId, track, reason);
-        void brandsQuery.refetch();
+      onUpdateCommercialSettings={async (
+        brandId: string,
+        patch: {
+          serviceMode?: BrandCommercialSettingsDto['serviceMode'];
+          modules?: Partial<BrandCommercialSettingsDto['modules']>;
+        }
+      ) => {
+        await updateBrandCommercialSettings(brandId, patch);
+        await loadBackend();
       }}
-      onReviewChangeRequest={(reqId, approve) => {
-        reviewProfileChangeRequest(reqId, approve, actingStaffId, approve ? undefined : 'Rejected');
-        setCrmTick((t) => t + 1);
+      onSaveCollectionAddress={async (addr: Omit<CollectionAddressDto, 'id'>) => {
+        await saveCollectionAddress(addr);
+        await loadBackend();
       }}
-      onAddTask={(brandId, title, dueDate, assigneeId) => {
-        addCrmTask(
-          {
-            brandId,
-            title,
-            dueDate,
-            assignedToStaffId: assigneeId || actingStaffId,
-            createdByStaffId: actingStaffId,
-          },
-          actingStaffId
-        );
-        setCrmTick((t) => t + 1);
+      onReplyCase={async (caseId: string, body: string) => {
+        await replyAdminCase(caseId, body, 'Mercenta Account Ops');
+        await loadBackend();
       }}
-      onToggleTask={(taskId, currentStatus) => {
-        setCrmTaskStatus(taskId, currentStatus === 'open' ? 'done' : 'open', actingStaffId);
-        setCrmTick((t) => t + 1);
+      onUpdateCaseStatus={async (caseId: string, status: UnifiedCaseDto['status']) => {
+        await updateAdminCaseStatus(caseId, status);
+        await loadBackend();
       }}
-      onAddNote={(brandId, body) => {
-        addCrmNote(brandId, body, actingStaffId);
-        setCrmTick((t) => t + 1);
+      onSendLiveChat={async (brandId: string, body: string) => {
+        await sendAdminMessage(brandId, body);
+        await loadBackend();
       }}
-      onSetLifecycle={(brandId, stage) => {
-        setBrandLifecycle(brandId, stage as CrmLifecycleStage, actingStaffId);
-        setCrmTick((t) => t + 1);
+      onAddNote={async (brandId: string, type: 'note' | 'call' | 'task', body: string) => {
+        await addAdminCrmNote(brandId, { type, body });
+        await loadBackend();
       }}
-      onAddTag={(brandId, currentTags, tag) => {
-        setBrandTags(brandId, [...currentTags, tag], actingStaffId);
-        setCrmTick((t) => t + 1);
+      onToggleTask={async (noteId: string, completed: boolean) => {
+        await toggleAdminCrmTask(noteId, completed);
+        await loadBackend();
       }}
-      onSetAccountOwner={(brandId, staffId) => {
-        setBrandAccountOwner(brandId, staffId, actingStaffId);
-        setCrmTick((t) => t + 1);
+      onDownloadShipmentDoc={async (waybill: string, docType: 'label' | 'invoice' | 'asn') => {
+        const res = await fetchDhlDocumentHtml(waybill, docType);
+        triggerHtmlDownload(res.filename, res.html);
       }}
-      onSendMessage={async (brandId, brandName, subject, body) => {
-        const res = await comms.sendToBrand(brandId, brandInboxAddress(brandName), subject, body);
-        return res.sandbox
-          ? 'Logged as sandbox send.'
-          : res.ok
-            ? 'Message sent and logged.'
-            : `Send failed (${res.error}) — logged anyway.`;
-      }}
-      onLogCall={async (brandId, note) => {
-        await comms.logCall(brandId, `[CALL] ${note}`);
-        return 'Call logged to timeline.';
+      legacyTrackLabel={{
+        direct: fulfillmentTrackLabel('direct_fulfillment'),
+        weprep: fulfillmentTrackLabel('financed'),
       }}
     />
   );

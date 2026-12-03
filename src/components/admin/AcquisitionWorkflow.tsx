@@ -146,9 +146,9 @@ export function AcquisitionWorkflow({
   /** §Phase E1 — canonical onboarding record for this prospect (null before the hand-off). */
   const onboarding = getOnboardingForProspect(prospectId);
   const onboardingReady = isOnboardingEligible(opportunity);
-  const subjectValue = subjectDraft ?? current?.subject ?? '';
-  const bodyValue = bodyDraft ?? current?.body ?? '';
-  const whyContact = current?.evidenceSummary ?? '';
+  const subjectValue = subjectDraft ?? current?.subject ??'';
+  const bodyValue = bodyDraft ?? current?.body ??'';
+  const whyContact = current?.evidenceSummary ??'';
   /** §Phase D2 — canonical BI intelligence, read live by reference. */
   const intel = row.intelligence;
 
@@ -176,7 +176,7 @@ export function AcquisitionWorkflow({
   function handlePrepare() {
     setSubjectDraft(null);
     setBodyDraft(null);
-    run(prepareOutreach(prospectId, actor, 'email'), `Recommendation prepared for ${prospect.brand} — awaiting your approval.`);
+    run(prepareOutreach(prospectId, actor, 'email'),`Recommendation prepared for ${prospect.brand} — awaiting your approval.`);
   }
 
   function handleModify() {
@@ -189,7 +189,7 @@ export function AcquisitionWorkflow({
 
   function handleApprove() {
     if (!current) return;
-    run(approveOutreach(current.id, actor, 'Approved by operator'), `Approved — ${prospect.brand} is ready to send.`);
+    run(approveOutreach(current.id, actor, 'Approved by operator'),`Approved — ${prospect.brand} is ready to send.`);
   }
 
   function handleReject() {
@@ -220,7 +220,7 @@ export function AcquisitionWorkflow({
 
   function handleStage(next: OpportunityStage) {
     if (!opportunity) return;
-    run(setOpportunityStage(opportunity.id, next, actor), `Opportunity moved to ${next}.`);
+    run(setOpportunityStage(opportunity.id, next, actor),`Opportunity moved to ${next}.`);
   }
 
   /* §Phase E1 — the hand-off. Each action is a real domain mutation. */
@@ -234,12 +234,12 @@ export function AcquisitionWorkflow({
 
   function handleCompleteStep(stepId: OnboardingStepId) {
     if (!onboarding) return;
-    run(completeOnboardingStep(onboarding.id, stepId, actor), `Onboarding step completed: ${stepId}.`);
+    run(completeOnboardingStep(onboarding.id, stepId, actor),`Onboarding step completed: ${stepId}.`);
   }
 
   function handleFinishOnboarding() {
     if (!onboarding) return;
-    run(finishBrandOnboarding(onboarding.id, actor), `${prospect.brand} is now an operational brand.`);
+    run(finishBrandOnboarding(onboarding.id, actor),`${prospect.brand} is now an operational brand.`);
   }
 
   const canApprove = current?.status === 'pending_approval';
@@ -282,7 +282,7 @@ export function AcquisitionWorkflow({
       {error && <p className="text-ds-label text-state-danger" data-notice="error">{error}</p>}
 
       {/* Why we are contacting this brand (BI evidence) -------------------- */}
-      <div className="bg-accent-500/5 border border-accent-500/15 rounded-ds-md p-3" data-section="evidence">
+      <div className="bg-accent-500/5 border border-accent-500/15 p-3" data-section="evidence">
         <p className="text-ds-micro font-semibold text-accent-300 uppercase mb-1">Why we are contacting this brand — BI evidence</p>
         {whyContact ? (
           <pre className="text-ds-label text-accent-300/90 whitespace-pre-wrap font-sans leading-relaxed">{whyContact}</pre>
@@ -296,7 +296,7 @@ export function AcquisitionWorkflow({
 
       {/* Canonical BI intelligence — read live by reference (Phase D2) ------- */}
       <div
-        className="border border-hairline rounded-ds-md p-3 space-y-2"
+        className="border border-hairline p-3 space-y-2"
         data-section="intelligence"
         data-asin-count={intel.digest.asinCount}
         data-contact-count={intel.digest.contactCount}
@@ -320,7 +320,7 @@ export function AcquisitionWorkflow({
             <span
               key={f.key}
               data-score-factor={f.key}
-              className="text-ds-micro bg-tint border border-hairline rounded-ds-sm px-1.5 py-0.5 text-muted"
+              className="text-ds-micro bg-tint border border-hairline px-1.5 py-0.5 text-muted"
             >
               {f.label} <span className="text-strong font-mono">{intel.digest.scoreFactors[f.key]}</span>
             </span>
@@ -352,7 +352,7 @@ export function AcquisitionWorkflow({
                     <td className="py-0.5 pr-2 text-muted">#{a.bsr}</td>
                     <td className="py-0.5 pr-2 text-muted">{a.sellerCount}</td>
                     <td className="py-0.5 pr-2 text-muted">
-                      {a.estimatedRevenue ? `£${(a.estimatedRevenue / 1000).toFixed(0)}k` : 'n/a'}
+                      {a.estimatedRevenue ?`£${(a.estimatedRevenue / 1000).toFixed(0)}k`: 'n/a'}
                     </td>
                     <td className="py-0.5 pr-2 text-muted">{a.evidence.length}</td>
                   </tr>
@@ -371,7 +371,7 @@ export function AcquisitionWorkflow({
             ) : (
               intel.prospect.contacts.map((c) => (
                 <p key={`${c.name}-${c.jobTitle}`} className="text-ds-micro text-strong" data-contact={c.name}>
-                  {c.name}{c.jobTitle ? `, ${c.jobTitle}` : ''}
+                  {c.name}{c.jobTitle ?`, ${c.jobTitle}`:''}
                   <span className="text-muted"> · {c.email ?? 'no email on record'} ({c.emailConfidence})</span>
                 </p>
               ))
@@ -384,8 +384,8 @@ export function AcquisitionWorkflow({
             ) : (
               intel.prospect.distributors.map((d) => (
                 <p key={d.company} className="text-ds-micro text-strong">
-                  {d.company} — {d.territory}{d.exclusive ? ' (exclusive)' : ''}
-                  {d.suggestedApproach ? ` · ${d.suggestedApproach.replace(/_/g, ' ')}` : ''}
+                  {d.company} — {d.territory}{d.exclusive ? ' (exclusive)' :''}
+                  {d.suggestedApproach ?`· ${d.suggestedApproach.replace(/_/g,'')}`:''}
                 </p>
               ))
             )}
@@ -397,21 +397,21 @@ export function AcquisitionWorkflow({
             <p className="text-ds-micro text-muted">
               Wholesale programme: {intel.digest.wholesaleProgramme ? 'yes' : 'no'}
               {intel.prospect.wholesale.minimumOrderQuantity
-                ? ` · minimum order ${intel.prospect.wholesale.minimumOrderQuantity}`
+                ?`· minimum order ${intel.prospect.wholesale.minimumOrderQuantity}`
                 : ' · minimum order not held'}
             </p>
             {intel.prospect.growthSignals.length > 0 && (
               <p className="text-ds-micro text-muted">
-                Growth signals ({intel.prospect.growthSignals.length}):{' '}
-                {intel.prospect.growthSignals.map((g) => g.type.replace(/_/g, ' ')).join(', ')}
+                Growth signals ({intel.prospect.growthSignals.length}):{''}
+                {intel.prospect.growthSignals.map((g) => g.type.replace(/_/g,'')).join(', ')}
               </p>
             )}
             <p className="text-ds-micro text-muted">
               {intel.prospect.category}
-              {intel.prospect.countries?.length ? ` · ${intel.prospect.countries.join(', ')}` : ''}
+              {intel.prospect.countries?.length ?`· ${intel.prospect.countries.join(', ')}`:''}
               {intel.prospect.incumbentChallenged?.length
-                ? ` · challenger to ${intel.prospect.incumbentChallenged.join(', ')}`
-                : ''}
+                ?`· challenger to ${intel.prospect.incumbentChallenged.join(', ')}`
+                :''}
             </p>
           </div>
         </div>
@@ -422,8 +422,8 @@ export function AcquisitionWorkflow({
           <span data-provenance="timeline">timeline events {intel.provenance.changeEventIds.length}</span>
           <span data-provenance="snapshots">snapshots {intel.provenance.snapshotDates.length}</span>
           <span data-provenance="sources">
-            evidence sources ({intel.provenance.evidenceSources.length}):{' '}
-            {intel.provenance.evidenceSources.map((s) => `${s.source} ×${s.count}`).join(', ') || 'none'}
+            evidence sources ({intel.provenance.evidenceSources.length}):{''}
+            {intel.provenance.evidenceSources.map((s) =>`${s.source} ×${s.count}`).join(', ') ||'none'}
           </span>
           <span>lastChecked {intel.lifecycle.lastChecked?.slice(0, 10) ?? 'not yet'}</span>
           <span>nextCheck {intel.lifecycle.nextCheck?.slice(0, 10) ?? 'not scheduled'}</span>
@@ -436,16 +436,16 @@ export function AcquisitionWorkflow({
 
       {/* Contact / targeting ---------------------------------------------- */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2" data-section="targeting">
-        <div className="bg-surface-raised border border-hairline rounded-ds-md p-2.5">
+        <div className="bg-surface-raised border border-hairline p-2.5">
           <p className="text-ds-micro text-muted uppercase">Contact / decision-maker</p>
           <p className="text-xs text-strong mt-0.5">
-            {contact ? `${contact.name}${contact.jobTitle ? `, ${contact.jobTitle}` : ''}` : 'Not identified in the BI record'}
+            {contact ?`${contact.name}${contact.jobTitle ?`, ${contact.jobTitle}`:''}`: 'Not identified in the BI record'}
           </p>
           <p className="text-ds-micro text-muted mt-0.5">
             {contact?.email ?? 'hello@….example placeholder until a contact email is verified'}
           </p>
         </div>
-        <div className="bg-surface-raised border border-hairline rounded-ds-md p-2.5">
+        <div className="bg-surface-raised border border-hairline p-2.5">
           <p className="text-ds-micro text-muted uppercase">Channel</p>
           <p className="text-xs text-strong mt-0.5">
             {current?.channel ?? 'email'} · {describeOutreachProvider(resolved.providerState)}
@@ -455,13 +455,13 @@ export function AcquisitionWorkflow({
       </div>
 
       {/* Recommendation + human approval ---------------------------------- */}
-      <div className="border border-hairline rounded-ds-md p-3 space-y-2" data-section="recommendation">
+      <div className="border border-hairline p-3 space-y-2" data-section="recommendation">
         <div className="flex items-center justify-between">
           <p className="text-ds-micro font-semibold text-muted uppercase">Outreach recommendation</p>
           {current && (
             <span className="text-ds-micro text-muted" data-revision={current.revision ?? 1}>
               revision {current.revision ?? 1} · status {current.status}
-              {current.transport ? ` · transport ${current.transport}` : ''}
+              {current.transport ?`· transport ${current.transport}`:''}
             </span>
           )}
         </div>
@@ -474,7 +474,7 @@ export function AcquisitionWorkflow({
               onChange={(e) => setBodyDraft(e.target.value)}
               disabled={!canApprove}
               rows={8}
-              className="w-full bg-surface border border-hairline rounded-ds-sm px-3 py-2 text-xs text-strong focus:outline-none focus:border-accent-500/40 disabled:opacity-70"
+              className="w-full bg-surface border border-hairline px-3 py-2 text-xs text-strong focus:outline-none focus:border-accent-500/40 disabled:opacity-70"
             />
           </>
         ) : (
@@ -500,7 +500,7 @@ export function AcquisitionWorkflow({
                 value={rejectReason}
                 onChange={(e) => setRejectReason(e.target.value)}
                 placeholder="Rejection reason"
-                className="bg-surface border border-hairline rounded-ds-sm px-2 py-1.5 text-ds-label text-strong"
+                className="bg-surface border border-hairline px-2 py-1.5 text-ds-label text-strong"
               />
               <Button className="text-xs" variant="danger" data-state="reject" onClick={handleReject} disabled={!canCurrentUserMutate}>
                 <XCircle className="w-3.5 h-3.5 mr-1.5" />Reject
@@ -529,21 +529,21 @@ export function AcquisitionWorkflow({
       </div>
 
       {/* Responses -------------------------------------------------------- */}
-      <div className="border border-hairline rounded-ds-md p-3" data-section="responses">
+      <div className="border border-hairline p-3" data-section="responses">
         <p className="text-ds-micro font-semibold text-muted uppercase mb-1">Responses ({responses.length})</p>
         {responses.length === 0 ? (
           <p className="text-ds-label text-faint">No response recorded yet.</p>
         ) : (
           <div className="space-y-1.5">
             {responses.map((r) => (
-              <div key={r.id} className="bg-surface-raised border border-hairline rounded-ds-md p-2">
+              <div key={r.id} className="bg-surface-raised border border-hairline p-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge className={cn('text-ds-micro', r.wantsHuman ? 'bg-state-success/10 text-state-success' : 'bg-tint text-strong')}>
                     {r.wantsHuman ? 'hot lead' : 'reply'}
                   </Badge>
                   {r.simulated && <Badge className="text-ds-micro bg-state-warning/10 text-state-warning">simulated</Badge>}
                   <span className="text-ds-micro font-mono text-muted">
-                    {r.from} · {r.channel} · {r.receivedAt.slice(0, 16).replace('T', ' ')}
+                    {r.from} · {r.channel} · {r.receivedAt.slice(0, 16).replace('T','')}
                   </span>
                 </div>
                 <p className="text-ds-label text-strong mt-1 whitespace-pre-wrap">{r.body}</p>
@@ -557,7 +557,7 @@ export function AcquisitionWorkflow({
       </div>
 
       {/* Opportunity ------------------------------------------------------ */}
-      <div className="border border-hairline rounded-ds-md p-3" data-section="opportunity">
+      <div className="border border-hairline p-3" data-section="opportunity">
         <p className="text-ds-micro font-semibold text-muted uppercase mb-1">Opportunity</p>
         {!opportunity ? (
           <p className="text-ds-label text-faint">No opportunity yet — it is created from a qualified brand response.</p>
@@ -575,7 +575,7 @@ export function AcquisitionWorkflow({
             </div>
             {opportunity.contactName && (
               <p className="text-ds-label text-strong">
-                {opportunity.contactName}{opportunity.contactEmail ? ` · ${opportunity.contactEmail}` : ''}
+                {opportunity.contactName}{opportunity.contactEmail ?`· ${opportunity.contactEmail}`:''}
               </p>
             )}
             <div className="flex flex-wrap gap-1.5 pt-0.5">
@@ -597,7 +597,7 @@ export function AcquisitionWorkflow({
       </div>
 
       {/* §Phase E1 — onboarding (opportunity → operational brand tenant) ---- */}
-      <div className="border border-hairline rounded-ds-md p-3" data-section="onboarding">
+      <div className="border border-hairline p-3" data-section="onboarding">
         <p className="text-ds-micro font-semibold text-muted uppercase mb-1">Brand onboarding</p>
         {!opportunity ? (
           <p className="text-ds-label text-faint">Onboarding starts from a qualified opportunity.</p>
@@ -650,7 +650,7 @@ export function AcquisitionWorkflow({
                   </span>
                   <span className="flex items-center gap-2 flex-shrink-0">
                     <Badge className={cn('text-ds-micro capitalize', ONBOARDING_STEP_STYLES[s.status])}>
-                      {s.status.replace('_', ' ')}
+                      {s.status.replace('_','')}
                     </Badge>
                     {s.status !== 'done' && onboarding.status !== 'completed' && (
                       <Button
@@ -682,7 +682,7 @@ export function AcquisitionWorkflow({
             {onboarding.status === 'completed' && (
               <p className="text-ds-micro text-state-success">
                 Operational brand — tenant {onboarding.brandId}
-                {onboarding.completedAt ? ` (completed ${onboarding.completedAt.slice(0, 10)})` : ''}.
+                {onboarding.completedAt ?`(completed ${onboarding.completedAt.slice(0, 10)})`:''}.
               </p>
             )}
           </div>
@@ -691,7 +691,7 @@ export function AcquisitionWorkflow({
 
       {/* Relationship timeline + the ONE canonical message thread --------- */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-2" data-section="relationship">
-        <div className="border border-hairline rounded-ds-md p-3">
+        <div className="border border-hairline p-3">
           <p className="text-ds-micro font-semibold text-muted uppercase mb-1">Acquisition timeline ({events.length})</p>
           {events.length === 0 ? (
             <p className="text-ds-label text-faint">No acquisition events yet.</p>
@@ -707,7 +707,7 @@ export function AcquisitionWorkflow({
             </div>
           )}
         </div>
-        <div className="border border-hairline rounded-ds-md p-3">
+        <div className="border border-hairline p-3">
           <p className="text-ds-micro font-semibold text-muted uppercase mb-1 flex items-center gap-1">
             <Mail className="w-3 h-3" /> Canonical conversation ({messages.length})
           </p>
@@ -719,14 +719,14 @@ export function AcquisitionWorkflow({
                 <div
                   key={m.id}
                   className={cn(
-                    'rounded-ds-sm px-2 py-1.5 text-ds-label',
+                    ' px-2 py-1.5 text-ds-label',
                     m.direction === 'outbound' ? 'bg-accent-500/10 text-strong' : 'bg-tint text-muted'
                   )}
                 >
                   <span className="font-mono text-ds-micro text-muted mr-2">
-                    {m.direction} · {m.channel} · {m.createdAt.slice(0, 16).replace('T', ' ')}
+                    {m.direction} · {m.channel} · {m.createdAt.slice(0, 16).replace('T','')}
                   </span>
-                  <span className="whitespace-pre-wrap">{m.subject ? `${m.subject} — ` : ''}{m.body.slice(0, 180)}</span>
+                  <span className="whitespace-pre-wrap">{m.subject ?`${m.subject} —`:''}{m.body.slice(0, 180)}</span>
                 </div>
               ))}
             </div>

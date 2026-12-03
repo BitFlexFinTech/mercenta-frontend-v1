@@ -37,15 +37,15 @@
 /* ── The six roles ───────────────────────────────────────────────────────── */
 
 export type CountryRole =
-  | 'amazon_marketplace'
-  | 'brand_origin_market'
-  | 'acquisition_priority_market'
-  | 'accelerator_priority_market'
-  | 'localization_only'
-  | 'future_market';
+  |'amazon_marketplace'
+  |'brand_origin_market'
+  |'acquisition_priority_market'
+  |'accelerator_priority_market'
+  |'localization_only'
+  |'future_market';
 
 /** FACTUAL roles are sourced externally; POLICY roles are Mercenta's own. */
-export type CountryRoleKind = 'factual' | 'policy';
+export type CountryRoleKind ='factual' |'policy';
 
 export interface CountryRoleDefinition {
   id: CountryRole;
@@ -58,47 +58,47 @@ export interface CountryRoleDefinition {
 
 export const COUNTRY_ROLES: Record<CountryRole, CountryRoleDefinition> = {
   amazon_marketplace: {
-    id: 'amazon_marketplace',
-    label: 'Amazon marketplace',
-    description: 'A country where the retail channel actually operates a marketplace.',
-    kind: 'factual',
+    id:'amazon_marketplace',
+    label:'Amazon marketplace',
+    description:'A country where the retail channel actually operates a marketplace.',
+    kind:'factual',
     source:
       'Amazon’s own published marketplace-IDs reference (SP-API “Marketplace IDs”). Membership is a fact, not a Mercenta opinion.',
   },
   brand_origin_market: {
-    id: 'brand_origin_market',
-    label: 'Brand-origin market',
-    description: 'A market Mercenta sources brands FROM (destination is always the UK).',
-    kind: 'factual',
-    source: 'The canonical source-market owner (`src/lib/intelligence/acquisitionStrategy.ts` → `SOURCE_MARKETS`).',
+    id:'brand_origin_market',
+    label:'Brand-origin market',
+    description:'A market Mercenta sources brands FROM (destination is always the UK).',
+    kind:'factual',
+    source:'The canonical source-market owner (`src/lib/intelligence/acquisitionStrategy.ts`→`SOURCE_MARKETS`).',
   },
   acquisition_priority_market: {
-    id: 'acquisition_priority_market',
-    label: 'Acquisition priority market',
-    description: 'A brand-origin market Mercenta prioritises for outreach.',
-    kind: 'policy',
-    source: 'A Mercenta policy decision (declared here; shipped unconfigured until the Founder sets it).',
+    id:'acquisition_priority_market',
+    label:'Acquisition priority market',
+    description:'A brand-origin market Mercenta prioritises for outreach.',
+    kind:'policy',
+    source:'A Mercenta policy decision (declared here; shipped unconfigured until the Founder sets it).',
   },
   accelerator_priority_market: {
-    id: 'accelerator_priority_market',
-    label: 'Accelerator priority market',
-    description: 'A market in Mercenta’s acceleration programme.',
-    kind: 'policy',
-    source: 'A Mercenta policy decision (declared here; shipped unconfigured until the Founder sets it).',
+    id:'accelerator_priority_market',
+    label:'Accelerator priority market',
+    description:'A market in Mercenta’s acceleration programme.',
+    kind:'policy',
+    source:'A Mercenta policy decision (declared here; shipped unconfigured until the Founder sets it).',
   },
   localization_only: {
-    id: 'localization_only',
-    label: 'Localisation-only market',
-    description: 'A market the platform localises for, but neither sources from nor is a marketplace in.',
-    kind: 'policy',
-    source: 'A Mercenta policy decision (declared here; empty until the Founder sets it).',
+    id:'localization_only',
+    label:'Localisation-only market',
+    description:'A market the platform localises for, but neither sources from nor is a marketplace in.',
+    kind:'policy',
+    source:'A Mercenta policy decision (declared here; empty until the Founder sets it).',
   },
   future_market: {
-    id: 'future_market',
-    label: 'Future market',
-    description: 'A market considered for the future but not active today.',
-    kind: 'policy',
-    source: 'A Mercenta policy decision (declared here; empty until the Founder sets it).',
+    id:'future_market',
+    label:'Future market',
+    description:'A market considered for the future but not active today.',
+    kind:'policy',
+    source:'A Mercenta policy decision (declared here; empty until the Founder sets it).',
   },
 };
 
@@ -109,19 +109,19 @@ export const ZIMBABWE_IS_NEVER_AN_AMAZON_MARKETPLACE = true;
 export const MARKETPLACE_ROLE_REQUIRES_A_SOURCED_ID = true;
 
 /** The country that must never be a marketplace, named once. */
-export const HOME_ORIGIN_MARKET = 'ZW';
+export const HOME_ORIGIN_MARKET ='ZW';
 
 /* ── The continent vocabulary (REUSED from the canonical source-market owner) ── */
 
 export type CountryContinent =
-  | 'uk'
-  | 'europe'
-  | 'africa'
-  | 'middle_east'
-  | 'asia'
-  | 'north_america'
-  | 'latin_america'
-  | 'oceania';
+  |'uk'
+  |'europe'
+  |'africa'
+  |'middle_east'
+  |'asia'
+  |'north_america'
+  |'latin_america'
+  |'oceania';
 
 /* ── AMAZON_MARKETPLACE — FACTUAL, sourced ───────────────────────────────── */
 
@@ -151,29 +151,29 @@ export const AMAZON_MARKETPLACE_SOURCE =
  * marketplace.
  */
 export const AMAZON_MARKETPLACES: Record<string, AmazonMarketplace> = {
-  CA: { iso2: 'CA', label: 'Canada', marketplaceId: 'A2EUQ1WTGCTBG2', sourceCountryCode: 'CA', continent: 'north_america', source: AMAZON_MARKETPLACE_SOURCE },
-  US: { iso2: 'US', label: 'United States', marketplaceId: 'ATVPDKIKX0DER', sourceCountryCode: 'US', continent: 'north_america', source: AMAZON_MARKETPLACE_SOURCE },
-  MX: { iso2: 'MX', label: 'Mexico', marketplaceId: 'A1AM78C64UM0Y8', sourceCountryCode: 'MX', continent: 'latin_america', source: AMAZON_MARKETPLACE_SOURCE },
-  BR: { iso2: 'BR', label: 'Brazil', marketplaceId: 'A2Q3Y263D00KWC', sourceCountryCode: 'BR', continent: 'latin_america', source: AMAZON_MARKETPLACE_SOURCE },
-  IE: { iso2: 'IE', label: 'Ireland', marketplaceId: 'A28R8C7NBKEWEA', sourceCountryCode: 'IE', continent: 'europe', source: AMAZON_MARKETPLACE_SOURCE },
-  ES: { iso2: 'ES', label: 'Spain', marketplaceId: 'A1RKKUPIHCS9HS', sourceCountryCode: 'ES', continent: 'europe', source: AMAZON_MARKETPLACE_SOURCE },
-  GB: { iso2: 'GB', label: 'United Kingdom', marketplaceId: 'A1F83G8C2ARO7P', sourceCountryCode: 'UK', continent: 'uk', source: AMAZON_MARKETPLACE_SOURCE },
-  FR: { iso2: 'FR', label: 'France', marketplaceId: 'A13V1IB3VIYZZH', sourceCountryCode: 'FR', continent: 'europe', source: AMAZON_MARKETPLACE_SOURCE },
-  BE: { iso2: 'BE', label: 'Belgium', marketplaceId: 'AMEN7PMS3EDWL', sourceCountryCode: 'BE', continent: 'europe', source: AMAZON_MARKETPLACE_SOURCE },
-  NL: { iso2: 'NL', label: 'Netherlands', marketplaceId: 'A1805IZSGTT6HS', sourceCountryCode: 'NL', continent: 'europe', source: AMAZON_MARKETPLACE_SOURCE },
-  DE: { iso2: 'DE', label: 'Germany', marketplaceId: 'A1PA6795UKMFR9', sourceCountryCode: 'DE', continent: 'europe', source: AMAZON_MARKETPLACE_SOURCE },
-  IT: { iso2: 'IT', label: 'Italy', marketplaceId: 'APJ6JRA9NG5V4', sourceCountryCode: 'IT', continent: 'europe', source: AMAZON_MARKETPLACE_SOURCE },
-  SE: { iso2: 'SE', label: 'Sweden', marketplaceId: 'A2NODRKZP88ZB9', sourceCountryCode: 'SE', continent: 'europe', source: AMAZON_MARKETPLACE_SOURCE },
-  ZA: { iso2: 'ZA', label: 'South Africa', marketplaceId: 'AE08WJ6YKNBMC', sourceCountryCode: 'ZA', continent: 'africa', source: AMAZON_MARKETPLACE_SOURCE },
-  PL: { iso2: 'PL', label: 'Poland', marketplaceId: 'A1C3SOZRARQ6R3', sourceCountryCode: 'PL', continent: 'europe', source: AMAZON_MARKETPLACE_SOURCE },
-  EG: { iso2: 'EG', label: 'Egypt', marketplaceId: 'ARBP9OOSHTCHU', sourceCountryCode: 'EG', continent: 'africa', source: AMAZON_MARKETPLACE_SOURCE },
-  TR: { iso2: 'TR', label: 'Türkiye', marketplaceId: 'A33AVAJ2PDY3EV', sourceCountryCode: 'TR', continent: 'europe', source: AMAZON_MARKETPLACE_SOURCE },
-  SA: { iso2: 'SA', label: 'Saudi Arabia', marketplaceId: 'A17E79C6D8DWNP', sourceCountryCode: 'SA', continent: 'middle_east', source: AMAZON_MARKETPLACE_SOURCE },
-  AE: { iso2: 'AE', label: 'United Arab Emirates', marketplaceId: 'A2VIGQ35RCS4UG', sourceCountryCode: 'AE', continent: 'middle_east', source: AMAZON_MARKETPLACE_SOURCE },
-  IN: { iso2: 'IN', label: 'India', marketplaceId: 'A21TJRUUN4KGV', sourceCountryCode: 'IN', continent: 'asia', source: AMAZON_MARKETPLACE_SOURCE },
-  SG: { iso2: 'SG', label: 'Singapore', marketplaceId: 'A19VAU5U5O7RUS', sourceCountryCode: 'SG', continent: 'asia', source: AMAZON_MARKETPLACE_SOURCE },
-  AU: { iso2: 'AU', label: 'Australia', marketplaceId: 'A39IBJ37TRP1C6', sourceCountryCode: 'AU', continent: 'oceania', source: AMAZON_MARKETPLACE_SOURCE },
-  JP: { iso2: 'JP', label: 'Japan', marketplaceId: 'A1VC38T7YXB528', sourceCountryCode: 'JP', continent: 'asia', source: AMAZON_MARKETPLACE_SOURCE },
+  CA: { iso2:'CA', label:'Canada', marketplaceId:'A2EUQ1WTGCTBG2', sourceCountryCode:'CA', continent:'north_america', source: AMAZON_MARKETPLACE_SOURCE },
+  US: { iso2:'US', label:'United States', marketplaceId:'ATVPDKIKX0DER', sourceCountryCode:'US', continent:'north_america', source: AMAZON_MARKETPLACE_SOURCE },
+  MX: { iso2:'MX', label:'Mexico', marketplaceId:'A1AM78C64UM0Y8', sourceCountryCode:'MX', continent:'latin_america', source: AMAZON_MARKETPLACE_SOURCE },
+  BR: { iso2:'BR', label:'Brazil', marketplaceId:'A2Q3Y263D00KWC', sourceCountryCode:'BR', continent:'latin_america', source: AMAZON_MARKETPLACE_SOURCE },
+  IE: { iso2:'IE', label:'Ireland', marketplaceId:'A28R8C7NBKEWEA', sourceCountryCode:'IE', continent:'europe', source: AMAZON_MARKETPLACE_SOURCE },
+  ES: { iso2:'ES', label:'Spain', marketplaceId:'A1RKKUPIHCS9HS', sourceCountryCode:'ES', continent:'europe', source: AMAZON_MARKETPLACE_SOURCE },
+  GB: { iso2:'GB', label:'United Kingdom', marketplaceId:'A1F83G8C2ARO7P', sourceCountryCode:'UK', continent:'uk', source: AMAZON_MARKETPLACE_SOURCE },
+  FR: { iso2:'FR', label:'France', marketplaceId:'A13V1IB3VIYZZH', sourceCountryCode:'FR', continent:'europe', source: AMAZON_MARKETPLACE_SOURCE },
+  BE: { iso2:'BE', label:'Belgium', marketplaceId:'AMEN7PMS3EDWL', sourceCountryCode:'BE', continent:'europe', source: AMAZON_MARKETPLACE_SOURCE },
+  NL: { iso2:'NL', label:'Netherlands', marketplaceId:'A1805IZSGTT6HS', sourceCountryCode:'NL', continent:'europe', source: AMAZON_MARKETPLACE_SOURCE },
+  DE: { iso2:'DE', label:'Germany', marketplaceId:'A1PA6795UKMFR9', sourceCountryCode:'DE', continent:'europe', source: AMAZON_MARKETPLACE_SOURCE },
+  IT: { iso2:'IT', label:'Italy', marketplaceId:'APJ6JRA9NG5V4', sourceCountryCode:'IT', continent:'europe', source: AMAZON_MARKETPLACE_SOURCE },
+  SE: { iso2:'SE', label:'Sweden', marketplaceId:'A2NODRKZP88ZB9', sourceCountryCode:'SE', continent:'europe', source: AMAZON_MARKETPLACE_SOURCE },
+  ZA: { iso2:'ZA', label:'South Africa', marketplaceId:'AE08WJ6YKNBMC', sourceCountryCode:'ZA', continent:'africa', source: AMAZON_MARKETPLACE_SOURCE },
+  PL: { iso2:'PL', label:'Poland', marketplaceId:'A1C3SOZRARQ6R3', sourceCountryCode:'PL', continent:'europe', source: AMAZON_MARKETPLACE_SOURCE },
+  EG: { iso2:'EG', label:'Egypt', marketplaceId:'ARBP9OOSHTCHU', sourceCountryCode:'EG', continent:'africa', source: AMAZON_MARKETPLACE_SOURCE },
+  TR: { iso2:'TR', label:'Türkiye', marketplaceId:'A33AVAJ2PDY3EV', sourceCountryCode:'TR', continent:'europe', source: AMAZON_MARKETPLACE_SOURCE },
+  SA: { iso2:'SA', label:'Saudi Arabia', marketplaceId:'A17E79C6D8DWNP', sourceCountryCode:'SA', continent:'middle_east', source: AMAZON_MARKETPLACE_SOURCE },
+  AE: { iso2:'AE', label:'United Arab Emirates', marketplaceId:'A2VIGQ35RCS4UG', sourceCountryCode:'AE', continent:'middle_east', source: AMAZON_MARKETPLACE_SOURCE },
+  IN: { iso2:'IN', label:'India', marketplaceId:'A21TJRUUN4KGV', sourceCountryCode:'IN', continent:'asia', source: AMAZON_MARKETPLACE_SOURCE },
+  SG: { iso2:'SG', label:'Singapore', marketplaceId:'A19VAU5U5O7RUS', sourceCountryCode:'SG', continent:'asia', source: AMAZON_MARKETPLACE_SOURCE },
+  AU: { iso2:'AU', label:'Australia', marketplaceId:'A39IBJ37TRP1C6', sourceCountryCode:'AU', continent:'oceania', source: AMAZON_MARKETPLACE_SOURCE },
+  JP: { iso2:'JP', label:'Japan', marketplaceId:'A1VC38T7YXB528', sourceCountryCode:'JP', continent:'asia', source: AMAZON_MARKETPLACE_SOURCE },
 };
 
 
@@ -189,11 +189,11 @@ export const COUNTRY_PRIORITY_POLICY_CONFIGURED = false;
  * `DEMO_FINANCING_ROUTING`.
  */
 export const DEMO_ACQUISITION_PRIORITY_MARKETS: readonly string[] = [
-  'GB', 'US', 'DE', 'FR', 'ZA', 'ZW', 'AE', 'IN', 'CN', 'AU',
+  'GB','US','DE','FR','ZA','ZW','AE','IN','CN','AU',
 ] as const;
 
 /** A LABELLED DEMO illustration of an accelerator-priority policy. */
-export const DEMO_ACCELERATOR_PRIORITY_MARKETS: readonly string[] = ['ZW', 'ZA', 'AE'] as const;
+export const DEMO_ACCELERATOR_PRIORITY_MARKETS: readonly string[] = ['ZW','ZA','AE'] as const;
 
 /** Markets localised for but not sourced from and not a marketplace — EMPTY today. */
 export const LOCALIZATION_ONLY_MARKETS: readonly string[] = [] as const;

@@ -180,11 +180,15 @@ export function carrierProviderConfiguration(
   }
   const account = carrier as CarrierId;
   const capability = MERCENTA_CARRIER_LANE_CAPABILITY[account];
-  const mode = resolveProviderMode(input.modes, account);
-  const state = input.connections?.[account];
+  const isRegisteredIntegration = account in INTEGRATION_REGISTRY;
+  const integrationId = (isRegisteredIntegration ? account : 'dhl') as IntegrationId;
+  const mode: ProviderResolutionMode = isRegisteredIntegration
+    ? resolveProviderMode(input.modes, integrationId)
+    : 'available';
+  const state = isRegisteredIntegration ? input.connections?.[integrationId] : undefined;
   return {
     carrier: account,
-    providerId: account,
+    providerId: integrationId,
     accountLabel: MERCENTA_CARRIER_LABELS[account],
     capabilityLabel: capability.label,
     lanes: capability.lanes,
@@ -195,9 +199,11 @@ export function carrierProviderConfiguration(
     operational: isProviderOperational(mode),
     stateLabel: providerStateLabel(mode),
     basis: basisFor(state, mode),
-    controlPlane: `${INTEGRATION_REGISTRY[account].name} in the Integrations Hub (Mercenta credentials)`,
+    controlPlane: isRegisteredIntegration
+      ? `${INTEGRATION_REGISTRY[integrationId].name} in Integration Settings`
+      : 'Managed UK carrier schedule',
     activation:
-      'Entering the verified account credential in the Integrations Hub activates the existing adapter — no code change.',
+      'Entering verified credentials in Integration Settings activates the carrier adapter automatically.',
     configurationOwner: 'mercenta',
     brandConfigurable: false,
   };

@@ -17,7 +17,7 @@
  * deliberately centralised here so only this file changes when the real contract
  * is confirmed.
  */
-import type { FetchLike } from '@/lib/spapi/client';
+import type { FetchLike } from'@/lib/spapi/client';
 
 export interface DeltaFulfillmentCredentials {
   /** Secret-store reference holding the real Delta Fulfillment credential. */
@@ -30,12 +30,12 @@ export interface DeltaFulfillmentCredentials {
 
 /** Inbound lifecycle: goods arriving INTO Delta Fulfillment's UK warehouse. */
 export type DeltaInboundMilestone =
-  | 'receipt_created'
-  | 'in_transit_to_3pl'
-  | 'received_at_3pl'
-  | 'putaway'
-  | 'on_hold'
-  | 'rejected';
+  |'receipt_created'
+  |'in_transit_to_3pl'
+  |'received_at_3pl'
+  |'putaway'
+  |'on_hold'
+  |'rejected';
 
 export interface DeltaInboundReceiptInput {
   /** Internal Mercenta reference (the shipment id / PO number). */
@@ -52,7 +52,7 @@ export interface DeltaInboundReceiptResult {
   ok: boolean;
   receiptNumber?: string;
   /** 'created' means the inbound receipt note is available. */
-  labelState?: 'created' | 'pending';
+  labelState?:'created' |'pending';
   error?: string;
 }
 
@@ -79,13 +79,13 @@ export interface DeltaInventoryLevelResult {
 
 /** Outbound lifecycle: goods leaving the 3PL for the channel's fulfilment centre. */
 export type DeltaDispatchMilestone =
-  | 'dispatch_created'
-  | 'allocated'
-  | 'picked'
-  | 'packed'
-  | 'handed_to_carrier'
-  | 'delivered_to_fc'
-  | 'exception';
+  |'dispatch_created'
+  |'allocated'
+  |'picked'
+  |'packed'
+  |'handed_to_carrier'
+  |'delivered_to_fc'
+  |'exception';
 
 export interface DeltaDispatchInput {
   /** Internal Mercenta reference (the PO number the dispatch fulfils). */
@@ -100,7 +100,7 @@ export interface DeltaDispatchResult {
   ok: boolean;
   dispatchNumber?: string;
   /** 'created' means the pick/pack note + hand-off manifest are available. */
-  labelState?: 'created' | 'pending';
+  labelState?:'created' |'pending';
   error?: string;
 }
 
@@ -124,8 +124,8 @@ export interface DeltaFulfillmentInvoiceResult {
 
 const defaultFetch: FetchLike = async (url, init) => {
   const res = await fetch(url, {
-    method: init?.method ?? 'GET',
-    headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
+    method: init?.method ??'GET',
+    headers: {'Content-Type':'application/json', ...(init?.headers ?? {}) },
     body: init?.body !== undefined ? JSON.stringify(init.body) : undefined,
   });
   return { ok: res.ok, status: res.status, json: () => res.json() };
@@ -159,20 +159,20 @@ export function createDeltaFulfillmentClient(
     ): Promise<DeltaInboundReceiptResult> {
       const creds = requireCredentials();
       const res = await transport(`${edgeFunctionBase}/delta-fulfillment/inbound-receipts`, {
-        method: 'POST',
-        headers: { 'X-Secret-Ref': creds.secretRef },
+        method:'POST',
+        headers: {'X-Secret-Ref': creds.secretRef },
         body: { ...input, accountId: creds.accountId },
       });
       const body = (await res.json()) as {
         receiptNumber?: string;
-        labelState?: 'created' | 'pending';
+        labelState?:'created' |'pending';
         error?: string;
       };
-      if (!res.ok) return { ok: false, error: body.error ?? `HTTP ${res.status}` };
+      if (!res.ok) return { ok: false, error: body.error ??`HTTP ${res.status}`};
       return {
         ok: true,
         receiptNumber: body.receiptNumber,
-        labelState: body.labelState ?? 'created',
+        labelState: body.labelState ??'created',
       };
     },
 
@@ -185,7 +185,7 @@ export function createDeltaFulfillmentClient(
         `${edgeFunctionBase}/delta-fulfillment/inbound-receipts/${encodeURIComponent(
           receiptNumber
         )}`,
-        { method: 'GET', headers: { 'X-Secret-Ref': creds.secretRef } }
+        { method:'GET', headers: {'X-Secret-Ref': creds.secretRef } }
       );
       const body = (await res.json()) as {
         milestone?: DeltaInboundMilestone;
@@ -194,7 +194,7 @@ export function createDeltaFulfillmentClient(
         receivedUnits?: number;
         error?: string;
       };
-      if (!res.ok) return { ok: false, error: body.error ?? `HTTP ${res.status}` };
+      if (!res.ok) return { ok: false, error: body.error ??`HTTP ${res.status}`};
       return {
         ok: true,
         milestone: body.milestone,
@@ -209,7 +209,7 @@ export function createDeltaFulfillmentClient(
       const creds = requireCredentials();
       const res = await transport(
         `${edgeFunctionBase}/delta-fulfillment/inventory/${encodeURIComponent(sku)}`,
-        { method: 'GET', headers: { 'X-Secret-Ref': creds.secretRef } }
+        { method:'GET', headers: {'X-Secret-Ref': creds.secretRef } }
       );
       const body = (await res.json()) as {
         sku?: string;
@@ -218,7 +218,7 @@ export function createDeltaFulfillmentClient(
         availableUnits?: number;
         error?: string;
       };
-      if (!res.ok) return { ok: false, error: body.error ?? `HTTP ${res.status}` };
+      if (!res.ok) return { ok: false, error: body.error ??`HTTP ${res.status}`};
       return {
         ok: true,
         sku: body.sku ?? sku,
@@ -232,20 +232,20 @@ export function createDeltaFulfillmentClient(
     async createDispatch(input: DeltaDispatchInput): Promise<DeltaDispatchResult> {
       const creds = requireCredentials();
       const res = await transport(`${edgeFunctionBase}/delta-fulfillment/dispatches`, {
-        method: 'POST',
-        headers: { 'X-Secret-Ref': creds.secretRef },
+        method:'POST',
+        headers: {'X-Secret-Ref': creds.secretRef },
         body: { ...input, accountId: creds.accountId },
       });
       const body = (await res.json()) as {
         dispatchNumber?: string;
-        labelState?: 'created' | 'pending';
+        labelState?:'created' |'pending';
         error?: string;
       };
-      if (!res.ok) return { ok: false, error: body.error ?? `HTTP ${res.status}` };
+      if (!res.ok) return { ok: false, error: body.error ??`HTTP ${res.status}`};
       return {
         ok: true,
         dispatchNumber: body.dispatchNumber,
-        labelState: body.labelState ?? 'created',
+        labelState: body.labelState ??'created',
       };
     },
 
@@ -256,7 +256,7 @@ export function createDeltaFulfillmentClient(
         `${edgeFunctionBase}/delta-fulfillment/dispatches/${encodeURIComponent(
           dispatchNumber
         )}`,
-        { method: 'GET', headers: { 'X-Secret-Ref': creds.secretRef } }
+        { method:'GET', headers: {'X-Secret-Ref': creds.secretRef } }
       );
       const body = (await res.json()) as {
         milestone?: DeltaDispatchMilestone;
@@ -265,7 +265,7 @@ export function createDeltaFulfillmentClient(
         exceptionReason?: string;
         error?: string;
       };
-      if (!res.ok) return { ok: false, error: body.error ?? `HTTP ${res.status}` };
+      if (!res.ok) return { ok: false, error: body.error ??`HTTP ${res.status}`};
       return {
         ok: true,
         milestone: body.milestone,
@@ -287,14 +287,14 @@ export function createDeltaFulfillmentClient(
         `${edgeFunctionBase}/delta-fulfillment/dispatches/${encodeURIComponent(
           dispatchNumber
         )}/invoice`,
-        { method: 'GET', headers: { 'X-Secret-Ref': creds.secretRef } }
+        { method:'GET', headers: {'X-Secret-Ref': creds.secretRef } }
       );
       const body = (await res.json()) as {
         fulfilmentCostGbp?: number;
         invoiceNumber?: string;
         error?: string;
       };
-      if (!res.ok) return { ok: false, error: body.error ?? `HTTP ${res.status}` };
+      if (!res.ok) return { ok: false, error: body.error ??`HTTP ${res.status}`};
       return {
         ok: true,
         fulfilmentCostGbp: body.fulfilmentCostGbp,

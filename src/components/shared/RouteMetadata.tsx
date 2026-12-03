@@ -13,9 +13,9 @@
  *   - a `popstate` (back/forward), and
  *   - an in-app navigation that pushed a public route (see `Home.tsx`).
  */
-import { useEffect } from 'react';
-import { useApp } from '@/context/GlobalStateContext';
-import { applyRouteMetadata, buildRouteMetadata } from '@/lib/seo/routeMetadata';
+import { useEffect } from'react';
+import { useApp } from'@/context/GlobalStateContext';
+import { applyRouteMetadata, buildRouteMetadata } from'@/lib/seo/routeMetadata';
 
 export function RouteMetadata() {
   const { environment } = useApp();

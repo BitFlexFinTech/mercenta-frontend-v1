@@ -67,6 +67,8 @@ import {
   ackPriceDivergence,
   ackPriceDivergences,
 } from '@/lib/commerce/invoicePriceMatch';
+import { UnifiedBrandLogo } from '@/components/shared/UnifiedBrandLogo';
+import { CountryFlag } from '@/components/shared/CountryFlag';
 
 /**
  * §Canonical model §11 — the on-behalf ASN offers only Mercenta carrier
@@ -117,8 +119,8 @@ function ackHeaderBadge(
   }
   const urgency = window.hoursLeft === null ? null : ackDeadlinePresentation(window.hoursLeft);
   return {
-    label: `${urgency?.label ?? 'Ack window unreadable'}${
-      window.onBehalfAvailable ? ' · closing window' : ''
+    label:`${urgency?.label ?? 'Ack window unreadable'}${
+      window.onBehalfAvailable ? ' · closing window' :''
     }`,
     tone: urgency?.tone ?? 'neutral',
     dataStatus: urgency?.dataStatus ?? 'ack_unknown',
@@ -133,9 +135,10 @@ export function AdminPurchaseOrderDetail({ poId, onClose }: Props) {
   const pos = usePurchaseOrders().data?.data ?? [];
   const deductions = useDeductions().data?.data ?? [];
   const po = pos.find((p) => p.id === poId);
+  const matchedBrand = po ? brands.find((b) => b.id === po.brandId) : undefined;
   const brandName = po
-    ? (brands.find((b) => b.id === po.brandId)?.profile.businessName ?? po.brandId)
-    : '';
+    ? (matchedBrand?.profile.businessName ?? po.brandId)
+    :'';
 
   const [onBehalfAck, setOnBehalfAck] = useState(false);
   /**
@@ -149,7 +152,7 @@ export function AdminPurchaseOrderDetail({ poId, onClose }: Props) {
     ? listChannelInstructions({ purchaseOrderId: poId }).find((i) => i.type === 'po_acknowledgement')
     : undefined;
   const [proxyNotice, setProxyNotice] = useState<string | null>(null);
-  const [ackStatuses, setAckStatuses] = useState<Record<string, 'accepted' | 'rejected' | 'backordered'>>({});
+  const [ackStatuses, setAckStatuses] = useState<Record<string, 'accepted' |'rejected' |'backordered'>>({});
   const [ackQtys, setAckQtys] = useState<Record<string, number>>({});
   const [ackPrices, setAckPrices] = useState<Record<string, number>>({});
   const [ackShipDates, setAckShipDates] = useState<Record<string, string>>({});
@@ -186,7 +189,7 @@ const [onBehalfAsn, setOnBehalfAsn] = useState(false);
   if (!po) {
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-surface-hover" onClick={onClose}>
-        <div className="bg-surface-raised border border-hairline rounded-ds-lg p-5 w-[600px] shadow-ds-overlay" onClick={(e) => e.stopPropagation()}>
+        <div className="rounded-xl bg-surface-raised border border-hairline p-5 w-[600px] shadow-ds-overlay" onClick={(e) => e.stopPropagation()}>
           <p className="text-xs text-faint">Purchase order not found.</p>
           <Button className="text-xs mt-3" onClick={onClose}>Close</Button>
         </div>
@@ -229,11 +232,11 @@ const [onBehalfAsn, setOnBehalfAsn] = useState(false);
 const thePo = po;
   function beginOnBehalfAck() {
     setOnBehalfAck(true);
-    const initStatuses: Record<string, 'accepted' | 'rejected' | 'backordered'> = {};
+    const initStatuses: Record<string, 'accepted' |'rejected' |'backordered'> = {};
     const initQtys: Record<string, number> = {};
     const initPrices: Record<string, number> = {};
     for (const li of thePo.lineItems) {
-      initStatuses[li.sku] = (li.ackStatus as 'accepted' | 'rejected' | 'backordered') || 'accepted';
+      initStatuses[li.sku] = (li.ackStatus as'accepted' |'rejected' |'backordered') ||'accepted';
       initQtys[li.sku] = li.acknowledgedQty ?? li.quantity;
       initPrices[li.sku] = li.acknowledgedUnitPrice ?? li.unitPrice;
     }
@@ -261,9 +264,9 @@ const thePo = po;
      */
     if (result.instructionId) beginProxyProcessing(result.instructionId);
     const actor = actingStaff?.name ?? 'Unknown admin';
-    setAckNotice('Acknowledgment submitted on behalf of ' + brandName + ' by ' + actor + '. '
-      + 'The decision is recorded as an instruction to Mercenta, which files the channel acknowledgement and the ASN.'
-      + (result.warnings?.length ? ' Warnings: ' + result.warnings.join('; ') : ''));
+    setAckNotice('Acknowledgment submitted on behalf of' + brandName +' by' + actor +'.'
+      +'The decision is recorded as an instruction to Mercenta, which files the channel acknowledgement and the ASN.'
+      + (result.warnings?.length ? ' Warnings: ' + result.warnings.join(';') :''));
     void qc.invalidateQueries({ queryKey: ['purchase_orders'] });
     setOnBehalfAck(false);
   }
@@ -289,9 +292,9 @@ const thePo = po;
       return;
     }
     setOnBehalfRejectNotice(
-      `On-behalf rejection performed for ${brandName} by ${actingStaff?.name ?? 'Unknown admin'} — draft ` +
-        `${result.draftId} approved, channel action recorded against the instruction` +
-        `${result.instructionId ? ` ${result.instructionId}` : ''}.`
+      `On-behalf rejection performed for ${brandName} by ${actingStaff?.name ?? 'Unknown admin'} — draft`+
+        `${result.draftId} approved, channel action recorded against the instruction`+
+        `${result.instructionId ?`${result.instructionId}`:''}.`
     );
     void qc.invalidateQueries({ queryKey: ['purchase_orders'] });
   }
@@ -305,7 +308,7 @@ const thePo = po;
     setProxyNotice(
       result?.state === 'actioned'
         ? 'Channel action completed by Mercenta.'
-        : `Channel action still not completed: ${result?.outcome?.refusedReason ?? 'reason not recorded'}.`
+        :`Channel action still not completed: ${result?.outcome?.refusedReason ?? 'reason not recorded'}.`
     );
     void qc.invalidateQueries({ queryKey: ['purchase_orders'] });
     void qc.invalidateQueries({ queryKey: ['shipments'] });
@@ -345,27 +348,34 @@ function beginOnBehalfAsn() {
           lengthCm: 40, widthCm: 30, heightCm: 25,
         })),
       shipDate: asnShipDate, carrier: asnCarrier,
-      proNumber: asnPro || 'PRO-' + targetPo.poNumber,
-      bolNumber: asnBol || 'BOL-' + targetPo.poNumber,
+      proNumber: asnPro ||'PRO-' + targetPo.poNumber,
+      bolNumber: asnBol ||'BOL-' + targetPo.poNumber,
       lotNumber: asnLot || undefined,
       expiryDate: asnExpiry || undefined,
     };
     const result = createShipmentForPO(targetPo.id, asn, actingStaff?.id ?? 'unknown-admin');
     if (!result.ok) { setAsnNotice(result.error ?? 'Failed.'); return; }
     const actor = actingStaff?.name ?? 'Unknown admin';
-    setAsnNotice('ASN filed on behalf of ' + brandName + ' by ' + actor + '.'
-      + (result.warnings?.length ? ' Warnings: ' + result.warnings.join('; ') : ''));
+    setAsnNotice('ASN filed on behalf of' + brandName +' by' + actor +'.'
+      + (result.warnings?.length ? ' Warnings: ' + result.warnings.join(';') :''));
     void qc.invalidateQueries({ queryKey: ['purchase_orders', 'shipments'] });
     setOnBehalfAsn(false);
   }
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-surface-hover" onClick={onClose}>
-      <div className="bg-surface-raised border border-hairline rounded-ds-lg w-[720px] max-h-[90vh] overflow-y-auto shadow-ds-overlay" onClick={(e) => e.stopPropagation()}>
+      <div className="rounded-xl bg-surface-raised border border-hairline w-[720px] max-h-[90vh] overflow-y-auto shadow-ds-overlay" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between px-5 py-4 border-b border-hairline">
-          <div>
-            <h2 className="text-sm font-semibold text-strong">{po.poNumber}</h2>
-            <p className="text-ds-label text-muted mt-0.5">{brandName} £{po.poValue.toLocaleString()}</p>
+          <div className="flex items-center gap-3 min-w-0">
+            <UnifiedBrandLogo brandId={po.brandId} brandName={brandName} size="sm" />
+            <div className="min-w-0">
+              <h2 className="font-sans tabular-nums text-sm font-semibold text-strong">{po.poNumber}</h2>
+              <p className="flex items-center gap-1.5 text-ds-label text-muted mt-0.5">
+                <span className="truncate">{brandName}</span>
+                {matchedBrand?.nation && <CountryFlag country={matchedBrand.nation} size="xs" />}
+                <span>· £{po.poValue.toLocaleString()}</span>
+              </p>
+            </div>
           </div>
           <div className="flex items-center gap-2">
             <span title={ackWindow.reason}>
@@ -377,36 +387,36 @@ function beginOnBehalfAsn() {
                 {ackBadge.label}
               </StatusBadge>
             </span>
-            <button onClick={onClose} className="text-muted hover:text-strong transition-colors"><X className="w-4 h-4" /></button>
+            <button onClick={onClose} className="rounded-lg p-1 text-muted hover:text-strong transition-colors"><X className="w-4 h-4" /></button>
           </div>
         </div>
 
         <div className="p-5 space-y-4">
           <div className="grid grid-cols-3 gap-3">
-            <div className="bg-surface rounded-ds-md p-2.5">
+            <div className="rounded-lg bg-surface p-2.5">
               <p className="text-ds-micro text-muted">Order date</p>
-              <p className="text-xs text-strong font-mono">{orderDateLabel(po.orderDate)}</p>
+              <p className="text-xs text-strong font-sans tabular-nums">{orderDateLabel(po.orderDate)}</p>
             </div>
-            <div className="bg-surface rounded-ds-md p-2.5">
+            <div className="rounded-lg bg-surface p-2.5">
               <p className="text-ds-micro text-muted">Status</p>
-              <p className="text-xs text-strong capitalize">{po.status.replace(/_/g, ' ')}</p>
+              <p className="text-xs text-strong capitalize">{po.status.replace(/_/g,' ')}</p>
             </div>
-            <div className="bg-surface rounded-ds-md p-2.5">
+            <div className="rounded-lg bg-surface p-2.5">
               <p className="text-ds-micro text-muted">Deadline</p>
               <p
-                className="text-xs text-strong font-mono"
+                className="text-xs text-strong font-sans tabular-nums"
                 title={ackWindow.reason}
                 data-testid={`admin-po-ack-window-${po.poNumber}`}
               >
                 {ackUrgency
                   ? ackUrgency.label
                   : ackWindow.deadline
-                    ? ackWindow.deadline.slice(0, 16).replace('T', ' ')
+                    ? ackWindow.deadline.slice(0, 16).replace('T','')
                     : 'Window unreadable'}
               </p>
             </div>
           </div>
-          <Card title={'Line Items (' + po.lineItems.length + ')'}>
+          <Card title={'Line Items (' + po.lineItems.length +')'}>
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-hairline text-xs text-muted">
@@ -493,7 +503,7 @@ function beginOnBehalfAsn() {
             </p>
           )}
           {onBehalfAck && (
-            <div className="bg-accent-500/10 border border-accent-500/20 rounded-ds-md p-3">
+            <div className="rounded-xl bg-accent-500/10 border border-accent-500/20 p-3">
               <p className="text-ds-label text-accent-300 mb-2">
                 Acknowledging on behalf of {brandName} as <strong>{actingStaff?.name ?? 'Admin'}</strong>
               </p>
@@ -502,20 +512,9 @@ function beginOnBehalfAsn() {
             </div>
           )}
 
-          {/**
-            * §P13 / S4 — THE ON-BEHALF REJECTION DRAFT, AND MERCENTA'S ATTRIBUTED
-            * OVERRIDE TO RECORD THE BRAND'S APPROVAL OF IT.
-            *
-            * The draft is what the channel's rule REQUIRES once the window reaches its
-            * final stage, so it is stated in full: the rule, the reason code, the
-            * lines it rejects, the draft's content address, and the two instants that
-            * matter (the limit, and the earlier on-behalf stage). The approval records
-            * the EXACT draft on record; the channel action is performed by the ONE
-            * writer and attributed to Mercenta's declared automatic identity.
-            */}
           {onBehalfRejectDraft?.available && (
             <div
-              className="bg-red-500/5 border border-state-danger/20 rounded-ds-md p-3 space-y-2"
+              className="rounded-xl bg-red-500/5 border border-state-danger/20 p-3 space-y-2"
               data-testid={`admin-po-onbehalf-draft-${po.poNumber}`}
             >
               <p className="text-ds-label text-state-danger font-medium">
@@ -523,10 +522,10 @@ function beginOnBehalfAsn() {
               </p>
               <p className="text-ds-micro text-muted">{onBehalfRejectDraft.ruleText}</p>
               <p className="text-ds-micro text-muted" data-testid={`admin-po-onbehalf-draft-id-${po.poNumber}`}>
-                Draft <span className="font-mono">{onBehalfRejectDraft.draftId}</span> · produced by{' '}
-                <span className="font-mono">{po.onBehalfDraft?.createdBy ?? 'pending'}</span>
+                Draft <span className="font-sans tabular-nums">{onBehalfRejectDraft.draftId}</span> · produced by{' '}
+                <span className="font-sans tabular-nums">{po.onBehalfDraft?.createdBy ?? 'pending'}</span>
                 {po.onBehalfDraft ? ` at ${new Date(po.onBehalfDraft.createdAt).toLocaleString('en-GB')}` : ''} · reason
-                code <span className="font-mono">{onBehalfRejectDraft.rejectionCode}</span>
+                code <span className="font-sans tabular-nums">{onBehalfRejectDraft.rejectionCode}</span>
                 {onBehalfRejectDraft.acknowledgementDeadline
                   ? ` · limit ${new Date(onBehalfRejectDraft.acknowledgementDeadline).toLocaleString('en-GB')}`
                   : ''}
@@ -536,12 +535,12 @@ function beginOnBehalfAsn() {
               </p>
               <p className="text-ds-micro text-state-warning" data-testid={`admin-po-onbehalf-state-${po.poNumber}`}>
                 {onBehalfRejectDraft.brandMayStillDecide
-                  ? `Still inside the 24-hour window — the brand may decide for itself until the limit.`
-                  : `The 24-hour window has closed — the documented action past the limit is a rejection.`}
+                  ?`Still inside the 24-hour window — the brand may decide for itself until the limit.`
+                  :`The 24-hour window has closed — the documented action past the limit is a rejection.`}
               </p>
               <ul className="space-y-0.5">
                 {onBehalfRejectDraft.lines.map((l) => (
-                  <li key={l.sku} className="text-ds-micro text-strong font-mono">
+                  <li key={l.sku} className="text-ds-micro text-strong font-sans tabular-nums">
                     {l.sku} · {l.productName} · reject {l.quantity} @ £{l.unitPrice} · {l.rejectionCode}
                   </li>
                 ))}
@@ -575,10 +574,9 @@ function beginOnBehalfAsn() {
             </p>
           )}
 
-          {/* §P13 / S4 — the recorded draft and the human approval of it */}
           {po.onBehalfDraft?.approvedAt && (
             <p className="text-ds-micro text-muted" data-testid={`admin-po-onbehalf-approved-${po.poNumber}`}>
-              On-behalf rejection draft <span className="font-mono">{po.onBehalfDraft.id}</span> approved by{' '}
+              On-behalf rejection draft <span className="font-sans tabular-nums">{po.onBehalfDraft.id}</span> approved by{' '}
               {po.onBehalfDraft.approvedBy}
               {po.onBehalfDraft.approvedByAdmin ? ' (Mercenta admin override)' : ' (brand)'} at{' '}
               {new Date(po.onBehalfDraft.approvedAt).toLocaleString('en-GB')} · reason{' '}
@@ -586,38 +584,31 @@ function beginOnBehalfAsn() {
             </p>
           )}
 
-          {/**
-            * §P4 — THE BRAND'S INSTRUCTION AND MERCENTA'S OUTCOME.
-            *
-            * Mercenta operates the retail-channel account, so this is the surface
-            * where Mercenta's operational staff can see what the brand instructed,
-            * what the automated chain achieved, and retry a refused action.
-            */}
           {instruction && (
             <Card title="Instruction to Mercenta (proxy model)" className="mt-3">
               <div className="space-y-1 text-xs">
                 <p className="text-muted">
-                  Issued by <span className="font-mono text-strong">{instruction.issuedBy}</span> at{' '}
+                  Issued by <span className="font-sans text-strong">{instruction.issuedBy}</span> at{' '}
                   {new Date(instruction.issuedAt).toLocaleString('en-GB')} · {instruction.type} ·{' '}
-                  <span className="font-mono text-strong">{instruction.id}</span>
+                  <span className="font-sans tabular-nums text-strong">{instruction.id}</span>
                 </p>
                 <p className="text-muted">
-                  State: <span className="text-strong">{instruction.state.replace(/_/g, ' ')}</span>
+                  State: <span className="text-strong">{instruction.state.replace(/_/g,' ')}</span>
                   {instruction.outcome?.channelAcknowledgement?.ok && (
                     <>
                       {' · '}channel acknowledgement{' '}
-                      <span className="font-mono text-strong">
+                      <span className="font-sans tabular-nums text-strong">
                         {instruction.outcome.channelAcknowledgement.acknowledgementId}
                       </span>{' '}
                       ({instruction.outcome.channelAcknowledgement.status}
-                      {instruction.outcome.channelAcknowledgement.mode === 'mock' ? ', simulated — no live call' : ''})
+                      {instruction.outcome.channelAcknowledgement.mode === 'mock' ? ', simulated — no live call' :''})
                     </>
                   )}
                   {instruction.outcome?.routingRequest && (
                     <>
                       {' · '}routing{' '}
                       {instruction.outcome.routingRequest.raised
-                        ? `raised (${instruction.outcome.routingRequest.reference})`
+                        ?`raised (${instruction.outcome.routingRequest.reference})`
                         : 'not applicable'}
                     </>
                   )}
@@ -658,7 +649,7 @@ function beginOnBehalfAsn() {
                   {po.lineItems.filter((li) => li.ackStatus !== 'rejected').map((li) => (
                     <div key={li.sku} className="flex items-center justify-between text-xs border-b border-hairline py-1">
                       <span className="text-strong">{li.sku} - {li.productName}</span>
-                      <span className="text-muted font-mono">{li.acknowledgedQty ?? li.quantity} confirmed</span>
+                      <span className="text-muted font-sans tabular-nums">{li.acknowledgedQty ?? li.quantity} confirmed</span>
                     </div>
                   ))}
                   {!onBehalfAsn && (
@@ -670,25 +661,25 @@ function beginOnBehalfAsn() {
                 </div>
               </Card>
               {onBehalfAsn && (
-                <div className="bg-accent-500/10 border border-accent-500/20 rounded-ds-md p-3">
+                <div className="rounded-xl bg-accent-500/10 border border-accent-500/20 p-3">
                   <p className="text-ds-label text-accent-300 mb-2">
                     Filing ASN on behalf of {brandName} as <strong>{actingStaff?.name ?? 'Admin'}</strong>
                   </p>
                   <div className="flex flex-wrap gap-2 mb-2">
                     <select value={asnCarrier} onChange={(e) => setAsnCarrier(e.target.value)}
-                      className="bg-surface border border-hairline rounded-ds-sm px-2 py-1 text-xs text-strong">
+                      className="rounded-lg bg-surface border border-hairline px-2 py-1 text-xs text-strong">
                       {carrierOptionsForPO(po).map((c) => (
                         <option key={c.value} value={c.value}>{c.label}</option>
                       ))}
                     </select>
                     <input type="date" value={asnShipDate} onChange={(e) => setAsnShipDate(e.target.value)}
-                      className="bg-surface border border-hairline rounded-ds-sm px-2 py-1 text-xs text-strong" />
+                      className="rounded-lg bg-surface border border-hairline px-2 py-1 text-xs text-strong" />
                     <input value={asnLot} onChange={(e) => setAsnLot(e.target.value)}
                       placeholder="Lot number (required for Grocery / H&PC)" aria-label="Lot number"
-                      className="bg-surface border border-hairline rounded-ds-sm px-2 py-1 text-xs text-strong" />
+                      className="rounded-lg bg-surface border border-hairline px-2 py-1 text-xs text-strong" />
                     <input type="date" value={asnExpiry} onChange={(e) => setAsnExpiry(e.target.value)}
                       placeholder="Expiry date" aria-label="Expiry date"
-                      className="bg-surface border border-hairline rounded-ds-sm px-2 py-1 text-xs text-strong" />
+                      className="rounded-lg bg-surface border border-hairline px-2 py-1 text-xs text-strong" />
                   </div>
                   <Button className="text-xs" onClick={handleOnBehalfAsnSubmit}>Submit On-Behalf ASN</Button>
                   {asnNotice && <p className={cn('text-ds-micro mt-2', asnNotice.startsWith('ASN') ? 'text-state-success' : 'text-state-danger')}>{asnNotice}</p>}
@@ -702,12 +693,12 @@ function beginOnBehalfAsn() {
               <div className="max-h-48 overflow-y-auto space-y-1">
                 {po.lineItems.filter((li) => !!li.ackHistory && li.ackHistory.length > 0).flatMap((li) =>
                   li.ackHistory!.map((h, idx) => (
-                    <div key={li.sku + '-' + idx} className="flex items-center justify-between text-xs border-b border-hairline py-1.5">
+                    <div key={li.sku +'-' + idx} className="flex items-center justify-between text-xs border-b border-hairline py-1.5">
                       <span className="flex items-center gap-2 text-strong">
                         <History className="w-3 h-3 text-muted" />{li.sku}
                       </span>
-                      <span className="text-muted">{h.ackStatus} - {h.acknowledgedQty} u{h.rejectionCode && ' - ' + h.rejectionCode}</span>
-                      <span className="text-ds-micro text-faint font-mono">{new Date(h.acknowledgedAt).toLocaleString()}</span>
+                      <span className="text-muted">{h.ackStatus} - {h.acknowledgedQty} u{h.rejectionCode &&' -' + h.rejectionCode}</span>
+                      <span className="text-ds-micro text-faint font-sans tabular-nums">{new Date(h.acknowledgedAt).toLocaleString()}</span>
                     </div>
                   ))
                 )}
@@ -717,7 +708,7 @@ function beginOnBehalfAsn() {
 
           {ackPriceDivergences(po).length > 0 && (
             <div
-              className="bg-state-warning/10 border border-state-warning/20 rounded-ds-md p-3"
+              className="rounded-xl bg-state-warning/10 border border-state-warning/20 p-3"
               data-testid={`ack-price-discrepancy-${po.poNumber}`}
             >
               <p className="text-ds-label text-state-warning flex items-center gap-1.5">
@@ -734,14 +725,14 @@ function beginOnBehalfAsn() {
           )}
 
           {poDeductions.length > 0 && (
-            <Card title={'Deductions (' + poDeductions.length + ')'}>
+            <Card title={'Deductions (' + poDeductions.length +')'}>
               <div className="space-y-1">
                 {poDeductions.map((d) => (
                   <div key={d.id} className="flex items-center justify-between text-xs border-b border-hairline py-1.5">
                     <span className="flex items-center gap-1.5 text-strong">
-                      <Gavel className="w-3 h-3 text-muted" /> {d.type.replace(/_/g, ' ')}
+                      <Gavel className="w-3 h-3 text-muted" /> {d.type.replace(/_/g,' ')}
                     </span>
-                    <span className="text-muted font-mono">{String.fromCharCode(163)}{d.amountGbp.toFixed(2)}</span>
+                    <span className="text-muted font-sans tabular-nums">{String.fromCharCode(163)}{d.amountGbp.toFixed(2)}</span>
                     <StatusBadge
                       className="text-ds-micro"
                       dataStatus={deductionStatusPresentation(d.status).dataStatus}
@@ -799,7 +790,7 @@ function ChannelRevisionHistory({ po }: { po: PurchaseOrder }) {
       )}
       {state.acknowledgementStale && (
         <p className="mt-2 text-ds-micro text-state-warning" data-testid={`admin-po-revision-stale-${po.poNumber}`}>
-          The acknowledgement on this order answers an EARLIER version (version{' '}
+          The acknowledgement on this order answers an EARLIER version (version{''}
           {po.acknowledgedRevision ?? 0}) while the channel's current version is {state.revisionNumber},
           so it is stale and no shipment may be derived from it.
         </p>
@@ -808,7 +799,7 @@ function ChannelRevisionHistory({ po }: { po: PurchaseOrder }) {
         {revisions.map((revision) => (
           <div
             key={revision.digest}
-            className="rounded-ds-sm border border-hairline bg-surface p-2.5"
+            className="rounded-lg border border-hairline bg-surface p-2.5"
             data-testid={`admin-po-revision-${po.poNumber}-${revision.revisionNumber}`}
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -821,8 +812,8 @@ function ChannelRevisionHistory({ po }: { po: PurchaseOrder }) {
                   </Badge>
                 )}
               </span>
-              <span className="flex items-center gap-3 text-ds-micro font-mono text-muted">
-                <span>{revision.observedAt.slice(0, 16).replace('T', ' ')}</span>
+              <span className="flex items-center gap-3 text-ds-micro font-sans tabular-nums text-muted">
+                <span>{revision.observedAt.slice(0, 16).replace('T','')}</span>
                 {revision.previousPoValue !== revision.newPoValue && (
                   <span>
                     {String.fromCharCode(163)}
@@ -840,7 +831,7 @@ function ChannelRevisionHistory({ po }: { po: PurchaseOrder }) {
                     className="text-ds-micro text-muted"
                   >
                     <span className="text-strong">{PO_CHANNEL_CHANGE_KIND_LABELS[change.kind]}</span>
-                    {' — '}
+                    {' —'}
                     {change.detail}
                   </li>
                 ))}
@@ -854,7 +845,7 @@ function ChannelRevisionHistory({ po }: { po: PurchaseOrder }) {
               <p className="mt-1.5 text-ds-micro text-muted">
                 {revision.changeKinds
                   .map((kind) => PO_CHANNEL_CHANGE_KIND_LABELS[kind])
-                  .join(' · ')}
+                  .join(' ·')}
               </p>
             )}
             {revision.reviewReason && (
@@ -878,9 +869,9 @@ function AdminPoLineItemRow({
   onAckShipDateChange, onAckRejectionCodeChange,
 }: {
   line: PurchaseOrderLineItem; isOnBehalf: boolean;
-  ackStatus?: 'accepted' | 'rejected' | 'backordered';
+  ackStatus?: 'accepted' |'rejected' |'backordered';
   ackPrice?: number; ackShipDate?: string; ackRejectionCode?: string;
-  onAckStatusChange: (v: 'accepted' | 'rejected' | 'backordered') => void;
+  onAckStatusChange: (v: 'accepted' |'rejected' |'backordered') => void;
   onAckPriceChange: (v: number) => void;
   onAckShipDateChange: (v: string) => void; onAckRejectionCodeChange: (v: string) => void;
 }) {
@@ -897,17 +888,17 @@ function AdminPoLineItemRow({
   const priceDivergence = ackPriceDivergence(line);
 
   return (<tr className="align-top">
-    <td className="px-3 py-2 font-mono text-xs text-muted">{line.sku}</td>
+    <td className="px-3 py-2 font-sans tabular-nums text-xs text-muted">{line.sku}</td>
     <td className="px-3 py-2 text-xs text-strong"><span className="font-medium">{line.productName}</span></td>
-    <td className="px-3 py-2 text-right font-mono text-xs text-muted">{line.quantity}</td>
-    <td className="px-3 py-2 text-right font-mono text-xs text-muted">
+    <td className="px-3 py-2 text-right font-sans tabular-nums text-xs text-muted">{line.quantity}</td>
+    <td className="px-3 py-2 text-right font-sans tabular-nums text-xs text-muted">
       {line.acknowledgedQty ?? (line.ackStatus === 'accepted' ? line.quantity : '-')}
     </td>
-    <td className="px-3 py-2 text-right font-mono text-xs text-muted">
+    <td className="px-3 py-2 text-right font-sans tabular-nums text-xs text-muted">
       {isOnBehalf ? (
         <input type="number" step="0.01" value={ackPrice ?? line.unitPrice}
           onChange={(e) => onAckPriceChange(Number(e.target.value))}
-          className="w-20 bg-surface border border-hairline rounded-ds-sm px-1.5 py-0.5 text-xs text-strong text-right" />
+          className="w-20 rounded-lg bg-surface border border-hairline px-1.5 py-0.5 text-xs text-strong text-right" />
       ) : (
         String.fromCharCode(163) + line.unitPrice.toFixed(2)
       )}
@@ -919,15 +910,9 @@ function AdminPoLineItemRow({
     </td>
     <td className="px-3 py-2 text-center">
       {isOnBehalf ? (
-        /**
-         * §WAVE 3 — the backorder option appears ONLY where the retail channel
-         * positively allows it on this line. The domain boundary
-         * (`src/data/api.ts → acknowledgePurchaseOrder`) enforces the same rule,
-         * so an admin cannot bypass it from this surface either.
-         */
         <select value={ackStatus ?? line.ackStatus ?? 'accepted'}
-          onChange={(e) => onAckStatusChange(e.target.value as 'accepted' | 'rejected' | 'backordered')}
-          className="bg-surface border border-hairline rounded-ds-sm px-1 py-0.5 text-xs text-strong"
+          onChange={(e) => onAckStatusChange(e.target.value as'accepted' |'rejected' |'backordered')}
+          className="rounded-lg bg-surface border border-hairline px-1 py-0.5 text-xs text-strong"
           data-testid={`admin-po-ack-status-${line.sku}`}
           data-backorder-allowed={canBackOrderLine(line) ? 'true' : 'false'}>
           <option value="accepted">Accept</option>
@@ -941,9 +926,9 @@ function AdminPoLineItemRow({
         </span>
       )}
       {isOnBehalf && ackStatus === 'rejected' && (
-        <select value={ackRejectionCode ?? ''}
+        <select value={ackRejectionCode ??''}
           onChange={(e) => onAckRejectionCodeChange(e.target.value)}
-          className="block mt-1 bg-surface border border-hairline rounded-ds-sm px-1 py-0.5 text-ds-micro text-strong w-full">
+          className="block mt-1 rounded-lg bg-surface border border-hairline px-1 py-0.5 text-ds-micro text-strong w-full">
           <option value="">Select reason...</option>
           {PO_REJECTION_CODES.map((c) => (
             <option key={c} value={c}>{c.replace(/([A-Z])/g, ' $1').trim()}</option>
@@ -951,9 +936,9 @@ function AdminPoLineItemRow({
         </select>
       )}
       {isOnBehalf && ackStatus === 'backordered' && (
-        <input type="date" value={ackShipDate ?? ''}
+        <input type="date" value={ackShipDate ??''}
           onChange={(e) => onAckShipDateChange(e.target.value)}
-          className="block mt-1 bg-surface border border-hairline rounded-ds-sm px-1 py-0.5 text-ds-micro text-strong w-full"
+          className="block mt-1 rounded-lg bg-surface border border-hairline px-1 py-0.5 text-ds-micro text-strong w-full"
           placeholder="Ship by date" />
       )}
     </td>

@@ -19,8 +19,8 @@
  *   so a surface can state what is unknown instead of inventing a number.
  */
 
-export type FreightMode = 'air' | 'sea' | 'road' | 'unknown';
-export type RouteVariability = 'low' | 'medium' | 'high' | 'unknown';
+export type FreightMode ='air' |'sea' |'road' |'unknown';
+export type RouteVariability ='low' |'medium' |'high' |'unknown';
 
 /** The declared inputs the route is built from (all optional-but-explicit). */
 export interface SupplyRouteInput {
@@ -57,7 +57,7 @@ export const SUPPLY_ROUTE_BASIS =
   'Mercenta-declared supply route planning model — a planning projection, not a carrier or channel commitment. A missing component is reported as unknown rather than estimated.';
 
 function isNum(value: number | null | undefined): value is number {
-  return typeof value === 'number' && Number.isFinite(value) && value >= 0;
+  return typeof value ==='number' && Number.isFinite(value) && value >= 0;
 }
 
 /** Build the deterministic route profile from declared inputs. */
@@ -65,7 +65,7 @@ export function buildSupplyRouteProfile(input: SupplyRouteInput): SupplyRoutePro
   const unknowns: string[] = [];
   if (!input.origin) unknowns.push('origin is not recorded');
   if (!input.shipFrom) unknowns.push('ship-from is not recorded');
-  if (input.freightMode === 'unknown') unknowns.push('freight mode is not declared');
+  if (input.freightMode ==='unknown') unknowns.push('freight mode is not declared');
   if (!isNum(input.productionLeadTimeDays)) unknowns.push('production lead time is not recorded');
   if (!isNum(input.exportLeadTimeDays)) unknowns.push('export lead time is not recorded');
   if (!isNum(input.transitEstimateDays)) unknowns.push('transit estimate is not recorded');
@@ -73,7 +73,7 @@ export function buildSupplyRouteProfile(input: SupplyRouteInput): SupplyRoutePro
     unknowns.push('customs is required but the customs buffer is not recorded');
   }
   if (!isNum(input.safetyBufferDays)) unknowns.push('safety buffer is not recorded');
-  if (input.variability === 'unknown') unknowns.push('variability is not assessed');
+  if (input.variability ==='unknown') unknowns.push('variability is not assessed');
 
   const doorComponents: (number | null)[] = [
     input.productionLeadTimeDays,

@@ -6,7 +6,7 @@ import {
   useEffect,
   useRef,
   type ReactNode,
-} from 'react';
+} from'react';
 import type {
   Environment,
   SessionRole,
@@ -25,44 +25,50 @@ import type {
   RegionalComplianceDoc,
   CarrierTokens,
   ComplianceDocument,
-} from '../types';
+} from'../types';
 /* §P9 — the ONE status → stage mapping (a VALUE, declared once in `src/types.ts`). */
-import { STATUS_TO_STAGE } from '../types';
-import { buildDistributionAgreement } from '@/lib/agreement';
-import { COMMISSION_RATE_PLACEHOLDER, MONTHLY_FEE_PLACEHOLDER_GBP } from '@/config/commercial';
-import { tierForRole, canAccessEnvironment, staffCanMutate, type DemoSession } from '@/lib/auth/rbac';
-/* §P9 (programme decision 4) — the ONE canonical writer of a consignment's
-   milestone. The context delegates to it below so its projection can never
-   diverge from the canonical store every query-backed surface reads. */
-import { setShipmentMilestone } from '@/data/demoStore';
-import { isCommercialModel } from '@/config/commercialModel';
+import { STATUS_TO_STAGE } from'../types';
+import { buildDistributionAgreement } from'@/lib/agreement';
+import { COMMISSION_RATE_PLACEHOLDER, MONTHLY_FEE_PLACEHOLDER_GBP } from'@/config/commercial';
+import { tierForRole, canAccessEnvironment, staffCanMutate, type AgencyTeamRole, type DemoSession } from'@/lib/auth/rbac';
+import { setShipmentMilestone } from'@/data/demoStore';
+import { isCommercialModel } from'@/config/commercialModel';
 import {
   parseProductPath,
   pathDeclaresEnvironment,
   pushProductPath,
   type ProductEnvironment,
-} from '@/lib/runtime/productRoutes';
+} from'@/lib/runtime/productRoutes';
 import {
   clearPersistedSession,
   readPersistedSession,
   toPersistedSession,
   writePersistedSession,
-} from '@/lib/runtime/sessionPersistence';
+} from'@/lib/runtime/sessionPersistence';
 import {
   isRealAuthAvailable,
   loadPlatformSession,
   signInWithCredentials as requestCredentialSignIn,
   signOutReal,
-} from '@/lib/auth/supabaseAuth';
+} from'@/lib/auth/supabaseAuth';
+import {
+  establishServerSession,
+  establishServerSessionWithResult,
+  logoutServerSession,
+} from'@/lib/api/platformClient';
+
+import type { OperatingVertical } from'@/data/verticalData';
 
 interface AppState {
   environment: Environment;
   setEnvironment: (env: Environment) => void;
 
   role: SessionRole | null;
-  /** RBAC session — tier + tenant pinning for the active login. */
+  /** RBAC session — tier + tenant pinning + locked vertical for the active login. */
   session: DemoSession | null;
-  signIn: (env: Environment, role: SessionRole) => void;
+  /** Locked workspace vertical — determined at login, never changes mid-session without re-auth. */
+  operatingVertical: OperatingVertical | null;
+  signIn: (env: Environment, role: SessionRole, vertical?: OperatingVertical) => void;
   /**
    * §PHASE B — REAL authentication (email + password) for the `live`
    * environment. Available only when a Supabase project is configured AND the
@@ -74,15 +80,19 @@ interface AppState {
     password: string
   ) => Promise<{ ok: boolean; error?: string }>;
   /** Which sign-in path this environment uses. */
-  authMode: 'demo' | 'real';
+  authMode:'demo' |'real';
 
   /** One-click brand login pinned to a specific demo tenant. */
   activateDemoBrand: (brandId: string) => void;
-  /**
-   * §Phase E2 — enter the portal as a brand whose tenant came from the CANONICAL
-   * onboarding record (acquisition hand-off, approved application, or manual
-   * creation). The profile is built only from what Mercenta actually holds.
-   */
+  /** One-click BWS Partner login pinned strictly to one BWS brand tenant. */
+  activateBwsPartner: (brandId: string) => void;
+  /** One-click Agency Admin Studio login scoped to one Talent Agency tenant. */
+  activateAgencyAdmin: (
+    agencyId: string,
+    teamRole?: AgencyTeamRole
+  ) => Promise<{ ok: boolean; error?: string }>;
+  /** One-click Talent Partner login verified by owning Agency portal gate. */
+  activateTalentPartner: (brandOrTalentId: string) => Promise<{ ok: boolean; error?: string }>;
   activateOnboardingBrand: (brandId: string) => void;
   signOut: () => void;
 
@@ -152,25 +162,25 @@ interface AppState {
 const AppContext = createContext<AppState | null>(null);
 
 const DEFAULT_PROFILE: BrandProfile = {
-  businessName: '',
-  region: 'africa',
-  nation: '',
-  taxId: '',
-  email: '',
-  phone: '',
-  signatory: '',
+  businessName:'',
+  region:'africa',
+  nation:'',
+  taxId:'',
+  email:'',
+  phone:'',
+  signatory:'',
   agreed: false,
-  bic: '',
-  iban: '',
-  payoutCurrency: 'GBP',
+  bic:'',
+  iban:'',
+  payoutCurrency:'GBP',
   dhlConnected: false,
   onboarded: false,
-  fulfillmentTrack: 'unassigned',
-  complianceGateStatus: 'blocked',
+  fulfillmentTrack:'unassigned',
+  complianceGateStatus:'blocked',
   workingCapitalAnswer: undefined,
   category: undefined,
   /** §5/M12 — fail-closed until the brand picks its commercial relationship. */
-  commercialModel: 'not_selected',
+  commercialModel:'not_selected',
 };
 
 let logCounter = 100;
@@ -203,7 +213,7 @@ interface InitialRuntime {
 }
 
 function resolveInitialRuntime(): InitialRuntime {
-  const declared = typeof window === 'undefined' ? null : parseProductPath(window.location.pathname);
+  const declared = typeof window ==='undefined' ? null : parseProductPath(window.location.pathname);
   const persisted = readPersistedSession();
   const restored: InitialRuntime | null = persisted
     ? {
@@ -212,20 +222,24 @@ function resolveInitialRuntime(): InitialRuntime {
         session: {
           tier: persisted.tier,
           role: persisted.role,
+          operatingVertical: persisted.operatingVertical ??'core',
           ...(persisted.tenantId ? { tenantId: persisted.tenantId } : {}),
+          ...(persisted.agencyId ? { agencyId: persisted.agencyId } : {}),
+          ...(persisted.teamRole ? { teamRole: persisted.teamRole } : {}),
+          ...(persisted.talentId ? { talentId: persisted.talentId } : {}),
         },
       }
     : null;
 
   if (!declared) {
     return restored
-      ? { environment: 'home', session: restored.session, role: restored.role }
-      : { environment: 'home', session: null, role: null };
+      ? { environment: restored.environment, session: restored.session, role: restored.role }
+      : { environment:'login', session: null, role: null };
   }
   if (restored && canAccessEnvironment(restored.session!.tier, declared.environment)) {
     return { ...restored, environment: declared.environment };
   }
-  return { environment: 'login', session: null, role: null };
+  return { environment:'login', session: null, role: null };
 }
 
 export function AppProvider({ children }: { children: ReactNode }) {
@@ -237,6 +251,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [environment, setEnvironmentState] = useState<Environment>(bootstrap.environment);
   const [role, setRole] = useState<SessionRole | null>(bootstrap.role);
   const [session, setSession] = useState<DemoSession | null>(bootstrap.session);
+  const [operatingVertical, setOperatingVertical] = useState<OperatingVertical | null>(
+    bootstrap.session?.operatingVertical ?? null
+  );
 
   /**
    * §RUNTIME PARITY (R1) — the ONE writer of the address bar's product prefix.
@@ -249,14 +266,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
    * destination renders after the one-click demo login.
    */
   const syncAddressForEnvironment = useCallback((env: Environment) => {
-    if (typeof window === 'undefined') return;
-    if (env === 'home') {
-      if (window.location.pathname !== '/') {
-        window.history.pushState({ environment: 'home' }, '', '/');
+    if (typeof window ==='undefined') return;
+    if (env ==='home') {
+      if (window.location.pathname !=='/') {
+        window.history.pushState({ environment:'home' },'','/');
       }
       return;
     }
-    if (env === 'login') return;
+    if (env ==='login') return;
     const product = env as ProductEnvironment;
     const parsed = parseProductPath(window.location.pathname);
     const keepView = pathDeclaresEnvironment(product, window.location.pathname);
@@ -278,7 +295,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
    * entry state is never persisted.
    */
   useEffect(() => {
-    if (environment === 'home' || environment === 'login') return;
+    if (environment ==='home' || environment ==='login') return;
     writePersistedSession(toPersistedSession(environment, session, role));
   }, [environment, session, role]);
 
@@ -289,14 +306,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
    */
   useEffect(() => {
     function onPopState() {
-      if (typeof window === 'undefined') return;
+      if (typeof window ==='undefined') return;
       const declared = parseProductPath(window.location.pathname);
       if (!declared) {
         setEnvironmentState('home');
         return;
       }
       const tier = session?.tier ?? null;
-      setEnvironmentState(tier && canAccessEnvironment(tier, declared.environment) ? declared.environment : 'login');
+      setEnvironmentState(tier && canAccessEnvironment(tier, declared.environment) ? declared.environment :'login');
     }
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
@@ -343,17 +360,22 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [gateDocs, setGateDocs] = useState<ComplianceDocument[]>([]);
   const [generatedAgreement, setGeneratedAgreement] = useState('');
 
-  const signIn = useCallback((env: Environment, nextRole: SessionRole) => {
-    const tier = tierForRole(nextRole);
-    // RBAC: a tier may only enter environments its allowlist permits.
-    if (!canAccessEnvironment(tier, env)) {
-      console.warn(`[rbac] ${tier} is not permitted to enter "${env}" — refused`);
-      return;
-    }
-    setSession({ tier, role: nextRole });
-    setRole(nextRole);
-    setEnvironment(env);
-  }, [setEnvironment]);
+  const signIn = useCallback(
+    (env: Environment, nextRole: SessionRole, vertical: OperatingVertical ='core') => {
+      const tier = tierForRole(nextRole);
+      // RBAC: a tier may only enter environments its allowlist permits.
+      if (!canAccessEnvironment(tier, env)) {
+        console.warn(`[rbac] ${tier} is not permitted to enter"${env}" — refused`);
+        return;
+      }
+      setOperatingVertical(vertical);
+      setSession({ tier, role: nextRole, operatingVertical: vertical });
+      setRole(nextRole);
+      setEnvironment(env);
+      void establishServerSession(nextRole, vertical);
+    },
+    [setEnvironment]
+  );
 
   /**
    * §PHASE B — REAL sign-in (email + password).
@@ -372,20 +394,22 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (!isRealAuthAvailable()) {
         return {
           ok: false,
-          error: 'Sign-in with credentials is not enabled in this environment.',
+          error:'Sign-in with credentials is not enabled in this environment.',
         };
       }
       const result = await requestCredentialSignIn(email, password);
       if (!result.ok || !result.session) {
-        return { ok: false, error: result.error ?? 'Sign-in failed.' };
+        return { ok: false, error: result.error ??'Sign-in failed.' };
       }
       const { tier, role: sessionRole, tenantId } = result.session;
-      if (!canAccessEnvironment(tier, tenantId ? 'brand' : 'admin')) {
-        return { ok: false, error: 'This account may not enter that environment.' };
+      if (!canAccessEnvironment(tier, tenantId ?'brand' :'admin')) {
+        return { ok: false, error:'This account may not enter that environment.' };
       }
-      setSession(result.session);
+      const lockedVertical: OperatingVertical = result.session.operatingVertical ??'core';
+      setOperatingVertical(lockedVertical);
+      setSession({ ...result.session, operatingVertical: lockedVertical });
       setRole(sessionRole);
-      setEnvironment(tenantId ? 'brand' : 'admin');
+      setEnvironment(tenantId ?'brand' :'admin');
       return { ok: true };
     },
     [setEnvironment]
@@ -406,11 +430,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     ]).then(([demoData, brandDossiers, store]) => {
       const brand = demoData.ALL_DEMO_BRANDS.find((b: { id: string }) => b.id === brandId);
       if (!brand) {
-        console.warn(`[rbac] unknown demo brand "${brandId}" — refused`);
+        console.warn(`[rbac] unknown demo brand"${brandId}" — refused`);
         return;
       }
       const dossier = brandDossiers.buildBrandDossier(brand);
-      setSession({ tier: 'brand', tenantId: brand.id, role: 'Brand Partner' });
+      setOperatingVertical('core');
+      setSession({ tier:'brand', tenantId: brand.id, role:'Brand Partner', operatingVertical:'core' });
       setRole('Brand Partner');
       // §5/M12 — the brand's commercial relationship comes from the canonical
       // store (seeded from the brand's own declaration), never from a guess.
@@ -433,25 +458,107 @@ export function AppProvider({ children }: { children: ReactNode }) {
         // Fallback: if no compliance docs found in seed, set gate to 'under_review'
         // so the brand can still interact with the compliance gate UI
         setGateDocs([
-          { id: `gate-${brandId}-loa`, brandId, type: 'letter_of_authorization' as const, status: 'under_review' },
-          { id: `gate-${brandId}-ps`, brandId, type: 'product_safety_ukca' as const, status: 'under_review' },
-          { id: `gate-${brandId}-ic`, brandId, type: 'insurance_certificate' as const, status: 'under_review' },
+          { id:`gate-${brandId}-loa`, brandId, type:'letter_of_authorization' as const, status:'under_review' },
+          { id:`gate-${brandId}-ps`, brandId, type:'product_safety_ukca' as const, status:'under_review' },
+          { id:`gate-${brandId}-ic`, brandId, type:'insurance_certificate' as const, status:'under_review' },
         ]);
       }
       setDemoRegion(dossier.region);
       setEnvironment('brand');
+      void establishServerSession('Brand Partner', 'core', brand.id);
     });
   }, [setEnvironment]);
+
+  const activateBwsPartner = useCallback(
+    (brandId: string) => {
+      const allowed = new Set(['the-glenallachie', 'chopin-vodka', 'kanonkop']);
+      if (!allowed.has(brandId)) {
+        console.warn(`[rbac] unknown BWS partner tenant "${brandId}" — refused`);
+        return;
+      }
+      setOperatingVertical('bws');
+      setSession({
+        tier: 'brand',
+        tenantId: brandId,
+        role: 'Brand Partner',
+        operatingVertical: 'bws',
+      });
+      setRole('Brand Partner');
+      setEnvironment('brand');
+      void establishServerSession('Brand Partner', 'bws', brandId);
+    },
+    [setEnvironment]
+  );
+
+  const activateAgencyAdmin = useCallback(
+    async (
+      agencyId: string,
+      teamRole: AgencyTeamRole = 'agency_admin'
+    ): Promise<{ ok: boolean; error?: string }> => {
+      const result = await establishServerSessionWithResult('Agency Admin', 'talent_commerce', undefined, {
+        agencyId,
+        teamRole,
+      });
+      if (!result.ok) {
+        return { ok: false, error: result.error ?? 'Agency portal access denied.' };
+      }
+      setOperatingVertical('talent_commerce');
+      setSession({
+        tier: 'agency_admin',
+        role: 'Agency Admin',
+        operatingVertical: 'talent_commerce',
+        agencyId,
+        teamRole,
+      });
+      setRole('Agency Admin');
+      setEnvironment('admin');
+      return { ok: true };
+    },
+    [setEnvironment]
+  );
+
+  const activateTalentPartner = useCallback(
+    async (brandOrTalentId: string): Promise<{ ok: boolean; error?: string }> => {
+      const result = await establishServerSessionWithResult('Brand Partner', 'talent_commerce', brandOrTalentId);
+      if (!result.ok || !result.session) {
+        return {
+          ok: false,
+          error:
+            result.error ??
+            'Talent Dashboard access has not been activated by your Talent Agency.',
+        };
+      }
+      const resolvedTenantId = result.session.tenantId ?? brandOrTalentId;
+      setOperatingVertical('talent_commerce');
+      setSession({
+        tier: 'brand',
+        tenantId: resolvedTenantId,
+        agencyId: result.session.agencyId,
+        talentId: result.session.talentId,
+        role: 'Brand Partner',
+        operatingVertical: 'talent_commerce',
+      });
+      setRole('Brand Partner');
+      setEnvironment('brand');
+      return { ok: true };
+    },
+    [setEnvironment]
+  );
 
   const signOut = useCallback(() => {
     /* §PHASE B — a REAL session must also be ended at the provider, or the
        Supabase token would outlive the sign-out. In demo this is a no-op
        (there is no Supabase session to end). */
     signOutReal();
+    void logoutServerSession();
     clearPersistedSession();
+    setOperatingVertical(null);
     setRole(null);
     setSession(null);
-    setEnvironment('home');
+    setEnvironment('login');
+    if (typeof window !== 'undefined' && window.location.pathname !== '/') {
+      window.history.replaceState({ environment: 'login' }, '', '/');
+    }
   }, [setEnvironment]);
 
   /**
@@ -472,10 +579,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     ]).then(([store, onboarding, catalogStore]) => {
       const record = store.getOnboardingForBrand(brandId);
       if (!record) {
-        console.warn(`[rbac] unknown onboarding tenant "${brandId}" — refused`);
+        console.warn(`[rbac] unknown onboarding tenant"${brandId}" — refused`);
         return;
       }
-      setSession({ tier: 'brand', tenantId: brandId, role: 'Brand Partner' });
+      setOperatingVertical('core');
+      setSession({ tier:'brand', tenantId: brandId, role:'Brand Partner', operatingVertical:'core' });
       setRole('Brand Partner');
       const region = onboarding.deriveBrandRegionForOnboarding(record);
       setBrandProfile({
@@ -485,7 +593,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         fulfillmentTrack: record.track,
         ...(region ? { region } : {}),
         onboarded: false,
-        complianceGateStatus: 'blocked',
+        complianceGateStatus:'blocked',
         // §5/M12 — whatever is actually recorded for this brand; an unrecorded
         // model stays `not_selected` (fail-closed) rather than being assumed.
         commercialModel: catalogStore.resolveBrandCommercialModel(brandId).model,
@@ -500,6 +608,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setCarrierTokens({});
       setGateDocs([]);
       setEnvironment('brand');
+      void establishServerSession('Brand Partner', 'core', brandId);
     });
   }, [setEnvironment]);
   const activateDemo = useCallback((region: DemoRegion) => {
@@ -517,23 +626,23 @@ export function AppProvider({ children }: { children: ReactNode }) {
     });
   }, [setEnvironment]);
 
-  /**
-   * §RUNTIME PARITY (R2) — re-hydrate a RESTORED brand session.
-   *
-   * Restoring the session alone is not enough: the brand's workspace state
-   * (profile, products, shipments, financials, compliance, gate docs) is
-   * hydrated by the canonical activation path, so a refresh with only a
-   * restored tier/tenant would drop the user into the onboarding wizard instead
-   * of the page they were on. This re-runs the SAME canonical path the login
-   * used, chosen by the SAME rule (`Login.tsx:210`): a tenant with a canonical
-   * onboarding record enters through `activateOnboardingBrand`, otherwise the
-   * demo dossier path is used.
-   *
-   * FAIL-CLOSED: an unknown tenant is never rendered — the session is dropped
-   * and the public homepage is shown.
-   */
   const restoreBrandState = useCallback(
-    (brandId: string) => {
+    (brandId: string, vertical?: OperatingVertical, talentId?: string) => {
+      if (vertical === 'bws') {
+        activateBwsPartner(brandId);
+        return;
+      }
+      if (vertical === 'talent_commerce') {
+        void activateTalentPartner(talentId ?? brandId).then((res) => {
+          if (!res.ok) {
+            clearPersistedSession();
+            setSession(null);
+            setRole(null);
+            setEnvironment('login');
+          }
+        });
+        return;
+      }
       void Promise.all([import('@/data/acquisitionStore'), import('@/data/demoData')]).then(
         ([acquisitionStore, demoData]) => {
           if (acquisitionStore.getOnboardingForBrand(brandId)) {
@@ -544,7 +653,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
             activateDemoBrand(brandId);
             return;
           }
-          console.warn(`[rbac] unknown restored tenant "${brandId}" — refused`);
+          console.warn(`[rbac] unknown restored tenant"${brandId}" — refused`);
           clearPersistedSession();
           setSession(null);
           setRole(null);
@@ -552,19 +661,29 @@ export function AppProvider({ children }: { children: ReactNode }) {
         }
       );
     },
-    [activateDemoBrand, activateOnboardingBrand, setEnvironment]
+    [activateBwsPartner, activateDemoBrand, activateOnboardingBrand, activateTalentPartner, setEnvironment]
   );
 
   /** Only a session that came from persistence is re-hydrated, and only once. */
   const restoredBrandAtBoot =
-    bootstrap.session?.tier === 'brand' ? bootstrap.session.tenantId ?? null : null;
+    bootstrap.session?.tier ==='brand' ? bootstrap.session.tenantId ?? null : null;
   const brandHydratedRef = useRef(false);
   useEffect(() => {
+    if (bootstrap.session && bootstrap.session.tier !== 'brand') {
+      void establishServerSession(
+        bootstrap.session.role,
+        bootstrap.session.operatingVertical ?? 'core',
+        undefined,
+        bootstrap.session.agencyId
+          ? { agencyId: bootstrap.session.agencyId, teamRole: bootstrap.session.teamRole }
+          : undefined
+      );
+    }
     if (brandHydratedRef.current) return;
-    if (environment !== 'brand' || !restoredBrandAtBoot) return;
+    if (environment !=='brand' || !restoredBrandAtBoot) return;
     brandHydratedRef.current = true;
-    restoreBrandState(restoredBrandAtBoot);
-  }, [environment, restoredBrandAtBoot, restoreBrandState]);
+    restoreBrandState(restoredBrandAtBoot, bootstrap.session?.operatingVertical, bootstrap.session?.talentId);
+  }, [bootstrap.session, environment, restoredBrandAtBoot, restoreBrandState]);
 
   const addApiLog = useCallback((log: ApiLogEntry) => {
     setApiLogs((prev) => [log, ...prev].slice(0, 50));
@@ -600,27 +719,27 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const shipment = shipments.find((s) => s.id === id);
       if (shipment) {
         const log: ActivityLog = {
-          id: `log-${logCounter++}`,
+          id:`log-${logCounter++}`,
           timestamp: new Date().toLocaleTimeString('en-GB', {
-            hour: '2-digit',
-            minute: '2-digit',
-          }) + ' — Today',
+            hour:'2-digit',
+            minute:'2-digit',
+          }) +' — Today',
           shipmentRef: shipment.reference,
           carrier: shipment.carrier,
-          message: `Status updated to ${status.replace(/_/g, ' ')}`,
+          message:`Status updated to ${status.replace(/_/g,'')}`,
           status,
         };
         addActivityLog(log);
 
         const apiLog: ApiLogEntry = {
-          id: `api-${apiCounter++}`,
+          id:`api-${apiCounter++}`,
           timestamp: new Date().toLocaleTimeString('en-GB', {
-            hour: '2-digit',
-            minute: '2-digit',
-            second: '2-digit',
+            hour:'2-digit',
+            minute:'2-digit',
+            second:'2-digit',
           }),
-          method: 'PUT',
-          endpoint: `/v1/shipments/${shipment.reference}/status`,
+          method:'PUT',
+          endpoint:`/v1/shipments/${shipment.reference}/status`,
           payload: { status, carrier: shipment.carrier },
           status: 200,
         };
@@ -676,7 +795,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       // too so the BI lifecycle stays the single source of truth and the
       // transition is audited on the prospect timeline. Leads with no canonical
       // counterpart (CSV imports) are unaffected.
-      const prospectId = id.startsWith('lead-') ? id.slice('lead-'.length) : '';
+      const prospectId = id.startsWith('lead-') ? id.slice('lead-'.length) :'';
       if (!prospectId) return;
       void Promise.all([
         import('@/data/prospectStore'),
@@ -729,23 +848,23 @@ export function AppProvider({ children }: { children: ReactNode }) {
       // from the template and puts the compliance gate into review.
       // Catalog sync stays BLOCKED until every required doc is approved.
       const agreementText = buildDistributionAgreement({
-        businessName: prev.businessName || 'Unnamed Brand',
+        businessName: prev.businessName ||'Unnamed Brand',
         commissionRate: COMMISSION_RATE_PLACEHOLDER,
         monthlyFee: MONTHLY_FEE_PLACEHOLDER_GBP,
-        category: prev.category || 'Uncategorised', // fallback if category not yet selected
+        category: prev.category ||'Uncategorised', // fallback if category not yet selected
         fulfillmentTrack:
-          prev.fulfillmentTrack === 'direct_fulfillment'
-            ? 'direct_fulfillment'
-            : prev.workingCapitalAnswer === 'yes' && prev.fulfillmentTrack === 'unassigned'
-              ? 'financed' // default until brand confirms in wizard
-              : 'financed',
+          prev.fulfillmentTrack ==='direct_fulfillment'
+            ?'direct_fulfillment'
+            : prev.workingCapitalAnswer ==='yes' && prev.fulfillmentTrack ==='unassigned'
+              ?'financed' // default until brand confirms in wizard
+              :'financed',
       });
       // §Batch-5 — distribution agreement is now the Contract itself,
       // not a separate ComplianceDocument. The gate checks the Contract
       // status directly. No need to push a second agreement doc.
       setGateDocs((docs) => docs);
       setGeneratedAgreement(agreementText);
-      return { ...prev, onboarded: true, complianceGateStatus: 'in_review' };
+      return { ...prev, onboarded: true, complianceGateStatus:'in_review' };
     });
 
     /**
@@ -763,9 +882,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       ]).then(([store, onboarding]) => {
         const record = store.getOnboardingForBrand(tenantId);
         if (!record) return;
-        const actor = { staffId: `brand:${tenantId}`, canMutate: true, tenantId };
-        onboarding.acceptOnboarding(record.id, actor, 'Submitted by the brand through the onboarding wizard');
-        onboarding.completeOnboardingStep(record.id, 'profile', actor, 'Brand profile submitted in the wizard');
+        const actor = { staffId:`brand:${tenantId}`, canMutate: true, tenantId };
+        onboarding.acceptOnboarding(record.id, actor,'Submitted by the brand through the onboarding wizard');
+        onboarding.completeOnboardingStep(record.id,'profile', actor,'Brand profile submitted in the wizard');
         /**
          * §P13 / S8 — THE LINK. The wizard's operational-guidance acknowledgement is
          * written onto the canonical onboarding record (the rule's own text included),
@@ -802,9 +921,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
           const r = store.setBrandCommercialModel({
             brandId: tenantId,
             model: chosen,
-            actorId: `brand:${tenantId}`,
-            reason: 'Selected by the brand during onboarding (commercial relationship step)',
-            source: 'onboarding',
+            actorId:`brand:${tenantId}`,
+            reason:'Selected by the brand during onboarding (commercial relationship step)',
+            source:'onboarding',
           });
           if (!r.ok) console.warn(`[commercial] ${r.error}`);
         });
@@ -882,7 +1001,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     let cancelled = false;
     void loadPlatformSession().then((restored) => {
       if (cancelled || !restored) return;
-      const target: Environment = restored.tenantId ? 'brand' : 'admin';
+      const target: Environment = restored.tenantId ?'brand' :'admin';
       if (!canAccessEnvironment(restored.tier, target)) return;
       setSession(restored);
       setRole(restored.role);
@@ -899,7 +1018,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     role,
     signIn,
     signInWithCredentials,
-    authMode: isRealAuthAvailable() ? 'real' : 'demo',
+    authMode: isRealAuthAvailable() ?'real' :'demo',
     signOut,
     shipments,
     updateShipmentStatus,
@@ -937,7 +1056,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     carrierTokens,
     activateDemo,
     session,
+    operatingVertical,
     activateDemoBrand,
+    activateBwsPartner,
+    activateAgencyAdmin,
+    activateTalentPartner,
     activateOnboardingBrand,
   };
 
@@ -946,7 +1069,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
 function statusToStage(status: ShipmentStatus): Shipment['stage'] {
   /* §P9 — REPOINTED: this private copy of the mapping was REPLACED by the ONE
-     owner in `src/types.ts` (`STATUS_TO_STAGE`), so the context and the canonical
+     owner in`src/types.ts`(`STATUS_TO_STAGE`), so the context and the canonical
      store can no longer derive a shipment's stage differently. REPOINTED from the
      inline record that used to live here. */
   return STATUS_TO_STAGE[status];

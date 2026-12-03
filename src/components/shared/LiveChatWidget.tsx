@@ -37,7 +37,7 @@ export function LiveChatWidget() {
   const [sentCount, setSentCount] = useState(0);
   const bottomRef = useRef<HTMLDivElement>(null);
 
-  const brandId = session?.tenantId ?? '';
+  const brandId = session?.tenantId ??'';
   const brandName = brandProfile?.businessName ?? 'Brand';
 
   // Filter messages for this brand
@@ -67,7 +67,7 @@ export function LiveChatWidget() {
       requiresHuman: true,
     });
     // Auto-create or reuse a ticket in the helpdesk for this brand
-    const ticket = findOrCreateTicketForBrand(brandId, brandName + ' — live chat', 'live_chat', 'support');
+    const ticket = findOrCreateTicketForBrand(brandId, brandName +' — live chat', 'live_chat', 'support');
     appendMessageToTicket(ticket.id, msg.id);
     setDraft('');
     setSentCount((c) => c + 1);
@@ -90,7 +90,7 @@ export function LiveChatWidget() {
         aria-label={open ? 'Close support chat' : 'Open support chat'}
         title="Support chat"
         data-testid="live-chat-trigger"
-        className="relative flex h-9 w-9 items-center justify-center rounded-ds-md text-muted transition-ds duration-ds-fast hover:bg-tint hover:text-strong"
+        className="relative flex h-9 w-9 items-center justify-center text-muted transition-ds duration-ds-fast hover:bg-tint hover:text-strong"
       >
         <MessageSquare className="h-4 w-4" aria-hidden="true" />
       </button>
@@ -102,12 +102,12 @@ export function LiveChatWidget() {
           role="dialog"
           aria-label="Mercenta support chat"
           data-testid="live-chat-panel"
-          className="ds-card absolute right-0 top-full z-50 mt-2 flex h-[500px] max-h-[70vh] w-[360px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-ds-lg border bg-surface-raised shadow-ds-overlay animate-fade-in"
+          className="ds-card absolute right-0 top-full z-50 mt-2 flex h-[500px] max-h-[70vh] w-[360px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden border bg-surface-raised shadow-ds-overlay animate-fade-in"
         >
           {/* Header */}
           <div className="flex items-center justify-between px-4 py-3 border-b border-hairline bg-surface">
             <div className="flex items-center gap-2.5">
-              <div className="w-2 h-2 rounded-full bg-emerald-500" />
+              <div className="w-2 h-2 bg-emerald-500" />
               <div>
                 <p className="text-xs font-medium text-strong">Mercenta Support</p>
                 <p className="text-ds-micro text-muted">We typically reply within 2 hours</p>
@@ -129,7 +129,7 @@ export function LiveChatWidget() {
             )}
             {threadMessages.map((m) => (
               <div key={m.id} className={cn('flex', m.direction === 'outbound' ? 'justify-start' : 'justify-end')}>
-                <div className={cn('max-w-[85%] rounded-ds-lg px-3 py-2 text-xs leading-relaxed',
+                <div className={cn('max-w-[85%] px-3 py-2 text-xs leading-relaxed',
                   m.direction === 'outbound' ? 'bg-accent-500/15 text-strong' : 'bg-accent-500 text-strong'
                 )}>
                   <p className="whitespace-pre-wrap">{m.body}</p>
@@ -154,12 +154,12 @@ export function LiveChatWidget() {
                 onChange={(e) => setDraft(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend(); } }}
                 placeholder="Type your message…"
-                className="flex-1 bg-surface-raised border border-hairline rounded-ds-md px-3 py-2 text-xs text-strong placeholder-faint focus:outline-none focus:border-accent-500/40"
+                className="flex-1 bg-surface-raised border border-hairline px-3 py-2 text-xs text-strong placeholder-faint focus:outline-none focus:border-accent-500/40"
               />
               <button
                 onClick={handleSend}
                 disabled={!draft.trim()}
-                className="w-8 h-8 rounded-ds-md bg-accent-500 hover:bg-accent-400 disabled:bg-surface-overlay disabled:text-muted text-on-accent flex items-center justify-center transition-colors flex-shrink-0"
+                className="w-8 h-8 bg-accent-500 hover:bg-accent-400 disabled:bg-surface-overlay disabled:text-muted text-on-accent flex items-center justify-center transition-colors flex-shrink-0"
               >
                 <Send className="w-3.5 h-3.5" />
               </button>

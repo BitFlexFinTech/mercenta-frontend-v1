@@ -48,8 +48,8 @@ import {
   type PoAckTimeliness,
   type PoAmendableFieldGroup,
   type PoChannelState,
-} from '@/config/purchaseOrders';
-import type { PoChannelHoldState, PoRejectionCode, PurchaseOrder } from '@/types';
+} from'@/config/purchaseOrders';
+import type { PoChannelHoldState, PoRejectionCode, PurchaseOrder } from'@/types';
 /**
  * §BATCH 2h (`AV-043`) — WHICH CHANNEL POSITION A STATUS OCCUPIES IS DECLARED
  * ONCE, in the mapping owner, in both directions. This module used to decide it
@@ -58,7 +58,7 @@ import type { PoChannelHoldState, PoRejectionCode, PurchaseOrder } from '@/types
  * reversed and would silently disagree with the rest of the platform the moment a
  * status was added. It now ASKS the owner.
  */
-import { channelStateForStatus } from '@/lib/commerce/poChannelVocabulary';
+import { channelStateForStatus } from'@/lib/commerce/poChannelVocabulary';
 
 const HOUR_MS = 3_600_000;
 const MINUTE_MS = 60_000;
@@ -100,7 +100,7 @@ export interface PoAcknowledgementWindow {
 function instantOf(now: Date | string | number): number {
   const ms = now instanceof Date ? now.getTime() : new Date(now).getTime();
   if (!Number.isFinite(ms)) {
-    throw new Error(`[po-ack] unusable "now" supplied to the acknowledgement window: ${String(now)}`);
+    throw new Error(`[po-ack] unusable"now" supplied to the acknowledgement window: ${String(now)}`);
   }
   return ms;
 }
@@ -109,7 +109,7 @@ function instantOf(now: Date | string | number): number {
  * The Amazon deadline for one PO: `orderDate + 24h`. Returns null when the
  * order date cannot be read — the caller then fails CLOSED (`unknown`).
  */
-export function poAcknowledgementDeadline(po: Pick<PurchaseOrder, 'orderDate'>): string | null {
+export function poAcknowledgementDeadline(po: Pick<PurchaseOrder,'orderDate'>): string | null {
   const received = new Date(po.orderDate).getTime();
   if (!Number.isFinite(received)) return null;
   return new Date(received + PO_ACKNOWLEDGEMENT_HOURS * HOUR_MS).toISOString();
@@ -118,7 +118,7 @@ export function poAcknowledgementDeadline(po: Pick<PurchaseOrder, 'orderDate'>):
 /** TRUE when the PO carries an acknowledgement record of any shape. */
 export function poAcknowledgementRecorded(po: PurchaseOrder): boolean {
   if (po.acknowledgedAt) return true;
-  return po.lineItems.some((l) => l.ackStatus !== undefined && l.ackStatus !== 'unacknowledged');
+  return po.lineItems.some((l) => l.ackStatus !== undefined && l.ackStatus !=='unacknowledged');
 }
 
 /* ── §BATCH 2b (`AV-006`) — THE AMENDMENT (UPDATE) WINDOW ──────────────────── */
@@ -164,7 +164,7 @@ export interface PoAmendmentWindow {
 }
 
 /** The Amazon update deadline for one PO: `orderDate + 48h`; null when unreadable. */
-export function poAmendmentDeadline(po: Pick<PurchaseOrder, 'orderDate'>): string | null {
+export function poAmendmentDeadline(po: Pick<PurchaseOrder,'orderDate'>): string | null {
   const received = new Date(po.orderDate).getTime();
   if (!Number.isFinite(received)) return null;
   return new Date(received + PO_ACK_UPDATE_WINDOW_HOURS * HOUR_MS).toISOString();
@@ -172,7 +172,7 @@ export function poAmendmentDeadline(po: Pick<PurchaseOrder, 'orderDate'>): strin
 
 /** Derive the update window for ONE purchase order at an INSTANT. Pure. */
 export function poAmendmentWindow(
-  po: Pick<PurchaseOrder, 'orderDate'>,
+  po: Pick<PurchaseOrder,'orderDate'>,
   now: Date | string | number = new Date()
 ): PoAmendmentWindow {
   const nowMs = instantOf(now);
@@ -203,8 +203,8 @@ export function poAmendmentWindow(
     permittedChangeGroups,
     unknown: false,
     reason: open
-      ? `Inside the update window (closes ${deadline}): quantity, price, ship-date and delivery-date changes are accepted.`
-      : `Past the update window (closed ${deadline}): only ship-date and delivery-date changes are expected.`,
+      ?`Inside the update window (closes ${deadline}): quantity, price, ship-date and delivery-date changes are accepted.`
+      :`Past the update window (closed ${deadline}): only ship-date and delivery-date changes are expected.`,
   };
 }
 
@@ -233,7 +233,7 @@ export function amendmentChangedGroups(
     if (ack.unitPrice !== undefined && ack.unitPrice !== (line.acknowledgedUnitPrice ?? line.unitPrice)) {
       changed.add('price');
     }
-    if (ack.scheduledShipDate !== undefined && ack.scheduledShipDate !== (line.scheduledShipDate ?? '')) {
+    if (ack.scheduledShipDate !== undefined && ack.scheduledShipDate !== (line.scheduledShipDate ??'')) {
       changed.add('ship_dates');
     }
   }
@@ -260,10 +260,10 @@ export function amendmentRefusal(
   const disallowed = changed.filter((g) => !window.permittedChangeGroups.includes(g));
   if (disallowed.length === 0) return null;
 
-  const named = disallowed.map((g) => `\`${PO_AMENDABLE_FIELD_GROUP_LABELS[g]}\``).join(' and ');
+  const named = disallowed.map((g) =>`\`${PO_AMENDABLE_FIELD_GROUP_LABELS[g]}\``).join(' and');
   return (
-    `PO ${po.poNumber}: ${named} cannot be changed now — the ${PO_ACK_UPDATE_WINDOW_HOURS}-hour update window closed ` +
-    `at ${window.deadline}. After the window only ship-date and delivery-date changes are expected, so this change is ` +
+    `PO ${po.poNumber}: ${named} cannot be changed now — the ${PO_ACK_UPDATE_WINDOW_HOURS}-hour update window closed`+
+    `at ${window.deadline}. After the window only ship-date and delivery-date changes are expected, so this change is`+
     `refused.`
   );
 }
@@ -325,7 +325,7 @@ export function poAcknowledgementWindow(
   if (!deadline) {
     return {
       ...base,
-      channelState: 'unknown',
+      channelState:'unknown',
       history: true,
       inQueue: false,
       reason:
@@ -346,48 +346,48 @@ export function poAcknowledgementWindow(
    * ACTIONABLE acknowledgement — exactly the class of phantom work item this
    * module exists to prevent. An unknown position now offers no channel action.
    */
-  if (statusState === 'unknown') {
+  if (statusState ==='unknown') {
     return {
       ...base,
-      channelState: 'unknown',
+      channelState:'unknown',
       history: true,
       inQueue: false,
-      reason: `Status "${po.status}" is not one of the declared purchase-order lifecycle statuses, so the order's channel position cannot be derived — no channel action is offered (fail-closed).`,
+      reason:`Status"${po.status}" is not one of the declared purchase-order lifecycle statuses, so the order's channel position cannot be derived — no channel action is offered (fail-closed).`,
     };
   }
 
   /** The channel's `Closed` set — completed or rejected: no action remains. */
-  if (statusState === 'closed') {
+  if (statusState ==='closed') {
     return {
       ...base,
-      channelState: 'closed',
+      channelState:'closed',
       msLeft,
       hoursLeft,
       minutesLeft: Math.floor((msLeft % HOUR_MS) / MINUTE_MS),
       history: true,
       inQueue: false,
       reason:
-        po.status === 'rejected'
-          ? 'Rejected — the order is closed (the channel’s own status vocabulary: a completed order).'
-          : 'Delivered and received — the order is closed and lives in history.',
+        po.status ==='rejected'
+          ?'Rejected — the order is closed (the channel’s own status vocabulary: a completed order).'
+          :'Delivered and received — the order is closed and lives in history.',
     };
   }
 
   /** The channel's `Acknowledged` set — the decision is recorded, or none is owed. */
-  if (recorded || statusState === 'acknowledged') {
+  if (recorded || statusState ==='acknowledged') {
     return {
       ...base,
-      channelState: 'acknowledged',
+      channelState:'acknowledged',
       msLeft,
       hoursLeft,
       minutesLeft: Math.floor((msLeft % HOUR_MS) / MINUTE_MS),
       history: true,
       inQueue: false,
       reason: recorded
-        ? `Acknowledged${
-            po.acknowledgedAt ? ` on ${po.acknowledgedAt.slice(0, 10)}` : ''
+        ?`Acknowledged${
+            po.acknowledgedAt ?`on ${po.acknowledgedAt.slice(0, 10)}`:''
           } — in the fulfilment track, not the acknowledgement queue.`
-        : `Status "${po.status}" is past the acknowledgement decision — no acknowledgement obligation remains.`,
+        :`Status"${po.status}" is past the acknowledgement decision — no acknowledgement obligation remains.`,
     };
   }
 
@@ -401,7 +401,7 @@ export function poAcknowledgementWindow(
 
   return {
     ...base,
-    channelState: 'new',
+    channelState:'new',
     msLeft,
     hoursLeft,
     minutesLeft: minutes,
@@ -414,12 +414,12 @@ export function poAcknowledgementWindow(
     history: !actionable,
     inQueue: actionable,
     reason: actionable
-      ? `Awaiting the brand's decision — ${hours}h ${minutes}m left of the 24-hour window${
+      ?`Awaiting the brand's decision — ${hours}h ${minutes}m left of the 24-hour window${
           onBehalfAvailable
-            ? '; Mercenta may act on the brand’s behalf inside this closing window, with the brand’s approval'
-            : ''
+            ?'; Mercenta may act on the brand’s behalf inside this closing window, with the brand’s approval'
+            :''
         }.`
-      : `The 24-hour acknowledgement window closed on ${deadline.slice(
+      :`The 24-hour acknowledgement window closed on ${deadline.slice(
           0,
           10
         )} — the documented action past the limit is a rejection, and an acceptance is refused.`,
@@ -448,13 +448,13 @@ export function lateAcceptanceRefusal(
   now: Date | string | number = new Date()
 ): string | null {
   const window = poAcknowledgementWindow(po, now);
-  if (window.channelState === 'unknown') {
-    return `PO ${po.poNumber}: no acknowledgement window on record — the order date could not be read, so no acknowledgement is accepted (fail-closed).`;
+  if (window.channelState ==='unknown') {
+    return`PO ${po.poNumber}: no acknowledgement window on record — the order date could not be read, so no acknowledgement is accepted (fail-closed).`;
   }
-  if (window.channelState !== 'new' || !window.mustReject) return null;
+  if (window.channelState !=='new' || !window.mustReject) return null;
   if (allLinesRejected) return null;
-  return `PO ${po.poNumber}: the 24-hour acknowledgement window closed on ${
-    window.deadline?.slice(0, 10) ?? 'record'
+  return`PO ${po.poNumber}: the 24-hour acknowledgement window closed on ${
+    window.deadline?.slice(0, 10) ??'record'
   }. The retail channel’s documented action past the limit is a rejection, so an acceptance or backorder is refused.`;
 }
 
@@ -472,8 +472,8 @@ export function poAckTimeliness(
   now: Date | string | number = new Date(),
   onBehalf = false
 ): PoAckTimeliness {
-  if (onBehalf) return 'on_behalf';
-  return poAcknowledgementWindow(po, now).mustReject ? 'late' : 'on_time';
+  if (onBehalf) return'on_behalf';
+  return poAcknowledgementWindow(po, now).mustReject ?'late' :'on_time';
 }
 
 /**
@@ -489,7 +489,7 @@ export function poNeedsAutoRejection(
   now: Date | string | number = new Date()
 ): boolean {
   const window = poAcknowledgementWindow(po, now);
-  return window.channelState === 'new' && window.autoRejectDue;
+  return window.channelState ==='new' && window.autoRejectDue;
 }
 
 /* ── §P13 / S4 — THE ON-BEHALF REJECTION DRAFT (pure; content-addressed) ──── */
@@ -501,7 +501,7 @@ export interface PoOnBehalfRejectionDraftLine {
   quantity: number;
   unitPrice: number;
   /** The documented acknowledgement code the drafted line carries. */
-  ackStatus: 'rejected';
+  ackStatus:'rejected';
   rejectionCode: PoRejectionCode;
 }
 
@@ -555,7 +555,7 @@ function draftDigest(input: string): string {
     hash ^= input.charCodeAt(i);
     hash = Math.imul(hash, 0x01000193) >>> 0;
   }
-  return hash.toString(16).padStart(8, '0');
+  return hash.toString(16).padStart(8,'0');
 }
 
 /** Derive the on-behalf rejection draft for ONE purchase order at an INSTANT. */
@@ -569,16 +569,16 @@ export function poOnBehalfRejectionDraft(
     productName: l.productName,
     quantity: l.quantity,
     unitPrice: l.unitPrice,
-    ackStatus: 'rejected',
+    ackStatus:'rejected',
     rejectionCode: PO_ACK_AUTO_REJECT_REASON,
   }));
   const digest = draftDigest(
     [
       po.id,
-      window.deadline ?? 'unreadable',
-      window.autoRejectAt ?? 'unreadable',
+      window.deadline ??'unreadable',
+      window.autoRejectAt ??'unreadable',
       PO_ACK_AUTO_REJECT_REASON,
-      ...lines.map((l) => `${l.sku}:${l.quantity}:${l.unitPrice}`),
+      ...lines.map((l) =>`${l.sku}:${l.quantity}:${l.unitPrice}`),
     ].join('|')
   );
   const base = {
@@ -591,17 +591,17 @@ export function poOnBehalfRejectionDraft(
     autoRejectAt: window.autoRejectAt,
     lines,
     digest,
-    draftId: `draft-${po.id}-${digest}`,
+    draftId:`draft-${po.id}-${digest}`,
   };
 
   /** Fail CLOSED: an unreadable window drafts nothing. */
-  if (window.channelState === 'unknown') {
+  if (window.channelState ==='unknown') {
     return {
       ...base,
       available: false,
       brandMayStillDecide: false,
       refusal:
-        `PO ${po.poNumber}: the acknowledgement window could not be read from the order date, so no on-behalf ` +
+        `PO ${po.poNumber}: the acknowledgement window could not be read from the order date, so no on-behalf`+
         `draft is offered (fail-closed).`,
     };
   }
@@ -616,10 +616,10 @@ export function poOnBehalfRejectionDraft(
       available: false,
       brandMayStillDecide: window.actionable,
       refusal: window.autoRejectDue
-        ? `PO ${po.poNumber}: the acknowledgement decision is already recorded, so no on-behalf rejection is drafted.`
-        : `PO ${po.poNumber}: the on-behalf draft is not due yet — Mercenta drafts it at the final notification ` +
-          `stage (${window.autoRejectAt ?? 'unreadable'}), and the brand may still decide until ` +
-          `${window.deadline ?? 'unreadable'}.`,
+        ?`PO ${po.poNumber}: the acknowledgement decision is already recorded, so no on-behalf rejection is drafted.`
+        :`PO ${po.poNumber}: the on-behalf draft is not due yet — Mercenta drafts it at the final notification`+
+          `stage (${window.autoRejectAt ??'unreadable'}), and the brand may still decide until`+
+          `${window.deadline ??'unreadable'}.`,
     };
   }
 
@@ -640,7 +640,7 @@ export function sortPosByUrgency(
     const wb = windows.get(b.id)!;
     if (wa.inQueue !== wb.inQueue) return wa.inQueue ? -1 : 1;
     if (wa.inQueue && wb.inQueue) return (wa.msLeft ?? 0) - (wb.msLeft ?? 0);
-    return (b.orderDate ?? '').localeCompare(a.orderDate ?? '');
+    return (b.orderDate ??'').localeCompare(a.orderDate ??'');
   });
 }
 
@@ -671,7 +671,7 @@ export interface PoChannelHoldDuty {
   /** TRUE when the channel's 24-hour limit has passed and only a rejection is valid. */
   pastLimit: boolean;
   /** The action the channel's rule requires of this order, or null when it requires none. */
-  requiredAction: 'reject' | null;
+  requiredAction:'reject' | null;
   /** The channel's rule, quoted from its config owner. */
   ruleText: string;
   /** The instant the 24-hour limit falls, when the window is readable. */
@@ -690,37 +690,37 @@ export function poChannelHoldDuty(
   now: Date | string | number = new Date()
 ): PoChannelHoldDuty {
   const record = po.channelHold ?? null;
-  const state: PoChannelHoldState = record ? record.state : 'unknown';
-  const held = state === 'declared';
+  const state: PoChannelHoldState = record ? record.state :'unknown';
+  const held = state ==='declared';
   const window = poAcknowledgementWindow(po, now);
   /**
    * `pastLimit` is read from the window owner (`mustReject` = the 24-hour limit has
    * passed on an order whose channel position is still `New`), so the duty and the window
    * can never state different limits — `PO_ACKNOWLEDGEMENT_HOURS` is declared once.
    */
-  const pastLimit = window.channelState === 'new' && window.mustReject;
-  const limitOn = window.deadline?.slice(0, 10) ?? 'record';
+  const pastLimit = window.channelState ==='new' && window.mustReject;
+  const limitOn = window.deadline?.slice(0, 10) ??'record';
 
   const statement = held
-    ? `The retail channel has this order ON HOLD${
+    ?`The retail channel has this order ON HOLD${
         record
-          ? ` (statement recorded ${record.recordedAt.slice(0, 10)}${
-              record.simulated ? ', simulated — no live channel call was made' : ''
+          ?`(statement recorded ${record.recordedAt.slice(0, 10)}${
+              record.simulated ?', simulated — no live channel call was made' :''
             })`
-          : ''
+          :''
       }. Its 24-hour limit ${
-        pastLimit ? `passed on ${limitOn}, so the documented action is a rejection` : `falls on ${limitOn}`
+        pastLimit ?`passed on ${limitOn}, so the documented action is a rejection`:`falls on ${limitOn}`
       }.`
-    : state === 'cleared'
-      ? 'The retail channel has lifted its hold on this order, so the channel’s on-hold rejection duty no longer applies.'
-      : 'This record carries no statement from the retail channel about a hold, and the channel’s own signal for a hold is not established by the platform’s evidence — so the on-hold rejection duty is UNVERIFIED here, never assumed satisfied.';
+    : state ==='cleared'
+      ?'The retail channel has lifted its hold on this order, so the channel’s on-hold rejection duty no longer applies.'
+      :'This record carries no statement from the retail channel about a hold, and the channel’s own signal for a hold is not established by the platform’s evidence — so the on-hold rejection duty is UNVERIFIED here, never assumed satisfied.';
 
   return {
     state,
     held,
-    unread: state === 'unknown',
+    unread: state ==='unknown',
     pastLimit,
-    requiredAction: held && pastLimit ? 'reject' : null,
+    requiredAction: held && pastLimit ?'reject' : null,
     ruleText: PO_ON_HOLD_REJECT_RULE_TEXT,
     deadline: window.deadline,
     statement,
@@ -746,10 +746,10 @@ export function onHoldRejectionRefusal(
   now: Date | string | number = new Date()
 ): string | null {
   const duty = poChannelHoldDuty(po, now);
-  if (duty.requiredAction !== 'reject' || allLinesRejected) return null;
+  if (duty.requiredAction !=='reject' || allLinesRejected) return null;
   return (
     `PO ${po.poNumber}: the retail channel has this order ON HOLD and its 24-hour limit passed on ${
-      duty.deadline?.slice(0, 10) ?? 'record'
+      duty.deadline?.slice(0, 10) ??'record'
     }. ${PO_ON_HOLD_REJECT_RULE_TEXT} An acceptance or backorder is refused — submit the rejection the channel requires.`
   );
 }
@@ -766,9 +766,9 @@ export function poChannelHoldWarning(
   const duty = poChannelHoldDuty(po, now);
   if (!duty.held || duty.pastLimit) return null;
   return (
-    `PO ${po.poNumber}: the retail channel has this order ON HOLD. ${PO_ON_HOLD_REJECT_RULE_TEXT} Its limit falls on ` +
-    `${duty.deadline?.slice(0, 10) ?? 'record'}.${
-      duty.simulated ? ' (The hold statement is simulated — no live channel call was made.)' : ''
+    `PO ${po.poNumber}: the retail channel has this order ON HOLD. ${PO_ON_HOLD_REJECT_RULE_TEXT} Its limit falls on`+
+    `${duty.deadline?.slice(0, 10) ??'record'}.${
+      duty.simulated ?' (The hold statement is simulated — no live channel call was made.)' :''
     }`
   );
 }
@@ -790,6 +790,6 @@ export function holdRejectionPermitted(
   allLinesRejected: boolean,
   now: Date | string | number = new Date()
 ): boolean {
-  return allLinesRejected && poChannelHoldDuty(po, now).requiredAction === 'reject';
+  return allLinesRejected && poChannelHoldDuty(po, now).requiredAction ==='reject';
 }
 

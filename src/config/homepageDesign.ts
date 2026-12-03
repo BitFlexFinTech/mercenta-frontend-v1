@@ -28,8 +28,8 @@ import {
   PUBLIC_HOW_IT_WORKS,
   PUBLIC_PROMISE,
   PUBLIC_INVITATION_HEADING,
-} from './positioning';
-import { APPROVED_CATEGORIES } from '@/types';
+} from'./positioning';
+import { APPROVED_CATEGORIES } from'@/types';
 
 /**
  * The supplied homepage directions.
@@ -40,11 +40,11 @@ import { APPROVED_CATEGORIES } from '@/types';
  * in the Super Admin Homepage Editor exactly like the others.
  */
 export type HomepageDesignId =
-  | 'a-monolith'
-  | 'b-grid'
-  | 'c-signal'
-  | 'd-mark'
-  | 'e-concept';
+  |'a-monolith'
+  |'b-grid'
+  |'c-signal'
+  |'d-mark'
+  |'e-concept';
 
 export interface HomepageDesignMeta {
   id: HomepageDesignId;
@@ -65,43 +65,43 @@ export const HOMEPAGE_DESIGN_ORDER: readonly HomepageDesignId[] = [
 ];
 
 /** §OWNER DECISION — Design A (Monolith) is the initial public homepage. */
-export const DEFAULT_HOMEPAGE_DESIGN: HomepageDesignId = 'a-monolith';
+export const DEFAULT_HOMEPAGE_DESIGN: HomepageDesignId ='a-monolith';
 
 export const HOMEPAGE_DESIGNS: Record<HomepageDesignId, HomepageDesignMeta> = {
   'a-monolith': {
-    id: 'a-monolith',
-    label: 'A — Monolith',
+    id:'a-monolith',
+    label:'A — Monolith',
     description:
       'Restrained and premium: a thin orange rule, generous space, the tracker set directly into the hero. The default.',
-    source: 'A-Monolith-dark.html / A-Monolith-light.html',
+    source:'A-Monolith-dark.html / A-Monolith-light.html',
   },
   'b-grid': {
-    id: 'b-grid',
-    label: 'B — Grid',
+    id:'b-grid',
+    label:'B — Grid',
     description:
       'Editorial grid: an outlined eyebrow, a full-height rule between the hero columns and a mono route strip beneath the tracker.',
-    source: 'B-Grid-dark.html / B-Grid-light.html',
+    source:'B-Grid-dark.html / B-Grid-light.html',
   },
   'c-signal': {
-    id: 'c-signal',
-    label: 'C — Signal',
+    id:'c-signal',
+    label:'C — Signal',
     description:
       'The boldest: an orange highlight across the headline, a full-width orange closing band and the tagline as a moving strip.',
-    source: 'C-Signal-dark.html / C-Signal-light.html',
+    source:'C-Signal-dark.html / C-Signal-light.html',
   },
   'd-mark': {
-    id: 'd-mark',
-    label: 'D — Mark',
+    id:'d-mark',
+    label:'D — Mark',
     description:
-      'The mark leads: a large ghosted "m." behind the hero headline, with the tracker held clear of the type.',
-    source: 'D-Mark-dark.html / D-Mark-light.html',
+      'The mark leads: a large ghosted"m." behind the hero headline, with the tracker held clear of the type.',
+    source:'D-Mark-dark.html / D-Mark-light.html',
   },
   'e-concept': {
-    id: 'e-concept',
-    label: 'E — Concept 3',
+    id:'e-concept',
+    label:'E — Concept 3',
     description:
       'The approved Concept 3 direction: a 12-column hero split with the shipment tracker in the right-hand column, a construction grid, four modular tiles and a five-stage journey on a sticky rail.',
-    source: 'Concept3.tsx (mercenta-market-entry-main)',
+    source:'Concept3.tsx (mercenta-market-entry-main)',
   },
 };
 
@@ -145,10 +145,10 @@ export interface HomepageManifestCell {
 }
 
 export const HOMEPAGE_MANIFEST: readonly HomepageManifestCell[] = [
-  { label: 'Route', value: 'Origin → UK' },
-  { label: 'Categories', value: `${APPROVED_CATEGORIES.length} approved` },
-  { label: 'Compliance', value: 'UK handled' },
-  { label: 'Market', value: 'UK' },
+  { label:'Route', value:'Origin → UK' },
+  { label:'Categories', value:`${APPROVED_CATEGORIES.length} approved`},
+  { label:'Compliance', value:'UK handled' },
+  { label:'Market', value:'UK' },
 ] as const;
 
 /** The five-step journey (the approved journey, one entry per step). */
@@ -162,20 +162,20 @@ export const HOMEPAGE_JOURNEY: readonly { title: string; body: string }[] = PUBL
  * moved the hero copy out of this file and into `homepageContent.ts`). The
  * strings are the approved section title for the five-step journey.
  */
-export const HOMEPAGE_JOURNEY_EYEBROW = 'How it works';
-export const HOMEPAGE_JOURNEY_HEADING = 'Five steps. One tracked route.';
+export const HOMEPAGE_JOURNEY_EYEBROW ='How it works';
+export const HOMEPAGE_JOURNEY_HEADING ='Five steps. One tracked route.';
 
 /** The ten approved categories, read from their owner. */
 export const HOMEPAGE_CATEGORIES: readonly string[] = APPROVED_CATEGORIES;
 
 /** The closing band. */
-export const HOMEPAGE_CLOSING_EYEBROW = 'UK · Wholesale distribution';
+export const HOMEPAGE_CLOSING_EYEBROW ='UK · Wholesale distribution';
 export const HOMEPAGE_CLOSING_BUTTON = PUBLIC_INVITATION_HEADING;
 
 /** The approved tagline, used by the C-Signal marquee. */
-export const HOMEPAGE_TAGLINE = 'Global Brands. UK Distribution. Smarter Growth.';
+export const HOMEPAGE_TAGLINE ='Global Brands. UK Distribution. Smarter Growth.';
 
 /** Type guard for a persisted/edited design id (fail-closed to the default). */
 export function isHomepageDesignId(value: unknown): value is HomepageDesignId {
-  return typeof value === 'string' && (HOMEPAGE_DESIGN_ORDER as readonly string[]).includes(value);
+  return typeof value ==='string' && (HOMEPAGE_DESIGN_ORDER as readonly string[]).includes(value);
 }

@@ -8,7 +8,7 @@
  *
  * Pure function so it can be unit-tested and rendered to HTML/PDF later.
  */
-import { COMMISSION_AUTO_APPROVE_THRESHOLD_PLACEHOLDER_GBP } from '@/config/commercial';
+import { COMMISSION_AUTO_APPROVE_THRESHOLD_PLACEHOLDER_GBP } from'@/config/commercial';
 
 export interface InvoiceCommissionLineInput {
   purchaseOrderId: string;
@@ -41,7 +41,7 @@ export interface GenerateInvoiceInput {
   periodEnd: string;
   sequence: number;
   /** Include the flat monthly platform fee line (omit if no active sub). */
-  subscription?: { planTier: 'starter' | 'growth'; monthlyFee: number };
+  subscription?: { planTier:'starter' |'growth'; monthlyFee: number };
   commissions: InvoiceCommissionLineInput[];
   /** Commissions ≥ threshold are NOT invoiced automatically (§8) — excluded here. */
   excludeHeld?: boolean;
@@ -55,7 +55,7 @@ export function generateInvoice(input: GenerateInvoiceInput): Invoice {
 
   if (input.subscription) {
     lines.push({
-      description: `Platform fee — ${input.subscription.planTier} tier (${input.periodStart.slice(0, 7)})`,
+      description:`Platform fee — ${input.subscription.planTier} tier (${input.periodStart.slice(0, 7)})`,
       amountGbp: round2(input.subscription.monthlyFee),
     });
   } else {
@@ -77,17 +77,17 @@ export function generateInvoice(input: GenerateInvoiceInput): Invoice {
 
   for (const c of includedCommissions) {
     lines.push({
-      description: `Commission on purchase order ${c.purchaseOrderId} (PO value £${round2(c.poValue).toLocaleString()})`,
+      description:`Commission on purchase order ${c.purchaseOrderId} (PO value £${round2(c.poValue).toLocaleString()})`,
       amountGbp: round2(c.commissionAmount),
     });
   }
 
   const subtotalGbp = round2(lines.reduce((sum, l) => sum + l.amountGbp, 0));
-  const periodTag = input.periodStart.slice(0, 7).replace('-', '');
-  const brandTag = input.brand.id.split('-').pop()?.slice(0, 5).toUpperCase() ?? 'BRAND';
+  const periodTag = input.periodStart.slice(0, 7).replace('-','');
+  const brandTag = input.brand.id.split('-').pop()?.slice(0, 5).toUpperCase() ??'BRAND';
 
   return {
-    number: `INV-${periodTag}-${brandTag}-${String(input.sequence).padStart(3, '0')}`,
+    number:`INV-${periodTag}-${brandTag}-${String(input.sequence).padStart(3,'0')}`,
     brandId: input.brand.id,
     brandName: input.brand.profile.businessName,
     periodStart: input.periodStart,
@@ -107,7 +107,7 @@ export function renderInvoiceHtml(invoice: Invoice, legalEntity: string): string
         `<tr><td>${l.description}</td><td style="text-align:right">£${l.amountGbp.toFixed(2)}</td></tr>`
     )
     .join('\n');
-  return `<!doctype html>
+  return`<!doctype html>
 <html><head><meta charset="utf-8"><title>${invoice.number}</title></head>
 <body style="font-family:Georgia,serif;max-width:720px;margin:40px auto;color:#0C1219">
   <h1>Invoice ${invoice.number}</h1>
@@ -122,6 +122,6 @@ export function renderInvoiceHtml(invoice: Invoice, legalEntity: string): string
     <tfoot><tr><td align="right"><strong>Total</strong></td>
     <td align="right"><strong>£${invoice.subtotalGbp.toFixed(2)}</strong></td></tr></tfoot>
   </table>
-  ${invoice.notes.map((n) => `<p style="font-size:12px">Note: ${n}</p>`).join('\n')}
+  ${invoice.notes.map((n) =>`<p style="font-size:12px">Note: ${n}</p>`).join('\n')}
 </body></html>`;
 }

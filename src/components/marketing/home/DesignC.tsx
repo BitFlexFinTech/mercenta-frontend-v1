@@ -59,7 +59,7 @@ export function DesignC(props: HomeDesignProps) {
             <div
               key={badge}
               className={`px-0 py-6 text-center sm:px-6 ${
-                i > 0 ? 'sm:border-l sm:border-hairline' : ''
+                i > 0 ? 'sm:border-l sm:border-hairline' :''
               }`}
             >
               <dd className="font-mono text-xl font-bold text-[var(--mr-text-strong)]">
@@ -110,7 +110,7 @@ export function DesignC(props: HomeDesignProps) {
             {content.route.steps.map((step, i) => (
               <li key={step.title} className="grid grid-cols-[2rem_1fr] gap-x-5">
                 <div className="flex flex-col items-center">
-                  <span className="mt-1.5 h-2.5 w-2.5 rounded-full bg-[var(--mr-accent)]" aria-hidden="true" />
+                  <span className="mt-1.5 h-2.5 w-2.5 bg-[var(--mr-accent)]" aria-hidden="true" />
                   {i < content.route.steps.length - 1 && (
                     <span className="h-full w-px flex-1 bg-hairline" aria-hidden="true" />
                   )}
@@ -149,7 +149,7 @@ export function DesignC(props: HomeDesignProps) {
           {[content.visibility, content.protection].map((block, i) => (
             <div
               key={block.heading}
-              className={`p-6 md:p-9 ${i > 0 ? 'border-t border-hairline' : ''}`}
+              className={`p-6 md:p-9 ${i > 0 ? 'border-t border-hairline' :''}`}
             >
               <h2 className="font-mono text-ds-label uppercase tracking-[0.18em] text-[var(--mr-accent)]">
                 {block.heading}

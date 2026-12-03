@@ -87,7 +87,7 @@ export function BrandOnboardingView({
               <button
                 type="button"
                 onClick={onNavigateSettings}
-                className="px-3.5 py-2 rounded-md border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
+                className="px-3.5 py-2 border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
               >
                 Request Profile / Bank Change in Settings
               </button>
@@ -182,8 +182,8 @@ export function BrandOnboardingView({
             <dl className="divide-y divide-zinc-200 text-[12px]">
               <div className="py-2 flex items-center justify-between gap-4">
                 <dt className="text-zinc-500">Assigned Track</dt>
-                <dd className="font-medium text-zinc-950 capitalize">
-                  {profile.fulfillmentTrack.replace(/_/g, ' ')}
+                <dd className="font-medium text-zinc-950">
+                  {fulfillmentTrackLabel(profile.fulfillmentTrack)}
                 </dd>
               </div>
               <div className="py-2 flex items-center justify-between gap-4">
@@ -241,7 +241,7 @@ export function BrandOnboardingView({
             onClick={() => {
               if (s.id <= step) setStep(s.id);
             }}
-            className={`px-3 py-2 rounded border text-left text-[12px] ${
+            className={`px-3 py-2 border text-left text-[12px] ${
               step === s.id
                 ? 'border-zinc-950 bg-zinc-950 text-white font-medium'
                 : step > s.id
@@ -267,7 +267,7 @@ export function BrandOnboardingView({
                 <input
                   value={profile.businessName}
                   onChange={(e) => onUpdateProfile({ businessName: e.target.value })}
-                  className="w-full px-3 py-2 rounded border border-zinc-300 bg-white text-zinc-950"
+                  className="w-full px-3 py-2 border border-zinc-300 bg-white text-zinc-950"
                 />
               </label>
               <div className="space-y-1.5">
@@ -278,9 +278,9 @@ export function BrandOnboardingView({
                       key={cat}
                       type="button"
                       onClick={() => onUpdateProfile({ category: cat })}
-                      className={`px-2.5 py-1.5 rounded border text-left ${
+                      className={`px-2.5 py-1.5 border text-left ${
                         profile.category === cat
-                          ? 'border-[#C2410C] bg-orange-50 text-zinc-950 font-medium'
+                          ? 'border-[#FF6A00] bg-orange-50 text-zinc-950 font-medium'
                           : 'border-zinc-200 bg-white text-zinc-700'
                       }`}
                     >
@@ -297,7 +297,7 @@ export function BrandOnboardingView({
                     onChange={(e) =>
                       onUpdateProfile({ region: e.target.value as BrandRegion, nation: '' })
                     }
-                    className="w-full px-2.5 py-2 rounded border border-zinc-300 bg-white text-zinc-950"
+                    className="w-full px-2.5 py-2 border border-zinc-300 bg-white text-zinc-950"
                   >
                     {REGIONS.map((r) => (
                       <option key={r.value} value={r.value}>
@@ -311,7 +311,7 @@ export function BrandOnboardingView({
                   <select
                     value={profile.nation}
                     onChange={(e) => onUpdateProfile({ nation: e.target.value })}
-                    className="w-full px-2.5 py-2 rounded border border-zinc-300 bg-white text-zinc-950"
+                    className="w-full px-2.5 py-2 border border-zinc-300 bg-white text-zinc-950"
                   >
                     <option value="">Select nation…</option>
                     {(NATIONS_BY_REGION[profile.region] ?? []).map((n) => (
@@ -326,7 +326,7 @@ export function BrandOnboardingView({
                   <input
                     value={profile.taxId}
                     onChange={(e) => onUpdateProfile({ taxId: e.target.value })}
-                    className="w-full px-2.5 py-2 rounded border border-zinc-300 bg-white text-zinc-950"
+                    className="w-full px-2.5 py-2 border border-zinc-300 bg-white text-zinc-950"
                   />
                 </label>
                 <label className="space-y-1">
@@ -335,7 +335,7 @@ export function BrandOnboardingView({
                     type="email"
                     value={profile.email}
                     onChange={(e) => onUpdateProfile({ email: e.target.value })}
-                    className="w-full px-2.5 py-2 rounded border border-zinc-300 bg-white text-zinc-950"
+                    className="w-full px-2.5 py-2 border border-zinc-300 bg-white text-zinc-950"
                   />
                 </label>
               </div>
@@ -349,7 +349,7 @@ export function BrandOnboardingView({
                 <input
                   value={profile.signatory}
                   onChange={(e) => onUpdateProfile({ signatory: e.target.value })}
-                  className="w-full px-3 py-2 rounded border border-zinc-300 bg-white text-zinc-950"
+                  className="w-full px-3 py-2 border border-zinc-300 bg-white text-zinc-950"
                 />
               </label>
               <div className="space-y-2">
@@ -380,9 +380,9 @@ export function BrandOnboardingView({
                       key={id}
                       type="button"
                       onClick={() => onUpdateProfile({ commercialModel: id })}
-                      className={`w-full text-left p-3 rounded border ${
+                      className={`w-full text-left p-3 border ${
                         selected
-                          ? 'border-[#C2410C] bg-orange-50'
+                          ? 'border-[#FF6A00] bg-orange-50'
                           : 'border-zinc-200 bg-white hover:bg-zinc-50'
                       }`}
                     >
@@ -402,7 +402,7 @@ export function BrandOnboardingView({
                 <select
                   value={profile.bic}
                   onChange={(e) => onUpdateProfile({ bic: e.target.value })}
-                  className="w-full px-2.5 py-2 rounded border border-zinc-300 bg-white text-zinc-950"
+                  className="w-full px-2.5 py-2 border border-zinc-300 bg-white text-zinc-950"
                 >
                   <option value="">Select bank…</option>
                   {banks.map((b) => (
@@ -417,7 +417,7 @@ export function BrandOnboardingView({
                 <input
                   value={profile.iban}
                   onChange={(e) => onUpdateProfile({ iban: e.target.value })}
-                  className="w-full px-3 py-2 rounded border border-zinc-300 bg-white font-mono text-zinc-950"
+                  className="w-full px-3 py-2 border border-zinc-300 bg-white font-mono text-zinc-950"
                 />
               </label>
               <div className="space-y-1">
@@ -430,9 +430,9 @@ export function BrandOnboardingView({
                       key={ans}
                       type="button"
                       onClick={() => onUpdateProfile({ workingCapitalAnswer: ans })}
-                      className={`px-3 py-1.5 rounded border capitalize ${
+                      className={`px-3 py-1.5 border capitalize ${
                         profile.workingCapitalAnswer === ans
-                          ? 'border-[#C2410C] bg-orange-50 font-medium text-zinc-950'
+                          ? 'border-[#FF6A00] bg-orange-50 font-medium text-zinc-950'
                           : 'border-zinc-200 bg-white text-zinc-700'
                       }`}
                     >
@@ -448,21 +448,26 @@ export function BrandOnboardingView({
             <div className="space-y-3">
               <NoticeBanner
                 tone="info"
-                message={`System provisional recommendation: ${fulfillmentTrackLabel(recommendedTrack)}`}
+                message={`Recommended model based on your profile: ${fulfillmentTrackLabel(recommendedTrack)}`}
               />
               {(['direct_fulfillment', 'financed'] as const).map((track) => (
                 <button
                   key={track}
                   type="button"
                   onClick={() => onUpdateProfile({ fulfillmentTrack: track })}
-                  className={`w-full text-left p-3 rounded border ${
+                  className={`w-full text-left p-4 border cursor-pointer transition-colors ${
                     profile.fulfillmentTrack === track
-                      ? 'border-[#C2410C] bg-orange-50'
-                      : 'border-zinc-200 bg-white'
+                      ? 'border-[#FF6A00] bg-orange-50'
+                      : 'border-zinc-200 bg-white hover:bg-zinc-50'
                   }`}
                 >
-                  <div className="font-medium text-zinc-950">{fulfillmentTrackLabel(track)}</div>
-                  <div className="text-zinc-600 mt-0.5">{FULFILLMENT_TRACK_HINTS[track]}</div>
+                  <div className="font-semibold text-zinc-950">{fulfillmentTrackLabel(track)}</div>
+                  <div className="text-zinc-600 mt-1">{FULFILLMENT_TRACK_HINTS[track]}</div>
+                  <div className="text-[11px] font-mono text-zinc-500 mt-2">
+                    {track === 'direct_fulfillment'
+                      ? 'PO Decisions: Managed by Brand · Shipping: DHL Express direct to Amazon UK FC'
+                      : 'PO Decisions: Managed by Mercenta · Inbound Shipping: Brand sends stock to WePrep Ipswich Hub'}
+                  </div>
                 </button>
               ))}
             </div>
@@ -493,7 +498,7 @@ export function BrandOnboardingView({
 
           {step === 6 && (
             <div className="space-y-3">
-              <div className="rounded border border-zinc-200 bg-zinc-50 p-3 text-zinc-700">
+              <div className="border border-zinc-200 bg-zinc-50 p-3 text-zinc-700">
                 Purchase orders must be acknowledged within 24 hours on Mercenta. Unconfirmed POs
                 risk automated channel deductions.
               </div>
@@ -503,7 +508,7 @@ export function BrandOnboardingView({
                   checked={guidanceAck}
                   onChange={(e) => setGuidanceAck(e.target.checked)}
                 />
-                <ShieldCheck className="w-4 h-4 text-[#C2410C]" aria-hidden="true" />
+                <ShieldCheck className="w-4 h-4 text-[#FF6A00]" aria-hidden="true" />
                 I acknowledge MOQ, packaging, and PO acknowledgement rules
               </label>
             </div>
@@ -514,7 +519,7 @@ export function BrandOnboardingView({
               type="button"
               disabled={step === 1}
               onClick={() => setStep((s) => Math.max(1, s - 1))}
-              className="px-3.5 py-1.5 rounded border border-zinc-300 bg-white text-zinc-700 disabled:opacity-40"
+              className="px-3.5 py-1.5 border border-zinc-300 bg-white text-zinc-700 disabled:opacity-40"
             >
               Previous
             </button>
@@ -523,7 +528,7 @@ export function BrandOnboardingView({
                 type="button"
                 disabled={!canNext}
                 onClick={() => setStep((s) => Math.min(6, s + 1))}
-                className="px-4 py-1.5 rounded bg-[#C2410C] text-white font-medium hover:bg-[#9A3412] disabled:opacity-40"
+                className="px-4 py-1.5 bg-[#FF6A00] text-white font-medium hover:bg-[#E55F00] disabled:opacity-40"
               >
                 Continue
               </button>
@@ -538,7 +543,7 @@ export function BrandOnboardingView({
                     chargebackIndemnity: legal.chargebackIndemnity,
                   })
                 }
-                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded bg-[#C2410C] text-white font-medium hover:bg-[#9A3412] disabled:opacity-40"
+                className="inline-flex items-center gap-1.5 px-4 py-1.5 bg-[#FF6A00] text-white font-medium hover:bg-[#E55F00] disabled:opacity-40"
               >
                 <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
                 Complete Onboarding

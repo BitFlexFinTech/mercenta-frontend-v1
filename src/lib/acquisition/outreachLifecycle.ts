@@ -38,9 +38,9 @@ import type {
   OutreachStatus,
   ProspectIntelligence,
   ProspectOutreachRecord,
-} from '@/types';
-import { generateEmail, generateLinkedInMessage, generateOutreachSummary } from '@/lib/intelligence/outreachGenerator';
-import { classifyInboundReply } from '@/lib/marketing';
+} from'@/types';
+import { generateEmail, generateLinkedInMessage, generateOutreachSummary } from'@/lib/intelligence/outreachGenerator';
+import { classifyInboundReply } from'@/lib/marketing';
 import {
   acquisitionLeadId,
   buildAcquisitionLead,
@@ -48,20 +48,20 @@ import {
   leadStageForOutreachStatus,
   normalizeBrandKey,
   outreachStatusForLeadStage,
-} from '@/lib/intelligence/prospectPipeline';
-import { setProspectOutreachStatus } from '@/lib/intelligence/prospectLifecycle';
+} from'@/lib/intelligence/prospectPipeline';
+import { setProspectOutreachStatus } from'@/lib/intelligence/prospectLifecycle';
 import {
   buildIntelligenceRef,
   buildProspectIntelligence,
-} from '@/lib/intelligence/prospectIntelligence';
-import * as store from '@/data/acquisitionStore';
-import { getProspect, getProspects } from '@/data/prospectStore';
-import { logMessage } from '@/data/api';
+} from'@/lib/intelligence/prospectIntelligence';
+import * as store from'@/data/acquisitionStore';
+import { getProspect, getProspects } from'@/data/prospectStore';
+import { logMessage } from'@/data/api';
 import {
   isVerifiedLiveTransport,
   simulationOutreachTransport,
   type OutreachTransport,
-} from './outreachSender';
+} from'./outreachSender';
 
 /** The operator performing an acquisition action, with its RBAC verdict. */
 export interface AcquisitionActor {
@@ -74,8 +74,8 @@ export type AcquisitionResult<T> =
   | { ok: true; value: T }
   | { ok: false; error: string };
 
-const FORBIDDEN = 'FORBIDDEN — the acting staff account is view-only.';
-const NO_PROSPECT = 'NOT_FOUND — no canonical prospect with that id.';
+const FORBIDDEN ='FORBIDDEN — the acting staff account is view-only.';
+const NO_PROSPECT ='NOT_FOUND — no canonical prospect with that id.';
 
 function nowIso(): string {
   return new Date().toISOString();
@@ -94,7 +94,7 @@ function pushEvent(
   detail?: string
 ): AcquisitionEvent {
   return store.recordAcquisitionEvent({
-    id: `acq-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    id:`acq-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     prospectId: prospect.id,
     brand: prospect.brand,
     type,
@@ -128,10 +128,10 @@ function transitionProspect(
  * everywhere else in BI/ICP.
  */
 export function outreachDestination(prospect: BrandProspect): string {
-  const real = (prospect.contacts[0]?.email ?? '').trim();
+  const real = (prospect.contacts[0]?.email ??'').trim();
   if (real) return real;
-  const slug = normalizeBrandKey(prospect.brand) || 'brand';
-  return `hello@${slug}.example`;
+  const slug = normalizeBrandKey(prospect.brand) ||'brand';
+  return`hello@${slug}.example`;
 }
 
 /* ── Read models ───────────────────────────────────────────────────────── */
@@ -156,25 +156,25 @@ export interface AcquisitionProspectRow {
 /** Human-readable acquisition stage for a prospect (display + assertions). */
 export function acquisitionStageLabel(prospectId: string): string {
   const opportunity = store.getOpportunityForProspect(prospectId);
-  if (opportunity) return opportunity.stage.replace(/_/g, ' ');
-  if (store.getResponsesForProspect(prospectId).length > 0) return 'responded';
+  if (opportunity) return opportunity.stage.replace(/_/g,'');
+  if (store.getResponsesForProspect(prospectId).length > 0) return'responded';
   const current = store.getCurrentOutreach(prospectId);
   if (current) {
     switch (current.status) {
-      case 'pending_approval': return 'awaiting approval';
-      case 'approved': return 'approved';
-      case 'sent':
-      case 'opened':
-      case 'replied': return 'sent';
-      case 'rejected': return 'rejected';
-      default: return 'draft';
+      case'pending_approval': return'awaiting approval';
+      case'approved': return'approved';
+      case'sent':
+      case'opened':
+      case'replied': return'sent';
+      case'rejected': return'rejected';
+      default: return'draft';
     }
   }
   const prospect = getProspect(prospectId);
-  if (prospect && (prospect.outreachStatus === 'ready_to_contact' || prospect.outreachStatus === 'researching')) {
-    return 'enrolled';
+  if (prospect && (prospect.outreachStatus ==='ready_to_contact' || prospect.outreachStatus ==='researching')) {
+    return'enrolled';
   }
-  return 'not enrolled';
+  return'not enrolled';
 }
 
 /**
@@ -216,7 +216,7 @@ export function getAcquisitionSummary(): AcquisitionPipelineSummary {
  * Revision history must never be discarded, so the WORKFLOW owns the id.
  */
 export function outreachRecordId(prospectId: string, revision: number): string {
-  return `outreach-${prospectId}-r${revision}`;
+  return`outreach-${prospectId}-r${revision}`;
 }
 
 /**
@@ -224,7 +224,7 @@ export function outreachRecordId(prospectId: string, revision: number): string {
  * replayed inbound/response recording cannot create a duplicate (idempotence).
  */
 export function responseIdFor(prospectId: string, outreachId?: string): string {
-  return `resp-${prospectId}-${outreachId ?? 'no-outreach'}`;
+  return`resp-${prospectId}-${outreachId ??'no-outreach'}`;
 }
 
 /**
@@ -241,7 +241,7 @@ export function reconcileLeadWithProspect(lead: Lead): Lead {
     ...lead,
     id: acquisitionLeadId(prospect.id),
     company: prospect.brand,
-    segment: lead.segment && lead.segment !== 'Uncategorized' ? lead.segment : prospect.category,
+    segment: lead.segment && lead.segment !=='Uncategorized' ? lead.segment : prospect.category,
     region: deriveIcpOriginRegion(prospect) ?? lead.region,
     outreachStatus: leadStageForOutreachStatus(prospect.outreachStatus),
   };
@@ -253,7 +253,7 @@ export function applyLeadStageToProspect(
   stage: Lead['outreachStatus'],
   actor: AcquisitionActor
 ): void {
-  transitionProspect(prospectId, outreachStatusForLeadStage(stage), actor, `ICP stage set to ${stage}`);
+  transitionProspect(prospectId, outreachStatusForLeadStage(stage), actor,`ICP stage set to ${stage}`);
 }
 
 /* ── 1. ICP enrolment ──────────────────────────────────────────────────── */
@@ -275,15 +275,15 @@ export function enrollProspect(
   if (!actor.canMutate) return forbidden();
   const prospect = getProspect(prospectId);
   if (!prospect) return { ok: false, error: NO_PROSPECT };
-  if (prospect.disqualified) return { ok: false, error: 'DISQUALIFIED — not targetable.' };
+  if (prospect.disqualified) return { ok: false, error:'DISQUALIFIED — not targetable.' };
   const region = deriveIcpOriginRegion(prospect);
   const lead = buildAcquisitionLead(prospect);
-  if (!region || !lead) return { ok: false, error: 'NO_ICP_REGION — origin region not derivable.' };
+  if (!region || !lead) return { ok: false, error:'NO_ICP_REGION — origin region not derivable.' };
 
-  const already = prospect.outreachStatus === 'ready_to_contact';
-  transitionProspect(prospectId, 'ready_to_contact', actor, 'Enrolled into the ICP acquisition pipeline');
+  const already = prospect.outreachStatus ==='ready_to_contact';
+  transitionProspect(prospectId,'ready_to_contact', actor,'Enrolled into the ICP acquisition pipeline');
   if (!already) {
-    pushEvent('enrolled', prospect, actor, `${prospect.brand} enrolled into the ICP acquisition pipeline`, `region ${region} · lead ${lead.id}`);
+    pushEvent('enrolled', prospect, actor,`${prospect.brand} enrolled into the ICP acquisition pipeline`,`region ${region} · lead ${lead.id}`);
     store.recordAcquisitionAudit(
       'acquisition_prospect_enrolled',
       prospectId,
@@ -314,18 +314,18 @@ export interface PreparedOutreach {
 export function prepareOutreach(
   prospectId: string,
   actor: AcquisitionActor,
-  channel: 'email' | 'linkedin' = 'email'
+  channel:'email' |'linkedin' ='email'
 ): AcquisitionResult<PreparedOutreach> {
   if (!actor.canMutate) return forbidden();
   const prospect = getProspect(prospectId);
   if (!prospect) return { ok: false, error: NO_PROSPECT };
-  if (prospect.disqualified) return { ok: false, error: 'DISQUALIFIED — not targetable.' };
+  if (prospect.disqualified) return { ok: false, error:'DISQUALIFIED — not targetable.' };
   if (!deriveIcpOriginRegion(prospect)) {
-    return { ok: false, error: 'NO_ICP_REGION — origin region not derivable.' };
+    return { ok: false, error:'NO_ICP_REGION — origin region not derivable.' };
   }
 
   // Ensure the prospect is in the pipeline (ICP enrolment) first.
-  if (prospect.outreachStatus === 'uncontacted') {
+  if (prospect.outreachStatus ==='uncontacted') {
     const enrolled = enrollProspect(prospectId, actor);
     if (!enrolled.ok) return enrolled;
   }
@@ -334,7 +334,7 @@ export function prepareOutreach(
   const previous = store.getOutreachForProspect(prospectId);
   const revision = previous.length + 1;
   const generated =
-    channel === 'linkedin' ? generateLinkedInMessage(fresh) : generateEmail(fresh);
+    channel ==='linkedin' ? generateLinkedInMessage(fresh) : generateEmail(fresh);
   const whyContact = generateOutreachSummary(fresh);
 
   const record: ProspectOutreachRecord = {
@@ -343,7 +343,7 @@ export function prepareOutreach(
     // generator's Date.now()-based id collided within a millisecond and the
     // store's upsert-by-id silently overwrote, i.e. destroyed, a revision.
     id: outreachRecordId(prospectId, revision),
-    status: 'pending_approval',
+    status:'pending_approval',
     revision,
     leadId: acquisitionLeadId(prospectId),
     evidenceSummary: whyContact,
@@ -380,12 +380,12 @@ export function modifyOutreach(
 ): AcquisitionResult<ProspectOutreachRecord> {
   if (!actor.canMutate) return forbidden();
   const current = store.getOutreachById(outreachId);
-  if (!current) return { ok: false, error: 'NOT_FOUND — no such outreach record.' };
-  if (current.status !== 'pending_approval') {
-    return { ok: false, error: `INVALID_STATE — only a pending recommendation can be modified (status ${current.status}).` };
+  if (!current) return { ok: false, error:'NOT_FOUND — no such outreach record.' };
+  if (current.status !=='pending_approval') {
+    return { ok: false, error:`INVALID_STATE — only a pending recommendation can be modified (status ${current.status}).`};
   }
   const body = patch.body ?? current.body;
-  if (!body.trim()) return { ok: false, error: 'INVALID_INPUT — the message body cannot be empty.' };
+  if (!body.trim()) return { ok: false, error:'INVALID_INPUT — the message body cannot be empty.' };
 
   const updated = store.updateOutreach(outreachId, {
     subject: patch.subject ?? current.subject,
@@ -394,7 +394,7 @@ export function modifyOutreach(
     modifiedBy: actor.staffId,
     modifiedAt: nowIso(),
   });
-  if (!updated) return { ok: false, error: 'NOT_FOUND — no such outreach record.' };
+  if (!updated) return { ok: false, error:'NOT_FOUND — no such outreach record.' };
   const prospect = getProspect(current.prospectId);
   if (prospect) {
     pushEvent(
@@ -402,9 +402,9 @@ export function modifyOutreach(
       prospect,
       actor,
       `Recommendation modified by ${actor.staffId} (revision ${updated.revision})`,
-      updated.subject ?? '(no subject)'
+      updated.subject ??'(no subject)'
     );
-    store.recordAcquisitionAudit('acquisition_outreach_modified', current.prospectId, `Recommendation edited (revision ${updated.revision})`, actor.staffId);
+    store.recordAcquisitionAudit('acquisition_outreach_modified', current.prospectId,`Recommendation edited (revision ${updated.revision})`, actor.staffId);
   }
   return { ok: true, value: updated };
 }
@@ -417,21 +417,21 @@ export function approveOutreach(
 ): AcquisitionResult<ProspectOutreachRecord> {
   if (!actor.canMutate) return forbidden();
   const current = store.getOutreachById(outreachId);
-  if (!current) return { ok: false, error: 'NOT_FOUND — no such outreach record.' };
-  if (current.status !== 'pending_approval') {
-    return { ok: false, error: `INVALID_STATE — only a pending recommendation can be approved (status ${current.status}).` };
+  if (!current) return { ok: false, error:'NOT_FOUND — no such outreach record.' };
+  if (current.status !=='pending_approval') {
+    return { ok: false, error:`INVALID_STATE — only a pending recommendation can be approved (status ${current.status}).`};
   }
   const updated = store.updateOutreach(outreachId, {
-    status: 'approved',
+    status:'approved',
     approvedBy: actor.staffId,
     approvedAt: nowIso(),
     approvalNote: note,
   });
-  if (!updated) return { ok: false, error: 'NOT_FOUND — no such outreach record.' };
+  if (!updated) return { ok: false, error:'NOT_FOUND — no such outreach record.' };
   const prospect = getProspect(current.prospectId);
   if (prospect) {
-    pushEvent('outreach_approved', prospect, actor, `Recommendation APPROVED by ${actor.staffId}`, note);
-    store.recordAcquisitionAudit('acquisition_outreach_approved', current.prospectId, note ?? 'Approved by operator', actor.staffId);
+    pushEvent('outreach_approved', prospect, actor,`Recommendation APPROVED by ${actor.staffId}`, note);
+    store.recordAcquisitionAudit('acquisition_outreach_approved', current.prospectId, note ??'Approved by operator', actor.staffId);
   }
   return { ok: true, value: updated };
 }
@@ -444,21 +444,21 @@ export function rejectOutreach(
 ): AcquisitionResult<ProspectOutreachRecord> {
   if (!actor.canMutate) return forbidden();
   const current = store.getOutreachById(outreachId);
-  if (!current) return { ok: false, error: 'NOT_FOUND — no such outreach record.' };
-  if (current.status !== 'pending_approval') {
-    return { ok: false, error: `INVALID_STATE — only a pending recommendation can be rejected (status ${current.status}).` };
+  if (!current) return { ok: false, error:'NOT_FOUND — no such outreach record.' };
+  if (current.status !=='pending_approval') {
+    return { ok: false, error:`INVALID_STATE — only a pending recommendation can be rejected (status ${current.status}).`};
   }
   const updated = store.updateOutreach(outreachId, {
-    status: 'rejected',
+    status:'rejected',
     rejectedBy: actor.staffId,
     rejectedAt: nowIso(),
-    approvalNote: (reason ?? '').trim() || 'Rejected by operator',
+    approvalNote: (reason ??'').trim() ||'Rejected by operator',
   });
-  if (!updated) return { ok: false, error: 'NOT_FOUND — no such outreach record.' };
+  if (!updated) return { ok: false, error:'NOT_FOUND — no such outreach record.' };
   const prospect = getProspect(current.prospectId);
   if (prospect) {
-    pushEvent('outreach_rejected', prospect, actor, `Recommendation REJECTED by ${actor.staffId}`, updated.approvalNote);
-    store.recordAcquisitionAudit('acquisition_outreach_rejected', current.prospectId, updated.approvalNote ?? 'Rejected by operator', actor.staffId);
+    pushEvent('outreach_rejected', prospect, actor,`Recommendation REJECTED by ${actor.staffId}`, updated.approvalNote);
+    store.recordAcquisitionAudit('acquisition_outreach_rejected', current.prospectId, updated.approvalNote ??'Rejected by operator', actor.staffId);
   }
   return { ok: true, value: updated };
 }
@@ -468,7 +468,7 @@ export function rejectOutreach(
 export interface SendOutreachResult {
   record: ProspectOutreachRecord;
   message: Message;
-  transport: 'simulation' | 'live';
+  transport:'simulation' |'live';
   destination: string;
 }
 
@@ -487,9 +487,9 @@ export async function sendOutreach(
 ): Promise<AcquisitionResult<SendOutreachResult>> {
   if (!actor.canMutate) return forbidden();
   const current = store.getOutreachById(outreachId);
-  if (!current) return { ok: false, error: 'NOT_FOUND — no such outreach record.' };
-  if (current.status !== 'approved') {
-    return { ok: false, error: `INVALID_STATE — only an approved recommendation can be sent (status ${current.status}).` };
+  if (!current) return { ok: false, error:'NOT_FOUND — no such outreach record.' };
+  if (current.status !=='approved') {
+    return { ok: false, error:`INVALID_STATE — only an approved recommendation can be sent (status ${current.status}).`};
   }
   const prospect = getProspect(current.prospectId);
   if (!prospect) return { ok: false, error: NO_PROSPECT };
@@ -497,7 +497,7 @@ export async function sendOutreach(
   // §Phase D3 — FAIL-CLOSED LIVE GATE. A transport that claims `live` must PROVE
   // its provider credentials are verified. An unavailable provider is never
   // silently treated as live, and no send is attempted in that case.
-  if (transport.mode === 'live' && !isVerifiedLiveTransport(transport)) {
+  if (transport.mode ==='live' && !isVerifiedLiveTransport(transport)) {
     store.recordAcquisitionAudit(
       'acquisition_outreach_send_refused',
       prospect.id,
@@ -512,53 +512,53 @@ export async function sendOutreach(
   }
 
   const destination = outreachDestination(prospect);
-  const subject = current.subject ?? `Mercenta × ${prospect.brand}`;
+  const subject = current.subject ??`Mercenta × ${prospect.brand}`;
   const outcome = await transport.send({ to: destination, subject, body: current.body });
 
   // A live send is only ever recorded when it was VERIFIED live AND the
   // transport did not report a sandbox outcome (defence in depth).
-  const effectiveTransport: 'simulation' | 'live' =
-    isVerifiedLiveTransport(transport) && !outcome.sandbox ? 'live' : 'simulation';
-  const simulated = effectiveTransport === 'simulation';
+  const effectiveTransport:'simulation' |'live' =
+    isVerifiedLiveTransport(transport) && !outcome.sandbox ?'live' :'simulation';
+  const simulated = effectiveTransport ==='simulation';
 
   // ALWAYS-LOG RULE — the message lands in the canonical store either way.
   const message = await logMessage({
     brandId: store.relationshipIdFor(prospect.id),
     leadId: current.leadId,
-    channel: 'email',
-    direction: 'outbound',
+    channel:'email',
+    direction:'outbound',
     subject,
     body: outcome.ok
-      ? `${simulated ? '[SIMULATED SEND — no live provider connected] ' : ''}${current.body}`
-      : `[SEND FAILED — ${outcome.error}] ${current.body}`,
-    sentBy: 'staff',
+      ?`${simulated ?'[SIMULATED SEND — no live provider connected]' :''}${current.body}`
+      :`[SEND FAILED — ${outcome.error}] ${current.body}`,
+    sentBy:'staff',
     requiresHuman: false,
   });
 
   if (!outcome.ok) {
-    store.recordAcquisitionAudit('acquisition_outreach_send_failed', prospect.id, `Send failed: ${outcome.error}`, actor.staffId);
-    return { ok: false, error: `SEND_FAILED — ${outcome.error ?? 'unknown transport error'}` };
+    store.recordAcquisitionAudit('acquisition_outreach_send_failed', prospect.id,`Send failed: ${outcome.error}`, actor.staffId);
+    return { ok: false, error:`SEND_FAILED — ${outcome.error ??'unknown transport error'}`};
   }
 
   const record = store.updateOutreach(outreachId, {
-    status: 'sent',
+    status:'sent',
     sentAt: nowIso(),
     transport: effectiveTransport,
   });
-  if (!record) return { ok: false, error: 'NOT_FOUND — no such outreach record.' };
+  if (!record) return { ok: false, error:'NOT_FOUND — no such outreach record.' };
 
-  transitionProspect(prospect.id, 'contacted', actor, 'Outreach sent to the brand');
+  transitionProspect(prospect.id,'contacted', actor,'Outreach sent to the brand');
   pushEvent(
     'outreach_sent',
     prospect,
     actor,
-    `${simulated ? 'SIMULATED send' : 'Send'} to ${prospect.brand} (${destination})`,
+    `${simulated ?'SIMULATED send' :'Send'} to ${prospect.brand} (${destination})`,
     `transport ${effectiveTransport} · message ${message.id}`
   );
   store.recordAcquisitionAudit(
     'acquisition_outreach_sent',
     prospect.id,
-    `${simulated ? 'Simulated' : 'Live'} send to ${destination} — message ${message.id}`,
+    `${simulated ?'Simulated' :'Live'} send to ${destination} — message ${message.id}`,
     actor.staffId
   );
   // §Phase D4 — the persistence outcome is known before the caller sees success.
@@ -590,12 +590,12 @@ export async function recordResponse(
   if (!actor.canMutate) return forbidden();
   const prospect = getProspect(prospectId);
   if (!prospect) return { ok: false, error: NO_PROSPECT };
-  const body = (input.body ?? '').trim();
-  if (!body) return { ok: false, error: 'INVALID_INPUT — a response body is required.' };
+  const body = (input.body ??'').trim();
+  if (!body) return { ok: false, error:'INVALID_INPUT — a response body is required.' };
 
   const current = store.getCurrentOutreach(prospectId);
   const from = input.from ?? outreachDestination(prospect);
-  const channel = input.channel ?? 'email';
+  const channel = input.channel ??'email';
   const simulated = opts.simulated === true;
   // Canonical intent detection — the previously uncalled contract, now wired.
   const classification = classifyInboundReply(body);
@@ -624,32 +624,32 @@ export async function recordResponse(
   await logMessage({
     brandId: store.relationshipIdFor(prospectId),
     leadId: current?.leadId,
-    channel: channel === 'linkedin' ? 'in_app' : 'email',
-    direction: 'inbound',
-    subject: `Re: Mercenta × ${prospect.brand}`,
-    body: `${simulated ? '[SIMULATED INBOUND — no live provider connected] ' : ''}${body}`,
-    sentBy: 'automation',
+    channel: channel ==='linkedin' ?'in_app' :'email',
+    direction:'inbound',
+    subject:`Re: Mercenta × ${prospect.brand}`,
+    body:`${simulated ?'[SIMULATED INBOUND — no live provider connected]' :''}${body}`,
+    sentBy:'automation',
     requiresHuman: classification.wantsHuman,
   });
 
-  if (current) store.updateOutreach(current.id, { status: 'replied' });
+  if (current) store.updateOutreach(current.id, { status:'replied' });
   transitionProspect(
     prospectId,
-    classification.wantsHuman ? 'interested' : 'replied',
+    classification.wantsHuman ?'interested' :'replied',
     actor,
-    classification.wantsHuman ? 'Brand replied with buying intent' : 'Brand replied'
+    classification.wantsHuman ?'Brand replied with buying intent' :'Brand replied'
   );
   pushEvent(
     'response_received',
     prospect,
     actor,
-    `${simulated ? 'Simulated' : 'Live'} response received from ${prospect.brand}`,
-    classification.wantsHuman ? `escalation: ${classification.reason}` : 'no escalation intent'
+    `${simulated ?'Simulated' :'Live'} response received from ${prospect.brand}`,
+    classification.wantsHuman ?`escalation: ${classification.reason}`:'no escalation intent'
   );
   store.recordAcquisitionAudit(
     'acquisition_response_received',
     prospectId,
-    classification.wantsHuman ? `Hot reply — ${classification.reason}` : 'Reply received',
+    classification.wantsHuman ?`Hot reply — ${classification.reason}`:'Reply received',
     actor.staffId
   );
   // §Phase D4 — persistence outcome known before the caller sees success.
@@ -671,13 +671,13 @@ export async function simulateResponse(
   const prospect = getProspect(prospectId);
   if (!prospect) return { ok: false, error: NO_PROSPECT };
   const current = store.getCurrentOutreach(prospectId);
-  if (!current || current.status !== 'sent') {
-    return { ok: false, error: 'NO_SENT_OUTREACH — send the approved outreach first.' };
+  if (!current || current.status !=='sent') {
+    return { ok: false, error:'NO_SENT_OUTREACH — send the approved outreach first.' };
   }
-  const body = `[SIMULATED REPLY — no live provider connected] Thanks for reaching out about ${prospect.brand}. Could you share pricing and next steps?`;
+  const body =`[SIMULATED REPLY — no live provider connected] Thanks for reaching out about ${prospect.brand}. Could you share pricing and next steps?`;
   return recordResponse(
     prospectId,
-    { body, from: outreachDestination(prospect), channel: 'email', outreachId: current.id },
+    { body, from: outreachDestination(prospect), channel:'email', outreachId: current.id },
     actor,
     { simulated: true }
   );
@@ -687,10 +687,10 @@ export async function simulateResponse(
 
 /** Legal opportunity stage transitions — an illegal jump is refused. */
 export const OPPORTUNITY_TRANSITIONS: Readonly<Record<OpportunityStage, readonly OpportunityStage[]>> = {
-  new: ['contacted', 'responded', 'qualified', 'lost'],
-  contacted: ['responded', 'qualified', 'lost'],
-  responded: ['qualified', 'won', 'lost'],
-  qualified: ['won', 'lost'],
+  new: ['contacted','responded','qualified','lost'],
+  contacted: ['responded','qualified','lost'],
+  responded: ['qualified','won','lost'],
+  qualified: ['won','lost'],
   won: [],
   lost: [],
 };
@@ -710,7 +710,7 @@ export function createOpportunityFromResponse(
   const prospect = getProspect(prospectId);
   if (!prospect) return { ok: false, error: NO_PROSPECT };
   const responses = store.getResponsesForProspect(prospectId);
-  if (responses.length === 0) return { ok: false, error: 'NO_RESPONSE — a response is required before an opportunity.' };
+  if (responses.length === 0) return { ok: false, error:'NO_RESPONSE — a response is required before an opportunity.' };
   const latest = responses[responses.length - 1];
   const current = store.getCurrentOutreach(prospectId);
   const contact = prospect.contacts[0];
@@ -720,24 +720,24 @@ export function createOpportunityFromResponse(
   if (existing) {
     // Only a non-terminal opportunity can still be qualified by a hot reply;
     // terminal stages (won/lost) are never moved backwards.
-    const advanceable: readonly OpportunityStage[] = ['new', 'contacted', 'responded'];
+    const advanceable: readonly OpportunityStage[] = ['new','contacted','responded'];
     if (latest.wantsHuman && advanceable.includes(existing.stage)) {
-      return setOpportunityStage(existing.id, 'qualified', actor);
+      return setOpportunityStage(existing.id,'qualified', actor);
     }
     return { ok: true, value: existing };
   }
 
   const now = nowIso();
   const opportunity: Opportunity = {
-    id: `opp-${prospectId}`,
+    id:`opp-${prospectId}`,
     prospectId,
     brand: prospect.brand,
     category: prospect.category,
-    stage: latest.wantsHuman ? 'qualified' : 'responded',
+    stage: latest.wantsHuman ?'qualified' :'responded',
     biScore: prospect.score.total,
     biTier: prospect.score.tier,
     evidenceSummary,
-    contactName: contact ? `${contact.name}${contact.jobTitle ? `, ${contact.jobTitle}` : ''}` : undefined,
+    contactName: contact ?`${contact.name}${contact.jobTitle ?`, ${contact.jobTitle}`:''}`: undefined,
     contactEmail: contact?.email,
     leadId: store.relationshipIdFor(prospectId) ? acquisitionLeadId(prospectId) : undefined,
     outreachId: current?.id,
@@ -749,7 +749,7 @@ export function createOpportunityFromResponse(
   store.addOpportunity(opportunity);
   transitionProspect(
     prospectId,
-    opportunity.stage === 'qualified' ? 'meeting_scheduled' : 'interested',
+    opportunity.stage ==='qualified' ?'meeting_scheduled' :'interested',
     actor,
     `Opportunity created from brand response (${opportunity.stage})`
   );
@@ -777,13 +777,13 @@ export function setOpportunityStage(
 ): AcquisitionResult<Opportunity> {
   if (!actor.canMutate) return forbidden();
   const opportunity = store.getOpportunities().find((o) => o.id === opportunityId);
-  if (!opportunity) return { ok: false, error: 'NOT_FOUND — no such opportunity.' };
+  if (!opportunity) return { ok: false, error:'NOT_FOUND — no such opportunity.' };
   if (opportunity.stage === stage) return { ok: true, value: opportunity };
   if (!OPPORTUNITY_TRANSITIONS[opportunity.stage].includes(stage)) {
-    return { ok: false, error: `ILLEGAL_TRANSITION — ${opportunity.stage} → ${stage} is not allowed.` };
+    return { ok: false, error:`ILLEGAL_TRANSITION — ${opportunity.stage} → ${stage} is not allowed.`};
   }
   const updated = store.updateOpportunity(opportunityId, { stage, updatedAt: nowIso() });
-  if (!updated) return { ok: false, error: 'NOT_FOUND — no such opportunity.' };
+  if (!updated) return { ok: false, error:'NOT_FOUND — no such opportunity.' };
   const prospect = getProspect(updated.prospectId);
   if (prospect) {
     pushEvent(

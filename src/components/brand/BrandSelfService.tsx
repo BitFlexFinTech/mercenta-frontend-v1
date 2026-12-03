@@ -18,7 +18,7 @@ const CHANGE_FIELDS = [
   'bic',
 ] as const;
 
-function download(name: string, content: string, mime = 'text/html') {
+function download(name: string, content: string, mime ='text/html') {
   const blob = new Blob([content], { type: mime });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -30,7 +30,7 @@ function download(name: string, content: string, mime = 'text/html') {
 
 /** Minimal standalone HTML wrapper for a stored contract document URL/text. */
 function buildAgreementHtml(documentUrl: string): string {
-  return `<!doctype html><html><head><meta charset="utf-8"><title>Distribution Agreement — Mercenta Partners</title></head><body style="font-family:Helvetica,Arial,sans-serif;padding:32px"><h1>Distribution Agreement</h1><p>Document reference: ${documentUrl || 'n/a'}</p><p>Issued by Mercenta Partners Ltd.</p></body></html>`;
+  return`<!doctype html><html><head><meta charset="utf-8"><title>Distribution Agreement — Mercenta Partners</title></head><body style="font-family:Helvetica,Arial,sans-serif;padding:32px"><h1>Distribution Agreement</h1><p>Document reference: ${documentUrl ||'n/a'}</p><p>Issued by Mercenta Partners Ltd.</p></body></html>`;
 }
 
 function RemittanceRow({ statement }: { statement: ReturnType<typeof generateRemittanceStatement> | null }) {
@@ -84,7 +84,7 @@ export function BrandSelfService() {
   const [version, setVersion] = useState(0);
   void version;
 
-  const brandId = scopedBrandId(session) ?? '';
+  const brandId = scopedBrandId(session) ??'';
   const signed = contracts.filter((c) => ['signed', 'active'].includes(c.status));
 
   /** Latest monthly remittance statement for this brand. */
@@ -94,10 +94,10 @@ export function BrandSelfService() {
     const periodStart = dates[0];
     const periodEnd = dates[dates.length - 1];
     return generateRemittanceStatement({
-      brandName: brandProfile.businessName || 'Brand',
+      brandName: brandProfile.businessName ||'Brand',
       periodStart,
       periodEnd,
-      statementNumber: `RS-${periodEnd.slice(0, 7)}-${brandId}`,
+      statementNumber:`RS-${periodEnd.slice(0, 7)}-${brandId}`,
       lines: pos.map((p) => ({
         poNumber: p.poNumber,
         grossValue: p.poValue,
@@ -121,7 +121,7 @@ export function BrandSelfService() {
 
       <Card title="Document Library">
         <div className="px-1 pb-2 space-y-1.5">
-          {/* §Wave 3 Part 5 — "No signed contract yet." was shown while the
+          {/* §Wave 3 Part 5 —"No signed contract yet." was shown while the
               contracts query was still resolving (measured in a real browser). */}
           {contractsQuery.isPending && (
             <LoadingState rows={2} label="Loading your signed documents…" />
@@ -162,7 +162,7 @@ export function BrandSelfService() {
               <select
                 value={field}
                 onChange={(e) => setField(e.target.value as (typeof CHANGE_FIELDS)[number])}
-                className="w-full bg-surface border border-hairline rounded-ds-sm px-2 py-1.5 text-xs text-strong"
+                className="w-full bg-surface border border-hairline px-2 py-1.5 text-xs text-strong"
               >
                 {CHANGE_FIELDS.map((f) => (
                   <option key={f} value={f}>{f}</option>

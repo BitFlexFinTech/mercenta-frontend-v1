@@ -33,16 +33,16 @@ import { ensureProspectStore, getProspects } from '@/data/prospectStore';
 import { useCanonicalStoreVersion } from '@/data/queries';
 import { Send, PiggyBank, ShieldAlert } from 'lucide-react';
 
-const gbp = (n: number) => `£${n.toLocaleString('en-GB', { maximumFractionDigits: 0 })}`;
+const gbp = (n: number) =>`£${n.toLocaleString('en-GB', { maximumFractionDigits: 0 })}`;
 
 /** Prospect outreach status → the pipeline stage the founder measures. */
-function pipelineStage(status: string): 'discovered' | 'contacted' | 'qualified' | 'onboarded' {
-  if (status === 'won' || status === 'pilot') return 'onboarded';
+function pipelineStage(status: string): 'discovered' |'contacted' |'qualified' |'onboarded' {
+  if (status === 'won' || status === 'pilot') return'onboarded';
   if (['replied', 'interested', 'meeting_scheduled', 'negotiating'].includes(status)) {
-    return 'qualified';
+    return'qualified';
   }
-  if (['contacted', 'opened', 'ready_to_contact'].includes(status)) return 'contacted';
-  return 'discovered';
+  if (['contacted', 'opened', 'ready_to_contact'].includes(status)) return'contacted';
+  return'discovered';
 }
 
 export function PartnershipsCentre() {
@@ -101,8 +101,8 @@ export function PartnershipsCentre() {
       const r = await sendPartnerOutreach(draft, { confirmed, getConnection: () => null });
       setSendResult(
         r.ok
-          ? `Sent${r.simulated ? ' (SIMULATED)' : ''} — id ${r.messageId} · network calls ${r.networkCalls}`
-          : `Refused: ${r.error}`
+          ?`Sent${r.simulated ? ' (SIMULATED)' :''} — id ${r.messageId} · network calls ${r.networkCalls}`
+          :`Refused: ${r.error}`
       );
     } finally {
       setSending(false);
@@ -221,11 +221,11 @@ export function PartnershipsCentre() {
             <p className="text-ds-label text-muted">
               <span className="text-muted">Subject:</span> {draft.subject}
             </p>
-            <pre className="whitespace-pre-wrap text-ds-label text-strong bg-surface border border-hairline rounded-ds-md p-3">
+            <pre className="whitespace-pre-wrap text-ds-label text-strong bg-surface border border-hairline p-3">
               {draft.text}
             </pre>
             <p className="text-ds-micro text-muted">
-              Basis: {draft.basis} · wording gate: {draft.lintPassed ? 'PASS' : `FAIL (${draft.lintReasons.join('; ')})`}
+              Basis: {draft.basis} · wording gate: {draft.lintPassed ? 'PASS' :`FAIL (${draft.lintReasons.join(';')})`}
             </p>
             <label className="flex items-center gap-2 text-ds-label text-muted">
               <input
@@ -258,7 +258,7 @@ export function PartnershipsCentre() {
           <PiggyBank className="w-4 h-4 text-accent-400 mt-0.5 flex-shrink-0" />
           <div>
             <p className="text-xs text-strong">
-              Target {gbp(FUNDRAISING_PLAN.targetGbp)} · committed{' '}
+              Target {gbp(FUNDRAISING_PLAN.targetGbp)} · committed{''}
               <span className="text-state-warning">{gbp(FUNDRAISING_PLAN.committedGbp)}</span> ·
               commitments claimed: {String(FUNDRAISING_PLAN.commitmentsClaimed)}
             </p>

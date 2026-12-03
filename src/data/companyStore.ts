@@ -21,9 +21,9 @@
  * PERSISTENCE: in-memory for the demo session, exactly like `launchStore`; the
  * live seam is the same optional Supabase/Vault dual-write.
  */
-import { demoAuditLog } from './demoStore';
-import type { AuditLogEntry } from '@/types';
-import { emitEvent } from '@/lib/events/eventFeed';
+import { demoAuditLog } from'./demoStore';
+import type { AuditLogEntry } from'@/types';
+import { emitEvent } from'@/lib/events/eventFeed';
 import {
   COMPANY_REGISTRATION,
   CONFIRMATION_STATEMENT_WORKFLOW,
@@ -32,7 +32,7 @@ import {
   OFFICIAL_CONFIRMATION_STATEMENT_FILING_CONFIGURED,
   type ConfirmationStatementStage,
   type GovernmentSecretKind,
-} from '@/config/company';
+} from'@/config/company';
 import type {
   ChCharge,
   ChCompanyRecord,
@@ -40,13 +40,13 @@ import type {
   ChFiling,
   ChOfficer,
   ChPersonWithSignificantControl,
-} from '@/lib/compliance/companiesHouseClient';
-import { notifyCanonicalStoreChange } from '@/lib/domain/canonicalSignal';
+} from'@/lib/compliance/companiesHouseClient';
+import { notifyCanonicalStoreChange } from'@/lib/domain/canonicalSignal';
 
 export interface RegistrarSnapshot {
   readAt: string | null;
   /** Which client produced this read — simulation must never look live. */
-  mode: 'simulation' | 'live' | null;
+  mode:'simulation' |'live' | null;
   dataSource: ChDataSource | null;
   record: ChCompanyRecord | null;
   officers: ChOfficer[];
@@ -58,11 +58,11 @@ export interface RegistrarSnapshot {
 
 export interface ConfirmationStatementState {
   nextDueDate: string | null;
-  dueDateSource: 'registrar_read' | 'not_read_yet';
+  dueDateSource:'registrar_read' |'not_read_yet';
   stage: ConfirmationStatementStage;
   founderApprovedAt: string | null;
   approvedBy: string | null;
-  filingMethod: 'official_api' | 'manual_register' | null;
+  filingMethod:'official_api' |'manual_register' | null;
   recordedReference: string | null;
   recordedAt: string | null;
   registerConfirmedAt: string | null;
@@ -86,7 +86,7 @@ export interface CompanyComplianceTask {
   id: string;
   title: string;
   detail: string;
-  priority: 'urgent' | 'high' | 'normal';
+  priority:'urgent' |'high' |'normal';
   dueDate: string | null;
   daysRemaining: number | null;
   cta: string;
@@ -110,8 +110,8 @@ let snapshot: RegistrarSnapshot = {
 
 let confirmationStatement: ConfirmationStatementState = {
   nextDueDate: null,
-  dueDateSource: 'not_read_yet',
-  stage: 'detect',
+  dueDateSource:'not_read_yet',
+  stage:'detect',
   founderApprovedAt: null,
   approvedBy: null,
   filingMethod: null,
@@ -163,8 +163,8 @@ export function resetCompanyStore(): void {
   };
   confirmationStatement = {
     nextDueDate: null,
-    dueDateSource: 'not_read_yet',
-    stage: 'detect',
+    dueDateSource:'not_read_yet',
+    stage:'detect',
     founderApprovedAt: null,
     approvedBy: null,
     filingMethod: null,
@@ -205,17 +205,17 @@ export function getGovernmentSecret(kind: GovernmentSecretKind): GovernmentSecre
 /** The founder's company-compliance history from the canonical audit trail. */
 export function companyAuditHistory(): AuditLogEntry[] {
   return demoAuditLog.filter(
-    (e) => e.entityType === 'mercenta_company' || e.entityType === 'gov_identity'
+    (e) => e.entityType ==='mercenta_company' || e.entityType ==='gov_identity'
   );
 }
 
 function audit(action: string, actorId: string, reason: string, metadata?: Record<string, unknown>) {
   demoAuditLog.push({
-    id: `audit-company-${demoAuditLog.length + 1}-${action}`,
+    id:`audit-company-${demoAuditLog.length + 1}-${action}`,
     createdAt: new Date().toISOString(),
     actorId,
     action,
-    entityType: action.startsWith('gov_identity') ? 'gov_identity' : 'mercenta_company',
+    entityType: action.startsWith('gov_identity') ?'gov_identity' :'mercenta_company',
     entityId: COMPANY_REGISTRATION.companyNumber,
     reason,
     metadata: { companyNumber: COMPANY_REGISTRATION.companyNumber, ...metadata },
@@ -226,12 +226,12 @@ function audit(action: string, actorId: string, reason: string, metadata?: Recor
 /** Mask a secret for display. The full value is never returned anywhere. */
 export function maskSecret(value: string): string {
   const trimmed = value.trim();
-  if (trimmed.length <= 4) return '••••';
-  return `•••• ${trimmed.slice(-4)}`;
+  if (trimmed.length <= 4) return'••••';
+  return`•••• ${trimmed.slice(-4)}`;
 }
 
 export type DueStatus = {
-  state: 'not_read' | 'overdue' | 'due_soon' | 'on_track';
+  state:'not_read' |'overdue' |'due_soon' |'on_track';
   daysRemaining: number | null;
   /** The first reminder threshold the deadline has already crossed. */
   thresholdHit: number | null;
@@ -246,19 +246,19 @@ export type DueStatus = {
  */
 export function deriveDueStatus(dueDate: string | null, now = new Date()): DueStatus {
   if (!dueDate) {
-    return { state: 'not_read', daysRemaining: null, thresholdHit: null, label: 'Due date not read from the register yet' };
+    return { state:'not_read', daysRemaining: null, thresholdHit: null, label:'Due date not read from the register yet' };
   }
   const days = Math.ceil((new Date(dueDate).getTime() - now.getTime()) / DAY_MS);
   // The TIGHTEST configured window the deadline has entered (e.g. 31 days away
   // has crossed the 90- and 60-day reminders, so 60 is the one that applies).
   const crossed = [...COMPLIANCE_DEADLINE_THRESHOLDS].reverse().find((t) => days <= t) ?? null;
   if (days < 0) {
-    return { state: 'overdue', daysRemaining: days, thresholdHit: 0, label: `Overdue by ${Math.abs(days)} day(s)` };
+    return { state:'overdue', daysRemaining: days, thresholdHit: 0, label:`Overdue by ${Math.abs(days)} day(s)`};
   }
   if (crossed !== null) {
-    return { state: 'due_soon', daysRemaining: days, thresholdHit: crossed, label: `Due in ${days} day(s)` };
+    return { state:'due_soon', daysRemaining: days, thresholdHit: crossed, label:`Due in ${days} day(s)`};
   }
-  return { state: 'on_track', daysRemaining: days, thresholdHit: null, label: `Due in ${days} day(s)` };
+  return { state:'on_track', daysRemaining: days, thresholdHit: null, label:`Due in ${days} day(s)`};
 }
 
 function stageIndex(stage: ConfirmationStatementStage): number {
@@ -272,7 +272,7 @@ function stageIndex(stage: ConfirmationStatementStage): number {
  * raises a deadline event for the founder.
  */
 export function recordRegistrarSnapshot(input: {
-  mode: 'simulation' | 'live';
+  mode:'simulation' |'live';
   actorId: string;
   record: ChCompanyRecord;
   officers?: ChOfficer[];
@@ -297,23 +297,23 @@ export function recordRegistrarSnapshot(input: {
   if (due) {
     const changed = confirmationStatement.nextDueDate !== due;
     confirmationStatement.nextDueDate = due;
-    confirmationStatement.dueDateSource = 'registrar_read';
+    confirmationStatement.dueDateSource ='registrar_read';
     if (changed && stageIndex(confirmationStatement.stage) < stageIndex('prepare')) {
-      confirmationStatement.stage = 'prepare';
+      confirmationStatement.stage ='prepare';
     }
     if (changed) {
       const status = deriveDueStatus(due);
       emitEvent({
-        type: 'company_filing_due',
-        severity: 'critical',
-        title: 'Confirmation statement date read from the register',
-        description: `${COMPANY_REGISTRATION.legalName} (${COMPANY_REGISTRATION.companyNumber}) — next confirmation statement ${due} · ${status.label}`,
+        type:'company_filing_due',
+        severity:'critical',
+        title:'Confirmation statement date read from the register',
+        description:`${COMPANY_REGISTRATION.legalName} (${COMPANY_REGISTRATION.companyNumber}) — next confirmation statement ${due} · ${status.label}`,
         entityId: COMPANY_REGISTRATION.companyNumber,
         metadata: { dueDate: due, source: input.record.dataSource, mode: input.mode },
       });
     }
   }
-  audit('company_registrar_read', input.actorId, `Registrar read (${input.mode}/${input.record.dataSource})`, {
+  audit('company_registrar_read', input.actorId,`Registrar read (${input.mode}/${input.record.dataSource})`, {
     mode: input.mode,
     dataSource: input.record.dataSource,
     status: input.record.status,
@@ -336,18 +336,18 @@ export function advanceConfirmationStatement(input: {
   actorId: string;
 }): CompanyMutationResult<ConfirmationStatementState> {
   const target = stageIndex(input.stage);
-  if (target < 0) return { ok: false, error: `Unknown workflow stage "${input.stage}".` };
+  if (target < 0) return { ok: false, error:`Unknown workflow stage"${input.stage}".`};
   if (target > stageIndex('approve') && !confirmationStatement.founderApprovedAt) {
     return {
       ok: false,
-      error: 'Founder approval is required before the workflow can move past REVIEW. Nothing is filed automatically.',
+      error:'Founder approval is required before the workflow can move past REVIEW. Nothing is filed automatically.',
     };
   }
   if (target < stageIndex(confirmationStatement.stage)) {
-    return { ok: false, error: `The workflow cannot move backwards from "${confirmationStatement.stage}".` };
+    return { ok: false, error:`The workflow cannot move backwards from"${confirmationStatement.stage}".`};
   }
   confirmationStatement.stage = input.stage;
-  audit('company_confirmation_statement_stage', input.actorId, `Workflow stage → ${input.stage}`, {
+  audit('company_confirmation_statement_stage', input.actorId,`Workflow stage → ${input.stage}`, {
     stage: input.stage,
   });
   notifyCanonicalStoreChange();
@@ -358,19 +358,19 @@ export function advanceConfirmationStatement(input: {
 export function approveConfirmationStatement(input: {
   actorId: string;
 }): CompanyMutationResult<ConfirmationStatementState> {
-  if (confirmationStatement.dueDateSource !== 'registrar_read' || !confirmationStatement.nextDueDate) {
+  if (confirmationStatement.dueDateSource !=='registrar_read' || !confirmationStatement.nextDueDate) {
     return {
       ok: false,
-      error: 'There is no registrar-read confirmation statement date to approve. Read the register first.',
+      error:'There is no registrar-read confirmation statement date to approve. Read the register first.',
     };
   }
   if (confirmationStatement.founderApprovedAt) {
-    return { ok: false, error: 'The confirmation statement is already approved.' };
+    return { ok: false, error:'The confirmation statement is already approved.' };
   }
   confirmationStatement.founderApprovedAt = new Date().toISOString();
   confirmationStatement.approvedBy = input.actorId;
-  confirmationStatement.stage = 'file';
-  audit('company_confirmation_statement_approved', input.actorId, 'Founder approved the confirmation statement', {
+  confirmationStatement.stage ='file';
+  audit('company_confirmation_statement_approved', input.actorId,'Founder approved the confirmation statement', {
     dueDate: confirmationStatement.nextDueDate,
   });
   notifyCanonicalStoreChange();
@@ -392,9 +392,9 @@ export function fileViaOfficialApi(input: {
     };
   }
   if (!confirmationStatement.founderApprovedAt) {
-    return { ok: false, error: 'Founder approval is required before any filing.' };
+    return { ok: false, error:'Founder approval is required before any filing.' };
   }
-  return { ok: false, error: 'No official filing adapter is implemented for this provider.' };
+  return { ok: false, error:'No official filing adapter is implemented for this provider.' };
 }
 
 /**
@@ -408,24 +408,24 @@ export function recordManualFiling(input: {
   actorId: string;
 }): CompanyMutationResult<ConfirmationStatementState> {
   if (!confirmationStatement.founderApprovedAt) {
-    return { ok: false, error: 'Founder approval is required before a filing can be recorded.' };
+    return { ok: false, error:'Founder approval is required before a filing can be recorded.' };
   }
   const reference = input.reference.trim();
   if (reference.length < 4) {
-    return { ok: false, error: 'A Companies House filing reference is required — nothing is recorded without it.' };
+    return { ok: false, error:'A Companies House filing reference is required — nothing is recorded without it.' };
   }
   if (!input.filedAt) {
-    return { ok: false, error: 'The date the filing was made is required.' };
+    return { ok: false, error:'The date the filing was made is required.' };
   }
-  confirmationStatement.filingMethod = 'manual_register';
+  confirmationStatement.filingMethod ='manual_register';
   confirmationStatement.recordedReference = reference;
   confirmationStatement.recordedAt = new Date().toISOString();
-  confirmationStatement.stage = 'verify';
+  confirmationStatement.stage ='verify';
   audit(
     'company_confirmation_statement_recorded',
     input.actorId,
     'Founder recorded a confirmation statement filed on the official Companies House service (Mercenta did not submit it)',
-    { reference, filedAt: input.filedAt, method: 'manual_register' }
+    { reference, filedAt: input.filedAt, method:'manual_register' }
   );
   notifyCanonicalStoreChange();
   return { ok: true, value: confirmationStatement };
@@ -439,7 +439,7 @@ export function confirmConfirmationStatementFromRegister(input: {
   actorId: string;
 }): CompanyMutationResult<ConfirmationStatementState> {
   if (!confirmationStatement.recordedAt) {
-    return { ok: false, error: 'No filing has been recorded, so there is nothing to verify.' };
+    return { ok: false, error:'No filing has been recorded, so there is nothing to verify.' };
   }
   if (!snapshot.readAt || new Date(snapshot.readAt).getTime() <= new Date(confirmationStatement.recordedAt).getTime()) {
     return {
@@ -449,16 +449,16 @@ export function confirmConfirmationStatementFromRegister(input: {
     };
   }
   confirmationStatement.registerConfirmedAt = new Date().toISOString();
-  confirmationStatement.stage = 'verified';
+  confirmationStatement.stage ='verified';
   emitEvent({
-    type: 'company_verified',
-    severity: 'informational',
-    title: 'Confirmation statement verified against the register',
-    description: `${COMPANY_REGISTRATION.legalName} — registrar re-read confirmed the filing (reference ${confirmationStatement.recordedReference}).`,
+    type:'company_verified',
+    severity:'informational',
+    title:'Confirmation statement verified against the register',
+    description:`${COMPANY_REGISTRATION.legalName} — registrar re-read confirmed the filing (reference ${confirmationStatement.recordedReference}).`,
     entityId: COMPANY_REGISTRATION.companyNumber,
     metadata: { reference: confirmationStatement.recordedReference, readAt: snapshot.readAt },
   });
-  audit('company_confirmation_statement_verified', input.actorId, 'Registrar re-read confirmed the recorded filing', {
+  audit('company_confirmation_statement_verified', input.actorId,'Registrar re-read confirmed the recorded filing', {
     reference: confirmationStatement.recordedReference,
   });
   notifyCanonicalStoreChange();
@@ -481,80 +481,80 @@ export function companyComplianceTasks(now = new Date()): CompanyComplianceTask[
 
   if (!snapshot.readAt) {
     tasks.push({
-      id: 'company-read-register',
-      title: 'Read the Companies House register for Mercenta Partners Ltd',
-      detail: 'No registrar read has been made yet, so the compliance position is unknown.',
-      priority: 'high',
+      id:'company-read-register',
+      title:'Read the Companies House register for Mercenta Partners Ltd',
+      detail:'No registrar read has been made yet, so the compliance position is unknown.',
+      priority:'high',
       dueDate: null,
       daysRemaining: null,
-      cta: 'Read company record',
-      ctaTab: 'company',
+      cta:'Read company record',
+      ctaTab:'company',
     });
   } else if (snapshot.lastError) {
     tasks.push({
-      id: 'company-read-failed',
-      title: 'The last registrar read failed',
+      id:'company-read-failed',
+      title:'The last registrar read failed',
       detail: snapshot.lastError,
-      priority: 'high',
+      priority:'high',
       dueDate: null,
       daysRemaining: null,
-      cta: 'Retry the read',
-      ctaTab: 'company',
+      cta:'Retry the read',
+      ctaTab:'company',
     });
   }
 
   if (confirmationStatement.nextDueDate) {
     const stage = confirmationStatement.stage;
-    const urgent = cs.state === 'overdue' || (cs.daysRemaining !== null && cs.daysRemaining <= 30);
+    const urgent = cs.state ==='overdue' || (cs.daysRemaining !== null && cs.daysRemaining <= 30);
     const cta =
-      stage === 'detect' || stage === 'prepare'
-        ? 'Review confirmation statement'
-        : stage === 'file'
-          ? 'Approve & file'
-          : stage === 'verify'
-            ? 'Verify on the register'
-            : 'Review filing';
+      stage ==='detect' || stage ==='prepare'
+        ?'Review confirmation statement'
+        : stage ==='file'
+          ?'Approve & file'
+          : stage ==='verify'
+            ?'Verify on the register'
+            :'Review filing';
     tasks.push({
-      id: 'company-confirmation-statement',
-      title: `Confirmation statement due ${confirmationStatement.nextDueDate}`,
-      detail: `${cs.label}. Workflow stage: ${stage}.${
-        stage === 'verify' ? ' Recorded on the official service — re-read the register to verify.' : ''
+      id:'company-confirmation-statement',
+      title:`Confirmation statement due ${confirmationStatement.nextDueDate}`,
+      detail:`${cs.label}. Workflow stage: ${stage}.${
+        stage ==='verify' ?' Recorded on the official service — re-read the register to verify.' :''
       }`,
-      priority: urgent ? 'urgent' : 'normal',
+      priority: urgent ?'urgent' :'normal',
       dueDate: confirmationStatement.nextDueDate,
       daysRemaining: cs.daysRemaining,
       cta,
-      ctaTab: 'company',
+      ctaTab:'company',
     });
   }
 
   if (record?.nextAccountsDue) {
     const acc = deriveDueStatus(record.nextAccountsDue, now);
     tasks.push({
-      id: 'company-accounts',
-      title: `Annual accounts due ${record.nextAccountsDue}`,
-      detail: `${acc.label}. Accounts are prepared outside Mercenta and must be filed on the official service.`,
-      priority: acc.state === 'overdue' || (acc.daysRemaining !== null && acc.daysRemaining <= 30) ? 'urgent' : 'normal',
+      id:'company-accounts',
+      title:`Annual accounts due ${record.nextAccountsDue}`,
+      detail:`${acc.label}. Accounts are prepared outside Mercenta and must be filed on the official service.`,
+      priority: acc.state ==='overdue' || (acc.daysRemaining !== null && acc.daysRemaining <= 30) ?'urgent' :'normal',
       dueDate: record.nextAccountsDue,
       daysRemaining: acc.daysRemaining,
-      cta: 'Open Companies House filing',
-      ctaTab: 'company',
+      cta:'Open Companies House filing',
+      ctaTab:'company',
     });
   }
 
   const missingSecrets = GOVERNMENT_SECRET_KINDS.filter((k) => !governmentSecrets[k.id].secretRef);
   if (missingSecrets.length > 0) {
     tasks.push({
-      id: 'company-government-secrets',
-      title: `${missingSecrets.length} government credential(s) not yet stored`,
-      detail: `Missing: ${missingSecrets
+      id:'company-government-secrets',
+      title:`${missingSecrets.length} government credential(s) not yet stored`,
+      detail:`Missing: ${missingSecrets
         .map((k) => k.label)
-        .join(', ')}. These are entered by the founder and held as masked references only.`,
-      priority: 'normal',
+        .join(',')}. These are entered by the founder and held as masked references only.`,
+      priority:'normal',
       dueDate: null,
       daysRemaining: null,
-      cta: 'Store credential',
-      ctaTab: 'company',
+      cta:'Store credential',
+      ctaTab:'company',
     });
   }
   return tasks;
@@ -576,13 +576,13 @@ export function storeGovernmentSecret(input: {
   actorId: string;
 }): CompanyMutationResult<GovernmentSecretRecord> {
   const spec = GOVERNMENT_SECRET_KINDS.find((k) => k.id === input.kind);
-  if (!spec) return { ok: false, error: `Unknown government credential "${input.kind}".` };
+  if (!spec) return { ok: false, error:`Unknown government credential"${input.kind}".`};
   const value = input.value.trim();
   if (value.length < 4) {
-    return { ok: false, error: 'That value is too short to be a credential — nothing was stored.' };
+    return { ok: false, error:'That value is too short to be a credential — nothing was stored.' };
   }
   secretSeq += 1;
-  const secretRef = `vault:gov-${spec.id}-${secretSeq}`;
+  const secretRef =`vault:gov-${spec.id}-${secretSeq}`;
   vaultValues.set(secretRef, value);
   const next: GovernmentSecretRecord = {
     ...governmentSecrets[spec.id],
@@ -593,7 +593,7 @@ export function storeGovernmentSecret(input: {
   };
   governmentSecrets[spec.id] = next;
   // NOTE: metadata deliberately contains NO part of the value.
-  audit('gov_identity_secret_stored', input.actorId, `${spec.label} stored as a masked reference`, {
+  audit('gov_identity_secret_stored', input.actorId,`${spec.label} stored as a masked reference`, {
     kind: spec.id,
     secretRef,
     masked: next.masked,
@@ -607,10 +607,10 @@ export function markGovernmentSecretVerified(input: {
   actorId: string;
 }): CompanyMutationResult<GovernmentSecretRecord> {
   const current = governmentSecrets[input.kind];
-  if (!current?.secretRef) return { ok: false, error: 'No credential is stored for that item yet.' };
+  if (!current?.secretRef) return { ok: false, error:'No credential is stored for that item yet.' };
   const next = { ...current, verifiedAt: new Date().toISOString() };
   governmentSecrets[input.kind] = next;
-  audit('gov_identity_secret_verified', input.actorId, `${current.label} confirmed working by the founder`, {
+  audit('gov_identity_secret_verified', input.actorId,`${current.label} confirmed working by the founder`, {
     kind: input.kind,
     secretRef: current.secretRef,
   });
@@ -623,7 +623,7 @@ export function clearGovernmentSecret(input: {
   actorId: string;
 }): CompanyMutationResult<GovernmentSecretRecord> {
   const current = governmentSecrets[input.kind];
-  if (!current?.secretRef) return { ok: false, error: 'No credential is stored for that item.' };
+  if (!current?.secretRef) return { ok: false, error:'No credential is stored for that item.' };
   if (current.secretRef) vaultValues.delete(current.secretRef);
   const next: GovernmentSecretRecord = {
     ...current,
@@ -633,7 +633,7 @@ export function clearGovernmentSecret(input: {
     verifiedAt: null,
   };
   governmentSecrets[input.kind] = next;
-  audit('gov_identity_secret_cleared', input.actorId, `${current.label} reference removed`, {
+  audit('gov_identity_secret_cleared', input.actorId,`${current.label} reference removed`, {
     kind: input.kind,
   });
   return { ok: true, value: next };

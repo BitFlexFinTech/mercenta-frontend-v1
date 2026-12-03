@@ -1,0 +1,1779 @@
+import { readPersistedSession } from '@/lib/runtime/sessionPersistence';
+import type { OperatingVertical } from '@/data/verticalData';
+import type { AgencyTeamRole } from '@/lib/auth/rbac';
+import type { SessionRole } from '@/types';
+
+export type FulfillmentTrackDto = 'direct_shipment' | 'local_storage_weprep';
+
+export interface CollectionAddressDto {
+  id: string;
+  brandId: string;
+  label: string;
+  company: string;
+  contactName: string;
+  contactPhone: string;
+  contactEmail: string;
+  addressLine1: string;
+  addressLine2?: string;
+  city: string;
+  postcode: string;
+  countryCode: string;
+  isDefault: boolean;
+}
+
+export interface UnifiedTenantDto {
+  id: string;
+  name: string;
+  vertical: OperatingVertical;
+  country: string;
+  category: string;
+  vendorCode: string;
+  commercialModel: 'model_a_commission' | 'model_b_buy_resell';
+  fulfillmentTrack: FulfillmentTrackDto;
+  complianceStatus: 'cleared' | 'in_review' | 'blocked';
+  fulfilmentPathway: string;
+  ownedAsins: string[];
+  monthlyWholesaleGbp: number;
+  payoutYtdGbp: number;
+  internalMarginPct?: number;
+  accountManager: string;
+  portalEmail: string;
+  collectionAddresses: CollectionAddressDto[];
+}
+
+export interface CrmNoteDto {
+  id: string;
+  brandId: string;
+  author: string;
+  type: 'note' | 'call' | 'task';
+  body: string;
+  completed?: boolean;
+  createdAt: string;
+}
+
+export interface SocialPostDto {
+  id: string;
+  title: string;
+  vertical: OperatingVertical | 'all';
+  brandId?: string;
+  brandName?: string;
+  network: 'instagram' | 'linkedin' | 'x' | 'tiktok';
+  copy: string;
+  scheduledFor: string;
+  status: 'scheduled' | 'published' | 'draft';
+  impressionsEstimate: number;
+}
+
+export interface EmailCampaignDto {
+  id: string;
+  name: string;
+  subject: string;
+  preheader: string;
+  segment: 'all_partners' | 'core' | 'bws' | 'talent_commerce' | 'prospects';
+  vertical: OperatingVertical | 'all';
+  heroTitle: string;
+  bodyText: string;
+  ctaLabel: string;
+  status: 'sent' | 'scheduled' | 'draft';
+  recipientsCount: number;
+  openRatePct: number;
+  clickRatePct: number;
+  sentOrScheduledAt: string;
+}
+
+export interface UnifiedOnboardingDto {
+  id: string;
+  brandId: string;
+  brandName: string;
+  vertical: OperatingVertical;
+  country: string;
+  stage: 'applied' | 'commercial_review' | 'compliance_gate' | 'catalog_ready' | 'live';
+  regulatoryCheck: string;
+  assignedLead: string;
+  updatedAt: string;
+}
+
+export interface UnifiedCaseMessageDto {
+  id: string;
+  senderType: 'partner' | 'mercenta_ops';
+  senderName: string;
+  body: string;
+  createdAt: string;
+}
+
+export interface UnifiedCaseDto {
+  id: string;
+  caseRef: string;
+  brandId: string;
+  brandName: string;
+  vertical: OperatingVertical;
+  category: string;
+  subject: string;
+  status: 'open' | 'in_progress' | 'escalated' | 'resolved';
+  priority: 'high' | 'medium' | 'low';
+  relatedPoNumber?: string;
+  slaDeadline: string;
+  updatedAt: string;
+  messages: UnifiedCaseMessageDto[];
+}
+
+export interface UnifiedChatMessageDto {
+  id: string;
+  brandId: string;
+  brandName: string;
+  vertical: OperatingVertical;
+  senderType: 'partner' | 'mercenta_ops';
+  senderName: string;
+  body: string;
+  createdAt: string;
+}
+
+export interface UnifiedPoDto {
+  id: string;
+  poNumber: string;
+  brandId: string;
+  brandName: string;
+  vertical: OperatingVertical;
+  vendorCode: string;
+  asin: string;
+  sku: string;
+  productTitle: string;
+  amazonFcCode: string;
+  unitsRequested: number;
+  partnerPayoutValueGbp: number;
+  internalResaleValueGbp?: number;
+  deliveryWindowEnd: string;
+  fulfilmentPathway: string;
+  status: 'awaiting_confirmation' | 'acknowledged' | 'rejected' | 'asn_queued' | 'dispatched' | 'received_fc';
+}
+
+export interface UnifiedCampaignDto {
+  id: string;
+  brandId: string;
+  brandName: string;
+  vertical: OperatingVertical;
+  name: string;
+  channel: string;
+  adFormat: string;
+  headline: string;
+  asin: string;
+  monthlyBudgetGbp: number;
+  spendGbp: number;
+  attributedSalesGbp: number;
+  acosPct: number;
+  status: 'active' | 'awaiting_approval' | 'paused' | 'draft';
+  policyGateLabel: string;
+  compliancePassed: boolean;
+}
+
+export interface UnifiedPayoutDto {
+  id: string;
+  statementRef: string;
+  brandId: string;
+  brandName: string;
+  vertical: OperatingVertical;
+  period: string;
+  grossPoSalesGbp: number;
+  deductionsOrFeeGbp: number;
+  netPartnerPayoutGbp: number;
+  internalGrossSpreadGbp?: number;
+  status: 'eligible' | 'submitted' | 'settled';
+  payoutDate: string;
+}
+
+export interface BrandCommercialSettingsDto {
+  serviceMode: 'managed' | 'self_service';
+  brandRegistryStatus: 'verified' | 'pending';
+  modules: {
+    vineEnabled: boolean;
+    aPlusEnabled: boolean;
+    marketingPackagesEnabled: boolean;
+  };
+}
+
+export type AgencyLogoVariant =
+  | 'caa'
+  | 'wme'
+  | 'uta'
+  | 'wasserman'
+  | 'ymu'
+  | 'night'
+  | 'rocnation'
+  | 'hybe'
+  | 'intertalent'
+  | 'studio71'
+  | 'webedia'
+  | 'mavin'
+  | 'temple'
+  | 'spaceship'
+  | 'plugged'
+  | 'rising88'
+  | 'sment'
+  | 'yrf'
+  | 'custom';
+
+export interface AgencyTeamMemberDto {
+  id: string;
+  agencyId: string;
+  fullName: string;
+  email: string;
+  teamRole: AgencyTeamRole;
+  department: string;
+  status: 'active' | 'invited' | 'suspended';
+  createdAt: string;
+}
+
+export interface AgencyTalentDto {
+  id: string;
+  agencyId: string;
+  name: string;
+  vertical: 'Film & TV' | 'Sports' | 'Digital Creators' | 'Music' | 'Podcasts & Media';
+  primaryMarket: string;
+  roleSummary: string;
+  portraitUrl: string;
+  primaryBrandId: string;
+  brandNames: string[];
+  ownedAsins: string[];
+  portalAccessStatus: 'active' | 'invited' | 'unprovisioned' | 'revoked';
+  invitedBy: string;
+  portalEnabledAt?: string;
+  ukOpportunitySummary: string;
+  ukOpportunityType: string;
+}
+
+export interface TalentAgencyDto {
+  id: string;
+  name: string;
+  shortCode: string;
+  region: 'North America' | 'United Kingdom & Europe' | 'Asia-Pacific' | 'Global';
+  headquarters: string;
+  logoVariant: AgencyLogoVariant;
+  customLogoUrl?: string;
+  accentHex: string;
+  onboardingStatus: 'active' | 'pending_review' | 'suspended';
+  specialties: string[];
+  leadContactName: string;
+  leadContactEmail: string;
+  authorizedSignatory: string;
+  teamMembers: AgencyTeamMemberDto[];
+  talents: AgencyTalentDto[];
+}
+
+export interface ConceptRevisionDto {
+  id: string;
+  version: number;
+  authorRole: 'agency' | 'talent';
+  authorName: string;
+  authorTeamRole?: string;
+  action: 'submitted' | 'changes_requested' | 'resubmitted' | 'approved' | 'rejected';
+  targetArea: string;
+  comment: string;
+  createdAt: string;
+}
+
+export interface MerchConceptDto {
+  id: string;
+  agencyId: string;
+  talentId: string;
+  talentName: string;
+  brandId: string;
+  brandName: string;
+  collectionName: string;
+  title: string;
+  category: string;
+  asin: string;
+  sku: string;
+  rrpGbp: number;
+  materialSpec: string;
+  colorway: string;
+  imageUrl: string;
+  status: 'Draft' | 'Pending Review' | 'Changes Requested' | 'Approved' | 'Rejected';
+  version: number;
+  updatedAt: string;
+  revisions: ConceptRevisionDto[];
+}
+
+export interface AmazonStoreProductCardDto {
+  id: string;
+  asin: string;
+  title: string;
+  priceGbp: number;
+  rating: number;
+  reviewCount: number;
+  primeEligible: boolean;
+  imageUrl: string;
+  badgeText?: string;
+  material: string;
+  dispatchHub: string;
+  categoryPage: string;
+}
+
+export interface AmazonAPlusModuleDto {
+  id: string;
+  type: 'HeaderText' | 'StandardThreeUp' | 'InteractiveHotspots' | 'ComparisonChart' | 'BrandStory';
+  heading: string;
+  subhead: string;
+  bodyCopy: string;
+  imageUrl: string;
+  features?: Array<{ title: string; detail: string; spec: string }>;
+  hotspots?: Array<{ id: string; xPct: number; yPct: number; label: string; detail: string }>;
+}
+
+export interface AmazonUkStoreDto {
+  brandId: string;
+  agencyId: string;
+  talentId: string;
+  talentName: string;
+  storeName: string;
+  amazonUkSlug: string;
+  heroTitle: string;
+  heroSubtitle: string;
+  heroImageUrl: string;
+  talentPortraitUrl?: string;
+  brandLogoUrl?: string;
+  brandPrimaryHex?: string;
+  brandAccentHex?: string;
+  brandMonogram?: string;
+  brandWordmark?: string;
+  talentSignatureText?: string;
+  signatureImageUrl?: string;
+  brandStoryBgUrl: string;
+  brandStoryQuote: string;
+  navPages: string[];
+  followersCount: number;
+  approvalStatus: 'Live on Amazon UK' | 'Pending Talent Review' | 'Draft';
+  products: AmazonStoreProductCardDto[];
+  aPlusModules: AmazonAPlusModuleDto[];
+}
+
+export interface VineNominationDto {
+  id: string;
+  brandId: string;
+  brandName: string;
+  vertical: OperatingVertical;
+  asin: string;
+  productTitle: string;
+  reviewCount: number;
+  inStockUnits: number;
+  browseNode: string;
+  tierRequested: 'free_2_units' | 'mid_10_units' | 'top_30_units';
+  eligible: boolean;
+  blockingReasons: string[];
+  status: 'eligible_draft' | 'nominated_for_vor' | 'enrolled_in_vendor_central' | 'completed';
+  vendorCentralRefId?: string;
+  updatedAt: string;
+}
+
+export interface APlusDocumentDto {
+  id: string;
+  brandId: string;
+  brandName: string;
+  vertical: OperatingVertical;
+  title: string;
+  targetAsins: string[];
+  headline: string;
+  bodySections: string[];
+  containsSyntheticPeopleAi: boolean;
+  submissionPath: 'sp_api_direct' | 'managed_review';
+  status: 'draft' | 'tos_blocked' | 'submitted_sp_api' | 'approved' | 'rejected';
+  tosPassed: boolean;
+  tosViolations: string[];
+  tosWarnings: string[];
+  updatedAt: string;
+}
+
+export interface MarketingPackageDto {
+  id: string;
+  brandId: string;
+  brandName: string;
+  vertical: OperatingVertical;
+  packageType: 'lightning_deal' | 'best_deal' | 'voucher_promo' | 'storefront_spotlight' | 'avs_co_op';
+  title: string;
+  fundingModel: 'Vendor-Funded (VSS-M)' | 'Co-Op Accrual' | 'AVS Fixed Fee';
+  coOpCapGbp: number;
+  proposedBudgetGbp: number;
+  status: 'active' | 'proposed' | 'paused' | 'completed';
+  vssMTermsAccepted: boolean;
+  impressions: number;
+  clicks: number;
+  attributedSalesGbp: number;
+  updatedAt: string;
+}
+
+export interface AmazonGrowthResponse {
+  ok: boolean;
+  brandId: string;
+  brandName: string;
+  vertical: OperatingVertical;
+  ownedAsins: string[];
+  commercialSettings: BrandCommercialSettingsDto;
+  vineNominations: VineNominationDto[];
+  aPlusDocs: APlusDocumentDto[];
+  marketingPackages: MarketingPackageDto[];
+}
+
+export interface AdminOverviewResponse {
+  tenants: UnifiedTenantDto[];
+  onboarding: UnifiedOnboardingDto[];
+  cases: UnifiedCaseDto[];
+  liveMessages: UnifiedChatMessageDto[];
+  purchaseOrders: UnifiedPoDto[];
+  campaigns: UnifiedCampaignDto[];
+  payouts: UnifiedPayoutDto[];
+  crmNotes?: CrmNoteDto[];
+  commercialSettings?: Record<string, BrandCommercialSettingsDto>;
+  agencies?: TalentAgencyDto[];
+}
+
+export interface PartnerSummaryResponse {
+  tenant: Omit<UnifiedTenantDto, 'internalMarginPct' | 'commercialModel'>;
+  commercialSettings?: BrandCommercialSettingsDto;
+  agency?: Pick<
+    TalentAgencyDto,
+    'id' | 'name' | 'shortCode' | 'region' | 'headquarters' | 'logoVariant' | 'customLogoUrl' | 'accentHex' | 'leadContactName'
+  >;
+  talent?: AgencyTalentDto;
+  amazonStore?: AmazonUkStoreDto;
+  concepts?: MerchConceptDto[];
+  purchaseOrders: Omit<UnifiedPoDto, 'internalResaleValueGbp'>[];
+  payouts: Omit<UnifiedPayoutDto, 'internalGrossSpreadGbp'>[];
+  campaigns: UnifiedCampaignDto[];
+  cases: UnifiedCaseDto[];
+  liveMessages: UnifiedChatMessageDto[];
+}
+
+export interface SpapiGovernanceResponse {
+  vault: {
+    keyVersion: number;
+    algorithm: string;
+    lastRotatedAt: string;
+    transportSecurity: string;
+    records: {
+      provider: string;
+      keyVersion: number;
+      maskedHint: string;
+      updatedAt: string;
+    }[];
+  };
+  staffAccess: {
+    id: string;
+    name: string;
+    email: string;
+    role: string;
+    verticalScope: string;
+    active: boolean;
+    permissionTier: 'full' | 'view_only';
+    lastReviewedAt: string;
+    offboardedAt?: string;
+    revokedWithin24h?: boolean;
+  }[];
+  securityIncidents: {
+    id: string;
+    title: string;
+    severity: 'critical' | 'high' | 'medium';
+    detectedAt: string;
+    notifiedAmazonAt: string | null;
+    notificationTarget: 'security@amazon.com';
+    within24hSla: boolean;
+    status: 'resolved' | 'drill_completed' | 'open';
+    summary: string;
+  }[];
+  vulnerabilities: {
+    id: string;
+    title: string;
+    severity: 'critical' | 'high' | 'medium';
+    slaDays: 7 | 30 | 90;
+    discoveredAt: string;
+    remediatedAt: string | null;
+    status: 'remediated' | 'in_progress';
+    component: string;
+  }[];
+  directFulfillmentPiiBuffer: {
+    id: string;
+    orderRef: string;
+    brandId: string;
+    asin: string;
+    deliveredAt: string;
+    piiExpiresAt: string;
+    recipientMasked: string;
+    postcodeMasked: string;
+    redacted: boolean;
+    purgedAt?: string;
+  }[];
+  auditLog: {
+    id: string;
+    seq: number;
+    createdAt: string;
+    actorId: string;
+    actorTier: string;
+    vertical: string;
+    brandId?: string;
+    action: string;
+    entityId: string;
+    reason: string;
+    prevHash: string;
+    entryHash: string;
+  }[];
+  asinOwnership: {
+    brandId: string;
+    brandName: string;
+    vertical: OperatingVertical;
+    vendorCode: string;
+    asins: string[];
+  }[];
+}
+
+// Memory-only bearer token custody — never persisted to localStorage or sessionStorage.
+let activeBearerToken: string | null = null;
+let pendingSessionPromise: Promise<string | null> | null = null;
+
+export function clearServerBearerToken(): void {
+  activeBearerToken = null;
+  pendingSessionPromise = null;
+}
+
+export interface SessionAuthResult {
+  ok: boolean;
+  token?: string;
+  error?: string;
+  session?: {
+    sub: string;
+    role: SessionRole;
+    tier: string;
+    operatingVertical: OperatingVertical;
+    tenantId?: string;
+    agencyId?: string;
+    teamRole?: AgencyTeamRole;
+    talentId?: string;
+  };
+}
+
+export async function establishServerSessionWithResult(
+  role: SessionRole,
+  operatingVertical: OperatingVertical,
+  tenantId?: string,
+  agencyOptions?: { agencyId?: string; teamRole?: AgencyTeamRole }
+): Promise<SessionAuthResult> {
+  try {
+    const res = await fetch('/api/auth/session', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        role,
+        operatingVertical,
+        ...(tenantId ? { tenantId } : {}),
+        ...(agencyOptions?.agencyId ? { agencyId: agencyOptions.agencyId } : {}),
+        ...(agencyOptions?.teamRole ? { teamRole: agencyOptions.teamRole } : {}),
+      }),
+    });
+    const data = (await res.json()) as {
+      token?: string;
+      error?: string;
+      session?: SessionAuthResult['session'];
+    };
+    if (!res.ok) {
+      return { ok: false, error: data.error || `HTTP ${res.status}` };
+    }
+    if (data.token) {
+      activeBearerToken = data.token;
+      return { ok: true, token: data.token, session: data.session };
+    }
+    return { ok: false, error: 'SESSION_TOKEN_MISSING' };
+  } catch {
+    return { ok: false, error: 'NETWORK_ERROR' };
+  }
+}
+
+export async function establishServerSession(
+  role: SessionRole,
+  operatingVertical: OperatingVertical,
+  tenantId?: string,
+  agencyOptions?: { agencyId?: string; teamRole?: AgencyTeamRole }
+): Promise<string | null> {
+  const result = await establishServerSessionWithResult(role, operatingVertical, tenantId, agencyOptions);
+  return result.ok ? result.token ?? null : null;
+}
+
+export async function logoutServerSession(): Promise<void> {
+  const token = activeBearerToken;
+  clearServerBearerToken();
+  try {
+    await fetch('/api/auth/logout', {
+      method: 'POST',
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    });
+  } catch {
+    // non-fatal
+  }
+}
+
+async function ensureBearerToken(): Promise<string | null> {
+  if (activeBearerToken) return activeBearerToken;
+  if (pendingSessionPromise) return pendingSessionPromise;
+
+  const persisted = readPersistedSession();
+  if (!persisted) return null;
+
+  pendingSessionPromise = establishServerSession(
+    persisted.role,
+    persisted.operatingVertical ?? 'core',
+    persisted.talentId ?? persisted.tenantId,
+    persisted.agencyId ? { agencyId: persisted.agencyId, teamRole: persisted.teamRole } : undefined
+  ).finally(() => {
+    pendingSessionPromise = null;
+  });
+  return pendingSessionPromise;
+}
+
+async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
+  const token = await ensureBearerToken();
+  const headers = new Headers(init?.headers);
+  headers.set('Content-Type', 'application/json');
+  if (token) {
+    headers.set('Authorization', `Bearer ${token}`);
+  }
+
+  let response = await fetch(path, { ...init, headers });
+
+  // If server restarted (ephemeral session secret changed), re-issue once cleanly from persisted context
+  if (response.status === 401) {
+    clearServerBearerToken();
+    const reissued = await ensureBearerToken();
+    if (reissued) {
+      headers.set('Authorization', `Bearer ${reissued}`);
+      response = await fetch(path, { ...init, headers });
+    }
+  }
+
+  if (!response.ok) {
+    let errText = `HTTP ${response.status}`;
+    try {
+      const payload = (await response.json()) as { error?: string };
+      if (payload?.error) errText = payload.error;
+    } catch {
+      // keep HTTP code
+    }
+    throw new Error(errText);
+  }
+
+  return (await response.json()) as T;
+}
+
+/* ── ADMIN API ─────────────────────────────────────────────────────────────── */
+
+export function fetchAdminOverview(vertical: 'all' | OperatingVertical = 'all'): Promise<AdminOverviewResponse> {
+  return apiRequest<AdminOverviewResponse>(`/api/admin/overview?vertical=${encodeURIComponent(vertical)}`);
+}
+
+export function replyAdminCase(caseId: string, body: string, senderName?: string): Promise<{ ok: boolean; item: UnifiedCaseDto }> {
+  return apiRequest(`/api/admin/cases/${encodeURIComponent(caseId)}/reply`, {
+    method: 'POST',
+    body: JSON.stringify({ body, senderName }),
+  });
+}
+
+export function updateAdminCaseStatus(caseId: string, status: UnifiedCaseDto['status']): Promise<{ ok: boolean; item: UnifiedCaseDto }> {
+  return apiRequest(`/api/admin/cases/${encodeURIComponent(caseId)}/status`, {
+    method: 'PATCH',
+    body: JSON.stringify({ status }),
+  });
+}
+
+export function sendAdminMessage(brandId: string, body: string): Promise<{ ok: boolean; message: UnifiedChatMessageDto }> {
+  return apiRequest('/api/admin/messages', {
+    method: 'POST',
+    body: JSON.stringify({ brandId, body }),
+  });
+}
+
+export function advanceOnboardingStage(
+  id: string,
+  stage: UnifiedOnboardingDto['stage']
+): Promise<{ ok: boolean; item: UnifiedOnboardingDto }> {
+  return apiRequest(`/api/admin/onboarding/${encodeURIComponent(id)}/stage`, {
+    method: 'PATCH',
+    body: JSON.stringify({ stage }),
+  });
+}
+
+export function updateAdminPoStatus(
+  poId: string,
+  status: UnifiedPoDto['status']
+): Promise<{ ok: boolean; po: UnifiedPoDto }> {
+  return apiRequest(`/api/admin/po/${encodeURIComponent(poId)}/status`, {
+    method: 'POST',
+    body: JSON.stringify({ status }),
+  });
+}
+
+export function updateAdminCampaign(
+  id: string,
+  patch: { status?: UnifiedCampaignDto['status']; monthlyBudgetGbp?: number }
+): Promise<{ ok: boolean; campaign: UnifiedCampaignDto }> {
+  return apiRequest(`/api/admin/campaigns/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: JSON.stringify(patch),
+  });
+}
+
+/* ── SP-API DPP & AUP GOVERNANCE API ───────────────────────────────────────── */
+
+export function fetchSpapiGovernance(): Promise<SpapiGovernanceResponse> {
+  return apiRequest<SpapiGovernanceResponse>('/api/admin/spapi/governance');
+}
+
+export function rotateVaultKey(): Promise<{ ok: boolean; keyVersion: number; providersReencrypted: number; vault: SpapiGovernanceResponse['vault'] }> {
+  return apiRequest('/api/admin/spapi/rotate-key', {
+    method: 'POST',
+    body: JSON.stringify({}),
+  });
+}
+
+export function runPiiPurge(simulateExpiredSample = false): Promise<{
+  ok: boolean;
+  purgedCount: number;
+  remainingActiveCount: number;
+  purgedAt: string;
+  directFulfillmentPiiBuffer: SpapiGovernanceResponse['directFulfillmentPiiBuffer'];
+}> {
+  return apiRequest('/api/admin/spapi/purge-pii', {
+    method: 'POST',
+    body: JSON.stringify({ simulateExpiredSample }),
+  });
+}
+
+export function revokeStaffAccess(staffId: string): Promise<{ ok: boolean }> {
+  return apiRequest(`/api/admin/spapi/staff/${encodeURIComponent(staffId)}/revoke`, {
+    method: 'POST',
+    body: JSON.stringify({}),
+  });
+}
+
+export function runIncidentDrill(title?: string): Promise<{ ok: boolean }> {
+  return apiRequest('/api/admin/spapi/incidents/drill', {
+    method: 'POST',
+    body: JSON.stringify({ title }),
+  });
+}
+
+export function runRdtBoundaryCheck(): Promise<{ ok: boolean; rdtPolicy: string; simulated: boolean }> {
+  return apiRequest('/api/spapi/rdt-check', {
+    method: 'POST',
+    body: JSON.stringify({}),
+  });
+}
+
+/* ── PINNED EXTERNAL PARTNER API ───────────────────────────────────────────── */
+
+export function fetchPartnerSummary(brandId?: string): Promise<PartnerSummaryResponse> {
+  const qs = brandId ? `?brandId=${encodeURIComponent(brandId)}` : '';
+  return apiRequest<PartnerSummaryResponse>(`/api/partner/summary${qs}`);
+}
+
+export function createPartnerCase(input: {
+  subject: string;
+  description: string;
+  category?: string;
+  relatedPoNumber?: string;
+}): Promise<{ ok: boolean; item: UnifiedCaseDto }> {
+  return apiRequest('/api/partner/cases', {
+    method: 'POST',
+    body: JSON.stringify(input),
+  });
+}
+
+export function replyPartnerCase(caseId: string, body: string): Promise<{ ok: boolean; item: UnifiedCaseDto }> {
+  return apiRequest(`/api/partner/cases/${encodeURIComponent(caseId)}/reply`, {
+    method: 'POST',
+    body: JSON.stringify({ body }),
+  });
+}
+
+export function sendPartnerMessage(body: string): Promise<{ ok: boolean; message: UnifiedChatMessageDto }> {
+  return apiRequest('/api/partner/messages', {
+    method: 'POST',
+    body: JSON.stringify({ body }),
+  });
+}
+
+export function ackPartnerPo(poId: string): Promise<{ ok: boolean; po: UnifiedPoDto }> {
+  return apiRequest(`/api/partner/po/${encodeURIComponent(poId)}/acknowledge`, {
+    method: 'POST',
+    body: JSON.stringify({}),
+  });
+}
+
+export function approvePartnerCampaign(campaignId: string): Promise<{ ok: boolean; campaign: UnifiedCampaignDto }> {
+  return apiRequest(`/api/partner/campaigns/${encodeURIComponent(campaignId)}/approve`, {
+    method: 'POST',
+    body: JSON.stringify({}),
+  });
+}
+
+export interface PlatformConfigResponse {
+  platformMode: 'demo' | 'live';
+  spapiCredentials: { clientId: string; region: string; configured: boolean };
+  adsCredentials: { clientId: string; region: string; configured: boolean };
+}
+
+export function fetchPlatformConfig(): Promise<PlatformConfigResponse> {
+  return apiRequest<PlatformConfigResponse>('/api/admin/platform-config');
+}
+
+export function updatePlatformConfig(payload: {
+  mode?: 'demo' | 'live';
+  spapi?: { clientId?: string; clientSecret?: string; refreshToken?: string; region?: string };
+  ads?: { clientId?: string; clientSecret?: string; refreshToken?: string; region?: string };
+}): Promise<{ ok: boolean; platformMode: 'demo' | 'live'; spapiConfigured: boolean; adsConfigured: boolean }> {
+  return apiRequest('/api/admin/platform-config', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function testApiConnection(apiType: 'spapi' | 'ads'): Promise<{ success: boolean; mode: string; message: string; timestamp: string }> {
+  return apiRequest('/api/admin/spapi/test-connection', {
+    method: 'POST',
+    body: JSON.stringify({ apiType }),
+  });
+}
+
+/* ── DHL EXPRESS, COMMISSION, COLLECTION ADDRESSES & FULFILLMENT ─────────── */
+
+export interface DhlCommissionDto {
+  enabled: boolean;
+  mode: 'percentage' | 'flat_gbp' | 'percentage_plus_flat';
+  ratePct: number;
+  flatFeeGbp: number;
+  totalCommissionRevenueGbp: number;
+  shipmentsCommissioned: number;
+  updatedAt: string;
+  updatedBy: string;
+}
+
+export interface DhlCalculationDto {
+  poNumber: string;
+  brandId: string;
+  brandName: string;
+  destinationType: 'amazon_fc' | 'weprep_storage';
+  destinationLabel: string;
+  destinationAddress: {
+    company: string;
+    line1: string;
+    city: string;
+    postcode: string;
+    countryCode: string;
+  };
+  isCrossBorder: boolean;
+  productCode: 'P' | 'Y' | 'K';
+  productName: string;
+  transitDays: number;
+  estimatedDeliveryDate: string;
+  pieces: number;
+  actualWeightKg: number;
+  volumetricWeightKg: number;
+  chargeableWeightKg: number;
+  volumetricCbm: number;
+  dimensionsCm: { length: number; width: number; height: number };
+  costBreakdown: {
+    shippingAndHandlingGbp: number;
+    fuelSurchargeGbp: number;
+    transitCoverGbp: number;
+    totalShippingGbp: number;
+    estimatedDutyGbp: number;
+    estimatedVatGbp: number;
+    totalLandedCostGbp: number;
+  };
+  quoteServices: Array<{
+    productCode: 'P' | 'Y' | 'K';
+    productName: string;
+    transitDays: number;
+    estimatedDeliveryDate: string;
+    totalShippingGbp: number;
+    cutoffTime: string;
+  }>;
+  previewWaybillRef: string;
+  previewAsnRef: string;
+  _internal?: {
+    carrierBaseFreightGbp: number;
+    mercentaCommissionGbp: number;
+    commissionEnabled: boolean;
+    commissionMode: string;
+    commissionRatePct: number;
+    commissionFlatFeeGbp: number;
+  };
+}
+
+export interface DhlBookedShipmentDto {
+  waybillNumber: string;
+  asnDocumentRef: string;
+  poNumber: string;
+  destinationType: 'amazon_fc' | 'weprep_storage';
+  brandId: string;
+  brandName: string;
+  asin: string;
+  units: number;
+  serviceCode: 'P' | 'Y' | 'K';
+  serviceName: string;
+  origin: {
+    label?: string;
+    company: string;
+    contactName?: string;
+    contactPhone?: string;
+    email?: string;
+    line1: string;
+    city: string;
+    postcode: string;
+    countryCode: string;
+  };
+  destination: {
+    company: string;
+    line1: string;
+    city: string;
+    postcode: string;
+    countryCode: string;
+  };
+  pieces: number;
+  weightKg: number;
+  chargeableWeightKg: number;
+  totalCostGbp: number;
+  estimatedDutyGbp: number;
+  estimatedVatGbp: number;
+  totalLandedCostGbp: number;
+  pickupConfirmationNumber?: string;
+  pickupDate?: string;
+  bookedAt: string;
+  estimatedDeliveryDate: string;
+  status: string;
+  trackingEvents: Array<{ timestamp: string; location: string; code: string; description: string }>;
+  _internal?: {
+    carrierBaseFreightGbp: number;
+    mercentaCommissionGbp: number;
+  };
+}
+
+export interface DhlPickupDto {
+  confirmationNumber: string;
+  waybillNumber?: string;
+  brandId: string;
+  brandName: string;
+  pickupDate: string;
+  readyTime: string;
+  closeTime: string;
+  pieces: number;
+  totalWeightKg: number;
+  specialInstructions: string;
+  createdAt: string;
+  status: 'scheduled' | 'collected';
+}
+
+export function fetchDhlCommission(): Promise<{ ok: boolean; commission: DhlCommissionDto }> {
+  return apiRequest('/api/dhl/commission');
+}
+
+export function updateDhlCommission(
+  payload: Partial<Pick<DhlCommissionDto, 'enabled' | 'mode' | 'ratePct' | 'flatFeeGbp'>>
+): Promise<{ ok: boolean; commission: DhlCommissionDto }> {
+  return apiRequest('/api/dhl/commission', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function fetchCollectionAddresses(brandId?: string): Promise<{ ok: boolean; addresses: CollectionAddressDto[] }> {
+  const qs = brandId ? `?brandId=${encodeURIComponent(brandId)}` : '';
+  return apiRequest(`/api/dhl/collection-addresses${qs}`);
+}
+
+export function saveCollectionAddress(
+  payload: Omit<CollectionAddressDto, 'id'>
+): Promise<{ ok: boolean; address: CollectionAddressDto }> {
+  return apiRequest('/api/dhl/collection-addresses', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function deleteCollectionAddress(addressId: string, brandId?: string): Promise<{ ok: boolean }> {
+  const qs = brandId ? `?brandId=${encodeURIComponent(brandId)}` : '';
+  return apiRequest(`/api/dhl/collection-addresses/${encodeURIComponent(addressId)}${qs}`, {
+    method: 'DELETE',
+  });
+}
+
+export function calculateDhlRates(payload: {
+  poNumber?: string;
+  brandId?: string;
+  asin?: string;
+  unitsRequested?: number;
+  declaredValueGbp?: number;
+  destinationType?: 'amazon_fc' | 'weprep_storage';
+  originCountryCode?: string;
+  serviceCode?: 'P' | 'Y' | 'K';
+  includeInsurance?: boolean;
+  packageSpec?: { cartons: number; weightPerCartonKg: number; lengthCm: number; widthCm: number; heightCm: number };
+}): Promise<{ ok: boolean; calculation: DhlCalculationDto }> {
+  return apiRequest('/api/dhl/calculate-po', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function bookDhlPoShipment(payload: {
+  poNumber: string;
+  collectionAddressId?: string;
+  destinationType?: 'amazon_fc' | 'weprep_storage';
+  serviceCode?: 'P' | 'Y' | 'K';
+  includeInsurance?: boolean;
+  pickupDate?: string;
+  packageSpec?: { cartons: number; weightPerCartonKg: number; lengthCm: number; widthCm: number; heightCm: number };
+  originAddress?: Record<string, unknown>;
+}): Promise<{ ok: boolean; booking: DhlBookedShipmentDto }> {
+  return apiRequest('/api/dhl/book-po', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function bookDhlStorageShipment(payload: {
+  brandId?: string;
+  asin: string;
+  unitsRequested: number;
+  declaredValueGbp?: number;
+  collectionAddressId?: string;
+  serviceCode?: 'P' | 'Y' | 'K';
+  includeInsurance?: boolean;
+  pickupDate?: string;
+  packageSpec?: { cartons: number; weightPerCartonKg: number; lengthCm: number; widthCm: number; heightCm: number };
+  originAddress?: Record<string, unknown>;
+}): Promise<{ ok: boolean; booking: DhlBookedShipmentDto }> {
+  return apiRequest('/api/dhl/book-storage', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function scheduleDhlPickup(payload: {
+  waybillNumber?: string;
+  brandId?: string;
+  collectionAddressId?: string;
+  pickupDate: string;
+  readyTime: string;
+  closeTime: string;
+  pieces: number;
+  totalWeightKg: number;
+  specialInstructions?: string;
+}): Promise<{ ok: boolean; pickup: DhlPickupDto }> {
+  return apiRequest('/api/dhl/pickup', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function fetchDhlShipments(): Promise<{
+  ok: boolean;
+  shipments: DhlBookedShipmentDto[];
+  pickups: DhlPickupDto[];
+}> {
+  return apiRequest('/api/dhl/shipments');
+}
+
+export function trackDhlWaybill(waybill: string): Promise<{ ok: boolean; shipment: DhlBookedShipmentDto }> {
+  return apiRequest(`/api/dhl/track/${encodeURIComponent(waybill)}`);
+}
+
+export function fetchDhlDocumentHtml(
+  waybill: string,
+  docType: 'label' | 'invoice' | 'asn'
+): Promise<{ ok: boolean; filename: string; html: string }> {
+  return apiRequest(`/api/dhl/documents/${encodeURIComponent(waybill)}/${docType}`);
+}
+
+export function decidePartnerPo(
+  poId: string,
+  decision: 'accept' | 'reject'
+): Promise<{ ok: boolean; po: UnifiedPoDto }> {
+  return apiRequest(`/api/partner/po/${encodeURIComponent(poId)}/decision`, {
+    method: 'POST',
+    body: JSON.stringify({ decision }),
+  });
+}
+
+export function updateTenantFulfillmentTrack(
+  brandId: string,
+  fulfillmentTrack: FulfillmentTrackDto
+): Promise<{ ok: boolean; tenant: UnifiedTenantDto }> {
+  return apiRequest(`/api/admin/tenants/${encodeURIComponent(brandId)}/track`, {
+    method: 'PATCH',
+    body: JSON.stringify({ fulfillmentTrack }),
+  });
+}
+
+export function createAdminCampaign(payload: {
+  brandId: string;
+  name: string;
+  asin: string;
+  adFormat: string;
+  channel: string;
+  headline: string;
+  monthlyBudgetGbp: number;
+  ageGate18Plus?: boolean;
+  rightsSignOffConfirmed?: boolean;
+}): Promise<{ ok: boolean; campaign: UnifiedCampaignDto }> {
+  return apiRequest('/api/admin/campaigns', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function addAdminCrmNote(
+  brandId: string,
+  payload: { type: 'note' | 'call' | 'task'; body: string }
+): Promise<{ ok: boolean; note: CrmNoteDto }> {
+  return apiRequest(`/api/admin/crm/${encodeURIComponent(brandId)}/notes`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function toggleAdminCrmTask(noteId: string, completed: boolean): Promise<{ ok: boolean; note: CrmNoteDto }> {
+  return apiRequest(`/api/admin/crm/notes/${encodeURIComponent(noteId)}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ completed }),
+  });
+}
+
+export function fetchMarketingStudio(): Promise<{
+  socialPosts: SocialPostDto[];
+  emailCampaigns: EmailCampaignDto[];
+}> {
+  return apiRequest('/api/admin/marketing-studio');
+}
+
+export function createMarketingSocialPost(payload: {
+  title: string;
+  vertical: OperatingVertical | 'all';
+  brandId?: string;
+  network: 'instagram' | 'linkedin' | 'x' | 'tiktok';
+  copy: string;
+  scheduledFor: string;
+  status: 'scheduled' | 'published' | 'draft';
+}): Promise<{ ok: boolean; post: SocialPostDto }> {
+  return apiRequest('/api/admin/marketing-studio/social', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function updateMarketingSocialStatus(
+  id: string,
+  status: 'scheduled' | 'published' | 'draft'
+): Promise<{ ok: boolean; post: SocialPostDto }> {
+  return apiRequest(`/api/admin/marketing-studio/social/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ status }),
+  });
+}
+
+export function createMarketingEmailCampaign(payload: {
+  name: string;
+  subject: string;
+  preheader: string;
+  segment: 'all_partners' | 'core' | 'bws' | 'talent_commerce' | 'prospects';
+  heroTitle: string;
+  bodyText: string;
+  ctaLabel: string;
+  status: 'sent' | 'scheduled' | 'draft';
+}): Promise<{ ok: boolean; emailCampaign: EmailCampaignDto }> {
+  return apiRequest('/api/admin/marketing-studio/email', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+/* ── MULTI-AGENCY TALENT COMMERCE & AMAZON UK GROWTH SDK ─────────────────── */
+
+export function fetchAgencies(): Promise<{ ok: boolean; agencies: TalentAgencyDto[] }> {
+  return apiRequest('/api/agencies');
+}
+
+export function onboardAgency(payload: {
+  name: string;
+  shortCode: string;
+  region: TalentAgencyDto['region'];
+  headquarters: string;
+  customLogoUrl?: string;
+  accentHex?: string;
+  specialties?: string[];
+  leadContactName: string;
+  leadContactEmail: string;
+  authorizedSignatory: string;
+  initialTalentName?: string;
+  initialBrandName?: string;
+}): Promise<{ ok: boolean; agency: TalentAgencyDto }> {
+  return apiRequest('/api/agencies/onboard', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function activateAgency(agencyId: string): Promise<{ ok: boolean; agency: TalentAgencyDto }> {
+  return apiRequest(`/api/agencies/${encodeURIComponent(agencyId)}/activate`, {
+    method: 'POST',
+    body: JSON.stringify({}),
+  });
+}
+
+export function addAgencyTeamMember(
+  agencyId: string,
+  payload: { fullName: string; email: string; teamRole: AgencyTeamRole; department?: string }
+): Promise<{ ok: boolean; member: AgencyTeamMemberDto; agency: TalentAgencyDto }> {
+  return apiRequest(`/api/agencies/${encodeURIComponent(agencyId)}/team`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function updateAgencyTeamMember(
+  agencyId: string,
+  memberId: string,
+  patch: { status?: AgencyTeamMemberDto['status']; teamRole?: AgencyTeamRole }
+): Promise<{ ok: boolean; member: AgencyTeamMemberDto; agency: TalentAgencyDto }> {
+  return apiRequest(`/api/agencies/${encodeURIComponent(agencyId)}/team/${encodeURIComponent(memberId)}`, {
+    method: 'PATCH',
+    body: JSON.stringify(patch),
+  });
+}
+
+export function addAgencyTalent(
+  agencyId: string,
+  payload: {
+    name: string;
+    brandName: string;
+    vertical: AgencyTalentDto['vertical'];
+    primaryMarket: string;
+    roleSummary?: string;
+    portraitUrl?: string;
+    ukOpportunitySummary?: string;
+    grantAccessNow?: boolean;
+  }
+): Promise<{ ok: boolean; talent: AgencyTalentDto; agency: TalentAgencyDto }> {
+  return apiRequest(`/api/agencies/${encodeURIComponent(agencyId)}/talents`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function setTalentPortalAccess(
+  agencyId: string,
+  talentId: string,
+  portalAccessStatus: AgencyTalentDto['portalAccessStatus']
+): Promise<{ ok: boolean; talent: AgencyTalentDto; agency: TalentAgencyDto }> {
+  return apiRequest(`/api/agencies/${encodeURIComponent(agencyId)}/talents/${encodeURIComponent(talentId)}/access`, {
+    method: 'POST',
+    body: JSON.stringify({ portalAccessStatus }),
+  });
+}
+
+export function fetchTalentConcepts(): Promise<{ ok: boolean; concepts: MerchConceptDto[] }> {
+  return apiRequest('/api/talent/concepts');
+}
+
+export function createTalentConcept(payload: {
+  agencyId?: string;
+  talentId: string;
+  title: string;
+  collectionName?: string;
+  category?: string;
+  rrpGbp?: number;
+  materialSpec?: string;
+  colorway?: string;
+  imageUrl?: string;
+  comment?: string;
+}): Promise<{ ok: boolean; concept: MerchConceptDto }> {
+  return apiRequest('/api/talent/concepts', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function reviewTalentConcept(
+  conceptId: string,
+  payload: { decision: 'Approved' | 'Rejected' | 'Changes Requested'; targetArea?: string; comment: string }
+): Promise<{ ok: boolean; concept: MerchConceptDto }> {
+  return apiRequest(`/api/talent/concepts/${encodeURIComponent(conceptId)}/review`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function resubmitTalentConcept(
+  conceptId: string,
+  payload: {
+    title?: string;
+    materialSpec?: string;
+    colorway?: string;
+    rrpGbp?: number;
+    imageUrl?: string;
+    targetArea?: string;
+    comment?: string;
+  }
+): Promise<{ ok: boolean; concept: MerchConceptDto }> {
+  return apiRequest(`/api/talent/concepts/${encodeURIComponent(conceptId)}/resubmit`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function fetchAmazonStores(): Promise<{ ok: boolean; stores: AmazonUkStoreDto[] }> {
+  return apiRequest('/api/talent/stores');
+}
+
+export function updateAmazonStore(
+  brandId: string,
+  patch: Partial<Pick<AmazonUkStoreDto, 'heroTitle' | 'heroSubtitle' | 'brandStoryQuote' | 'approvalStatus' | 'aPlusModules'>>
+): Promise<{ ok: boolean; store: AmazonUkStoreDto }> {
+  return apiRequest(`/api/talent/stores/${encodeURIComponent(brandId)}`, {
+    method: 'PATCH',
+    body: JSON.stringify(patch),
+  });
+}
+
+export function updateBrandCommercialSettings(
+  brandId: string,
+  patch: {
+    serviceMode?: BrandCommercialSettingsDto['serviceMode'];
+    brandRegistryStatus?: BrandCommercialSettingsDto['brandRegistryStatus'];
+    modules?: Partial<BrandCommercialSettingsDto['modules']>;
+  }
+): Promise<{ ok: boolean; commercialSettings: BrandCommercialSettingsDto }> {
+  return apiRequest(`/api/admin/brands/${encodeURIComponent(brandId)}/commercial-settings`, {
+    method: 'PATCH',
+    body: JSON.stringify(patch),
+  });
+}
+
+export function requestGrowthModuleActivation(
+  brandId: string,
+  payload: { module: string; note?: string }
+): Promise<{ ok: boolean; note: CrmNoteDto }> {
+  return apiRequest(`/api/admin/brands/${encodeURIComponent(brandId)}/growth-request`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function fetchAmazonGrowth(brandId: string): Promise<AmazonGrowthResponse> {
+  return apiRequest(`/api/amazon/growth?brandId=${encodeURIComponent(brandId)}`);
+}
+
+export function validateAmazonVine(payload: {
+  brandRegistryVerified?: boolean;
+  reviewCount: number;
+  hasActiveRetailOffer?: boolean;
+  inStockUnits: number;
+  hasBrowseNode?: boolean;
+  hasImageAndDescription?: boolean;
+  isAdultProduct?: boolean;
+  isDigitalOrSoftware?: boolean;
+  isBulkyFurniture?: boolean;
+  requiresBundleDelivery?: boolean;
+  requiresSeparateCompanionProduct?: boolean;
+  matchesExactPdp?: boolean;
+  isAlcoholBws?: boolean;
+}): Promise<{ ok: boolean; check: { eligible: boolean; blockingReasons: string[] } }> {
+  return apiRequest('/api/amazon/vine/validate', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function nominateAmazonVine(payload: {
+  brandId: string;
+  asin: string;
+  productTitle?: string;
+  reviewCount: number;
+  inStockUnits: number;
+  browseNode?: string;
+  tierRequested: 'free_2_units' | 'mid_10_units' | 'top_30_units';
+  isAdultProduct?: boolean;
+  isDigitalOrSoftware?: boolean;
+  isBulkyFurniture?: boolean;
+  requiresBundleDelivery?: boolean;
+  requiresSeparateCompanionProduct?: boolean;
+  matchesExactPdp?: boolean;
+}): Promise<{ ok: boolean; nomination: VineNominationDto }> {
+  return apiRequest('/api/amazon/vine/nominate', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function enrollAmazonVineManual(
+  nominationId: string,
+  vendorCentralRefId?: string
+): Promise<{ ok: boolean; nomination: VineNominationDto }> {
+  return apiRequest(`/api/amazon/vine/${encodeURIComponent(nominationId)}/enroll`, {
+    method: 'PATCH',
+    body: JSON.stringify({ vendorCentralRefId }),
+  });
+}
+
+export function submitAmazonAPlus(payload: {
+  brandId: string;
+  title: string;
+  targetAsins: string[];
+  headline: string;
+  bodySections: string[];
+  containsSyntheticPeopleAi?: boolean;
+  saveAsDraft?: boolean;
+}): Promise<{
+  ok: boolean;
+  doc: APlusDocumentDto;
+  audit: { passed: boolean; violations: string[]; warnings: string[] };
+}> {
+  return apiRequest('/api/amazon/aplus', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function createAmazonMarketingPackage(payload: {
+  brandId: string;
+  packageType: MarketingPackageDto['packageType'];
+  title: string;
+  fundingModel: MarketingPackageDto['fundingModel'];
+  proposedBudgetGbp: number;
+  coOpCapGbp?: number;
+  vssMTermsAccepted: boolean;
+}): Promise<{ ok: boolean; pkg: MarketingPackageDto }> {
+  return apiRequest('/api/amazon/marketing-packages', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+/* ── FOOTER BADGES & UK COMPLIANCE TRUST STRIP ────────────────────────────── */
+
+export type FooterBadgeCategory = 'partner_logo' | 'uk_compliance';
+
+export type FooterBadgeArtworkVariant =
+  | 'enterprise_nation'
+  | 'btn'
+  | 'sme_climate'
+  | 'race_to_zero'
+  | 'dhl_express'
+  | 'companies_house'
+  | 'hmrc_vat'
+  | 'hmrc_awrs'
+  | 'custom';
+
+export interface FooterBadgeDto {
+  id: string;
+  slug: string;
+  category: FooterBadgeCategory;
+  artworkVariant: FooterBadgeArtworkVariant;
+  title: string;
+  detail: string;
+  subLabel?: string;
+  statusPill?: string;
+  linkUrl?: string;
+  customArtworkUrl?: string;
+  enabled: boolean;
+  sortOrder: number;
+  updatedAt: string;
+}
+
+export const FOOTER_BADGES_UPDATED_EVENT = 'mercenta:footer-badges-updated';
+
+export const DEFAULT_PUBLIC_FOOTER_BADGES: FooterBadgeDto[] = [
+  {
+    id: 'badge-enterprise-nation',
+    slug: 'enterprise-nation',
+    category: 'partner_logo',
+    artworkVariant: 'enterprise_nation',
+    title: 'Enterprise Nation',
+    detail: 'Enterprise Nation Member',
+    subLabel: 'UK Small Business Network',
+    linkUrl: 'https://www.enterprisenation.com/',
+    enabled: true,
+    sortOrder: 1,
+    updatedAt: '2026-11-29T00:00:00Z',
+  },
+  {
+    id: 'badge-btn',
+    slug: 'beverage-trade-network',
+    category: 'partner_logo',
+    artworkVariant: 'btn',
+    title: 'Beverage Trade Network',
+    detail: 'Beverage Trade Network Member',
+    subLabel: 'Global Drinks Distribution',
+    linkUrl: 'https://www.beveragetradenetwork.com/',
+    enabled: true,
+    sortOrder: 2,
+    updatedAt: '2026-11-29T00:00:00Z',
+  },
+  {
+    id: 'badge-sme-climate-hub',
+    slug: 'sme-climate-hub',
+    category: 'partner_logo',
+    artworkVariant: 'sme_climate',
+    title: 'SME Climate Hub',
+    detail: 'SME Climate Hub Committed',
+    subLabel: 'Operational Net-Zero Pledge',
+    linkUrl: 'https://smeclimatehub.org/',
+    enabled: true,
+    sortOrder: 3,
+    updatedAt: '2026-11-29T00:00:00Z',
+  },
+  {
+    id: 'badge-race-to-zero',
+    slug: 'un-race-to-zero',
+    category: 'partner_logo',
+    artworkVariant: 'race_to_zero',
+    title: 'UN Race to Zero',
+    detail: 'UN Race to Zero Partner',
+    subLabel: 'Global Climate Campaign',
+    linkUrl: 'https://racetozero.unfccc.int/',
+    enabled: true,
+    sortOrder: 4,
+    updatedAt: '2026-11-29T00:00:00Z',
+  },
+  {
+    id: 'badge-companies-house',
+    slug: 'companies-house-registered',
+    category: 'uk_compliance',
+    artworkVariant: 'companies_house',
+    title: 'COMPANIES HOUSE REGISTERED',
+    detail: 'Company No. 17457777',
+    subLabel: 'Registered in England & Wales',
+    linkUrl: 'https://find-and-update.company-information.service.gov.uk/company/17457777',
+    enabled: true,
+    sortOrder: 6,
+    updatedAt: '2026-11-29T00:00:00Z',
+  },
+  {
+    id: 'badge-hmrc-vat',
+    slug: 'hmrc-uk-vat-registered',
+    category: 'uk_compliance',
+    artworkVariant: 'hmrc_vat',
+    title: 'HMRC UK VAT REGISTERED',
+    detail: 'VAT No. GB532445309',
+    subLabel: 'United Kingdom VAT Record',
+    enabled: true,
+    sortOrder: 7,
+    updatedAt: '2026-11-29T00:00:00Z',
+  },
+  {
+    id: 'badge-hmrc-awrs',
+    slug: 'hmrc-awrs-compliance',
+    category: 'uk_compliance',
+    artworkVariant: 'hmrc_awrs',
+    title: 'HMRC AWRS COMPLIANCE',
+    detail: 'Alcohol Wholesaler Registration Scheme',
+    statusPill: 'Application Pending / Reserved',
+    enabled: true,
+    sortOrder: 8,
+    updatedAt: '2026-11-29T00:00:00Z',
+  },
+];
+
+function notifyFooterBadgesUpdated(): void {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event(FOOTER_BADGES_UPDATED_EVENT));
+  }
+}
+
+export async function fetchPublicFooterBadges(): Promise<FooterBadgeDto[]> {
+  const res = await fetch('/api/public/footer-badges');
+  if (!res.ok) throw new Error('Unable to load public footer badges.');
+  const json = (await res.json()) as { ok: boolean; badges: FooterBadgeDto[] };
+  return json.badges ?? DEFAULT_PUBLIC_FOOTER_BADGES;
+}
+
+export function fetchAdminFooterBadges(): Promise<{ ok: boolean; badges: FooterBadgeDto[] }> {
+  return apiRequest('/api/admin/footer-badges');
+}
+
+export async function createFooterBadge(payload: {
+  category: FooterBadgeCategory;
+  artworkVariant: FooterBadgeArtworkVariant;
+  title: string;
+  detail: string;
+  subLabel?: string;
+  statusPill?: string;
+  linkUrl?: string;
+  customArtworkUrl?: string;
+  enabled?: boolean;
+}): Promise<{ ok: boolean; badge: FooterBadgeDto; badges: FooterBadgeDto[] }> {
+  const res = await apiRequest<{ ok: boolean; badge: FooterBadgeDto; badges: FooterBadgeDto[] }>(
+    '/api/admin/footer-badges',
+    {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }
+  );
+  notifyFooterBadgesUpdated();
+  return res;
+}
+
+export async function updateFooterBadge(
+  badgeId: string,
+  patch: Partial<{
+    category: FooterBadgeCategory;
+    artworkVariant: FooterBadgeArtworkVariant;
+    title: string;
+    detail: string;
+    subLabel: string | null;
+    statusPill: string | null;
+    linkUrl: string | null;
+    customArtworkUrl: string | null;
+    enabled: boolean;
+  }>
+): Promise<{ ok: boolean; badge: FooterBadgeDto; badges: FooterBadgeDto[] }> {
+  const res = await apiRequest<{ ok: boolean; badge: FooterBadgeDto; badges: FooterBadgeDto[] }>(
+    `/api/admin/footer-badges/${encodeURIComponent(badgeId)}`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify(patch),
+    }
+  );
+  notifyFooterBadgesUpdated();
+  return res;
+}
+
+export async function reorderFooterBadges(
+  orderedIds: string[]
+): Promise<{ ok: boolean; badges: FooterBadgeDto[] }> {
+  const res = await apiRequest<{ ok: boolean; badges: FooterBadgeDto[] }>(
+    '/api/admin/footer-badges/reorder',
+    {
+      method: 'POST',
+      body: JSON.stringify({ orderedIds }),
+    }
+  );
+  notifyFooterBadgesUpdated();
+  return res;
+}
+
+export async function deleteFooterBadge(
+  badgeId: string
+): Promise<{ ok: boolean; removedId: string; badges: FooterBadgeDto[] }> {
+  const res = await apiRequest<{ ok: boolean; removedId: string; badges: FooterBadgeDto[] }>(
+    `/api/admin/footer-badges/${encodeURIComponent(badgeId)}`,
+    {
+      method: 'DELETE',
+    }
+  );
+  notifyFooterBadgesUpdated();
+  return res;
+}
+
+/* ── GLOBAL APPEARANCE & SUPER ADMIN OPENROUTER AI KEYS ─────────────────── */
+
+export type LogoShapeMode = 'rounded' | 'circle';
+
+export type AiFeatureId =
+  | 'discovery'
+  | 'research'
+  | 'compliance'
+  | 'outreach'
+  | 'alert_triage'
+  | 'founder_assistant'
+  | 'campaign_copy'
+  | 'creative_prompt';
+
+export interface OpenRouterModelOptionDto {
+  id: string;
+  label: string;
+  tier: 'free' | 'low_cost' | 'ceiling_flash';
+  pricingSummary: string;
+  note: string;
+}
+
+export interface AiFeaturePublicDto {
+  featureId: AiFeatureId;
+  name: string;
+  workspaceScope: string;
+  whereItRuns: string;
+  recommendedPaidModel: string;
+  recommendedFreeModel: string;
+  rationale: string;
+  selectedModel: string;
+  allowMasterFallback: boolean;
+  hasKey: boolean;
+  apiKeyMasked: string;
+  updatedAt: string;
+  lastVerifiedAt: string | null;
+  lastVerificationOk: boolean | null;
+  lastVerificationMessage: string | null;
+  openRouterLabel?: string | null;
+  isFreeTierKey?: boolean | null;
+}
+
+export interface SuperAdminAiKeysResponse {
+  ok: boolean;
+  maxPaidModel: string;
+  rateLimitNote: string;
+  modelOptions: OpenRouterModelOptionDto[];
+  hasServerMasterFallback: boolean;
+  features: AiFeaturePublicDto[];
+}
+
+export async function fetchAppearanceConfig(): Promise<{ ok: boolean; logoShape: LogoShapeMode }> {
+  const res = await fetch('/api/appearance');
+  if (!res.ok) return { ok: true, logoShape: 'rounded' };
+  return (await res.json()) as { ok: boolean; logoShape: LogoShapeMode };
+}
+
+export function updateAdminAppearanceConfig(logoShape: LogoShapeMode): Promise<{ ok: boolean; logoShape: LogoShapeMode }> {
+  return apiRequest('/api/admin/appearance', {
+    method: 'PATCH',
+    body: JSON.stringify({ logoShape }),
+  });
+}
+
+export function fetchSuperAdminAiKeys(): Promise<SuperAdminAiKeysResponse> {
+  return apiRequest<SuperAdminAiKeysResponse>('/api/super-admin/ai-keys');
+}
+
+export function updateSuperAdminAiKey(
+  featureId: AiFeatureId,
+  payload: {
+    apiKey?: string;
+    clearKey?: boolean;
+    selectedModel?: string;
+    allowMasterFallback?: boolean;
+  }
+): Promise<{ ok: boolean; feature: AiFeaturePublicDto; features: AiFeaturePublicDto[] }> {
+  return apiRequest(`/api/super-admin/ai-keys/${encodeURIComponent(featureId)}`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function testSuperAdminAiKey(
+  featureId: AiFeatureId,
+  apiKey?: string
+): Promise<{
+  ok: boolean;
+  feature?: AiFeaturePublicDto;
+  verification?: { message: string; openRouterLabel?: string | null };
+  error?: string;
+}> {
+  return apiRequest(`/api/super-admin/ai-keys/${encodeURIComponent(featureId)}/test`, {
+    method: 'POST',
+    body: JSON.stringify(apiKey ? { apiKey } : {}),
+  });
+}
+
+export function invokeFeatureAiProxy(payload: {
+  featureId: AiFeatureId;
+  prompt: string;
+  systemPrompt?: string;
+}): Promise<{ ok: boolean; model: string; keySource: string; text: string }> {
+  return apiRequest('/api/ai/proxy', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}

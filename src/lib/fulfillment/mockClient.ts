@@ -24,7 +24,7 @@
  *  - getInventoryLevel returns a deterministic simulated buffer for a SKU;
  *  - unknown receipts/dispatches fail exactly like the real API would.
  */
-import type { DeltaFulfillmentClient, DeltaInboundMilestone, DeltaDispatchMilestone } from './client';
+import type { DeltaFulfillmentClient, DeltaInboundMilestone, DeltaDispatchMilestone } from'./client';
 
 const INBOUND_SEQUENCE: DeltaInboundMilestone[] = [
   'receipt_created',
@@ -105,7 +105,7 @@ export function createMockDeltaFulfillmentClient(): DeltaFulfillmentClient {
     async createInboundReceipt(input) {
       await delay(170);
       receiptCounter += 1;
-      const receiptNumber = `MOCK-DLT-RCPT-${String(receiptCounter).padStart(4, '0')}`;
+      const receiptNumber =`MOCK-DLT-RCPT-${String(receiptCounter).padStart(4,'0')}`;
       receipts.set(receiptNumber, {
         receiptNumber,
         reference: input.reference,
@@ -115,13 +115,13 @@ export function createMockDeltaFulfillmentClient(): DeltaFulfillmentClient {
         holdOngoing: false,
         failNextPoll: false,
       });
-      return { ok: true, receiptNumber, labelState: 'created' };
+      return { ok: true, receiptNumber, labelState:'created' };
     },
 
     async getInboundReceiptStatus(receiptNumber) {
       await delay(130);
       const st = receipts.get(receiptNumber);
-      if (!st) return { ok: false, error: 'Unknown inbound receipt number (mock)' };
+      if (!st) return { ok: false, error:'Unknown inbound receipt number (mock)' };
       if (st.failNextPoll) {
         st.failNextPoll = false;
         return {
@@ -131,34 +131,34 @@ export function createMockDeltaFulfillmentClient(): DeltaFulfillmentClient {
         };
       }
       if (st.polls >= INBOUND_SEQUENCE.length) {
-        return { ok: true, milestone: 'putaway', receivedUnits: st.units };
+        return { ok: true, milestone:'putaway', receivedUnits: st.units };
       }
       st.polls += 1;
       const milestone = INBOUND_SEQUENCE[st.polls - 1];
 
-      if (st.willHold && milestone === 'received_at_3pl' && !st.holdOngoing) {
+      if (st.willHold && milestone ==='received_at_3pl' && !st.holdOngoing) {
         st.holdOngoing = true;
         st.polls -= 1; // stay on this milestone so the NEXT poll is the retry
         return {
           ok: true,
-          milestone: 'received_at_3pl',
+          milestone:'received_at_3pl',
           onHold: true,
-          exceptionReason: 'Inbound receipt held for review (simulated) — over/short count',
+          exceptionReason:'Inbound receipt held for review (simulated) — over/short count',
         };
       }
-      if (st.holdOngoing && milestone === 'received_at_3pl') {
+      if (st.holdOngoing && milestone ==='received_at_3pl') {
         st.holdOngoing = false;
         return {
           ok: true,
-          milestone: 'received_at_3pl',
+          milestone:'received_at_3pl',
           onHold: false,
-          exceptionReason: 'Hold cleared on review (retry recovered)',
+          exceptionReason:'Hold cleared on review (retry recovered)',
         };
       }
       return {
         ok: true,
         milestone,
-        receivedUnits: milestone === 'putaway' ? st.units : undefined,
+        receivedUnits: milestone ==='putaway' ? st.units : undefined,
       };
     },
 
@@ -170,8 +170,8 @@ export function createMockDeltaFulfillmentClient(): DeltaFulfillmentClient {
     async createDispatch(input) {
       await delay(170);
       dispatchCounter += 1;
-      const dispatchNumber = `MOCK-DLT-DSP-${String(dispatchCounter).padStart(4, '0')}`;
-      const trackingNumber = `SIM-DLT-TRK-${String(dispatchCounter).padStart(8, '0')}`;
+      const dispatchNumber =`MOCK-DLT-DSP-${String(dispatchCounter).padStart(4,'0')}`;
+      const trackingNumber =`SIM-DLT-TRK-${String(dispatchCounter).padStart(8,'0')}`;
       dispatches.set(dispatchNumber, {
         dispatchNumber,
         reference: input.reference,
@@ -183,13 +183,13 @@ export function createMockDeltaFulfillmentClient(): DeltaFulfillmentClient {
         exceptionOngoing: false,
         failNextPoll: false,
       });
-      return { ok: true, dispatchNumber, labelState: 'created' };
+      return { ok: true, dispatchNumber, labelState:'created' };
     },
 
     async getDispatchStatus(dispatchNumber) {
       await delay(130);
       const st = dispatches.get(dispatchNumber);
-      if (!st) return { ok: false, error: 'Unknown dispatch number (mock)' };
+      if (!st) return { ok: false, error:'Unknown dispatch number (mock)' };
       if (st.failNextPoll) {
         st.failNextPoll = false;
         return {
@@ -199,29 +199,29 @@ export function createMockDeltaFulfillmentClient(): DeltaFulfillmentClient {
         };
       }
       if (st.polls >= DISPATCH_SEQUENCE.length) {
-        return { ok: true, milestone: 'delivered_to_fc', estimatedDelivery: 'Complete' };
+        return { ok: true, milestone:'delivered_to_fc', estimatedDelivery:'Complete' };
       }
       st.polls += 1;
       const milestone = DISPATCH_SEQUENCE[st.polls - 1];
 
-      if (st.willException && milestone === 'handed_to_carrier' && !st.exceptionOngoing) {
+      if (st.willException && milestone ==='handed_to_carrier' && !st.exceptionOngoing) {
         st.exceptionOngoing = true;
         st.polls -= 1; // stay on this milestone so the NEXT poll is the retry
         return {
           ok: true,
-          milestone: 'handed_to_carrier',
+          milestone:'handed_to_carrier',
           exception: true,
           exceptionReason:
             'Warehouse exception (simulated) — hand-off manifest rejected, awaiting correction',
         };
       }
-      if (st.exceptionOngoing && milestone === 'handed_to_carrier') {
+      if (st.exceptionOngoing && milestone ==='handed_to_carrier') {
         st.exceptionOngoing = false;
         return {
           ok: true,
-          milestone: 'handed_to_carrier',
+          milestone:'handed_to_carrier',
           exception: false,
-          exceptionReason: 'Exception cleared (retry recovered)',
+          exceptionReason:'Exception cleared (retry recovered)',
         };
       }
       return { ok: true, milestone };
@@ -230,11 +230,11 @@ export function createMockDeltaFulfillmentClient(): DeltaFulfillmentClient {
     async getFulfillmentInvoice(dispatchNumber) {
       await delay(120);
       const st = dispatches.get(dispatchNumber);
-      if (!st) return { ok: false, error: 'Unknown dispatch number (mock)' };
+      if (!st) return { ok: false, error:'Unknown dispatch number (mock)' };
       return {
         ok: true,
         fulfilmentCostGbp: mockDeltaFulfillmentCost(st.units),
-        invoiceNumber: `MOCK-DLT-INV-${dispatchNumber.slice(-4)}`,
+        invoiceNumber:`MOCK-DLT-INV-${dispatchNumber.slice(-4)}`,
       };
     },
   };

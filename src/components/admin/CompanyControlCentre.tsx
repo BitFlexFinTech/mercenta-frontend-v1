@@ -61,7 +61,7 @@ import {
 } from '@/data/companyStore';
 import { ExternalLink, RefreshCw, Building2, KeyRound } from 'lucide-react';
 
-const HOOK_EDGE_BASE = '/functions/v1/companies-house';
+const HOOK_EDGE_BASE ='/functions/v1/companies-house';
 
 function SourceBadge({ source }: { source: string | null }) {
   const simulated = source === 'simulated_registrar';
@@ -192,7 +192,7 @@ export function CompanyControlCentre() {
   const filings: ChFiling[] = snapshot.filings;
   const charges: ChCharge[] = snapshot.charges;
   const accountsDue = deriveDueStatus(snapshot.record?.nextAccountsDue ?? null);
-  const actorId = 'super-admin:founder';
+  const actorId ='super-admin:founder';
 
   return (
     <div className="space-y-4" data-testid="company-control-centre">
@@ -239,21 +239,21 @@ export function CompanyControlCentre() {
           </p>
         )}
         <div className="grid gap-2 sm:grid-cols-4 mt-4 text-ds-label">
-          <div className="rounded-ds-md border border-hairline bg-surface-raised px-2.5 py-2">
+          <div className="border border-hairline bg-surface-raised px-2.5 py-2">
             <p className="text-ds-micro text-muted">Company number</p>
             <p className="text-sm font-bold text-strong font-mono">{COMPANY_REGISTRATION.companyNumber}</p>
           </div>
-          <div className="rounded-ds-md border border-hairline bg-surface-raised px-2.5 py-2">
+          <div className="border border-hairline bg-surface-raised px-2.5 py-2">
             <p className="text-ds-micro text-muted">Registrar status</p>
             <p className="text-sm font-bold text-strong">{record?.status ?? COMPANY_REGISTRATION.registrarStatusLabel}</p>
           </div>
-          <div className="rounded-ds-md border border-hairline bg-surface-raised px-2.5 py-2">
+          <div className="border border-hairline bg-surface-raised px-2.5 py-2">
             <p className="text-ds-micro text-muted">Last read</p>
             <p className="text-sm font-bold text-strong">
               {snapshot.readAt ? new Date(snapshot.readAt).toLocaleString() : 'never'}
             </p>
           </div>
-          <div className="rounded-ds-md border border-hairline bg-surface-raised px-2.5 py-2">
+          <div className="border border-hairline bg-surface-raised px-2.5 py-2">
             <p className="text-ds-micro text-muted">Audit entries</p>
             <p className="text-sm font-bold text-strong">{auditCount}</p>
           </div>
@@ -262,27 +262,27 @@ export function CompanyControlCentre() {
 
       <Card className="p-5" title="Company record" subtitle="Every value is labelled with the source that produced it">
         <div className="grid gap-2 sm:grid-cols-2 text-ds-label" data-testid="company-record">
-          <div className="rounded-ds-md border border-hairline bg-surface-raised px-2.5 py-2">
+          <div className="border border-hairline bg-surface-raised px-2.5 py-2">
             <p className="text-ds-micro text-muted">Legal name</p>
             <p className="text-xs text-strong">{COMPANY_REGISTRATION.legalName}</p>
             <p className="text-ds-micro text-faint">founder_supplied</p>
           </div>
-          <div className="rounded-ds-md border border-hairline bg-surface-raised px-2.5 py-2">
+          <div className="border border-hairline bg-surface-raised px-2.5 py-2">
             <p className="text-ds-micro text-muted">Jurisdiction</p>
             <p className="text-xs text-strong">{COMPANY_REGISTRATION.jurisdiction}</p>
             <p className="text-ds-micro text-faint">founder_supplied</p>
           </div>
-          <div className="rounded-ds-md border border-hairline bg-surface-raised px-2.5 py-2">
+          <div className="border border-hairline bg-surface-raised px-2.5 py-2">
             <p className="text-ds-micro text-muted">Incorporation date</p>
             <p className="text-xs text-strong">{record?.incorporationDate ?? 'not read from the register'}</p>
             <SourceBadge source={snapshot.dataSource} />
           </div>
-          <div className="rounded-ds-md border border-hairline bg-surface-raised px-2.5 py-2">
+          <div className="border border-hairline bg-surface-raised px-2.5 py-2">
             <p className="text-ds-micro text-muted">Registered office</p>
             <p className="text-xs text-strong">{record?.registeredOfficeAddress ?? 'not read from the register'}</p>
             <SourceBadge source={snapshot.dataSource} />
           </div>
-          <div className="rounded-ds-md border border-hairline bg-surface-raised px-2.5 py-2 sm:col-span-2">
+          <div className="border border-hairline bg-surface-raised px-2.5 py-2 sm:col-span-2">
             <p className="text-ds-micro text-muted">SIC codes</p>
             <p className="text-xs text-strong font-mono">
               {record ? (record.sicCodes.length ? record.sicCodes.join(', ') : 'none returned') : 'not read from the register'}
@@ -303,9 +303,9 @@ export function CompanyControlCentre() {
           ) : (
             <ul className="space-y-1" data-testid="company-officers">
               {officers.map((o) => (
-                <li key={`${o.name}-${o.appointedOn ?? ''}`} className="text-ds-label text-strong">
+                <li key={`${o.name}-${o.appointedOn ??''}`} className="text-ds-label text-strong">
                   {o.name} · {o.role}
-                  {o.appointedOn ? ` · appointed ${o.appointedOn}` : ''}
+                  {o.appointedOn ?`· appointed ${o.appointedOn}`:''}
                 </li>
               ))}
             </ul>
@@ -367,7 +367,7 @@ export function CompanyControlCentre() {
 
       <Card className="p-5" title="Company compliance deadlines" subtitle="Real day counts from the registrar-read dates">
         <div className="space-y-2" data-testid="company-deadlines">
-          <div className="flex items-center justify-between rounded-ds-md border border-hairline bg-surface-raised px-3 py-2" data-testid="company-deadline">
+          <div className="flex items-center justify-between border border-hairline bg-surface-raised px-3 py-2" data-testid="company-deadline">
             <div>
               <p className="text-xs text-strong">Confirmation statement</p>
               <p className="text-ds-micro text-muted">
@@ -387,7 +387,7 @@ export function CompanyControlCentre() {
               {csDue.state}
             </Badge>
           </div>
-          <div className="flex items-center justify-between rounded-ds-md border border-hairline bg-surface-raised px-3 py-2" data-testid="company-deadline-accounts">
+          <div className="flex items-center justify-between border border-hairline bg-surface-raised px-3 py-2" data-testid="company-deadline-accounts">
             <div>
               <p className="text-xs text-strong">Annual accounts</p>
               <p className="text-ds-micro text-muted">
@@ -409,7 +409,7 @@ export function CompanyControlCentre() {
           </div>
         </div>
         <p className="text-ds-micro text-faint mt-2">
-          Reminder windows: {[90, 60, 30, 7, 0].join(' / ')} days before the due date. Accounts are prepared outside
+          Reminder windows: {[90, 60, 30, 7, 0].join(' /')} days before the due date. Accounts are prepared outside
           Mercenta and filed on the official service.
         </p>
       </Card>
@@ -428,7 +428,7 @@ export function CompanyControlCentre() {
               <li
                 key={step.id}
                 className={cn(
-                  'rounded-full border px-2.5 py-0.5 text-ds-micro',
+                  ' border px-2.5 py-0.5 text-ds-micro',
                   state === 'done'
                     ? 'border-state-success/20 bg-state-success/10 text-state-success'
                     : state === 'current'
@@ -446,14 +446,14 @@ export function CompanyControlCentre() {
         </ol>
         <div className="space-y-1 text-ds-label text-muted">
           <p>
-            Stage: <span className="text-strong">{confirmation.stage}</span> · Due date:{' '}
-            <span className="text-strong">{confirmation.nextDueDate ?? 'not read yet'}</span> · Source:{' '}
+            Stage: <span className="text-strong">{confirmation.stage}</span> · Due date:{''}
+            <span className="text-strong">{confirmation.nextDueDate ?? 'not read yet'}</span> · Source:{''}
             {confirmation.dueDateSource}
           </p>
           <p>
-            Founder approval:{' '}
+            Founder approval:{''}
             <span className="text-strong">
-              {confirmation.founderApprovedAt ? `${confirmation.approvedBy} · ${confirmation.founderApprovedAt}` : 'not given'}
+              {confirmation.founderApprovedAt ?`${confirmation.approvedBy} · ${confirmation.founderApprovedAt}`: 'not given'}
             </span>
           </p>
           {confirmation.recordedReference && (
@@ -573,7 +573,7 @@ export function CompanyControlCentre() {
           {GOVERNMENT_SECRET_KINDS.map((spec) => {
             const rec = getGovernmentSecret(spec.id as GovernmentSecretKind);
             return (
-              <div key={spec.id} className="rounded-ds-md border border-hairline bg-surface-raised px-3 py-2" data-testid={`gov-credential-${spec.id}`}>
+              <div key={spec.id} className="border border-hairline bg-surface-raised px-3 py-2" data-testid={`gov-credential-${spec.id}`}>
                 <div className="flex items-center justify-between gap-2">
                   <div>
                     <p className="text-xs text-strong flex items-center gap-1">
@@ -589,14 +589,14 @@ export function CompanyControlCentre() {
                         : 'bg-tint text-muted border-hairline'
                     )}
                   >
-                    {rec.secretRef ? `stored ${rec.masked}` : 'not stored'}
+                    {rec.secretRef ?`stored ${rec.masked}`: 'not stored'}
                   </Badge>
                 </div>
                 <div className="flex flex-wrap items-end gap-2 mt-2">
                   <Input
                     label={`Enter ${spec.label}`}
                     type="password"
-                    value={secretDraft[spec.id] ?? ''}
+                    value={secretDraft[spec.id] ??''}
                     onChange={(e) => setSecretDraft((d) => ({ ...d, [spec.id]: e.target.value }))}
                     placeholder={spec.enterAt}
                     className="min-w-[220px]"
@@ -608,11 +608,11 @@ export function CompanyControlCentre() {
                     onClick={() => {
                       const res = storeGovernmentSecret({
                         kind: spec.id as GovernmentSecretKind,
-                        value: secretDraft[spec.id] ?? '',
+                        value: secretDraft[spec.id] ??'',
                         actorId,
                       });
-                      setMessage(res.ok ? `${spec.label} stored as ${res.value.masked} (masked reference only).` : res.error);
-                      if (res.ok) setSecretDraft((d) => ({ ...d, [spec.id]: '' }));
+                      setMessage(res.ok ?`${spec.label} stored as ${res.value.masked} (masked reference only).`: res.error);
+                      if (res.ok) setSecretDraft((d) => ({ ...d, [spec.id]:'' }));
                       refresh();
                     }}
                   >
@@ -625,7 +625,7 @@ export function CompanyControlCentre() {
                     disabled={!rec.secretRef}
                     onClick={() => {
                       const res = markGovernmentSecretVerified({ kind: spec.id as GovernmentSecretKind, actorId });
-                      setMessage(res.ok ? `${spec.label} confirmed working.` : res.error);
+                      setMessage(res.ok ?`${spec.label} confirmed working.`: res.error);
                       refresh();
                     }}
                   >
@@ -638,7 +638,7 @@ export function CompanyControlCentre() {
                     disabled={!rec.secretRef}
                     onClick={() => {
                       const res = clearGovernmentSecret({ kind: spec.id as GovernmentSecretKind, actorId });
-                      setMessage(res.ok ? `${spec.label} reference removed.` : res.error);
+                      setMessage(res.ok ?`${spec.label} reference removed.`: res.error);
                       refresh();
                     }}
                   >

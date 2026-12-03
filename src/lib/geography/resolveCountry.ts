@@ -32,12 +32,12 @@ import {
   type CountryContinent,
   type CountryRole,
   type CountryRoleDefinition,
-} from '@/config/countryFramework';
-import { SOURCE_MARKETS } from '@/lib/intelligence/acquisitionStrategy';
+} from'@/config/countryFramework';
+import { SOURCE_MARKETS } from'@/lib/intelligence/acquisitionStrategy';
 
 /** Normalise a country (name-free; ISO alpha-2 only) to its canonical code, or null. */
 function normalizeCode(country: string | null | undefined): string | null {
-  if (typeof country !== 'string') return null;
+  if (typeof country !=='string') return null;
   const trimmed = country.trim();
   return trimmed ? trimmed.toUpperCase() : null;
 }
@@ -91,7 +91,7 @@ export function resolveCountry(country: string | null | undefined): CountryResol
   const origin = SOURCE_MARKETS[code];
   const label = marketplace?.label ?? origin?.label ?? code;
   const continent: CountryContinent =
-    marketplace?.continent ?? (origin?.region as CountryContinent) ?? 'europe';
+    marketplace?.continent ?? (origin?.region as CountryContinent) ??'europe';
   return {
     code,
     label,

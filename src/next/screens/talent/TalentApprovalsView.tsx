@@ -171,7 +171,7 @@ export function TalentApprovalsView({
           type="button"
           disabled={!canMutate || busyId === r.id}
           onClick={() => onPollSubmission(r.id)}
-          className="px-2.5 py-1 rounded border border-zinc-300 bg-white text-[12px] font-medium text-zinc-800 hover:bg-zinc-50 disabled:opacity-40"
+          className="px-2.5 py-1 border border-zinc-300 bg-white text-[12px] font-medium text-zinc-800 hover:bg-zinc-50 disabled:opacity-40"
         >
           {busyId === r.id ? 'Checking…' : 'Poll status'}
         </button>
@@ -213,7 +213,7 @@ export function TalentApprovalsView({
             setSelectedListing(r);
             setEditedCopyDraft(r.editedCopy ?? r.suggestedCopy ?? '');
           }}
-          className="px-2.5 py-1 rounded border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
+          className="px-2.5 py-1 border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
         >
           Review
         </button>
@@ -257,7 +257,7 @@ export function TalentApprovalsView({
             setSelectedCompliance(r);
             setComplianceReason('');
           }}
-          className="px-2.5 py-1 rounded border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
+          className="px-2.5 py-1 border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
         >
           Inspect &amp; Decide
         </button>
@@ -300,7 +300,7 @@ export function TalentApprovalsView({
               type="button"
               disabled={!canMutate || busyId === r.id}
               onClick={() => onApprovePoDraft(r.id, r.brandId, r.draftId)}
-              className="px-2.5 py-1 rounded bg-[#C2410C] text-white text-[12px] font-medium hover:bg-[#9A3412] disabled:opacity-40"
+              className="px-2.5 py-1 bg-[#FF6A00] text-white text-[12px] font-medium hover:bg-[#E55F00] disabled:opacity-40"
             >
               Approve Draft
             </button>
@@ -308,7 +308,7 @@ export function TalentApprovalsView({
           <button
             type="button"
             onClick={onOpenPurchaseOrders}
-            className="px-2.5 py-1 rounded border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
+            className="px-2.5 py-1 border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
           >
             Open PO Queue
           </button>
@@ -427,7 +427,7 @@ export function TalentApprovalsView({
                 rows={4}
                 value={editedCopyDraft}
                 onChange={(e) => setEditedCopyDraft(e.target.value)}
-                className="w-full rounded-md border border-zinc-300 px-3 py-2 text-[13px]"
+                className="w-full border border-zinc-300 px-3 py-2 text-[13px]"
               />
             </div>
 
@@ -439,7 +439,7 @@ export function TalentApprovalsView({
                   onReviewListing(selectedListing.brandId, selectedListing.id, 'approved');
                   setSelectedListing(null);
                 }}
-                className="px-3.5 py-2 rounded-md bg-zinc-950 text-white text-[12px] font-medium disabled:opacity-40"
+                className="px-3.5 py-2 bg-zinc-950 text-white text-[12px] font-medium disabled:opacity-40"
               >
                 Approve
               </button>
@@ -455,7 +455,7 @@ export function TalentApprovalsView({
                   );
                   setSelectedListing(null);
                 }}
-                className="px-3.5 py-2 rounded-md bg-[#C2410C] text-white text-[12px] font-medium disabled:opacity-40"
+                className="px-3.5 py-2 bg-[#FF6A00] text-white text-[12px] font-medium disabled:opacity-40"
               >
                 Save Amended Copy
               </button>
@@ -466,7 +466,7 @@ export function TalentApprovalsView({
                   onReviewListing(selectedListing.brandId, selectedListing.id, 'rejected');
                   setSelectedListing(null);
                 }}
-                className="px-3.5 py-2 rounded-md border border-zinc-300 bg-white text-[12px] font-medium text-red-700 disabled:opacity-40"
+                className="px-3.5 py-2 border border-zinc-300 bg-white text-[12px] font-medium text-red-700 disabled:opacity-40"
               >
                 Reject
               </button>
@@ -504,7 +504,7 @@ export function TalentApprovalsView({
                 value={complianceReason}
                 onChange={(e) => setComplianceReason(e.target.value)}
                 placeholder="Optional approval note or mandatory rejection explanation…"
-                className="w-full rounded-md border border-zinc-300 px-3 py-2 text-[13px]"
+                className="w-full border border-zinc-300 px-3 py-2 text-[13px]"
               />
             </div>
 
@@ -516,7 +516,7 @@ export function TalentApprovalsView({
                   onReviewCompliance(selectedCompliance.id, 'approve', complianceReason);
                   setSelectedCompliance(null);
                 }}
-                className="px-3.5 py-2 rounded-md bg-zinc-950 text-white text-[12px] font-medium disabled:opacity-40"
+                className="px-3.5 py-2 bg-zinc-950 text-white text-[12px] font-medium disabled:opacity-40"
               >
                 Approve Document
               </button>
@@ -527,7 +527,7 @@ export function TalentApprovalsView({
                   onReviewCompliance(selectedCompliance.id, 'reject', complianceReason);
                   setSelectedCompliance(null);
                 }}
-                className="px-3.5 py-2 rounded-md border border-zinc-300 bg-white text-[12px] font-medium text-red-700 disabled:opacity-40"
+                className="px-3.5 py-2 border border-zinc-300 bg-white text-[12px] font-medium text-red-700 disabled:opacity-40"
               >
                 Reject Document
               </button>

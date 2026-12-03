@@ -89,7 +89,7 @@ export function DesignD(props: HomeDesignProps) {
               <article
                 key={card.title}
                 className={`grid grid-cols-1 items-start gap-6 border-t border-hairline pt-8 md:grid-cols-[6rem_minmax(0,1fr)_minmax(0,1.1fr)] md:gap-10 ${
-                  i % 2 === 1 ? 'md:pl-16' : ''
+                  i % 2 === 1 ? 'md:pl-16' :''
                 }`}
               >
                 <span className="font-display text-5xl font-extrabold leading-none tracking-tighter text-[var(--mr-accent)] md:text-6xl">

@@ -84,7 +84,7 @@ export function ComplianceHub() {
     if (!previewDoc || !previewPoId) return;
     confirmCustomsDocument(
       `${previewPoId}:${previewDoc.type}`,
-      tenantId ?? '',
+      tenantId ??'',
       tenantId ?? 'brand',
       `Brand confirmed the auto-generated ${previewDoc.title} for ${previewPoId}`
     );
@@ -103,7 +103,7 @@ export function ComplianceHub() {
           brandName: brand?.profile.businessName ?? po.brandId,
           docs: generateCustomsDocBundle({
             po,
-            brandName: brand?.profile.businessName ?? '',
+            brandName: brand?.profile.businessName ??'',
             products,
           }),
         };
@@ -122,7 +122,7 @@ export function ComplianceHub() {
       {/* Importer of Record — handled by Mercenta, never the brand */}
       <Card title="Importer of Record — handled by Mercenta">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 px-1 pb-1">
-          <div className="bg-state-success/10 border border-state-success/20 rounded-ds-md p-3">
+          <div className="bg-state-success/10 border border-state-success/20 p-3">
             <div className="flex items-center gap-2 mb-1">
               <ShieldCheck className="w-4 h-4 text-state-success" />
               <span className="text-xs font-medium text-strong">UK EORI Number</span>
@@ -132,13 +132,13 @@ export function ComplianceHub() {
               You never need to register.
             </p>
           </div>
-          <div className="bg-state-success/10 border border-state-success/20 rounded-ds-md p-3">
+          <div className="bg-state-success/10 border border-state-success/20 p-3">
             <div className="flex items-center gap-2 mb-1">
               <ShieldCheck className="w-4 h-4 text-state-success" />
               <span className="text-xs font-medium text-strong">UK VAT Registration</span>
             </div>
             <p className="text-ds-label text-muted">
-              Mercenta's VAT number is used on all imports —{' '}
+              Mercenta's VAT number is used on all imports —{''}
               <span className="font-mono">{MERCENTA_VAT}</span>. Auto-applied to every document.
             </p>
           </div>
@@ -151,7 +151,7 @@ export function ComplianceHub() {
           Product Catalog. */}
       <ComplianceUploadCard
         brandId={tenantId}
-        brandName={brandProfile?.businessName ?? ''}
+        brandName={brandProfile?.businessName ??''}
         category={brandProfile?.category as ApprovedCategory | undefined}
       />
 
@@ -174,14 +174,14 @@ export function ComplianceHub() {
         )}
         <div className="space-y-4">
           {!posQuery.isPending && docBundles.map(({ po, brandName, docs }) => (
-            <div key={po.id} className="bg-tint border border-hairline rounded-ds-md p-4">
+            <div key={po.id} className="bg-tint border border-hairline p-4">
               <div className="flex items-center justify-between mb-3">
                 <div>
                   <span className="font-mono text-xs text-accent">{po.poNumber}</span>
                   <span className="text-ds-label text-muted ml-2">{brandName}</span>
                 </div>
                 <Badge className="text-ds-micro bg-state-success/10 text-state-success border-state-success/20 capitalize">
-                  {po.status.replace(/_/g, ' ')}
+                  {po.status.replace(/_/g,'')}
                 </Badge>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
@@ -192,7 +192,7 @@ export function ComplianceHub() {
                       key={doc.type + confirmTick}
                       onClick={() => { setPreviewDoc(doc); setPreviewPoId(po.id); }}
                       className={cn(
-                        'text-left bg-surface border rounded-ds-md p-3 transition-colors group',
+                        'text-left bg-surface border p-3 transition-colors group',
                         confirmed ? 'border-emerald-500/30' : 'border-hairline hover:border-accent/40'
                       )}
                     >
@@ -308,7 +308,7 @@ function ComplianceUploadCard({
     const doc = allDocs.find(function(d) { return d.id === deepLinkDoc; });
     return doc ? doc.type : null;
   }, [deepLinkDoc, allDocs]);
-  useFocusRecordElement(deepLinkDocType ? `[data-record-id="${deepLinkDocType}"]` : null);
+  useFocusRecordElement(deepLinkDocType ?`[data-record-id="${deepLinkDocType}"]`: null);
   const [uploaded, setUploaded] = useState<string | null>(null);
   const [replacementNote, setReplacementNote] = useState<string | null>(null);
   const qc = useQueryClient();
@@ -331,8 +331,8 @@ function ComplianceUploadCard({
       'brand',
       simulated
         ? {
-            fileUrl: `simulated://compliance/${brandId}/${type}`,
-            reference: `SIM-${type.toUpperCase()}-${brandId.replace(/^brand-/, '').toUpperCase()}`,
+            fileUrl:`simulated://compliance/${brandId}/${type}`,
+            reference:`SIM-${type.toUpperCase()}-${brandId.replace(/^brand-/,'').toUpperCase()}`,
             issuer: 'Simulated issuing body (no external provider)',
           }
         : undefined
@@ -359,8 +359,8 @@ function ComplianceUploadCard({
       documentId: doc.id,
       actor: { staffId: 'brand', canMutate: true, tenantId: brandId },
       reason: 'Brand supplied a replacement after the previous version failed verification.',
-      fileUrl: `simulated://compliance/${brandId}/${type}`,
-      reference: `SIM-${type.toUpperCase()}-${brandId.replace(/^brand-/, '').toUpperCase()}-R`,
+      fileUrl:`simulated://compliance/${brandId}/${type}`,
+      reference:`SIM-${type.toUpperCase()}-${brandId.replace(/^brand-/,'').toUpperCase()}-R`,
       issuer: 'Simulated issuing body (no external provider)',
     });
     if (!result.ok) {
@@ -377,8 +377,8 @@ function ComplianceUploadCard({
     if (!doc.expiryDate) return null;
     const days = Math.ceil((new Date(doc.expiryDate).getTime() - Date.now()) / (24 * 60 * 60 * 1000));
     if (doc.status === 'expired' || days < 0) return { label: 'Expired', color: 'bg-state-danger/10 text-state-danger' };
-    if (days <= 30) return { label: 'Expires in ' + days + 'd', color: 'bg-state-warning/10 text-state-warning' };
-    if (days <= 60) return { label: 'Expires in ' + days + 'd', color: 'bg-state-info/10 text-state-info' };
+    if (days <= 30) return { label: 'Expires in' + days +'d', color: 'bg-state-warning/10 text-state-warning' };
+    if (days <= 60) return { label: 'Expires in' + days +'d', color: 'bg-state-info/10 text-state-info' };
     return null;
   }
 
@@ -393,9 +393,9 @@ function ComplianceUploadCard({
   return (
     <Card title="Compliance Documents" subtitle="Upload required documents to clear the compliance gate">
       <div className="space-y-3 p-1">
-        <div className={cn('rounded-ds-md p-3 text-xs flex items-center gap-2', gate.cleared ? 'bg-state-success/10 text-state-success border border-state-success/20' : 'bg-state-warning/10 text-state-warning border border-state-warning/20')}>
+        <div className={cn(' p-3 text-xs flex items-center gap-2', gate.cleared ? 'bg-state-success/10 text-state-success border border-state-success/20' : 'bg-state-warning/10 text-state-warning border border-state-warning/20')}>
           {gate.cleared ? <CheckCircle2 className="w-4 h-4 flex-shrink-0" /> : <AlertTriangle className="w-4 h-4 flex-shrink-0" />}
-          {gate.cleared ? 'Compliance gate cleared - all required documents approved.' : 'Compliance gate not yet cleared - ' + (gate.missing.length + gate.blocking.length) + ' item(s) remain.'}
+          {gate.cleared ? 'Compliance gate cleared - all required documents approved.' : 'Compliance gate not yet cleared -' + (gate.missing.length + gate.blocking.length) +' item(s) remain.'}
         </div>
         <div className="divide-y divide-hairline-06">
           {requiredTypes.map(function(type) {
@@ -410,7 +410,7 @@ function ComplianceUploadCard({
               <div key={type} data-record-id={type} className="flex items-center justify-between py-2.5 gap-3">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="text-xs text-strong capitalize truncate">{type.replace(/_/g, ' ')}</span>
+                    <span className="text-xs text-strong capitalize truncate">{type.replace(/_/g,'')}</span>
                     {row && row.scope === 'conditional' && (
                       <Badge className="text-ds-micro bg-tint text-muted border-hairline">conditional</Badge>
                     )}
@@ -425,7 +425,7 @@ function ComplianceUploadCard({
                   )}
                   {verification && (
                     <p className="text-ds-micro text-faint mt-0.5 truncate">
-                      {`${verification.simulated ? 'Simulated verification' : verification.external ? 'External verification' : 'Automated verification'} — ${verification.result} (${verification.providerId}${verification.simulated ? ', simulated' : ''})`}
+                      {`${verification.simulated ? 'Simulated verification' : verification.external ? 'External verification' : 'Automated verification'} — ${verification.result} (${verification.providerId}${verification.simulated ? ', simulated' :''})`}
                     </p>
                   )}
                 </div>
@@ -454,7 +454,7 @@ function ComplianceUploadCard({
         </div>
         {uploaded && <p className="text-ds-micro text-state-success">Document uploaded and marked for review.</p>}
         {replacementNote && <p className="text-ds-micro text-state-danger">{replacementNote}</p>}
-        <p className="text-ds-micro text-faint">Required: {requiredTypes.map((t) => CATEGORY_DOC_LABELS[t] ?? t.replace(/_/g, ' ')).join(', ')}. A signed distribution agreement is also required.</p>
+        <p className="text-ds-micro text-faint">Required: {requiredTypes.map((t) => CATEGORY_DOC_LABELS[t] ?? t.replace(/_/g,'')).join(',')}. A signed distribution agreement is also required.</p>
       </div>
     </Card>
   );

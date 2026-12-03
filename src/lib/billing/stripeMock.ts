@@ -14,7 +14,7 @@
  *  - cancelling an unknown id fails with a realistic error.
  */
 
-import type { PlanTier, SubscriptionResult } from './stripe';
+import type { PlanTier, SubscriptionResult } from'./stripe';
 
 export interface MockSubscriptionState {
   id: string;
@@ -47,7 +47,7 @@ export function createMockStripeClient(_edgeFunctionBase?: string) {
     ): Promise<SubscriptionResult> {
       await delay(200);
       counter += 1;
-      const id = `mock:sub-${String(counter).padStart(5, '0')}`;
+      const id =`mock:sub-${String(counter).padStart(5,'0')}`;
       subscriptions.set(id, {
         id,
         brandId,
@@ -62,10 +62,10 @@ export function createMockStripeClient(_edgeFunctionBase?: string) {
       await delay(150);
       const sub = subscriptions.get(stripeSubscriptionId);
       if (!sub) {
-        return { ok: false, error: `No such subscription: ${stripeSubscriptionId}` };
+        return { ok: false, error:`No such subscription: ${stripeSubscriptionId}`};
       }
       if (sub.cancelled) {
-        return { ok: false, error: 'Subscription already cancelled' };
+        return { ok: false, error:'Subscription already cancelled' };
       }
       sub.cancelled = true;
       return { ok: true };
@@ -77,10 +77,10 @@ export function createMockStripeClient(_edgeFunctionBase?: string) {
       await delay(120);
       const sub = subscriptions.get(stripeSubscriptionId);
       if (!sub) {
-        return { ok: false, error: `No such subscription: ${stripeSubscriptionId}` };
+        return { ok: false, error:`No such subscription: ${stripeSubscriptionId}`};
       }
-      if (sub.cancelled) return { ok: true, status: 'canceled' };
-      return { ok: true, status: sub.willDun ? 'past_due' : 'active' };
+      if (sub.cancelled) return { ok: true, status:'canceled' };
+      return { ok: true, status: sub.willDun ?'past_due' :'active' };
     },
   };
 }

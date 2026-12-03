@@ -185,7 +185,7 @@ export function ChannelOperationsPanel() {
   const deepLinkInvoice = useRecordDeepLink('invoice');
   useFocusRecordElement(
     deepLinkInvoice && invoiceRows.some((i) => i.id === deepLinkInvoice)
-      ? `[data-record-id="${deepLinkInvoice}"]`
+      ?`[data-record-id="${deepLinkInvoice}"]`
       : null
   );
 
@@ -200,7 +200,7 @@ export function ChannelOperationsPanel() {
   function applyReading(reading: ChannelReceivingSyncResult['readings'][number]) {
     const result = applyChannelReceivingReadingToStore(reading, actor);
     const message = result.ok
-      ? `Applied — canonical receiving status ${result.receivingStatus ?? 'recorded'}.`
+      ?`Applied — canonical receiving status ${result.receivingStatus ?? 'recorded'}.`
       : (result.refusal ?? 'The canonical write was refused.');
     setApplyResults((prev) => ({ ...prev, [reading.poId]: message }));
     if (result.ok) setNotice(`Channel reading applied to ${reading.channelPurchaseOrderId}.`);
@@ -219,7 +219,7 @@ export function ChannelOperationsPanel() {
         return;
       }
       setNotice(
-        `Channel receiving read: ${result.readings.length} purchase order(s) reported, ` +
+        `Channel receiving read: ${result.readings.length} purchase order(s) reported,`+
           `${result.unknownPurchaseOrderIds.length} unknown to the channel, ${result.refused.length} refused.`
       );
     } finally {
@@ -237,14 +237,14 @@ export function ChannelOperationsPanel() {
       setRoutingResult((prev) => ({
         ...prev,
         [instructionId]: instructions?.arn
-          ? `ARN ${instructions.arn} — assigned by the channel${
-              instructions.mode === 'mock' ? ' (simulated channel read)' : ''
+          ?`ARN ${instructions.arn} — assigned by the channel${
+              instructions.mode === 'mock' ? ' (simulated channel read)' :''
             }`
           : 'Carrier assignment still pending — the channel has not returned routing instructions yet.',
       }));
       setNotice(
         `Channel routing read for ${poNumber}: ${
-          instructions?.arn ? `ARN ${instructions.arn}` : 'still pending carrier assignment'
+          instructions?.arn ?`ARN ${instructions.arn}`: 'still pending carrier assignment'
         }.`
       );
     } finally {
@@ -279,7 +279,7 @@ export function ChannelOperationsPanel() {
     <Card className="p-4 space-y-4" data-testid="channel-operations">
       <div>
         <h3 className="text-sm font-semibold text-strong">
-          Channel operations{' '}
+          Channel operations{''}
           <Badge className="ml-1 text-ds-micro bg-accent-500/15 text-accent-400 border-accent-500/20">
             Mercenta-side
           </Badge>
@@ -333,19 +333,19 @@ export function ChannelOperationsPanel() {
                 <li
                   key={reading.channelPurchaseOrderId}
                   data-reading={reading.differs ? 'differs' : 'agrees'}
-                  className="rounded-ds-sm border border-hairline bg-surface-raised/60 px-2 py-1 text-ds-label text-strong"
+                  className="border border-hairline bg-surface-raised/60 px-2 py-1 text-ds-label text-strong"
                 >
-                  <span className="font-mono">{reading.channelPurchaseOrderId}</span> · channel:{' '}
-                  {RECEIVING_STATUS_LABELS[reading.channelReceivingStatus]} · Mercenta:{' '}
-                  {RECEIVING_STATUS_LABELS[reading.mercentaReceivingStatus]} ·{' '}
+                  <span className="font-mono">{reading.channelPurchaseOrderId}</span> · channel:{''}
+                  {RECEIVING_STATUS_LABELS[reading.channelReceivingStatus]} · Mercenta:{''}
+                  {RECEIVING_STATUS_LABELS[reading.mercentaReceivingStatus]} ·{''}
                   {reading.lines.reduce((sum, l) => sum + l.receivedQty, 0)} unit(s) received
-                  {reading.differs ? ' · the two views differ' : ''}
+                  {reading.differs ? ' · the two views differ' :''}
                   {/*
                     §BATCH 2k (`AV-011`) — the CONFIRMATION step that was missing: an
                     acknowledgement could silently fail because nothing checked it
                     appeared. The verdict below comes from the channel's OWN read state
                     (already obtained above) and the recorded transmission instant; a
-                    simulated read is labelled, and an unread state is never "confirmed".
+                    simulated read is labelled, and an unread state is never"confirmed".
                   */}
                   {ackVerification[reading.poId] && (
                     <span
@@ -356,7 +356,7 @@ export function ChannelOperationsPanel() {
                           : 'mt-0.5 block text-ds-micro text-muted'
                       }
                     >
-                      Acknowledgement: {ackVerification[reading.poId].stateLabel} —{' '}
+                      Acknowledgement: {ackVerification[reading.poId].stateLabel} —{''}
                       {ackVerification[reading.poId].statement}
                     </span>
                   )}
@@ -376,13 +376,13 @@ export function ChannelOperationsPanel() {
                           : 'mt-0.5 block text-ds-micro text-muted'
                       }
                     >
-                      ASN before receipt: {asnVerdict[reading.poId].stateLabel} —{' '}
+                      ASN before receipt: {asnVerdict[reading.poId].stateLabel} —{''}
                       {asnVerdict[reading.poId].statement}
                     </span>
                   )}
                   {/*
                     §BATCH 2m (`AV-014`) — the CHANNEL PICKUP LEAD TIME, surfaced. The
-                    channel documents that a collect vendor's requestedPickUp must be "a
+                    channel documents that a collect vendor's requestedPickUp must be"a
                     date at least two business days after the current date"; from P6 the
                     date was DERIVED from the owner but never ENFORCED or SHOWN. The
                     verdict below comes from the ONE owner (`collectChain.ts`) using the
@@ -440,7 +440,7 @@ export function ChannelOperationsPanel() {
               <p data-state="channel-receiving-unknown" className="text-ds-label text-muted">
                 The channel does not know {receiving.unknownPurchaseOrderIds.length} of the purchase
                 orders asked about ({receiving.unknownPurchaseOrderIds.slice(0, 4).join(', ')}
-                {receiving.unknownPurchaseOrderIds.length > 4 ? ', …' : ''}) — reported, never read as
+                {receiving.unknownPurchaseOrderIds.length > 4 ? ', …' :''}) — reported, never read as
                 "not received".
               </p>
             )}
@@ -476,14 +476,14 @@ export function ChannelOperationsPanel() {
             {routingRows.map((instruction) => (
               <li
                 key={instruction.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-ds-sm border border-hairline bg-surface-raised/60 px-2 py-1"
+                className="flex flex-wrap items-center justify-between gap-2 border border-hairline bg-surface-raised/60 px-2 py-1"
               >
                 <span className="text-ds-label text-strong">
-                  <span className="font-mono">{instruction.poNumber}</span> ·{' '}
-                  {instruction.outcome?.routingRequest?.channelShipmentRequestId ?? 'no channel reference'}{' '}
-                  ·{' '}
+                  <span className="font-mono">{instruction.poNumber}</span> ·{''}
+                  {instruction.outcome?.routingRequest?.channelShipmentRequestId ?? 'no channel reference'}{''}
+                  ·{''}
                   {instruction.outcome?.routingInstructions?.arn
-                    ? `ARN ${instruction.outcome.routingInstructions.arn}`
+                    ?`ARN ${instruction.outcome.routingInstructions.arn}`
                     : 'no ARN yet'}
                 </span>
                 <Button
@@ -532,7 +532,7 @@ export function ChannelOperationsPanel() {
                 <li
                   key={invoice.id}
                   data-record-id={invoice.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-ds-sm border border-hairline bg-surface-raised/60 px-2 py-1"
+                  className="flex flex-wrap items-center justify-between gap-2 border border-hairline bg-surface-raised/60 px-2 py-1"
                 >
                   <span className="text-ds-label text-strong">
                     <span className="font-mono">{invoice.number}</span> · £
@@ -556,7 +556,7 @@ export function ChannelOperationsPanel() {
                     >
                       {result.refusal ??
                         `${result.submissionId ?? 'submitted'}${
-                          result.simulated ? ' (simulated — no live channel call)' : ''
+                          result.simulated ? ' (simulated — no live channel call)' :''
                         }`}
                     </span>
                   )}
@@ -573,7 +573,7 @@ export function ChannelOperationsPanel() {
           4 · Channel shipment labels — not available in this region
         </p>
         <p data-state="channel-labels-rule" className="text-ds-label text-muted">
-          {labels.available ? labels.reason : `Refused by rule: ${labels.reason}`}
+          {labels.available ? labels.reason :`Refused by rule: ${labels.reason}`}
         </p>
         <p className="text-ds-micro text-faint">
           {CHANNEL_SHIPMENT_LABEL_RULE.label} — {CHANNEL_SHIPMENT_LABEL_RULE.source}

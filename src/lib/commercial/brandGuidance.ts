@@ -10,7 +10,7 @@
  * It exposes ONLY customer-facing information: no internal score, no risk note,
  * no founder-only intelligence and no other tenant's data.
  */
-import type { CommercialReadinessRecord } from '@/types';
+import type { CommercialReadinessRecord } from'@/types';
 import {
   COMMERCIAL_BRAND_CONDITION_GUIDANCE,
   COMMERCIAL_BRAND_ROUTE_GUIDANCE,
@@ -18,7 +18,7 @@ import {
   type CommercialBrandGuidance,
   type CommercialConditionId,
   type CommercialTermFieldId,
-} from '@/config/commercialReadiness';
+} from'@/config/commercialReadiness';
 
 export interface BrandActionField {
   field: CommercialTermFieldId;
@@ -36,9 +36,9 @@ export interface BrandActionField {
 const CONDITION_FIELDS: Record<CommercialConditionId, CommercialTermFieldId[]> = {
   required_terms_present: [],
   terms_are_evaluable: [],
-  economics_supportive: ['expected_uk_retail', 'wholesale_cost'],
+  economics_supportive: ['expected_uk_retail','wholesale_cost'],
   moq_supports_intended_volume: ['moq'],
-  pack_mathematics_valid: ['case_pack', 'master_carton'],
+  pack_mathematics_valid: ['case_pack','master_carton'],
   supply_capacity_supports_demand: ['supply_capacity'],
   lead_time_within_agreed_limit: ['production_lead_time'],
 };
@@ -56,7 +56,7 @@ export function brandActionFields(record: CommercialReadinessRecord): BrandActio
     needs.set(field, set);
   };
 
-  for (const id of record.missingTermFieldIds) add(id, 'required_terms_present');
+  for (const id of record.missingTermFieldIds) add(id,'required_terms_present');
 
   for (const c of record.conditions) {
     const needsAction = !c.met || c.notEvaluatedReason !== null;
@@ -68,7 +68,7 @@ export function brandActionFields(record: CommercialReadinessRecord): BrandActio
 
   // A value recorded on an assumption has to be confirmed, not re-supplied blindly.
   for (const t of record.terms) {
-    if (t.basis === 'assumed' || t.basis === 'unknown') add(t.field, 'terms_are_evaluable');
+    if (t.basis ==='assumed' || t.basis ==='unknown') add(t.field,'terms_are_evaluable');
   }
 
   return [...needs.entries()]
@@ -80,7 +80,7 @@ export function brandActionFields(record: CommercialReadinessRecord): BrandActio
         label: def,
         guidance: COMMERCIAL_BRAND_TERM_GUIDANCE[field],
         becauseOf: [...conditions],
-        confirmExisting: Boolean(current && (current.basis === 'assumed' || current.basis === 'unknown')),
+        confirmExisting: Boolean(current && (current.basis ==='assumed' || current.basis ==='unknown')),
         currentValue: current?.value ?? null,
       };
     })

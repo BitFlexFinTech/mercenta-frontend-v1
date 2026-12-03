@@ -39,17 +39,17 @@ import {
 import { cn } from '@/utils/cn';
 
 /** Where a visitor's acknowledgement is recorded. */
-export const COOKIE_NOTICE_STORAGE_KEY = 'mercenta.cookie-notice';
+export const COOKIE_NOTICE_STORAGE_KEY ='mercenta.cookie-notice';
 
 /** The only recorded value — the notice has exactly one real answer. */
-export const COOKIE_NOTICE_ACKNOWLEDGED = 'acknowledged';
+export const COOKIE_NOTICE_ACKNOWLEDGED ='acknowledged';
 
 /**
  * Raised by any surface (today: the footer's "Cookie settings" control) to bring
  * the notice back. A DOM event rather than shared state keeps the footer and the
  * notice independent — neither has to know the other exists.
  */
-export const COOKIE_SETTINGS_EVENT = 'mercenta:cookie-settings';
+export const COOKIE_SETTINGS_EVENT ='mercenta:cookie-settings';
 
 function readAnswered(): boolean {
   try {
@@ -104,7 +104,7 @@ export function CookieNotice({ onNavigate }: { onNavigate: (page: PublicLinkPage
       aria-live="polite"
       className={cn(
         'fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-surface-raised',
-        'md:inset-x-auto md:right-6 md:bottom-6 md:max-w-md md:rounded-ds-lg md:border md:shadow-ds-overlay'
+        'md:inset-x-auto md:right-6 md:bottom-6 md:max-w-md md:border md:shadow-ds-overlay'
       )}
     >
       <div className="mx-auto max-w-6xl px-6 py-5 md:px-5">
@@ -116,7 +116,7 @@ export function CookieNotice({ onNavigate }: { onNavigate: (page: PublicLinkPage
           <button
             type="button"
             onClick={acknowledge}
-            className="rounded-ds-md bg-palette-indigo px-4 py-2 text-xs font-semibold text-on-palette transition-colors hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="bg-palette-indigo px-4 py-2 text-xs font-semibold text-on-palette transition-colors hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             {PUBLIC_COOKIE_NOTICE.acknowledgeLabel}
           </button>

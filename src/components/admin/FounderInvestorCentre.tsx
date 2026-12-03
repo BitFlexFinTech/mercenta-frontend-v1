@@ -72,7 +72,7 @@ function deckHtml(): string {
         title: 'The problem',
         lines: [
           'Entering the UK is not a shipping decision — it is a corporate one.',
-          'Importer of record, customs, UKCA compliance, channel relationship,',
+          'Importer of record, customs, UKCA compliance, channel relationship, ',
           'carrier accounts, deductions, payouts. Most brands will never build it.',
         ],
       },
@@ -171,7 +171,7 @@ export function FounderInvestorCentre() {
               const opened = openPrintView(briefHtml());
               setNotice(
                 opened
-                  ? `Brief opened for printing — ${DOCUMENT_FORMAT}.`
+                  ?`Brief opened for printing — ${DOCUMENT_FORMAT}.`
                   : 'Popup blocked — allow popups to open the print view.'
               );
             }}
@@ -186,7 +186,7 @@ export function FounderInvestorCentre() {
               const opened = openPrintView(deckHtml());
               setNotice(
                 opened
-                  ? `Deck opened — ${PRESENTATION_FORMAT}.`
+                  ?`Deck opened — ${PRESENTATION_FORMAT}.`
                   : 'Popup blocked — allow popups to open the deck.'
               );
             }}
@@ -209,7 +209,7 @@ export function FounderInvestorCentre() {
               data-testid={`founder-tab-${t.id}`}
               onClick={() => setTab(t.id)}
               className={cn(
-                'rounded-ds-md px-3 py-1.5 text-xs transition-ds',
+                ' px-3 py-1.5 text-xs transition-ds',
                 tab === t.id
                   ? 'bg-tint text-strong'
                   : 'text-muted hover:bg-tint hover:text-strong'
@@ -258,7 +258,7 @@ export function FounderInvestorCentre() {
         <Card title="Difficult questions — practice list">
           <div className="space-y-2" data-testid="founder-questions">
             {FOUNDER_DIFFICULT_QUESTIONS.map((q) => (
-              <div key={q.id} className="border border-hairline rounded-ds-md">
+              <div key={q.id} className="border border-hairline">
                 <button
                   type="button"
                   data-testid={`founder-question-${q.id}`}

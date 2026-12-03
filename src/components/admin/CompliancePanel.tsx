@@ -59,10 +59,10 @@ export function CompliancePanel() {
       setOutcome((prev) => ({
         ...prev,
         [key]: res.safetyReason
-          ? `REFUSED: ${res.safetyReason}`
+          ?`REFUSED: ${res.safetyReason}`
           : res.ok
             ? 'Succeeded — audit + event recorded'
-            : `Failed (retryable): ${res.error ?? 'error'}`,
+            :`Failed (retryable): ${res.error ?? 'error'}`,
       }));
     } finally {
       setBusy(null);
@@ -76,7 +76,7 @@ export function CompliancePanel() {
     <div className="space-y-4">
       <Card className="p-5">
         <div className="flex items-start gap-3">
-          <div className="w-11 h-11 rounded-ds-md bg-brand-500/15 flex items-center justify-center">
+          <div className="w-11 h-11 bg-brand-500/15 flex items-center justify-center">
             <ShieldCheck className="w-6 h-6 text-strong" />
           </div>
           <div className="flex-1">
@@ -85,7 +85,7 @@ export function CompliancePanel() {
               Simulated government-provider workflows: brand company verification at the registrar and
               VAT status/filing with HMRC. Every action runs through the SAME adapter contracts a live
               connection will use — today the deterministic mock bodies execute (no real government
-              endpoint is contacted). Actions are refused unless the provider mode is positively{' '}
+              endpoint is contacted). Actions are refused unless the provider mode is positively{''}
               <span className="text-state-warning">SIMULATION</span>.
             </p>
           </div>
@@ -99,7 +99,7 @@ export function CompliancePanel() {
           </div>
         </div>
         {(!chSafe || !hmrcSafe) && (
-          <div className="mt-3 bg-state-warning/10 border border-state-warning/20 rounded-ds-md p-2.5 text-ds-label text-state-warning">
+          <div className="mt-3 bg-state-warning/10 border border-state-warning/20 p-2.5 text-ds-label text-state-warning">
             One or more compliance providers is not resolved as SIMULATION. Actions for that provider are
             refused at the boundary and by the engine. Open Integrations to set the provider to simulation
             (or connect real credentials there later — no code change).
@@ -151,7 +151,7 @@ export function CompliancePanel() {
                           : 'bg-state-danger/10 text-state-danger border-state-danger/20'
                     )}
                   >
-                    {v ? v.status.replace(/_/g, ' ') : 'unverified'}
+                    {v ? v.status.replace(/_/g,'') : 'unverified'}
                   </Badge>
                 );
               },
@@ -171,7 +171,7 @@ export function CompliancePanel() {
               variant="ghost"
               size="sm"
               className="text-ds-micro"
-              loading={busy === `ch-${b.id}`}
+              loading={busy ===`ch-${b.id}`}
               disabled={!chSafe}
               onClick={() =>
                 void run(`ch-${b.id}`, () =>
@@ -230,7 +230,7 @@ export function CompliancePanel() {
                 const latest = getLatestVatFiling(b.id);
                 return (
                   <span className="text-ds-label">
-                    {latest ? `${latest.status} · ${latest.period}` : 'no filing yet'}
+                    {latest ?`${latest.status} · ${latest.period}`: 'no filing yet'}
                   </span>
                 );
               },
@@ -241,7 +241,7 @@ export function CompliancePanel() {
               variant="ghost"
               size="sm"
               className="text-ds-micro"
-              loading={busy === `hmrc-${b.id}`}
+              loading={busy ===`hmrc-${b.id}`}
               disabled={!hmrcSafe}
               onClick={() =>
                 void run(`hmrc-${b.id}`, async () => {
@@ -275,7 +275,7 @@ export function CompliancePanel() {
                   <Badge className={cn('text-ds-micro border', f.status === 'accepted' ? 'bg-state-success/10 text-state-success border-state-success/20' : 'bg-state-warning/10 text-state-warning border-state-warning/20')}>
                     {f.status}
                   </Badge>
-                  <span className="text-faint truncate">{f.period} · {f.submissionId ?? (f.rejectionReason ?? '')}</span>
+                  <span className="text-faint truncate">{f.period} · {f.submissionId ?? (f.rejectionReason ??'')}</span>
                 </div>
               ))
             )}
@@ -291,8 +291,8 @@ export function CompliancePanel() {
         </div>
 
         <p className="mt-3 text-ds-micro text-faint leading-relaxed">
-          Safe mock configuration (simulation): Companies House key{' '}
-          <span className="font-mono text-muted">mock:ch-demo-key</span> · HMRC client{' '}
+          Safe mock configuration (simulation): Companies House key{''}
+          <span className="font-mono text-muted">mock:ch-demo-key</span> · HMRC client{''}
           <span className="font-mono text-muted">mock:hmrc-demo-client</span>. Live credentials, when
           entered in Integrations, activate the same workflows with zero code change.
         </p>

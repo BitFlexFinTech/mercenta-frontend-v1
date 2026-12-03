@@ -9,9 +9,8 @@
  *
  * DESIGN RULES OBEYED
  * ------------------
- * - It reuses the existing public marketing visual language (ink surfaces,
- *   parchment/steel text, the saturated palette tokens, PublicNav/PublicFooter).
- *   No new visual language, no redesign of any existing surface.
+ * - It uses the unified square zinc and #FF6A00 design language across light
+ *   and dark modes.
  * - It is PROGRESSIVE: four declared steps, and the result can send the visitor
  *   back to supply only the missing information.
  * - It LABELS simulation. When the research came from the deterministic seam the
@@ -94,9 +93,9 @@ const COUNTRIES = [
 ];
 
 const field =
-  'w-full rounded-ds-md border border-hairline-strong bg-surface px-3 py-2 text-sm text-soft placeholder:text-faint focus:border-palette-indigo focus:outline-none';
-const labelCls = 'mb-1.5 block text-xs font-medium text-muted';
-const hintCls = 'mt-1 text-ds-label text-muted';
+  'w-full border border-hairline-strong bg-surface px-3 py-2 text-sm text-soft placeholder:text-faint focus:border-palette-indigo focus:outline-none';
+const labelCls ='mb-1.5 block text-xs font-medium text-muted';
+const hintCls ='mt-1 text-ds-label text-muted';
 
 function StepRail({ current }: { current: PreAuditStepId }) {
   const index = PRE_AUDIT_STEPS.findIndex((s) => s.id === current);
@@ -106,7 +105,7 @@ function StepRail({ current }: { current: PreAuditStepId }) {
         <li
           key={s.id}
           className={cn(
-            'rounded-full border px-3 py-1 font-mono text-ds-micro uppercase tracking-[0.2em]',
+            ' border px-3 py-1 font-mono text-ds-micro uppercase tracking-[0.2em]',
             i === index
               ? 'border-palette-indigo bg-palette-indigo/10 text-soft'
               : i < index
@@ -242,7 +241,7 @@ export function ExploreUkMarketFit({
           <section className="text-center mb-10">
             {/*
               §B6 — THE SAME CANONICAL EYEBROW THE OTHER FIVE PUBLIC PAGES OPEN
-              WITH, as a `font-mono` paragraph so the live check's one-line
+              WITH, as a`font-mono`paragraph so the live check's one-line
               assertion at 390px measures THIS page's eyebrow (it reads the FIRST
               `main p.font-mono`) instead of an element further down the page.
             */}
@@ -260,13 +259,13 @@ export function ExploreUkMarketFit({
               whether the research was simulated, and the line under it says which
               research source is active.
 
-              §B6 — that line renders `status.publicReason`, NOT `status.reason`.
+              §B6 — that line renders`status.publicReason`, NOT`status.reason`.
               The reason is the OPERATOR's refusal string and names the research
-              vendors (`firecrawl`, `keepa`, `amazon_sp_api`); a public page must
+              vendors (`firecrawl`,`keepa`,`amazon_sp_api`); a public page must
               not publish the vendor list of the services Mercenta buys.
             */}
             <div className="mt-5 flex flex-col items-center gap-2">
-              <span className="inline-flex items-center gap-2 rounded-full border border-hairline-strong bg-tint px-3 py-1 font-mono text-ds-micro uppercase tracking-[0.2em] text-accent sm:text-ds-label sm:tracking-[0.25em]">
+              <span className="inline-flex items-center gap-2 border border-hairline-strong bg-tint px-3 py-1 font-mono text-ds-micro uppercase tracking-[0.2em] text-accent sm:text-ds-label sm:tracking-[0.25em]">
                 <Info className="w-3 h-3" aria-hidden="true" />
                 {status.simulationSafe ? 'Simulated research' : 'Live research'}
               </span>
@@ -283,7 +282,7 @@ export function ExploreUkMarketFit({
 
           {step === 'identity' && (
             <section
-              className="bg-surface border border-hairline rounded-ds-lg p-6 md:p-8"
+              className="bg-surface border border-hairline p-6 md:p-8"
               data-testid={PRE_AUDIT_TESTIDS.step('identity')}
             >
               <h2 className="font-display text-xl font-semibold mb-1">Your brand</h2>
@@ -294,7 +293,7 @@ export function ExploreUkMarketFit({
                   <input
                     id="ukmf-brand"
                     className={field}
-                    value={input.brandName ?? ''}
+                    value={input.brandName ??''}
                     onChange={(e) => set('brandName', e.target.value)}
                     placeholder="Your brand"
                     data-testid="ukmf-brand-name"
@@ -306,7 +305,7 @@ export function ExploreUkMarketFit({
                   <input
                     id="ukmf-website"
                     className={field}
-                    value={input.website ?? ''}
+                    value={input.website ??''}
                     onChange={(e) => set('website', e.target.value)}
                     placeholder="https://example.com"
                     data-testid="ukmf-website"
@@ -319,7 +318,7 @@ export function ExploreUkMarketFit({
                   <select
                     id="ukmf-country"
                     className={field}
-                    value={input.country ?? ''}
+                    value={input.country ??''}
                     onChange={(e) => set('country', e.target.value)}
                     data-testid="ukmf-country"
                   >
@@ -335,7 +334,7 @@ export function ExploreUkMarketFit({
                   <select
                     id="ukmf-category"
                     className={field}
-                    value={input.category ?? ''}
+                    value={input.category ??''}
                     onChange={(e) => set('category', e.target.value)}
                     data-testid="ukmf-category"
                   >
@@ -356,7 +355,7 @@ export function ExploreUkMarketFit({
                 <button
                   type="button"
                   onClick={submitIdentity}
-                  className="inline-flex items-center gap-2 rounded-ds-md bg-palette-indigo px-6 py-3 font-semibold text-on-palette transition-colors hover:opacity-90"
+                  className="inline-flex items-center gap-2 bg-palette-indigo px-6 py-3 font-semibold text-on-palette transition-colors hover:opacity-90"
                   data-testid={PRE_AUDIT_TESTIDS.next}
                 >
                   Continue
@@ -376,7 +375,7 @@ export function ExploreUkMarketFit({
 
           {step === 'products' && (
             <section
-              className="bg-surface border border-hairline rounded-ds-lg p-6 md:p-8"
+              className="bg-surface border border-hairline p-6 md:p-8"
               data-testid={PRE_AUDIT_TESTIDS.step('products')}
             >
               <h2 className="font-display text-xl font-semibold mb-1">Your products</h2>
@@ -387,7 +386,7 @@ export function ExploreUkMarketFit({
                   <input
                     id="ukmf-product"
                     className={field}
-                    value={input.productName ?? ''}
+                    value={input.productName ??''}
                     onChange={(e) => set('productName', e.target.value)}
                     placeholder="Optional"
                     data-testid="ukmf-product-name"
@@ -403,7 +402,7 @@ export function ExploreUkMarketFit({
                       set(
                         'productIdentifiers',
                         e.target.value
-                          .split(',')
+                          .split(', ')
                           .map((v) => v.trim())
                           .filter(Boolean)
                       )
@@ -417,7 +416,7 @@ export function ExploreUkMarketFit({
                   <input
                     id="ukmf-origin"
                     className={field}
-                    value={input.origin ?? ''}
+                    value={input.origin ??''}
                     onChange={(e) => set('origin', e.target.value)}
                     placeholder="Optional"
                     data-testid="ukmf-origin"
@@ -430,7 +429,7 @@ export function ExploreUkMarketFit({
                     type="number"
                     min={0}
                     className={field}
-                    value={input.leadTimeDays ?? ''}
+                    value={input.leadTimeDays ??''}
                     onChange={(e) => set('leadTimeDays', e.target.value ? Number(e.target.value) : undefined)}
                     placeholder="Optional"
                     data-testid="ukmf-lead-time"
@@ -443,7 +442,7 @@ export function ExploreUkMarketFit({
                     type="number"
                     min={0}
                     className={field}
-                    value={input.moq ?? ''}
+                    value={input.moq ??''}
                     onChange={(e) => set('moq', e.target.value ? Number(e.target.value) : undefined)}
                     placeholder="Optional"
                     data-testid="ukmf-moq"
@@ -456,7 +455,7 @@ export function ExploreUkMarketFit({
                     type="number"
                     min={0}
                     className={field}
-                    value={input.casePack ?? ''}
+                    value={input.casePack ??''}
                     onChange={(e) => set('casePack', e.target.value ? Number(e.target.value) : undefined)}
                     placeholder="Optional"
                     data-testid="ukmf-case-pack"
@@ -470,7 +469,7 @@ export function ExploreUkMarketFit({
                     min={0}
                     step="0.01"
                     className={field}
-                    value={input.wholesaleCost ?? ''}
+                    value={input.wholesaleCost ??''}
                     onChange={(e) => set('wholesaleCost', e.target.value ? Number(e.target.value) : undefined)}
                     placeholder="Optional"
                     data-testid="ukmf-wholesale-cost"
@@ -484,7 +483,7 @@ export function ExploreUkMarketFit({
                     min={0}
                     step="0.01"
                     className={field}
-                    value={input.retailPrice ?? ''}
+                    value={input.retailPrice ??''}
                     onChange={(e) => set('retailPrice', e.target.value ? Number(e.target.value) : undefined)}
                     placeholder="Optional"
                     data-testid="ukmf-retail-price"
@@ -506,7 +505,7 @@ export function ExploreUkMarketFit({
                       set(
                         'knownDocumentation',
                         e.target.value
-                          .split(',')
+                          .split(', ')
                           .map((v) => v.trim())
                           .filter(Boolean)
                       )
@@ -520,7 +519,7 @@ export function ExploreUkMarketFit({
                   <input
                     id="ukmf-contact-name"
                     className={field}
-                    value={input.contactName ?? ''}
+                    value={input.contactName ??''}
                     onChange={(e) => set('contactName', e.target.value)}
                     placeholder="Only needed if you want a review"
                     data-testid="ukmf-contact-name"
@@ -532,7 +531,7 @@ export function ExploreUkMarketFit({
                     id="ukmf-contact-email"
                     type="email"
                     className={field}
-                    value={input.contactEmail ?? ''}
+                    value={input.contactEmail ??''}
                     onChange={(e) => set('contactEmail', e.target.value)}
                     placeholder="Only needed if you want a review"
                     data-testid="ukmf-contact-email"
@@ -543,7 +542,7 @@ export function ExploreUkMarketFit({
                 <button
                   type="button"
                   onClick={() => setStep('identity')}
-                  className="inline-flex items-center gap-2 border border-hairline-strong hover:border-accent/60 text-soft px-5 py-3 rounded-ds-md transition-colors text-sm"
+                  className="inline-flex items-center gap-2 border border-hairline-strong hover:border-accent/60 text-soft px-5 py-3 transition-colors text-sm"
                   data-testid={PRE_AUDIT_TESTIDS.back}
                 >
                   <ArrowLeft className="w-4 h-4" aria-hidden="true" />
@@ -553,7 +552,7 @@ export function ExploreUkMarketFit({
                   type="button"
                   onClick={() => void runAssessment()}
                   disabled={busy}
-                  className="inline-flex items-center gap-2 rounded-ds-md bg-palette-indigo px-6 py-3 font-semibold text-on-palette transition-colors hover:opacity-90 disabled:opacity-50"
+                  className="inline-flex items-center gap-2 bg-palette-indigo px-6 py-3 font-semibold text-on-palette transition-colors hover:opacity-90 disabled:opacity-50"
                   data-testid={PRE_AUDIT_TESTIDS.submit}
                 >
                   {busy ? (
@@ -579,22 +578,22 @@ export function ExploreUkMarketFit({
           {step === 'result' && snapshot && (
             <section data-testid={PRE_AUDIT_TESTIDS.step('result')}>
               <div
-                className="bg-surface border border-hairline rounded-ds-lg p-6 md:p-8"
+                className="bg-surface border border-hairline p-6 md:p-8"
                 data-testid={PRE_AUDIT_TESTIDS.result}
               >
                 <div className="flex flex-wrap items-center gap-3 mb-4">
                   <span
-                    className="rounded-full border border-hairline-strong bg-tint px-3 py-1 font-mono text-ds-micro uppercase tracking-[0.2em]"
+                    className="border border-hairline-strong bg-tint px-3 py-1 font-mono text-ds-micro uppercase tracking-[0.2em]"
                     data-testid={PRE_AUDIT_TESTIDS.qualification}
                   >
                     {snapshot.qualificationLabel}
                   </span>
-                  <span className="rounded-full border border-hairline-strong px-3 py-1 font-mono text-ds-micro uppercase tracking-[0.2em] text-muted">
+                  <span className="border border-hairline-strong px-3 py-1 font-mono text-ds-micro uppercase tracking-[0.2em] text-muted">
                     UK presence {snapshot.presenceLabel}
                   </span>
                   {snapshot.simulationLabel && (
                     <span
-                      className="inline-flex items-center gap-1.5 rounded-full border border-stamp/60 px-3 py-1 font-mono text-ds-micro uppercase tracking-[0.2em] text-stamp"
+                      className="inline-flex items-center gap-1.5 border border-[#FF6A00]/60 px-3 py-1 font-mono text-ds-micro uppercase tracking-[0.2em] text-[#FF6A00]"
                       data-testid={PRE_AUDIT_TESTIDS.simulationBadge}
                     >
                       <AlertTriangle className="w-3 h-3" aria-hidden="true" />
@@ -611,7 +610,7 @@ export function ExploreUkMarketFit({
                   {snapshot.indicators.map((ind) => (
                     <div
                       key={ind.id}
-                      className="rounded-ds-lg border-t-[3px] border border-hairline bg-surface-raised p-5"
+                      className="border-t-[3px] border border-hairline bg-surface-raised p-5"
                       style={{
                         borderTopColor:
                           ind.state === 'favourable'
@@ -639,7 +638,7 @@ export function ExploreUkMarketFit({
                       <p className="mt-2 text-xs leading-relaxed text-muted">{ind.rationale}</p>
                       <p className="mt-3 text-ds-micro text-faint">
                         basis: {ind.basis} · confidence: {ind.confidence}
-                        {ind.regulatory ? ' · regulatory, not commercial' : ''}
+                        {ind.regulatory ? ' · regulatory, not commercial' :''}
                       </p>
                     </div>
                   ))}
@@ -656,7 +655,7 @@ export function ExploreUkMarketFit({
                 {snapshot.sections.map((s) => (
                   <div
                     key={s.id}
-                    className="bg-surface border border-hairline rounded-ds-lg p-6"
+                    className="bg-surface border border-hairline p-6"
                     data-testid={PRE_AUDIT_TESTIDS.snapshotSection(s.id)}
                   >
                     <h3 className="font-display text-base font-semibold mb-3">{s.title}</h3>
@@ -679,7 +678,7 @@ export function ExploreUkMarketFit({
 
               {snapshot.openQuestions.length > 0 && (
                 <div
-                  className="mt-6 bg-surface border border-hairline rounded-ds-lg p-6"
+                  className="mt-6 bg-surface border border-hairline p-6"
                   data-testid={PRE_AUDIT_TESTIDS.openQuestions}
                 >
                   <h3 className="font-display text-base font-semibold mb-3">What is still open</h3>
@@ -703,7 +702,7 @@ export function ExploreUkMarketFit({
 
               {snapshot.educationalGaps.length > 0 && (
                 <div
-                  className="mt-6 bg-surface border border-hairline rounded-ds-lg p-6"
+                  className="mt-6 bg-surface border border-hairline p-6"
                   data-testid={PRE_AUDIT_TESTIDS.gap}
                 >
                   <h3 className="font-display text-base font-semibold mb-2">
@@ -717,7 +716,7 @@ export function ExploreUkMarketFit({
                     {snapshot.educationalGaps.map((g) => (
                       <span
                         key={g.id}
-                        className="rounded-full border border-hairline-strong px-3 py-1 text-ds-micro text-muted"
+                        className="border border-hairline-strong px-3 py-1 text-ds-micro text-muted"
                       >
                         {g.label} · stage {g.academyStage}
                       </span>
@@ -727,10 +726,10 @@ export function ExploreUkMarketFit({
               )}
 
 
-              <div className="mt-6 bg-surface border border-hairline rounded-ds-lg p-6">
+              <div className="mt-6 bg-surface border border-hairline p-6">
                 <h3 className="font-display text-base font-semibold mb-2">Recommended next step</h3>
                 <p className="text-xs leading-relaxed text-muted">
-                  {snapshot.recommendedNextStep.replace(/^Recommended next step:\s*/, '')}
+                  {snapshot.recommendedNextStep.replace(/^Recommended next step:\s*/,'')}
                 </p>
 
                 {reviewRequested ? (
@@ -758,7 +757,7 @@ export function ExploreUkMarketFit({
                     <button
                       type="button"
                       onClick={submitReview}
-                      className="inline-flex items-center gap-2 rounded-ds-md border border-hairline-strong hover:border-accent/60 px-5 py-2.5 text-sm text-soft transition-colors"
+                      className="inline-flex items-center gap-2 border border-hairline-strong hover:border-accent/60 px-5 py-2.5 text-sm text-soft transition-colors"
                       data-testid={PRE_AUDIT_TESTIDS.requestReview}
                     >
                       Ask Mercenta to review this
@@ -767,7 +766,7 @@ export function ExploreUkMarketFit({
                 )}
               </div>
 
-              <div className="mt-6 bg-surface border border-hairline rounded-ds-lg p-6">
+              <div className="mt-6 bg-surface border border-hairline p-6">
                 <p className="text-ds-label leading-relaxed text-muted">{snapshot.disclaimer}</p>
                 {snapshot.couldNotEstablish.length > 0 && (
                   <ul className="mt-3 space-y-1">
@@ -799,7 +798,7 @@ export function ExploreUkMarketFit({
           )}
 
           {step === 'result' && !snapshot && (
-            <section className="bg-surface border border-hairline rounded-ds-lg p-6">
+            <section className="bg-surface border border-hairline p-6">
               <p className="text-sm text-muted">
                 No result is available for this assessment. Nothing has been claimed.
               </p>

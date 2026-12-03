@@ -10,7 +10,7 @@
  *
  * Zero imports beyond types; zero side effects.
  */
-import type { ProductCompleteness } from '@/types';
+import type { ProductCompleteness } from'@/types';
 
 /**
  * The submission prerequisites, in form order.
@@ -32,13 +32,13 @@ export type RequiredSubmissionField = (typeof REQUIRED_SUBMISSION_FIELDS)[number
 
 /** Human labels for the prerequisite fields (single source for UI copy). */
 export const REQUIRED_SUBMISSION_FIELD_LABELS: Record<RequiredSubmissionField, string> = {
-  commodityCode: 'UK Trade Tariff / Commodity Code',
-  vatStatus: 'VAT Status',
-  hazmat: 'Hazardous materials declaration',
-  length: 'Length',
-  width: 'Width',
-  height: 'Height',
-  weight: 'Weight',
+  commodityCode:'UK Trade Tariff / Commodity Code',
+  vatStatus:'VAT Status',
+  hazmat:'Hazardous materials declaration',
+  length:'Length',
+  width:'Width',
+  height:'Height',
+  weight:'Weight',
 };
 
 /**
@@ -47,7 +47,7 @@ export const REQUIRED_SUBMISSION_FIELD_LABELS: Record<RequiredSubmissionField, s
  * `false` and `0` are supplied values (a 0 dimension is still a declared value).
  */
 function isSupplied(value: unknown): boolean {
-  return value !== undefined && value !== null && value !== '';
+  return value !== undefined && value !== null && value !=='';
 }
 
 /** The prerequisite fields still missing on a product payload. */

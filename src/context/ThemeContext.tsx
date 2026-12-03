@@ -9,22 +9,22 @@
  * Themes never change business logic, data, permissions, routes, tenant
  * isolation or API behaviour — they alter visual expression only.
  */
-import { createContext, useContext, useLayoutEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useLayoutEffect, useState, type ReactNode } from'react';
 import {
   DEFAULT_THEME,
   THEMES,
   isDarkTheme,
   isThemeId,
   type ThemeId,
-} from '@/config/themes';
+} from'@/config/themes';
 
-const STORAGE_KEY = 'mercenta.theme';
+const STORAGE_KEY ='mercenta.theme';
 
 interface ThemeContextValue {
   theme: ThemeId;
   setTheme: (id: ThemeId) => void;
   /** light | dark — drives `data-shell-theme` so the remap layer activates. */
-  shellMode: 'light' | 'dark';
+  shellMode:'light' |'dark';
   isDark: boolean;
 }
 
@@ -43,6 +43,11 @@ function readStoredTheme(): ThemeId {
 function applyTheme(id: ThemeId) {
   const root = document.documentElement;
   root.dataset.mercentaTheme = id;
+  if (isDarkTheme(id)) {
+    root.classList.add('dark');
+  } else {
+    root.classList.remove('dark');
+  }
   const vars = THEMES[id].vars;
   for (const [name, value] of Object.entries(vars)) {
     root.style.setProperty(name, value);
@@ -53,7 +58,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<ThemeId>(readStoredTheme);
 
   // useLayoutEffect → the theme is applied before the first paint, so a
-  // returning visitor's saved theme never flashes the light default.
+  // returning visitor's saved theme never flashes the wrong appearance.
   useLayoutEffect(() => {
     applyTheme(theme);
   }, [theme]);
@@ -71,7 +76,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const value: ThemeContextValue = {
     theme,
     setTheme,
-    shellMode: isDark ? 'dark' : 'light',
+    shellMode: isDark ?'dark' :'light',
     isDark,
   };
 
@@ -103,5 +108,5 @@ export function useOptionalTheme(): ThemeContextValue | null {
 }
 
 /** Re-exported so consumers never import themes.ts for the active theme. */
-export { THEMES, DEFAULT_THEME } from '@/config/themes';
-export type { ThemeId } from '@/config/themes';
+export { THEMES, DEFAULT_THEME } from'@/config/themes';
+export type { ThemeId } from'@/config/themes';

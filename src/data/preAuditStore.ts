@@ -33,20 +33,20 @@
  * platform audit registry (`demoAuditLog`) and emits a canonical platform event
  * through the EXISTING event feed. No second event system.
  */
-import type { PreAuditAssessment, PreAuditInput, PreAuditOwner } from '@/types';
-import { demoAuditLog } from './demoStore';
+import type { PreAuditAssessment, PreAuditInput, PreAuditOwner } from'@/types';
+import { demoAuditLog } from'./demoStore';
 import {
   MERCENTA_OPS_TENANT,
   createPersistenceMirror,
   getDomainRepository,
   type PersistenceStatus,
   type TenantScope,
-} from './domainRepository';
-import { emitEvent } from '@/lib/events/eventFeed';
-import { demoToday } from '@/lib/work/workStore';
-import type { UkMarketFitAssessmentResult } from '@/lib/preaudit/ukMarketFitEngine';
-import { EXPLORE_UK_MARKET_FIT_CTA } from '@/config/ukMarketFit';
-import { notifyCanonicalStoreChange } from '@/lib/domain/canonicalSignal';
+} from'./domainRepository';
+import { emitEvent } from'@/lib/events/eventFeed';
+import { demoToday } from'@/lib/work/workStore';
+import type { UkMarketFitAssessmentResult } from'@/lib/preaudit/ukMarketFitEngine';
+import { EXPLORE_UK_MARKET_FIT_CTA } from'@/config/ukMarketFit';
+import { notifyCanonicalStoreChange } from'@/lib/domain/canonicalSignal';
 
 /**
  * The demo public session id. A real deployment would use a server-issued
@@ -54,13 +54,13 @@ import { notifyCanonicalStoreChange } from '@/lib/domain/canonicalSignal';
  * declared demo session and the store's scoping is exercised directly by the
  * validator with distinct session ids.
  */
-export const PRE_AUDIT_DEMO_PUBLIC_SESSION = 'public-session-demo';
+export const PRE_AUDIT_DEMO_PUBLIC_SESSION ='public-session-demo';
 
 /** The scope a reader is asking from — the input to the ONE visibility rule. */
 export type PreAuditScope =
-  | { kind: 'public_session'; sessionId: string }
-  | { kind: 'ops' }
-  | { kind: 'brand'; tenantId: string };
+  | { kind:'public_session'; sessionId: string }
+  | { kind:'ops' }
+  | { kind:'brand'; tenantId: string };
 
 let assessments: PreAuditAssessment[] = [];
 /** Per-brand run counter — deterministic ids, never time- or random-derived. */
@@ -96,17 +96,17 @@ function notify(): void {
 
 /** The owning tenant id for the persistence port (public → the ops tenant). */
 export function tenantIdFor(owner: PreAuditOwner): string {
-  return owner.kind === 'public_session' ? MERCENTA_OPS_TENANT : owner.tenantId;
+  return owner.kind ==='public_session' ? MERCENTA_OPS_TENANT : owner.tenantId;
 }
 
 /* ── The ONE visibility rule ─────────────────────────────────────────────── */
 
 export function ownerMatchesScope(owner: PreAuditOwner, scope: PreAuditScope): boolean {
-  if (scope.kind === 'ops') return true;
-  if (scope.kind === 'public_session') {
-    return owner.kind === 'public_session' && owner.sessionId === scope.sessionId;
+  if (scope.kind ==='ops') return true;
+  if (scope.kind ==='public_session') {
+    return owner.kind ==='public_session' && owner.sessionId === scope.sessionId;
   }
-  return owner.kind === 'brand' && owner.tenantId === scope.tenantId;
+  return owner.kind ==='brand' && owner.tenantId === scope.tenantId;
 }
 
 export function assessmentsForScope(scope: PreAuditScope): PreAuditAssessment[] {
@@ -131,11 +131,11 @@ export function getPreAuditAssessmentForBrandKey(brandKey: string): PreAuditAsse
 
 function audit(action: string, assessmentId: string, reason: string, actor: string, brandId?: string): void {
   demoAuditLog.push({
-    id: `audit-${action}-${assessmentId}-${demoAuditLog.length}`,
+    id:`audit-${action}-${assessmentId}-${demoAuditLog.length}`,
     createdAt: demoToday(),
     actorId: actor,
     action,
-    entityType: 'pre_audit',
+    entityType:'pre_audit',
     entityId: assessmentId,
     brandId: brandId ?? assessmentId,
     reason,
@@ -162,47 +162,47 @@ export function recordPreAuditAudit(
  * `assessment_started` and records the audit entry.
  */
 export function startAssessment(owner: PreAuditOwner, input: PreAuditInput): PreAuditAssessment {
-  const brandKey = input.brandName.trim().toLowerCase().replace(/[^a-z0-9]+/g, '') || 'unnamed';
+  const brandKey = input.brandName.trim().toLowerCase().replace(/[^a-z0-9]+/g,'') ||'unnamed';
   runSequence[brandKey] = (runSequence[brandKey] ?? 0) + 1;
-  const id = `preaudit-${brandKey}-${runSequence[brandKey]}`;
+  const id =`preaudit-${brandKey}-${runSequence[brandKey]}`;
   const now = demoToday();
   const record: PreAuditAssessment = {
     id,
     owner,
-    status: 'started',
+    status:'started',
     input,
     brandOpportunity: {
-      id: `brand-opportunity-${brandKey}`,
+      id:`brand-opportunity-${brandKey}`,
       dedupeKey: brandKey,
       brand: input.brandName,
       website: input.website,
       sourceMarket: input.country,
       category: input.category,
-      researchStatus: 'not_started',
-      ukMarketStatus: 'unknown',
+      researchStatus:'not_started',
+      ukMarketStatus:'unknown',
       opportunityEvidence: [],
-      qualification: 'unqualified',
-      nextAction: 'Run the research step.',
-      owner: 'staff:mercenta-ops',
+      qualification:'unqualified',
+      nextAction:'Run the research step.',
+      owner:'staff:mercenta-ops',
       createdAt: now,
       updatedAt: now,
       evidenceRefs: [],
     },
     productOpportunities: [],
     supplyProfile: {
-      id: `supply-profile-${id}`,
+      id:`supply-profile-${id}`,
       assessmentId: id,
       origin: input.origin ?? null,
       shipFrom: input.origin ?? null,
-      productionLeadTimeDays: typeof input.leadTimeDays === 'number' ? input.leadTimeDays : null,
+      productionLeadTimeDays: typeof input.leadTimeDays ==='number' ? input.leadTimeDays : null,
       exportLeadTimeDays: null,
-      freightMode: 'unknown',
+      freightMode:'unknown',
       transitEstimateDays: null,
-      customsRequired: Boolean(input.origin && input.origin.toLowerCase() !== 'united kingdom'),
+      customsRequired: Boolean(input.origin && input.origin.toLowerCase() !=='united kingdom'),
       ukFinalMile: true,
       safetyBufferDays: null,
       planningLeadTimeDays: null,
-      variability: 'unknown',
+      variability:'unknown',
       moq: input.moq ?? null,
       casePack: input.casePack ?? null,
       unknowns: ['Research has not run yet.'],
@@ -218,12 +218,12 @@ export function startAssessment(owner: PreAuditOwner, input: PreAuditInput): Pre
   mirror('preaudit_assessments', id, () =>
     getDomainRepository().persistPreAuditAssessment(record, tenantIdFor(owner))
   );
-  audit('pre_audit_started', id, `${EXPLORE_UK_MARKET_FIT_CTA} started for ${input.brandName}.`, 'visitor:public');
+  audit('pre_audit_started', id,`${EXPLORE_UK_MARKET_FIT_CTA} started for ${input.brandName}.`,'visitor:public');
   emitEvent({
-    type: 'assessment_started',
-    severity: 'informational',
-    title: 'UK Market Fit assessment started',
-    description: `${input.brandName} started a ${EXPLORE_UK_MARKET_FIT_CTA} assessment (${id}).`,
+    type:'assessment_started',
+    severity:'informational',
+    title:'UK Market Fit assessment started',
+    description:`${input.brandName} started a ${EXPLORE_UK_MARKET_FIT_CTA} assessment (${id}).`,
     entityId: id,
     metadata: { assessmentId: id, ownerKind: owner.kind, simulated: true },
   });
@@ -238,7 +238,7 @@ export function attachAssessmentResult(id: string, result: UkMarketFitAssessment
   if (!existing) return null;
   const updated: PreAuditAssessment = {
     ...existing,
-    status: result.researchUnavailableReason ? 'research_unavailable' : 'assessed',
+    status: result.researchUnavailableReason ?'research_unavailable' :'assessed',
     brandOpportunity: result.brandOpportunity,
     productOpportunities: result.productOpportunities,
     supplyProfile: result.supplyProfile,
@@ -257,40 +257,40 @@ export function attachAssessmentResult(id: string, result: UkMarketFitAssessment
     'visitor:public'
   );
   emitEvent({
-    type: 'assessment_completed',
-    severity: 'important',
-    title: 'UK Market Fit assessment completed',
-    description: `${updated.input.brandName}: ${result.snapshot.qualificationLabel}. Presence ${result.snapshot.presenceLabel}.`,
+    type:'assessment_completed',
+    severity:'important',
+    title:'UK Market Fit assessment completed',
+    description:`${updated.input.brandName}: ${result.snapshot.qualificationLabel}. Presence ${result.snapshot.presenceLabel}.`,
     entityId: id,
     metadata: {
       assessmentId: id,
       qualification: result.snapshot.qualification,
-      simulated: result.snapshot.researchMode === 'simulated',
+      simulated: result.snapshot.researchMode ==='simulated',
     },
   });
   emitEvent({
-    type: 'opportunity_created',
-    severity: 'important',
-    title: 'Brand opportunity recorded',
-    description: `${updated.input.brandName} produced a canonical brand opportunity record from the assessment.`,
+    type:'opportunity_created',
+    severity:'important',
+    title:'Brand opportunity recorded',
+    description:`${updated.input.brandName} produced a canonical brand opportunity record from the assessment.`,
     entityId: updated.brandOpportunity.id,
     metadata: { assessmentId: id, brandKey: updated.brandOpportunity.dedupeKey },
   });
-  if (result.snapshot.qualification === 'qualified') {
+  if (result.snapshot.qualification ==='qualified') {
     emitEvent({
-      type: 'opportunity_qualified',
-      severity: 'important',
-      title: 'Opportunity qualified for review',
-      description: `${updated.input.brandName} qualified for a Mercenta review on the available evidence. It is NOT a brand tenant.`,
+      type:'opportunity_qualified',
+      severity:'important',
+      title:'Opportunity qualified for review',
+      description:`${updated.input.brandName} qualified for a Mercenta review on the available evidence. It is NOT a brand tenant.`,
       entityId: id,
       metadata: { assessmentId: id },
     });
   } else {
     emitEvent({
-      type: 'research_required',
-      severity: 'informational',
-      title: 'More information required',
-      description: `${updated.input.brandName} needs the open questions answered before a view can be formed.`,
+      type:'research_required',
+      severity:'informational',
+      title:'More information required',
+      description:`${updated.input.brandName} needs the open questions answered before a view can be formed.`,
       entityId: id,
       metadata: { assessmentId: id, openQuestions: result.snapshot.openQuestions.length },
     });
@@ -346,15 +346,15 @@ export function requestMercentaReview(
   audit(
     'pre_audit_review_requested',
     id,
-    `${updated.input.brandName} asked Mercenta to review the assessment${contact.email ? ` (contact supplied)` : ' (no contact supplied)'}.`,
+    `${updated.input.brandName} asked Mercenta to review the assessment${contact.email ?`(contact supplied)`:' (no contact supplied)'}.`,
     'visitor:public'
   );
-  if (updated.snapshot?.qualification === 'qualified') {
+  if (updated.snapshot?.qualification ==='qualified') {
     emitEvent({
-      type: 'outreach_ready',
-      severity: 'important',
-      title: 'Outreach-ready prospect',
-      description: `${updated.input.brandName} requested a Mercenta review and is outreach-ready. A founder decision is required to feed the canonical acquisition pipeline.`,
+      type:'outreach_ready',
+      severity:'important',
+      title:'Outreach-ready prospect',
+      description:`${updated.input.brandName} requested a Mercenta review and is outreach-ready. A founder decision is required to feed the canonical acquisition pipeline.`,
       entityId: id,
       metadata: { assessmentId: id, hasContact: Boolean(contact.email) },
     });

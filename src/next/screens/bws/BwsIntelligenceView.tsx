@@ -343,7 +343,7 @@ export function BwsIntelligenceView({
                 type="button"
                 disabled={runningDiscovery || !canMutate}
                 onClick={onRunDiscovery}
-                className="px-3.5 py-2 rounded-md bg-[#C2410C] text-white text-[12px] font-medium hover:bg-[#9A3412] disabled:opacity-50"
+                className="px-3.5 py-2 bg-[#FF6A00] text-white text-[12px] font-medium hover:bg-[#E55F00] disabled:opacity-50"
               >
                 {runningDiscovery ? 'Running scan…' : 'Run Intelligence Scan'}
               </button>
@@ -352,7 +352,7 @@ export function BwsIntelligenceView({
               <button
                 type="button"
                 onClick={() => onNavigateSection('campaign-studio')}
-                className="px-3.5 py-2 rounded-md border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
+                className="px-3.5 py-2 border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
               >
                 Open Campaign Studio
               </button>
@@ -438,10 +438,10 @@ export function BwsIntelligenceView({
               >
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {categoryBenchmarks.map((b) => (
-                    <div key={b.category} className="border border-zinc-200 rounded-md p-3.5 space-y-1.5">
+                    <div key={b.category} className="border border-zinc-200 p-3.5 space-y-1.5">
                       <div className="flex items-center justify-between">
                         <span className="font-medium text-zinc-950 text-[14px]">{b.category}</span>
-                        <span className="font-mono text-[12px] text-[#C2410C]">
+                        <span className="font-mono text-[12px] text-[#FF6A00]">
                           SAM share: {b.sharePct}%
                         </span>
                       </div>
@@ -463,13 +463,13 @@ export function BwsIntelligenceView({
                   onChange={(e) => onSearchQueryChange(e.target.value)}
                   placeholder="Filter by brand or category…"
                   aria-label="Filter BWS prospects"
-                  className="px-3 py-1.5 rounded-md border border-zinc-300 bg-white text-[14px] w-full sm:w-72"
+                  className="px-3 py-1.5 border border-zinc-300 bg-white text-[14px] w-full sm:w-72"
                 />
                 <select
                   aria-label="Filter by qualification tier"
                   value={tierFilter}
                   onChange={(e) => onTierFilterChange(e.target.value)}
-                  className="px-3 py-1.5 rounded-md border border-zinc-300 bg-white text-[14px]"
+                  className="px-3 py-1.5 border border-zinc-300 bg-white text-[14px]"
                 >
                   <option value="">All score tiers</option>
                   <option value="tier_1">Tier 1 · Attack Now</option>
@@ -545,7 +545,7 @@ export function BwsIntelligenceView({
                     type="button"
                     disabled={!canMutate}
                     onClick={() => onOutreachAction(selectedProspect.id, 'prepare')}
-                    className="px-3 py-1.5 rounded border border-zinc-300 bg-white text-[12px] font-medium hover:bg-zinc-50 disabled:opacity-40"
+                    className="px-3 py-1.5 border border-zinc-300 bg-white text-[12px] font-medium hover:bg-zinc-50 disabled:opacity-40"
                   >
                     Prepare Outreach
                   </button>
@@ -555,7 +555,7 @@ export function BwsIntelligenceView({
                     type="button"
                     disabled={!canMutate}
                     onClick={() => onOutreachAction(selectedProspect.id, 'approve')}
-                    className="px-3 py-1.5 rounded bg-zinc-900 text-white text-[12px] font-medium disabled:opacity-40"
+                    className="px-3 py-1.5 bg-zinc-900 text-white text-[12px] font-medium disabled:opacity-40"
                   >
                     Approve Draft
                   </button>
@@ -565,7 +565,7 @@ export function BwsIntelligenceView({
                     type="button"
                     disabled={!canMutate}
                     onClick={() => onOutreachAction(selectedProspect.id, 'send')}
-                    className="px-3 py-1.5 rounded bg-[#C2410C] text-white text-[12px] font-medium disabled:opacity-40"
+                    className="px-3 py-1.5 bg-[#FF6A00] text-white text-[12px] font-medium disabled:opacity-40"
                   >
                     Send Outreach
                   </button>
@@ -575,7 +575,7 @@ export function BwsIntelligenceView({
                     type="button"
                     disabled={!canMutate}
                     onClick={() => onOutreachAction(selectedProspect.id, 'simulate_response')}
-                    className="px-3 py-1.5 rounded border border-zinc-300 bg-white text-[12px] font-medium hover:bg-zinc-50 disabled:opacity-40"
+                    className="px-3 py-1.5 border border-zinc-300 bg-white text-[12px] font-medium hover:bg-zinc-50 disabled:opacity-40"
                   >
                     Log Reply (Sim)
                   </button>
@@ -585,7 +585,7 @@ export function BwsIntelligenceView({
                     type="button"
                     disabled={!canMutate}
                     onClick={() => onOutreachAction(selectedProspect.id, 'create_opportunity')}
-                    className="px-3 py-1.5 rounded bg-zinc-900 text-white text-[12px] font-medium disabled:opacity-40"
+                    className="px-3 py-1.5 bg-zinc-900 text-white text-[12px] font-medium disabled:opacity-40"
                   >
                     Promote to Opportunity
                   </button>
@@ -598,7 +598,7 @@ export function BwsIntelligenceView({
                     aria-label="Update opportunity stage"
                     value={stageTarget}
                     onChange={(e) => setStageTarget(e.target.value)}
-                    className="px-2.5 py-1 rounded border border-zinc-300 bg-white text-[12px]"
+                    className="px-2.5 py-1 border border-zinc-300 bg-white text-[12px]"
                   >
                     <option value="qualified">Qualified</option>
                     <option value="meeting_booked">Meeting Booked</option>
@@ -611,7 +611,7 @@ export function BwsIntelligenceView({
                     onClick={() =>
                       onSetOpportunityStage(selectedProspect.opportunityId!, stageTarget)
                     }
-                    className="px-3 py-1 rounded border border-zinc-300 bg-white text-[12px] font-medium hover:bg-zinc-50 disabled:opacity-40"
+                    className="px-3 py-1 border border-zinc-300 bg-white text-[12px] font-medium hover:bg-zinc-50 disabled:opacity-40"
                   >
                     Set Stage
                   </button>
@@ -630,7 +630,7 @@ export function BwsIntelligenceView({
                   {selectedProspect.asins.map((a) => (
                     <div
                       key={a.asin}
-                      className="border border-zinc-200 rounded p-2.5 text-[12px] space-y-1"
+                      className="border border-zinc-200 p-2.5 text-[12px] space-y-1"
                     >
                       <div className="font-medium text-zinc-950">{a.title}</div>
                       <div className="flex flex-wrap gap-x-3 text-zinc-600 font-mono">
@@ -655,7 +655,7 @@ export function BwsIntelligenceView({
                 <p className="text-[12px] text-zinc-500">No third-party UK distributor recorded.</p>
               ) : (
                 selectedProspect.distributors.map((d, i) => (
-                  <div key={`${d.company}-${i}`} className="border border-zinc-200 rounded p-2.5 text-[12px]">
+                  <div key={`${d.company}-${i}`} className="border border-zinc-200 p-2.5 text-[12px]">
                     <div className="font-medium text-zinc-950">
                       {d.company} ({d.territory}) {d.exclusive ? '· Exclusive' : ''}
                     </div>

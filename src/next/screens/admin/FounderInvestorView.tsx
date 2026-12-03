@@ -85,21 +85,21 @@ export function FounderInvestorView({
             <button
               type="button"
               onClick={onDownloadBrief}
-              className="px-3 py-1.5 rounded border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
+              className="px-3 py-1.5 border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
             >
               Download founder brief
             </button>
             <button
               type="button"
               onClick={onDownloadDeck}
-              className="px-3 py-1.5 rounded border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
+              className="px-3 py-1.5 border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
             >
               Download investor deck
             </button>
             <button
               type="button"
               onClick={() => setDeckOpen(true)}
-              className="px-3.5 py-1.5 rounded bg-[#C2410C] text-white text-[12px] font-medium hover:bg-[#9A3412]"
+              className="px-3.5 py-1.5 bg-[#FF6A00] text-white text-[12px] font-medium hover:bg-[#E55F00]"
             >
               Present deck
             </button>
@@ -152,7 +152,7 @@ export function FounderInvestorView({
         {tab === 'pitches' && (
           <div className="space-y-4">
             {pitches.map((p) => (
-              <div key={p.id} className="border border-zinc-200 rounded-md p-4 bg-zinc-50/40">
+              <div key={p.id} className="border border-zinc-200 p-4 bg-zinc-50/40">
                 <div className="text-[13px] font-semibold text-zinc-950 mb-1.5">
                   {p.label} — {p.duration}
                 </div>
@@ -167,7 +167,7 @@ export function FounderInvestorView({
         {tab === 'model' && (
           <div className="space-y-4">
             {businessModel.map((s) => (
-              <div key={s.id} className="border border-zinc-200 rounded-md p-4 bg-zinc-50/40">
+              <div key={s.id} className="border border-zinc-200 p-4 bg-zinc-50/40">
                 <div className="text-[13px] font-semibold text-zinc-950 mb-1.5">{s.title}</div>
                 <p className="text-[13px] text-zinc-800 whitespace-pre-line leading-relaxed">
                   {s.body}
@@ -193,7 +193,7 @@ export function FounderInvestorView({
             {questions.map((q) => {
               const isOpen = openQuestion === q.id;
               return (
-                <div key={q.id} className="border border-zinc-200 rounded-md overflow-hidden">
+                <div key={q.id} className="border border-zinc-200 overflow-hidden">
                   <button
                     type="button"
                     onClick={() => setOpenQuestion(isOpen ? null : q.id)}
@@ -219,7 +219,7 @@ export function FounderInvestorView({
               <div key={s.id} className="py-3 first:pt-0 last:pb-0 space-y-1">
                 <div className="flex items-center gap-2">
                   <span className="text-[13px] font-semibold text-zinc-950">{s.label}</span>
-                  <span className="text-[11px] font-mono text-[#C2410C]">{s.targetTime}</span>
+                  <span className="text-[11px] font-mono text-[#FF6A00]">{s.targetTime}</span>
                 </div>
                 <p className="text-[13px] text-zinc-700">{s.direction}</p>
                 <p className="text-[12px] text-zinc-500">Cue: {s.cue}</p>
@@ -238,7 +238,7 @@ export function FounderInvestorView({
       >
         <div className="space-y-4">
           {slides.map((s, idx) => (
-            <div key={s.title} className="border border-zinc-200 rounded-md p-4 bg-zinc-50/40">
+            <div key={s.title} className="border border-zinc-200 p-4 bg-zinc-50/40">
               <div className="text-[11px] font-mono text-zinc-500">Slide {idx + 1}</div>
               <div className="text-[15px] font-semibold text-zinc-950 mt-0.5">{s.title}</div>
               <ul className="mt-2 space-y-1 text-[13px] text-zinc-700">

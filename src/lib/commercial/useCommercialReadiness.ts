@@ -7,14 +7,14 @@
  * happens INSIDE `readinessRecordsForScope`, so a brand hook can never return
  * another tenant's commercial data.
  */
-import { useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from'react';
 import {
   commercialReadinessVersion,
   readinessRecordsForScope,
   subscribeCommercialReadiness,
   type CommercialReadinessScope,
-} from '@/data/commercialReadinessStore';
-import type { CommercialReadinessRecord } from '@/types';
+} from'@/data/commercialReadinessStore';
+import type { CommercialReadinessRecord } from'@/types';
 
 export function useCommercialReadiness(
   scope: CommercialReadinessScope

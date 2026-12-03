@@ -44,7 +44,7 @@ export function getCategoryNetPpmTarget(category?: ApprovedCategory): number {
 function CasePackSection() {
   const [open, setOpen] = useState(false);
   return (
-    <div className="border border-hairline rounded-ds-md overflow-hidden">
+    <div className="border border-hairline overflow-hidden">
       <button
         onClick={() => setOpen((o) => !o)}
         className="w-full flex items-center justify-between px-4 py-2.5 text-left hover:bg-tint transition-colors"
@@ -60,7 +60,7 @@ function CasePackSection() {
           <p>
             A <strong className="text-strong">case pack</strong> is the smallest shippable
             carton the retail channel will accept. It must match your real minimum viable
-            shipment quantity — <strong className="text-strong">never set it to 1</strong>{' '}
+            shipment quantity — <strong className="text-strong">never set it to 1</strong>{''}
             unless you genuinely ship single units per case.
           </p>
           <p>
@@ -70,7 +70,7 @@ function CasePackSection() {
             packed in multi-packs for wholesale, configure the inner pack correctly —
             otherwise the system may calculate incorrect landed costs.
           </p>
-          <div className="bg-surface rounded-ds-sm p-2 text-ds-micro font-mono text-muted space-y-1">
+          <div className="bg-surface p-2 text-ds-micro font-mono text-muted space-y-1">
             <p><span className="text-muted">Example:</span> Marula Oil 50ml</p>
             <p className="pl-3">Inner pack: 6 units</p>
             <p className="pl-3">Case pack: 4 inners × 6 = <strong className="text-strong">24 units per case</strong></p>
@@ -89,7 +89,7 @@ function NetPpmSection({ category }: { category?: ApprovedCategory }) {
   const target = getCategoryNetPpmTarget(category);
 
   return (
-    <div className="border border-hairline rounded-ds-md overflow-hidden">
+    <div className="border border-hairline overflow-hidden">
       <button
         onClick={() => setOpen((o) => !o)}
         className="w-full flex items-center justify-between px-4 py-2.5 text-left hover:bg-tint transition-colors"
@@ -105,7 +105,7 @@ function NetPpmSection({ category }: { category?: ApprovedCategory }) {
           <p>
             <strong className="text-strong">Net PPM</strong> (Net Profit Per Mille) = the
             retail channel's profit per 1,000 units sold, expressed as a percentage of
-            the selling price.{' '}
+            the selling price.{''}
             {/*
               §P13 / S8 — REPOINTED (old contract recorded): this sentence used to end
               *"It is the single most important metric for vendor performance."* — the
@@ -115,7 +115,7 @@ function NetPpmSection({ category }: { category?: ApprovedCategory }) {
             It is the margin the channel makes on your products, and the number Mercenta
             negotiates your wholesale pricing against.
           </p>
-          <div className="bg-surface rounded-ds-sm p-2 text-ds-micro font-mono text-muted space-y-1">
+          <div className="bg-surface p-2 text-ds-micro font-mono text-muted space-y-1">
             <p className="text-strong font-medium text-ds-label">Net PPM Formula</p>
             <p>Net PPM = ((ASP − COGS − Channel Fees) ÷ ASP) × 1000</p>
             <p className="text-faint mt-1.5">Where:</p>
@@ -126,7 +126,7 @@ function NetPpmSection({ category }: { category?: ApprovedCategory }) {
 
           <div className="mt-2">
             <p className="text-xs text-strong font-medium mb-1">
-              Your category benchmark:{' '}
+              Your category benchmark:{''}
               <Badge className="text-ds-micro bg-accent-500/15 text-accent-300">{category ?? 'N/A'} — {target}% minimum Net PPM</Badge>
             </p>
             <table className="w-full text-ds-micro text-muted mt-1.5">
@@ -150,14 +150,14 @@ function NetPpmSection({ category }: { category?: ApprovedCategory }) {
           </div>
 
           {/* ⚠ Cost-price lock-in warning — prominently flagged */}
-          <div className="bg-state-danger/10 border border-state-danger/20 rounded-ds-md p-3 text-ds-label">
+          <div className="bg-state-danger/10 border border-state-danger/20 p-3 text-ds-label">
             <div className="flex items-start gap-2">
               <AlertTriangle className="w-4 h-4 text-state-danger flex-shrink-0 mt-0.5" />
               <div>
                 <p className="font-medium text-state-danger mb-1">⚠ Cost-Price Lock-In Warning</p>
                 <p className="text-muted">
-                  Once the retail channel accepts a cost price for a product,{' '}
-                  <strong className="text-strong">it will auto-reject any attempt to increase it</strong>.{' '}
+                  Once the retail channel accepts a cost price for a product,{''}
+                  <strong className="text-strong">it will auto-reject any attempt to increase it</strong>.{''}
                   Price decreases are usually accepted without resistance. This means your initial
                   cost pricing is effectively locked — set it too low and you cannot recover margin
                   later. Always price with headroom for currency fluctuation, landed-cost changes,
@@ -184,7 +184,7 @@ function NetPpmSection({ category }: { category?: ApprovedCategory }) {
 function PackagingSection() {
   const [open, setOpen] = useState(false);
   return (
-    <div className="border border-hairline rounded-ds-md overflow-hidden">
+    <div className="border border-hairline overflow-hidden">
       <button onClick={() => setOpen((o) => !o)}
         className="w-full flex items-center justify-between px-4 py-2.5 text-left hover:bg-tint transition-colors">
         <span className="flex items-center gap-2 text-xs font-medium text-strong">
@@ -195,7 +195,7 @@ function PackagingSection() {
       </button>
       {open && (
         <div className="px-4 pb-3 space-y-2 text-ds-label text-muted leading-relaxed">
-          <div className="bg-surface rounded-ds-sm p-2.5 space-y-2">
+          <div className="bg-surface p-2.5 space-y-2">
             <div>
               <p className="text-xs text-strong font-medium mb-1">Carton Marking</p>
               <ul className="list-disc list-inside text-ds-micro space-y-0.5">
@@ -217,7 +217,7 @@ function PackagingSection() {
               <p className="text-xs text-strong font-medium mb-1">Prep Requirements</p>
               <ul className="list-disc list-inside text-ds-micro space-y-0.5">
                 <li>Liquids &gt; 120ml: leak-proof polybag, individually wrapped</li>
-                <li>Glass/fragile: "Fragile" marking + 2-inch corner padding min</li>
+                <li>Glass/fragile:"Fragile" marking + 2-inch corner padding min</li>
                 <li>Sharp items: secure-point packaging, puncture-proof</li>
                 <li>Small items (&lt;15cm): polybag with suffocation warning</li>
               </ul>
@@ -237,7 +237,7 @@ function PackagingSection() {
 function PORejectionSection() {
   const [open, setOpen] = useState(false);
   return (
-    <div className="border border-hairline rounded-ds-md overflow-hidden">
+    <div className="border border-hairline overflow-hidden">
       <button onClick={() => setOpen((o) => !o)}
         className="w-full flex items-center justify-between px-4 py-2.5 text-left hover:bg-tint transition-colors">
         <span className="flex items-center gap-2 text-xs font-medium text-strong">
@@ -251,17 +251,17 @@ function PORejectionSection() {
           {/*
             §P13 / S8 — REPOINTED (old contract recorded). This section used to assert
             three UNSUPPORTED consequences, each presented as if the channel documented
-            it (`docs/AMAZON_RECONCILIATION_STATUS.md` AV-003 — no Amazon source
+            it (`docs/AMAZON_RECONCILIATION_STATUS.md`AV-003 — no Amazon source
             documents a vendor-performance rating, its thresholds or its triggers):
 
-              · "Every purchase order rejection is tracked against your brand's vendor
+              ·"Every purchase order rejection is tracked against your brand's vendor
                  performance score."
-              · "ASIN Confirmation Rate — % of ordered lines confirmed. Below 80%
+              ·"ASIN Confirmation Rate — % of ordered lines confirmed. Below 80%
                  triggers review, may reduce future PO volume. Repeat rejections can
                  delist ASINs."
-              · "Net PPM Impact — Rejected POs reduce sell-through, lowering Net PPM…"
-              · "Valid rejection codes: TemporarilyUnavailable, InvalidProductIdentifier,
-                 ObsoleteProduct." — a hand-typed SECOND copy of `PO_REJECTION_CODES`.
+              ·"Net PPM Impact — Rejected POs reduce sell-through, lowering Net PPM…"
+              ·"Valid rejection codes: TemporarilyUnavailable, InvalidProductIdentifier,
+                 ObsoleteProduct." — a hand-typed SECOND copy of`PO_REJECTION_CODES`.
 
             The rule, the documented past-limit action and the channel's documented
             reason codes now come from the ONE owner
@@ -270,7 +270,7 @@ function PORejectionSection() {
             account, so it reviews avoidable rejections with the brand — stated as
             Mercenta's process and never as a channel rule.
           */}
-          <div className="bg-state-warning/10 border border-state-warning/20 rounded-ds-md p-3">
+          <div className="bg-state-warning/10 border border-state-warning/20 p-3">
             <div className="flex items-start gap-2">
               <AlertTriangle className="w-4 h-4 text-state-warning flex-shrink-0 mt-0.5" />
               <div>
@@ -286,7 +286,7 @@ function PORejectionSection() {
             `src/config/purchaseOrders.ts → PO_ACK_ONBOARDING_STATEMENT.amendmentText`
             rather than re-typed here.
           */}
-          <div className="bg-sky-500/10 border border-sky-500/20 rounded-ds-md p-3">
+          <div className="bg-sky-500/10 border border-sky-500/20 p-3">
             <div className="flex items-start gap-2">
               <Info className="w-4 h-4 text-sky-400 flex-shrink-0 mt-0.5" />
               <div>
@@ -297,18 +297,18 @@ function PORejectionSection() {
           </div>
           <div className="space-y-1.5">
             <div className="flex items-start gap-2 text-xs">
-              <span className="w-2 h-2 rounded-full bg-red-500/50 flex-shrink-0 mt-1.5" />
+              <span className="w-2 h-2 bg-red-500/50 flex-shrink-0 mt-1.5" />
               <div>
                 <strong className="text-strong">Rejection requires a documented reason code</strong>
                 <p className="text-ds-micro text-muted">
-                  The channel accepts three rejection reasons —{' '}
-                  <span className="font-mono text-muted">{PO_REJECTION_CODES.join(' · ')}</span> — and a
+                  The channel accepts three rejection reasons —{''}
+                  <span className="font-mono text-muted">{PO_REJECTION_CODES.join(' ·')}</span> — and a
                   rejection that carries the wrong code is treated as avoidable.
                 </p>
               </div>
             </div>
             <div className="flex items-start gap-2 text-xs">
-              <span className="w-2 h-2 rounded-full bg-amber-500/50 flex-shrink-0 mt-1.5" />
+              <span className="w-2 h-2 bg-amber-500/50 flex-shrink-0 mt-1.5" />
               <div>
                 <strong className="text-strong">Mercenta's own position (not a channel rule)</strong>
                 <p className="text-ds-micro text-muted">
@@ -334,7 +334,7 @@ function PORejectionSection() {
 
 function RequiredReadingAck({ ack, setAck }: { ack: boolean; setAck: (v: boolean) => void }) {
   return (
-    <label className="flex items-start gap-2.5 cursor-pointer bg-surface rounded-ds-md p-3 border border-hairline hover:border-accent-500/30 transition-colors">
+    <label className="flex items-start gap-2.5 cursor-pointer bg-surface p-3 border border-hairline hover:border-accent-500/30 transition-colors">
       <input type="checkbox" checked={ack} onChange={(e) => setAck(e.target.checked)}
         className="mt-0.5 accent-[var(--mr-accent)]" />
       <div>
@@ -370,7 +370,7 @@ interface BrandGuidanceProps {
   /** Current ack state (controlled). */
   ack?: boolean;
   /** Which sections to show. Default: all. */
-  sections?: ('casepack' | 'netppm' | 'packaging' | 'po_rejection')[];
+  sections?: ('casepack' |'netppm' |'packaging' |'po_rejection')[];
   /** Compact mode for Add Product interstitial. */
   compact?: boolean;
 }
@@ -391,12 +391,12 @@ export function BrandGuidance({
   compact = false,
 }: BrandGuidanceProps) {
   return (
-    <div className={cn('space-y-2', compact ? '' : 'space-y-3')}>
+    <div className={cn('space-y-2', compact ?'' : 'space-y-3')}>
       {!compact && (
         <div className="flex items-center gap-2 mb-1">
           <Scale className="w-4 h-4 text-accent-400" />
           <p className="text-xs text-muted">
-            Operational guidance for{' '}
+            Operational guidance for{''}
             <strong className="text-strong">{category ?? 'your category'}</strong>
           </p>
         </div>

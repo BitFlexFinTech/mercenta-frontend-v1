@@ -33,7 +33,7 @@ import { CookieNotice } from '@/components/marketing/CookieNotice';
 // §Phase 15 — the custom 404 view (website-integrity launch gate).
 import { NotFound } from '@/components/marketing/NotFound';
 /* §BRAND REDESIGN (2026-11-19) — the four homepage designs and their registry.
-   The composition is selected by `content.design` (owner: homepageDesign.ts). */
+   The composition is selected by`content.design`(owner: homepageDesign.ts). */
 /* §LINT FIX (2026-11-19) — the registry lives in its own module so HomeDesigns.tsx
    exports only components (react-refresh/only-export-components). */
 import { HOMEPAGE_DESIGN_COMPONENTS } from '@/components/marketing/home/designRegistry';
@@ -138,7 +138,7 @@ function renderPublicPageBody(
   /*
     §B5 — the two legal documents now take the public shell (navigation, footer
     and the shell theme) like every other public page, so they are handed the
-    same callbacks as their siblings instead of a lone "back" action.
+    same callbacks as their siblings instead of a lone"back" action.
   */
   if (page === 'privacy') return <PrivacyPolicy onNavigate={onNavigate} onOpenPortal={openPortal} />;
   if (page === 'terms') return <TermsOfService onNavigate={onNavigate} onOpenPortal={openPortal} />;
@@ -230,7 +230,7 @@ export function Home({ content: c = DEFAULT_HOMEPAGE_CONTENT }: { content?: Home
       setPublicView(target === 'home' ? null : target);
       const meta = metadataForPublicPage(target);
       if (typeof window !== 'undefined' && window.location.pathname !== meta.path) {
-        window.history.pushState({ page: target }, '', meta.path);
+        window.history.pushState({ page: target },'', meta.path);
       }
       applyRouteMetadata(meta);
     },
@@ -275,7 +275,7 @@ export function Home({ content: c = DEFAULT_HOMEPAGE_CONTENT }: { content?: Home
       el.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
   };
 
-  const rv = !reducedMotion ? 'reveal' : '';
+  const rv = !reducedMotion ? 'reveal' :'';
 
   return (
     <div
@@ -288,16 +288,16 @@ export function Home({ content: c = DEFAULT_HOMEPAGE_CONTENT }: { content?: Home
       {/*
         §BRAND REDESIGN (2026-11-19) — THE HOMEPAGE IS NOW ONE OF FOUR DESIGNS.
 
-        The composition is selected by `content.design`, which is owned by
-        `src/config/homepageDesign.ts` and PUBLISHED from Super Admin through the
-        existing `homepage_content` draft/publish flow. Design A (Monolith) is
+        The composition is selected by`content.design`, which is owned by
+        `src/config/homepageDesign.ts`and PUBLISHED from Super Admin through the
+        existing`homepage_content`draft/publish flow. Design A (Monolith) is
         the owner's fixed default.
 
         Every design renders the SAME approved content and the SAME preserved
         tracker animation, and every design wires the SAME three actions:
-          · Explore UK Market Fit  → `navigate('explore-uk-market-fit')`
-          · Partner Login          → `openPortal()` → the login environment
-          · Request Partner Access → `openPortal()` → the login environment
+          · Explore UK Market Fit →`navigate('explore-uk-market-fit')`
+          · Partner Login →`openPortal()`→ the login environment
+          · Request Partner Access →`openPortal()`→ the login environment
         Their destinations are unchanged from the previous homepage.
       */}
       <main id="home">

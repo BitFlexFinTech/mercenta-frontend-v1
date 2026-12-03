@@ -15,8 +15,8 @@
  * amendment/addendum (see createTrackAmendment in lib/contracts.ts) rather
  * than silently editing a signed agreement.
  */
-import { BRAND_LEGAL_NAME } from '@/config/brand';
-import { FULFILLMENT_TRACK_LABELS } from '@/config/fulfillmentTrack';
+import { BRAND_LEGAL_NAME } from'@/config/brand';
+import { FULFILLMENT_TRACK_LABELS } from'@/config/fulfillmentTrack';
 
 export interface AgreementData {
   businessName: string;
@@ -28,18 +28,18 @@ export interface AgreementData {
   /** one of APPROVED_CATEGORIES */
   category: string;
   /** Drives which PAYMENT TERMS clause block is merged in. */
-  fulfillmentTrack: 'direct_fulfillment' | 'financed';
+  fulfillmentTrack:'direct_fulfillment' |'financed';
   date?: string;
 }
 
-const PARTIES_CLAUSE = (d: AgreementData, le: string) => `This Master Wholesale & Distribution Agreement ("Agreement") is entered into
+const PARTIES_CLAUSE = (d: AgreementData, le: string) =>`This Master Wholesale & Distribution Agreement ("Agreement") is entered into
 between ${le} ("Distributor"), acting as the Exclusive UK Importer of Record,
 and ${d.businessName} ("Brand").
 
 Effective date: ${d.date ?? new Date().toISOString().slice(0, 10)}
 Product category: ${d.category}`;
 
-const APPOINTMENT_CLAUSE = `1. APPOINTMENT. Distributor is hereby appointed as the exclusive UK importer
+const APPOINTMENT_CLAUSE =`1. APPOINTMENT. Distributor is hereby appointed as the exclusive UK importer
    and wholesale distributor of the Brand's products, routing inventory via
    direct UK retail placement through established national retail networks.`;
 
@@ -51,7 +51,7 @@ const APPOINTMENT_CLAUSE = `1. APPOINTMENT. Distributor is hereby appointed as t
  * wording: the fulfilment destination is described generically — never by
  * retail-channel name.
  */
-const PAYMENT_TERMS_DIRECT = (d: AgreementData) => `2. PAYMENT TERMS (${FULFILLMENT_TRACK_LABELS.direct_fulfillment.toUpperCase()}). The Brand ships confirmed purchase
+const PAYMENT_TERMS_DIRECT = (d: AgreementData) =>`2. PAYMENT TERMS (${FULFILLMENT_TRACK_LABELS.direct_fulfillment.toUpperCase()}). The Brand ships confirmed purchase
    orders directly to Distributor's designated UK fulfilment centre. ${`Distributor retains a Retail Performance Fee of ${d.commissionRate}%`} of net
    PO proceeds and remits the Brand's share within 10 business days of
    Distributor receiving payment from the retail channel. A platform fee of GBP
@@ -59,26 +59,26 @@ const PAYMENT_TERMS_DIRECT = (d: AgreementData) => `2. PAYMENT TERMS (${FULFILLM
    [Placeholder rates pending commercial sign-off]`;
 
 /** FINANCED variant of the Payment Terms clause block. */
-const PAYMENT_TERMS_FINANCED = (d: AgreementData) => `2. PAYMENT TERMS (FINANCED). Distributor purchases inventory at agreed
+const PAYMENT_TERMS_FINANCED = (d: AgreementData) =>`2. PAYMENT TERMS (FINANCED). Distributor purchases inventory at agreed
    Ex-Works pricing and remits payouts directly to the Brand's nominated
    account, retaining a commission of ${`${
     d.commissionRate
   }%`} of net PO value. A platform fee of GBP ${d.monthlyFee} per month applies.
    [Placeholder rates pending commercial sign-off]`;
 
-const IOR_CLAUSE = `3. IMPORTER OF RECORD. Distributor shall hold valid UK EORI numbers, manage
+const IOR_CLAUSE =`3. IMPORTER OF RECORD. Distributor shall hold valid UK EORI numbers, manage
    HMRC customs declarations, and ensure full UKCA compliance for all imported
    goods.`;
 
-const EXCLUSIVITY_CLAUSE = `4. EXCLUSIVITY. The Brand grants Distributor exclusive rights to import,
+const EXCLUSIVITY_CLAUSE =`4. EXCLUSIVITY. The Brand grants Distributor exclusive rights to import,
    clear, and distribute its products through direct UK retail channels within
    the United Kingdom territory.`;
 
-const COMPLIANCE_GATE_CLAUSE = `5. COMPLIANCE GATE. Catalog synchronisation and retail submission remain
+const COMPLIANCE_GATE_CLAUSE =`5. COMPLIANCE GATE. Catalog synchronisation and retail submission remain
    disabled until all required compliance documents for the category above are
    approved by Distributor's compliance team.`;
 
-const SIGNATURES_CLAUSE = (d: AgreementData, le: string) => `SIGNED for and on behalf of:
+const SIGNATURES_CLAUSE = (d: AgreementData, le: string) =>`SIGNED for and on behalf of:
   Distributor: ${le}
   Brand: ${d.businessName} — Signatory: ________________`;
 
@@ -86,7 +86,7 @@ const SIGNATURES_CLAUSE = (d: AgreementData, le: string) => `SIGNED for and on b
 export function buildClauseBlocks(d: AgreementData): string[] {
   const le = d.legalEntity ?? BRAND_LEGAL_NAME;
   const payment =
-    d.fulfillmentTrack === 'direct_fulfillment'
+    d.fulfillmentTrack ==='direct_fulfillment'
       ? PAYMENT_TERMS_DIRECT(d)
       : PAYMENT_TERMS_FINANCED(d);
   return [

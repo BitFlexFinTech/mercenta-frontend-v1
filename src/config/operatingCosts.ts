@@ -14,18 +14,18 @@
  * finalised here: §25 forbids hard-coding final pricing without founder approval,
  * so the pricing inputs are marked `requiresFounderApproval`.
  */
-import type { IntegrationId } from '@/integrations/types';
+import type { IntegrationId } from'@/integrations/types';
 
-export type CostSourceLabel = 'MANUAL' | 'ESTIMATED' | 'SIMULATED' | 'NOT CONNECTED' | 'LIVE';
+export type CostSourceLabel ='MANUAL' |'ESTIMATED' |'SIMULATED' |'NOT CONNECTED' |'LIVE';
 
 export type CostCategory =
-  | 'ai'
-  | 'infrastructure'
-  | 'data'
-  | 'communications'
-  | 'marketing'
-  | 'finance'
-  | 'compliance';
+  |'ai'
+  |'infrastructure'
+  |'data'
+  |'communications'
+  |'marketing'
+  |'finance'
+  |'compliance';
 
 export interface OperatingCostLine {
   id: string;
@@ -34,7 +34,7 @@ export interface OperatingCostLine {
   providerId?: IntegrationId;
   category: CostCategory;
   plan: string;
-  billing: 'monthly' | 'usage' | 'annual' | 'free';
+  billing:'monthly' |'usage' |'annual' |'free';
   /** Recurring cost per month (GBP). 0 for usage-only and free lines. */
   fixedMonthlyGbp: number;
   /** The monthly usage ceiling already enforced by the budget module (GBP). */
@@ -50,157 +50,157 @@ export interface OperatingCostLine {
  */
 export const OPERATING_COST_LINES: OperatingCostLine[] = [
   {
-    id: 'openrouter',
-    name: 'OpenRouter (runtime AI)',
-    providerId: 'openrouter',
-    category: 'ai',
-    plan: 'Pay-as-you-go',
-    billing: 'usage',
+    id:'openrouter',
+    name:'OpenRouter (runtime AI)',
+    providerId:'openrouter',
+    category:'ai',
+    plan:'Pay-as-you-go',
+    billing:'usage',
     fixedMonthlyGbp: 0,
     usageBudgetGbp: 25,
-    source: 'ESTIMATED',
-    note: 'Usage is logged per call by the runtime usage log; the ceiling is enforced before any paid call. Maximum paid runtime model is DeepSeek V4 Flash.',
-    manageUrl: 'https://openrouter.ai/activity',
+    source:'ESTIMATED',
+    note:'Usage is logged per call by the runtime usage log; the ceiling is enforced before any paid call. Maximum paid runtime model is DeepSeek V4 Flash.',
+    manageUrl:'https://openrouter.ai/activity',
   },
   {
-    id: 'supabase',
-    name: 'Supabase (database, auth, storage)',
-    category: 'infrastructure',
-    plan: 'Placeholder — confirm the actual plan',
-    billing: 'monthly',
+    id:'supabase',
+    name:'Supabase (database, auth, storage)',
+    category:'infrastructure',
+    plan:'Placeholder — confirm the actual plan',
+    billing:'monthly',
     fixedMonthlyGbp: 0,
     usageBudgetGbp: 0,
-    source: 'MANUAL',
-    note: 'Enter the real plan price in this config once the founder confirms it.',
+    source:'MANUAL',
+    note:'Enter the real plan price in this config once the founder confirms it.',
   },
   {
-    id: 'hosting',
-    name: 'Hosting / VPS + demo host',
-    category: 'infrastructure',
-    plan: 'Placeholder — VPS + Namecheap demo hosting',
-    billing: 'monthly',
+    id:'hosting',
+    name:'Hosting / VPS + demo host',
+    category:'infrastructure',
+    plan:'Placeholder — VPS + Namecheap demo hosting',
+    billing:'monthly',
     fixedMonthlyGbp: 0,
     usageBudgetGbp: 0,
-    source: 'MANUAL',
-    note: 'Two hosting surfaces (VPS services + demo.mercenta.co.uk). Confirm both prices.',
+    source:'MANUAL',
+    note:'Two hosting surfaces (VPS services + demo.mercenta.co.uk). Confirm both prices.',
   },
   {
-    id: 'email',
-    name: 'Transactional email (Postmark / Resend)',
-    providerId: 'email',
-    category: 'communications',
-    plan: 'Placeholder — provider not connected',
-    billing: 'monthly',
+    id:'email',
+    name:'Transactional email (Postmark / Resend)',
+    providerId:'email',
+    category:'communications',
+    plan:'Placeholder — provider not connected',
+    billing:'monthly',
     fixedMonthlyGbp: 0,
     usageBudgetGbp: 0,
-    source: 'NOT CONNECTED',
-    note: 'No provider credential is configured, so no figure is claimed.',
+    source:'NOT CONNECTED',
+    note:'No provider credential is configured, so no figure is claimed.',
   },
   {
-    id: 'firecrawl',
-    name: 'Firecrawl (research fetch)',
-    providerId: 'firecrawl',
-    category: 'data',
-    plan: 'Placeholder — usage-capped',
-    billing: 'usage',
+    id:'firecrawl',
+    name:'Firecrawl (research fetch)',
+    providerId:'firecrawl',
+    category:'data',
+    plan:'Placeholder — usage-capped',
+    billing:'usage',
     fixedMonthlyGbp: 0,
     usageBudgetGbp: 15,
-    source: 'ESTIMATED',
-    note: 'Ceiling enforced by the existing discovery budget module.',
+    source:'ESTIMATED',
+    note:'Ceiling enforced by the existing discovery budget module.',
   },
   {
-    id: 'keepa',
-    name: 'Keepa (price/BSR history)',
-    providerId: 'keepa',
-    category: 'data',
-    plan: 'Placeholder — plan not connected',
-    billing: 'usage',
+    id:'keepa',
+    name:'Keepa (price/BSR history)',
+    providerId:'keepa',
+    category:'data',
+    plan:'Placeholder — plan not connected',
+    billing:'usage',
     fixedMonthlyGbp: 0,
     usageBudgetGbp: 0,
-    source: 'NOT CONNECTED',
-    note: 'No Keepa credential is configured, so no figure is claimed.',
+    source:'NOT CONNECTED',
+    note:'No Keepa credential is configured, so no figure is claimed.',
   },
   {
-    id: 'hunter',
-    name: 'Hunter (email verification)',
-    providerId: 'hunter',
-    category: 'data',
-    plan: 'Placeholder — usage-capped',
-    billing: 'usage',
+    id:'hunter',
+    name:'Hunter (email verification)',
+    providerId:'hunter',
+    category:'data',
+    plan:'Placeholder — usage-capped',
+    billing:'usage',
     fixedMonthlyGbp: 0,
     usageBudgetGbp: 10,
-    source: 'ESTIMATED',
-    note: 'Ceiling enforced by the existing discovery budget module.',
+    source:'ESTIMATED',
+    note:'Ceiling enforced by the existing discovery budget module.',
   },
   {
-    id: 'instantly',
-    name: 'Instantly (outreach sequencing)',
-    providerId: 'instantly',
-    category: 'marketing',
-    plan: 'Placeholder — usage-capped',
-    billing: 'usage',
+    id:'instantly',
+    name:'Instantly (outreach sequencing)',
+    providerId:'instantly',
+    category:'marketing',
+    plan:'Placeholder — usage-capped',
+    billing:'usage',
     fixedMonthlyGbp: 0,
     usageBudgetGbp: 40,
-    source: 'ESTIMATED',
-    note: 'Ceiling enforced by the existing discovery budget module.',
+    source:'ESTIMATED',
+    note:'Ceiling enforced by the existing discovery budget module.',
   },
   {
-    id: 'google',
-    name: 'Google (Drive/Docs/Sheets/Slides/Calendar)',
-    providerId: 'google',
-    category: 'infrastructure',
-    plan: 'Personal Google account — no Workspace subscription',
-    billing: 'free',
+    id:'google',
+    name:'Google (Drive/Docs/Sheets/Slides/Calendar)',
+    providerId:'google',
+    category:'infrastructure',
+    plan:'Personal Google account — no Workspace subscription',
+    billing:'free',
     fixedMonthlyGbp: 0,
     usageBudgetGbp: 0,
-    source: 'MANUAL',
-    note: 'Consumer quotas only. If the founder later upgrades to Workspace, add the price here.',
+    source:'MANUAL',
+    note:'Consumer quotas only. If the founder later upgrades to Workspace, add the price here.',
   },
   {
-    id: 'companies_house',
-    name: 'Companies House API',
-    providerId: 'companies_house',
-    category: 'compliance',
-    plan: 'Free tier',
-    billing: 'free',
+    id:'companies_house',
+    name:'Companies House API',
+    providerId:'companies_house',
+    category:'compliance',
+    plan:'Free tier',
+    billing:'free',
     fixedMonthlyGbp: 0,
     usageBudgetGbp: 0,
-    source: 'MANUAL',
-    note: 'Free public API for company reads. No electronic-filing channel is connected.',
+    source:'MANUAL',
+    note:'Free public API for company reads. No electronic-filing channel is connected.',
   },
   {
-    id: 'hmrc',
-    name: 'HMRC (Making Tax Digital)',
-    providerId: 'hmrc',
-    category: 'compliance',
-    plan: 'Not connected',
-    billing: 'free',
+    id:'hmrc',
+    name:'HMRC (Making Tax Digital)',
+    providerId:'hmrc',
+    category:'compliance',
+    plan:'Not connected',
+    billing:'free',
     fixedMonthlyGbp: 0,
     usageBudgetGbp: 0,
-    source: 'NOT CONNECTED',
-    note: 'READY / NOT CONNECTED until the HMRC API connection and MTD credentials exist. Mercenta Partners Ltd is VAT-registered (see src/config/company.ts §VAT REGISTRATION).',
+    source:'NOT CONNECTED',
+    note:'READY / NOT CONNECTED until the HMRC API connection and MTD credentials exist. Mercenta Partners Ltd is VAT-registered (see src/config/company.ts §VAT REGISTRATION).',
   },
 ];
 
 /* ── §25 — revenue streams (modelled separately, never blended) ───────── */
 
 export type RevenueStreamId =
-  | 'subscription'
-  | 'distribution_commission'
-  | 'commercial_spread'
-  | 'shipping_margin'
-  | 'advertising_commission'
-  | 'launch_programme_fee'
-  | 'optional_services';
+  |'subscription'
+  |'distribution_commission'
+  |'commercial_spread'
+  |'shipping_margin'
+  |'advertising_commission'
+  |'launch_programme_fee'
+  |'optional_services';
 
 export const REVENUE_STREAM_LABELS: Record<RevenueStreamId, string> = {
-  subscription: 'Brand subscription',
-  distribution_commission: 'Distribution / commission',
-  commercial_spread: 'Commercial spread',
-  shipping_margin: 'Shipping margin',
-  advertising_commission: 'Advertising management commission',
-  launch_programme_fee: 'Launch programme / service fee',
-  optional_services: 'Optional services',
+  subscription:'Brand subscription',
+  distribution_commission:'Distribution / commission',
+  commercial_spread:'Commercial spread',
+  shipping_margin:'Shipping margin',
+  advertising_commission:'Advertising management commission',
+  launch_programme_fee:'Launch programme / service fee',
+  optional_services:'Optional services',
 };
 
 /**
@@ -212,43 +212,43 @@ export interface CostModelInput {
   id: string;
   label: string;
   value: number;
-  unit: 'GBP' | 'GBP/month' | 'percent';
+  unit:'GBP' |'GBP/month' |'percent';
   requiresFounderApproval: boolean;
   note: string;
 }
 
 export const COST_MODEL_INPUTS: CostModelInput[] = [
   {
-    id: 'brand_subscription_gbp',
-    label: 'Brand subscription (default plan)',
+    id:'brand_subscription_gbp',
+    label:'Brand subscription (default plan)',
     value: 0,
-    unit: 'GBP/month',
+    unit:'GBP/month',
     requiresFounderApproval: true,
-    note: 'Not set. §25 forbids finalising subscription pricing without founder approval — the dashboard shows it as unset rather than inventing a price.',
+    note:'Not set. §25 forbids finalising subscription pricing without founder approval — the dashboard shows it as unset rather than inventing a price.',
   },
   {
-    id: 'target_gross_contribution_pct',
-    label: 'Target gross contribution margin',
+    id:'target_gross_contribution_pct',
+    label:'Target gross contribution margin',
     value: 35,
-    unit: 'percent',
+    unit:'percent',
     requiresFounderApproval: true,
-    note: 'Planning assumption only. Used to derive the minimum subscription; confirm before it informs pricing.',
+    note:'Planning assumption only. Used to derive the minimum subscription; confirm before it informs pricing.',
   },
   {
-    id: 'cac_tolerance_gbp',
-    label: 'Customer acquisition cost tolerance (per brand)',
+    id:'cac_tolerance_gbp',
+    label:'Customer acquisition cost tolerance (per brand)',
     value: 120,
-    unit: 'GBP',
+    unit:'GBP',
     requiresFounderApproval: true,
-    note: 'Planning assumption only. Derived against the modelled contribution per brand.',
+    note:'Planning assumption only. Derived against the modelled contribution per brand.',
   },
   {
-    id: 'ai_cost_per_operation_budget_gbp',
-    label: 'AI cost budget per operation',
+    id:'ai_cost_per_operation_budget_gbp',
+    label:'AI cost budget per operation',
     value: 0.02,
-    unit: 'GBP',
+    unit:'GBP',
     requiresFounderApproval: true,
-    note: 'Per-operation ceiling enforced by the runtime usage log (see modelPolicy.ts / usageLog.ts).',
+    note:'Per-operation ceiling enforced by the runtime usage log (see modelPolicy.ts / usageLog.ts).',
   },
 ];
 

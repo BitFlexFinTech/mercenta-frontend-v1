@@ -14,8 +14,8 @@
  *   · an explanation that points at a Knowledge Base article which does not exist
  *     is REFUSED (fail closed), so a broken link is never shown as if it worked.
  */
-import { getKnowledgeArticle } from '@/data/knowledgeBase';
-import { TOUR_REGISTRY } from '@/config/tours/tourDefinitions';
+import { getKnowledgeArticle } from'@/data/knowledgeBase';
+import { TOUR_REGISTRY } from'@/config/tours/tourDefinitions';
 import {
   CONTEXTUAL_EDUCATION_BASIS,
   CONTEXTUAL_EDUCATION_DISCLAIMER,
@@ -26,9 +26,9 @@ import {
   EXPLANATIONS_REUSE_CANONICAL_KB,
   type ContextualExplanation,
   type ContextualScreenId,
-} from '@/config/contextualEducation';
+} from'@/config/contextualEducation';
 
-export type ContextualRefusal = 'CONTEXTUAL_HELP_UNKNOWN' | 'CONTEXTUAL_HELP_ARTICLE_MISSING';
+export type ContextualRefusal ='CONTEXTUAL_HELP_UNKNOWN' |'CONTEXTUAL_HELP_ARTICLE_MISSING';
 
 export interface ResolvedContextualHelp {
   key: string;
@@ -47,10 +47,10 @@ export interface ResolvedContextualHelp {
 function refusal(key: string, code: ContextualRefusal): ResolvedContextualHelp {
   return {
     key,
-    label: '',
-    screen: 'product-catalog',
-    screenLabel: '',
-    why: '',
+    label:'',
+    screen:'product-catalog',
+    screenLabel:'',
+    why:'',
     article: null,
     tour: null,
     refused: code,
@@ -72,7 +72,7 @@ function tourForScreen(screen: ContextualScreenId): ResolvedContextualHelp['tour
  */
 export function resolveContextualExplanation(def: ContextualExplanation): ResolvedContextualHelp {
   const article = getKnowledgeArticle(def.articleId);
-  if (!article) return refusal(def.key, 'CONTEXTUAL_HELP_ARTICLE_MISSING');
+  if (!article) return refusal(def.key,'CONTEXTUAL_HELP_ARTICLE_MISSING');
   return {
     key: def.key,
     label: def.label,
@@ -93,14 +93,14 @@ export function resolveContextualExplanation(def: ContextualExplanation): Resolv
  */
 export function resolveContextualHelp(fieldKey: string): ResolvedContextualHelp {
   const def = CONTEXTUAL_EXPLANATIONS.find((e) => e.key === fieldKey);
-  if (!def) return refusal(fieldKey, 'CONTEXTUAL_HELP_UNKNOWN');
+  if (!def) return refusal(fieldKey,'CONTEXTUAL_HELP_UNKNOWN');
   return resolveContextualExplanation(def);
 }
 
 /* ── The labelled DEMO field ──────────────────────────────────────────────── */
 
 /** The field the founder surface illustrates with — resolved live, never retyped. */
-export const DEMO_CONTEXTUAL_FIELD_KEY = 'po.acknowledgedQuantity';
+export const DEMO_CONTEXTUAL_FIELD_KEY ='po.acknowledgedQuantity';
 
 /* ── The founder-facing summary ──────────────────────────────────────────── */
 
@@ -153,7 +153,7 @@ export function buildContextualEducationSummary(): ContextualEducationSummary {
       screenLabel: r.screenLabel,
       why: r.why,
       articleId: def.articleId,
-      articleTitle: r.article?.title ?? '',
+      articleTitle: r.article?.title ??'',
       tourId: r.tour?.id ?? null,
     };
   });
@@ -184,7 +184,7 @@ export function buildContextualEducationSummary(): ContextualEducationSummary {
           key: demo.key,
           label: demo.label,
           why: demo.why,
-          articleTitle: demo.article?.title ?? '',
+          articleTitle: demo.article?.title ??'',
           tourName: demo.tour?.name ?? null,
         },
     basis: CONTEXTUAL_EDUCATION_BASIS,

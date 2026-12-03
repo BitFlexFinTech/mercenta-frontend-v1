@@ -10,10 +10,10 @@
  * Supabase dual-write used elsewhere). Nothing here fabricates live billing data:
  * costs are ESTIMATES derived from the model policy.
  */
-import { AI_SPEND_CEILINGS } from '@/config/operatingCosts';
-import { selectRuntimeModelForTask, type RuntimeModelDecision } from './modelPolicy';
+import { AI_SPEND_CEILINGS } from'@/config/operatingCosts';
+import { selectRuntimeModelForTask, type RuntimeModelDecision } from'./modelPolicy';
 
-export type AiCallStatus = 'ok' | 'error' | 'refused_budget' | 'cache_hit' | 'handled_without_model';
+export type AiCallStatus ='ok' |'error' |'refused_budget' |'cache_hit' |'handled_without_model';
 
 export interface AiUsageEntry {
   id: string;
@@ -24,7 +24,7 @@ export interface AiUsageEntry {
   tokens: number;
   estimatedCostGbp: number;
   entity?: string;
-  cache: 'hit' | 'miss';
+  cache:'hit' |'miss';
   status: AiCallStatus;
   note?: string;
 }
@@ -60,7 +60,7 @@ export function spendThisMonth(now = new Date()): number {
   return entries.filter((e) => monthKey(e.at) === key).reduce((sum, e) => sum + e.estimatedCostGbp, 0);
 }
 
-export type CostProtectionState = 'normal' | 'warning' | 'exceeded';
+export type CostProtectionState ='normal' |'warning' |'exceeded';
 
 /**
  * §27 — the cost-protection state. `exceeded` means non-essential AI calls are
@@ -78,8 +78,8 @@ export function costProtectionState(now = new Date()): {
   const monthlyRemainingGbp = Math.max(0, AI_SPEND_CEILINGS.monthlyGbp - monthlySpendGbp);
   if (monthlySpendGbp >= AI_SPEND_CEILINGS.monthlyGbp || dailySpendGbp >= AI_SPEND_CEILINGS.dailyGbp) {
     return {
-      state: 'exceeded',
-      reason: `Ceiling reached (monthly £${monthlySpendGbp.toFixed(2)}/£${AI_SPEND_CEILINGS.monthlyGbp}, daily £${dailySpendGbp.toFixed(2)}/£${AI_SPEND_CEILINGS.dailyGbp}). Non-essential AI calls are refused.`,
+      state:'exceeded',
+      reason:`Ceiling reached (monthly £${monthlySpendGbp.toFixed(2)}/£${AI_SPEND_CEILINGS.monthlyGbp}, daily £${dailySpendGbp.toFixed(2)}/£${AI_SPEND_CEILINGS.dailyGbp}). Non-essential AI calls are refused.`,
       dailySpendGbp,
       monthlySpendGbp,
       monthlyRemainingGbp,
@@ -87,16 +87,16 @@ export function costProtectionState(now = new Date()): {
   }
   if (monthlySpendGbp >= AI_SPEND_CEILINGS.monthlyGbp * AI_SPEND_CEILINGS.warningShare) {
     return {
-      state: 'warning',
-      reason: `Above ${Math.round(AI_SPEND_CEILINGS.warningShare * 100)}% of the monthly AI ceiling.`,
+      state:'warning',
+      reason:`Above ${Math.round(AI_SPEND_CEILINGS.warningShare * 100)}% of the monthly AI ceiling.`,
       dailySpendGbp,
       monthlySpendGbp,
       monthlyRemainingGbp,
     };
   }
   return {
-    state: 'normal',
-    reason: 'Within the configured AI ceilings.',
+    state:'normal',
+    reason:'Within the configured AI ceilings.',
     dailySpendGbp,
     monthlySpendGbp,
     monthlyRemainingGbp,
@@ -120,7 +120,7 @@ export interface AiCallDecision {
   reason: string;
   status: AiCallStatus;
   /** Where the caller should read the value from when the call is refused. */
-  fallback: 'deterministic' | 'cached' | 'none';
+  fallback:'deterministic' |'cached' |'none';
 }
 
 /**
@@ -135,7 +135,7 @@ export function authoriseAiCall(request: AiCallRequest): AiCallDecision {
   const record = (status: AiCallStatus, tokens: number, reason: string, cost: number) => {
     seq += 1;
     entries.push({
-      id: `ai-${seq}`,
+      id:`ai-${seq}`,
       at: now.toISOString(),
       taskId: request.taskId,
       model: decision.model,
@@ -143,57 +143,57 @@ export function authoriseAiCall(request: AiCallRequest): AiCallDecision {
       tokens,
       estimatedCostGbp: cost,
       entity: request.entity,
-      cache: request.cachedResultAvailable ? 'hit' : 'miss',
+      cache: request.cachedResultAvailable ?'hit' :'miss',
       status,
       note: reason,
     });
   };
 
   if (request.cachedResultAvailable) {
-    record('cache_hit', 0, 'Cached result reused — no model call made.', 0);
-    return { allowed: false, decision, reason: 'Cached result reused.', status: 'cache_hit', fallback: 'cached' };
+    record('cache_hit', 0,'Cached result reused — no model call made.', 0);
+    return { allowed: false, decision, reason:'Cached result reused.', status:'cache_hit', fallback:'cached' };
   }
   if (decision.refused || decision.model === null) {
     // A deterministic/local task is HANDLED WITHOUT A MODEL — that is not a
     // budget refusal, and the log must not confuse the two.
-    const withoutModel = decision.tier === 'deterministic' || decision.tier === 'local';
-    record(withoutModel ? 'handled_without_model' : 'refused_budget', 0, decision.reason, 0);
+    const withoutModel = decision.tier ==='deterministic' || decision.tier ==='local';
+    record(withoutModel ?'handled_without_model' :'refused_budget', 0, decision.reason, 0);
     return {
       allowed: false,
       decision,
       reason: decision.reason,
-      status: withoutModel ? 'handled_without_model' : 'refused_budget',
-      fallback: withoutModel ? 'deterministic' : 'none',
+      status: withoutModel ?'handled_without_model' :'refused_budget',
+      fallback: withoutModel ?'deterministic' :'none',
     };
   }
-  if (protection.state === 'exceeded' && !request.essential) {
+  if (protection.state ==='exceeded' && !request.essential) {
     record('refused_budget', 0, protection.reason, 0);
-    return { allowed: false, decision, reason: protection.reason, status: 'refused_budget', fallback: 'none' };
+    return { allowed: false, decision, reason: protection.reason, status:'refused_budget', fallback:'none' };
   }
-  record('ok', request.tokens ?? 0, 'Authorised by the runtime model policy.', decision.estimatedCostGbp);
-  return { allowed: true, decision, reason: decision.reason, status: 'ok', fallback: 'none' };
+  record('ok', request.tokens ?? 0,'Authorised by the runtime model policy.', decision.estimatedCostGbp);
+  return { allowed: true, decision, reason: decision.reason, status:'ok', fallback:'none' };
 }
 
 /** Record the real outcome/tokens of an authorised call once it returns. */
 export function recordAiCallOutcome(input: {
   taskId: string;
   tokens: number;
-  status: 'ok' | 'error';
+  status:'ok' |'error';
   note?: string;
   now?: Date;
 }): void {
   seq += 1;
   entries.push({
-    id: `ai-${seq}`,
+    id:`ai-${seq}`,
     at: (input.now ?? new Date()).toISOString(),
     taskId: input.taskId,
     model: null,
-    tier: 'free_model',
+    tier:'free_model',
     tokens: input.tokens,
     estimatedCostGbp: 0,
-    cache: 'miss',
+    cache:'miss',
     status: input.status,
-    note: input.note ?? 'Call outcome recorded (tokens only; cost already logged at authorisation).',
+    note: input.note ??'Call outcome recorded (tokens only; cost already logged at authorisation).',
   });
 }
 
@@ -237,10 +237,10 @@ export function aiUsageSummary(now = new Date()): AiUsageSummary {
     calls: monthEntries.length,
     tokens,
     estimatedCostGbp: protection.monthlySpendGbp,
-    cacheHits: monthEntries.filter((e) => e.status === 'cache_hit').length,
-    cacheMisses: monthEntries.filter((e) => e.cache === 'miss' && e.status !== 'refused_budget' && e.status !== 'handled_without_model').length,
-    refused: monthEntries.filter((e) => e.status === 'refused_budget').length,
-    errors: monthEntries.filter((e) => e.status === 'error').length,
+    cacheHits: monthEntries.filter((e) => e.status ==='cache_hit').length,
+    cacheMisses: monthEntries.filter((e) => e.cache ==='miss' && e.status !=='refused_budget' && e.status !=='handled_without_model').length,
+    refused: monthEntries.filter((e) => e.status ==='refused_budget').length,
+    errors: monthEntries.filter((e) => e.status ==='error').length,
     byTask: [...byTaskMap.values()].sort((a, b) => b.estimatedCostGbp - a.estimatedCostGbp),
     dailySpendGbp: protection.dailySpendGbp,
     monthlySpendGbp: protection.monthlySpendGbp,

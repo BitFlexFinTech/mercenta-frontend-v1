@@ -8,7 +8,7 @@
  *    ids (`mock:env-…`) and realistic lifecycle simulation, so the whole
  *    contract send/sign flow is navigable today.
  */
-import type { FetchLike } from '@/lib/spapi/client';
+import type { FetchLike } from'@/lib/spapi/client';
 
 export interface EsignConnection {
   /** Chosen provider inside the wizard card ('docusign' | 'pandadoc'). */
@@ -17,7 +17,7 @@ export interface EsignConnection {
   verified: boolean;
 }
 
-export type EnvelopeStatus = 'sent' | 'viewed' | 'completed' | 'declined';
+export type EnvelopeStatus ='sent' |'viewed' |'completed' |'declined';
 
 export interface SendForSignatureInput {
   contractId: string;
@@ -41,8 +41,8 @@ export interface EnvelopeStatusResult {
 
 const defaultFetch: FetchLike = async (url, init) => {
   const res = await fetch(url, {
-    method: init?.method ?? 'POST',
-    headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
+    method: init?.method ??'POST',
+    headers: {'Content-Type':'application/json', ...(init?.headers ?? {}) },
     body: init?.body !== undefined ? JSON.stringify(init.body) : undefined,
   });
   return { ok: res.ok, status: res.status, json: () => res.json() };
@@ -58,22 +58,22 @@ export function createRealEsignClient(
   return {
     async sendForSignature(input: SendForSignatureInput): Promise<EnvelopeResult> {
       const res = await transport(`${edgeFunctionBase}/esign-envelope`, {
-        method: 'POST',
-        headers: { 'X-Secret-Ref': connection.secretRef },
-        body: { ...input, provider: connection.provider ?? 'docusign' },
+        method:'POST',
+        headers: {'X-Secret-Ref': connection.secretRef },
+        body: { ...input, provider: connection.provider ??'docusign' },
       });
       const body = (await res.json()) as EnvelopeResult;
-      if (!res.ok) return { ok: false, error: body.error ?? `HTTP ${res.status}` };
+      if (!res.ok) return { ok: false, error: body.error ??`HTTP ${res.status}`};
       return { ok: true, envelopeId: body.envelopeId };
     },
 
     async getEnvelopeStatus(envelopeId: string): Promise<EnvelopeStatusResult> {
       const res = await transport(
         `${edgeFunctionBase}/esign-envelope/${encodeURIComponent(envelopeId)}`,
-        { method: 'GET', headers: { 'X-Secret-Ref': connection.secretRef } }
+        { method:'GET', headers: {'X-Secret-Ref': connection.secretRef } }
       );
       const body = (await res.json()) as EnvelopeStatusResult;
-      if (!res.ok) return { ok: false, error: body.error ?? `HTTP ${res.status}` };
+      if (!res.ok) return { ok: false, error: body.error ??`HTTP ${res.status}`};
       return { ok: true, status: body.status, declineReason: body.declineReason };
     },
   };
@@ -120,7 +120,7 @@ export function createMockEsignClient(): {
       await delay(220);
       void input;
       envelopeCounter += 1;
-      const id = `mock:env-${String(envelopeCounter).padStart(5, '0')}`;
+      const id =`mock:env-${String(envelopeCounter).padStart(5,'0')}`;
       envelopes.set(id, {
         id,
         polls: 0,
@@ -132,18 +132,18 @@ export function createMockEsignClient(): {
     async getEnvelopeStatus(envelopeId: string): Promise<EnvelopeStatusResult> {
       await delay(120);
       const env = envelopes.get(envelopeId);
-      if (!env) return { ok: false, error: `No such envelope: ${envelopeId}` };
+      if (!env) return { ok: false, error:`No such envelope: ${envelopeId}`};
       env.polls += 1;
       if (env.willDecline && env.polls >= 3) {
         return {
           ok: true,
-          status: 'declined',
+          status:'declined',
           declineReason: DECLINE_REASONS[envelopeCounter % DECLINE_REASONS.length],
         };
       }
-      if (env.polls >= 3) return { ok: true, status: 'completed' };
-      if (env.polls === 2) return { ok: true, status: 'viewed' };
-      return { ok: true, status: 'sent' };
+      if (env.polls >= 3) return { ok: true, status:'completed' };
+      if (env.polls === 2) return { ok: true, status:'viewed' };
+      return { ok: true, status:'sent' };
     },
   };
 }

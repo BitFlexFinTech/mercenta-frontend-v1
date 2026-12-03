@@ -9,15 +9,15 @@
  *
  * ⚠️ PLACEHOLDER VALUES pending issuance/confirmation by finance.
  */
-export const MERCENTA_EORI = 'GB-EORI-PENDING-REGISTRATION';
-export const MERCENTA_VAT = 'GB-VAT-PENDING-REGISTRATION';
+export const MERCENTA_EORI ='GB-EORI-PENDING-REGISTRATION';
+export const MERCENTA_VAT ='GB-VAT-PENDING-REGISTRATION';
 
 /** Registered UK address used on declarations. Placeholder. */
 export const MERCENTA_REGISTERED_ADDRESS =
   'Mercenta Partners Ltd, Distribution Hub, Northampton, UK';
 
 /** Default Incoterms rule applied to shipments (placeholder — confirm with ops). */
-export const DEFAULT_INCOTERMS = 'DAP';
+export const DEFAULT_INCOTERMS ='DAP';
 
 /**
  * §Stage-3 — EU Market feature flag.

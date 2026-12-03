@@ -128,11 +128,11 @@ export function TermsOfService({ onNavigate, onOpenPortal }: { onNavigate: (p: P
       body: (
         <>
           <p>
-            Questions about these terms:{' '}
+            Questions about these terms:{''}
             <LegalLink href={`mailto:${PUBLIC_LEGAL_EMAIL}`}>{PUBLIC_LEGAL_EMAIL}</LegalLink>
           </p>
           <p className="mt-1">
-            How we handle personal data is set out in our{' '}
+            How we handle personal data is set out in our{''}
             {/*
               The label is READ from the navigation owner, so the two legal
               documents cannot name the same destination two different ways.

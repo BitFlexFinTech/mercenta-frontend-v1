@@ -50,24 +50,24 @@ import type {
   PurchaseOrder,
   PurchaseOrderLineItem,
   PurchaseOrderRevision,
-} from '@/types';
-import { PO_REVISION_REVIEW_REASON } from '@/config/purchaseOrders';
-import { fcByCode } from '@/config/destinationFc';
-import type { ChannelPurchaseOrder, ChannelPurchaseOrderLine } from '@/lib/spapi/client';
+} from'@/types';
+import { PO_REVISION_REVIEW_REASON } from'@/config/purchaseOrders';
+import { fcByCode } from'@/config/destinationFc';
+import type { ChannelPurchaseOrder, ChannelPurchaseOrderLine } from'@/lib/spapi/client';
 
 /** Why a channel read produced no revision. Fail-closed codes, never free text. */
 export type PoRevisionRefusal =
-  | 'CHANNEL_PO_IDENTITY_MISMATCH'
-  | 'CHANNEL_PO_UNREADABLE'
-  | 'CHANNEL_PO_ORDER_DATE_UNREADABLE'
-  | 'CHANNEL_REVISION_UNCHANGED';
+  |'CHANNEL_PO_IDENTITY_MISMATCH'
+  |'CHANNEL_PO_UNREADABLE'
+  |'CHANNEL_PO_ORDER_DATE_UNREADABLE'
+  |'CHANNEL_REVISION_UNCHANGED';
 
 export type PoRevisionVerdict =
   | { ok: true; revision: PurchaseOrderRevision }
   | { ok: false; code: PoRevisionRefusal; reason: string };
 
 /** The canonical record's version of this order. `undefined` = never revised. */
-export function poRevisionNumber(po: Pick<PurchaseOrder, 'revisionNumber'>): number {
+export function poRevisionNumber(po: Pick<PurchaseOrder,'revisionNumber'>): number {
   return po.revisionNumber ?? 0;
 }
 
@@ -112,7 +112,7 @@ export function poRevisionState(po: PurchaseOrder): PoRevisionState {
 
 /** Render a value pair for the audit trail without inventing a value that is absent. */
 const render = (value: string | number | null | undefined): string | null =>
-  value === null || value === undefined || value === '' ? null : String(value);
+  value === null || value === undefined || value ==='' ? null : String(value);
 
 /** FNV-1a — the same deterministic digest form the acknowledgement draft uses. */
 function digestOf(input: string): string {
@@ -121,31 +121,31 @@ function digestOf(input: string): string {
     hash ^= input.charCodeAt(i);
     hash = Math.imul(hash, 0x01000193) >>> 0;
   }
-  return hash.toString(16).padStart(8, '0');
+  return hash.toString(16).padStart(8,'0');
 }
 
 /** The channel's declared window for the freight term it declares (`AV-024`, `S5`). */
 function channelWindow(
   snapshot: ChannelPurchaseOrder
-): { kind: 'ship' | 'delivery'; start: string | undefined; end: string | undefined } {
-  const term = snapshot.freightTerm === 'collect' ? 'collect' : 'prepaid';
-  return term === 'collect'
-    ? { kind: 'ship', start: snapshot.shipWindowStart, end: snapshot.shipWindowEnd }
-    : { kind: 'delivery', start: snapshot.deliveryWindowStart, end: snapshot.deliveryWindowEnd };
+): { kind:'ship' |'delivery'; start: string | undefined; end: string | undefined } {
+  const term = snapshot.freightTerm ==='collect' ?'collect' :'prepaid';
+  return term ==='collect'
+    ? { kind:'ship', start: snapshot.shipWindowStart, end: snapshot.shipWindowEnd }
+    : { kind:'delivery', start: snapshot.deliveryWindowStart, end: snapshot.deliveryWindowEnd };
 }
 
 /** The canonical record's window for the same freight term. */
 function recordWindow(
   po: PurchaseOrder
-): { kind: 'ship' | 'delivery'; start: string | undefined; end: string | undefined } {
-  const term = po.freightTerm === 'collect' ? 'collect' : 'prepaid';
-  return term === 'collect'
-    ? { kind: 'ship', start: po.shipWindowStart, end: po.shipWindowEnd }
-    : { kind: 'delivery', start: po.deliveryWindowStart, end: po.deliveryWindowEnd };
+): { kind:'ship' |'delivery'; start: string | undefined; end: string | undefined } {
+  const term = po.freightTerm ==='collect' ?'collect' :'prepaid';
+  return term ==='collect'
+    ? { kind:'ship', start: po.shipWindowStart, end: po.shipWindowEnd }
+    : { kind:'delivery', start: po.deliveryWindowStart, end: po.deliveryWindowEnd };
 }
 
 const windowText = (w: { start: string | undefined; end: string | undefined }): string | null =>
-  w.start || w.end ? `${w.start ?? 'open'} … ${w.end ?? 'open'}` : null;
+  w.start || w.end ?`${w.start ??'open'} … ${w.end ??'open'}`: null;
 
 /** The value the channel's order implies, recomputed from the channel's OWN lines. */
 function channelPoValue(lines: readonly ChannelPurchaseOrderLine[]): number {
@@ -154,7 +154,7 @@ function channelPoValue(lines: readonly ChannelPurchaseOrderLine[]): number {
 
 /** TRUE when the brand has recorded a decision on this line. */
 const lineHasDecision = (line: PurchaseOrderLineItem): boolean =>
-  Boolean(line.ackStatus) && line.ackStatus !== 'unacknowledged';
+  Boolean(line.ackStatus) && line.ackStatus !=='unacknowledged';
 
 
 
@@ -175,9 +175,9 @@ export function deriveChannelPoRevision(
   if (snapshot.purchaseOrderId !== po.poNumber) {
     return {
       ok: false,
-      code: 'CHANNEL_PO_IDENTITY_MISMATCH',
+      code:'CHANNEL_PO_IDENTITY_MISMATCH',
       reason:
-        `The read is for channel order ${snapshot.purchaseOrderId}, but this record is ${po.poNumber} — a ` +
+        `The read is for channel order ${snapshot.purchaseOrderId}, but this record is ${po.poNumber} — a`+
         `revision is only ever derived for the SAME order. Nothing was changed (fail-closed).`,
     };
   }
@@ -186,9 +186,9 @@ export function deriveChannelPoRevision(
   if (channelLines.length === 0) {
     return {
       ok: false,
-      code: 'CHANNEL_PO_UNREADABLE',
+      code:'CHANNEL_PO_UNREADABLE',
       reason:
-        `${po.poNumber}: the channel returned this order with no lines, so the change cannot be read. The ` +
+        `${po.poNumber}: the channel returned this order with no lines, so the change cannot be read. The`+
         `record is left exactly as it is (fail-closed).`,
     };
   }
@@ -196,9 +196,9 @@ export function deriveChannelPoRevision(
   if (!Number.isFinite(new Date(snapshot.orderDate).getTime())) {
     return {
       ok: false,
-      code: 'CHANNEL_PO_ORDER_DATE_UNREADABLE',
+      code:'CHANNEL_PO_ORDER_DATE_UNREADABLE',
       reason:
-        `${po.poNumber}: the channel's order date could not be read, so the change cannot be dated or verified. ` +
+        `${po.poNumber}: the channel's order date could not be read, so the change cannot be dated or verified.`+
         `The record is left exactly as it is (fail-closed).`,
     };
   }
@@ -220,7 +220,7 @@ export function deriveChannelPoRevision(
     subject: string,
     previous: string | null,
     current: string | null,
-    extra = ''
+    extra =''
   ) => {
     if (previous === current) return;
     changeList.push({
@@ -237,13 +237,13 @@ export function deriveChannelPoRevision(
        * times. The detail is plain English on its own and adds the consequence only
        * when there is one (`extra`).
        */
-      detail: `${subject}: ${previous ?? 'none'} → ${current ?? 'none'}${extra}`,
+      detail:`${subject}: ${previous ??'none'} → ${current ??'none'}${extra}`,
     });
   };
 
   /* ── The order's own state (cancel / uncancel), only when the read carries it ── */
   if (snapshot.channelStatus) {
-    const cancelledNow = snapshot.channelStatus === 'cancelled';
+    const cancelledNow = snapshot.channelStatus ==='cancelled';
     const cancelledBefore = poRevisionState(po).channelCancelled;
     if (cancelledNow && !cancelledBefore) {
       const hadDecision = Boolean(po.acknowledgedAt);
@@ -253,20 +253,20 @@ export function deriveChannelPoRevision(
         'open',
         'cancelled by the retail channel',
         hadDecision
-          ? ' — a decision was already recorded on this purchase order, so the acknowledgement no longer ' +
+          ?' — a decision was already recorded on this purchase order, so the acknowledgement no longer' +
             'applies to it.'
-          : ''
+          :''
       );
       if (hadDecision) undercuts = true;
     } else if (!cancelledNow && cancelledBefore) {
-      add('uncancel', 'order', 'cancelled by the retail channel', 'reinstated by the retail channel');
+      add('uncancel','order','cancelled by the retail channel','reinstated by the retail channel');
     }
   }
 
   /* ── The order type, only when the read carries it ─────────────────────────── */
   if (snapshot.orderType) {
     const heldType = po.channelOrderType;
-    add('order_type', 'order', render(heldType), render(snapshot.orderType));
+    add('order_type','order', render(heldType), render(snapshot.orderType));
   }
 
   /* ── The destination FC ────────────────────────────────────────────────────── */
@@ -277,13 +277,13 @@ export function deriveChannelPoRevision(
       'destination',
       render(po.shipToParty?.partyId),
       render(snapshot.shipToPartyId),
-      next && po.shipToParty?.name && po.shipToParty.name !== next.name ? ` (${next.name})` : ''
+      next && po.shipToParty?.name && po.shipToParty.name !== next.name ?`(${next.name})`:''
     );
   }
 
   /* ── The freight term ──────────────────────────────────────────────────────── */
   if (snapshot.freightTerm) {
-    add('freight_term', 'freight', render(po.freightTerm), render(snapshot.freightTerm));
+    add('freight_term','freight', render(po.freightTerm), render(snapshot.freightTerm));
   }
 
   /* ── The window the channel's declared term uses ───────────────────────────── */
@@ -291,7 +291,7 @@ export function deriveChannelPoRevision(
   if (nextWindow.start || nextWindow.end) {
     add(
       'window',
-      nextWindow.kind === 'ship' ? 'ship window' : 'delivery window',
+      nextWindow.kind ==='ship' ?'ship window' :'delivery window',
       windowText(recordWindow(po)),
       windowText(nextWindow)
     );
@@ -322,10 +322,10 @@ export function deriveChannelPoRevision(
       render(held.quantity),
       render(line.quantity),
       undercutThisLine
-        ? ` — below the acknowledged ${acknowledged} units, so the acknowledgement is stale.`
-        : ''
+        ?`— below the acknowledged ${acknowledged} units, so the acknowledgement is stale.`
+        :''
     );
-    add('cost', `line ${line.vendorSku}`, render(held.unitPrice), render(line.unitPrice));
+    add('cost',`line ${line.vendorSku}`, render(held.unitPrice), render(line.unitPrice));
     if (undercutThisLine) undercuts = true;
   }
 
@@ -344,9 +344,9 @@ export function deriveChannelPoRevision(
   if (changeList.length === 0) {
     return {
       ok: false,
-      code: 'CHANNEL_REVISION_UNCHANGED',
+      code:'CHANNEL_REVISION_UNCHANGED',
       reason:
-        `${po.poNumber}: the channel's read carries no documented change against the version this record ` +
+        `${po.poNumber}: the channel's read carries no documented change against the version this record`+
         `holds, so there is nothing to revise.`,
     };
   }
@@ -356,7 +356,7 @@ export function deriveChannelPoRevision(
   const revision: PurchaseOrderRevision = {
     revisionNumber,
     observedAt,
-    source: 'channel_poll',
+    source:'channel_poll',
     simulated: snapshot.simulated === true,
     changeKinds,
     changes: changeList,
@@ -366,15 +366,15 @@ export function deriveChannelPoRevision(
         snapshot.purchaseOrderId,
         snapshot.orderDate,
         snapshot.shipToPartyId,
-        snapshot.freightTerm ?? '',
-        snapshot.channelStatus ?? '',
-        snapshot.orderType ?? '',
-        snapshot.shipWindowStart ?? '',
-        snapshot.shipWindowEnd ?? '',
-        snapshot.deliveryWindowStart ?? '',
-        snapshot.deliveryWindowEnd ?? '',
+        snapshot.freightTerm ??'',
+        snapshot.channelStatus ??'',
+        snapshot.orderType ??'',
+        snapshot.shipWindowStart ??'',
+        snapshot.shipWindowEnd ??'',
+        snapshot.deliveryWindowStart ??'',
+        snapshot.deliveryWindowEnd ??'',
         ...channelLines
-          .map((l) => `${l.vendorSku.toLowerCase()}:${l.quantity}:${l.unitPrice}:${l.asin ?? ''}`)
+          .map((l) =>`${l.vendorSku.toLowerCase()}:${l.quantity}:${l.unitPrice}:${l.asin ??''}`)
           .sort(),
       ].join('|')
     ),
@@ -459,7 +459,7 @@ export function applyChannelPoRevision(
       productName: line.productName ?? held?.productName ?? line.vendorSku,
       quantity: line.quantity,
       unitPrice: line.unitPrice,
-      commodityCode: line.commodityCode ?? held?.commodityCode ?? '00000000',
+      commodityCode: line.commodityCode ?? held?.commodityCode ??'00000000',
       ...carriedAck,
     };
   });
@@ -481,7 +481,7 @@ export function applyChannelPoRevision(
     const previousTerm = po.freightTerm;
     po.freightTerm = snapshot.freightTerm;
     if (previousTerm && previousTerm !== snapshot.freightTerm) {
-      if (snapshot.freightTerm === 'collect') {
+      if (snapshot.freightTerm ==='collect') {
         delete po.deliveryWindowStart;
         delete po.deliveryWindowEnd;
       } else {

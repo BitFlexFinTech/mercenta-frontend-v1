@@ -62,10 +62,10 @@ export function HowItWorks({ onNavigate, onOpenPortal }: { onNavigate: (p: Publi
           <div className="mx-auto max-w-4xl">
             <ol className="space-y-4">
               {PUBLIC_HOW_IT_WORKS.map((step, i) => (
-                <li key={step.title} className="flex gap-4 rounded-ds-lg border border-hairline bg-surface-raised p-5">
+                <li key={step.title} className="flex gap-4 border border-hairline bg-surface-raised p-5">
                   <span
                     aria-hidden="true"
-                    className="mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-ds-md font-mono text-ds-label"
+                    className="mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center font-mono text-ds-label"
                     style={{ backgroundColor: 'var(--mr-palette-indigo)', color: 'var(--mr-on-palette)' }}
                   >
                     {String(i + 1).padStart(2, '0')}
@@ -90,7 +90,7 @@ export function HowItWorks({ onNavigate, onOpenPortal }: { onNavigate: (p: Publi
             <p className="mx-auto mb-10 max-w-2xl text-center text-sm" style={{ color: 'var(--mr-text-muted)' }}>
               One half of each row below is yours. The other half is the job you are handing over.
             </p>
-            <div className="grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-hairline bg-tint md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-px overflow-hidden border border-hairline bg-tint md:grid-cols-2">
               {PUBLIC_BRAND_SPLIT.map((row) => (
                 <div key={row.keep} className="bg-surface-raised p-5">
                   <p className="font-mono uppercase text-ds-micro tracking-[0.14em] text-accent">You keep</p>
@@ -111,7 +111,7 @@ export function HowItWorks({ onNavigate, onOpenPortal }: { onNavigate: (p: Publi
             </p>
             <button
               onClick={() => onNavigate('explore-uk-market-fit')}
-              className="inline-flex items-center gap-2 rounded-ds-md bg-palette-indigo px-6 py-3 font-semibold text-on-palette transition-colors hover:opacity-90"
+              className="inline-flex items-center gap-2 bg-palette-indigo px-6 py-3 font-semibold text-on-palette transition-colors hover:opacity-90"
             >
               {EXPLORE_UK_MARKET_FIT_CTA}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />

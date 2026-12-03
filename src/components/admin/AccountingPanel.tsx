@@ -45,7 +45,7 @@ import type { WorkSource } from '@/lib/work/types';
 /** §Sprint 2 — the finance side of the deterministic operating layer (§8). */
 const FINANCE_WORK_SOURCES: WorkSource[] = ['invoice_due', 'deduction_dispute', 'contract_renewal'];
 
-const PARTNER_ID = 'a0000000-0000-0000-0000-000000000001';
+const PARTNER_ID ='a0000000-0000-0000-0000-000000000001';
 
 /**
  * §M6 — a commission records the PO NUMBER; the reconciliation is keyed by the
@@ -90,7 +90,7 @@ export function AccountingPanel() {
       brandsQuery.data?.data.find((b) => b.id === brandId)?.profile.businessName ?? brandId,
     [brandsQuery.data]
   );
-  const brandTrack = useCallback<(brandId: string) => 'direct_fulfillment' | 'financed'>(
+  const brandTrack = useCallback<(brandId: string) =>'direct_fulfillment' |'financed'>(
     (brandId) => normalisePayoutTrack(brandsQuery.data?.data.find((b) => b.id === brandId)?.track ?? 'financed'),
     [brandsQuery.data]
   );
@@ -122,15 +122,15 @@ export function AccountingPanel() {
 
   /* §Phase D6 — the payout tiles DRILL the table down (the canonical §Stage-18
      interactivity contract): a KPI that cannot be inspected is incomplete. */
-  const [payoutFilter, setPayoutFilter] = useState<'pending' | 'settled' | 'all'>('pending');
+  const [payoutFilter, setPayoutFilter] = useState<'pending' |'settled' |'all'>('pending');
   const payoutRows = allCommissions.filter((c) =>
     payoutFilter === 'pending' ? c.status !== 'paid' : payoutFilter === 'settled' ? c.status === 'paid' : true
   );
   const sumNet = (rows: typeof allCommissions) => rows.reduce((s, c) => s + netShareOf(c), 0);
   const payoutMetrics = [
-    { key: 'pending' as const, label: 'Pending payouts', value: String(pendingPayouts.length), sub: `£${sumNet(pendingPayouts).toFixed(2)} owed` },
-    { key: 'settled' as const, label: 'Settled', value: String(settledCount), sub: `£${sumNet(allCommissions.filter((c) => c.status === 'paid')).toFixed(2)} paid (sim)` },
-    { key: 'all' as const, label: 'All commissions', value: String(allCommissions.length), sub: `£${sumNet(allCommissions).toFixed(2)} net total` },
+    { key: 'pending' as const, label: 'Pending payouts', value: String(pendingPayouts.length), sub:`£${sumNet(pendingPayouts).toFixed(2)} owed`},
+    { key: 'settled' as const, label: 'Settled', value: String(settledCount), sub:`£${sumNet(allCommissions.filter((c) => c.status === 'paid')).toFixed(2)} paid (sim)`},
+    { key: 'all' as const, label: 'All commissions', value: String(allCommissions.length), sub:`£${sumNet(allCommissions).toFixed(2)} net total`},
   ];
 
   async function settle(commissionId: string) {
@@ -164,7 +164,7 @@ export function AccountingPanel() {
    */
   async function reviewDestination(
     destinationId: string,
-    status: 'verified' | 'suspended' | 'unverified'
+    status: 'verified' |'suspended' |'unverified'
   ) {
     if (destinationBusyId) return;
     setDestinationBusyId(destinationId);
@@ -176,7 +176,7 @@ export function AccountingPanel() {
       status === 'verified'
         ? {
             verificationMethod: 'Founder / Super Admin review',
-            verificationRef: `SIM-VERIFY-${destinationId}-${destinationVersion + 1}`,
+            verificationRef:`SIM-VERIFY-${destinationId}-${destinationVersion + 1}`,
           }
         : { reason: 'Suspended pending account review by Mercenta.' }
     );
@@ -184,7 +184,7 @@ export function AccountingPanel() {
     setDestinationVersion((v) => v + 1);
     setDestinationNotice(
       result.ok
-        ? `Destination ${destinationId} is now ${result.value.status}.`
+        ?`Destination ${destinationId} is now ${result.value.status}.`
         : result.error
     );
     await qc.invalidateQueries({ queryKey: ['commissions'] });
@@ -269,7 +269,7 @@ export function AccountingPanel() {
     {
       id: 'accounting-revenue',
       label: 'Revenue',
-      value: summary ? `£${summary.revenue.toLocaleString()}` : '—',
+      value: summary ?`£${summary.revenue.toLocaleString()}`: '—',
       size: 'hero',
       tone: summary && summary.revenue > 0 ? 'success' : 'neutral',
       statusText: connected ? 'Xero connected' : 'Xero not connected',
@@ -282,7 +282,7 @@ export function AccountingPanel() {
     {
       id: 'accounting-expenses',
       label: 'Expenses',
-      value: summary ? `£${summary.expenses.toLocaleString()}` : '—',
+      value: summary ?`£${summary.expenses.toLocaleString()}`: '—',
       tone: summary && summary.expenses > 0 ? 'warning' : 'neutral',
       statusText: 'Recorded costs',
       context: 'Expenses reported by the accounting layer',
@@ -294,7 +294,7 @@ export function AccountingPanel() {
     {
       id: 'accounting-net',
       label: 'Net profit',
-      value: summary ? `£${summary.netProfit.toLocaleString()}` : '—',
+      value: summary ?`£${summary.netProfit.toLocaleString()}`: '—',
       tone: summary ? (summary.netProfit >= 0 ? 'success' : 'danger') : 'neutral',
       statusText: summary ? (summary.netProfit >= 0 ? 'Positive' : 'Negative') : 'No data',
       context: 'Revenue less expenses',
@@ -308,7 +308,7 @@ export function AccountingPanel() {
       label: 'Open finance work',
       value: String(financeWork.length),
       tone: overdueFinanceWork.length > 0 ? 'danger' : financeWork.length > 0 ? 'warning' : 'success',
-      statusText: `${overdueFinanceWork.length} overdue`,
+      statusText:`${overdueFinanceWork.length} overdue`,
       context: 'Invoices due, deduction disputes and contract renewals',
       domain: 'compliance',
       onOpen: () => setPayoutFilter('pending'),
@@ -330,7 +330,7 @@ export function AccountingPanel() {
             </Badge>
           ) : connected ? (
             <Badge className="bg-state-success/10 text-state-success border-state-success/20">
-              <CheckCircle2 className="w-3 h-3" /> Xero Connected{demoMode ? ' (Demo)' : ''}
+              <CheckCircle2 className="w-3 h-3" /> Xero Connected{demoMode ? ' (Demo)' :''}
             </Badge>
           ) : (
             <Badge className="bg-state-warning/10 text-state-warning border-state-warning/20">
@@ -371,9 +371,9 @@ export function AccountingPanel() {
         >
           <RecordFieldList
             fields={[
-              { label: 'Revenue', value: summary ? `£${summary.revenue.toLocaleString()}` : 'Not available' },
-              { label: 'Expenses', value: summary ? `£${summary.expenses.toLocaleString()}` : 'Not available' },
-              { label: 'Net profit', value: summary ? `£${summary.netProfit.toLocaleString()}` : 'Not available' },
+              { label: 'Revenue', value: summary ?`£${summary.revenue.toLocaleString()}`: 'Not available' },
+              { label: 'Expenses', value: summary ?`£${summary.expenses.toLocaleString()}`: 'Not available' },
+              { label: 'Net profit', value: summary ?`£${summary.netProfit.toLocaleString()}`: 'Not available' },
               { label: 'Source', value: connected ? (demoMode ? 'Xero (Demo)' : 'Xero') : 'Xero not connected' },
               { label: 'Payout rail', value: 'Payoneer (default) · Wise (secondary)' },
               { label: 'Human approval', value: 'Required before any payout leaves Mercenta' },
@@ -404,7 +404,7 @@ export function AccountingPanel() {
                 {financeWork.slice(0, 5).map((w) => (
                   <li key={w.id} className="text-ds-label leading-snug text-muted">
                     <span className="font-medium text-strong">{WORK_SOURCE_LABELS[w.source]}</span>
-                    {' · '}
+                    {' ·'}
                     {w.title}
                     {w.dueDate && <span className="font-mono text-faint"> · due {w.dueDate}</span>}
                   </li>
@@ -436,8 +436,8 @@ export function AccountingPanel() {
                       label: 'Void (cancelled)',
                       value: String(invoiceLedgerRows.filter((r) => r.voidedAt).length),
                     },
-                    { label: 'Receivables', value: `£${invoiceSummary.receivablesGbp.toFixed(2)}` },
-                    { label: 'Upcoming (30 days)', value: `£${invoiceSummary.upcomingGbp.toFixed(2)}` },
+                    { label: 'Receivables', value:`£${invoiceSummary.receivablesGbp.toFixed(2)}`},
+                    { label: 'Upcoming (30 days)', value:`£${invoiceSummary.upcomingGbp.toFixed(2)}`},
                   ]}
                 />
                 <ul className="mt-2 space-y-1.5">
@@ -447,7 +447,7 @@ export function AccountingPanel() {
                     .map((r) => (
                       <li key={r.number} className="text-ds-label leading-snug text-muted">
                         <span className="font-mono text-strong">{r.number}</span>
-                        {' · '}
+                        {' ·'}
                         {r.voidedAt ? 'void — never reusable' : 'in force'}
                       </li>
                     ))}
@@ -473,10 +473,10 @@ export function AccountingPanel() {
       <Card title="Xero Connection Status" className="p-5">
         {/*
           §BRAND REDESIGN (2026-11-19) — THE BUTTON WAS UNCLICKABLE, MEASURED.
-          The row was `flex items-center justify-between` with no wrapping and no
-          `min-w-0` on the left group. The status badge reads "Xero Not Connected —
-          Add API credentials" and the "Last sync" text follows it, so the row's
-          intrinsic width exceeded the workspace column. `justify-between` then
+          The row was`flex items-center justify-between`with no wrapping and no
+          `min-w-0`on the left group. The status badge reads"Xero Not Connected —
+          Add API credentials" and the"Last sync" text follows it, so the row's
+          intrinsic width exceeded the workspace column.`justify-between`then
           pushed the action button PAST the column edge and underneath the Context
           rail. Measured at 1280×720: the button spanned x 460→574 while the rail
           began at x 512, so the button's centre (x≈517) sat inside the rail and a
@@ -491,7 +491,7 @@ export function AccountingPanel() {
             ) : connected ? (
               <Badge className="bg-state-success/10 text-state-success border-state-success/20">
                 <CheckCircle2 className="w-3 h-3" />
-                Xero Connected{demoMode ? ' (Demo)' : ''}
+                Xero Connected{demoMode ? ' (Demo)' :''}
               </Badge>
             ) : (
               <Badge className="bg-state-warning/10 text-state-warning border-state-warning/20">
@@ -515,41 +515,41 @@ export function AccountingPanel() {
             ) : (
               <Button onClick={handleManualReseed} disabled={!!busy} variant="secondary" size="sm">
                 {busy === 'Reseeding…' ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
-                {busy || 'Manual Reseed'}
+                {busy ||'Manual Reseed'}
               </Button>
             )}
           </div>
         </div>
 {error && (
-          <div className="mt-3 bg-state-danger/10 border border-state-danger/20 rounded-ds-md p-2.5 text-ds-label text-state-danger">{error}</div>
+          <div className="mt-3 bg-state-danger/10 border border-state-danger/20 p-2.5 text-ds-label text-state-danger">{error}</div>
         )}
         {seedMessage && (
-          <div className="mt-3 bg-state-success/10 border border-state-success/20 rounded-ds-md p-2.5 text-ds-label text-state-success">{seedMessage}</div>
+          <div className="mt-3 bg-state-success/10 border border-state-success/20 p-2.5 text-ds-label text-state-success">{seedMessage}</div>
         )}
 
         {showCredentialForm && (
-          <div className="mt-4 space-y-3 border border-hairline rounded-ds-md p-4">
+          <div className="mt-4 space-y-3 border border-hairline p-4">
             <h4 className="text-xs font-medium text-muted">Xero API Credentials</h4>
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="block text-ds-label text-muted mb-1">Client ID</label>
                 <input value={credClientId} onChange={(e) => setCredClientId(e.target.value)}
-                  className="w-full bg-surface border border-hairline rounded-ds-md px-3 py-2 text-xs text-strong" placeholder="xero-client-id" />
+                  className="w-full bg-surface border border-hairline px-3 py-2 text-xs text-strong" placeholder="xero-client-id" />
               </div>
               <div>
                 <label className="block text-ds-label text-muted mb-1">Client Secret</label>
                 <input value={credClientSecret} onChange={(e) => setCredClientSecret(e.target.value)}
-                  className="w-full bg-surface border border-hairline rounded-ds-md px-3 py-2 text-xs text-strong" placeholder="xero-client-secret" />
+                  className="w-full bg-surface border border-hairline px-3 py-2 text-xs text-strong" placeholder="xero-client-secret" />
               </div>
               <div>
                 <label className="block text-ds-label text-muted mb-1">Tenant ID</label>
                 <input value={credTenantId} onChange={(e) => setCredTenantId(e.target.value)}
-                  className="w-full bg-surface border border-hairline rounded-ds-md px-3 py-2 text-xs text-strong" placeholder="xero-tenant-id" />
+                  className="w-full bg-surface border border-hairline px-3 py-2 text-xs text-strong" placeholder="xero-tenant-id" />
               </div>
               <div>
                 <label className="block text-ds-label text-muted mb-1">Access Token</label>
                 <input value={credAccessToken} onChange={(e) => setCredAccessToken(e.target.value)}
-                  className="w-full bg-surface border border-hairline rounded-ds-md px-3 py-2 text-xs text-strong" placeholder="xero-access-token" />
+                  className="w-full bg-surface border border-hairline px-3 py-2 text-xs text-strong" placeholder="xero-access-token" />
               </div>
             </div>
             <Button onClick={handleSaveCredentials} size="sm" disabled={!credClientId || !credAccessToken}>
@@ -562,7 +562,7 @@ export function AccountingPanel() {
         <Card title="28-Day Reset Tracker" className="p-5">
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs text-muted">
-              Days since last reseed:{' '}
+              Days since last reseed:{''}
               <span className="text-strong font-semibold">{daysSinceReseed ?? '—'}</span>
               {' / 28'}
             </span>
@@ -574,19 +574,19 @@ export function AccountingPanel() {
             )}
           </div>
           {daysSinceReseed !== null && (
-            <div className="w-full bg-surface rounded-full h-2.5 mb-2">
+            <div className="w-full bg-surface h-2.5 mb-2">
               <div
                 className={cn(
-                  'h-2.5 rounded-full transition-all duration-500',
+                  'h-2.5 transition-all duration-500',
                   remainingDays && remainingDays <= 3 ? 'bg-amber-500' : 'bg-accent-500',
                 )}
-                style={{ width: `${Math.min(100, (daysSinceReseed / 28) * 100)}%` }}
+                style={{ width:`${Math.min(100, (daysSinceReseed / 28) * 100)}%`}}
               />
             </div>
           )}
           <p className="text-ds-label text-muted">
             {remainingDays !== null
-              ? `Next expected reset: ${new Date(Date.now() + remainingDays * 86400000).toLocaleDateString()}`
+              ?`Next expected reset: ${new Date(Date.now() + remainingDays * 86400000).toLocaleDateString()}`
               : 'Not connected — reseed tracking unavailable'}
           </p>
         </Card>
@@ -595,21 +595,21 @@ export function AccountingPanel() {
       <Card title="Financial Summary" className="p-5">
         {summary ? (
           <div className="grid grid-cols-3 gap-4">
-            <div className="bg-tint rounded-ds-md p-3">
+            <div className="bg-tint p-3">
               <div className="flex items-center gap-1.5 text-state-success mb-1">
                 <TrendingUp className="w-3.5 h-3.5" />
                 <span className="text-ds-label font-medium uppercase tracking-wider">Revenue</span>
               </div>
               <span className="text-lg font-semibold text-strong">£{summary.revenue.toLocaleString()}</span>
             </div>
-            <div className="bg-tint rounded-ds-md p-3">
+            <div className="bg-tint p-3">
               <div className="flex items-center gap-1.5 text-state-danger mb-1">
                 <TrendingDown className="w-3.5 h-3.5" />
                 <span className="text-ds-label font-medium uppercase tracking-wider">Expenses</span>
               </div>
               <span className="text-lg font-semibold text-strong">£{summary.expenses.toLocaleString()}</span>
             </div>
-            <div className="bg-tint rounded-ds-md p-3">
+            <div className="bg-tint p-3">
               <div className="flex items-center gap-1.5 text-accent-400 mb-1">
                 <DollarSign className="w-3.5 h-3.5" />
                 <span className="text-ds-label font-medium uppercase tracking-wider">Net Profit</span>
@@ -626,8 +626,8 @@ export function AccountingPanel() {
 
       <Card title="Amazon Remittance Sync" className="p-5">
         {/*
-          §BATCH 7 (Part 4.3) — REMOVED: a "Sync Now" button that carried NO handler.
-          The Button primitive defaults to `type="button"` and there is no <form>, so
+          §BATCH 7 (Part 4.3) — REMOVED: a"Sync Now" button that carried NO handler.
+          The Button primitive defaults to`type="button"`and there is no <form>, so
           the control became ENABLED as soon as Xero was connected and then did
           nothing — a dead control implying a capability that does not exist. Wiring a
           real Xero remittance sync is a separate feature; until it exists the card
@@ -639,7 +639,7 @@ export function AccountingPanel() {
       </Card>
 
       {/* §Phase D6 — REAL brand payouts. This card used to be a hardcoded
-          "No pending payouts" row while `settleCommission` sat with zero call
+          "No pending payouts" row while`settleCommission`sat with zero call
           sites. It now reads the canonical commission store, computes the net
           share with the canonical fee maths, and settles through the existing
           mock-first transfer seam, so the action has a real consequence
@@ -660,7 +660,7 @@ export function AccountingPanel() {
               onClick={() => setPayoutFilter(m.key)}
               aria-pressed={payoutFilter === m.key}
               className={cn(
-                'rounded-ds-md border p-2.5 text-left transition-colors',
+                ' border p-2.5 text-left transition-colors',
                 payoutFilter === m.key
                   ? 'border-accent-500/40 bg-accent-500/10'
                   : 'border-hairline bg-tint hover:border-hairline-strong'
@@ -681,19 +681,19 @@ export function AccountingPanel() {
             {settledCount} settled
           </Badge>
           <span className="text-ds-micro text-accent-300">
-            Filtered: {payoutFilter} ({payoutRows.length} shown) ·{' '}
+            Filtered: {payoutFilter} ({payoutRows.length} shown) ·{''}
             <button type="button" className="underline" onClick={() => setPayoutFilter('pending')}>
               clear
             </button>
           </span>
         </div>
         {payoutNotice && (
-          <div className="mb-3 mt-3 rounded-ds-md border border-state-success/20 bg-state-success/10 p-2.5 text-ds-label text-state-success">
+          <div className="mb-3 mt-3 border border-state-success/20 bg-state-success/10 p-2.5 text-ds-label text-state-success">
             {payoutNotice}
           </div>
         )}
         {payoutError && (
-          <div className="mb-3 mt-3 rounded-ds-md border border-state-danger/20 bg-state-danger/10 p-2.5 text-ds-label text-state-danger">
+          <div className="mb-3 mt-3 border border-state-danger/20 bg-state-danger/10 p-2.5 text-ds-label text-state-danger">
             {payoutError}
           </div>
         )}
@@ -862,7 +862,7 @@ export function AccountingPanel() {
           it when an account is suspended under review). */}
       <Card title="Payout destinations" className="p-5">
         <p className="text-xs text-muted">
-          Brand accounts. A payout can only be submitted to a <span className="text-state-success">verified</span>{' '}
+          Brand accounts. A payout can only be submitted to a <span className="text-state-success">verified</span>{''}
           destination; suspending an account blocks it immediately.
         </p>
         <div className="mt-3 divide-y divide-hairline-06">
@@ -920,7 +920,7 @@ export function AccountingPanel() {
 
       <Card title="Penny Pincher Integration" className="p-5">
         {/*
-          §BATCH 7 (Part 4.3) — REMOVED: a "Sync Costs" button with NO handler (enabled
+          §BATCH 7 (Part 4.3) — REMOVED: a"Sync Costs" button with NO handler (enabled
           and inert once connected). The Penny Pincher cost sync is a separate feature;
           until it exists the card reports its last-sync status only.
         */}

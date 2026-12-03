@@ -21,28 +21,28 @@
  * `scripts/validate-environment.mjs` — the switch is not merely asserted in
  * prose.
  */
-import type { IntegrationMode } from '@/integrations/types';
+import type { IntegrationMode } from'@/integrations/types';
 
-export type EnvironmentMode = 'demo' | 'live';
+export type EnvironmentMode ='demo' |'live';
 
-export const ENVIRONMENT_STORAGE_KEY = 'mercenta.environment.v1';
+export const ENVIRONMENT_STORAGE_KEY ='mercenta.environment.v1';
 
 /** The build-time default. Only the exact value `live` is live; all else demo. */
 function readBuildDefault(): EnvironmentMode {
   const raw = String(
-    (typeof import.meta !== 'undefined' && import.meta.env?.VITE_ENVIRONMENT) ?? ''
+    (typeof import.meta !=='undefined' && import.meta.env?.VITE_ENVIRONMENT) ??''
   )
     .trim()
     .toLowerCase();
-  return raw === 'live' ? 'live' : 'demo';
+  return raw ==='live' ?'live' :'demo';
 }
 
 /** A remembered runtime choice, if the operator has flipped the switch before. */
 function readRememberedOverride(): EnvironmentMode | null {
   try {
-    if (typeof localStorage === 'undefined') return null;
+    if (typeof localStorage ==='undefined') return null;
     const raw = localStorage.getItem(ENVIRONMENT_STORAGE_KEY);
-    return raw === 'live' || raw === 'demo' ? raw : null;
+    return raw ==='live' || raw ==='demo' ? raw : null;
   } catch {
     return null;
   }
@@ -59,11 +59,11 @@ export function environmentMode(): EnvironmentMode {
 }
 
 export function isDemoEnvironment(): boolean {
-  return currentMode === 'demo';
+  return currentMode ==='demo';
 }
 
 export function isLiveEnvironment(): boolean {
-  return currentMode === 'live';
+  return currentMode ==='live';
 }
 
 /** The build-time default, shown when the switch has been overridden at runtime. */
@@ -86,10 +86,10 @@ export function subscribeEnvironment(listener: () => void): () => void {
 
 /** Flip the switch and remember it. Applies atomically: one assignment. */
 export function setEnvironmentMode(mode: EnvironmentMode): void {
-  if (mode !== 'demo' && mode !== 'live') return;
+  if (mode !=='demo' && mode !=='live') return;
   currentMode = mode;
   try {
-    if (typeof localStorage !== 'undefined') localStorage.setItem(ENVIRONMENT_STORAGE_KEY, mode);
+    if (typeof localStorage !=='undefined') localStorage.setItem(ENVIRONMENT_STORAGE_KEY, mode);
   } catch {
     /* private mode — in-memory only */
   }
@@ -100,7 +100,7 @@ export function setEnvironmentMode(mode: EnvironmentMode): void {
 export function resetEnvironmentMode(): void {
   currentMode = BUILD_DEFAULT;
   try {
-    if (typeof localStorage !== 'undefined') localStorage.removeItem(ENVIRONMENT_STORAGE_KEY);
+    if (typeof localStorage !=='undefined') localStorage.removeItem(ENVIRONMENT_STORAGE_KEY);
   } catch {
     /* private mode — in-memory only */
   }
@@ -117,7 +117,7 @@ export function resetEnvironmentMode(): void {
  * lives.
  */
 export function seedFallback<T>(seed: readonly T[]): T[] {
-  return currentMode === 'demo' ? seed.slice() : [];
+  return currentMode ==='demo' ? seed.slice() : [];
 }
 
 /**
@@ -135,7 +135,7 @@ export function seedFallback<T>(seed: readonly T[]): T[] {
  * `isProviderSimulationSafe` rule.
  */
 export function environmentDefaultMode(providerDefault: IntegrationMode): IntegrationMode {
-  if (currentMode === 'live' && providerDefault === 'simulation') return 'available';
+  if (currentMode ==='live' && providerDefault ==='simulation') return'available';
   return providerDefault;
 }
 
@@ -157,7 +157,7 @@ export async function hydrateEnvironmentModeFromDb(): Promise<void> {
   try {
     const { readPlatformMode } = await import('@/lib/platform/platformConfig');
     const persisted = await readPlatformMode();
-    if (persisted !== 'demo' && persisted !== 'live') return;
+    if (persisted !=='demo' && persisted !=='live') return;
     if (persisted === currentMode) return;
     currentMode = persisted;
     for (const l of listeners) l();

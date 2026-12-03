@@ -45,15 +45,15 @@ export interface FinancierProviderType {
  * anything else is REFUSED by the resolver rather than guessed.
  */
 export const FINANCIER_PROVIDER_TYPES: readonly FinancierProviderType[] = [
-  { id: 'bank', label: 'Bank', description: 'A bank or building society lending directly (overdraft, term loan, invoice or asset finance).' },
-  { id: 'po_finance', label: 'Purchase-order finance', description: 'A provider that advances against a confirmed purchase order.' },
-  { id: 'inventory_finance', label: 'Inventory finance', description: 'A provider that advances against goods held as stock.' },
-  { id: 'trade_finance', label: 'Trade finance', description: 'A provider funding cross-border trade (letters of credit, import/export finance).' },
-  { id: 'receivables_finance', label: 'Receivables finance', description: 'A provider that advances against the amounts owed by the retail channel.' },
-  { id: 'working_capital', label: 'Working capital', description: 'A revolving facility for the gap between paying a brand and being paid by the channel.' },
-  { id: 'sme_finance', label: 'SME finance', description: 'A provider specialising in small- and medium-business lending.' },
-  { id: 'ecommerce_finance', label: 'E-commerce finance', description: 'A provider specialising in marketplace / e-commerce sellers.' },
-  { id: 'alternative_credit', label: 'Alternative credit', description: 'An alternative-credit fund or non-bank lender.' },
+  { id:'bank', label:'Bank', description:'A bank or building society lending directly (overdraft, term loan, invoice or asset finance).' },
+  { id:'po_finance', label:'Purchase-order finance', description:'A provider that advances against a confirmed purchase order.' },
+  { id:'inventory_finance', label:'Inventory finance', description:'A provider that advances against goods held as stock.' },
+  { id:'trade_finance', label:'Trade finance', description:'A provider funding cross-border trade (letters of credit, import/export finance).' },
+  { id:'receivables_finance', label:'Receivables finance', description:'A provider that advances against the amounts owed by the retail channel.' },
+  { id:'working_capital', label:'Working capital', description:'A revolving facility for the gap between paying a brand and being paid by the channel.' },
+  { id:'sme_finance', label:'SME finance', description:'A provider specialising in small- and medium-business lending.' },
+  { id:'ecommerce_finance', label:'E-commerce finance', description:'A provider specialising in marketplace / e-commerce sellers.' },
+  { id:'alternative_credit', label:'Alternative credit', description:'An alternative-credit fund or non-bank lender.' },
 ];
 
 /* ── The market scope ───────────────────────────────────────────────────────── */
@@ -68,11 +68,11 @@ export interface FinancierMarket {
  * other market is REFUSED until that market is declared.
  */
 export const FINANCIER_MARKETS: readonly FinancierMarket[] = [
-  { id: 'uk', label: 'United Kingdom' },
-  { id: 'europe', label: 'Europe' },
-  { id: 'africa', label: 'Africa' },
-  { id: 'us', label: 'United States' },
-  { id: 'other', label: 'Other relevant markets' },
+  { id:'uk', label:'United Kingdom' },
+  { id:'europe', label:'Europe' },
+  { id:'africa', label:'Africa' },
+  { id:'us', label:'United States' },
+  { id:'other', label:'Other relevant markets' },
 ];
 
 /* ── The full financier record ──────────────────────────────────────────────── */
@@ -121,11 +121,11 @@ export interface FinancierRecordField {
 }
 
 export const FINANCIER_RECORD_FIELDS: readonly FinancierRecordField[] = [
-  { key: 'legalName', label: 'Legal name', requirement: 'The provider’s legal name, exactly as the named source gives it.', requiredForRealEntry: true },
-  { key: 'providerTypeId', label: 'Provider type', requirement: 'One of the declared provider types.', requiredForRealEntry: true },
-  { key: 'marketIds', label: 'Markets', requirement: 'At least one declared market the provider operates in.', requiredForRealEntry: true },
-  { key: 'source', label: 'Source evidence', requirement: 'The NAMED, PUBLISHED source (publisher, reference and published date) the record rests on.', requiredForRealEntry: true },
-  { key: 'lastResearched', label: 'Last researched', requirement: 'The date the provider was last researched (ISO YYYY-MM-DD).', requiredForRealEntry: true },
+  { key:'legalName', label:'Legal name', requirement:'The provider’s legal name, exactly as the named source gives it.', requiredForRealEntry: true },
+  { key:'providerTypeId', label:'Provider type', requirement:'One of the declared provider types.', requiredForRealEntry: true },
+  { key:'marketIds', label:'Markets', requirement:'At least one declared market the provider operates in.', requiredForRealEntry: true },
+  { key:'source', label:'Source evidence', requirement:'The NAMED, PUBLISHED source (publisher, reference and published date) the record rests on.', requiredForRealEntry: true },
+  { key:'lastResearched', label:'Last researched', requirement:'The date the provider was last researched (ISO YYYY-MM-DD).', requiredForRealEntry: true },
 ];
 
 /* ── The labelled illustrative placeholders (never a researched financier) ──── */
@@ -139,27 +139,27 @@ export const FINANCIER_RECORD_FIELDS: readonly FinancierRecordField[] = [
  */
 export const DEMO_FINANCIER_RECORDS: readonly FinancierRecord[] = [
   {
-    id: 'demo-financier-1',
-    legalName: 'Illustrative provider (placeholder — not a researched financier)',
-    providerTypeId: 'bank',
+    id:'demo-financier-1',
+    legalName:'Illustrative provider (placeholder — not a researched financier)',
+    providerTypeId:'bank',
     marketIds: ['uk'],
     source: null,
     lastResearched: null,
     illustrative: true,
   },
   {
-    id: 'demo-financier-2',
-    legalName: 'Illustrative provider (placeholder — not a researched financier)',
-    providerTypeId: 'receivables_finance',
-    marketIds: ['uk', 'europe'],
-    source: { publisher: 'Illustrative source (placeholder — not a real publication)', reference: 'placeholder', publishedOn: '2000-01-01' },
-    lastResearched: '2000-01-01',
+    id:'demo-financier-2',
+    legalName:'Illustrative provider (placeholder — not a researched financier)',
+    providerTypeId:'receivables_finance',
+    marketIds: ['uk','europe'],
+    source: { publisher:'Illustrative source (placeholder — not a real publication)', reference:'placeholder', publishedOn:'2000-01-01' },
+    lastResearched:'2000-01-01',
     illustrative: true,
   },
   {
-    id: 'demo-financier-3',
-    legalName: 'Illustrative provider (placeholder — not a researched financier)',
-    providerTypeId: 'alternative_credit',
+    id:'demo-financier-3',
+    legalName:'Illustrative provider (placeholder — not a researched financier)',
+    providerTypeId:'alternative_credit',
     marketIds: ['other'],
     source: null,
     lastResearched: null,
@@ -208,24 +208,24 @@ export const FINANCIER_UNIVERSE_DISCLAIMER =
   }
   for (const f of FINANCIER_RECORD_FIELDS) {
     if (!f.key || !f.label || !f.requirement) {
-      throw new Error(`[financierUniverse] record field "${f.key}" is missing a field`);
+      throw new Error(`[financierUniverse] record field"${f.key}" is missing a field`);
     }
   }
   // Every record must reference declared ids; a REAL (non-illustrative) record must be sourced AND dated.
   const recordIds = new Set<string>();
   for (const r of DEMO_FINANCIER_RECORDS) {
     if (recordIds.has(r.id)) {
-      throw new Error(`[financierUniverse] duplicate record id "${r.id}"`);
+      throw new Error(`[financierUniverse] duplicate record id"${r.id}"`);
     }
     recordIds.add(r.id);
     if (!typeIds.has(r.providerTypeId)) {
-      throw new Error(`[financierUniverse] record "${r.id}" names an undeclared provider type "${r.providerTypeId}"`);
+      throw new Error(`[financierUniverse] record"${r.id}" names an undeclared provider type"${r.providerTypeId}"`);
     }
     if (r.marketIds.length === 0 || r.marketIds.some((m) => !marketIds.has(m))) {
-      throw new Error(`[financierUniverse] record "${r.id}" names an undeclared market`);
+      throw new Error(`[financierUniverse] record"${r.id}" names an undeclared market`);
     }
     if (!r.illustrative && (!r.source || !r.lastResearched)) {
-      throw new Error(`[financierUniverse] a real record "${r.id}" must carry a source and a last-researched date`);
+      throw new Error(`[financierUniverse] a real record"${r.id}" must carry a source and a last-researched date`);
     }
   }
 }

@@ -1,1 +1,99 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    --mercenta-orange: #FF6A00;
+    --mercenta-black: #000000;
+    --mercenta-white: #FFFFFF;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Custom subtle scrollbars for dense data tables and sidebars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(113, 113, 122, 0.35);
+  border-radius: 0;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 106, 0, 0.6);
+}
+
+/* Dark mode surface & typography support for Talent Commerce workspace */
+.dark .talent-workspace .bg-white {
+  background-color: #0b0b0d;
+}
+.dark .talent-workspace .bg-\[\#FAFAFA\],
+.dark .talent-workspace .bg-\[\#F7F7F8\],
+.dark .talent-workspace .bg-zinc-50,
+.dark .talent-workspace .bg-zinc-50\/60,
+.dark .talent-workspace .bg-zinc-50\/80 {
+  background-color: #111114;
+}
+.dark .talent-workspace .bg-zinc-100 {
+  background-color: #18181b;
+}
+.dark .talent-workspace .border-zinc-100,
+.dark .talent-workspace .border-zinc-200,
+.dark .talent-workspace .border-zinc-300 {
+  border-color: #27272a;
+}
+.dark .talent-workspace .divide-zinc-100 > :not(:first-child),
+.dark .talent-workspace .divide-zinc-200 > :not(:first-child) {
+  border-color: #27272a;
+}
+.dark .talent-workspace .text-zinc-950,
+.dark .talent-workspace .text-zinc-900,
+.dark .talent-workspace .text-\[\#111111\] {
+  color: #ffffff;
+}
+.dark .talent-workspace .text-zinc-800,
+.dark .talent-workspace .text-zinc-700,
+.dark .talent-workspace .text-zinc-600 {
+  color: #a1a1aa;
+}
+.dark .talent-workspace .text-zinc-500 {
+  color: #71717a;
+}
+.dark .talent-workspace .hover\:bg-zinc-50:hover,
+.dark .talent-workspace .hover\:bg-zinc-100:hover {
+  background-color: #18181b;
+}
+.dark .talent-workspace input,
+.dark .talent-workspace select,
+.dark .talent-workspace textarea {
+  background-color: #09090b;
+  color: #ffffff;
+  border-color: #27272a;
+}
+

@@ -26,7 +26,7 @@
  */
 
 /** The three concepts, named once. */
-export type LocalisationConcept = 'locale' | 'display_currency' | 'settlement_currency';
+export type LocalisationConcept ='locale' |'display_currency' |'settlement_currency';
 
 export interface LocalisationConceptDefinition {
   id: LocalisationConcept;
@@ -38,22 +38,22 @@ export interface LocalisationConceptDefinition {
 
 export const LOCALISATION_CONCEPTS: Record<LocalisationConcept, LocalisationConceptDefinition> = {
   locale: {
-    id: 'locale',
-    label: 'Locale',
-    description: 'How language, numbers and dates are presented to a reader.',
-    source: 'The reader’s own locale — an explicit choice, else a country-based suggestion, else the default.',
+    id:'locale',
+    label:'Locale',
+    description:'How language, numbers and dates are presented to a reader.',
+    source:'The reader’s own locale — an explicit choice, else a country-based suggestion, else the default.',
   },
   display_currency: {
-    id: 'display_currency',
-    label: 'Display currency',
-    description: 'The currency an amount is SHOWN in to a reader.',
-    source: 'The reader’s own display preference — never the brand’s commercial terms.',
+    id:'display_currency',
+    label:'Display currency',
+    description:'The currency an amount is SHOWN in to a reader.',
+    source:'The reader’s own display preference — never the brand’s commercial terms.',
   },
   settlement_currency: {
-    id: 'settlement_currency',
-    label: 'Settlement currency',
-    description: 'The currency the COMMERCIAL TERMS are expressed in — what the brand is actually paid in.',
-    source: 'The commercial relationship ONLY. Never inferred from the locale, the display currency or a detected country.',
+    id:'settlement_currency',
+    label:'Settlement currency',
+    description:'The currency the COMMERCIAL TERMS are expressed in — what the brand is actually paid in.',
+    source:'The commercial relationship ONLY. Never inferred from the locale, the display currency or a detected country.',
   },
 };
 
@@ -66,26 +66,26 @@ export const SUGGESTIONS_NEVER_FORCE = true;
 /* ── Defaults + the declared supported sets ─────────────────────────────── */
 
 /** The default locale, used only when nothing else is known. */
-export const DEFAULT_LOCALE = 'en-GB';
+export const DEFAULT_LOCALE ='en-GB';
 
 /** The default display currency, used only when nothing else is known. */
-export const DEFAULT_DISPLAY_CURRENCY = 'GBP';
+export const DEFAULT_DISPLAY_CURRENCY ='GBP';
 
 /** BCP-47 locale tags the platform declares it can present. */
 export const SUPPORTED_LOCALES: readonly string[] = [
-  'en-GB', 'en-US', 'en-CA', 'en-ZW', 'en-ZA', 'en-NG', 'en-KE', 'en-AE',
-  'fr-FR', 'de-DE', 'es-ES', 'it-IT', 'nl-NL', 'pl-PL', 'tr-TR', 'pt-BR', 'ar-AE',
+  'en-GB','en-US','en-CA','en-ZW','en-ZA','en-NG','en-KE','en-AE',
+  'fr-FR','de-DE','es-ES','it-IT','nl-NL','pl-PL','tr-TR','pt-BR','ar-AE',
 ];
 
 /** ISO 4217 currencies the platform declares it can display. */
 export const SUPPORTED_CURRENCIES: readonly string[] = [
-  'GBP', 'USD', 'EUR', 'ZAR', 'AED', 'INR', 'CAD', 'AUD', 'NGN', 'KES', 'TRY', 'BRL',
+  'GBP','USD','EUR','ZAR','AED','INR','CAD','AUD','NGN','KES','TRY','BRL',
 ];
 
 /** The refusals this owner states — an unsupported value is never presented. */
 export const LOCALISATION_REFUSALS = {
-  unknownLocale: 'LOCALE_UNKNOWN — that locale is not one the platform declares it can present.',
-  unknownCurrency: 'CURRENCY_UNKNOWN — that currency is not one the platform declares it can display.',
+  unknownLocale:'LOCALE_UNKNOWN — that locale is not one the platform declares it can present.',
+  unknownCurrency:'CURRENCY_UNKNOWN — that currency is not one the platform declares it can display.',
   settlementNotInferred:
     'SETTLEMENT_NOT_INFERRED — the settlement currency comes from the commercial terms only, never from the locale, the display currency or a detected country.',
 } as const;
@@ -118,22 +118,22 @@ export interface CountryLocalisationSuggestion {
  * from, and that every suggested locale/currency is in the supported sets.
  */
 export const COUNTRY_LOCALISATION_SUGGESTIONS: Record<string, CountryLocalisationSuggestion> = {
-  GB: { countryCode: 'GB', suggestedLocale: 'en-GB', suggestedDisplayCurrency: 'GBP' },
-  US: { countryCode: 'US', suggestedLocale: 'en-US', suggestedDisplayCurrency: 'USD' },
-  CA: { countryCode: 'CA', suggestedLocale: 'en-CA', suggestedDisplayCurrency: 'CAD' },
-  ZW: { countryCode: 'ZW', suggestedLocale: 'en-ZW', suggestedDisplayCurrency: 'USD' },
-  ZA: { countryCode: 'ZA', suggestedLocale: 'en-ZA', suggestedDisplayCurrency: 'ZAR' },
-  NG: { countryCode: 'NG', suggestedLocale: 'en-NG', suggestedDisplayCurrency: 'NGN' },
-  KE: { countryCode: 'KE', suggestedLocale: 'en-KE', suggestedDisplayCurrency: 'KES' },
-  AE: { countryCode: 'AE', suggestedLocale: 'en-AE', suggestedDisplayCurrency: 'AED' },
-  FR: { countryCode: 'FR', suggestedLocale: 'fr-FR', suggestedDisplayCurrency: 'EUR' },
-  DE: { countryCode: 'DE', suggestedLocale: 'de-DE', suggestedDisplayCurrency: 'EUR' },
-  ES: { countryCode: 'ES', suggestedLocale: 'es-ES', suggestedDisplayCurrency: 'EUR' },
-  IT: { countryCode: 'IT', suggestedLocale: 'it-IT', suggestedDisplayCurrency: 'EUR' },
-  NL: { countryCode: 'NL', suggestedLocale: 'nl-NL', suggestedDisplayCurrency: 'EUR' },
-  PL: { countryCode: 'PL', suggestedLocale: 'pl-PL', suggestedDisplayCurrency: 'EUR' },
-  TR: { countryCode: 'TR', suggestedLocale: 'tr-TR', suggestedDisplayCurrency: 'TRY' },
-  BR: { countryCode: 'BR', suggestedLocale: 'pt-BR', suggestedDisplayCurrency: 'BRL' },
+  GB: { countryCode:'GB', suggestedLocale:'en-GB', suggestedDisplayCurrency:'GBP' },
+  US: { countryCode:'US', suggestedLocale:'en-US', suggestedDisplayCurrency:'USD' },
+  CA: { countryCode:'CA', suggestedLocale:'en-CA', suggestedDisplayCurrency:'CAD' },
+  ZW: { countryCode:'ZW', suggestedLocale:'en-ZW', suggestedDisplayCurrency:'USD' },
+  ZA: { countryCode:'ZA', suggestedLocale:'en-ZA', suggestedDisplayCurrency:'ZAR' },
+  NG: { countryCode:'NG', suggestedLocale:'en-NG', suggestedDisplayCurrency:'NGN' },
+  KE: { countryCode:'KE', suggestedLocale:'en-KE', suggestedDisplayCurrency:'KES' },
+  AE: { countryCode:'AE', suggestedLocale:'en-AE', suggestedDisplayCurrency:'AED' },
+  FR: { countryCode:'FR', suggestedLocale:'fr-FR', suggestedDisplayCurrency:'EUR' },
+  DE: { countryCode:'DE', suggestedLocale:'de-DE', suggestedDisplayCurrency:'EUR' },
+  ES: { countryCode:'ES', suggestedLocale:'es-ES', suggestedDisplayCurrency:'EUR' },
+  IT: { countryCode:'IT', suggestedLocale:'it-IT', suggestedDisplayCurrency:'EUR' },
+  NL: { countryCode:'NL', suggestedLocale:'nl-NL', suggestedDisplayCurrency:'EUR' },
+  PL: { countryCode:'PL', suggestedLocale:'pl-PL', suggestedDisplayCurrency:'EUR' },
+  TR: { countryCode:'TR', suggestedLocale:'tr-TR', suggestedDisplayCurrency:'TRY' },
+  BR: { countryCode:'BR', suggestedLocale:'pt-BR', suggestedDisplayCurrency:'BRL' },
 };
 
 /** The declared basis/policy copy, sourced from this owner (never retyped in a view). */

@@ -128,11 +128,11 @@ export function MarketingHub() {
     for (const ev of events) {
       if (ev.enrolled) {
         addLead({
-          id: 'lead-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          id: 'lead-' + Date.now() +'-' + Math.random().toString(36).slice(2, 6),
           persona: 'Brand contact',
           company: ev.name,
           location: 'UK',
-          email: '',
+          email:'',
           priority: 'Medium',
           outreachStatus: 'Sequenced',
           segment: ev.segment ?? icpCategories[0] ?? 'Home',
@@ -151,7 +151,7 @@ export function MarketingHub() {
         description="Lead sourcing, ICP fit scoring and outreach sequencing."
       />
 
-      <div className="bg-state-warning/10 border border-state-warning/20 rounded-ds-md p-3 text-ds-label text-state-warning flex items-start gap-2">
+      <div className="bg-state-warning/10 border border-state-warning/20 p-3 text-ds-label text-state-warning flex items-start gap-2">
         <AlertTriangle className="w-4 h-4 mt-0.5 flex-shrink-0" />
         <span>
           Live automated sourcing is not wired yet — CSV import is the
@@ -185,7 +185,7 @@ export function MarketingHub() {
                       )
                     }
                     className={cn(
-                      'text-ds-micro px-2 py-1 rounded-full border transition-colors',
+                      'text-ds-micro px-2 py-1 border transition-colors',
                       active
                         ? 'bg-state-info/10 text-state-info border-blue-500/30'
                         : 'border-hairline text-muted hover:border-hairline-strong'
@@ -210,7 +210,7 @@ export function MarketingHub() {
                       )
                     }
                     className={cn(
-                      'text-ds-micro px-2 py-1 rounded-full border transition-colors',
+                      'text-ds-micro px-2 py-1 border transition-colors',
                       active
                         ? 'bg-state-success/10 text-state-success border-emerald-500/30'
                         : 'border-hairline text-muted hover:border-hairline-strong'
@@ -262,7 +262,7 @@ export function MarketingHub() {
             )}
           </div>
           {discoveryResult && discoveryResult.leads.length > 0 && (
-            <div className="border border-hairline rounded-ds-md divide-y divide-hairline-06 max-h-48 overflow-y-auto">
+            <div className="border border-hairline divide-y divide-hairline-06 max-h-48 overflow-y-auto">
               {discoveryResult.leads.map((l, i) => (
                 <div key={i} className="flex items-center justify-between px-3 py-2">
                   <span className="text-xs text-strong">{l.name}</span>
@@ -307,7 +307,7 @@ export function MarketingHub() {
                   <div className="text-ds-micro text-faint font-mono">
                     {lead.region.toUpperCase()} · {lead.segment}
                     {/* §Phase C — canonical Brand Intelligence identity carried by the lead */}
-                    {lead.prospectId ? ` · BI ${lead.prospectId}` : ' · unlinked'}
+                    {lead.prospectId ?`· BI ${lead.prospectId}`: ' · unlinked'}
                   </div>
                 </div>
                 <div className="flex items-center gap-2 flex-shrink-0">
@@ -323,7 +323,7 @@ export function MarketingHub() {
                   </Badge>
                   <Badge className={cn('text-ds-micro', STAGE_COLORS[stage])}>
                     {paused && paused === sequencePaused(stage) && stage !== 'Scraped' && stage !== 'Enriched' && stage !== 'Sequenced'
-                      ? `⏸ ${stage}`
+                      ?`⏸ ${stage}`
                       : stage}
                   </Badge>
                 </div>
@@ -346,7 +346,7 @@ export function MarketingHub() {
               (l) => (l.outreachStatus as PipelineStage) === stage
             );
             return (
-              <div key={stage} className="bg-surface border border-hairline rounded-ds-md p-2.5">
+              <div key={stage} className="bg-surface border border-hairline p-2.5">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-ds-micro font-medium text-muted">{stage}</span>
                   <span className="font-mono text-ds-micro text-faint">
@@ -357,7 +357,7 @@ export function MarketingHub() {
                   {stageLeads.map((lead) => (
                     <div
                       key={lead.id}
-                      className="bg-tint rounded-ds-sm px-2 py-1.5 border border-hairline"
+                      className="bg-tint px-2 py-1.5 border border-hairline"
                     >
                       <div className="text-ds-label font-medium text-strong truncate">
                         {lead.company}
@@ -375,7 +375,7 @@ export function MarketingHub() {
             );
           })}
         </div>
-        <div className="mt-3 bg-blue-500/10 border border-state-info/20 rounded-ds-md p-2.5 text-ds-micro text-state-info flex items-start gap-1.5">
+        <div className="mt-3 bg-blue-500/10 border border-state-info/20 p-2.5 text-ds-micro text-state-info flex items-start gap-1.5">
           <Info className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" />
           Sequence pauses automatically the moment a lead replies — replied and
           booked leads never receive automated follow-ups.

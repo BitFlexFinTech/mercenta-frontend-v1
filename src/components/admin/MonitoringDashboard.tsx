@@ -19,14 +19,14 @@ interface HealthCheckEntry {
   timestamp: string;
   healthy: boolean;
   summary: string;
-  severity: 'critical' | 'high' | 'info';
+  severity: 'critical' |'high' |'info';
 }
 
 /* §PHASE 15 (2026-10-05) — the fabricated `MOCK_HEALTH_CHECKS` history was REMOVED.
-   It presented invented "Database: ok … Response: 240ms" lines as real probe
-   results. The check now reads REAL local signals via `computeReadiness`
+   It presented invented"Database: ok … Response: 240ms" lines as real probe
+   results. The check now reads REAL local signals via`computeReadiness`
    (`src/lib/monitoring/health.ts`) and the history starts empty until a check is
-   actually run. Guarded by `scripts/validate-health-readiness.mjs`. */
+   actually run. Guarded by`scripts/validate-health-readiness.mjs`. */
 
 export function MonitoringDashboard() {
   const { modes } = useIntegrations();
@@ -70,7 +70,7 @@ export function MonitoringDashboard() {
         description="Health checks, dependency alerts and automated triage summaries."
         actions={
           <Button className="text-xs" onClick={handleRunCheck} disabled={running}>
-            <RefreshCw className={cn('w-3.5 h-3.5 mr-1.5', running && 'animate-spin')} />
+            <RefreshCw className={cn('w-3.5 h-3.5 mr-1.5', running &&'animate-spin')} />
             {running ? 'Running...' : 'Run Health Check'}
           </Button>
         }

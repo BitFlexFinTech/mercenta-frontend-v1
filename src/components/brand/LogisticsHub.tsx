@@ -154,7 +154,7 @@ function LogisticDialog({
   subtitle,
   onClose,
   children,
-  width = 'max-w-lg',
+  width ='max-w-lg',
   testId,
 }: {
   title: string;
@@ -184,7 +184,7 @@ function LogisticDialog({
       <div className="absolute inset-0 bg-surface-hover backdrop-blur-sm" onClick={onClose} />
       <div
         className={cn(
-          'relative max-h-[92vh] w-full overflow-y-auto rounded-t-ds-lg border border-hairline bg-surface-raised shadow-ds-overlay sm:rounded-ds-lg',
+          'relative max-h-[92vh] w-full overflow-y-auto border border-hairline bg-surface-raised shadow-ds-overlay',
           width
         )}
       >
@@ -197,7 +197,7 @@ function LogisticDialog({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="rounded-ds-sm p-1.5 text-muted transition-ds duration-ds-fast hover:bg-tint hover:text-strong"
+            className="p-1.5 text-muted transition-ds duration-ds-fast hover:bg-tint hover:text-strong"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -219,7 +219,7 @@ function LogisticDialog({
  */
 function downloadRenderedArtefact(node: HTMLElement | null, filename: string, title: string): void {
   if (!node) return;
-  const html = `<!doctype html><html><head><meta charset="utf-8"><title>${title}</title>
+  const html =`<!doctype html><html><head><meta charset="utf-8"><title>${title}</title>
   <style>
     body{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#000;padding:32px}
     dl{display:grid;grid-template-columns:auto 1fr;gap:8px 24px;margin:0}
@@ -239,7 +239,7 @@ function WaybillModal({ shipment, onClose }: { shipment: Shipment; onClose: () =
       onClose={onClose}
       testId="logistics-waybill-dialog"
     >
-      <div ref={printableRef} className="rounded-ds-md bg-tint p-5 text-strong" id="printable-waybill">
+      <div ref={printableRef} className="bg-tint p-5 text-strong" id="printable-waybill">
         <div className="mb-4 flex items-center justify-between border-b-2 border-hairline-strong pb-3">
           <div>
             <div className="text-base font-bold uppercase tracking-tight">{BRAND_NAME}</div>
@@ -286,8 +286,8 @@ function WaybillModal({ shipment, onClose }: { shipment: Shipment; onClose: () =
           </div>
         </dl>
 
-        {/* §BRAND IDENTITY — was `border-hairline-strong`, which mapped to the
-            `--mr-text-active` token (near-WHITE in the dark appearance) — a text
+        {/* §BRAND IDENTITY — was`border-hairline-strong`, which mapped to the
+            `--mr-text-active`token (near-WHITE in the dark appearance) — a text
             token borrowed for a structural border. The deliberate strong hairline
             is the correct role for a visible dashed frame. */}
         <div className="mt-4 border-2 border-dashed border-hairline-strong p-4 text-center">
@@ -362,7 +362,7 @@ function LabelsModal({
       width="max-w-3xl"
       testId="logistics-labels-dialog"
     >
-      <div ref={printableRef} className="rounded-ds-md bg-tint p-6 font-mono text-strong" id="printable-label">
+      <div ref={printableRef} className="bg-tint p-6 font-mono text-strong" id="printable-label">
         <div className="mb-4 border-b-2 border-hairline-strong pb-3 text-center">
           <div className="text-ds-title font-bold uppercase">Shipping Label</div>
           <div className="text-ds-label text-faint">{BRAND_NAME}</div>
@@ -371,7 +371,7 @@ function LabelsModal({
           <dt className="font-bold">Brand:</dt>
           <dd>{shipment.customer || shipment.brandId}</dd>
           <dt className="font-bold">PO Number:</dt>
-          <dd>{shipment.poNumber || '—'}</dd>
+          <dd>{shipment.poNumber ||'—'}</dd>
           <dt className="font-bold">Destination FC:</dt>
           <dd>{shipment.destination}</dd>
           <dt className="font-bold">Carton Number:</dt>
@@ -447,7 +447,7 @@ function ShipmentTrackingTimeline({
       width="max-w-2xl"
       testId="logistics-tracking-dialog"
     >
-      <div className="mb-4 flex flex-wrap items-center gap-2 rounded-ds-md border border-hairline bg-tint px-3 py-2">
+      <div className="mb-4 flex flex-wrap items-center gap-2 border border-hairline bg-tint px-3 py-2">
         <StatusBadge
           dataStatus={shipmentStatusPresentation(shipment.status).dataStatus}
           tone={shipmentStatusPresentation(shipment.status).tone}
@@ -470,8 +470,8 @@ function ShipmentTrackingTimeline({
           },
           { label: 'Origin', value: shipment.origin },
           { label: 'Destination', value: shipment.destination },
-          { label: 'Value', value: `£${shipment.value.toLocaleString()}` },
-          { label: 'Volume', value: `${shipment.cbm} CBM` },
+          { label: 'Value', value:`£${shipment.value.toLocaleString()}`},
+          { label: 'Volume', value:`${shipment.cbm} CBM`},
         ]}
       />
 
@@ -485,7 +485,7 @@ function ShipmentTrackingTimeline({
                 <div className="flex flex-col items-center">
                   <span
                     className={cn(
-                      'flex h-7 w-7 items-center justify-center rounded-full ring-2',
+                      'flex h-7 w-7 items-center justify-center ring-2',
                       isCompleted
                         ? 'bg-state-success/15 text-state-success ring-state-success/25'
                         : isCurrent
@@ -551,19 +551,19 @@ function ShipmentTrackingTimeline({
             {shipmentProducts.map((p) => (
               <li
                 key={p.id}
-                className="flex items-center gap-3 rounded-ds-md border border-hairline bg-tint p-2"
+                className="flex items-center gap-3 border border-hairline bg-tint p-2"
               >
                 <ProductThumb product={p} size={40} />
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-ds-body font-medium text-strong">{p.name}</div>
                   <div className="mt-0.5 flex flex-wrap items-center gap-3 text-ds-micro text-muted">
                     <span>
-                      SKU: <code className="rounded-ds-sm bg-tint px-1 font-mono">{p.sku}</code>
+                      SKU: <code className="bg-tint px-1 font-mono">{p.sku}</code>
                     </span>
                     <span>
-                      EAN:{' '}
-                      <code className="rounded-ds-sm bg-tint px-1 font-mono">
-                        {p.barcode || '—'}
+                      EAN:{''}
+                      <code className="bg-tint px-1 font-mono">
+                        {p.barcode ||'—'}
                       </code>
                     </span>
                   </div>
@@ -583,11 +583,11 @@ function ShipmentTrackingTimeline({
 
 /* ── FREIGHT-TERM BADGE ───────────────────────────────────────────────── */
 
-function FreightTermChip({ term }: { term: 'collect' | 'prepaid' | null }) {
+function FreightTermChip({ term }: { term: 'collect' |'prepaid' | null }) {
   const semantics = freightSemantics(term);
   if (!semantics) {
     return (
-      <span className="rounded-ds-sm border border-hairline px-1.5 py-px text-ds-micro text-muted">
+      <span className="border border-hairline px-1.5 py-px text-ds-micro text-muted">
         Freight term not declared
       </span>
     );
@@ -595,7 +595,7 @@ function FreightTermChip({ term }: { term: 'collect' | 'prepaid' | null }) {
   return (
     <span
       className={cn(
-        'rounded-ds-sm border px-1.5 py-px text-ds-micro font-medium',
+        ' border px-1.5 py-px text-ds-micro font-medium',
         semantics.channelArranged
           ? 'border-palette-indigo/40 bg-palette-indigo/10 text-palette-indigo'
           : 'border-palette-orange/40 bg-palette-orange/10 text-palette-orange'
@@ -634,7 +634,7 @@ export function LogisticsHub() {
   const [trackingShipment, setTrackingShipment] = useState<string | null>(null);
   const [labelsShipment, setLabelsShipment] = useState<string | null>(null);
   /** §WAVE 3 — which derived-insight drill-down is open (metric tiles open these). */
-  const [insight, setInsight] = useState<'performance' | 'eta' | null>(null);
+  const [insight, setInsight] = useState<'performance' |'eta' | null>(null);
   /**
    * §P6 — the canonical instruction store's change signal, plus the brand names
    * the document pack prints. Mercenta's outcome (the ASN it filed, the routing
@@ -712,9 +712,9 @@ export function LogisticsHub() {
             id: s.id,
             reference: s.reference,
             title: s.title || raw.title || s.reference,
-            poNumber: raw.poNumber ?? '',
-            brandId: raw.brandId ?? '',
-            customer: (s as unknown as { customer?: string }).customer ?? '',
+            poNumber: raw.poNumber ??'',
+            brandId: raw.brandId ??'',
+            customer: (s as unknown as { customer?: string }).customer ??'',
             value: s.value,
             status: s.status,
             carrier: s.carrier,
@@ -722,8 +722,8 @@ export function LogisticsHub() {
             cbm: (s as unknown as { cbm?: number }).cbm ?? Math.max(6, Math.round(s.value / 9000)),
             origin: s.origin,
             destination: s.destination,
-            date: (s as unknown as { date?: string }).date ?? '',
-            trackingNumber: (s as unknown as { trackingNumber?: string }).trackingNumber ?? '',
+            date: (s as unknown as { date?: string }).date ??'',
+            trackingNumber: (s as unknown as { trackingNumber?: string }).trackingNumber ??'',
             delayed: Boolean(raw.delayed),
             exception: Boolean(raw.exception),
             waybill: raw.waybill ?? null,
@@ -850,7 +850,7 @@ export function LogisticsHub() {
           leg.carrier,
           STATUS_LABELS[leg.status as ShipmentStatus] ?? leg.status,
         ]
-          .join(' ')
+          .join('')
           .toLowerCase();
         if (!haystack.includes(needle)) continue;
       }
@@ -914,7 +914,7 @@ export function LogisticsHub() {
       id: 'consignments',
       label: 'Consignments in scope',
       value: String(model.legs.length),
-      context: `${model.mapped.length} plotted · ${model.schematic.length} schematic`,
+      context:`${model.mapped.length} plotted · ${model.schematic.length} schematic`,
       domain: 'logistics',
     },
     {
@@ -970,7 +970,7 @@ export function LogisticsHub() {
       context:
         performance.delivered === 0
           ? 'No delivered consignment yet — no rate is claimed'
-          : `${performance.onTime}/${performance.delivered} delivered without a recorded delay`,
+          :`${performance.onTime}/${performance.delivered} delivered without a recorded delay`,
       tone: performance.onTimeRate === null ? 'neutral' : performance.onTimeRate >= 0.9 ? 'success' : 'warning',
       statusText: performance.onTimeRate === null ? 'no sample' : 'derived',
       domain: 'logistics',
@@ -981,11 +981,11 @@ export function LogisticsHub() {
     {
       id: 'eta-coverage',
       label: 'ETA coverage',
-      value: `${etaCoverage.dated}/${etaCoverage.total}`,
+      value:`${etaCoverage.dated}/${etaCoverage.total}`,
       context:
         etaCoverage.total === 0
           ? 'No consignments in scope'
-          : `${etaCoverage.simulated} simulated · ${etaCoverage.delivered} delivered · ${etaCoverage.unavailable} unavailable`,
+          :`${etaCoverage.simulated} simulated · ${etaCoverage.delivered} delivered · ${etaCoverage.unavailable} unavailable`,
       tone: etaCoverage.unavailable > 0 ? 'warning' : 'neutral',
       statusText: etaCoverage.simulated > 0 ? 'simulated' : 'derived',
       domain: 'logistics',
@@ -1130,7 +1130,7 @@ export function LogisticsHub() {
                 type="button"
                 onClick={() => setInsight(null)}
                 aria-label="Close insight detail"
-                className="rounded-ds-sm p-1 text-muted transition-ds duration-ds-fast hover:bg-tint hover:text-strong"
+                className="p-1 text-muted transition-ds duration-ds-fast hover:bg-tint hover:text-strong"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -1149,10 +1149,10 @@ export function LogisticsHub() {
                     { label: 'Exception rate', value: performanceLabel(performance.exceptionRate) },
                     {
                       label: 'Provider-verified',
-                      value: `${performance.verifiedDelivered} of ${performance.delivered}`,
+                      value:`${performance.verifiedDelivered} of ${performance.delivered}`,
                     },
                   ].map((item) => (
-                    <div key={item.label} className="rounded-ds-sm border border-hairline bg-surface px-2.5 py-2">
+                    <div key={item.label} className="border border-hairline bg-surface px-2.5 py-2">
                       <p className="text-ds-micro uppercase tracking-[0.12em] text-muted">{item.label}</p>
                       <p className="mt-0.5 font-mono text-ds-label text-strong">{item.value}</p>
                     </div>
@@ -1187,7 +1187,7 @@ export function LogisticsHub() {
                         <span className="font-mono text-ds-micro text-strong">{shipment.reference}</span>
                         <span className="text-ds-label text-strong">{presentation.label}</span>
                         <span className="text-ds-micro text-muted">{presentation.detail}</span>
-                        {isEtaAtRisk(eta ?? { date: null, basis: 'unavailable', simulated: false, source: '' }, shipment.delayed, shipment.exception) && (
+                        {isEtaAtRisk(eta ?? { date: null, basis: 'unavailable', simulated: false, source:'' }, shipment.delayed, shipment.exception) && (
                           <span className="text-ds-micro text-state-warning">At risk against its declared window</span>
                         )}
                         {appointmentView && (
@@ -1197,7 +1197,7 @@ export function LogisticsHub() {
                             data-appointment-window={shipment.appointment?.window.code ?? 'unknown'}
                             className="basis-full text-ds-micro leading-relaxed text-muted"
                           >
-                            <span className="text-strong">Delivery appointment: {appointmentView.label}.</span>{' '}
+                            <span className="text-strong">Delivery appointment: {appointmentView.label}.</span>{''}
                             {appointmentView.windowDetail}
                           </span>
                         )}
@@ -1241,7 +1241,7 @@ export function LogisticsHub() {
               ? {
                   id: row.id,
                   status: row.status,
-                  carrier: row.carrier ?? '',
+                  carrier: row.carrier ??'',
                   trackingNumber: row.trackingNumber ?? null,
                   waybill: row.waybill ?? null,
                 }
@@ -1268,7 +1268,7 @@ export function LogisticsHub() {
                     type="button"
                     onClick={() => setSelectedId(null)}
                     aria-label="Clear selection"
-                    className="rounded-ds-sm p-1 text-muted transition-ds duration-ds-fast hover:bg-tint hover:text-strong"
+                    className="p-1 text-muted transition-ds duration-ds-fast hover:bg-tint hover:text-strong"
                   >
                     <X className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
@@ -1304,21 +1304,21 @@ export function LogisticsHub() {
                   <RecordFieldList
                     fields={[
                       { label: 'Stage', value: STAGE_LABELS[selected.stage] ?? selected.stage },
-                      { label: 'PO', value: selected.poNumber || '—' },
+                      { label: 'PO', value: selected.poNumber ||'—' },
                       { label: 'Carrier', value: carrierLabel(selected.carrier) },
-                      { label: 'Value', value: `£${selected.value.toLocaleString()}` },
-                      { label: 'Volume', value: `${selected.cbm} CBM` },
+                      { label: 'Value', value:`£${selected.value.toLocaleString()}`},
+                      { label: 'Volume', value:`${selected.cbm} CBM`},
                       {
                         label: 'Declared origin',
                         value: (
-                          <span className="font-mono text-ds-micro">{selected.origin.raw || '—'}</span>
+                          <span className="font-mono text-ds-micro">{selected.origin.raw ||'—'}</span>
                         ),
                       },
                       {
                         label: 'Declared destination',
                         value: (
                           <span className="font-mono text-ds-micro">
-                            {selected.destination.raw || '—'}
+                            {selected.destination.raw ||'—'}
                           </span>
                         ),
                       },
@@ -1363,7 +1363,7 @@ export function LogisticsHub() {
                         data-appointment-state={selectedAppointment.state}
                         data-appointment-window={selectedAppointment.window.code}
                       >
-                        <span className="text-strong">Delivery appointment: {selectedAppointmentView.label}.</span>{' '}
+                        <span className="text-strong">Delivery appointment: {selectedAppointmentView.label}.</span>{''}
                         {selectedAppointmentView.windowDetail}
                       </p>
                       <p
@@ -1375,7 +1375,7 @@ export function LogisticsHub() {
                     </>
                   )}
 
-                  <div className="rounded-ds-md border border-hairline bg-tint p-2.5">
+                  <div className="border border-hairline bg-tint p-2.5">
                     <p className="mb-1 flex items-center gap-1.5 text-ds-micro font-semibold uppercase tracking-[0.14em] text-muted">
                       <Info className="h-3 w-3" aria-hidden="true" />
                       Why this leg is {OPERATIONAL_TRUTH[selected.truth].short}
@@ -1391,7 +1391,7 @@ export function LogisticsHub() {
                     </p>
                   </div>
 
-                  <div className="rounded-ds-md border border-hairline bg-tint p-2.5">
+                  <div className="border border-hairline bg-tint p-2.5">
                     <p className="mb-1 text-ds-micro font-semibold uppercase tracking-[0.14em] text-muted">
                       Who arranges carriage
                     </p>
@@ -1408,7 +1408,7 @@ export function LogisticsHub() {
                     )}
                     {selected.expectedCarrier && (
                       <p className="mt-1.5 text-ds-micro text-muted">
-                        Lane rule expects{' '}
+                        Lane rule expects{''}
                         <span className="font-mono">{carrierLabel(selected.expectedCarrier)}</span>.
                       </p>
                     )}
@@ -1451,7 +1451,7 @@ export function LogisticsHub() {
               </ContextPanel>
             )}
             {/*
-              §P6 — "DOCUMENTS FOR THIS PO" (programme decisions 6 and 9).
+              §P6 —"DOCUMENTS FOR THIS PO" (programme decisions 6 and 9).
               The pack is the Logistics Hub's core deliverable: every document the
               purchase order has, each with its own readiness, plus the documented
               channel collect chain on a Freight Collect lane. It is built by its
@@ -1471,7 +1471,7 @@ export function LogisticsHub() {
                     }
                     products={products}
                     carrier={{
-                      carrier: selected?.carrier ?? '',
+                      carrier: selected?.carrier ??'',
                       trackingNumber: selectedRow?.trackingNumber ?? null,
                       waybill: selectedRow?.waybill ?? null,
                     }}
@@ -1479,8 +1479,8 @@ export function LogisticsHub() {
                     shipmentStatus={selected?.status ?? null}
                     onOpenCarrierArtefact={(kind) =>
                       kind === 'carrier_label'
-                        ? setLabelsShipment(selected?.id ?? '')
-                        : setWaybillShipment(selected?.id ?? '')
+                        ? setLabelsShipment(selected?.id ??'')
+                        : setWaybillShipment(selected?.id ??'')
                     }
                   />
                 </div>
@@ -1533,17 +1533,17 @@ export function LogisticsHub() {
                   </p>
                   {eligibility.permitted.length > 0 && (
                     <p className="mt-1 text-ds-micro text-strong" data-testid="carrier-eligibility-permitted">
-                      Permitted now:{' '}
+                      Permitted now:{''}
                       <span className="font-mono">
                         {eligibility.permitted
-                          .map((c) => `${carrierLabel(c)} (${providerModeFor(modes, c)})`)
+                          .map((c) =>`${carrierLabel(c)} (${providerModeFor(modes, c)})`)
                           .join(', ')}
                       </span>
                     </p>
                   )}
                   {eligibility.overrideCandidates.length > 0 && (
                     <p className="mt-1 text-ds-micro text-muted" data-testid="carrier-eligibility-override">
-                      Override only (attributed + audited):{' '}
+                      Override only (attributed + audited):{''}
                       <span className="font-mono">{eligibility.overrideCandidates.map((c) => carrierLabel(c)).join(', ')}</span>
                     </p>
                   )}
@@ -1570,7 +1570,7 @@ export function LogisticsHub() {
             </ContextPanel>
 
             {/*
-              §P10 — CARRIER PROVIDER CONFIGURATION (matrix `D10-10`).
+              §P10 — CARRIER PROVIDER CONFIGURATION (matrix`D10-10`).
               The brand sees WHICH Mercenta account serves its lane, what it is declared
               capable of, and its truthful operational state. It cannot configure one and
               never holds a credential: the lane decides, Mercenta configures.
@@ -1604,13 +1604,13 @@ export function LogisticsHub() {
             <LoadingState rows={4} label="Loading your consignments…" />
           ) : visibleLegs.length === 0 ? (
             <p
-              className="rounded-ds-md border border-hairline bg-tint px-3 py-6 text-center text-ds-body text-muted"
+              className="border border-hairline bg-tint px-3 py-6 text-center text-ds-body text-muted"
               data-testid="logistics-list-empty"
             >
               No consignment matches the current filters.
             </p>
           ) : (
-            <ul className="divide-y divide-hairline-06 overflow-hidden rounded-ds-md border border-hairline">
+            <ul className="divide-y divide-hairline-06 overflow-hidden border border-hairline">
               {visibleLegs.map((leg) => {
                 const status = shipmentStatusPresentation(leg.status);
                 const active = leg.id === selectedId;
@@ -1637,17 +1637,17 @@ export function LogisticsHub() {
                             {OPERATIONAL_TRUTH[leg.truth].short}
                           </StatusBadge>
                         </span>
-                        {/* The canonical consignment title (e.g. "Tapatío — PO-9002"). */}
+                        {/* The canonical consignment title (e.g."Tapatío — PO-9002"). */}
                         <span className="mt-0.5 block truncate text-ds-micro text-muted">
                           {leg.title}
                         </span>
                         <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-ds-micro text-muted">
                           <span className="inline-flex items-center gap-1">
                             <MapPin className="h-3 w-3" aria-hidden="true" />
-                            {leg.origin.raw || 'origin not declared'}
+                            {leg.origin.raw ||'origin not declared'}
                           </span>
                           <ArrowRight className="h-3 w-3 text-faint" aria-hidden="true" />
-                          <span>{leg.destination.raw || 'destination not declared'}</span>
+                          <span>{leg.destination.raw ||'destination not declared'}</span>
                           {!leg.geometry && (
                             <span className="text-faint">· location not resolvable</span>
                           )}
@@ -1727,7 +1727,7 @@ export function LogisticsHub() {
           products={products}
           poProducts={(() => {
             const s = shipmentById(trackingShipment);
-            const poId = s.id.replace(/^shipment-/, '');
+            const poId = s.id.replace(/^shipment-/,'');
             const po = scopedPos.find((p) => p.id === poId);
             return po?.lineItems?.map((li) => li.sku) ?? [];
           })()}

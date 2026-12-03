@@ -43,15 +43,15 @@ function useSessionIdentity() {
   const { session, role, brandProfile, actingStaff } = useApp();
 
   if (!session) {
-    return { name: 'Signed Out', email: '', initials: '?', roleLabel: '' };
+    return { name: 'Signed Out', email:'', initials: '? ', roleLabel:'' };
   }
 
   // Brand session — derive from brand profile
   if (session.tier === 'brand') {
-    const name = brandProfile.signatory || brandProfile.businessName || 'Brand Partner';
-    const email = brandProfile.email || '';
+    const name = brandProfile.signatory || brandProfile.businessName ||'Brand Partner';
+    const email = brandProfile.email ||'';
     const initials = name
-      .split(' ')
+      .split('')
       .filter(Boolean)
       .map((n) => n[0])
       .join('')
@@ -65,7 +65,7 @@ function useSessionIdentity() {
     const name = actingStaff.name;
     const email = actingStaff.email;
     const initials = name
-      .split(' ')
+      .split('')
       .filter(Boolean)
       .map((n) => n[0])
       .join('')
@@ -78,9 +78,9 @@ function useSessionIdentity() {
   const fallbackName = role ?? 'Mercenta Staff';
   return {
     name: fallbackName,
-    email: '',
+    email:'',
     initials: fallbackName
-      .split(' ')
+      .split('')
       .filter(Boolean)
       .map((n) => n[0])
       .join('')
@@ -146,13 +146,13 @@ export function Header({
           (`max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8`, spec §4.1); the bar now
           carries the SAME cap and padding on an inner row, so the first control in
           the bar sits on the same leading edge as the page title below it at every
-          width instead of only below 1600px. This is the `lg:px-8` step BATCH 6
+          width instead of only below 1600px. This is the`lg:px-8`step BATCH 6
           deliberately deferred so the two could be aligned in ONE change. */}
       <div className="mx-auto flex w-full max-w-[1600px] items-center gap-3 px-4 sm:px-6 lg:px-8">
       {/*
         §UI/UX Wave 3 — CONTEXT ZONE.
-        The mislabelled "Home" control was REMOVED. It rendered the text "Home"
-        but called `signOut()` (title: "Back to homepage"), so clicking an
+        The mislabelled"Home" control was REMOVED. It rendered the text"Home"
+        but called`signOut()`(title:"Back to homepage"), so clicking an
         innocent-looking navigation label silently destroyed the session. The
         capability is NOT lost — the profile menu carries a correctly-labelled
         "Sign Out". No browser spec referenced it (grep: e2e/*.spec.ts).
@@ -164,7 +164,7 @@ export function Header({
           onClick={onToggleNav}
           aria-expanded={navOpen}
           aria-controls="app-sidebar"
-          className="flex h-9 w-9 items-center justify-center rounded-ds-md text-strong transition-ds duration-ds-fast hover:bg-tint lg:hidden"
+          className="flex h-9 w-9 items-center justify-center text-strong transition-ds duration-ds-fast hover:bg-tint lg:hidden"
           data-testid="app-menu-toggle"
           aria-label="Open navigation"
         >
@@ -175,13 +175,13 @@ export function Header({
         {/*
           §UI/UX Wave 3 — REINSTATED, CORRECTLY LABELLED.
           An earlier attempt in this same session REMOVED this control because its
-          visible label read "Home" while it actually called `signOut()`. That was
+          visible label read"Home" while it actually called`signOut()`. That was
           the right diagnosis but the WRONG remedy, and the browser suite caught
           it: FOUR specs drive the exit-to-public-site path through this control's
-          `title="Back to homepage"` (access-gate, homepage-editor,
+          `title="Back to homepage"`(access-gate, homepage-editor,
           onboarding-workflow, record-drawer), and it is the only in-shell route
           back to the public site. It is therefore restored with an HONEST visible
-          label and a sign-out icon so it reads as "leave the portal" rather than
+          label and a sign-out icon so it reads as"leave the portal" rather than
           as navigation. The title is retained because it accurately describes the
           action and is the specs' contract. No aria-label is set, so the
           accessible name stays identical to the visible text (WCAG 2.5.3).
@@ -191,15 +191,15 @@ export function Header({
           type="button"
           onClick={signOut}
           title="Back to homepage"
-          className="flex flex-shrink-0 items-center gap-1.5 rounded-ds-sm px-1.5 py-1 text-ds-label font-medium uppercase tracking-[0.14em] text-muted transition-ds duration-ds-fast hover:bg-tint hover:text-strong"
+          className="flex flex-shrink-0 items-center gap-1.5 px-1.5 py-1 text-ds-label font-medium uppercase tracking-[0.14em] text-muted transition-ds duration-ds-fast hover:bg-tint hover:text-strong"
         >
           <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-          {/* §Wave-3 Part 4 — the LABEL is hidden below `sm`, the control is not.
+          {/* §Wave-3 Part 4 — the LABEL is hidden below`sm`, the control is not.
               At 390px the app bar had no room for both this label and the surface
               breadcrumb, so the breadcrumb collapsed to zero width and the
               notification/profile controls were pushed off screen. The icon, the
               title and the action are unchanged, so the route back to the public
-              site is still reachable — and at `sm` and above nothing changes. */}
+              site is still reachable — and at`sm`and above nothing changes. */}
           <span className="hidden sm:inline">Exit to site</span>
         </button>
       </div>
@@ -209,18 +209,18 @@ export function Header({
         The findability affordance is now a real command bar occupying the centre
         of the app bar (the enterprise pattern) instead of a small pill tucked at
         the right edge. Same ⌘K binding, same palette, same RBAC-scoped groups —
-        only prominence changed. `app-search-trigger` is preserved verbatim.
+        only prominence changed.`app-search-trigger`is preserved verbatim.
       */}
       <button
         type="button"
         onClick={onOpenSearch}
         data-testid="app-search-trigger"
         aria-label="Search records and destinations"
-        className="hidden h-10 min-w-0 flex-1 items-center gap-2 rounded-ds-md border border-hairline bg-tint px-3 text-ds-body text-muted transition-ds duration-ds-fast hover:border-hairline-strong hover:text-strong md:flex md:max-w-md"
+        className="hidden h-10 min-w-0 flex-1 items-center gap-2 border border-hairline bg-tint px-3 text-ds-body text-muted transition-ds duration-ds-fast hover:border-hairline-strong hover:text-strong md:flex md:max-w-md"
       >
         <Search className="h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" />
         <span className="min-w-0 flex-1 truncate text-left">Search records, destinations…</span>
-        <kbd className="flex-shrink-0 rounded-ds-sm border border-hairline-strong px-1 py-0.5 font-mono text-ds-label text-muted">
+        <kbd className="flex-shrink-0 border border-hairline-strong px-1 py-0.5 font-mono text-ds-label text-muted">
           ⌘K
         </kbd>
       </button>
@@ -241,7 +241,7 @@ export function Header({
             aria-expanded={profileOpen}
             aria-controls="profile-menu"
             aria-haspopup="menu"
-            className="flex h-9 items-center gap-1.5 rounded-ds-md pl-1 pr-2 hover:bg-tint transition-colors"
+            className="flex h-9 items-center gap-1.5 pl-1 pr-2 hover:bg-tint transition-colors"
           >
             <Avatar name={identity.name} email={identity.email} size="sm" />
             <ChevronDown className="h-3 w-3 text-muted" aria-hidden="true" />
@@ -252,16 +252,16 @@ export function Header({
               id="profile-menu"
               role="menu"
               /* §OPENSHIP BATCH 4 (2026-10-15) — THE DROPDOWN SURFACE. The reference's
-                 dropdown is TRANSLUCENT with a BACKDROP BLUR — `bg-popover/70
-                 backdrop-blur-xl`, 16px radius, "the single largest visual
+                 dropdown is TRANSLUCENT with a BACKDROP BLUR —`bg-popover/70
+                 backdrop-blur-xl`, 16px radius,"the single largest visual
                  difference from Mercenta's current opaque menus" (spec §7.6, and its
-                 §12 measured gap). `bg-surface-overlay/70` is the same 70% of the theme's
+                 §12 measured gap).`bg-surface-overlay/70`is the same 70% of the theme's
                  own dropdown/flyout surface token (`--mr-surface-overlay`, which
-                 BATCH 3 set to the reference's `#161616` for `serious` and `#FFFFFF`
+                 BATCH 3 set to the reference's`#161616`for`serious`and`#FFFFFF`
                  for the light designs); the shim already generates that mix, so no
                  value is duplicated here. Radius was already the container step
                  (16px) after BATCH 3. */
-              className="absolute right-0 top-full mt-2 w-56 bg-surface-overlay/70 backdrop-blur-xl border border-hairline rounded-ds-lg py-2 z-50 shadow-ds-overlay animate-fade-in"
+              className="absolute right-0 top-full mt-2 w-56 bg-surface-overlay/70 backdrop-blur-xl border border-hairline py-2 z-50 shadow-ds-overlay animate-fade-in"
             >
               <div className="px-4 py-2 border-b border-hairline">
                 <div className="text-sm font-medium text-strong">{identity.name}</div>

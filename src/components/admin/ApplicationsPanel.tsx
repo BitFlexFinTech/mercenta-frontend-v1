@@ -32,14 +32,14 @@ import {
  * `npm run validate:duplicate-owners`.
  */
 const LINK_ICONS: Record<string, {icon:string;color:string;label:string}> = {
-  verified:{icon:'\u2705',color:'text-state-success',label:'Verified'},
-  unreachable:{icon:'\u274c',color:'text-state-danger',label:'Unreachable'},
-  no_content:{icon:'\u274c',color:'text-state-danger',label:'No content'},
-  not_found:{icon:'\u274c',color:'text-state-danger',label:'Not found'},
-  unverified_manual_check:{icon:'\u26a0\ufe0f',color:'text-state-warning',label:'Unverified \u2014 manual check needed'},
+  verified:{icon: '\u2705',color: 'text-state-success',label: 'Verified'},
+  unreachable:{icon: '\u274c',color: 'text-state-danger',label: 'Unreachable'},
+  no_content:{icon: '\u274c',color: 'text-state-danger',label: 'No content'},
+  not_found:{icon: '\u274c',color: 'text-state-danger',label: 'Not found'},
+  unverified_manual_check:{icon: '\u26a0\ufe0f',color: 'text-state-warning',label: 'Unverified \u2014 manual check needed'},
 };
-const PRODUCT_CATS = ['Health & Personal Care','Home','Baby','Office Products','Kitchen','Consumer Electronics','Automotive','Grocery','Apparel','Personal Computer','Other'];
-const SOURCE_OPTS = ['Embassy Referral','Direct Outreach','Inbound Application','Partnership','Other'];
+const PRODUCT_CATS = ['Health & Personal Care', 'Home', 'Baby', 'Office Products', 'Kitchen', 'Consumer Electronics', 'Automotive', 'Grocery', 'Apparel', 'Personal Computer', 'Other'];
+const SOURCE_OPTS = ['Embassy Referral', 'Direct Outreach', 'Inbound Application', 'Partnership', 'Other'];
 const mailClient = createMockMailClient();
 
 function LinkStatus({status}: {status:string|null}) {
@@ -81,30 +81,30 @@ function ManualBrandForm({onDone}:{onDone:()=>void}) {
   };
 
   return(<div className="space-y-4">
-    {err&&<div className="bg-state-danger/10 border border-red-500/30 rounded-ds-md p-3 text-sm text-state-danger">{err}</div>}
+    {err&&<div className="bg-state-danger/10 border border-red-500/30 p-3 text-sm text-state-danger">{err}</div>}
     <div className="grid grid-cols-2 gap-4">
-      <div><label className="block text-xs font-medium text-muted mb-1.5">Company Name *</label><input type="text" value={cn} onChange={e=>setCn(e.target.value)} className="w-full bg-surface-raised border border-hairline rounded-ds-md px-3 py-2 text-sm text-strong" placeholder="Brand legal name"/></div>
-      <div><label className="block text-xs font-medium text-muted mb-1.5">Contact Name *</label><input type="text" value={ct} onChange={e=>setCt(e.target.value)} className="w-full bg-surface-raised border border-hairline rounded-ds-md px-3 py-2 text-sm text-strong" placeholder="Primary contact"/></div>
+      <div><label className="block text-xs font-medium text-muted mb-1.5">Company Name *</label><input type="text" value={cn} onChange={e=>setCn(e.target.value)} className="w-full bg-surface-raised border border-hairline px-3 py-2 text-sm text-strong" placeholder="Brand legal name"/></div>
+      <div><label className="block text-xs font-medium text-muted mb-1.5">Contact Name *</label><input type="text" value={ct} onChange={e=>setCt(e.target.value)} className="w-full bg-surface-raised border border-hairline px-3 py-2 text-sm text-strong" placeholder="Primary contact"/></div>
     </div>
     <div className="grid grid-cols-2 gap-4">
-      <div><label className="block text-xs font-medium text-muted mb-1.5">Email *</label><input type="email" value={em} onChange={e=>setEm(e.target.value)} className="w-full bg-surface-raised border border-hairline rounded-ds-md px-3 py-2 text-sm text-strong" placeholder="brand@example.com"/></div>
-      <div><label className="block text-xs font-medium text-muted mb-1.5">Country *</label><input type="text" value={co} onChange={e=>setCo(e.target.value)} className="w-full bg-surface-raised border border-hairline rounded-ds-md px-3 py-2 text-sm text-strong" placeholder="e.g. Zimbabwe"/></div>
+      <div><label className="block text-xs font-medium text-muted mb-1.5">Email *</label><input type="email" value={em} onChange={e=>setEm(e.target.value)} className="w-full bg-surface-raised border border-hairline px-3 py-2 text-sm text-strong" placeholder="brand@example.com"/></div>
+      <div><label className="block text-xs font-medium text-muted mb-1.5">Country *</label><input type="text" value={co} onChange={e=>setCo(e.target.value)} className="w-full bg-surface-raised border border-hairline px-3 py-2 text-sm text-strong" placeholder="e.g. Zimbabwe"/></div>
     </div>
     <div className="grid grid-cols-2 gap-4">
-      <div><label className="block text-xs font-medium text-muted mb-1.5">Category</label><select value={cat} onChange={e=>setCat(e.target.value)} className="w-full bg-surface-raised border border-hairline rounded-ds-md px-3 py-2 text-sm text-strong">{PRODUCT_CATS.map(c=><option key={c} value={c}>{c}</option>)}</select></div>
-      <div><label className="block text-xs font-medium text-muted mb-1.5">SKUs</label><input type="number" value={sk} onChange={e=>setSk(e.target.value)} className="w-full bg-surface-raised border border-hairline rounded-ds-md px-3 py-2 text-sm text-strong" placeholder="0"/></div>
+      <div><label className="block text-xs font-medium text-muted mb-1.5">Category</label><select value={cat} onChange={e=>setCat(e.target.value)} className="w-full bg-surface-raised border border-hairline px-3 py-2 text-sm text-strong">{PRODUCT_CATS.map(c=><option key={c} value={c}>{c}</option>)}</select></div>
+      <div><label className="block text-xs font-medium text-muted mb-1.5">SKUs</label><input type="number" value={sk} onChange={e=>setSk(e.target.value)} className="w-full bg-surface-raised border border-hairline px-3 py-2 text-sm text-strong" placeholder="0"/></div>
     </div>
-    <div><label className="block text-xs font-medium text-muted mb-1.5">Website</label><input type="text" value={wu} onChange={e=>setWu(e.target.value)} className="w-full bg-surface-raised border border-hairline rounded-ds-md px-3 py-2 text-sm text-strong" placeholder="https://..."/></div>
+    <div><label className="block text-xs font-medium text-muted mb-1.5">Website</label><input type="text" value={wu} onChange={e=>setWu(e.target.value)} className="w-full bg-surface-raised border border-hairline px-3 py-2 text-sm text-strong" placeholder="https://..."/></div>
     <div className="grid grid-cols-2 gap-4">
-      <div><label className="block text-xs font-medium text-muted mb-1.5">Instagram</label><input type="text" value={ig} onChange={e=>setIg(e.target.value)} className="w-full bg-surface-raised border border-hairline rounded-ds-md px-3 py-2 text-sm text-strong" placeholder="https://instagram.com/..."/></div>
-      <div><label className="block text-xs font-medium text-muted mb-1.5">Facebook</label><input type="text" value={fb} onChange={e=>setFb(e.target.value)} className="w-full bg-surface-raised border border-hairline rounded-ds-md px-3 py-2 text-sm text-strong" placeholder="https://facebook.com/..."/></div>
+      <div><label className="block text-xs font-medium text-muted mb-1.5">Instagram</label><input type="text" value={ig} onChange={e=>setIg(e.target.value)} className="w-full bg-surface-raised border border-hairline px-3 py-2 text-sm text-strong" placeholder="https://instagram.com/..."/></div>
+      <div><label className="block text-xs font-medium text-muted mb-1.5">Facebook</label><input type="text" value={fb} onChange={e=>setFb(e.target.value)} className="w-full bg-surface-raised border border-hairline px-3 py-2 text-sm text-strong" placeholder="https://facebook.com/..."/></div>
     </div>
     <div className="grid grid-cols-2 gap-4">
-      <div><label className="block text-xs font-medium text-muted mb-1.5">Fulfillment Track</label><select value={track} onChange={e=>setTrack(e.target.value as 'direct_fulfillment'|'financed')} className="w-full bg-surface-raised border border-hairline rounded-ds-md px-3 py-2 text-sm text-strong"><option value="direct_fulfillment">{fulfillmentTrackLabel('direct_fulfillment')}</option><option value="financed">{fulfillmentTrackLabel('financed')}</option></select></div>
-      <div><label className="block text-xs font-medium text-muted mb-1.5">Source</label><select value={src} onChange={e=>setSrc(e.target.value)} className="w-full bg-surface-raised border border-hairline rounded-ds-md px-3 py-2 text-sm text-strong">{SOURCE_OPTS.map(s=><option key={s} value={s}>{s}</option>)}</select></div>
+      <div><label className="block text-xs font-medium text-muted mb-1.5">Fulfillment Track</label><select value={track} onChange={e=>setTrack(e.target.value as'direct_fulfillment'|'financed')} className="w-full bg-surface-raised border border-hairline px-3 py-2 text-sm text-strong"><option value="direct_fulfillment">{fulfillmentTrackLabel('direct_fulfillment')}</option><option value="financed">{fulfillmentTrackLabel('financed')}</option></select></div>
+      <div><label className="block text-xs font-medium text-muted mb-1.5">Source</label><select value={src} onChange={e=>setSrc(e.target.value)} className="w-full bg-surface-raised border border-hairline px-3 py-2 text-sm text-strong">{SOURCE_OPTS.map(s=><option key={s} value={s}>{s}</option>)}</select></div>
     </div>
-    <div><label className="block text-xs font-medium text-muted mb-1.5">Internal Notes</label><textarea value={notes} onChange={e=>setNotes(e.target.value)} rows={3} className="w-full bg-surface-raised border border-hairline rounded-ds-md px-3 py-2 text-sm text-strong placeholder-faint resize-none" placeholder="Admin-only notes..."/></div>
-    <div className="flex gap-2"><Button onClick={submit} disabled={busy}><UserPlus className="w-4 h-4"/>{busy?'Creating...':'Create Brand Account'}</Button><Button variant="ghost" onClick={onDone}>Cancel</Button></div>
+    <div><label className="block text-xs font-medium text-muted mb-1.5">Internal Notes</label><textarea value={notes} onChange={e=>setNotes(e.target.value)} rows={3} className="w-full bg-surface-raised border border-hairline px-3 py-2 text-sm text-strong placeholder-faint resize-none" placeholder="Admin-only notes..."/></div>
+    <div className="flex gap-2"><Button onClick={submit} disabled={busy}><UserPlus className="w-4 h-4"/>{busy? 'Creating...': 'Create Brand Account'}</Button><Button variant="ghost" onClick={onDone}>Cancel</Button></div>
   </div>);
 }
 export function ApplicationsPanel() {
@@ -118,7 +118,7 @@ export function ApplicationsPanel() {
   const refresh=()=>setKey(k=>k+1);
 
   const apps=demoApplications.filter(a=>{
-    if(filter!=='all'&&a.status!==filter)return false;
+    if(filter!== 'all'&&a.status!==filter)return false;
     if(search&&!a.companyName.toLowerCase().includes(search.toLowerCase()))return false;
     return true;
   });
@@ -126,28 +126,28 @@ export function ApplicationsPanel() {
   const handleAction=async(appId:string,action:ApplicationStatus,notes?:string)=>{
     const app=demoApplications.find(a=>a.id===appId);
     if(!app)return;
-    const adm=actingStaff?.name??'Super Admin';
+    const adm=actingStaff?.name?? 'Super Admin';
     updateApplicationStatus(appId,action,adm,notes!==undefined?notes:undefined);
-    if(action==='approved'){
+    if(action=== 'approved'){
       // §Phase E2 — approval also creates the CANONICAL onboarding record, with ONE
       // deterministic tenant id shared by the login card and the record (the
       // previous path created an identity no onboarding process could see).
       const brandId = tenantIdForApplication(app.id);
       beginOnboardingFromApplication(app.id, { staffId: actingStaffId, canMutate: canCurrentUserMutate });
       addApprovedBrand({id:brandId,name:app.companyName,category:app.category,country:app.country,
-        email:`${app.companyName.toLowerCase().replace(/\\s+/g,'.')}@example.com`,signatory:app.companyName,track:'direct_fulfillment'});
-      await mailClient.sendEmail({to:`${app.companyName.toLowerCase().replace(/\\s+/g,'.')}@example.com`,
+        email:`${app.companyName.toLowerCase().replace(/\\s+/g, '.')}@example.com`,signatory:app.companyName,track: 'direct_fulfillment'});
+      await mailClient.sendEmail({to:`${app.companyName.toLowerCase().replace(/\\s+/g, '.')}@example.com`,
         ...applicationApprovedTemplate(app.companyName)});
       setMsg(`${app.companyName} approved and onboarding started`);
-    }else if(action==='rejected'){
-      await mailClient.sendEmail({to:`${app.companyName.toLowerCase().replace(/\\s+/g,'.')}@example.com`,
+    }else if(action=== 'rejected'){
+      await mailClient.sendEmail({to:`${app.companyName.toLowerCase().replace(/\\s+/g, '.')}@example.com`,
         ...applicationRejectedTemplate(app.companyName)});
       setMsg(`${app.companyName} rejected`);
-    }else if(action==='info_requested'&&notes){
-      await mailClient.sendEmail({to:`${app.companyName.toLowerCase().replace(/\\s+/g,'.')}@example.com`,
+    }else if(action=== 'info_requested'&&notes){
+      await mailClient.sendEmail({to:`${app.companyName.toLowerCase().replace(/\\s+/g, '.')}@example.com`,
         ...applicationInfoRequestedTemplate(app.companyName, notes)});
       setMsg(`Info requested from ${app.companyName}`);
-    }else if(action==='flagged'){
+    }else if(action=== 'flagged'){
       setMsg(`${app.companyName} flagged for review`);
     }
     refresh();setTimeout(()=>setMsg(''),4000);
@@ -163,21 +163,21 @@ return(<div className="space-y-4">
       <h2 className="text-sm font-semibold text-strong">Brand Applications ({demoApplications.length})</h2>
       <Button variant="accent" onClick={()=>setShowManual(true)}><UserPlus className="w-4 h-4"/> + Add Brand Manually</Button>
     </div>
-    {msg&&<div className="bg-state-success/10 border border-emerald-500/30 rounded-ds-md p-3 text-sm text-state-success">{msg}</div>}
+    {msg&&<div className="bg-state-success/10 border border-emerald-500/30 p-3 text-sm text-state-success">{msg}</div>}
     {/* §Phase D — decision queue. Counts are DERIVED from the store (never
         hand-written) and every tile drills into the list below: a static number
         with no drill-down is incomplete. */}
     <div role="group" aria-label="Application decision queue" className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2">
-      {(['all', ...APPLICATION_STATUS_ORDER] as (ApplicationStatus | 'all')[]).map(f=>{
-        const count = f==='all' ? demoApplications.length : demoApplications.filter(a=>a.status===f).length;
+      {(['all', ...APPLICATION_STATUS_ORDER] as (ApplicationStatus |'all')[]).map(f=>{
+        const count = f=== 'all' ? demoApplications.length : demoApplications.filter(a=>a.status===f).length;
         const active = filter===f;
         return (
-          <button key={f} type="button" aria-pressed={active} data-state={active?'active':'inactive'}
+          <button key={f} type="button" aria-pressed={active} data-state={active? 'active': 'inactive'}
             onClick={()=>setFilter(f)}
-            className={cn('text-left px-3 py-2.5 rounded-ds-md border transition-ds',
-              active?'bg-accent-500/15 border-accent-500/40':'bg-tint border-hairline hover:border-hairline-strong')}>
+            className={cn('text-left px-3 py-2.5 border transition-ds',
+              active? 'bg-accent-500/15 border-accent-500/40': 'bg-tint border-hairline hover:border-hairline-strong')}>
             <div className="text-lg font-semibold text-strong tabular-nums">{count}</div>
-            <div className="text-ds-label text-muted">{f==='all'?'All applications':applicationStatusPresentation(f).label}</div>
+            <div className="text-ds-label text-muted">{f=== 'all'? 'All applications':applicationStatusPresentation(f).label}</div>
           </button>
         );
       })}
@@ -185,7 +185,7 @@ return(<div className="space-y-4">
     <div className="relative">
       <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-faint"/>
       <input type="text" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search by company name..."
-        className="w-full bg-surface-raised border border-hairline rounded-ds-md pl-9 pr-4 py-2 text-sm text-strong placeholder-faint focus:outline-none focus:border-accent-500/40"/>
+        className="w-full bg-surface-raised border border-hairline pl-9 pr-4 py-2 text-sm text-strong placeholder-faint focus:outline-none focus:border-accent-500/40"/>
     </div>
     {apps.length===0?(<div className="text-center py-12 text-muted text-sm">No applications found.</div>):(
       <div className="space-y-3">{apps.map(app=>(
@@ -206,8 +206,8 @@ return(<div className="space-y-4">
                   the card showed SKUs / Revenue / Submitted only: a required contact
                   number that the reviewer could not see would be collected and lost. */}
               <div><span className="text-faint">Phone:</span><span className="text-strong ml-1">{app.phone}</span></div>
-              <div><span className="text-faint">SKUs:</span><span className="text-strong ml-1">{app.skuCount??'N/A'}</span></div>
-              <div><span className="text-faint">Revenue:</span><span className="text-strong ml-1">{app.monthlyRevenue??'N/A'}</span></div>
+              <div><span className="text-faint">SKUs:</span><span className="text-strong ml-1">{app.skuCount?? 'N/A'}</span></div>
+              <div><span className="text-faint">Revenue:</span><span className="text-strong ml-1">{app.monthlyRevenue?? 'N/A'}</span></div>
               <div><span className="text-faint">Submitted:</span><span className="text-strong ml-1">{new Date(app.createdAt).toLocaleDateString()}</span></div>
             </div>
             {app.description&&<p className="text-xs text-muted mb-3 line-clamp-2">{app.description}</p>}
@@ -218,17 +218,17 @@ return(<div className="space-y-4">
             </div>
             {app.referralSource&&<p className="text-ds-micro text-faint mb-3">Heard via: {app.referralSource}</p>}
             {app.adminNotes&&(
-              <div className="bg-amber-500/5 border border-state-warning/20 rounded-ds-md p-2 mb-3">
+              <div className="bg-amber-500/5 border border-state-warning/20 p-2 mb-3">
                 <p className="text-ds-micro text-state-warning/80 font-medium mb-0.5">Admin notes:</p>
                 <p className="text-xs text-muted">{app.adminNotes}</p>
               </div>
             )}
-            {(app.status==='pending'||app.status==='flagged'||app.status==='info_requested')&&(
+            {(app.status=== 'pending'||app.status=== 'flagged'||app.status=== 'info_requested')&&(
               <div className="flex flex-wrap gap-2 pt-3 border-t border-hairline">
-                <Button size="sm" className="text-ds-micro" disabled={!canCurrentUserMutate} onClick={()=>handleAction(app.id,'approved')}><CheckCircle2 className="w-3 h-3"/> Approve</Button>
-                <Button size="sm" className="text-ds-micro" variant="danger" disabled={!canCurrentUserMutate} onClick={()=>handleAction(app.id,'rejected')}><XCircle className="w-3 h-3"/> Reject</Button>
-                <Button size="sm" className="text-ds-micro" variant="secondary" disabled={!canCurrentUserMutate} onClick={()=>{const n=prompt('What additional information do you need?');if(n)handleAction(app.id,'info_requested',n);}}><MessageSquare className="w-3 h-3"/> Request Info</Button>
-                <Button size="sm" className="text-ds-micro" variant="ghost" disabled={!canCurrentUserMutate} onClick={()=>{const n=prompt('Add internal notes:');if(n)handleAction(app.id,'flagged',n);}}><Flag className="w-3 h-3"/> Flag for Review</Button>
+                <Button size="sm" className="text-ds-micro" disabled={!canCurrentUserMutate} onClick={()=>handleAction(app.id, 'approved')}><CheckCircle2 className="w-3 h-3"/> Approve</Button>
+                <Button size="sm" className="text-ds-micro" variant="danger" disabled={!canCurrentUserMutate} onClick={()=>handleAction(app.id, 'rejected')}><XCircle className="w-3 h-3"/> Reject</Button>
+                <Button size="sm" className="text-ds-micro" variant="secondary" disabled={!canCurrentUserMutate} onClick={()=>{const n=prompt('What additional information do you need? ');if(n)handleAction(app.id, 'info_requested',n);}}><MessageSquare className="w-3 h-3"/> Request Info</Button>
+                <Button size="sm" className="text-ds-micro" variant="ghost" disabled={!canCurrentUserMutate} onClick={()=>{const n=prompt('Add internal notes: ');if(n)handleAction(app.id, 'flagged',n);}}><Flag className="w-3 h-3"/> Flag for Review</Button>
               </div>
             )}
           </div>

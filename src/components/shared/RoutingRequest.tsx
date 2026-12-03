@@ -25,28 +25,28 @@
  * (`src/lib/commerce/proxyProcessor.ts`), so what the brand sees is what
  * actually happened.
  */
-import { useMemo } from 'react';
-import { cn } from '@/utils/cn';
-import { Truck, Clock, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { useMemo } from'react';
+import { cn } from'@/utils/cn';
+import { Truck, Clock, AlertTriangle, CheckCircle2 } from'lucide-react';
 import {
   ROUTING_READINESS,
   routingReadinessNotice,
   routingReadinessStatus,
-} from '@/lib/shipping/routingReadiness';
-import { AMAZON_PARTNERED_CARRIER, MERCENTA_CARRIER_LABELS } from '@/config/shipping';
-import type { ChannelInstructionOutcome } from '@/types';
+} from'@/lib/shipping/routingReadiness';
+import { AMAZON_PARTNERED_CARRIER, MERCENTA_CARRIER_LABELS } from'@/config/shipping';
+import type { ChannelInstructionOutcome } from'@/types';
 
 /** The carrier label for a routing outcome — the channel's carrier, or Mercenta's. */
 export function routingCarrierLabel(routing: ChannelInstructionOutcome['routingRequest']): string {
-  if (!routing) return '—';
-  if (routing.channelArrangesCarrier) return 'Retail-channel-arranged freight (carrier assigned by the channel)';
-  if (routing.carrier === AMAZON_PARTNERED_CARRIER) return 'Partnered carrier';
+  if (!routing) return'—';
+  if (routing.channelArrangesCarrier) return'Retail-channel-arranged freight (carrier assigned by the channel)';
+  if (routing.carrier === AMAZON_PARTNERED_CARRIER) return'Partnered carrier';
   return MERCENTA_CARRIER_LABELS[routing.carrier as keyof typeof MERCENTA_CARRIER_LABELS] ?? routing.carrier;
 }
 
 /** §P4 — the indicator reads the CANONICAL routing outcome; it files nothing. */
 interface RoutingRequestProps {
-  poFreightTerm: 'collect' | 'prepaid' | undefined;
+  poFreightTerm:'collect' |'prepaid' | undefined;
   shipWindowEnd: string | undefined;
   /** The Mercenta-raised routing outcome from the brand's instruction, if any. */
   routing?: ChannelInstructionOutcome['routingRequest'];
@@ -71,13 +71,13 @@ export function getRoutingRequestDeadline(shipWindowEnd: string): Date {
 function formatCountdown(deadline: Date): { label: string; overdue: boolean } {
   const now = Date.now();
   const diff = deadline.getTime() - now;
-  if (diff <= 0) return { label: 'OVERDUE', overdue: true };
+  if (diff <= 0) return { label:'OVERDUE', overdue: true };
   const hours = Math.ceil(diff / (1000 * 60 * 60));
   if (hours > 48) {
     const days = Math.floor(hours / 24);
-    return { label: `${days}d ${hours % 24}h`, overdue: false };
+    return { label:`${days}d ${hours % 24}h`, overdue: false };
   }
-  return { label: `${hours}h`, overdue: false };
+  return { label:`${hours}h`, overdue: false };
 }
 
 export function RoutingRequestIndicator({
@@ -90,7 +90,7 @@ export function RoutingRequestIndicator({
     () => (shipWindowEnd ? getRoutingRequestDeadline(shipWindowEnd) : null),
     [shipWindowEnd]
   );
-  if (poFreightTerm !== 'collect' || !shipWindowEnd || !deadline) return null;
+  if (poFreightTerm !=='collect' || !shipWindowEnd || !deadline) return null;
   const countdown = formatCountdown(deadline);
 
   /**
@@ -99,7 +99,7 @@ export function RoutingRequestIndicator({
    */
   if (routing?.raised) {
     return (
-      <div className="flex items-center gap-2 bg-state-success/10 border border-state-success/20 rounded-ds-md px-3 py-2">
+      <div className="flex items-center gap-2 bg-state-success/10 border border-state-success/20 px-3 py-2">
         <CheckCircle2 className="w-4 h-4 text-state-success flex-shrink-0" />
         <span className="text-ds-label text-state-success font-medium" data-testid="routing-raised-by-mercenta">
           Routing step raised by Mercenta · {routingCarrierLabel(routing)} · {routing.reference}
@@ -110,12 +110,12 @@ export function RoutingRequestIndicator({
 
   return (
     <div className={cn(
-      'flex items-center gap-2 rounded-ds-md px-3 py-2 border',
-      countdown.overdue ? 'bg-state-danger/10 border-state-danger/20' : 'bg-state-warning/10 border-state-warning/20'
+      'flex items-center gap-2 px-3 py-2 border',
+      countdown.overdue ?'bg-state-danger/10 border-state-danger/20' :'bg-state-warning/10 border-state-warning/20'
     )}>
-      <Truck className={cn('w-4 h-4 flex-shrink-0', countdown.overdue ? 'text-state-danger' : 'text-state-warning')} />
+      <Truck className={cn('w-4 h-4 flex-shrink-0', countdown.overdue ?'text-state-danger' :'text-state-warning')} />
       <div className="flex-1 min-w-0">
-        <p className={cn('text-ds-label font-medium', countdown.overdue ? 'text-state-danger' : 'text-state-warning')}>
+        <p className={cn('text-ds-label font-medium', countdown.overdue ?'text-state-danger' :'text-state-warning')}>
           Routing step — Mercenta raises it (Freight Collect)
         </p>
         <p className="text-ds-micro text-muted" data-testid="routing-readiness-notice">
@@ -124,8 +124,8 @@ export function RoutingRequestIndicator({
         </p>
       </div>
       <div className={cn(
-        'text-ds-micro font-mono px-2 py-0.5 rounded-ds-sm',
-        countdown.overdue ? 'bg-red-500/20 text-state-danger' : 'bg-amber-500/20 text-state-warning'
+        'text-ds-micro font-mono px-2 py-0.5',
+        countdown.overdue ?'bg-red-500/20 text-state-danger' :'bg-amber-500/20 text-state-warning'
       )}>
         <Clock className="w-3 h-3 inline mr-1" />{countdown.label}
       </div>
@@ -136,7 +136,7 @@ export function RoutingRequestIndicator({
 /* ── §P4 — Mercenta's routing status (READ-ONLY for the brand) ───── */
 
 interface RoutingRequestStatusProps {
-  poFreightTerm: 'collect' | 'prepaid' | undefined;
+  poFreightTerm:'collect' |'prepaid' | undefined;
   shipWindowEnd: string | undefined;
   /** The canonical Mercenta-raised routing outcome, when it exists. */
   routing?: ChannelInstructionOutcome['routingRequest'];
@@ -161,12 +161,12 @@ export function RoutingRequestStatus({
     [shipWindowEnd]
   );
 
-  if (poFreightTerm !== 'collect') return null;
+  if (poFreightTerm !=='collect') return null;
 
   const isOverdue = !!deadline && deadline.getTime() < Date.now();
 
   return (
-    <div className="border border-hairline rounded-ds-md p-3 space-y-2">
+    <div className="border border-hairline p-3 space-y-2">
       <div className="flex items-center gap-2">
         <Truck className="w-4 h-4 text-accent-400" />
         <span className="text-xs font-medium text-strong">Routing step — raised by Mercenta</span>
@@ -190,10 +190,10 @@ export function RoutingRequestStatus({
               ? <AlertTriangle className="w-3.5 h-3.5 text-state-danger" />
               : <Clock className="w-3.5 h-3.5 text-state-warning" />
             }
-            <span className={cn('text-ds-micro', isOverdue ? 'text-state-danger' : 'text-state-warning')}>
+            <span className={cn('text-ds-micro', isOverdue ?'text-state-danger' :'text-state-warning')}>
               {isOverdue
-                ? 'OVERDUE — ship window closed ' + new Date(shipWindowEnd as string).toLocaleDateString('en-GB') + '. Ship at risk of rejection.'
-                : 'Mercenta readiness target: ' + deadline.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) + ' at ' + ROUTING_READINESS.cutoffHour + ':00 (Europe/London)'}
+                ?'OVERDUE — ship window closed' + new Date(shipWindowEnd as string).toLocaleDateString('en-GB') +'. Ship at risk of rejection.'
+                :'Mercenta readiness target:' + deadline.toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short' }) +' at' + ROUTING_READINESS.cutoffHour +':00 (Europe/London)'}
             </span>
           </div>
         )

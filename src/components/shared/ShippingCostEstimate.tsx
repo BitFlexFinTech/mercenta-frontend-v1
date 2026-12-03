@@ -5,12 +5,12 @@
  * including the base carrier cost, Mercenta markup, and the total brand price.
  * Used inline in the ASN/shipment creation UI.
  */
-import { useMemo } from 'react';
-import { DollarSign, Info } from 'lucide-react';
-import { cn } from '@/utils/cn';
-import type { CarrierId, ShippingEstimate } from '@/types';
-import { computeShippingEstimate } from '@/lib/shipping/shippingCalculator';
-import { Badge } from '@/components/ui';
+import { useMemo } from'react';
+import { DollarSign, Info } from'lucide-react';
+import { cn } from'@/utils/cn';
+import type { CarrierId, ShippingEstimate } from'@/types';
+import { computeShippingEstimate } from'@/lib/shipping/shippingCalculator';
+import { Badge } from'@/components/ui';
 
 interface ShippingEstimateProps {
   carrier: CarrierId;
@@ -49,8 +49,8 @@ export function ShippingCostEstimate(props: ShippingEstimateProps) {
 
   return (
     <div className={cn(
-      'bg-surface rounded-ds-md border border-hairline',
-      props.compact ? 'p-2.5' : 'p-3',
+      'bg-surface border border-hairline',
+      props.compact ?'p-2.5' :'p-3',
     )}>
       <div className="flex items-center gap-1.5 mb-1.5">
         <DollarSign className="w-3.5 h-3.5 text-accent-400" />

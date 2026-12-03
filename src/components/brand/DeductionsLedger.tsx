@@ -45,7 +45,7 @@ import {
 } from '@/config/deductions';
 import { cn } from '@/utils/cn';
 
-const MONO = 'font-mono text-ds-label';
+const MONO ='font-mono text-ds-label';
 
 export function DeductionsLedger() {
   const { session } = useApp();
@@ -54,7 +54,7 @@ export function DeductionsLedger() {
 
   const brandId = session?.tier === 'brand' ? session.tenantId ?? null : null;
   const actor = useMemo<CommerceActor>(
-    () => ({ staffId: `brand:${brandId ?? 'none'}`, canMutate: true, tenantId: brandId ?? undefined }),
+    () => ({ staffId:`brand:${brandId ?? 'none'}`, canMutate: true, tenantId: brandId ?? undefined }),
     [brandId]
   );
 
@@ -116,7 +116,7 @@ export function DeductionsLedger() {
     setNotice(null);
     const res = await openCommerceDispute(disputingId, notes, actor);
     if (!res.ok) {
-      setError(`${res.error}${res.reasons?.length ? ` — ${res.reasons.join('; ')}` : ''}`);
+      setError(`${res.error}${res.reasons?.length ?`— ${res.reasons.join(';')}`:''}`);
       return;
     }
     setNotice(
@@ -133,7 +133,7 @@ export function DeductionsLedger() {
         subtitle={
           rows.length === 0
             ? 'No deductions have been applied to your POs.'
-            : `${rows.length} deduction${rows.length === 1 ? '' : 's'} · £${totalDeducted.toFixed(2)} applied`
+            :`${rows.length} deduction${rows.length === 1 ?'' : 's'} · £${totalDeducted.toFixed(2)} applied`
         }
       >
         {/* ── Categories ─────────────────────────────────────────────── */}
@@ -143,7 +143,7 @@ export function DeductionsLedger() {
             {categories.map(([type, c]) => (
               <span
                 key={type}
-                className="inline-flex items-center gap-1.5 rounded-ds-sm border border-hairline bg-tint px-2 py-1 text-ds-micro text-strong"
+                className="inline-flex items-center gap-1.5 border border-hairline bg-tint px-2 py-1 text-ds-micro text-strong"
               >
                 <span>{deductionTypeLabel(type)}</span>
                 <span className="text-muted">·</span>
@@ -269,7 +269,7 @@ export function DeductionsLedger() {
             </div>
           )}
           {disputingId && (
-            <div className="bg-blue-500/10 border border-state-info/20 rounded-ds-md p-3 space-y-2">
+            <div className="bg-blue-500/10 border border-state-info/20 p-3 space-y-2">
               <p className="text-ds-label text-state-info">
                 {DEDUCTION_DISPUTE_WINDOW.attributionNote} Provide the evidence
                 that supports your claim — shipping documents, proof of delivery, or carton photos.
@@ -279,7 +279,7 @@ export function DeductionsLedger() {
                 onChange={(e) => setNotes(e.target.value)}
                 rows={2}
                 placeholder="Evidence / grounds for the dispute…"
-                className="w-full bg-surface border border-hairline rounded-ds-sm px-3 py-2 text-xs text-strong"
+                className="w-full bg-surface border border-hairline px-3 py-2 text-xs text-strong"
               />
               <div className="flex gap-2">
                 <Button
@@ -314,9 +314,9 @@ export function DeductionsLedger() {
         >
           <p className="text-ds-micro uppercase tracking-wide text-muted">Dispute Outcomes</p>
           <p className="text-ds-label text-muted">
-            A dispute is decided by the retail channel, not by you. It can be{' '}
-            <span className="text-state-success">Won</span> (the deduction is refunded),{' '}
-            <span className="text-state-danger">Lost</span> (the deduction stands) or{' '}
+            A dispute is decided by the retail channel, not by you. It can be{''}
+            <span className="text-state-success">Won</span> (the deduction is refunded),{''}
+            <span className="text-state-danger">Lost</span> (the deduction stands) or{''}
             <span className="text-state-warning">Partially resolved</span> (part of the amount is
             refunded). The recorded outcome is shown against the deduction in the ledger above.
           </p>

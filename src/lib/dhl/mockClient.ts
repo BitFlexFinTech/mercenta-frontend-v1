@@ -28,7 +28,7 @@
  * mock advances submissions on successive polls.
  */
 
-import type { DhlClient, DhlMilestone } from './client';
+import type { DhlClient, DhlMilestone } from'./client';
 
 const MILESTONE_SEQUENCE: DhlMilestone[] = [
   'pickup_scheduled',
@@ -63,7 +63,7 @@ function delay(ms: number): Promise<void> {
   return new Promise((r) => setTimeout(r, ms));
 }
 
-export function createMockDhlClient(): Pick<DhlClient, 'createShipment' | 'getShipmentStatus' | 'requestPickup'> {
+export function createMockDhlClient(): Pick<DhlClient,'createShipment' |'getShipmentStatus' |'requestPickup'> {
   return {
     async createShipment(input: {
       reference: string;
@@ -71,11 +71,11 @@ export function createMockDhlClient(): Pick<DhlClient, 'createShipment' | 'getSh
       destination: string;
       cartons: number;
       service?: string;
-    }): Promise<{ ok: boolean; waybill?: string; trackingNumber?: string; labelState?: 'created' | 'pending'; error?: string }> {
+    }): Promise<{ ok: boolean; waybill?: string; trackingNumber?: string; labelState?:'created' |'pending'; error?: string }> {
       await delay(200);
       waybillCounter += 1;
-      const waybill = `MOCK-DHL-${String(waybillCounter).padStart(4, '0')}`;
-      const trackingNumber = `SIM-TRK-${String(waybillCounter).padStart(8, '0')}`;
+      const waybill =`MOCK-DHL-${String(waybillCounter).padStart(4,'0')}`;
+      const trackingNumber =`SIM-TRK-${String(waybillCounter).padStart(8,'0')}`;
       shipments.set(waybill, {
         waybill,
         reference: input.reference,
@@ -85,7 +85,7 @@ export function createMockDhlClient(): Pick<DhlClient, 'createShipment' | 'getSh
         exceptionOngoing: false,
         failNextPoll: false,
       });
-      return { ok: true, waybill, trackingNumber, labelState: 'created' };
+      return { ok: true, waybill, trackingNumber, labelState:'created' };
     },
 
     async getShipmentStatus(waybill: string) {
@@ -110,24 +110,24 @@ export async function getMockShipmentStatus(waybill: string): Promise<{
 }> {
   await delay(150);
   const st = shipments.get(waybill);
-  if (!st) return { ok: false, error: 'Unknown waybill number (mock)' };
+  if (!st) return { ok: false, error:'Unknown waybill number (mock)' };
 
   // Deterministic transient failure: exactly one failed poll, then recovery.
   if (st.failNextPoll) {
     st.failNextPoll = false;
-    return { ok: false, error: 'DHL provider unavailable (simulated transient failure — retry to recover)' };
+    return { ok: false, error:'DHL provider unavailable (simulated transient failure — retry to recover)' };
   }
 
   // Deliveries stay delivered once reached.
   if (st.polls >= MILESTONE_SEQUENCE.length) {
-    return { ok: true, milestone: 'delivered', estimatedDelivery: 'Complete' };
+    return { ok: true, milestone:'delivered', estimatedDelivery:'Complete' };
   }
 
   st.polls += 1;
   const milestone = MILESTONE_SEQUENCE[st.polls - 1];
 
   // Exception path: every 6th waybill throws a customs hold at in_transit.
-  if (st.willException && milestone === 'in_transit' && !st.exceptionOngoing) {
+  if (st.willException && milestone ==='in_transit' && !st.exceptionOngoing) {
     st.exceptionOngoing = true;
     // §BATCH1a DEFECT FIX — HOLD the milestone so the NEXT poll is the retry.
     // Without this the poll counter had already moved past in_transit, so the
@@ -138,23 +138,23 @@ export async function getMockShipmentStatus(waybill: string): Promise<{
     st.polls -= 1;
     return {
       ok: true,
-      milestone: 'in_transit',
+      milestone:'in_transit',
       exception: true,
-      exceptionReason: 'Customs hold (simulated) — documentation review required',
+      exceptionReason:'Customs hold (simulated) — documentation review required',
       delayed: true,
     };
   }
   // Retry after an exception: same milestone, exception cleared (reachable now).
-  if (st.exceptionOngoing && milestone === 'in_transit') {
+  if (st.exceptionOngoing && milestone ==='in_transit') {
     st.exceptionOngoing = false;
     return {
       ok: true,
-      milestone: 'in_transit',
+      milestone:'in_transit',
       exception: false,
-      exceptionReason: 'Cleared after documentation resubmission (retry recovered)',
+      exceptionReason:'Cleared after documentation resubmission (retry recovered)',
     };
   }
-  const delayed = milestone === 'in_transit' && st.waybill.endsWith('3');
+  const delayed = milestone ==='in_transit' && st.waybill.endsWith('3');
   return { ok: true, milestone, delayed };
 }
 

@@ -165,11 +165,11 @@ export function OnboardingPipelineView({
                   </button>
 
                   {isOpen && (
-                    <div className="mt-4 border border-zinc-200 rounded bg-zinc-50/70 p-4 space-y-4">
+                    <div className="mt-4 border border-zinc-200 bg-zinc-50/70 p-4 space-y-4">
                       {row.opportunitySummary && (
                         <p className="text-[12px] font-mono text-zinc-600">{row.opportunitySummary}</p>
                       )}
-                      <ol className="divide-y divide-zinc-200 border border-zinc-200 rounded bg-white">
+                      <ol className="divide-y divide-zinc-200 border border-zinc-200 bg-white">
                         {row.steps.map((s) => (
                           <li
                             key={s.id}
@@ -199,7 +199,7 @@ export function OnboardingPipelineView({
                                   type="button"
                                   disabled={!canMutate}
                                   onClick={() => onCompleteStep(row.id, s.id)}
-                                  className="px-2.5 py-1 rounded border border-zinc-300 bg-white text-[11px] font-medium hover:bg-zinc-50 disabled:opacity-40"
+                                  className="px-2.5 py-1 border border-zinc-300 bg-white text-[11px] font-medium hover:bg-zinc-50 disabled:opacity-40"
                                 >
                                   Complete
                                 </button>
@@ -216,7 +216,7 @@ export function OnboardingPipelineView({
                               type="button"
                               disabled={!canMutate}
                               onClick={() => onAccept(row.id)}
-                              className="px-3 py-1.5 rounded border border-zinc-300 bg-white text-[12px] font-medium disabled:opacity-40"
+                              className="px-3 py-1.5 border border-zinc-300 bg-white text-[12px] font-medium disabled:opacity-40"
                             >
                               Record acceptance
                             </button>
@@ -226,7 +226,7 @@ export function OnboardingPipelineView({
                               type="button"
                               disabled={!canMutate}
                               onClick={() => onFinishOnboarding(row.id)}
-                              className="px-3.5 py-1.5 rounded bg-[#C2410C] text-white text-[12px] font-medium hover:bg-[#9A3412] disabled:opacity-40"
+                              className="px-3.5 py-1.5 bg-[#FF6A00] text-white text-[12px] font-medium hover:bg-[#E55F00] disabled:opacity-40"
                             >
                               Complete onboarding
                             </button>

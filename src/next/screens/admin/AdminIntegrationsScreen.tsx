@@ -23,6 +23,7 @@ import {
   type IntegrationCategoryGroup,
   type IntegrationsFilter,
 } from './AdminIntegrationsView';
+import { SpapiDppGovernanceScreen } from '@/next/screens/unified/SpapiDppGovernanceScreen';
 
 const HUB_CATEGORY_ORDER: IntegrationCategory[] = [
   'core',
@@ -68,7 +69,12 @@ function isAttention(state: IntegrationState, mode: IntegrationMode): boolean {
   );
 }
 
-export function AdminIntegrationsScreen() {
+export function AdminIntegrationsScreen({
+  initialTab = 'providers',
+}: {
+  initialTab?: 'providers' | 'spapi_dpp';
+}) {
+  const [activeTab, setActiveTab] = useState<'providers' | 'spapi_dpp'>(initialTab);
   const {
     integrations,
     disconnect,
@@ -171,6 +177,9 @@ export function AdminIntegrationsScreen() {
 
   return (
     <AdminIntegrationsView
+      activeTab={activeTab}
+      onTabChange={setActiveTab}
+      spapiGovernanceNode={<SpapiDppGovernanceScreen />}
       totalProviders={INTEGRATION_ORDER.length}
       shownCount={visibleItems.length}
       filter={filter}

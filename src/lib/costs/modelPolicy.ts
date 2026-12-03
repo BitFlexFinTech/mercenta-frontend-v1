@@ -20,14 +20,14 @@
  * PLATFORM's policy — it says nothing about the model used to BUILD the
  * software.
  */
-import { COST_MODEL_INPUTS } from '@/config/operatingCosts';
+import { COST_MODEL_INPUTS } from'@/config/operatingCosts';
 
 /** Free models eligible for the Mercenta runtime. Nothing else may ever be called. */
 export const FREE_RUNTIME_MODELS = [
   'deepseek/deepseek-v4-flash:free',
 ] as const;
 
-export type RuntimeTier = 'deterministic' | 'cache' | 'local' | 'free_model' | 'paid_max';
+export type RuntimeTier ='deterministic' |'cache' |'local' |'free_model' |'paid_max';
 
 export interface RuntimeTaskSpec {
   /** Stable id used for the usage log and prompt de-duplication. */
@@ -63,8 +63,8 @@ export interface RuntimeModelDecision {
  */
 export const RUNTIME_TASKS: Record<string, RuntimeTaskSpec> = {
   discovery_fit_scoring: {
-    id: 'discovery_fit_scoring',
-    description: 'Score a discovery lead against Mercenta’s ICP with one line of evidence.',
+    id:'discovery_fit_scoring',
+    description:'Score a discovery lead against Mercenta’s ICP with one line of evidence.',
     deterministic: false,
     cacheable: true,
     locallyComputable: false,
@@ -73,8 +73,8 @@ export const RUNTIME_TASKS: Record<string, RuntimeTaskSpec> = {
     estimatedCostGbp: 0.0006,
   },
   alert_triage_summary: {
-    id: 'alert_triage_summary',
-    description: 'Summarise a monitoring alert into a short operator note.',
+    id:'alert_triage_summary',
+    description:'Summarise a monitoring alert into a short operator note.',
     deterministic: false,
     cacheable: true,
     locallyComputable: false,
@@ -83,8 +83,8 @@ export const RUNTIME_TASKS: Record<string, RuntimeTaskSpec> = {
     estimatedCostGbp: 0.0008,
   },
   estimated_sales_narrative: {
-    id: 'estimated_sales_narrative',
-    description: 'Explain an ASIN sales estimate in one sentence.',
+    id:'estimated_sales_narrative',
+    description:'Explain an ASIN sales estimate in one sentence.',
     deterministic: true,
     cacheable: true,
     locallyComputable: true,
@@ -99,8 +99,8 @@ export const RUNTIME_TASKS: Record<string, RuntimeTaskSpec> = {
    * task is refused and the brief is still complete.
    */
   founder_brief_narrative: {
-    id: 'founder_brief_narrative',
-    description: 'Summarise the deterministic founder brief facts in a short narrative.',
+    id:'founder_brief_narrative',
+    description:'Summarise the deterministic founder brief facts in a short narrative.',
     deterministic: false,
     cacheable: true,
     locallyComputable: false,
@@ -110,8 +110,8 @@ export const RUNTIME_TASKS: Record<string, RuntimeTaskSpec> = {
   },
   /** §Founder OS — rephrase an "Ask Mercenta" answer that is already computed. */
   founder_ask_answer: {
-    id: 'founder_ask_answer',
-    description: 'Rephrase an already-computed canonical answer to a founder question.',
+    id:'founder_ask_answer',
+    description:'Rephrase an already-computed canonical answer to a founder question.',
     deterministic: false,
     cacheable: true,
     locallyComputable: false,
@@ -123,7 +123,7 @@ export const RUNTIME_TASKS: Record<string, RuntimeTaskSpec> = {
 
 /** Per-operation budget from the single source of truth. */
 export function perOperationBudgetGbp(): number {
-  return COST_MODEL_INPUTS.find((i) => i.id === 'ai_cost_per_operation_budget_gbp')?.value ?? 0.02;
+  return COST_MODEL_INPUTS.find((i) => i.id ==='ai_cost_per_operation_budget_gbp')?.value ?? 0.02;
 }
 
 /**
@@ -135,50 +135,50 @@ export function selectRuntimeModel(spec: RuntimeTaskSpec): RuntimeModelDecision 
   if (spec.deterministic) {
     return {
       taskId: spec.id,
-      tier: 'deterministic',
+      tier:'deterministic',
       model: null,
       estimatedCostGbp: 0,
       refused: false,
-      reason: 'Deterministic code answers this — no model call is made.',
+      reason:'Deterministic code answers this — no model call is made.',
     };
   }
   if (spec.estimatedCostGbp > budget && !spec.freeModelSufficient) {
     return {
       taskId: spec.id,
-      tier: 'free_model',
+      tier:'free_model',
       model: null,
       estimatedCostGbp: spec.estimatedCostGbp,
       refused: true,
-      reason: `The estimated cost (£${spec.estimatedCostGbp}) exceeds the per-operation budget (£${budget}). Refused rather than upgrading to a more expensive model.`,
+      reason:`The estimated cost (£${spec.estimatedCostGbp}) exceeds the per-operation budget (£${budget}). Refused rather than upgrading to a more expensive model.`,
     };
   }
   if (spec.locallyComputable) {
     return {
       taskId: spec.id,
-      tier: 'local',
+      tier:'local',
       model: null,
       estimatedCostGbp: 0,
       refused: false,
-      reason: 'Computed locally from stored data.',
+      reason:'Computed locally from stored data.',
     };
   }
   if (spec.freeModelSufficient) {
     return {
       taskId: spec.id,
-      tier: 'free_model',
+      tier:'free_model',
       model: FREE_RUNTIME_MODELS[0],
       estimatedCostGbp: 0,
       refused: false,
-      reason: 'An approved free model is sufficient for this task.',
+      reason:'An approved free model is sufficient for this task.',
     };
   }
   return {
     taskId: spec.id,
-    tier: 'free_model',
+    tier:'free_model',
     model: null,
     estimatedCostGbp: 0,
     refused: true,
-    reason: 'No approved free model is sufficient for this task and the Mercenta runtime policy permits ONLY free models — refused (no paid fallback).',
+    reason:'No approved free model is sufficient for this task and the Mercenta runtime policy permits ONLY free models — refused (no paid fallback).',
   };
 }
 
@@ -188,11 +188,11 @@ export function selectRuntimeModelForTask(taskId: string): RuntimeModelDecision 
   if (!spec) {
     return {
       taskId,
-      tier: 'free_model',
+      tier:'free_model',
       model: null,
       estimatedCostGbp: 0,
       refused: true,
-      reason: `"${taskId}" is not a declared runtime task — refusing to guess a model.`,
+      reason:`"${taskId}" is not a declared runtime task — refusing to guess a model.`,
     };
   }
   return selectRuntimeModel(spec);

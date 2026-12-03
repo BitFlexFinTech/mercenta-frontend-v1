@@ -29,12 +29,12 @@
 /* ── The dimensions of scale (the axes acquisition intelligence scales over) ─── */
 
 export type AcquisitionIntelligenceDimensionId =
-  | 'brand_profile'
-  | 'product_catalogue'
-  | 'demand_signal'
-  | 'competition_landscape'
-  | 'company_register'
-  | 'decision_maker_contact';
+  |'brand_profile'
+  |'product_catalogue'
+  |'demand_signal'
+  |'competition_landscape'
+  |'company_register'
+  |'decision_maker_contact';
 
 export interface AcquisitionIntelligenceDimension {
   id: AcquisitionIntelligenceDimensionId;
@@ -47,12 +47,12 @@ export interface AcquisitionIntelligenceDimension {
  * REFUSED by the resolver rather than guessed.
  */
 export const ACQUISITION_INTELLIGENCE_DIMENSIONS: readonly AcquisitionIntelligenceDimension[] = [
-  { id: 'brand_profile', label: 'Brand profile', description: 'Who the brand is and whether it appears commercially viable.' },
-  { id: 'product_catalogue', label: 'Product catalogue', description: 'Which products the brand sells, and under which identifiers.' },
-  { id: 'demand_signal', label: 'Demand signal', description: 'Evidence about how much demand a product attracts.' },
-  { id: 'competition_landscape', label: 'Competition landscape', description: 'Competing listings and the competitive position of the product.' },
-  { id: 'company_register', label: 'Company register', description: 'Legal-entity facts drawn from a company register.' },
-  { id: 'decision_maker_contact', label: 'Decision-maker contact', description: 'The person (or role) at the brand that a conversation should approach.' },
+  { id:'brand_profile', label:'Brand profile', description:'Who the brand is and whether it appears commercially viable.' },
+  { id:'product_catalogue', label:'Product catalogue', description:'Which products the brand sells, and under which identifiers.' },
+  { id:'demand_signal', label:'Demand signal', description:'Evidence about how much demand a product attracts.' },
+  { id:'competition_landscape', label:'Competition landscape', description:'Competing listings and the competitive position of the product.' },
+  { id:'company_register', label:'Company register', description:'Legal-entity facts drawn from a company register.' },
+  { id:'decision_maker_contact', label:'Decision-maker contact', description:'The person (or role) at the brand that a conversation should approach.' },
 ];
 
 /* ── The research sources (each REUSING a canonical integration provider id) ─── */
@@ -77,12 +77,12 @@ export interface AcquisitionResearchSource {
  * A signal citing anything else is REFUSED. AI (`openrouter`) is NOT listed.
  */
 export const ACQUISITION_RESEARCH_SOURCES: readonly AcquisitionResearchSource[] = [
-  { id: 'marketplace_catalogue', label: 'Marketplace catalogue data', description: 'Catalogue and listing data from the retail channel.', providerId: 'amazon_sp_api', supplies: ['product_catalogue'] },
-  { id: 'product_history_demand', label: 'Product history and demand', description: 'Product history, ranking and demand signals.', providerId: 'keepa', supplies: ['demand_signal', 'competition_landscape'] },
-  { id: 'brand_web_presence', label: 'Brand web presence', description: 'The brand’s own website and public web presence.', providerId: 'firecrawl', supplies: ['brand_profile', 'competition_landscape'] },
-  { id: 'company_register', label: 'Company register', description: 'Legal-entity facts from the company register.', providerId: 'companies_house', supplies: ['company_register', 'brand_profile'] },
-  { id: 'contact_discovery', label: 'Contact discovery', description: 'Decision-maker contact discovery.', providerId: 'hunter', supplies: ['decision_maker_contact'] },
-  { id: 'lead_sourcing', label: 'Lead sourcing', description: 'Brand and lead sourcing lists.', providerId: 'lead_sourcing', supplies: ['brand_profile', 'decision_maker_contact'] },
+  { id:'marketplace_catalogue', label:'Marketplace catalogue data', description:'Catalogue and listing data from the retail channel.', providerId:'amazon_sp_api', supplies: ['product_catalogue'] },
+  { id:'product_history_demand', label:'Product history and demand', description:'Product history, ranking and demand signals.', providerId:'keepa', supplies: ['demand_signal','competition_landscape'] },
+  { id:'brand_web_presence', label:'Brand web presence', description:'The brand’s own website and public web presence.', providerId:'firecrawl', supplies: ['brand_profile','competition_landscape'] },
+  { id:'company_register', label:'Company register', description:'Legal-entity facts from the company register.', providerId:'companies_house', supplies: ['company_register','brand_profile'] },
+  { id:'contact_discovery', label:'Contact discovery', description:'Decision-maker contact discovery.', providerId:'hunter', supplies: ['decision_maker_contact'] },
+  { id:'lead_sourcing', label:'Lead sourcing', description:'Brand and lead sourcing lists.', providerId:'lead_sourcing', supplies: ['brand_profile','decision_maker_contact'] },
 ];
 
 /* ── The demonstration signals (never real intelligence) ────────────────────── */
@@ -114,11 +114,11 @@ export interface AcquisitionSignal {
  *   · d5 — a signal on an UNDECLARED dimension.
  */
 export const DEMO_ACQUISITION_SIGNALS: readonly AcquisitionSignal[] = [
-  { id: 'demo-signal-1', dimensionId: 'brand_profile', sourceId: 'brand_web_presence', illustrative: true },
-  { id: 'demo-signal-2', dimensionId: 'demand_signal', sourceId: null, illustrative: true },
-  { id: 'demo-signal-3', dimensionId: 'company_register', sourceId: 'marketplace_catalogue', illustrative: true },
-  { id: 'demo-signal-4', dimensionId: 'demand_signal', sourceId: 'made_up_source', illustrative: true },
-  { id: 'demo-signal-5', dimensionId: 'made_up_dimension', sourceId: 'product_history_demand', illustrative: true },
+  { id:'demo-signal-1', dimensionId:'brand_profile', sourceId:'brand_web_presence', illustrative: true },
+  { id:'demo-signal-2', dimensionId:'demand_signal', sourceId: null, illustrative: true },
+  { id:'demo-signal-3', dimensionId:'company_register', sourceId:'marketplace_catalogue', illustrative: true },
+  { id:'demo-signal-4', dimensionId:'demand_signal', sourceId:'made_up_source', illustrative: true },
+  { id:'demo-signal-5', dimensionId:'made_up_dimension', sourceId:'product_history_demand', illustrative: true },
 ];
 
 /* ── The founder-facing explanation + pinned invariants ─────────────────────── */
@@ -167,24 +167,24 @@ function assertAcquisitionIntelligenceIntegrity(): void {
   }
   for (const s of ACQUISITION_RESEARCH_SOURCES) {
     if (s.providerId.trim().length === 0) {
-      throw new Error(`[acquisitionIntelligence] source "${s.id}" must name a provider id`);
+      throw new Error(`[acquisitionIntelligence] source"${s.id}" must name a provider id`);
     }
     if (s.supplies.length === 0) {
-      throw new Error(`[acquisitionIntelligence] source "${s.id}" must supply at least one dimension`);
+      throw new Error(`[acquisitionIntelligence] source"${s.id}" must supply at least one dimension`);
     }
     // Every supplied dimension must be DECLARED. (The demonstration signals
     // deliberately reference undeclared ids to prove the refusals, so they are not
     // checked here — only the STRUCTURE of the declarations is guarded.)
     for (const d of s.supplies) {
       if (!dimensionIds.has(d)) {
-        throw new Error(`[acquisitionIntelligence] source "${s.id}" supplies an undeclared dimension "${d}"`);
+        throw new Error(`[acquisitionIntelligence] source"${s.id}" supplies an undeclared dimension"${d}"`);
       }
     }
   }
   const signalIds = new Set<string>();
   for (const g of DEMO_ACQUISITION_SIGNALS) {
     if (signalIds.has(g.id)) {
-      throw new Error(`[acquisitionIntelligence] duplicate signal id "${g.id}"`);
+      throw new Error(`[acquisitionIntelligence] duplicate signal id"${g.id}"`);
     }
     signalIds.add(g.id);
   }

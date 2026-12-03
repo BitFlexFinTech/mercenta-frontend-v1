@@ -3,12 +3,12 @@
  * Three surface contexts: homepage aggregate, admin/investor breakdown,
  * per-category card for outreach.
  */
-import { useState, useMemo } from 'react';
-import { Card, Badge, Button } from '@/components/ui';
-import { cn } from '@/utils/cn';
-import type { ApprovedCategory } from '@/types';
-import { getTamSamReport, getCategoryTamSam, formatTamSamReport } from '@/lib/market-data/tamSamPipeline';
-import { BarChart3, TrendingUp, Download, ChevronDown, ChevronRight, Info } from 'lucide-react';
+import { useState, useMemo } from'react';
+import { Card, Badge, Button } from'@/components/ui';
+import { cn } from'@/utils/cn';
+import type { ApprovedCategory } from'@/types';
+import { getTamSamReport, getCategoryTamSam, formatTamSamReport } from'@/lib/market-data/tamSamPipeline';
+import { BarChart3, TrendingUp, Download, ChevronDown, ChevronRight, Info } from'lucide-react';
 
 /* ── Aggregate display (homepage / pitch overview) ───────────────── */
 
@@ -18,8 +18,8 @@ export function TamSamAggregate({ compact = false }: { compact?: boolean }) {
   if (compact) {
     return (
       <p className="text-xs text-muted">
-        UK import market: <strong className="text-strong">GBP {report.totalTamGbp.toFixed(0)}B</strong> total ·{' '}
-        Addressable: <strong className="text-accent-400">GBP {report.totalSamGbp.toFixed(1)}B</strong> ·{' '}
+        UK import market: <strong className="text-strong">GBP {report.totalTamGbp.toFixed(0)}B</strong> total ·{''}
+        Addressable: <strong className="text-accent-400">GBP {report.totalSamGbp.toFixed(1)}B</strong> ·{''}
         <span className="text-faint">ONS {report.categories[0].dataYear}</span>
       </p>
     );
@@ -33,12 +33,12 @@ export function TamSamAggregate({ compact = false }: { compact?: boolean }) {
         <Badge className="text-ds-micro bg-accent-500/15 text-accent-400">{report.categories[0].dataYear} Data</Badge>
       </div>
       <div className="grid grid-cols-2 gap-3">
-        <div className="bg-surface rounded-ds-md p-3 border border-hairline">
+        <div className="bg-surface p-3 border border-hairline">
           <p className="text-ds-micro text-muted">Total Addressable Market</p>
           <p className="text-2xl font-bold font-mono text-strong mt-1">GBP {report.totalTamGbp.toFixed(0)}B</p>
           <p className="text-ds-micro text-faint mt-1">All UK import value across {report.categories.length} categories</p>
         </div>
-        <div className="bg-surface rounded-ds-md p-3 border border-accent-500/20">
+        <div className="bg-surface p-3 border border-accent-500/20">
           <p className="text-ds-micro text-muted">Serviceable Addressable Market</p>
           <p className="text-2xl font-bold font-mono text-accent-400 mt-1">GBP {report.totalSamGbp.toFixed(1)}B</p>
           <p className="text-ds-micro text-faint mt-1">Realistic reach given wholesale model and sourcing regions</p>
@@ -59,11 +59,11 @@ export function TamSamBreakdown() {
 
   function handleDownload() {
     const text = formatTamSamReport(report);
-    const blob = new Blob([text], { type: 'text/plain' });
+    const blob = new Blob([text], { type:'text/plain' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'tam-sam-report-' + report.generatedAt.slice(0, 10) + '.txt';
+    a.download ='tam-sam-report-' + report.generatedAt.slice(0, 10) +'.txt';
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -84,15 +84,15 @@ export function TamSamBreakdown() {
       </div>
 
       <div className="grid grid-cols-3 gap-2 text-ds-micro">
-        <div className="bg-surface rounded-ds-sm p-2 border border-hairline">
+        <div className="bg-surface p-2 border border-hairline">
           <p className="text-muted">{report.categories.length} Categories</p>
           <p className="font-semibold text-strong">GBP {report.totalTamGbp.toFixed(0)}B TAM</p>
         </div>
-        <div className="bg-surface rounded-ds-sm p-2 border border-hairline">
+        <div className="bg-surface p-2 border border-hairline">
           <p className="text-muted">Addressable</p>
           <p className="font-semibold text-accent-400">GBP {report.totalSamGbp.toFixed(1)}B SAM</p>
         </div>
-        <div className="bg-surface rounded-ds-sm p-2 border border-hairline">
+        <div className="bg-surface p-2 border border-hairline">
           <p className="text-muted">Avg. Penetration</p>
           <p className="font-semibold text-strong">{Math.round(report.totalSamGbp / report.totalTamGbp * 100)}%</p>
         </div>
@@ -117,7 +117,7 @@ export function TamSamBreakdown() {
                   <td className="py-1.5 text-right font-mono text-strong">{cat.tamGbpBillions.toFixed(1)}</td>
                   <td className="py-1.5 text-right font-mono text-accent-400">{cat.samGbpBillions.toFixed(2)}</td>
                   <td className="py-1.5 text-right font-mono text-muted">{cat.samPercentage}%</td>
-                  <td className="py-1.5 text-muted font-mono">{cat.hsCodeRanges.join(', ')}</td>
+                  <td className="py-1.5 text-muted font-mono">{cat.hsCodeRanges.join(',')}</td>
                 </tr>
               );})}
             </tbody>
@@ -143,7 +143,7 @@ export function TamSamCategoryCard({ category }: { category: ApprovedCategory })
   }
 
   return (
-    <div className="bg-surface rounded-ds-md border border-hairline p-2.5">
+    <div className="bg-surface border border-hairline p-2.5">
       <div className="flex items-center gap-2 mb-1">
         <BarChart3 className="w-3 h-3 text-accent-400" />
         <span className="text-ds-micro font-medium text-strong">{data.category}</span>

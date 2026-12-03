@@ -32,7 +32,7 @@
  * `isSupabaseConfigured` is false and the memory adapter is active. The domain
  * keeps operating deterministically and nothing is claimed to be persisted.
  */
-import { supabase, isSupabaseConfigured } from '@/lib/supabase';
+import { supabase, isSupabaseConfigured } from'@/lib/supabase';
 import type {
   AcquisitionEvent,
   BrandOnboarding,
@@ -51,10 +51,10 @@ import type {
   CommercePayment,
   PreAuditAssessment,
   WorkflowRoutingDecision,
-} from '@/types';
+} from'@/types';
 
 /** Which persistence backend produced a result. */
-export type PersistenceBackend = 'supabase' | 'memory';
+export type PersistenceBackend ='supabase' |'memory';
 
 /**
  * The owning tenant of a persisted domain row.
@@ -62,26 +62,26 @@ export type PersistenceBackend = 'supabase' | 'memory';
  *           to Mercenta — a prospect is not a tenant yet).
  * `brand` = a brand tenant that may see only its own brand-linked rows.
  */
-export type TenantScope = { kind: 'ops' } | { kind: 'brand'; tenantId: string };
+export type TenantScope = { kind:'ops' } | { kind:'brand'; tenantId: string };
 
 /**
  * The operations tenant id. Acquisition artefacts for a prospect that has not
  * onboarded belong to Mercenta operations. Single source of truth.
  */
-export const MERCENTA_OPS_TENANT = 'mercenta-ops';
+export const MERCENTA_OPS_TENANT ='mercenta-ops';
 
 /** The canonical table names (one per persisted domain artefact). */
 export const DOMAIN_TABLES = {
-  outreach: 'acquisition_outreach',
-  responses: 'acquisition_responses',
-  opportunities: 'acquisition_opportunities',
-  events: 'acquisition_events',
-  prospects: 'bi_prospects',
-  runs: 'bi_intelligence_runs',
-  changes: 'bi_prospect_changes',
-  snapshots: 'bi_snapshots',
+  outreach:'acquisition_outreach',
+  responses:'acquisition_responses',
+  opportunities:'acquisition_opportunities',
+  events:'acquisition_events',
+  prospects:'bi_prospects',
+  runs:'bi_intelligence_runs',
+  changes:'bi_prospect_changes',
+  snapshots:'bi_snapshots',
   /** §Phase E1 — the opportunity → brand onboarding hand-off. */
-  brandOnboarding: 'brand_onboarding',
+  brandOnboarding:'brand_onboarding',
   /**
    * §Phase E3 — the catalog submission record.
    *
@@ -90,7 +90,7 @@ export const DOMAIN_TABLES = {
    * `catalog_submissions` table that no migration ever created; E3 makes the
    * reference real, through THIS port, rather than adding a second mechanism.
    */
-  catalogSubmissions: 'catalog_submissions',
+  catalogSubmissions:'catalog_submissions',
   /**
    * §Phase E4 — operational commerce. The existing `purchase_orders` table's
    * `uuid` PK is incompatible with the canonical text ids the domain uses, so
@@ -98,24 +98,24 @@ export const DOMAIN_TABLES = {
    * by the canonical id — the same pattern migration 022 established for
    * catalog submissions. Still ONE database, ONE port.
    */
-  commercePurchaseOrders: 'commerce_purchase_orders',
-  commerceInvoices: 'commerce_invoices',
-  commercePayments: 'commerce_payments',
-  commerceActivities: 'commerce_activities',
+  commercePurchaseOrders:'commerce_purchase_orders',
+  commerceInvoices:'commerce_invoices',
+  commercePayments:'commerce_payments',
+  commerceActivities:'commerce_activities',
   /**
    * §Phase 1 — pre-audit (Explore UK Market Fit) assessment records. Ops-owned
    * by default; a record handed to a brand tenant carries that tenant's id. The
    * same additive-table pattern migration 022 established — still ONE database,
    * ONE port, no second store.
    */
-  preAuditAssessments: 'preaudit_assessments',
+  preAuditAssessments:'preaudit_assessments',
   /**
    * §Phase 2 — routing decisions (the explicit gateway layer). One row per
    * decision, keyed by the canonical deterministic decision id, so a repeated
    * evaluation upserts the SAME row instead of creating a duplicate. Same
    * additive-table pattern as migration 022 — still ONE database, ONE port.
    */
-  routingDecisions: 'routing_decisions',
+  routingDecisions:'routing_decisions',
   /**
    * §Phase 2 — commercial readiness records (the product-level commercial
    * assessment). Keyed by the CANONICAL deterministic record id
@@ -123,7 +123,7 @@ export const DOMAIN_TABLES = {
    * row instead of appending a new one. Same additive-table pattern — still ONE
    * database, ONE port, no second store.
    */
-  commercialReadinessRecords: 'commercial_readiness_records',
+  commercialReadinessRecords:'commercial_readiness_records',
 } as const;
 
 export type DomainTable = (typeof DOMAIN_TABLES)[keyof typeof DOMAIN_TABLES];
@@ -269,7 +269,7 @@ export interface DomainRepository {
 
 /** Deterministic primary key for a weekly score snapshot. */
 export function snapshotId(snapshot: IntelligenceSnapshot): string {
-  return `snap-${snapshot.brandId}-${snapshot.snapshotDate}`;
+  return`snap-${snapshot.brandId}-${snapshot.snapshotDate}`;
 }
 
 
@@ -281,11 +281,11 @@ export function snapshotId(snapshot: IntelligenceSnapshot): string {
  * the platform can never accidentally claim persistence it does not have.
  */
 export class MemoryDomainRepository implements DomainRepository {
-  readonly backend: PersistenceBackend = 'memory';
+  readonly backend: PersistenceBackend ='memory';
   readonly durable = false;
 
   private ok(table: DomainTable, id: string): PersistResult {
-    return { ok: true, backend: 'memory', durable: false, table, id };
+    return { ok: true, backend:'memory', durable: false, table, id };
   }
 
   persistOutreach(record: ProspectOutreachRecord): Promise<PersistResult> {
@@ -378,7 +378,7 @@ function rowFor(
  * tenant isolation in the database — it is NOT a new storage mechanism.
  */
 export class SupabaseDomainRepository implements DomainRepository {
-  readonly backend: PersistenceBackend = 'supabase';
+  readonly backend: PersistenceBackend ='supabase';
   readonly durable = true;
 
   private inFlight = new Set<Promise<unknown>>();
@@ -396,15 +396,15 @@ export class SupabaseDomainRepository implements DomainRepository {
     const id = String(row.id);
     if (!supabase) {
       return {
-        ok: false, backend: 'supabase', durable: false, table, id,
-        error: 'SUPABASE_UNAVAILABLE',
+        ok: false, backend:'supabase', durable: false, table, id,
+        error:'SUPABASE_UNAVAILABLE',
       };
     }
-    const { error } = await supabase.from(table).upsert(row, { onConflict: 'id' });
+    const { error } = await supabase.from(table).upsert(row, { onConflict:'id' });
     if (error) {
-      return { ok: false, backend: 'supabase', durable: false, table, id, error: error.message };
+      return { ok: false, backend:'supabase', durable: false, table, id, error: error.message };
     }
-    return { ok: true, backend: 'supabase', durable: true, table, id };
+    return { ok: true, backend:'supabase', durable: true, table, id };
   }
 
   private async select(
@@ -413,7 +413,7 @@ export class SupabaseDomainRepository implements DomainRepository {
   ): Promise<Record<string, unknown>[]> {
     if (!supabase) return [];
     let q = supabase.from(table).select('payload, tenant_id, brand_id');
-    if (scope.kind === 'brand') {
+    if (scope.kind ==='brand') {
       // A brand scope sees ONLY rows linked to that tenant. Ops-owned rows that
       // name the brand as their tenant (a handed-off opportunity, and the
       // onboarding record that created the tenant) are visible to that brand —
@@ -647,7 +647,7 @@ export class SupabaseDomainRepository implements DomainRepository {
           brand_id: assessment.fedProspectId ?? null,
           status: assessment.status,
           qualification: assessment.snapshot?.qualification ?? null,
-          simulated: assessment.snapshot?.researchMode === 'simulated',
+          simulated: assessment.snapshot?.researchMode ==='simulated',
         })
       )
     );
@@ -786,7 +786,7 @@ export function resetDomainRepository(): void {
 /* ── Shared persistence-status mirror (single source for both stores) ────── */
 
 /** Honest persistence state of a domain store. */
-export type PersistenceState = 'memory-only' | 'pending' | 'durable' | 'failed';
+export type PersistenceState ='memory-only' |'pending' |'durable' |'failed';
 
 export interface PersistenceStatus {
   state: PersistenceState;
@@ -814,7 +814,7 @@ export interface PersistenceMirror {
 function initialStatus(): PersistenceStatus {
   const repo = getDomainRepository();
   return {
-    state: repo.durable ? 'pending' : 'memory-only',
+    state: repo.durable ?'pending' :'memory-only',
     backend: repo.backend,
     durable: repo.durable,
     writes: 0,
@@ -841,18 +841,18 @@ export function createPersistenceMirror(): PersistenceMirror {
       };
       if (!repo.durable) {
         // Honest: acknowledged in memory only — NOT durable persistence.
-        status = { ...base, state: 'memory-only', error: undefined };
+        status = { ...base, state:'memory-only', error: undefined };
         return;
       }
-      status = { ...base, state: 'pending' };
+      status = { ...base, state:'pending' };
       const p = run()
         .then((result) => {
           status = result.ok
-            ? { ...status, state: 'durable', durable: true, error: undefined }
-            : { ...status, state: 'failed', durable: false, error: result.error };
+            ? { ...status, state:'durable', durable: true, error: undefined }
+            : { ...status, state:'failed', durable: false, error: result.error };
         })
         .catch((err: unknown) => {
-          status = { ...status, state: 'failed', durable: false, error: String(err) };
+          status = { ...status, state:'failed', durable: false, error: String(err) };
         });
       pending.add(p);
       void p.finally(() => pending.delete(p));

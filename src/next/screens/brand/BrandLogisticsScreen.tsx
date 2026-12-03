@@ -1,5 +1,6 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { Package, Truck } from 'lucide-react';
 import { BRAND_NAME } from '@/config/brand';
 import { CarrierProviderConfigurationPanel } from '@/components/shared/logistics/CarrierProviderConfigurationPanel';
 import { PoDocumentPackPanel } from '@/components/shared/logistics/PoDocumentPackPanel';
@@ -34,8 +35,10 @@ import {
   type UnshippedAcceptedPo,
 } from './BrandLogisticsView';
 import { runCreateShipmentForPo } from './logisticsActions';
+import { DhlMyDhlPortal } from '../dhl/DhlMyDhlPortal';
 
 export function BrandLogisticsScreen() {
+  const [hubMode, setHubMode] = useState<'dhl' | 'ledger'>('dhl');
   const qc = useQueryClient();
   const { session, products, actingStaffId } = useApp();
   const shipmentsQuery = useShipmentsAll();
@@ -199,9 +202,46 @@ export function BrandLogisticsScreen() {
   };
 
   return (
-    <BrandLogisticsView
-      brandDisplayName={BRAND_NAME}
-      tenantLabel={tenantId ?? 'Mercenta operations'}
+    <div className="space-y-6">
+      {/* Top Hub Navigation Switcher */}
+      <div className="border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0B0B0D] p-2 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setHubMode('dhl')}
+            className={`px-4 py-2 text-xs font-semibold flex items-center gap-2 cursor-pointer transition-colors ${
+              hubMode === 'dhl'
+                ? 'bg-[#FF6A00] text-white'
+                : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:text-black dark:hover:text-white'
+            }`}
+          >
+            <Truck className="w-4 h-4" />
+            <span>DHL Express Dispatch</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setHubMode('ledger')}
+            className={`px-4 py-2 text-xs font-semibold flex items-center gap-2 cursor-pointer transition-colors ${
+              hubMode === 'ledger'
+                ? 'bg-black dark:bg-white text-white dark:text-black'
+                : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:text-black dark:hover:text-white'
+            }`}
+          >
+            <Package className="w-4 h-4" />
+            <span>Consignment Ledger &amp; Routes</span>
+          </button>
+        </div>
+        <div className="text-[11px] font-medium text-zinc-500 pr-2 hidden sm:block">
+          DHL Express · Verified PO &amp; Warehouse Dispatch
+        </div>
+      </div>
+
+      {hubMode === 'dhl' ? (
+        <DhlMyDhlPortal isSuperAdmin={session?.tier === 'super_admin'} />
+      ) : (
+        <BrandLogisticsView
+          brandDisplayName={BRAND_NAME}
+          tenantLabel={tenantId ?? 'Mercenta operations'}
       isBrandSession={isBrandSession}
       isLoading={shipmentsQuery.isPending || posQuery.isPending}
       isError={shipmentsQuery.isError || posQuery.isError}
@@ -293,7 +333,7 @@ export function BrandLogisticsScreen() {
             {matched.map((p) => (
               <li
                 key={p.id}
-                className="flex items-center gap-3 rounded border border-zinc-200 bg-zinc-50 p-2"
+                className="flex items-center gap-3 border border-zinc-200 bg-zinc-50 p-2"
               >
                 <ProductThumb product={p} size={36} />
                 <div className="min-w-0 flex-1">
@@ -308,5 +348,7 @@ export function BrandLogisticsScreen() {
         );
       }}
     />
+      )}
+    </div>
   );
 }

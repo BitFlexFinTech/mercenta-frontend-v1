@@ -75,7 +75,7 @@ export function ProductCatalog() {
    * is true because a brand may always manage its OWN products.
    */
   const actor = useMemo<CatalogActor>(
-    () => ({ staffId: `brand:${brandId ?? 'none'}`, canMutate: true, tenantId: brandId }),
+    () => ({ staffId:`brand:${brandId ?? 'none'}`, canMutate: true, tenantId: brandId }),
     [brandId]
   );
 
@@ -121,7 +121,7 @@ export function ProductCatalog() {
     return sub ? sub.sku : null;
   }, [deepLinkSubmission, submissionsData]);
   useFocusRecordElement(
-    deepLinkSubmissionSku ? `[data-testid="catalog-asin-${deepLinkSubmissionSku}"]` : null
+    deepLinkSubmissionSku ?`[data-testid="catalog-asin-${deepLinkSubmissionSku}"]`: null
   );
 
   /** Completeness is DERIVED from the canonical prerequisite list per product. */
@@ -149,7 +149,7 @@ export function ProductCatalog() {
       return;
     }
     setSubmissionNotice(
-      `${p.sku}: submitted — tracking ${result.value.submissionId} · ${SUBMISSION_STATUS_LABELS[result.value.status]}${result.value.simulated ? ' (SIMULATED — no live retail call)' : ''}`
+      `${p.sku}: submitted — tracking ${result.value.submissionId} · ${SUBMISSION_STATUS_LABELS[result.value.status]}${result.value.simulated ? ' (SIMULATED — no live retail call)' :''}`
     );
     await qc.invalidateQueries({ queryKey: ['catalog-submissions'] });
   }
@@ -165,7 +165,7 @@ export function ProductCatalog() {
       return;
     }
     setSubmissionNotice(
-      `${result.value.sku}: ${SUBMISSION_STATUS_LABELS[result.value.status]}${result.value.rejectionReason ? ` — ${result.value.rejectionReason}` : ''}${result.value.simulated ? ' (SIMULATED)' : ''}`
+      `${result.value.sku}: ${SUBMISSION_STATUS_LABELS[result.value.status]}${result.value.rejectionReason ?`— ${result.value.rejectionReason}`:''}${result.value.simulated ? ' (SIMULATED)' :''}`
     );
     await qc.invalidateQueries({ queryKey: ['catalog-submissions'] });
   }
@@ -202,10 +202,10 @@ export function ProductCatalog() {
       />
 
       {!gateCleared && (
-        <div className="bg-state-warning/10 border border-state-warning/20 rounded-ds-md p-4 text-sm text-state-warning">
+        <div className="bg-state-warning/10 border border-state-warning/20 p-4 text-sm text-state-warning">
           <div className="flex items-center gap-2 mb-2 font-medium">
             <ShieldAlert className="w-4 h-4" />
-            Catalog Sync Disabled — Compliance Gate{' '}
+            Catalog Sync Disabled — Compliance Gate{''}
             {brandProfile.complianceGateStatus === 'in_review' ? 'In Review' : 'Blocked'}
           </div>
           <p className="text-xs leading-relaxed">
@@ -215,12 +215,12 @@ export function ProductCatalog() {
           <ul className="mt-2 text-xs space-y-1">
             {gate.missing.map((m) => (
               <li key={m} className="text-state-danger">
-                • Missing: {m.replace(/_/g, ' ')}
+                • Missing: {m.replace(/_/g,'')}
               </li>
             ))}
             {gate.blocking.map((b) => (
               <li key={b.type} className="text-state-warning">
-                • Pending review: {b.type.replace(/_/g, ' ')} ({b.status})
+                • Pending review: {b.type.replace(/_/g,'')} ({b.status})
               </li>
             ))}
           </ul>
@@ -228,21 +228,21 @@ export function ProductCatalog() {
       )}
 
       {gateError && (
-        <div className="bg-state-danger/10 border border-state-danger/20 rounded-ds-md p-3 text-xs text-state-danger">
+        <div className="bg-state-danger/10 border border-state-danger/20 p-3 text-xs text-state-danger">
           {gateError}
         </div>
       )}
 
       {/* §Phase E3 — catalog readiness, derived from the existing rules only. */}
       {gateCleared && (
-        <div className="bg-tint border border-hairline rounded-ds-md p-4 text-xs">
+        <div className="bg-tint border border-hairline p-4 text-xs">
           <div className="flex items-center justify-between gap-3">
             <div className="text-strong">
-              <span className="font-medium text-strong">Catalog readiness</span>{' '}
-              · {products.length} product{products.length === 1 ? '' : 's'} in your catalog ·{' '}
+              <span className="font-medium text-strong">Catalog readiness</span>{''}
+              · {products.length} product{products.length === 1 ?'' : 's'} in your catalog ·{''}
               {incompleteCount === 0
                 ? 'all product information complete'
-                : `${incompleteCount} product(s) still missing required information`}
+                :`${incompleteCount} product(s) still missing required information`}
             </div>
             <Badge className={cn('text-ds-micro', 'bg-state-success/10 text-state-success border-state-success/20')}>
               Compliance gate cleared
@@ -269,7 +269,7 @@ export function ProductCatalog() {
       )}
 
       {submissionNotice && (
-        <div className="bg-tint border border-hairline rounded-ds-md p-3 text-xs text-strong">
+        <div className="bg-tint border border-hairline p-3 text-xs text-strong">
           {submissionNotice}
         </div>
       )}
@@ -301,7 +301,7 @@ export function ProductCatalog() {
                       this catalogue thumbnail 32px → 64px. It renders through the
                       ONE owner (`ProductThumb`), whose placeholder glyph/icon now
                       scale with the box; nothing else in the cell moved. */}
-                  <ProductThumb product={p} size={64} className="rounded-ds-md" />
+                  <ProductThumb product={p} size={64} className="" />
                   <span className="text-sm font-medium text-strong">{p.name}</span>
                 </div>
               ),
@@ -335,9 +335,9 @@ export function ProductCatalog() {
                         <>
                           <span className="font-mono text-strong">{identifier.asin}</span>
                           <span className="text-faint">
-                            {' '}
+                            {''}
                             · {identifier.source === 'brand_declared' ? 'brand' : 'channel'}
-                            {identifier.simulated ? ' (simulated)' : ''}
+                            {identifier.simulated ? ' (simulated)' :''}
                           </span>
                         </>
                       ) : (
@@ -459,7 +459,7 @@ export function ProductCatalog() {
                     aria-label={`Toggle availability for ${p.sku}`}
                     aria-pressed={!isAvailable}
                     className={cn(
-                      'text-ds-micro px-2 py-0.5 rounded-full font-medium transition-colors',
+                      'text-ds-micro px-2 py-0.5 font-medium transition-colors',
                       isAvailable
                         ? 'bg-state-success/10 text-state-success'
                         : 'bg-state-danger/10 text-state-danger'
@@ -477,7 +477,7 @@ export function ProductCatalog() {
               hideBelow: 'lg',
               render: (p) => (
                 <span className="text-xs text-muted">
-                  {p.leadTimeDays != null ? `${p.leadTimeDays}d` : '—'}
+                  {p.leadTimeDays != null ?`${p.leadTimeDays}d`: '—'}
                 </span>
               ),
             },
@@ -498,7 +498,7 @@ export function ProductCatalog() {
                 return (
                   <span
                     className={cn(
-                      'text-ds-micro px-2 py-0.5 rounded-full font-medium',
+                      'text-ds-micro px-2 py-0.5 font-medium',
                       sub.status === 'live'
                         ? 'bg-state-success/10 text-state-success'
                         : sub.status === 'rejected'
@@ -509,7 +509,7 @@ export function ProductCatalog() {
                     )}
                   >
                     {SUBMISSION_STATUS_LABELS[sub.status]}
-                    {sub.simulated ? ' (sim)' : ''}
+                    {sub.simulated ? ' (sim)' :''}
                   </span>
                 );
               },
@@ -600,10 +600,10 @@ function AddProductPanel({
   onGuidanceAck: () => void;
 }) {
   const [form, setForm] = useState({
-    name: '', sku: '', barcode: '', image: '📦',
-    exWorksPrice: '', ukRetailPrice: '', commodityCode: '',
+    name:'', sku:'', barcode:'', image: '📦',
+    exWorksPrice:'', ukRetailPrice:'', commodityCode:'',
     vatStatus: 'Standard 20%', hazmat: false,
-    length: '', width: '', height: '', weight: '',
+    length:'', width:'', height:'', weight:'',
   });
   const [productImages, setProductImages] = useState(generateDefaultProductImages('Home'));
 
@@ -620,7 +620,7 @@ function AddProductPanel({
   const handleSubmit = () => {
     if (!completeness.complete) return;
     onAdd({
-      id: `prd-${Date.now()}`,
+      id:`prd-${Date.now()}`,
       name: form.name, sku: form.sku, barcode: form.barcode,
       image: productImages.find((i) => i.slot === 'main')?.url ?? form.image,
       productImages,
@@ -658,7 +658,7 @@ function AddProductPanel({
                 *"Please review this quick guidance on pricing, packaging, and PO
                 rejections — understanding these factors helps protect your vendor
                 performance."* — an unsupported vendor-performance claim (AV-003). The
-                rule itself is rendered from its ONE owner by `BrandGuidance` below.
+                rule itself is rendered from its ONE owner by`BrandGuidance`below.
               */}
               Please review this quick guidance on pricing, packaging, and the
               channel's purchase-order acknowledgement rule.
@@ -767,7 +767,7 @@ function AddProductPanel({
               type="checkbox"
               checked={form.hazmat}
               onChange={(e) => setForm({ ...form, hazmat: e.target.checked })}
-              className="rounded-ds-sm border-hairline-strong bg-surface text-accent-500 focus:ring-accent-500/30"
+              className="border-hairline-strong bg-surface text-accent-500 focus:ring-accent-500/30"
             />
             <span className="text-xs text-muted">Contains hazardous materials</span>
           </label>
@@ -798,7 +798,7 @@ function AddProductPanel({
                 ? 'Blocked — Compliance Gate'
                 : completeness.complete
                 ? 'Save Product'
-                : `Complete ${completeness.missing.length} required field(s)`}
+                :`Complete ${completeness.missing.length} required field(s)`}
             </Button>
           </div>
         </div>
@@ -818,13 +818,13 @@ function CostEditPanel({
 }) {
   const { products } = useApp();
   const product = products.find((p) => p.sku === sku);
-  const [price, setPrice] = useState(String(product?.exWorksPrice ?? ''));
+  const [price, setPrice] = useState(String(product?.exWorksPrice ??''));
 
   if (!product) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-surface-hover">
-      <div className="bg-surface-raised border border-hairline rounded-ds-lg p-5 w-80 shadow-ds-overlay">
+      <div className="bg-surface-raised border border-hairline p-5 w-80 shadow-ds-overlay">
         <h3 className="text-sm font-semibold text-strong mb-1">Edit Item Cost</h3>
         <p className="text-ds-micro text-muted mb-4">
           {product.name} · {product.sku}

@@ -51,7 +51,7 @@ import {
   ASIN_STATE_LABELS,
 } from '@/lib/catalog/asin';
 
-const MONO = 'font-mono text-ds-label';
+const MONO ='font-mono text-ds-label';
 
 /** The status pill colours, so the derived status reads at a glance. */
 const STATUS_TONE: Record<string, string> = {
@@ -67,7 +67,7 @@ export function BrandInventory() {
 
   const brandId = session?.tier === 'brand' ? session.tenantId ?? null : null;
   const actor = useMemo<InventoryActor>(
-    () => ({ staffId: `brand:${brandId ?? 'none'}`, canMutate: true, tenantId: brandId ?? undefined }),
+    () => ({ staffId:`brand:${brandId ?? 'none'}`, canMutate: true, tenantId: brandId ?? undefined }),
     [brandId]
   );
 
@@ -130,7 +130,7 @@ export function BrandInventory() {
           },
           actor
         ),
-      () => `${selected.sku}: ${INVENTORY_MOVEMENT_TYPE_LABELS[movementType]} recorded`
+      () =>`${selected.sku}: ${INVENTORY_MOVEMENT_TYPE_LABELS[movementType]} recorded`
     );
   }
 
@@ -144,7 +144,7 @@ export function BrandInventory() {
           { brandId, sku: selected.sku, uom: entryUom, safetyStock: Number(safetyStock) },
           actor
         ),
-      () => `${selected.sku}: settings saved`
+      () =>`${selected.sku}: settings saved`
     );
   }
 
@@ -163,7 +163,7 @@ export function BrandInventory() {
           },
           actor
         ),
-      () => `${selected.sku}: identifier recorded`
+      () =>`${selected.sku}: identifier recorded`
     );
   }
 
@@ -216,7 +216,7 @@ export function BrandInventory() {
             ].map((tile) => (
               <div
                 key={tile.label}
-                className="bg-tint border border-hairline rounded-ds-md p-3"
+                className="bg-tint border border-hairline p-3"
               >
                 <div className="text-ds-micro uppercase tracking-wide text-muted">{tile.label}</div>
                 <div className="text-lg font-semibold text-strong tabular-nums">{tile.value}</div>
@@ -230,7 +230,7 @@ export function BrandInventory() {
       {error && (
         <div
           data-testid="inventory-error"
-          className="bg-state-danger/10 border border-state-danger/20 rounded-ds-md p-3 text-xs text-state-danger"
+          className="bg-state-danger/10 border border-state-danger/20 p-3 text-xs text-state-danger"
         >
           {error}
         </div>
@@ -238,7 +238,7 @@ export function BrandInventory() {
       {notice && (
         <div
           data-testid="inventory-notice"
-          className="bg-tint border border-hairline rounded-ds-md p-3 text-xs text-strong"
+          className="bg-tint border border-hairline p-3 text-xs text-strong"
         >
           {notice}
         </div>
@@ -260,14 +260,14 @@ export function BrandInventory() {
                 const p = products.find((x) => x.sku === r.sku);
                 return (
                   <div className="flex items-center gap-2.5">
-                    {/* §Wave-3 Part 4 — the raw `image` value was painted as TEXT
-                        here (a `picsum.photos` URL for a seeded product), so a
+                    {/* §Wave-3 Part 4 — the raw`image`value was painted as TEXT
+                        here (a`picsum.photos`URL for a seeded product), so a
                         ~45-character URL overflowed this 32px box as garbled
                         overlapping text. It renders through the ONE owner
                         (`ProductThumb`, §Wave-3 Part 3) like every other surface,
                         so a URL becomes an <img> and a missing image becomes the
                         neutral icon — never text. */}
-                    <ProductThumb product={p ?? { name: r.sku }} size={32} className="rounded-ds-md" />
+                    <ProductThumb product={p ?? { name: r.sku }} size={32} className="" />
                     <div>
                       <div className="text-sm font-medium text-strong">{p?.name ?? r.sku}</div>
                       <div className={cn(MONO, 'text-muted')}>{r.sku}</div>
@@ -285,8 +285,8 @@ export function BrandInventory() {
                     <>
                       <div className={cn(MONO, 'text-strong')}>{r.asin}</div>
                       <div className="text-ds-micro text-muted">
-                        {r.asinSource ? ASIN_SOURCE_LABELS[r.asinSource] : ''}
-                        {r.asinSimulated ? ' (simulated placeholder)' : ''}
+                        {r.asinSource ? ASIN_SOURCE_LABELS[r.asinSource] :''}
+                        {r.asinSimulated ? ' (simulated placeholder)' :''}
                       </div>
                     </>
                   ) : (
@@ -356,7 +356,7 @@ export function BrandInventory() {
                 <span
                   data-testid={`inventory-status-${r.sku}`}
                   className={cn(
-                    'inline-flex items-center rounded-full border px-2 py-0.5 text-ds-micro',
+                    'inline-flex items-center border px-2 py-0.5 text-ds-micro',
                     STATUS_TONE[r.status] ?? 'bg-tint text-strong border-hairline'
                   )}
                 >
@@ -366,7 +366,7 @@ export function BrandInventory() {
             },
             {
               key: 'actions',
-              label: '',
+              label:'',
               render: (r) => (
                 <Button
                   variant="ghost"
@@ -400,7 +400,7 @@ export function BrandInventory() {
                 Manage stock — <span className={MONO}>{selected.sku}</span>
               </h3>
               <p className="text-ds-label text-muted">
-                On hand {selected.onHand} · committed {selected.committed} · inbound {selected.inbound}{' '}
+                On hand {selected.onHand} · committed {selected.committed} · inbound {selected.inbound}{''}
                 · available {selected.available} eaches
               </p>
             </div>
@@ -486,7 +486,7 @@ export function BrandInventory() {
               </Button>
               <p className="text-ds-label text-muted">
                 {selected.asin
-                  ? `Recorded: ${selected.asin} — ${selected.asinSource ? ASIN_SOURCE_LABELS[selected.asinSource] : ''}`
+                  ?`Recorded: ${selected.asin} — ${selected.asinSource ? ASIN_SOURCE_LABELS[selected.asinSource] :''}`
                   : ASIN_STATE_LABELS[selected.identifierState]}
               </p>
             </div>
@@ -506,12 +506,12 @@ export function BrandInventory() {
                   <span className={MONO}>{m.recordedAt.slice(0, 10)}</span>
                   <span>{INVENTORY_MOVEMENT_TYPE_LABELS[m.type]}</span>
                   <span className={cn(MONO, 'tabular-nums')}>
-                    {m.quantityDelta > 0 ? '+' : ''}
+                    {m.quantityDelta > 0 ? '+' :''}
                     {m.quantityDelta}
                   </span>
                   <span className="text-muted">
                     {m.enteredQuantity} {INVENTORY_UOM_LABELS[m.enteredUom]}
-                    {m.enteredUom === 'cases' ? ` × ${m.unitsPerCaseUsed}` : ''}
+                    {m.enteredUom === 'cases' ?`× ${m.unitsPerCaseUsed}`:''}
                   </span>
                   {m.reason && <span className="text-muted">— {m.reason}</span>}
                 </li>

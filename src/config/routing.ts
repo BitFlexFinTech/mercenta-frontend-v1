@@ -26,16 +26,16 @@
  */
 
 /** The three gateway kinds Mercenta supports, with their BPMN equivalent. */
-export type GatewayKind = 'exclusive' | 'parallel' | 'inclusive';
+export type GatewayKind ='exclusive' |'parallel' |'inclusive';
 
 export interface GatewayKindDefinition {
   id: GatewayKind;
   label: string;
   /** The equivalent notation name, so an architect can map it instantly. */
-  notationAlias: 'XOR' | 'AND' | 'OR';
+  notationAlias:'XOR' |'AND' |'OR';
   semantics: string;
   /** How many routes ONE evaluation may select. */
-  selection: 'exactly_one' | 'one_or_more' | 'all';
+  selection:'exactly_one' |'one_or_more' |'all';
   /**
    * True when this gateway MUST refuse rather than pick a route without a
    * matching condition. Parallel gateways run every branch unconditionally, so
@@ -49,34 +49,34 @@ export interface GatewayKindDefinition {
 
 export const GATEWAY_KINDS: Record<GatewayKind, GatewayKindDefinition> = {
   exclusive: {
-    id: 'exclusive',
-    label: 'Exclusive gateway',
-    notationAlias: 'XOR',
+    id:'exclusive',
+    label:'Exclusive gateway',
+    notationAlias:'XOR',
     semantics:
       'Exactly ONE route applies. The conditions must be explicit and deterministic, and the gateway refuses when none — or more than one — condition holds. There is no ambiguous default-success path.',
-    selection: 'exactly_one',
+    selection:'exactly_one',
     refusesDefaultSuccess: true,
     noMatchBehaviour:
       'refused (no_condition_met / multiple_conditions_met) — the decision is recorded as a refusal, never guessed.',
   },
   parallel: {
-    id: 'parallel',
-    label: 'Parallel gateway',
-    notationAlias: 'AND',
+    id:'parallel',
+    label:'Parallel gateway',
+    notationAlias:'AND',
     semantics:
       'Every branch executes simultaneously and independently. Branches stay independently observable: one branch failing never erases another branch’s success, and a failure is never hidden by a success elsewhere.',
-    selection: 'all',
+    selection:'all',
     refusesDefaultSuccess: false,
     noMatchBehaviour:
       'every branch is evaluated on its own merits; each carries its own outcome, and any failed/retryable branch remains visible in the decision record.',
   },
   inclusive: {
-    id: 'inclusive',
-    label: 'Inclusive gateway',
-    notationAlias: 'OR',
+    id:'inclusive',
+    label:'Inclusive gateway',
+    notationAlias:'OR',
     semantics:
       'ONE OR MORE applicable routes execute, determined ONLY by explicit conditions. It is never implemented as always-all and never as exactly-one: the selected subset is exactly the set of conditions that hold.',
-    selection: 'one_or_more',
+    selection:'one_or_more',
     refusesDefaultSuccess: true,
     noMatchBehaviour:
       'refused (no_applicable_route) — the evaluation reports that no declared route was applicable rather than executing an arbitrary branch.',
@@ -92,7 +92,7 @@ export const GATEWAY_KIND_ORDER: readonly GatewayKind[] = [
 
 /** §6 — the three canonical worked examples the platform must satisfy. */
 export interface GatewayExample {
-  id: 'po_received_fan_out' | 'commercial_gate' | 'product_review_or';
+  id:'po_received_fan_out' |'commercial_gate' |'product_review_or';
   gatewayKind: GatewayKind;
   title: string;
   /** The branches/conditions, in declaration order. */
@@ -102,9 +102,9 @@ export interface GatewayExample {
 
 export const GATEWAY_EXAMPLES: readonly GatewayExample[] = [
   {
-    id: 'po_received_fan_out',
-    gatewayKind: 'parallel',
-    title: 'PO received → parallel gateway',
+    id:'po_received_fan_out',
+    gatewayKind:'parallel',
+    title:'PO received → parallel gateway',
     routes: [
       'operations',
       'brand_notification',
@@ -116,21 +116,21 @@ export const GATEWAY_EXAMPLES: readonly GatewayExample[] = [
       'audit',
       'automation',
     ],
-    note: 'All branches run independently; a failing branch stays observable.',
+    note:'All branches run independently; a failing branch stays observable.',
   },
   {
-    id: 'commercial_gate',
-    gatewayKind: 'exclusive',
-    title: 'Commercial gate → READY | REMEDIATION | BLOCKED',
-    routes: ['ready', 'remediation', 'blocked', 'human_review'],
-    note: 'Exactly one route is selected; ambiguity or no match refuses.',
+    id:'commercial_gate',
+    gatewayKind:'exclusive',
+    title:'Commercial gate → READY | REMEDIATION | BLOCKED',
+    routes: ['ready','remediation','blocked','human_review'],
+    note:'Exactly one route is selected; ambiguity or no match refuses.',
   },
   {
-    id: 'product_review_or',
-    gatewayKind: 'inclusive',
-    title: 'Product requires → compliance | packaging | supply review',
-    routes: ['compliance_review', 'packaging_review', 'supply_review'],
-    note: 'One, several or all applicable routes execute — determined by conditions.',
+    id:'product_review_or',
+    gatewayKind:'inclusive',
+    title:'Product requires → compliance | packaging | supply review',
+    routes: ['compliance_review','packaging_review','supply_review'],
+    note:'One, several or all applicable routes execute — determined by conditions.',
   },
 ] as const;
 
@@ -142,13 +142,13 @@ export const GATEWAY_EXAMPLES: readonly GatewayExample[] = [
  * four different operational facts and must stay distinguishable.
  */
 export type RouteBranchOutcome =
-  | 'satisfied'
-  | 'not_applicable'
-  | 'skipped'
-  | 'failed'
-  | 'retryable'
-  | 'timed_out'
-  | 'human_review';
+  |'satisfied'
+  |'not_applicable'
+  |'skipped'
+  |'failed'
+  |'retryable'
+  |'timed_out'
+  |'human_review';
 
 export interface BranchOutcomeSemantics {
   id: RouteBranchOutcome;
@@ -163,53 +163,53 @@ export interface BranchOutcomeSemantics {
 
 export const BRANCH_OUTCOME_SEMANTICS: Record<RouteBranchOutcome, BranchOutcomeSemantics> = {
   satisfied: {
-    id: 'satisfied',
-    label: 'Satisfied',
+    id:'satisfied',
+    label:'Satisfied',
     countsAsComplete: true,
     requiresAttention: false,
-    nextStep: 'None — the branch completed.',
+    nextStep:'None — the branch completed.',
   },
   not_applicable: {
-    id: 'not_applicable',
-    label: 'Not applicable',
+    id:'not_applicable',
+    label:'Not applicable',
     countsAsComplete: false,
     requiresAttention: false,
-    nextStep: 'None — the condition was explicitly false, and that is recorded.',
+    nextStep:'None — the condition was explicitly false, and that is recorded.',
   },
   skipped: {
-    id: 'skipped',
-    label: 'Skipped',
+    id:'skipped',
+    label:'Skipped',
     countsAsComplete: false,
     requiresAttention: false,
-    nextStep: 'None — another route was selected by the gateway.',
+    nextStep:'None — another route was selected by the gateway.',
   },
   failed: {
-    id: 'failed',
-    label: 'Failed',
+    id:'failed',
+    label:'Failed',
     countsAsComplete: false,
     requiresAttention: true,
-    nextStep: 'Route to remediation or human review — never reported as success.',
+    nextStep:'Route to remediation or human review — never reported as success.',
   },
   retryable: {
-    id: 'retryable',
-    label: 'Failed — retryable',
+    id:'retryable',
+    label:'Failed — retryable',
     countsAsComplete: false,
     requiresAttention: true,
-    nextStep: 'Retry under the declared idempotency key; a retry must not duplicate state.',
+    nextStep:'Retry under the declared idempotency key; a retry must not duplicate state.',
   },
   timed_out: {
-    id: 'timed_out',
-    label: 'Timed out',
+    id:'timed_out',
+    label:'Timed out',
     countsAsComplete: false,
     requiresAttention: true,
-    nextStep: 'Escalate — a timed-out branch never silently becomes satisfied.',
+    nextStep:'Escalate — a timed-out branch never silently becomes satisfied.',
   },
   human_review: {
-    id: 'human_review',
-    label: 'Awaiting human review',
+    id:'human_review',
+    label:'Awaiting human review',
     countsAsComplete: false,
     requiresAttention: true,
-    nextStep: 'An authorised human must decide; the workflow is paused, not complete.',
+    nextStep:'An authorised human must decide; the workflow is paused, not complete.',
   },
 };
 
@@ -229,18 +229,18 @@ export const ATTENTION_OUTCOMES: readonly RouteBranchOutcome[] = [
  * it routes to human review / remediation and it is audited.
  */
 export type RouteRefusalReason =
-  | 'no_condition_met'
-  | 'multiple_conditions_met'
-  | 'no_applicable_route'
-  | 'condition_not_evaluable'
-  | 'undeclared_route'
-  | 'unrouted_condition'
-  | 'duplicate_route'
-  | 'contradictory_conditions'
-  | 'join_not_satisfied'
-  | 'quorum_not_declared'
-  | 'prerequisite_not_reached'
-  | 'unknown_event';
+  |'no_condition_met'
+  |'multiple_conditions_met'
+  |'no_applicable_route'
+  |'condition_not_evaluable'
+  |'undeclared_route'
+  |'unrouted_condition'
+  |'duplicate_route'
+  |'contradictory_conditions'
+  |'join_not_satisfied'
+  |'quorum_not_declared'
+  |'prerequisite_not_reached'
+  |'unknown_event';
 
 export const ROUTE_REFUSALS: Record<RouteRefusalReason, string> = {
   no_condition_met:
@@ -251,7 +251,7 @@ export const ROUTE_REFUSALS: Record<RouteRefusalReason, string> = {
     'No declared route was applicable to the observed conditions. Nothing was executed.',
   condition_not_evaluable:
     'A condition could not be evaluated (missing or unreadable input), so the evaluator failed closed instead of assuming it held.',
-  undeclared_route: 'A condition points at a route that is not declared on the gateway.',
+  undeclared_route:'A condition points at a route that is not declared on the gateway.',
   unrouted_condition:
     'A declared condition has no route attached to it, so it would be silently dropped.',
   duplicate_route:
@@ -274,7 +274,7 @@ export const ROUTE_REFUSALS: Record<RouteRefusalReason, string> = {
  * How a join decides that enough branches have completed. `all` is the default
  * because a fan-in that completes early is the classic false-completion defect.
  */
-export type JoinPolicy = 'all' | 'declared_subset' | 'quorum' | 'any';
+export type JoinPolicy ='all' |'declared_subset' |'quorum' |'any';
 
 export interface JoinPolicyDefinition {
   id: JoinPolicy;
@@ -284,41 +284,41 @@ export interface JoinPolicyDefinition {
 
 export const JOIN_POLICIES: Record<JoinPolicy, JoinPolicyDefinition> = {
   all: {
-    id: 'all',
-    label: 'All required branches',
+    id:'all',
+    label:'All required branches',
     completionCondition:
-      'Every REQUIRED branch reached `satisfied`. Optional branches never block progress.',
+      'Every REQUIRED branch reached`satisfied`. Optional branches never block progress.',
   },
   declared_subset: {
-    id: 'declared_subset',
-    label: 'Declared subset',
-    completionCondition: 'Every branch explicitly declared REQUIRED reached `satisfied`.',
+    id:'declared_subset',
+    label:'Declared subset',
+    completionCondition:'Every branch explicitly declared REQUIRED reached`satisfied`.',
   },
   quorum: {
-    id: 'quorum',
-    label: 'Quorum',
+    id:'quorum',
+    label:'Quorum',
     completionCondition:
-      'At least the DECLARED number of branches reached `satisfied`. No quorum declared ⇒ refused.',
+      'At least the DECLARED number of branches reached`satisfied`. No quorum declared ⇒ refused.',
   },
   any: {
-    id: 'any',
-    label: 'Any single branch',
+    id:'any',
+    label:'Any single branch',
     completionCondition:
-      'At least one branch reached `satisfied`. Only valid where the business genuinely means "any".',
+      'At least one branch reached`satisfied`. Only valid where the business genuinely means"any".',
   },
 };
 
-export type JoinState = 'waiting' | 'satisfied' | 'failed' | 'blocked_human_review';
+export type JoinState ='waiting' |'satisfied' |'failed' |'blocked_human_review';
 
 export const JOIN_STATE_LABELS: Record<JoinState, string> = {
-  waiting: 'Waiting on branches',
-  satisfied: 'Join satisfied',
-  failed: 'Join failed',
-  blocked_human_review: 'Blocked — human review required',
+  waiting:'Waiting on branches',
+  satisfied:'Join satisfied',
+  failed:'Join failed',
+  blocked_human_review:'Blocked — human review required',
 };
 
 /** The default join policy. `all` is deliberately the safest default. */
-export const DEFAULT_JOIN_POLICY: JoinPolicy = 'all';
+export const DEFAULT_JOIN_POLICY: JoinPolicy ='all';
 
 /* ── §7 — the full routing-semantics catalogue ─────────────────────────────── */
 
@@ -330,22 +330,22 @@ export const DEFAULT_JOIN_POLICY: JoinPolicy = 'all';
  * validator, so this file can never overstate what is implemented.
  */
 export type RoutingSemanticId =
-  | 'sequential_dependency'
-  | 'event_based'
-  | 'fan_out'
-  | 'fan_in_join'
-  | 'human_approval'
-  | 'exception'
-  | 'retry'
-  | 'escalation'
-  | 'compensation'
-  | 'terminal_completion';
+  |'sequential_dependency'
+  |'event_based'
+  |'fan_out'
+  |'fan_in_join'
+  |'human_approval'
+  |'exception'
+  |'retry'
+  |'escalation'
+  |'compensation'
+  |'terminal_completion';
 
 export interface RoutingSemantic {
   id: RoutingSemanticId;
   label: string;
   description: string;
-  status: 'implemented' | 'declared';
+  status:'implemented' |'declared';
   /** Where the semantic is actually honoured. */
   implementedBy: string;
   /** What proves it works. */
@@ -354,90 +354,90 @@ export interface RoutingSemantic {
 
 export const ROUTING_SEMANTICS: readonly RoutingSemantic[] = [
   {
-    id: 'sequential_dependency',
-    label: 'Sequential dependency',
-    description: 'B cannot proceed until A has reached its required state.',
-    status: 'implemented',
-    implementedBy: 'src/lib/routing/gateways.ts → evaluateSequentialDependency',
-    exercisedBy: 'scripts/validate-routing-gateways.mjs',
+    id:'sequential_dependency',
+    label:'Sequential dependency',
+    description:'B cannot proceed until A has reached its required state.',
+    status:'implemented',
+    implementedBy:'src/lib/routing/gateways.ts → evaluateSequentialDependency',
+    exercisedBy:'scripts/validate-routing-gateways.mjs',
   },
   {
-    id: 'event_based',
-    label: 'Event-based routing',
-    description: 'The next route depends on which qualifying event occurred.',
-    status: 'implemented',
-    implementedBy: 'src/lib/routing/gateways.ts → evaluateEventRouting',
-    exercisedBy: 'scripts/validate-routing-gateways.mjs',
+    id:'event_based',
+    label:'Event-based routing',
+    description:'The next route depends on which qualifying event occurred.',
+    status:'implemented',
+    implementedBy:'src/lib/routing/gateways.ts → evaluateEventRouting',
+    exercisedBy:'scripts/validate-routing-gateways.mjs',
   },
   {
-    id: 'fan_out',
-    label: 'Fan-out',
-    description: 'One canonical event creates multiple downstream projections/actions.',
-    status: 'implemented',
-    implementedBy: 'src/lib/routing/gateways.ts → evaluateParallelGateway',
-    exercisedBy: 'scripts/validate-routing-gateways.mjs',
+    id:'fan_out',
+    label:'Fan-out',
+    description:'One canonical event creates multiple downstream projections/actions.',
+    status:'implemented',
+    implementedBy:'src/lib/routing/gateways.ts → evaluateParallelGateway',
+    exercisedBy:'scripts/validate-routing-gateways.mjs',
   },
   {
-    id: 'fan_in_join',
-    label: 'Fan-in / join',
-    description: 'Multiple required branches converge before the workflow may proceed.',
-    status: 'implemented',
-    implementedBy: 'src/lib/routing/gateways.ts → evaluateJoin',
-    exercisedBy: 'scripts/validate-routing-gateways.mjs',
+    id:'fan_in_join',
+    label:'Fan-in / join',
+    description:'Multiple required branches converge before the workflow may proceed.',
+    status:'implemented',
+    implementedBy:'src/lib/routing/gateways.ts → evaluateJoin',
+    exercisedBy:'scripts/validate-routing-gateways.mjs',
   },
   {
-    id: 'human_approval',
-    label: 'Human approval gate',
-    description: 'A workflow pauses for authorised human approval.',
-    status: 'implemented',
+    id:'human_approval',
+    label:'Human approval gate',
+    description:'A workflow pauses for authorised human approval.',
+    status:'implemented',
     implementedBy:
-      'src/lib/automation/registry.ts (PendingApproval + decideAutomationApproval) and the routing outcome `human_review`',
-    exercisedBy: 'scripts/validate-founder-operating-system.mjs + the routing validator',
+      'src/lib/automation/registry.ts (PendingApproval + decideAutomationApproval) and the routing outcome`human_review`',
+    exercisedBy:'scripts/validate-founder-operating-system.mjs + the routing validator',
   },
   {
-    id: 'exception',
-    label: 'Exception gateway',
-    description: 'An abnormal state enters an explicit exception route.',
-    status: 'implemented',
+    id:'exception',
+    label:'Exception gateway',
+    description:'An abnormal state enters an explicit exception route.',
+    status:'implemented',
     implementedBy:
-      'the routing outcomes `failed` / `retryable` / `human_review` plus the work status `blocked`',
-    exercisedBy: 'scripts/validate-routing-gateways.mjs',
+      'the routing outcomes`failed`/`retryable`/`human_review`plus the work status`blocked`',
+    exercisedBy:'scripts/validate-routing-gateways.mjs',
   },
   {
-    id: 'retry',
-    label: 'Retry gate',
-    description: 'Determines whether an operation is safely retryable.',
-    status: 'implemented',
+    id:'retry',
+    label:'Retry gate',
+    description:'Determines whether an operation is safely retryable.',
+    status:'implemented',
     implementedBy:
-      'the `retryable` outcome + the declared idempotency key, and src/lib/automation/registry.ts → retryAutomation',
-    exercisedBy: 'scripts/validate-routing-gateways.mjs (retry does not duplicate state)',
+      'the`retryable`outcome + the declared idempotency key, and src/lib/automation/registry.ts → retryAutomation',
+    exercisedBy:'scripts/validate-routing-gateways.mjs (retry does not duplicate state)',
   },
   {
-    id: 'escalation',
-    label: 'Escalation gate',
-    description: 'Routes unresolved conditions by declared threshold/deadline.',
-    status: 'implemented',
+    id:'escalation',
+    label:'Escalation gate',
+    description:'Routes unresolved conditions by declared threshold/deadline.',
+    status:'implemented',
     implementedBy:
-      'src/lib/work/reminderRunner.ts (declared deadline boundaries) + the `timed_out` outcome',
-    exercisedBy: 'scripts/validate-work-layer.mjs + the routing validator',
+      'src/lib/work/reminderRunner.ts (declared deadline boundaries) + the`timed_out`outcome',
+    exercisedBy:'scripts/validate-work-layer.mjs + the routing validator',
   },
   {
-    id: 'compensation',
-    label: 'Compensation / recovery',
-    description: 'Defines what happens when a later failure requires corrective action.',
-    status: 'implemented',
+    id:'compensation',
+    label:'Compensation / recovery',
+    description:'Defines what happens when a later failure requires corrective action.',
+    status:'implemented',
     implementedBy:
       'src/lib/routing/gateways.ts → planCompensation (a route with no declared compensation is routed to human review, never ignored)',
-    exercisedBy: 'scripts/validate-routing-gateways.mjs',
+    exercisedBy:'scripts/validate-routing-gateways.mjs',
   },
   {
-    id: 'terminal_completion',
-    label: 'Terminal / completion gate',
-    description: 'Determines whether the workflow is genuinely complete.',
-    status: 'implemented',
+    id:'terminal_completion',
+    label:'Terminal / completion gate',
+    description:'Determines whether the workflow is genuinely complete.',
+    status:'implemented',
     implementedBy:
       'src/lib/routing/gateways.ts (join completion + an explicit terminal flag; completion is never inferred from the initiating operation)',
-    exercisedBy: 'scripts/validate-routing-gateways.mjs',
+    exercisedBy:'scripts/validate-routing-gateways.mjs',
   },
 ] as const;
 
@@ -452,29 +452,29 @@ export const PARALLEL_BRANCH_ISOLATION = true;
 /** A join never completes merely because the initiating operation succeeded. */
 export const JOIN_NEVER_INFERS_FROM_INITIATOR = true;
 /** The declared outcome for a condition nothing else can handle. */
-export const UNHANDLED_CONDITION_ROUTES_TO: RouteBranchOutcome = 'human_review';
+export const UNHANDLED_CONDITION_ROUTES_TO: RouteBranchOutcome ='human_review';
 /** Routing is pure decision-making: it never calls a provider itself. */
 export const ROUTING_MAKES_ZERO_PROVIDER_CALLS = true;
 /** The declared format of the idempotency key. */
-export const ROUTING_KEY_FORMAT = '<workflowId>|<gatewayId>|<conditionDigest>';
+export const ROUTING_KEY_FORMAT ='<workflowId>|<gatewayId>|<conditionDigest>';
 /** A repeated identical evaluation must not create a second canonical decision. */
 export const ROUTING_IS_IDEMPOTENT = true;
 
 /* ── Structure findings (§8 — no unreachable/duplicate/contradictory branch) ── */
 
 export type GatewayStructureFindingKind =
-  | 'undeclared_route'
-  | 'unrouted_condition'
-  | 'duplicate_route'
-  | 'unreachable_route'
-  | 'contradictory_conditions';
+  |'undeclared_route'
+  |'unrouted_condition'
+  |'duplicate_route'
+  |'unreachable_route'
+  |'contradictory_conditions';
 
 export const GATEWAY_STRUCTURE_FINDING_LABELS: Record<GatewayStructureFindingKind, string> = {
-  undeclared_route: 'A condition selects a route that is not declared',
-  unrouted_condition: 'A declared condition has no route attached',
-  duplicate_route: 'Two conditions select the same route',
-  unreachable_route: 'A declared route no condition can select',
-  contradictory_conditions: 'Two conditions with the same rule disagree',
+  undeclared_route:'A condition selects a route that is not declared',
+  unrouted_condition:'A declared condition has no route attached',
+  duplicate_route:'Two conditions select the same route',
+  unreachable_route:'A declared route no condition can select',
+  contradictory_conditions:'Two conditions with the same rule disagree',
 };
 
 /**
@@ -492,11 +492,11 @@ export const STRUCTURAL_FINDINGS_ARE_REFUSING: readonly GatewayStructureFindingK
 /* ── Test ids (browser tests select on these, never on copy) ───────────────── */
 
 export const ROUTING_TEST_IDS = {
-  commercialGate: 'routing-commercial-gate',
-  routeBadge: 'routing-route-badge',
-  routeTrace: 'routing-route-trace',
-  refusalNotice: 'routing-refusal-notice',
-  joinState: 'routing-join-state',
+  commercialGate:'routing-commercial-gate',
+  routeBadge:'routing-route-badge',
+  routeTrace:'routing-route-trace',
+  refusalNotice:'routing-refusal-notice',
+  joinState:'routing-join-state',
 } as const;
 
 /* ── §8 — every refusal has an INTENTIONAL disposition ───────────────────── */
@@ -507,19 +507,19 @@ export const ROUTING_TEST_IDS = {
  * refused gateway is routed somewhere explicit and its reason is audited.
  */
 export type RouteDispositionId =
-  | 'human_review'
-  | 'remediation'
-  | 'blocked'
-  | 'exception'
-  | 'retry'
-  | 'escalation';
+  |'human_review'
+  |'remediation'
+  |'blocked'
+  |'exception'
+  |'retry'
+  |'escalation';
 
 export const ROUTE_DISPOSITIONS: Record<RouteDispositionId, string> = {
   human_review:
     'Parked for an authorised human decision. Nothing proceeds until that decision is recorded.',
   remediation:
     'A fixable gap was identified. The named gap is raised for correction, then re-evaluated.',
-  blocked: 'Definitively unmet. Nothing proceeds and the state is reported honestly as blocked.',
+  blocked:'Definitively unmet. Nothing proceeds and the state is reported honestly as blocked.',
   exception:
     'An abnormal state. It enters the explicit exception path with an observable, attributed record.',
   retry:
@@ -529,16 +529,16 @@ export const ROUTE_DISPOSITIONS: Record<RouteDispositionId, string> = {
 };
 
 export const ROUTE_REFUSAL_DISPOSITIONS: Record<RouteRefusalReason, RouteDispositionId> = {
-  no_condition_met: 'human_review',
-  multiple_conditions_met: 'human_review',
-  no_applicable_route: 'human_review',
-  condition_not_evaluable: 'human_review',
-  undeclared_route: 'exception',
-  unrouted_condition: 'exception',
-  duplicate_route: 'exception',
-  contradictory_conditions: 'exception',
-  join_not_satisfied: 'escalation',
-  quorum_not_declared: 'human_review',
-  prerequisite_not_reached: 'remediation',
-  unknown_event: 'exception',
+  no_condition_met:'human_review',
+  multiple_conditions_met:'human_review',
+  no_applicable_route:'human_review',
+  condition_not_evaluable:'human_review',
+  undeclared_route:'exception',
+  unrouted_condition:'exception',
+  duplicate_route:'exception',
+  contradictory_conditions:'exception',
+  join_not_satisfied:'escalation',
+  quorum_not_declared:'human_review',
+  prerequisite_not_reached:'remediation',
+  unknown_event:'exception',
 };

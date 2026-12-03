@@ -59,7 +59,7 @@ export function DesignE(props: HomeDesignProps) {
           <div className="lg:col-span-7">
             <div className="flex items-center gap-3">
               <span
-                className="h-1.5 w-1.5 rounded-full bg-[var(--mr-accent)]"
+                className="h-1.5 w-1.5 bg-[var(--mr-accent)]"
                 aria-hidden="true"
               />
               <span className="font-mono text-ds-label uppercase tracking-[0.22em] text-[var(--mr-text-muted)]">
@@ -68,7 +68,7 @@ export function DesignE(props: HomeDesignProps) {
             </div>
 
             <h1 className="mt-7 font-display text-4xl font-extrabold leading-[0.98] tracking-[-0.035em] text-[var(--mr-text-strong)] sm:text-5xl lg:text-6xl">
-              {hero.headingStart}{' '}
+              {hero.headingStart}{''}
               <span className="text-[var(--mr-accent)]">{hero.headingHighlight}</span>
             </h1>
 
@@ -100,11 +100,11 @@ export function DesignE(props: HomeDesignProps) {
               <div
                 key={cell.label}
                 className={
-                  'border-hairline px-5 py-5 md:px-6 ' +
+                  'border-hairline px-5 py-5 md:px-6' +
                   /* hairlines between cells, never doubling at the edges */
-                  (i % 2 === 1 ? 'border-l ' : '') +
-                  (i > 1 ? 'border-t lg:border-t-0 ' : '') +
-                  (i > 0 ? 'lg:border-l ' : '')
+                  (i % 2 === 1 ? 'border-l' :'') +
+                  (i > 1 ? 'border-t lg:border-t-0' :'') +
+                  (i > 0 ? 'lg:border-l' :'')
                 }
               >
                 <dt className="font-mono text-ds-micro uppercase tracking-[0.18em] text-[var(--mr-text-faint)]">

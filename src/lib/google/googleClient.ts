@@ -19,11 +19,11 @@ export interface GoogleCredentials {
 export interface GoogleItem {
   id: string;
   name: string;
-  kind: 'folder' | 'sheet' | 'doc' | 'slides' | 'calendar_event';
+  kind:'folder' |'sheet' |'doc' |'slides' |'calendar_event';
   /** Openable URL — a `mock:` URL when the mock client produced it. */
   url: string;
   /** Which API created it (provenance for the wizard). */
-  api: 'drive' | 'sheets' | 'docs' | 'slides' | 'calendar';
+  api:'drive' |'sheets' |'docs' |'slides' |'calendar';
 }
 
 export interface GoogleOpResult {
@@ -48,8 +48,8 @@ export type GoogleFetchLike = (
 
 const defaultFetch: GoogleFetchLike = async (url, init) => {
   const res = await fetch(url, {
-    method: init?.method ?? 'GET',
-    headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
+    method: init?.method ??'GET',
+    headers: {'Content-Type':'application/json', ...(init?.headers ?? {}) },
     body: init?.body !== undefined ? JSON.stringify(init.body) : undefined,
   });
   return { ok: res.ok, status: res.status, json: () => res.json() };
@@ -77,13 +77,13 @@ export function createGoogleClient(
   ): Promise<{ ok: boolean; data?: GoogleItem; error?: string }> {
     const creds = requireCredentials();
     const res = await transport(`${edgeFunctionBase}${path}`, {
-      method: 'POST',
-      headers: { 'X-Secret-Ref': creds.secretRef },
+      method:'POST',
+      headers: {'X-Secret-Ref': creds.secretRef },
       body,
     });
     const json = (await res.json()) as { ok?: boolean; item?: GoogleItem; error?: string };
     if (!res.ok || json.ok === false) {
-      return { ok: false, error: json.error ?? `HTTP ${res.status}` };
+      return { ok: false, error: json.error ??`HTTP ${res.status}`};
     }
     return { ok: true, data: json.item };
   }
@@ -118,7 +118,7 @@ export function createGoogleClient(
       const res = await call('/google/docs', {
         name: input.name,
         parentId: input.parentId ?? null,
-        body: input.body ?? '',
+        body: input.body ??'',
       });
       return res.ok ? { ok: true, item: res.data } : { ok: false, error: res.error };
     },
@@ -139,11 +139,11 @@ export function createGoogleClient(
     async listDrive(query: { name: string }): Promise<GoogleSearchResult> {
       const creds = requireCredentials();
       const res = await transport(`${edgeFunctionBase}/google/drive/search?name=${encodeURIComponent(query.name)}`, {
-        method: 'GET',
-        headers: { 'X-Secret-Ref': creds.secretRef },
+        method:'GET',
+        headers: {'X-Secret-Ref': creds.secretRef },
       });
       const json = (await res.json()) as { items?: GoogleItem[]; error?: string };
-      if (!res.ok) return { ok: false, items: [], error: json.error ?? `HTTP ${res.status}` };
+      if (!res.ok) return { ok: false, items: [], error: json.error ??`HTTP ${res.status}`};
       return { ok: true, items: json.items ?? [] };
     },
   };

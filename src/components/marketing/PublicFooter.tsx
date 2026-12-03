@@ -1,7 +1,7 @@
+import { useEffect, useState } from 'react';
 import {
   PUBLIC_COOKIE_SETTINGS_LABEL,
   PUBLIC_PROMISE,
-  PUBLIC_NAV,
   PUBLIC_FOOTER_COLUMNS,
   PUBLIC_COMPANY_NUMBER,
   PUBLIC_REGISTERED_OFFICE,
@@ -14,6 +14,13 @@ import {
 import { COMPANY_TAX_REGISTRATION } from '@/config/company';
 import { COOKIE_SETTINGS_EVENT } from '@/components/marketing/CookieNotice';
 import { BrandLockup } from '@/components/shared/BrandLockup';
+import { FooterTrustStrip } from '@/components/shared/FooterTrustStrip';
+import {
+  DEFAULT_PUBLIC_FOOTER_BADGES,
+  FOOTER_BADGES_UPDATED_EVENT,
+  fetchPublicFooterBadges,
+  type FooterBadgeDto,
+} from '@/lib/api/platformClient';
 import { APPROVED_CATEGORIES } from '@/types';
 
 /**
@@ -36,47 +43,33 @@ import { APPROVED_CATEGORIES } from '@/types';
  * §NOTHING IS INVENTED. Every fact is read from its owner.
  */
 
-interface TrustPosition {
-  id: string;
-  label: string;
-  detail?: string;
-  reserved?: boolean;
-}
-
-/**
- * The six trust positions plus the seventh reserved for a future AWRS
- * registration. Positions 1–3 carry the three APPROVED memberships; their
- * official artwork is installed separately, and until it is present the position
- * states the membership in WORDS rather than showing a fabricated badge — a
- * made-up logo would be worse than no logo.
- */
-/* §LINT FIX (2026-11-19) — NOT EXPORTED. This list is used only by the footer
-   below. Exporting a constant from a module that also exports a component trips
-   `react-refresh/only-export-components`, because Fast Refresh cannot tell
-   whether an edit changed the component or the constant. Keeping it module-local
-   is the honest fix: nothing else imports it. */
-const TRUST_POSITIONS: readonly TrustPosition[] = [
-  { id: 'enterprise-nation', label: 'Enterprise Nation', detail: 'Member' },
-  { id: 'btn-community', label: 'Beverage Trade Network (BTN)', detail: 'Member' },
-  { id: 'sme-climate-hub', label: 'SME Climate Hub', detail: 'UN Race to Zero' },
-  { id: 'companies-house', label: 'Companies House', detail: `Reg. No. ${PUBLIC_COMPANY_NUMBER}` },
-  {
-    id: 'uk-vat',
-    label: 'UK VAT',
-    detail: COMPANY_TAX_REGISTRATION.vatRegistered ? COMPANY_TAX_REGISTRATION.vatNumber : '',
-  },
-  { id: 'england-wales', label: 'Registered in', detail: 'England & Wales' },
-  /* §RESERVED — HMRC AWRS is NOT held. The position keeps the row's shape and
-     makes no claim. */
-  { id: 'awrs', label: 'AWRS', detail: 'Reserved', reserved: true },
-] as const;
-
 interface PublicFooterProps {
   onNavigate: (page: PublicLinkPage) => void;
   onOpenPortal: () => void;
 }
 
 export function PublicFooter({ onNavigate, onOpenPortal }: PublicFooterProps) {
+  const [trustBadges, setTrustBadges] = useState<FooterBadgeDto[]>(DEFAULT_PUBLIC_FOOTER_BADGES);
+
+  useEffect(() => {
+    let active = true;
+    const loadBadges = () => {
+      void fetchPublicFooterBadges()
+        .then((badges) => {
+          if (active) setTrustBadges(badges);
+        })
+        .catch(() => {
+          // Retain synchronous seeded fallback if offline
+        });
+    };
+    loadBadges();
+    window.addEventListener(FOOTER_BADGES_UPDATED_EVENT, loadBadges);
+    return () => {
+      active = false;
+      window.removeEventListener(FOOTER_BADGES_UPDATED_EVENT, loadBadges);
+    };
+  }, []);
+
   const linkClass =
     'text-ds-label text-[var(--mr-text-muted)] hover:text-[var(--mr-accent)] transition-colors cursor-pointer block py-0.5 text-left';
 
@@ -169,7 +162,7 @@ export function PublicFooter({ onNavigate, onOpenPortal }: PublicFooterProps) {
 
             {/* §BATCH 2 GATE DEFECT FIXED AT SOURCE (2026-11-21) — the hardcoded
                 "Product Categories" block that used to sit here is DELETED. The
-                column model already declares a `kind: 'categories'` column, which
+                column model already declares a`kind: 'categories'`column, which
                 renders the same ten APPROVED_CATEGORIES. Two owners meant the
                 footer printed the heading and the full list TWICE, and the
                 approved categories were being retyped in a second place — the
@@ -196,32 +189,8 @@ export function PublicFooter({ onNavigate, onOpenPortal }: PublicFooterProps) {
           </nav>
         </div>
 
-        {/* ── Trust and membership positions (6 + 1 reserved for AWRS) ─────── */}
-        <div
-          className="mt-14 grid grid-cols-2 gap-px border border-hairline bg-[var(--mr-hairline)] sm:grid-cols-3 lg:grid-cols-7"
-          data-testid="footer-trust-row"
-        >
-          {TRUST_POSITIONS.map((pos) => (
-            <div
-              key={pos.id}
-              data-testid={`footer-trust-${pos.id}`}
-              className={
-                pos.reserved
-                  ? 'bg-[var(--mr-surface)] px-4 py-5 opacity-60'
-                  : 'bg-[var(--mr-surface)] px-4 py-5'
-              }
-            >
-              <p className="font-mono text-ds-micro uppercase tracking-[0.14em] text-[var(--mr-text-muted)]">
-                {pos.label}
-              </p>
-              {pos.detail && (
-                <p className="mt-1.5 text-ds-label font-semibold leading-snug text-[var(--mr-text-strong)]">
-                  {pos.detail}
-                </p>
-              )}
-            </div>
-          ))}
-        </div>
+        {/* ── Memberships, Logistics & UK Compliance strip ────────────────── */}
+        <FooterTrustStrip badges={trustBadges} />
 
         {/* ── Company disclosure ───────────────────────────────────────────── */}
         <div className="mt-10 border-t border-hairline pt-8">
@@ -237,7 +206,7 @@ export function PublicFooter({ onNavigate, onOpenPortal }: PublicFooterProps) {
               <span>VAT registration number: {COMPANY_TAX_REGISTRATION.vatNumber}</span>
             )}
             <span>
-              Contact:{' '}
+              Contact:{''}
               <a
                 href={`mailto:${PUBLIC_CONTACT_EMAIL}`}
                 className="text-[var(--mr-accent)] hover:underline"

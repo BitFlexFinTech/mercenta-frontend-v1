@@ -17,8 +17,8 @@ import type {
   ChOfficer,
   ChPersonWithSignificantControl,
   ChRecordResult,
-} from './companiesHouseClient';
-import { COMPANY_REGISTRATION } from '@/config/company';
+} from'./companiesHouseClient';
+import { COMPANY_REGISTRATION } from'@/config/company';
 
 interface MockChCompany extends ChCompany {
   lookupTotal: number;
@@ -39,13 +39,13 @@ let counter = 0;
 const MERCENTA_SIMULATED_RECORD: ChCompanyRecord = {
   companyNumber: COMPANY_REGISTRATION.companyNumber,
   companyName: COMPANY_REGISTRATION.legalName,
-  status: 'active',
-  companyType: 'private-limited-company (simulated)',
-  registeredOfficeAddress: 'SIMULATED REGISTRAR — no registered office returned',
+  status:'active',
+  companyType:'private-limited-company (simulated)',
+  registeredOfficeAddress:'SIMULATED REGISTRAR — no registered office returned',
   sicCodes: [],
   hasCharges: false,
   hasInsolvencyHistory: false,
-  dataSource: 'simulated_registrar',
+  dataSource:'simulated_registrar',
 };
 
 /**
@@ -63,11 +63,11 @@ export function isMercentaCompanyNumber(companyNumber: string): boolean {
 function seeded(id: string, name: string, status: ChCompany['status']): MockChCompany {
   counter += 1;
   return {
-    companyNumber: `MOCK-CH-${String(10000000 + counter)}`,
+    companyNumber:`MOCK-CH-${String(10000000 + counter)}`,
     companyName: name,
     status,
-    incorporationDate: `20${String(10 + (counter % 12))}-0${(counter % 9) + 1}-01`,
-    registeredOfficeAddress: '1 Simulated Street, London',
+    incorporationDate:`20${String(10 + (counter % 12))}-0${(counter % 9) + 1}-01`,
+    registeredOfficeAddress:'1 Simulated Street, London',
     sicCodes: ['47910'],
     lookupTotal: 0,
   };
@@ -78,7 +78,7 @@ export function seedCompaniesHouse(brands: { id: string; name: string; dissolved
   registry.clear();
   counter = 0;
   for (const brand of brands) {
-    const rec = seeded(brand.id, `${brand.name} Ltd`, brand.dissolved ? 'dissolved' : 'active');
+    const rec = seeded(brand.id,`${brand.name} Ltd`, brand.dissolved ?'dissolved' :'active');
     registry.set(brand.id, rec);
   }
 }
@@ -98,9 +98,9 @@ export function isCompaniesHouseRegistrarSeeded(): boolean {
 export function ensureCompaniesHouseSeed(): void {
   if (registry.size > 0) return;
   seedCompaniesHouse([
-    { id: 'brand-astonish', name: 'Astonish' },
-    { id: 'brand-tapatio', name: 'Tapatío' },
-    { id: 'brand-lecreuset', name: 'Le Creuset' },
+    { id:'brand-astonish', name:'Astonish' },
+    { id:'brand-tapatio', name:'Tapatío' },
+    { id:'brand-lecreuset', name:'Le Creuset' },
   ]);
 }
 
@@ -131,35 +131,35 @@ export function createMockCompaniesHouseClient(): {
     if (detailCounter % 4 === 0) {
       return {
         ok: false,
-        error: 'Simulated registrar read unavailable — retry',
-        dataSource: 'simulated_registrar',
+        error:'Simulated registrar read unavailable — retry',
+        dataSource:'simulated_registrar',
       };
     }
     if (isMercentaCompanyNumber(companyNumber)) {
-      return { ok: true, data: { ...MERCENTA_SIMULATED_RECORD }, dataSource: 'simulated_registrar' };
+      return { ok: true, data: { ...MERCENTA_SIMULATED_RECORD }, dataSource:'simulated_registrar' };
     }
     const key = companyNumber.trim().toLowerCase();
     for (const rec of registry.values()) {
       if (rec.companyNumber.toLowerCase() === key) {
         return {
           ok: true,
-          dataSource: 'simulated_registrar',
+          dataSource:'simulated_registrar',
           data: {
             companyNumber: rec.companyNumber,
             companyName: rec.companyName,
             status: rec.status,
-            companyType: 'private-limited-company (simulated)',
+            companyType:'private-limited-company (simulated)',
             incorporationDate: rec.incorporationDate,
             registeredOfficeAddress: rec.registeredOfficeAddress,
             sicCodes: rec.sicCodes,
             hasCharges: false,
-            hasInsolvencyHistory: rec.status === 'dissolved',
-            dataSource: 'simulated_registrar',
+            hasInsolvencyHistory: rec.status ==='dissolved',
+            dataSource:'simulated_registrar',
           },
         };
       }
     }
-    return { ok: true, notFound: true, dataSource: 'simulated_registrar' };
+    return { ok: true, notFound: true, dataSource:'simulated_registrar' };
   }
 
 
@@ -167,11 +167,11 @@ export function createMockCompaniesHouseClient(): {
     async lookupCompany(query: { companyNumber?: string; companyName?: string }): Promise<ChLookupResult> {
       ensureCompaniesHouseSeed();
       await delay(180);
-      const key = (query.companyNumber ?? query.companyName ?? '').toLowerCase();
+      const key = (query.companyNumber ?? query.companyName ??'').toLowerCase();
       // Deterministic transient 502 on every 4th lookup (simulated rate limit).
       counter += 1;
       if (counter % 4 === 0) {
-        return { ok: false, rateLimited: true, error: 'Companies House rate limit (simulated) — retry' };
+        return { ok: false, rateLimited: true, error:'Companies House rate limit (simulated) — retry' };
       }
       for (const rec of registry.values()) {
         if (
@@ -193,19 +193,19 @@ export function createMockCompaniesHouseClient(): {
      */
     async getOfficers(companyNumber: string): Promise<ChRecordResult<ChOfficer[]>> {
       const rec = await readCompanyRecord(companyNumber);
-      if (!rec.ok) return { ok: false, error: rec.error, dataSource: 'simulated_registrar' };
+      if (!rec.ok) return { ok: false, error: rec.error, dataSource:'simulated_registrar' };
       if (rec.notFound || !rec.data || isMercentaCompanyNumber(companyNumber)) {
-        return { ok: true, data: [], dataSource: 'simulated_registrar' };
+        return { ok: true, data: [], dataSource:'simulated_registrar' };
       }
       return {
         ok: true,
-        dataSource: 'simulated_registrar',
+        dataSource:'simulated_registrar',
         data: [
           {
-            name: `${rec.data.companyName} Director (simulated)`,
-            role: 'director',
+            name:`${rec.data.companyName} Director (simulated)`,
+            role:'director',
             appointedOn: rec.data.incorporationDate,
-            occupation: 'Director (simulated)',
+            occupation:'Director (simulated)',
           },
         ],
       };
@@ -215,17 +215,17 @@ export function createMockCompaniesHouseClient(): {
       companyNumber: string
     ): Promise<ChRecordResult<ChPersonWithSignificantControl[]>> {
       const rec = await readCompanyRecord(companyNumber);
-      if (!rec.ok) return { ok: false, error: rec.error, dataSource: 'simulated_registrar' };
+      if (!rec.ok) return { ok: false, error: rec.error, dataSource:'simulated_registrar' };
       if (rec.notFound || !rec.data || isMercentaCompanyNumber(companyNumber)) {
-        return { ok: true, data: [], dataSource: 'simulated_registrar' };
+        return { ok: true, data: [], dataSource:'simulated_registrar' };
       }
       return {
         ok: true,
-        dataSource: 'simulated_registrar',
+        dataSource:'simulated_registrar',
         data: [
           {
-            name: `${rec.data.companyName} Shareholder (simulated)`,
-            kind: 'individual-person-with-significant-control (simulated)',
+            name:`${rec.data.companyName} Shareholder (simulated)`,
+            kind:'individual-person-with-significant-control (simulated)',
             naturesOfControl: ['ownership-of-shares-75-to-100-percent (simulated)'],
             notifiedOn: rec.data.incorporationDate,
           },
@@ -239,20 +239,20 @@ export function createMockCompaniesHouseClient(): {
      */
     async getFilingHistory(companyNumber: string): Promise<ChRecordResult<ChFiling[]>> {
       const rec = await readCompanyRecord(companyNumber);
-      if (!rec.ok) return { ok: false, error: rec.error, dataSource: 'simulated_registrar' };
+      if (!rec.ok) return { ok: false, error: rec.error, dataSource:'simulated_registrar' };
       if (rec.notFound || !rec.data || isMercentaCompanyNumber(companyNumber)) {
-        return { ok: true, data: [], dataSource: 'simulated_registrar' };
+        return { ok: true, data: [], dataSource:'simulated_registrar' };
       }
       return {
         ok: true,
-        dataSource: 'simulated_registrar',
+        dataSource:'simulated_registrar',
         data: [
           {
-            transactionId: `MOCK-FIL-${rec.data.companyNumber.slice(-6)}-1`,
-            date: rec.data.incorporationDate ?? '',
-            type: 'NEWINC',
-            description: 'Incorporation (simulated)',
-            category: 'incorporation',
+            transactionId:`MOCK-FIL-${rec.data.companyNumber.slice(-6)}-1`,
+            date: rec.data.incorporationDate ??'',
+            type:'NEWINC',
+            description:'Incorporation (simulated)',
+            category:'incorporation',
           },
         ],
       };
@@ -261,8 +261,8 @@ export function createMockCompaniesHouseClient(): {
     /** Charges. Always empty in the simulation — no charge is ever invented. */
     async getCharges(companyNumber: string): Promise<ChRecordResult<ChCharge[]>> {
       const rec = await readCompanyRecord(companyNumber);
-      if (!rec.ok) return { ok: false, error: rec.error, dataSource: 'simulated_registrar' };
-      return { ok: true, data: [], dataSource: 'simulated_registrar' };
+      if (!rec.ok) return { ok: false, error: rec.error, dataSource:'simulated_registrar' };
+      return { ok: true, data: [], dataSource:'simulated_registrar' };
     },
 
 

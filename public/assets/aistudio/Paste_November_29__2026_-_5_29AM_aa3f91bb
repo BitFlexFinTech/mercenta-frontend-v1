@@ -1,0 +1,188 @@
+Data Protection Policy
+
+Welcome to the Data Protection Policy ("DPP"), which establishes the requirements for Solution Providers - Developers and Service Providers (collectively, "Solution Providers") - regarding the receipt, storage, usage, transfer, and disposal of Information, including all data accessed through the Amazon Services API. This policy governs how Solution Providers must handle data to ensure the protection of Amazon sellers and vendors (“Selling Partners”), buyers, Supply Chain Partners, Shop Direct Merchants, and more (collectively “Solution Provider Customers”). 
+
+This policy is applicable to all systems that store, process, or otherwise handle data vended and retrieved from the Amazon Services API. This Policy supplements the Amazon Solution Provider Portal Agreement and the Acceptable Use Policy. Failure to comply with this DPP may result in suspension or termination of Amazon Services API access in accordance with the Amazon Solution Provider Portal Agreement.
+
+The version of this Policy in English is the definitive legal version, although translations may be provided for ease of reference.
+
+1. General Security Requirements
+
+Consistent with industry-leading security, Solution Provider will maintain physical, administrative, and technical safeguards, and other security measures (i) to maintain the security and confidentiality of Information accessed, collected, used, stored, or transmitted by a Solution Provider, and (ii) to protect that Information from known or reasonably anticipated threats or hazards to its security and integrity, accidental loss, alteration, disclosure, and all other unlawful forms of processing. Without limitation, the Solution Provider will comply with the following requirements:
+
+1.1 Network Protection
+
+Solution Provider must implement network protection controls to prevent unauthorized access, detect malicious activity, and protect Information through defense-in-depth mechanisms.
+
+1.1.1 Network and Application Security: Solution Provider must implement:
+
+Network protection controls including network firewalls and network access control lists (ACLs), identity-based access controls, and other equivalent mechanisms to deny access to unauthorized entities.
+Network Segmentation to isolate sensitive environments and limit lateral movement, and intrusion detection/prevention capabilities (IDS/IPS or equivalent) to detect and block malicious network activity. 
+Application-layer protections, such as a Web Application Firewall (WAF) or equivalent controls, to monitor, filter, and block malicious API traffic, for all public or internet-facing endpoints, regardless of protocol (e.g., HTTP/S, gRPC, GraphQL, WebSockets or similar application-layer interfaces).
+Malware protection controls appropriate to the deployment environment on systems that access, process, or store information, such as anti-virus, anti-malware, Endpoint Detection and Response (EDR), or equivalent cloud-native protections, with automatic updates enabled where supported; otherwise, manual updates must be applied at least monthly.
+1.1.2 Endpoint Protection: Solution Provider must:
+
+Implement controls to prevent employees from disabling, uninstalling, or modifying endpoint protection software (e.g., anti-virus, anti-malware, EDR or equivalent). 
+Implement endpoint protection controls on all devices that access, process, or store Information, including storage encryption, removable media restrictions, controlled administrative access, and screen lock with automatic timeout after maximum 15 minutes of inactivity.
+Restrict access to Information from personal or unmanaged devices unless managed through endpoint security controls (e.g., Mobile Device Management (MDM), Unified Endpoint Management (UEM) or equivalent) that enforce organizational security policies.
+1.1.3 Documentation Requirements: Solution Provider must maintain documentation for network and endpoint protection controls, including network architecture diagrams and evidence of deployment and management of security controls (e.g., firewalls, WAF or equivalent, IDS/IPS, endpoint protection).
+
+1.2 Access Management
+
+Solution Provider must implement comprehensive access management controls to protect Information through proper user identification, authorization, account security monitoring, and lifecycle management.
+
+1.2.1 Identity Governance and Access Lifecycle: Solution Provider must establish a documented access management process to request, approve, provision, review, and revoke access to Information based on business need. Each user must be assigned a unique identifier. Solution Provider must not create or use generic, shared, or default user accounts. Service accounts and programmatic access must have documented ownership and be governed by defined access controls.
+
+1.2.2 Access Control and Compliance Reviews: Solution Provider must:
+
+Implement account lockout controls after no more than ten (10) consecutive unsuccessful login attempts.
+Monitor authentication activity to detect anomalous login attempts and disable affected user accounts and programmatic access.
+Review access rights for all personnel and services with access to Information at least quarterly to verify access remains authorized, and document evidence of all access reviews.
+1.2.3 Account Termination and Data Handling: Solution Provider must disable or remove access to Information within twenty-four (24) hours of termination or role change for all personnel, including employees, contractors, and other third parties. Service account and programmatic access must be revoked when no longer required or upon suspected or confirmed compromise.
+
+1.2.4 Approved User Requirements: Solution Provider must restrict system access to Approved Users only. Approved Users are personnel (employees, contractors, and other third parties) with a documented business need who have completed required data protection and IT security awareness training. Solution Provider must conduct data protection and IT security awareness trainings for Approved Users at least annually.
+
+1.3 Least Privilege Principle
+
+Solution Provider must implement fine-grained access control mechanisms to ensure all access to Information — whether by personnel, applications, or programmatic credentials — is limited to the minimum necessary to perform authorized functions. Access must be denied by default and explicitly granted on a "need-to-know" basis.
+
+1.4 Credential Management
+
+Solution Provider must implement secure credential management controls for all authentication mechanisms across all systems that access, process, or store Information. 
+
+1.4.1 User authentication: Solution Provider must require Multi-Factor Authentication (MFA) for all user accounts. Where passwords are used, they must meet the following requirements:
+Minimum of twelve (12) characters in length
+Must not include any part of the user's name
+Must include a mix of upper-case letters, lower-case letters, numbers, and special characters, with minimum requirements for each
+Minimum password age of one (1) day
+Maximum password expiration of 365 days
+Password history must be maintained to prevent reuse of the last ten (10) passwords
+1.4.2 Programmatic credentials: Solution Provider must ensure programmatic credentials (including API keys) are encrypted at rest, accessible only to authorized personnel, and rotated at least once every twelve (12) months or upon suspected or confirmed compromise.
+
+1.5 Encryption in Transit
+
+Solution Provider must encrypt all Information in transit with secure protocols such as TLS 1.2 or higher, SFTP, and SSH-2 when data is transmitted over public networks, across network boundaries, or to third parties. Where data passes through untrusted or multi-tenant environments, Solution Provider must ensure end-to-end encryption such that Information remains encrypted until it reaches a trusted endpoint. Encryption for internal communications within private networks should be implemented based on risk and data sensitivity. 
+
+1.6 Risk Management and Incident Response Plan
+
+Solution Provider must implement comprehensive risk management and incident response capabilities to identify, assess, and respond to security threats affecting Information.
+
+1.6.1 Risk Assessment and Management: Solution Provider must establish, document and maintain a risk assessment and management process that is reviewed by senior management at least annually. This process must include identification of potential threats and vulnerabilities, evaluation of likelihood and impact, and documentation of risk treatment and remediation efforts.
+
+1.6.2 Incident Response Planning: Solution Provider must create and maintain an incident response plan and/or runbooks to detect and handle Security Incidents. The plan must identify the incident response roles and responsibilities, define incident types that may affect Amazon, document response procedures for each defined incident type, and specify escalation paths and procedures for reporting Security Incidents to Amazon. Solution Provider must review and verify the plan every six (6) months and after any major infrastructure or system change, including changes to the system, controls, operational environments, risk levels, and supply chain.
+
+1.6.3 Incident Notification and Escalation: Solution Provider must notify Amazon (via email to security@amazon.com) within twenty four (24) hours of detecting a Security Incident. It is the Solution Provider's sole responsibility to inform relevant government or regulatory agencies as required by applicable local laws. If a Security Incident has occurred, Solution Provider cannot represent or speak on behalf of Amazon to any regulatory authority or customers unless Amazon specifically requests in writing that the Solution Provider do so.
+
+1.6.4 Incident Investigation and Evidence Handling: Solution Provider must investigate each Security Incident, and document the description, remediation actions, and associated corrective process/system controls implemented to prevent future recurrence. Solution Provider should also maintain the chain of custody for all evidence or records collected, and such documentation must be made available to Amazon upon request (if applicable).
+
+1.6.5 Incident Management Point of Contact: Solution Provider must identify and designate an Incident Management Point of Contact (IMPOC) who can be reached in the event of a Security Incident, such as data leakage or security breach.
+
+1.7 Data Deletion
+
+Solution Provider must permanently and securely delete Information upon and in accordance with Amazon's notice requiring deletion within 30 days of Amazon’s requests unless the data is necessary to meet legal requirements, including tax or regulatory requirements. Solution Provider must retain Information only for so long as, and to the extent, such retention is strictly necessary to fulfill the purposes for which the Information was collected in connection with the Services or to comply with applicable legal, tax, or regulatory obligations. Solution Provider must not retain Information beyond the scope of its authorized use. Solution Provider must permanently and securely delete all Information, including all live (online or network-accessible) instances, within thirty (30) days of the earliest of the following: (i) Amazon provides notice requiring deletion; (ii) the Amazon Solution Provider Customer revokes authorization, terminates, or otherwise removes Solution Provider's access to that Information; (iii) Solution Provider determines, on its own initiative, that it is no longer authorized or otherwise entitled to access or process an Amazon Solution Provider Customer’s Information; or (iv) termination or expiration of Solution Provider's participation in the Services, whether initiated by Amazon, the Solution Provider, or an Amazon Solution Provider Customer. Secure deletion must occur in accordance with industry-standard sanitization processes such as NIST 800-88. If requested by Amazon, the Solution Provider will certify in writing that all Information has been securely destroyed.
+
+1.8 Data Attribution
+
+Solution Provider must store Information in a separate database or implement a mechanism to tag and identify the origin of all data in any database that contains Information.
+
+2. Additional Security Requirements Specific to Personally Identifiable Information
+
+The following additional Security Requirements must be met for Personally Identifiable Information ("PII"). PII is granted to Solution Provider for select tax and merchant-fulfilled shipping purposes, on a must-have basis. If an Amazon Services API contains PII, or PII is combined with non-PII, then the entire data store must comply with the following requirements:
+
+2.1 Data Retention
+
+Solution Provider will retain PII for no longer than 30 days after order delivery and only for the purpose of, and as long as is necessary to (i) fulfill orders, (ii) calculate and remit taxes, (iii) produce tax invoices and other legally required documents, and (iv) meet legal requirements, including tax or regulatory requirements. Solution Provider may retain data for over 30 days after order delivery only if required by law and only for the purposes of complying with that law. Per sections 1.5 (“Encryption in Transit”) and 2.4 (“Encryption at Rest”) at no point should PII be transmitted or stored unprotected.
+
+2.2 Data Governance
+
+Solution Provider must create, document, and abide by a privacy and data handling policy that governs the appropriate conduct and technical controls for managing and protecting information assets. Solution Provider must:
+
+Maintain a record of data processing activities documenting specific data fields and how they are collected, processed, stored, used, shared, and disposed for all PII to establish accountability and compliance with regulations.
+Establish a process to detect and comply with privacy and security laws and regulatory requirements applicable to their business and retain documented evidence of compliance.
+Establish and abide by a privacy policy addressing customer consent and data rights to access, rectify, erase, or stop sharing/processing their information where applicable or required by data privacy regulation.
+Implement technical and organizational processes and systems for assisting Authorized Users with data subject access requests.
+Include contractual provisions in employment contracts with employees that process PII to maintain confidentiality of PII.
+2.3 Asset Management
+
+Solution Provider must implement comprehensive asset management controls to protect Information through baseline configurations, regular maintenance, and secure handling throughout the asset lifecycle.
+
+2.3.1 Configuration Management and Asset Inventory: Solution Provider must maintain baseline standard configurations for all information systems and install patches, updates, defect fixes, and upgrades on a regular basis. Solution Provider must maintain, and update quarterly, an accurate inventory of software and physical assets (e.g. computers, mobile devices) with access to PII, which should include all devices in the Solution Provider’s environment along with the status of maintenance of each device to ensure compliance against the baseline. 
+
+2.3.2 Change Management and Data Protection: Solution Provider must maintain a change management process for all information systems, such that software and hardware with access to PII are tested, verified, and approved, with a segregation of duties between change approvers and those testing the changes before implementation. Solution Provider must not store PII in removable media, personal devices, or unsecured public cloud applications (e.g., public links made available through Google Drive) unless it is encrypted using at least AES-128 or RSA-2048 bit keys or higher.
+
+Solution Provider must securely dispose of any printed documents containing PII. Solution Provider must implement data loss prevention (DLP) controls to monitor and detect unauthorized movement of data through endpoints, network egress points, and data-in-transit channels.
+
+2.4 Encryption at Rest
+
+Solution Provider must encrypt all PII at rest using at least AES-128 or RSA with 2048-bit key size or higher. The cryptographic materials (e.g., encryption/decryption keys) and cryptographic capabilities (e.g. daemons implementing virtual Trusted Platform Modules and providing encryption/decryption APIs) used for encryption of PII at rest must be only accessible to the Solution Provider's processes and services. Solution Provider must implement a Key Management System (KMS) that covers the complete key lifecycle management including key generation, exchange, secure storage, and processes for key revocation and rotation in accordance with industry best practices.
+
+2.5 Secure Coding Practices
+
+Solution Provider must maintain secure coding practices aligned with industry standards. Solution Provider must not hardcode sensitive credentials in their code, including encryption keys, secret access keys, or passwords. Sensitive credentials must not be exposed in public code repositories. Solution Provider must maintain separate test and production environments. 
+
+2.6 Logging and Monitoring
+
+Solution Provider must implement comprehensive logging and monitoring controls to detect security-related events and protect Information throughout its lifecycle.
+
+2.6.1 Logging Requirements: Solution Provider must:
+
+Gather logs to detect security-related events including success or failure of events, date and time, access attempts, data changes, and system errors across all channels (service APIs, storage-layer APIs, administrative dashboards) providing access to Information.
+Review logs in real-time (e.g., SIEM tool) or at least every 2 weeks.
+Implement access controls on all logs to prevent unauthorized access and tampering throughout their lifecycle.
+Ensure logs do not contain PII unless necessary to meet legal requirements, including tax or regulatory requirements.
+Retain logs for at least twelve (12) months for reference in the case of a Security Incident, unless otherwise required by applicable law.
+2.6.2 Monitoring and Alerting: Solution Provider must:
+
+Build mechanisms to monitor logs and all system activities to trigger investigative alarms on suspicious actions, including multiple unauthorized calls, unexpected request rates and data retrieval volumes, and access to canary data records.
+Implement monitoring alarms and processes to detect if Information is extracted from or can be found beyond its protected boundaries (e.g. Dark Web).
+Perform investigations when monitoring alarms are triggered and document findings in the Solution Provider's Incident Response Plan.
+2.7 Vulnerability Management
+
+Solution Provider must create and maintain a documented vulnerability management plan and/or runbook to detect and remediate vulnerabilities. Solution Provider must ensure vulnerabilities are detected and remediated across all information systems, applications, and infrastructure components that store, process, or transmit Amazon data, including PII.
+
+2.7.1 Vulnerability Scanning: Solution Provider must conduct vulnerability scanning in accordance with the following minimum requirements:
+
+Vulnerability scanning conducted at least every 30 days.
+Change-triggered vulnerability scanning required following significant network, application or infrastructure changes.
+Code scanning for vulnerabilities completed prior to each software release.
+2.7.2 Penetration Testing: Solution Provider must perform penetration testing at least every 365 days using an industry-recognized methodology. Penetration testing must cover systems that process, store, or transmit Amazon data, including:
+
+Network infrastructure, including public-facing and internal network boundaries, firewalls, routers, and switches
+Cloud environments, including cloud platforms and associated services and configurations
+Application-layer assets, including web applications, APIs, databases and storage systems (file/object)
+Other in-scope systems, as applicable (e.g., desktop applications or mobile applications)
+Penetration testing must assess vulnerabilities across external-facing components, application functionality, access controls, system configurations, and interfaces.
+
+2.7.3 Vulnerability Remediation: Vulnerabilities identified through vulnerability scanning, penetration testing, and code scanning activities must be remediated in accordance with the following timelines:
+
+Critical vulnerabilities: 7 days from discovery
+High-risk vulnerabilities: 30 days from discovery
+2.7.4 Disaster Recovery and Business Continuity: Solution Provider must maintain documented procedures and plans to restore availability and access to PII in a timely manner in the event of a physical or technical incident. Solution Provider must maintain a geographically separated secondary/backup site to ensure timely restoration (RTO/RPO) of PII access and availability in the event of a physical or technical incident.
+
+2.8 Subcontractors
+
+Solution Provider must conduct regular third-party risk assessments on an annual basis of vendors or subcontractors before granting them access to Amazon data.
+
+3. Audit and Assessment
+
+Solution Provider must maintain all appropriate books and records reasonably required to verify compliance with the Acceptable Use Policy, this DPP, and Solution Provider Portal Agreement during the period of this agreement and for 12 months thereafter. Upon Amazon's written request, Solution Provider must certify in writing to Amazon that they are in compliance with these policies.
+
+Upon reasonable request, Amazon may, or may have an independent certified public accounting firm selected by Amazon, audit, assess and inspect the books, records, facilities, operations, and security of all systems that are involved with a Solution Provider's Application in the retrieval, storage, or processing of Information. Amazon, its Affiliates, agents, representatives, contractors or subcontractors will keep confidential any non-public information disclosed by a Solution Provider as part of this audit, assessment, or inspection that is designated as confidential or that, given the nature of the information or the circumstances surrounding its disclosure, reasonably should be considered confidential. Solution Provider must cooperate with Amazon or Amazon's Affiliates, agents, representatives, contractors or subcontractors in connection with the audit or assessment, which may occur at the Solution Provider's facilities and/or subcontractor facilities. If the audit or assessment reveals deficiencies, breaches, and/or failures to comply with our terms, conditions, or policies, the Solution Provider must, at its sole cost and expense, take all actions reasonably necessary to remediate those deficiencies within an agreed-upon time frame. Upon request, the Solution Provider must provide remediation evidence in the form requested by Amazon (which may include but is not limited to policy, documents, screenshots, or screen sharing of application or infrastructure changes) and obtain written approval on submitted evidence from Amazon before audit or assessment closure.
+
+4. Definitions
+
+"Affiliate" means, with respect to any entity, any other entity that directly or indirectly controls, is controlled by, or is under common control with that entity.
+"Amazon Services API" means any application programming interface (API) offered by Amazon for the purpose of helping Amazon Authorized Users to programmatically exchange data.
+"API Materials" means Materials we make available in connection with the Amazon Services API, including APIs, documentation, specifications, software libraries, software development kits, and other supporting materials, regardless of format.
+"Application" means a software application or website that interfaces with the Amazon Services API or the API Materials.
+"Authorized User” means a user of Amazon’s systems or services who has been specifically authorized by Amazon to use the applicable systems or services.
+“Content” means copyrightable works under applicable law and content protected under applicable law.
+"Customer" means any person or entity who has purchased items or services from Amazon's public-facing websites.
+"Developer" means any person or entity (including you, if applicable) that uses the Amazon Services API or the API Materials for a Permitted Use on behalf of an Authorized User.
+"Information" means any information that is exposed through the Amazon Services API, Amazon Portals, or Amazon's public-facing websites. This data can be public or non-public, including Personally Identifiable Information about Amazon Customers.
+"Materials" means all Technology, Amazon Trademarks, Content, Amazon Product information, data, materials, and other items or information provided or made available to you by Amazon.
+"Personally Identifiable Information" ("PII") means information that can be used on its own or with other information to identify, contact, identify in context, or locate an Amazon Customer or Authorized User. This includes, but is not limited to, a Customer or Authorized User's name, address, e-mail address, phone number, gift message content, survey responses, payment details, purchases, cookies, digital fingerprint (e.g., browser, user device), IP Address, geo-location, postal code, or Internet-connected device product identifier.
+"Security Incident" means any actual or suspected unauthorized access, collection, acquisition, use, transmission, disclosure, corruption, or loss of Information, or breach of any environment containing Information.
+“Service Provider” means an individual or entity (including you, your employees, agents and contractors if applicable), that provides services to Solution Provider Customers. 
+"Solution Provider" means any Developer who uses the Amazon Services API or API Materials for a Permitted Use on behalf of an Authorized User, or Service Provider who provides services or solutions to support Solution Provider Customers in their business operations on Amazon's platforms.
+“Solution Provider Customers” has the meaning set forth above.

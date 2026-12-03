@@ -25,7 +25,7 @@ export interface HmrcCredentials {
 export interface HmrcVatStatusResult {
   ok: boolean;
   vrn: string;
-  status: 'registered' | 'not_registered' | 'unknown';
+  status:'registered' |'not_registered' |'unknown';
   registrationDate?: string;
   nextReturnDue?: string;
   error?: string;
@@ -45,7 +45,7 @@ export interface HmrcFilingInput {
 export interface HmrcFilingResult {
   ok: boolean;
   /** 'accepted' when the filing was accepted; 'rejected' = recoverable. */
-  status?: 'accepted' | 'rejected';
+  status?:'accepted' |'rejected';
   submissionId?: string;
   rejectionReason?: string;
   error?: string;
@@ -58,8 +58,8 @@ export type HmrcFetchLike = (
 
 const defaultFetch: HmrcFetchLike = async (url, init) => {
   const res = await fetch(url, {
-    method: init?.method ?? 'GET',
-    headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
+    method: init?.method ??'GET',
+    headers: {'Content-Type':'application/json', ...(init?.headers ?? {}) },
     body: init?.body !== undefined ? JSON.stringify(init.body) : undefined,
   });
   return { ok: res.ok, status: res.status, json: () => res.json() };
@@ -88,8 +88,8 @@ export function createHmrcClient(
     async getVatStatus(vrn: string): Promise<HmrcVatStatusResult> {
       const creds = requireCredentials();
       const res = await transport(`${edgeFunctionBase}/vat/${encodeURIComponent(vrn)}`, {
-        method: 'GET',
-        headers: { 'X-Secret-Ref': creds.secretRef },
+        method:'GET',
+        headers: {'X-Secret-Ref': creds.secretRef },
       });
       const body = (await res.json()) as {
         status?: HmrcVatStatusResult['status'];
@@ -97,11 +97,11 @@ export function createHmrcClient(
         nextReturnDue?: string;
         error?: string;
       };
-      if (!res.ok) return { ok: false, vrn, status: 'unknown', error: body.error ?? `HTTP ${res.status}` };
+      if (!res.ok) return { ok: false, vrn, status:'unknown', error: body.error ??`HTTP ${res.status}`};
       return {
         ok: true,
         vrn,
-        status: body.status ?? 'unknown',
+        status: body.status ??'unknown',
         registrationDate: body.registrationDate,
         nextReturnDue: body.nextReturnDue,
       };
@@ -111,21 +111,21 @@ export function createHmrcClient(
     async fileReturn(input: HmrcFilingInput): Promise<HmrcFilingResult> {
       const creds = requireCredentials();
       const res = await transport(`${edgeFunctionBase}/vat/returns`, {
-        method: 'POST',
-        headers: { 'X-Secret-Ref': creds.secretRef },
+        method:'POST',
+        headers: {'X-Secret-Ref': creds.secretRef },
         body: input,
       });
       const body = (await res.json()) as {
-        status?: 'accepted' | 'rejected';
+        status?:'accepted' |'rejected';
         submissionId?: string;
         rejectionReason?: string;
         error?: string;
       };
-      if (!res.ok) return { ok: false, error: body.error ?? `HTTP ${res.status}` };
-      if (body.status === 'rejected') {
-        return { ok: false, status: 'rejected', rejectionReason: body.rejectionReason, error: body.rejectionReason };
+      if (!res.ok) return { ok: false, error: body.error ??`HTTP ${res.status}`};
+      if (body.status ==='rejected') {
+        return { ok: false, status:'rejected', rejectionReason: body.rejectionReason, error: body.rejectionReason };
       }
-      return { ok: true, status: 'accepted', submissionId: body.submissionId };
+      return { ok: true, status:'accepted', submissionId: body.submissionId };
     },
   };
 }

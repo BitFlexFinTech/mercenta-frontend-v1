@@ -32,9 +32,9 @@
  * `exact` relationship therefore means "the identities we hold agree", never
  * "the channel confirmed it".
  */
-import { isAsinShape, normaliseAsinInput } from '@/lib/catalog/asin';
-import { normalizeBrandKey } from '@/lib/intelligence/prospectPipeline';
-import type { ProductOpportunity } from '@/types';
+import { isAsinShape, normaliseAsinInput } from'@/lib/catalog/asin';
+import { normalizeBrandKey } from'@/lib/intelligence/prospectPipeline';
+import type { ProductOpportunity } from'@/types';
 
 /** The declared relationship vocabulary — the SAME enum the canonical entity uses. */
 export type MatchRelationship = ProductOpportunity['matchRelationship'];
@@ -46,11 +46,11 @@ export const GTIN_LENGTHS = [8, 12, 13, 14] as const;
 export type GtinLength = (typeof GTIN_LENGTHS)[number];
 
 /** What a raw identifier turned out to be. */
-export type IdentifierKind = 'asin' | 'gtin8' | 'gtin12' | 'gtin13' | 'gtin14';
+export type IdentifierKind ='asin' |'gtin8' |'gtin12' |'gtin13' |'gtin14';
 
 /** The refusals this owner states — never a silent coercion. */
 export const PRODUCT_IDENTITY_REFUSALS = {
-  empty: 'IDENTIFIER_EMPTY — an empty value carries no identity.',
+  empty:'IDENTIFIER_EMPTY — an empty value carries no identity.',
   barcodeNotGtin:
     'IDENTIFIER_NOT_A_GTIN — a barcode carries 8, 12, 13 or 14 digits; that length is not one of them.',
   barcodeBadCheckDigit:
@@ -68,7 +68,7 @@ export const PRODUCT_IDENTITY_RULES: readonly string[] = [
   'A barcode is accepted only when its GS1 check digit matches; otherwise it is refused.',
   'Digits are read as a barcode only; a channel identifier must carry at least one letter.',
   'The match relationship uses strong identity first, brand/model second, a stated observation third.',
-  'With nothing to compare against, the relationship is `unknown` — never `exact`, never a guess.',
+  'With nothing to compare against, the relationship is`unknown`— never`exact`, never a guess.',
 ] as const;
 
 /**
@@ -99,7 +99,7 @@ export function isGtinLength(length: number): length is GtinLength {
 
 /** The kind a barcode of this length is. */
 export function gtinKindFor(length: GtinLength): IdentifierKind {
-  return `gtin${length}` as IdentifierKind;
+  return`gtin${length}`as IdentifierKind;
 }
 
 
@@ -108,7 +108,7 @@ export function gtinKindFor(length: GtinLength): IdentifierKind {
 /** The result of reading ONE raw identifier. */
 export type ClassifiedIdentifier =
   | { ok: true; kind: IdentifierKind; value: string }
-  | { ok: false; kind: 'unknown'; value: string; error: string };
+  | { ok: false; kind:'unknown'; value: string; error: string };
 
 /**
  * Read ONE raw token.
@@ -119,17 +119,17 @@ export type ClassifiedIdentifier =
  * shape, which is read from the canonical ASIN owner.
  */
 export function classifyIdentifier(raw: string): ClassifiedIdentifier {
-  const value = (raw ?? '').trim();
-  if (!value) return { ok: false, kind: 'unknown', value, error: PRODUCT_IDENTITY_REFUSALS.empty };
+  const value = (raw ??'').trim();
+  if (!value) return { ok: false, kind:'unknown', value, error: PRODUCT_IDENTITY_REFUSALS.empty };
 
   if (/^\d+$/.test(value)) {
     if (!isGtinLength(value.length)) {
-      return { ok: false, kind: 'unknown', value, error: PRODUCT_IDENTITY_REFUSALS.barcodeNotGtin };
+      return { ok: false, kind:'unknown', value, error: PRODUCT_IDENTITY_REFUSALS.barcodeNotGtin };
     }
     if (!isValidGs1CheckDigit(value)) {
       return {
         ok: false,
-        kind: 'unknown',
+        kind:'unknown',
         value,
         error: PRODUCT_IDENTITY_REFUSALS.barcodeBadCheckDigit,
       };
@@ -138,9 +138,9 @@ export function classifyIdentifier(raw: string): ClassifiedIdentifier {
   }
 
   const asin = normaliseAsinInput(value);
-  if (isAsinShape(asin)) return { ok: true, kind: 'asin', value: asin };
+  if (isAsinShape(asin)) return { ok: true, kind:'asin', value: asin };
 
-  return { ok: false, kind: 'unknown', value, error: PRODUCT_IDENTITY_REFUSALS.unrecognised };
+  return { ok: false, kind:'unknown', value, error: PRODUCT_IDENTITY_REFUSALS.unrecognised };
 }
 
 /** The identifiers a product carries, reduced to the canonical fields. */
@@ -179,13 +179,13 @@ export function parseProductIdentifiers(rawValues: readonly string[]): ParsedIde
     seen.add(result.value);
     accepted.push({ kind: result.kind, value: result.value });
 
-    if (result.kind === 'asin') {
+    if (result.kind ==='asin') {
       if (sourceAsin === null) sourceAsin = result.value;
       continue;
     }
     if (gtin === null) gtin = result.value;
-    if (result.kind === 'gtin13' && ean === null) ean = result.value;
-    if (result.kind === 'gtin12' && upc === null) upc = result.value;
+    if (result.kind ==='gtin13' && ean === null) ean = result.value;
+    if (result.kind ==='gtin12' && upc === null) upc = result.value;
   }
 
   return { accepted, refused, sourceAsin, gtin, ean, upc };
@@ -214,9 +214,9 @@ export interface NormalizedProductIdentity {
 
 /** Reduce an identity to its canonical, comparable form. Pure. */
 export function normalizeProductIdentity(input: ProductIdentityInput): NormalizedProductIdentity {
-  const brandKey = normalizeBrandKey(input.brand ?? '');
-  const modelKey = normalizeBrandKey(input.model ?? '');
-  const nameKey = normalizeBrandKey(input.productName ?? '');
+  const brandKey = normalizeBrandKey(input.brand ??'');
+  const modelKey = normalizeBrandKey(input.model ??'');
+  const nameKey = normalizeBrandKey(input.productName ??'');
   const key = [brandKey, modelKey, nameKey].filter(Boolean).join('|');
   return {
     brandKey,
@@ -267,24 +267,24 @@ export function deriveMatchRelationship(input: {
 
     const sourceStrong = strongTokens(source);
     const ukStrong = strongTokens(uk);
-    for (const token of sourceStrong) if (ukStrong.has(token)) return 'exact';
+    for (const token of sourceStrong) if (ukStrong.has(token)) return'exact';
 
-    if (source.key && uk.key && source.key === uk.key) return 'exact';
+    if (source.key && uk.key && source.key === uk.key) return'exact';
 
     if (source.brandKey && source.brandKey === uk.brandKey) {
-      if (source.modelKey && uk.modelKey && source.modelKey === uk.modelKey) return 'probable';
-      return 'related';
+      if (source.modelKey && uk.modelKey && source.modelKey === uk.modelKey) return'probable';
+      return'related';
     }
 
-    if (source.key && uk.key) return 'none';
+    if (source.key && uk.key) return'none';
   }
 
   if (input.observation) {
-    if (input.observation.exactListed) return 'exact';
-    if (input.observation.equivalentListed) return 'probable';
-    return 'none';
+    if (input.observation.exactListed) return'exact';
+    if (input.observation.equivalentListed) return'probable';
+    return'none';
   }
 
-  return 'unknown';
+  return'unknown';
 }
 

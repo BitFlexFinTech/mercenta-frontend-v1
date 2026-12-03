@@ -9,9 +9,9 @@
  * `recordInvestorSubmission`, which refuse without an explicit founder
  * confirmation, a prior internal approval and the founder's own reference.
  */
-import type { GrantOpportunity, InvestorOpportunity, GrantApplicationDraft, InvestorOutreachDraft, GrantsInvestorsReport } from '@/types';
-import { createGrantsDataSource } from './dataSources';
-import { notifyCanonicalStoreChange } from '@/lib/domain/canonicalSignal';
+import type { GrantOpportunity, InvestorOpportunity, GrantApplicationDraft, InvestorOutreachDraft, GrantsInvestorsReport } from'@/types';
+import { createGrantsDataSource } from'./dataSources';
+import { notifyCanonicalStoreChange } from'@/lib/domain/canonicalSignal';
 
 export interface GrantsResearchOptions {
   category?: string;
@@ -25,12 +25,12 @@ export async function runGrantsResearch(opts: GrantsResearchOptions = {}): Promi
   let grants = allGrants;
   if (opts.category) grants = grants.filter((g) => g.category === opts.category);
   if (opts.minFitScore) grants = grants.filter((g) => g.fitScore >= opts.minFitScore!);
-  if (opts.activeOnly) grants = grants.filter((g) => g.status !== 'closed');
+  if (opts.activeOnly) grants = grants.filter((g) => g.status !=='closed');
   grants.sort((a, b) => b.fitScore - a.fitScore);
   let investors = allInvestors;
   if (opts.minFitScore) investors = investors.filter((i) => i.fitScore >= opts.minFitScore!);
   investors.sort((a, b) => b.fitScore - a.fitScore);
-  return { generatedAt: new Date().toISOString(), grants, investors, grantsDrafts: [], investorDrafts: [], source: source.mode, sourceLabel: source.mode === 'mock' ? 'Grants & Investors (Mock)' : 'Live APIs' };
+  return { generatedAt: new Date().toISOString(), grants, investors, grantsDrafts: [], investorDrafts: [], source: source.mode, sourceLabel: source.mode ==='mock' ?'Grants & Investors (Mock)' :'Live APIs' };
 }
 
 const draftsStore: GrantApplicationDraft[] = [];
@@ -38,13 +38,13 @@ const investorDraftsStore: InvestorOutreachDraft[] = [];
 
 export function draftGrantApplication(grant: GrantOpportunity): GrantApplicationDraft {
   const content = [
-    '# Grant Application: ' + grant.title,
+    '# Grant Application:' + grant.title,
     '',
     '## Applicant: Mercenta Partners Ltd',
-    '## Grant Provider: ' + grant.provider,
+    '## Grant Provider:' + grant.provider,
     '',
     '### Executive Summary',
-    'Mercenta Partners Ltd is a UK-based wholesale distribution platform connecting international brands to the UK\'s national retail network. We are seeking ' + grant.amountRange + ' in funding to scale our operations, enhance our technology platform, and expand our supplier network across Africa.',
+    'Mercenta Partners Ltd is a UK-based wholesale distribution platform connecting international brands to the UK\'s national retail network. We are seeking' + grant.amountRange +' in funding to scale our operations, enhance our technology platform, and expand our supplier network across Africa.',
     '',
     '### Problem Statement',
     'International brands face significant barriers to entering the UK retail market: complex compliance requirements, logistics coordination, and the need for a trusted UK-based partner. Mercenta solves this by providing end-to-end distribution services.',
@@ -76,7 +76,7 @@ export function draftGrantApplication(grant: GrantOpportunity): GrantApplication
     '---',
     'This is an AI-generated draft staged for review. It has NOT been submitted.',
   ].join('\n');
-  const draft: GrantApplicationDraft = { grantId: grant.id, grantTitle: grant.title, content, status: 'draft', createdAt: new Date().toISOString() };
+  const draft: GrantApplicationDraft = { grantId: grant.id, grantTitle: grant.title, content, status:'draft', createdAt: new Date().toISOString() };
   draftsStore.push(draft);
   return draft;
 }
@@ -85,16 +85,16 @@ export function draftInvestorOutreach(investor: InvestorOpportunity): InvestorOu
   const content = [
     'Subject: Introduction — Mercenta Partners: Connecting African Brands to UK Retail',
     '',
-    'Dear ' + investor.name + ' team,',
+    'Dear' + investor.name +' team,',
     '',
     'I\'m reaching out to introduce Mercenta Partners, a UK-based wholesale distribution platform connecting international brands to the UK\'s national retail network.',
     '',
-    'We\'ve built an end-to-end platform handling compliance, logistics, purchase order management, and deductions. We work with ' + investor.sectors.slice(0, 2).join(' and ') + ' brands across 10 approved product categories.',
+    'We\'ve built an end-to-end platform handling compliance, logistics, purchase order management, and deductions. We work with' + investor.sectors.slice(0, 2).join(' and') +' brands across 10 approved product categories.',
     '',
-    'Why we\'re a fit for ' + investor.name + ':',
+    'Why we\'re a fit for' + investor.name +':',
     investor.fitReason,
     '',
-    'We\'re currently raising a ' + investor.stage.replace(/_/g, ' ') + ' round and looking for partners who understand the intersection of international trade, supply chain technology, and retail distribution.',
+    'We\'re currently raising a' + investor.stage.replace(/_/g,'') +' round and looking for partners who understand the intersection of international trade, supply chain technology, and retail distribution.',
     '',
     'Would you be open to a brief conversation about how Mercenta is transforming trade between Africa and the UK?',
     '',
@@ -105,7 +105,7 @@ export function draftInvestorOutreach(investor: InvestorOpportunity): InvestorOu
     '---',
     'This is an AI-generated outreach draft staged for review. It has NOT been sent.',
   ].join('\n');
-  const draft: InvestorOutreachDraft = { investorId: investor.id, investorName: investor.name, content, status: 'draft', createdAt: new Date().toISOString() };
+  const draft: InvestorOutreachDraft = { investorId: investor.id, investorName: investor.name, content, status:'draft', createdAt: new Date().toISOString() };
   investorDraftsStore.push(draft);
   return draft;
 }
@@ -123,9 +123,9 @@ export function draftInvestorOutreach(investor: InvestorOpportunity): InvestorOu
  */
 export function approveGrantDraft(grantId: string, approvedBy: string): GrantApplicationDraft | null {
   if (!approvedBy.trim()) return null;
-  const draft = draftsStore.find((d) => d.grantId === grantId && d.status === 'draft');
+  const draft = draftsStore.find((d) => d.grantId === grantId && d.status ==='draft');
   if (!draft) return null;
-  draft.status = 'approved_internally';
+  draft.status ='approved_internally';
   draft.approvedAt = new Date().toISOString();
   draft.approvedBy = approvedBy.trim();
   notifyCanonicalStoreChange();
@@ -135,9 +135,9 @@ export function approveGrantDraft(grantId: string, approvedBy: string): GrantApp
 /** §31/M13c — same rule for investor outreach: internal approval only. */
 export function approveInvestorDraft(investorId: string, approvedBy: string): InvestorOutreachDraft | null {
   if (!approvedBy.trim()) return null;
-  const draft = investorDraftsStore.find((d) => d.investorId === investorId && d.status === 'draft');
+  const draft = investorDraftsStore.find((d) => d.investorId === investorId && d.status ==='draft');
   if (!draft) return null;
-  draft.status = 'approved_internally';
+  draft.status ='approved_internally';
   draft.approvedAt = new Date().toISOString();
   draft.approvedBy = approvedBy.trim();
   notifyCanonicalStoreChange();
@@ -163,26 +163,26 @@ export function recordGrantSubmission(input: {
   at?: string;
 }): DraftSubmissionResult<GrantApplicationDraft> {
   const draft = draftsStore.find((d) => d.grantId === input.grantId);
-  if (!draft) return { ok: false, error: `Unknown grant draft: ${input.grantId}` };
+  if (!draft) return { ok: false, error:`Unknown grant draft: ${input.grantId}`};
   if (!input.confirmed) {
-    return { ok: false, error: 'Refused: recording a submission requires an explicit founder confirmation.' };
+    return { ok: false, error:'Refused: recording a submission requires an explicit founder confirmation.' };
   }
-  if (draft.status !== 'approved_internally') {
-    return { ok: false, error: 'Refused: record the internal approval before recording a submission.' };
+  if (draft.status !=='approved_internally') {
+    return { ok: false, error:'Refused: record the internal approval before recording a submission.' };
   }
   if (draft.submission) {
-    return { ok: false, error: 'A submission is already recorded for this grant.' };
+    return { ok: false, error:'A submission is already recorded for this grant.' };
   }
   if (input.reference.trim().length < 3) {
     return {
       ok: false,
-      error: 'Refused: a submission reference is required (the confirmation the provider gave you).',
+      error:'Refused: a submission reference is required (the confirmation the provider gave you).',
     };
   }
   draft.submission = {
     reference: input.reference.trim(),
     submittedAt: input.at ?? new Date().toISOString(),
-    recordedBy: input.actor.trim() || 'unattributed',
+    recordedBy: input.actor.trim() ||'unattributed',
   };
   return { ok: true, draft };
 }
@@ -196,26 +196,26 @@ export function recordInvestorSubmission(input: {
   at?: string;
 }): DraftSubmissionResult<InvestorOutreachDraft> {
   const draft = investorDraftsStore.find((d) => d.investorId === input.investorId);
-  if (!draft) return { ok: false, error: `Unknown investor draft: ${input.investorId}` };
+  if (!draft) return { ok: false, error:`Unknown investor draft: ${input.investorId}`};
   if (!input.confirmed) {
-    return { ok: false, error: 'Refused: recording a send requires an explicit founder confirmation.' };
+    return { ok: false, error:'Refused: recording a send requires an explicit founder confirmation.' };
   }
-  if (draft.status !== 'approved_internally') {
-    return { ok: false, error: 'Refused: record the internal approval before recording a send.' };
+  if (draft.status !=='approved_internally') {
+    return { ok: false, error:'Refused: record the internal approval before recording a send.' };
   }
   if (draft.submission) {
-    return { ok: false, error: 'A send is already recorded for this investor.' };
+    return { ok: false, error:'A send is already recorded for this investor.' };
   }
   if (input.reference.trim().length < 3) {
     return {
       ok: false,
-      error: 'Refused: a reference is required (the confirmation you received).',
+      error:'Refused: a reference is required (the confirmation you received).',
     };
   }
   draft.submission = {
     reference: input.reference.trim(),
     sentAt: input.at ?? new Date().toISOString(),
-    recordedBy: input.actor.trim() || 'unattributed',
+    recordedBy: input.actor.trim() ||'unattributed',
   };
   return { ok: true, draft };
 }

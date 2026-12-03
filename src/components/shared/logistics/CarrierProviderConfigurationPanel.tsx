@@ -13,16 +13,16 @@
  * It adds no rule: operational/state/basis all come from the owner, and a
  * non-operational provider is shown as non-operational rather than quietly greyed out.
  */
-import { Button, StatusBadge } from '@/components/ui';
-import { PlugZap, ShieldCheck } from 'lucide-react';
+import { Button, StatusBadge } from'@/components/ui';
+import { PlugZap, ShieldCheck } from'lucide-react';
 import {
   BRAND_PROVIDER_CONFIGURATION_NOTICE,
   type CarrierProviderConfiguration,
-} from '@/lib/shipping/providerConfiguration';
+} from'@/lib/shipping/providerConfiguration';
 
 export interface CarrierProviderConfigurationPanelProps {
   configurations: CarrierProviderConfiguration[];
-  scope: 'brand' | 'admin';
+  scope:'brand' |'admin';
   /** Admin only — the canonical Integrations view that owns the credential. */
   onOpenIntegrations?: () => void;
 }
@@ -42,15 +42,15 @@ export function CarrierProviderConfigurationPanel({
        * reachable for this session. Otherwise the record is still shown, with no control
        * that would land the actor on an access-denied screen.
        */
-      data-handoff={onOpenIntegrations ? 'available' : 'role_restricted'}
+      data-handoff={onOpenIntegrations ?'available' :'role_restricted'}
     >
       <ul className="space-y-2">
         {configurations.map((config) => (
           <li
             key={config.carrier}
-            className="rounded-ds-md border border-hairline bg-tint p-2.5"
+            className="border border-hairline bg-tint p-2.5"
             data-testid={`carrier-provider-${config.carrier}`}
-            data-operational={config.operational ? 'true' : 'false'}
+            data-operational={config.operational ?'true' :'false'}
           >
             <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1.5">
               <div className="min-w-0">
@@ -63,7 +63,7 @@ export function CarrierProviderConfigurationPanel({
                 data-testid={`carrier-provider-state-${config.carrier}`}
                 data-mode={config.mode}
               >
-                <StatusBadge tone={config.operational ? 'success' : 'neutral'}>
+                <StatusBadge tone={config.operational ?'success' :'neutral'}>
                   {config.stateLabel}
                 </StatusBadge>
               </span>
@@ -72,23 +72,23 @@ export function CarrierProviderConfigurationPanel({
             <dl className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5">
               <div className="flex items-baseline gap-1 text-ds-micro">
                 <dt className="text-faint">Lane:</dt>
-                <dd className="text-muted">{config.laneLabels.join(' · ')}</dd>
+                <dd className="text-muted">{config.laneLabels.join(' ·')}</dd>
               </div>
               <div className="flex items-baseline gap-1 text-ds-micro">
                 <dt className="text-faint">Service:</dt>
-                <dd className="text-muted">{config.services.join(' · ')}</dd>
+                <dd className="text-muted">{config.services.join(' ·')}</dd>
               </div>
               <div className="flex items-baseline gap-1 text-ds-micro">
                 <dt className="text-faint">Lane account for:</dt>
                 <dd className="font-mono text-muted">
-                  {config.routingLanes.length > 0 ? config.routingLanes.join(', ') : '— override only'}
+                  {config.routingLanes.length > 0 ? config.routingLanes.join(',') :'— override only'}
                 </dd>
               </div>
             </dl>
 
             <p className="mt-1.5 text-ds-micro leading-relaxed text-muted">{config.basis}</p>
 
-            {scope === 'admin' && (
+            {scope ==='admin' && (
               <div className="mt-2 space-y-1 border-t border-hairline pt-2">
                 <p className="flex items-start gap-1.5 text-ds-micro leading-relaxed text-muted">
                   <ShieldCheck className="mt-px h-3 w-3 flex-shrink-0 text-muted" aria-hidden="true" />
@@ -107,7 +107,7 @@ export function CarrierProviderConfigurationPanel({
         ))}
       </ul>
 
-      {scope === 'brand' ? (
+      {scope ==='brand' ? (
         <p className="mt-2 text-ds-micro leading-relaxed text-muted" data-testid="carrier-provider-brand-notice">
           {BRAND_PROVIDER_CONFIGURATION_NOTICE}
         </p>

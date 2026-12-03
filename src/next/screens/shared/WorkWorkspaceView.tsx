@@ -280,7 +280,7 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
             e.stopPropagation();
             onOpenOwningRecord(w);
           }}
-          className="text-[12px] font-medium text-[#C2410C] hover:underline"
+          className="text-[12px] font-medium text-[#FF6A00] hover:underline"
         >
           {openLabel}
         </button>
@@ -325,7 +325,7 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
             <button
               type="button"
               onClick={() => setShowNewTask((v) => !v)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#C2410C] text-white text-[12px] font-medium hover:bg-[#9A3412]"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#FF6A00] text-white text-[12px] font-medium hover:bg-[#E55F00]"
             >
               <Plus className="w-3.5 h-3.5" aria-hidden="true" />
               New task
@@ -337,7 +337,7 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
                 setSweepResult(r);
                 onChangeTab('reminders');
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
             >
               <BellRing className="w-3.5 h-3.5" aria-hidden="true" />
               Run reminder sweep
@@ -348,7 +348,7 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
                 onResetWork();
                 setFeedback('Manual demo work items and reminder sweep state reset.');
               }}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-zinc-200 bg-white text-[12px] text-zinc-600 hover:text-zinc-950"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 border border-zinc-200 bg-white text-[12px] text-zinc-600 hover:text-zinc-950"
             >
               <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
               Reset demo work
@@ -372,7 +372,7 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
                 placeholder="Follow up warehouse slot confirmation"
-                className="w-full px-3 py-1.5 rounded border border-zinc-300 text-[14px] text-zinc-950"
+                className="w-full px-3 py-1.5 border border-zinc-300 text-[14px] text-zinc-950"
               />
             </label>
             <label className="block">
@@ -380,7 +380,7 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
               <select
                 value={newPriority}
                 onChange={(e) => setNewPriority(e.target.value as WorkPriority)}
-                className="w-full px-3 py-1.5 rounded border border-zinc-300 bg-white text-[14px] text-zinc-950"
+                className="w-full px-3 py-1.5 border border-zinc-300 bg-white text-[14px] text-zinc-950"
               >
                 <option value="normal">Normal</option>
                 <option value="high">High</option>
@@ -393,7 +393,7 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
                 type="date"
                 value={newDue}
                 onChange={(e) => setNewDue(e.target.value)}
-                className="w-full px-3 py-1.5 rounded border border-zinc-300 text-[14px] text-zinc-950"
+                className="w-full px-3 py-1.5 border border-zinc-300 text-[14px] text-zinc-950"
               />
             </label>
             <label className="block sm:col-span-3">
@@ -403,20 +403,20 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
                 value={newDetail}
                 onChange={(e) => setNewDetail(e.target.value)}
                 placeholder="Context or instruction"
-                className="w-full px-3 py-1.5 rounded border border-zinc-300 text-[14px] text-zinc-950"
+                className="w-full px-3 py-1.5 border border-zinc-300 text-[14px] text-zinc-950"
               />
             </label>
             <div className="flex gap-2">
               <button
                 type="submit"
-                className="px-3.5 py-1.5 rounded bg-zinc-950 text-white text-[12px] font-medium hover:bg-zinc-800"
+                className="px-3.5 py-1.5 bg-zinc-950 text-white text-[12px] font-medium hover:bg-zinc-800"
               >
                 Add task
               </button>
               <button
                 type="button"
                 onClick={() => setShowNewTask(false)}
-                className="px-3 py-1.5 rounded border border-zinc-300 text-[12px] text-zinc-700"
+                className="px-3 py-1.5 border border-zinc-300 text-[12px] text-zinc-700"
               >
                 Cancel
               </button>
@@ -447,13 +447,13 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search work items or record refs…"
             aria-label="Search work items"
-            className="w-full sm:w-64 px-3 py-1.5 rounded border border-zinc-300 bg-white text-[14px] text-zinc-950"
+            className="w-full sm:w-64 px-3 py-1.5 border border-zinc-300 bg-white text-[14px] text-zinc-950"
           />
           <select
             aria-label="Filter by priority"
             value={priorityFilter}
             onChange={(e) => setPriorityFilter(e.target.value as 'all' | WorkPriority)}
-            className="px-2.5 py-1.5 rounded border border-zinc-300 bg-white text-zinc-900"
+            className="px-2.5 py-1.5 border border-zinc-300 bg-white text-zinc-900"
           >
             <option value="all">All priorities</option>
             <option value="critical">Critical</option>
@@ -464,7 +464,7 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
             aria-label="Filter by source"
             value={sourceFilter}
             onChange={(e) => setSourceFilter(e.target.value as 'all' | WorkSource)}
-            className="px-2.5 py-1.5 rounded border border-zinc-300 bg-white text-zinc-900"
+            className="px-2.5 py-1.5 border border-zinc-300 bg-white text-zinc-900"
           >
             <option value="all">All categories</option>
             {availableSources.map((s) => (
@@ -496,7 +496,7 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
               {(['open', 'in_progress', 'blocked'] as WorkStatus[]).map((colStatus) => {
                 const colRows = openFiltered.filter((w) => w.status === colStatus);
                 return (
-                  <div key={colStatus} className="border border-zinc-200 bg-zinc-50/50 rounded-md p-3 space-y-2.5">
+                  <div key={colStatus} className="border border-zinc-200 bg-zinc-50/50 p-3 space-y-2.5">
                     <div className="flex items-center justify-between border-b border-zinc-200 pb-2">
                       <span className="text-[12px] font-semibold uppercase tracking-[0.06em] text-zinc-700">
                         {statusLabels[colStatus]}
@@ -511,7 +511,7 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
                           key={w.id}
                           type="button"
                           onClick={() => onSelectItem(w.id)}
-                          className="w-full text-left border border-zinc-200 bg-white rounded-md p-3 hover:border-zinc-400 space-y-1.5"
+                          className="w-full text-left border border-zinc-200 bg-white p-3 hover:border-zinc-400 space-y-1.5"
                         >
                           <div className="flex items-center justify-between gap-2">
                             <span className="text-[11px] font-mono text-zinc-500 truncate">
@@ -543,14 +543,14 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
                     type="button"
                     onClick={() => onShiftMonth(-1)}
                     aria-label="Previous month"
-                    className="p-1.5 rounded border border-zinc-300 bg-white hover:bg-zinc-50"
+                    className="p-1.5 border border-zinc-300 bg-white hover:bg-zinc-50"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </button>
                   <button
                     type="button"
                     onClick={onResetMonth}
-                    className="px-2.5 py-1 rounded border border-zinc-300 bg-white text-[12px] text-zinc-800 hover:bg-zinc-50"
+                    className="px-2.5 py-1 border border-zinc-300 bg-white text-[12px] text-zinc-800 hover:bg-zinc-50"
                   >
                     Today
                   </button>
@@ -558,14 +558,14 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
                     type="button"
                     onClick={() => onShiftMonth(1)}
                     aria-label="Next month"
-                    className="p-1.5 rounded border border-zinc-300 bg-white hover:bg-zinc-50"
+                    className="p-1.5 border border-zinc-300 bg-white hover:bg-zinc-50"
                   >
                     <ChevronRight className="w-4 h-4" />
                   </button>
                 </div>
               }
             >
-              <div className="grid grid-cols-7 gap-px bg-zinc-200 border border-zinc-200 rounded overflow-hidden">
+              <div className="grid grid-cols-7 gap-px bg-zinc-200 border border-zinc-200 overflow-hidden">
                 {weekdayLabels.map((d) => (
                   <div
                     key={d}
@@ -587,8 +587,8 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
                     >
                       <div className="flex items-center justify-between mb-1">
                         <span
-                          className={`text-[11px] font-mono tabular-nums px-1 rounded ${
-                            isToday ? 'bg-[#C2410C] text-white font-semibold' : 'text-zinc-600'
+                          className={`text-[11px] font-mono tabular-nums px-1 ${
+                            isToday ? 'bg-[#FF6A00] text-white font-semibold' : 'text-zinc-600'
                           }`}
                         >
                           {date.slice(8)}
@@ -603,7 +603,7 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
                             key={entry.id}
                             type="button"
                             onClick={() => onSelectItem(entry.workItemId)}
-                            className={`w-full text-left px-1.5 py-0.5 rounded text-[11px] truncate border ${
+                            className={`w-full text-left px-1.5 py-0.5 text-[11px] truncate border ${
                               entry.resolved
                                 ? 'border-zinc-200 bg-zinc-50 text-zinc-400 line-through'
                                 : entry.priority === 'critical'
@@ -677,7 +677,7 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
                         <button
                           type="button"
                           onClick={() => onSelectItem(r.workItemId)}
-                          className="text-[12px] font-medium text-[#C2410C] hover:underline"
+                          className="text-[12px] font-medium text-[#FF6A00] hover:underline"
                         >
                           Inspect
                         </button>
@@ -721,7 +721,7 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
               <button
                 type="button"
                 onClick={() => onChangeTab('list')}
-                className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded border border-zinc-200 hover:bg-zinc-50 text-left"
+                className="w-full flex items-center gap-2 px-2.5 py-1.5 border border-zinc-200 hover:bg-zinc-50 text-left"
               >
                 <ListIcon className="w-3.5 h-3.5 text-zinc-500" />
                 Queue List ({openFiltered.length})
@@ -729,7 +729,7 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
               <button
                 type="button"
                 onClick={() => onChangeTab('board')}
-                className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded border border-zinc-200 hover:bg-zinc-50 text-left"
+                className="w-full flex items-center gap-2 px-2.5 py-1.5 border border-zinc-200 hover:bg-zinc-50 text-left"
               >
                 <Columns3 className="w-3.5 h-3.5 text-zinc-500" />
                 Status Board
@@ -737,7 +737,7 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
               <button
                 type="button"
                 onClick={() => onChangeTab('calendar')}
-                className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded border border-zinc-200 hover:bg-zinc-50 text-left"
+                className="w-full flex items-center gap-2 px-2.5 py-1.5 border border-zinc-200 hover:bg-zinc-50 text-left"
               >
                 <CalendarIcon className="w-3.5 h-3.5 text-zinc-500" />
                 Deadlines Calendar
@@ -766,7 +766,7 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
               <button
                 type="button"
                 onClick={() => onOpenOwningRecord(selectedItem)}
-                className="px-3.5 py-1.5 rounded bg-[#C2410C] text-white text-[12px] font-medium hover:bg-[#9A3412]"
+                className="px-3.5 py-1.5 bg-[#FF6A00] text-white text-[12px] font-medium hover:bg-[#E55F00]"
               >
                 {openLabel}
               </button>
@@ -778,7 +778,7 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
                       const res = onResolveManual(selectedItem.id, drawerNote);
                       setFeedback(res.ok ? 'Task resolved.' : res.error ?? 'Could not resolve');
                     }}
-                    className="px-3 py-1.5 rounded border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
+                    className="px-3 py-1.5 border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
                   >
                     Mark done
                   </button>
@@ -790,7 +790,7 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
                       const res = onReopenManual(selectedItem.id, drawerNote);
                       setFeedback(res.ok ? 'Task reopened.' : res.error ?? 'Could not reopen');
                     }}
-                    className="px-3 py-1.5 rounded border border-zinc-300 bg-white text-[12px] text-zinc-800"
+                    className="px-3 py-1.5 border border-zinc-300 bg-white text-[12px] text-zinc-800"
                   >
                     Reopen
                   </button>
@@ -802,7 +802,7 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
       >
         {selectedItem && (
           <div className="space-y-4 text-[14px]">
-            <div className="grid grid-cols-2 gap-3 text-[12px] border border-zinc-200 rounded-md p-3 bg-zinc-50/50">
+            <div className="grid grid-cols-2 gap-3 text-[12px] border border-zinc-200 p-3 bg-zinc-50/50">
               <div>
                 <span className="text-zinc-500 block">Status</span>
                 <InlineStatus label={statusLabels[selectedItem.status]} tone={STATUS_TONE[selectedItem.status]} />
@@ -842,7 +842,7 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
                     value={drawerNote}
                     onChange={(e) => setDrawerNote(e.target.value)}
                     placeholder="Optional audit note"
-                    className="w-full px-3 py-1.5 rounded border border-zinc-300 text-[14px]"
+                    className="w-full px-3 py-1.5 border border-zinc-300 text-[14px]"
                   />
                 </label>
                 <div className="flex flex-wrap gap-2">
@@ -851,7 +851,7 @@ export function WorkWorkspaceView(props: WorkWorkspaceViewProps) {
                       key={st}
                       type="button"
                       onClick={() => onSetStatus(selectedItem.id, st, drawerNote)}
-                      className="px-2.5 py-1 rounded border border-zinc-300 bg-white text-[12px] hover:bg-zinc-50"
+                      className="px-2.5 py-1 border border-zinc-300 bg-white text-[12px] hover:bg-zinc-50"
                     >
                       Set {statusLabels[st]}
                     </button>

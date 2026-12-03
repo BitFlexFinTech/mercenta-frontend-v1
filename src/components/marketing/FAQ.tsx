@@ -54,7 +54,7 @@ export function FAQ({ onNavigate, onOpenPortal }: { onNavigate: (p: PublicPage) 
         <section className="border-t border-hairline px-6 py-12">
           <div className="mx-auto max-w-3xl space-y-3">
             {PUBLIC_FAQ.map((item) => (
-              <details key={item.q} className="overflow-hidden rounded-ds-lg border border-hairline bg-surface-raised">
+              <details key={item.q} className="overflow-hidden border border-hairline bg-surface-raised">
                 <summary className="cursor-pointer px-6 py-4 font-display text-base font-semibold text-soft transition-colors hover:bg-tint">
                   {item.q}
                 </summary>
@@ -72,13 +72,13 @@ export function FAQ({ onNavigate, onOpenPortal }: { onNavigate: (p: PublicPage) 
             </p>
             <button
               onClick={() => onNavigate('explore-uk-market-fit')}
-              className="inline-flex items-center gap-2 rounded-ds-md bg-palette-indigo px-6 py-3 font-semibold text-on-palette transition-colors hover:opacity-90"
+              className="inline-flex items-center gap-2 bg-palette-indigo px-6 py-3 font-semibold text-on-palette transition-colors hover:opacity-90"
             >
               Explore UK Market Fit
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
             <p className="mt-6 text-sm" style={{ color: 'var(--mr-text-muted)' }}>
-              Something not covered here? Write to{' '}
+              Something not covered here? Write to{''}
               <a href={`mailto:${PUBLIC_CONTACT_EMAIL}`} className="text-accent underline underline-offset-2">
                 {PUBLIC_CONTACT_EMAIL}
               </a>

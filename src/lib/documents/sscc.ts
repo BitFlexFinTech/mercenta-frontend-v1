@@ -41,12 +41,12 @@
  */
 export const SSCC_GS1_PREFIX = {
   /** The declared prefix. All zeros = unmistakably unassigned. */
-  value: '0000000',
-  status: 'placeholder_unassigned' as const,
+  value:'0000000',
+  status:'placeholder_unassigned' as const,
   /** The word carried on every printed carton label. */
-  placeholderLabel: 'XX-PENDING-GS1-LICENCE',
+  placeholderLabel:'XX-PENDING-GS1-LICENCE',
   /** The GS1 extension digit (0 = a carton/unit load, the documented default). */
-  extensionDigit: '0',
+  extensionDigit:'0',
   note:
     'Mercenta holds no GS1 company prefix in this environment, so every SSCC is generated under an unassigned all-zero placeholder prefix and each label states it. Entering the licensed GS1 prefix replaces this value — no other code changes.',
 } as const;
@@ -62,7 +62,7 @@ export const SSCC_LENGTH = 18;
  * check digit is 10 minus that remainder (0 when the remainder is 0).
  */
 export function ssccCheckDigit(base17: string): number {
-  const digits = base17.replace(/\D/g, '');
+  const digits = base17.replace(/\D/g,'');
   if (digits.length !== SSCC_LENGTH - 1) {
     throw new Error(`An SSCC check digit needs ${SSCC_LENGTH - 1} base digits, received ${digits.length}.`);
   }
@@ -88,14 +88,14 @@ function serialReference(input: string): string {
     hash ^= input.charCodeAt(i);
     hash = Math.imul(hash, 0x01000193) >>> 0;
   }
-  return String(hash % 1_000_000_000).padStart(9, '0');
+  return String(hash % 1_000_000_000).padStart(9,'0');
 }
 
 /** Build a complete SSCC-18 from a 9-digit serial reference. */
 export function buildSscc18(serial: string): string {
-  const serial9 = serial.replace(/\D/g, '').padStart(9, '0').slice(-9);
-  const base = `${SSCC_GS1_PREFIX.extensionDigit}${SSCC_GS1_PREFIX.value}${serial9}`;
-  return `${base}${ssccCheckDigit(base)}`;
+  const serial9 = serial.replace(/\D/g,'').padStart(9,'0').slice(-9);
+  const base =`${SSCC_GS1_PREFIX.extensionDigit}${SSCC_GS1_PREFIX.value}${serial9}`;
+  return`${base}${ssccCheckDigit(base)}`;
 }
 
 /**
@@ -127,7 +127,7 @@ export function ssccForPallet(poNumber: string, palletIndex: number): string {
 
 /** Is this SSCC-18 structurally valid (18 digits + a correct check digit)? */
 export function isValidSscc18(value: string): boolean {
-  const digits = value.replace(/\D/g, '');
+  const digits = value.replace(/\D/g,'');
   if (digits.length !== SSCC_LENGTH || digits !== value) return false;
   return ssccCheckDigit(digits.slice(0, SSCC_LENGTH - 1)) === Number(digits[SSCC_LENGTH - 1]);
 }
@@ -138,4 +138,4 @@ export function usesPlaceholderPrefix(value: string): boolean {
 }
 
 /** The sentence every carton label carries, so the artefact states its own status. */
-export const SSCC_PLACEHOLDER_NOTICE = `Generated under the unassigned placeholder GS1 prefix ${SSCC_GS1_PREFIX.value} (${SSCC_GS1_PREFIX.placeholderLabel}) — not a licensed GS1 identifier. ${SSCC_GS1_PREFIX.note}`;
+export const SSCC_PLACEHOLDER_NOTICE =`Generated under the unassigned placeholder GS1 prefix ${SSCC_GS1_PREFIX.value} (${SSCC_GS1_PREFIX.placeholderLabel}) — not a licensed GS1 identifier. ${SSCC_GS1_PREFIX.note}`;

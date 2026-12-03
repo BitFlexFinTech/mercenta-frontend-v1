@@ -167,7 +167,7 @@ export function MarketingHubView({
           type="button"
           disabled={!canMutate || !r.canPrepare}
           onClick={() => onPrepareOutreach(r.prospectId)}
-          className="text-[12px] font-medium text-[#C2410C] hover:underline disabled:opacity-40"
+          className="text-[12px] font-medium text-[#FF6A00] hover:underline disabled:opacity-40"
         >
           {r.hasCurrentRevision ? 'New revision' : 'Prepare outreach'}
         </button>
@@ -187,8 +187,8 @@ export function MarketingHubView({
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Marketing & Lead Sourcing"
-        description="ICP targeting, prospect acquisition outreach preparation, discovery pipeline (mock), and CSV lead import."
+        title="Outreach & Lead Sourcing"
+        description="ICP targeting, prospect acquisition outreach preparation, discovery pipeline, and CSV lead import. Social media & email marketing live in Marketing Studio."
       />
 
       <NoticeBanner
@@ -211,7 +211,7 @@ export function MarketingHubView({
             value={icpDescription}
             onChange={(e) => onIcpDescriptionChange(e.target.value)}
             rows={2}
-            className="w-full rounded border border-zinc-300 bg-white px-3 py-2 text-zinc-900"
+            className="w-full border border-zinc-300 bg-white px-3 py-2 text-zinc-900"
           />
           <div className="flex flex-wrap gap-1.5">
             {allCategories.map((cat) => {
@@ -221,7 +221,7 @@ export function MarketingHubView({
                   key={cat}
                   type="button"
                   onClick={() => onToggleCategory(cat)}
-                  className={`px-2.5 py-1 rounded text-[12px] border ${
+                  className={`px-2.5 py-1 text-[12px] border ${
                     active
                       ? 'bg-zinc-950 text-white border-zinc-950'
                       : 'bg-white text-zinc-600 border-zinc-200 hover:border-zinc-300'
@@ -240,7 +240,7 @@ export function MarketingHubView({
                   key={r.value}
                   type="button"
                   onClick={() => onToggleRegion(r.value)}
-                  className={`px-2.5 py-1 rounded text-[12px] border ${
+                  className={`px-2.5 py-1 text-[12px] border ${
                     active
                       ? 'bg-emerald-800 text-white border-emerald-800'
                       : 'bg-white text-zinc-600 border-zinc-200'
@@ -279,7 +279,7 @@ export function MarketingHubView({
               type="button"
               disabled={discoveryRunning || !icpValid}
               onClick={() => void onRunDiscovery()}
-              className="px-3.5 py-1.5 rounded bg-zinc-950 text-white text-[12px] font-medium disabled:opacity-40"
+              className="px-3.5 py-1.5 bg-zinc-950 text-white text-[12px] font-medium disabled:opacity-40"
             >
               {discoveryRunning ? 'Scanning…' : 'Run discovery pipeline'}
             </button>
@@ -320,7 +320,7 @@ export function MarketingHubView({
               onChange={(e) => setCsvDraft(e.target.value)}
               rows={3}
               placeholder="Acme Organics,Jane Doe,jane@acme.com,Austin TX,us,Health & Personal Care"
-              className="w-full rounded border border-zinc-300 px-3 py-2 font-mono text-[12px]"
+              className="w-full border border-zinc-300 px-3 py-2 font-mono text-[12px]"
             />
             <div className="flex items-center justify-between gap-2">
               <button
@@ -331,7 +331,7 @@ export function MarketingHubView({
                   setCsvFeedback('CSV imported into acquisition pipeline.');
                   setCsvDraft('');
                 }}
-                className="px-3.5 py-1.5 rounded bg-[#C2410C] text-white text-[12px] font-medium disabled:opacity-40"
+                className="px-3.5 py-1.5 bg-[#FF6A00] text-white text-[12px] font-medium disabled:opacity-40"
               >
                 Import leads
               </button>
@@ -349,7 +349,7 @@ export function MarketingHubView({
             type="button"
             disabled={autoEnrollCount === 0 || !icpValid}
             onClick={onRunAutoEnroll}
-            className="px-3 py-1.5 rounded border border-zinc-300 bg-white text-[12px] font-medium disabled:opacity-40"
+            className="px-3 py-1.5 border border-zinc-300 bg-white text-[12px] font-medium disabled:opacity-40"
           >
             Auto-enroll qualified ({autoEnrollCount})
           </button>
@@ -384,7 +384,7 @@ export function MarketingHubView({
           {pipelineStages.map((stage) => {
             const stageLeads = pipelineLeads.filter((l) => l.outreachStatus === stage);
             return (
-              <div key={stage} className="border border-zinc-200 rounded p-2.5 bg-zinc-50/50">
+              <div key={stage} className="border border-zinc-200 p-2.5 bg-zinc-50/50">
                 <div className="flex justify-between text-[11px] font-medium uppercase tracking-[0.06em] text-zinc-500 mb-2">
                   <span>{stage}</span>
                   <span className="font-mono">{stageLeads.length}</span>
@@ -394,7 +394,7 @@ export function MarketingHubView({
                     <span className="text-[11px] text-zinc-400">Empty</span>
                   ) : (
                     stageLeads.map((l) => (
-                      <div key={l.id} className="bg-white border border-zinc-200 rounded px-2 py-1 text-[12px]">
+                      <div key={l.id} className="bg-white border border-zinc-200 px-2 py-1 text-[12px]">
                         <div className="font-medium text-zinc-900 truncate">{l.company}</div>
                         <div className="font-mono text-[11px] text-zinc-500">fit {l.fitScore}</div>
                       </div>

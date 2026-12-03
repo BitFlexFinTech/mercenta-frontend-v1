@@ -150,7 +150,7 @@ export function BrandComplianceView({
             <button
               type="button"
               onClick={() => onReplaceDoc(r.type)}
-              className="px-2.5 py-1 rounded border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
+              className="px-2.5 py-1 border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50"
             >
               Replace
             </button>
@@ -160,7 +160,7 @@ export function BrandComplianceView({
               type="button"
               disabled={busyType === r.type}
               onClick={() => onUploadDoc(r.type)}
-              className="px-2.5 py-1 rounded bg-[#C2410C] text-white text-[12px] font-medium hover:bg-[#9A3412] disabled:opacity-40"
+              className="px-2.5 py-1 rounded-lg bg-[#FF6A00] text-white text-[12px] font-medium hover:bg-[#E55F00] disabled:opacity-40"
             >
               {busyType === r.type ? 'Uploading…' : 'Upload'}
             </button>
@@ -219,10 +219,10 @@ export function BrandComplianceView({
         ) : (
           <div className="space-y-4">
             {customsGroups.map(({ po, brandName, docs }) => (
-              <div key={po.id} className="rounded border border-zinc-200 p-4 space-y-3">
+              <div key={po.id} className="border border-zinc-200 rounded-xl p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="text-[13px]">
-                    <span className="font-mono font-semibold text-zinc-950">{po.poNumber}</span>
+                    <span className="font-sans tabular-nums font-semibold text-zinc-950">{po.poNumber}</span>
                     <span className="ml-2 text-zinc-600">{brandName}</span>
                   </div>
                   <InlineStatus label={po.status.replace(/_/g, ' ')} tone="info" />
@@ -235,14 +235,14 @@ export function BrandComplianceView({
                         key={doc.type}
                         type="button"
                         onClick={() => onOpenPreview(po.id, doc)}
-                        className={`text-left rounded border p-3 transition-colors ${
+                        className={`text-left border rounded-lg p-3 transition-colors ${
                           confirmed
                             ? 'border-emerald-300 bg-emerald-50/40'
                             : 'border-zinc-200 bg-white hover:border-zinc-400'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <FileCheck2 className="w-4 h-4 text-[#C2410C]" aria-hidden="true" />
+                          <FileCheck2 className="w-4 h-4 text-[#FF6A00]" aria-hidden="true" />
                           {confirmed && (
                             <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-800">
                               <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -251,14 +251,14 @@ export function BrandComplianceView({
                           )}
                         </div>
                         <div className="mt-2 text-[13px] font-medium text-zinc-950">{doc.title}</div>
-                        <ul className="mt-1 space-y-0.5 text-[11px] font-mono text-zinc-500">
+                        <ul className="mt-1 space-y-0.5 text-[11px] font-sans tabular-nums text-zinc-500">
                           {doc.preFilled.slice(0, 2).map((f) => (
                             <li key={f.label} className="truncate">
                               {f.label}: {f.value}
                             </li>
                           ))}
                         </ul>
-                        <div className="mt-2 text-[11px] font-medium text-[#C2410C]">
+                        <div className="mt-2 text-[11px] font-medium text-[#FF6A00]">
                           {confirmed ? 'Review document' : 'Review & confirm'}
                         </div>
                       </button>
@@ -282,7 +282,7 @@ export function BrandComplianceView({
               <button
                 type="button"
                 onClick={onClosePreview}
-                className="px-3 py-1.5 rounded border border-zinc-300 bg-white text-[12px] text-zinc-700"
+                className="px-3 py-1.5 border border-zinc-300 bg-white text-[12px] text-zinc-700"
               >
                 Close
               </button>
@@ -292,7 +292,7 @@ export function BrandComplianceView({
                 <button
                   type="button"
                   onClick={onConfirmPreview}
-                  className="px-3.5 py-1.5 rounded bg-[#C2410C] text-white text-[12px] font-medium hover:bg-[#9A3412]"
+                  className="px-3.5 py-1.5 bg-[#FF6A00] text-white text-[12px] font-medium hover:bg-[#E55F00]"
                 >
                   Confirm Pre-Filled Values
                 </button>
@@ -305,7 +305,7 @@ export function BrandComplianceView({
           <iframe
             title={previewDoc.doc.title}
             srcDoc={previewDoc.doc.html}
-            className="w-full h-[65vh] border border-zinc-200 rounded bg-white"
+            className="w-full h-[65vh] border border-zinc-200 bg-white"
           />
         )}
       </SlideOverDrawer>

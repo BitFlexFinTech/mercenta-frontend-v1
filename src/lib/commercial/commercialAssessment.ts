@@ -10,8 +10,8 @@
  * (`upsertCommercialReadinessRecord`), which is why this module can be used by
  * the store's own boot without a circular dependency.
  */
-import { evaluateCommercialViability, type CommercialViabilityEvaluation, type CommercialViabilityInput } from './commercialGate';
-import { recordRoutingDecision, type RouteRecordResult } from '@/data/routingStore';
+import { evaluateCommercialViability, type CommercialViabilityEvaluation, type CommercialViabilityInput } from'./commercialGate';
+import { recordRoutingDecision, type RouteRecordResult } from'@/data/routingStore';
 
 export interface CommercialAssessment {
   evaluation: CommercialViabilityEvaluation;

@@ -33,13 +33,13 @@
  * `scripts/validate-amazon-attribution.mjs` fails if a surface presents any of
  * them as the retail channel's, or if the un-attributed wording comes back.
  */
-import type { DeductionType } from '@/types';
+import type { DeductionType } from'@/types';
 
 /** Where a declared operational value comes from. Never 'channel' until sourced. */
 export type AttributionSource =
-  | 'mercenta_working_taxonomy'
-  | 'mercenta_service_standard'
-  | 'mercenta_operational_target';
+  |'mercenta_working_taxonomy'
+  |'mercenta_service_standard'
+  |'mercenta_operational_target';
 
 /**
  * `AV-019` — Mercenta's WORKING taxonomy for grouping deductions.
@@ -48,35 +48,35 @@ export type AttributionSource =
  * chargeback code list, and no surface may imply that it is.
  */
 export const DEDUCTION_TAXONOMY = {
-  source: 'mercenta_working_taxonomy' as AttributionSource,
+  source:'mercenta_working_taxonomy' as AttributionSource,
   /** `false` = no retail-channel source reached publishes these categories. */
   verifiedAgainstChannel: false,
   /** The heading shown above the category chips. */
-  heading: 'Deduction Categories',
+  heading:'Deduction Categories',
   /** Rendered beside the categories so they can never be mistaken for channel codes. */
   attributionNote:
-    'Mercenta working taxonomy — these categories are Mercenta’s own grouping of the ' +
-    'deductions on your account, NOT the retail channel’s published chargeback codes. Real ' +
-    'codes will be sourced from the channel’s own reporting before any code is presented as ' +
+    'Mercenta working taxonomy — these categories are Mercenta’s own grouping of the' +
+    'deductions on your account, NOT the retail channel’s published chargeback codes. Real' +
+    'codes will be sourced from the channel’s own reporting before any code is presented as' +
     'the channel’s.',
 } as const;
 
 /** The nine canonical categories, labelled once (never inline in a component). */
 export const DEDUCTION_TYPE_LABELS: Record<DeductionType, string> = {
-  late_shipment: 'Late shipment',
-  shortage_claim: 'Shortage claim',
-  mislabeled_carton: 'Mislabeled carton',
-  non_compliance_fine: 'Non-compliance fine',
-  co_op: 'Co-op',
-  return_charge: 'Return charge',
-  unfilled_by_cancel_date: 'Unfilled by cancel date',
-  po_on_time_accuracy: 'PO on-time accuracy',
-  other: 'Other',
+  late_shipment:'Late shipment',
+  shortage_claim:'Shortage claim',
+  mislabeled_carton:'Mislabeled carton',
+  non_compliance_fine:'Non-compliance fine',
+  co_op:'Co-op',
+  return_charge:'Return charge',
+  unfilled_by_cancel_date:'Unfilled by cancel date',
+  po_on_time_accuracy:'PO on-time accuracy',
+  other:'Other',
 };
 
 /** The label for a category, falling back to the raw value (never a blank chip). */
 export function deductionTypeLabel(type: DeductionType | string): string {
-  return DEDUCTION_TYPE_LABELS[type as DeductionType] ?? String(type).replace(/_/g, ' ');
+  return DEDUCTION_TYPE_LABELS[type as DeductionType] ?? String(type).replace(/_/g,'');
 }
 
 /**
@@ -88,18 +88,18 @@ export function deductionTypeLabel(type: DeductionType | string): string {
  */
 export const DEDUCTION_DISPUTE_WINDOW = {
   days: 14,
-  source: 'mercenta_service_standard' as AttributionSource,
+  source:'mercenta_service_standard' as AttributionSource,
   /** `false` = no retail-channel source reached states a dispute window. */
   verifiedAgainstChannel: false,
   /** Rendered wherever the window is shown to a brand. */
   attributionNote:
-    'Mercenta’s own service standard — raise a dispute within 14 days of the deduction date so ' +
-    'there is time to assemble evidence and put the case to the retail channel. This is NOT a ' +
-    'published channel deadline. If the channel publishes a window, it will be confirmed from ' +
+    'Mercenta’s own service standard — raise a dispute within 14 days of the deduction date so' +
+    'there is time to assemble evidence and put the case to the retail channel. This is NOT a' +
+    'published channel deadline. If the channel publishes a window, it will be confirmed from' +
     'its own reporting and stated here before anyone relies on it.',
   /** The refusal shown when a dispute is attempted after the window. */
   expiredRefusal:
-    'This dispute is past Mercenta’s own 14-day service standard. It can still be recorded, ' +
+    'This dispute is past Mercenta’s own 14-day service standard. It can still be recorded,' +
     'but the outcome will depend on the retail channel accepting a late case.',
 } as const;
 
@@ -111,17 +111,17 @@ export const DEDUCTION_DISPUTE_WINDOW = {
  */
 export const BACKORDER_RESTOCK_TARGET = {
   days: 30,
-  source: 'mercenta_operational_target' as AttributionSource,
+  source:'mercenta_operational_target' as AttributionSource,
   /** `false` = no retail-channel source states a restock/visibility deadline. */
   verifiedAgainstChannel: false,
   /** The heading shown above the countdown. */
-  heading: 'Mercenta restock reminder',
+  heading:'Mercenta restock reminder',
   /** Rendered with the countdown, so the number is never read as a channel rule. */
   attributionNote:
-    'Mercenta’s own replenishment target — a backordered line is chased for 30 days from its ' +
-    'scheduled ship date. It is NOT a channel rule and makes no claim about channel visibility, ' +
+    'Mercenta’s own replenishment target — a backordered line is chased for 30 days from its' +
+    'scheduled ship date. It is NOT a channel rule and makes no claim about channel visibility,' +
     'because no channel source states such a deadline.',
   /** Shown when the target date has passed (no channel consequence is asserted). */
-  overdueLabel: 'Restock target passed — Mercenta will chase this line',
+  overdueLabel:'Restock target passed — Mercenta will chase this line',
 } as const;
 

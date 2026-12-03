@@ -54,12 +54,12 @@ export function ComplianceApprovals() {
   const [previewId, setPreviewId] = useState<string | null>(null);
   /* §UI/UX Wave 2 completion — queue density (REAL: changes rendered row
      padding), the review-state filter, and the record-preview drawer. */
-  const [density, setDensity] = useState<'compact' | 'comfortable'>('compact');
-  const [reviewFilter, setReviewFilter] = useState<'all' | 'awaiting' | 'approved' | 'attention'>('all');
+  const [density, setDensity] = useState<'compact' |'comfortable'>('compact');
+  const [reviewFilter, setReviewFilter] = useState<'all' |'awaiting' |'approved' |'attention'>('all');
   const [drawerId, setDrawerId] = useState<string | null>(null);
   /** §M2 — the honest outcome of the last verification action (refusal text included). */
   const [note, setNote] = useState<string | null>(null);
-  const reviewer = 'Tadii';
+  const reviewer ='Tadii';
   const preview = docs.find(function(d) { return d.id === previewId; }) ?? null;
   const drawerDoc = docs.find(function(d) { return d.id === drawerId; }) ?? null;
 
@@ -77,7 +77,7 @@ export function ComplianceApprovals() {
   }, [deepLinkDoc, docs]);
 
   /* §UI/UX Wave 2 completion — the review-state filter is a REAL filter over the
-     canonical document status vocabulary (no curated subset: `rows={docs}`). */
+     canonical document status vocabulary (no curated subset:`rows={docs}`). */
   const matchesReviewFilter = (d: ComplianceDocument) =>
     reviewFilter === 'all'
       ? true
@@ -101,7 +101,7 @@ export function ComplianceApprovals() {
     const brand = brandsList.find(function(b) { return b.id === doc.brandId; });
     const prods = productsList.filter(function(p) { return p.brandId === doc.brandId; });
     if (!brand || prods.length === 0) return null;
-    const po = { id: 'preview-'.concat(doc.id), brandId: brand.id, poNumber: 'PREVIEW-'.concat(doc.brandId.slice(6,10).toUpperCase()), status: 'accepted' as const, poValue: 0, commissionRate: 0, commissionAmount: 0, orderDate: '', lineItems: prods.map(function(p) { return ({ sku: p.sku, productName: p.name, quantity: 1, unitPrice: p.exWorksPrice, commodityCode: p.commodityCode }); }) };
+    const po = { id: 'preview-'.concat(doc.id), brandId: brand.id, poNumber: 'PREVIEW-'.concat(doc.brandId.slice(6,10).toUpperCase()), status: 'accepted' as const, poValue: 0, commissionRate: 0, commissionAmount: 0, orderDate:'', lineItems: prods.map(function(p) { return ({ sku: p.sku, productName: p.name, quantity: 1, unitPrice: p.exWorksPrice, commodityCode: p.commodityCode }); }) };
     return generateUkcaDeclaration({ po: po, brandName: brand.profile.businessName, products: prods });
   })(preview) : null;
 
@@ -120,15 +120,15 @@ export function ComplianceApprovals() {
     );
     setNote(
       result.ok
-        ? `Automated verification → ${result.value.status} via ${result.value.providerId} (${result.value.providerMode})${
-            result.value.failureReason ? `: ${result.value.failureReason}` : ''
+        ?`Automated verification → ${result.value.status} via ${result.value.providerId} (${result.value.providerMode})${
+            result.value.failureReason ?`: ${result.value.failureReason}`:''
           }`
         : result.error
     );
     refresh();
   }
 
-  async function manual(id: string, decision: 'approve' | 'reject') {
+  async function manual(id: string, decision: 'approve' |'reject') {
     const result = await recordManualDocumentVerification(
       id,
       { staffId: reviewer, canMutate: true },
@@ -139,8 +139,8 @@ export function ComplianceApprovals() {
     );
     setNote(
       result.ok
-        ? `Manual verification → ${result.value.status} recorded by ${result.value.verifierIdentity}${
-            result.value.failureReason ? `: ${result.value.failureReason}` : ''
+        ?`Manual verification → ${result.value.status} recorded by ${result.value.verifierIdentity}${
+            result.value.failureReason ?`: ${result.value.failureReason}`:''
           }`
         : result.error
     );
@@ -180,7 +180,7 @@ export function ComplianceApprovals() {
             <SegmentedControl
               ariaLabel="Filter by review state"
               active={reviewFilter}
-              onSelect={function(id) { setReviewFilter(id as 'all' | 'awaiting' | 'approved' | 'attention'); }}
+              onSelect={function(id) { setReviewFilter(id as'all' |'awaiting' |'approved' |'attention'); }}
               items={[
                 { id: 'all', label: 'All', count: docMetrics.total },
                 { id: 'awaiting', label: 'Awaiting review', count: docMetrics.awaiting },
@@ -195,7 +195,7 @@ export function ComplianceApprovals() {
               <SegmentedControl
                 ariaLabel="Row density"
                 active={density}
-                onSelect={function(id) { setDensity(id as 'compact' | 'comfortable'); }}
+                onSelect={function(id) { setDensity(id as'compact' |'comfortable'); }}
                 items={[
                   { id: 'compact', label: 'Compact' },
                   { id: 'comfortable', label: 'Comfortable' },
@@ -215,7 +215,7 @@ export function ComplianceApprovals() {
             id: 'docs-total',
             label: 'Documents',
             value: String(docMetrics.total),
-            context: `${docMetrics.brands} brands`,
+            context:`${docMetrics.brands} brands`,
             onOpen: function() { setReviewFilter('all'); },
           },
           {
@@ -259,7 +259,7 @@ export function ComplianceApprovals() {
       >
       {/* §Phase D — honest empty state: never a blank screen. */}
       {/* §Wave 3 Part 5 — and never a FALSE empty state: while the document,
-          brand or product query is still resolving, the queue states "No
+          brand or product query is still resolving, the queue states"No
           compliance documents on file" about a brand that may simply not have
           loaded yet (measured in a real browser). */}
       {compliancePending && (
@@ -283,14 +283,14 @@ export function ComplianceApprovals() {
         const pending = brandDocs.filter(function(d) { return d.status === 'under_review' || d.status === 'uploaded'; }).length;
         const approved = brandDocs.filter(function(d) { return d.status === 'approved'; }).length;
         const isExpanded = expandedBrandId === brandId;
-        return (<div key={brandId} data-testid="compliance-brand-card" className={cn('bg-surface-raised border border-hairline rounded-ds-lg overflow-hidden', isExpanded ? 'ring-1 ring-accent-500/30' : 'hover:border-hairline-strong')}>
+        return (<div key={brandId} data-testid="compliance-brand-card" className={cn('bg-surface-raised border border-hairline overflow-hidden', isExpanded ? 'ring-1 ring-accent-500/30' : 'hover:border-hairline-strong')}>
           <button onClick={function() { setExpandedBrandId(isExpanded ? null : brandId); }} className="w-full text-left p-4 flex items-center justify-between">
             <div className="flex items-center gap-2.5"><Shield className="w-4 h-4 text-accent-400 flex-shrink-0" /><div><div className="text-sm font-medium text-strong">{brandName}</div><div className="text-ds-micro text-muted mt-0.5">{total} docs · {pending} pending · {approved} approved</div></div></div>
             <div className="flex items-center gap-2">{pending > 0 && <Badge className="text-ds-micro bg-state-warning/10 text-state-warning">{pending}</Badge>}{isExpanded ? <ChevronDown className="w-3.5 h-3.5 text-muted" /> : <ChevronRight className="w-3.5 h-3.5 text-muted" />}</div>
           </button>
           {isExpanded && (<div className="border-t border-hairline divide-y divide-hairline-06">{brandDocs.map(function(d) { return (<div key={d.id} data-density={density} className={cn('flex items-center justify-between px-4', density === 'compact' ? 'py-2' : 'py-2.5')}>
             <div className="flex items-center gap-2 min-w-0">
-              <span className="text-xs text-strong capitalize truncate">{d.type.replace(/_/g, ' ')}</span>
+              <span className="text-xs text-strong capitalize truncate">{d.type.replace(/_/g,'')}</span>
               <span className="text-ds-micro text-faint">v{d.version ?? 1}</span>
               <StatusBadge className="text-ds-micro" dataStatus={complianceDocStatusPresentation(d.status).dataStatus} tone={complianceDocStatusPresentation(d.status).tone}>{complianceDocStatusPresentation(d.status).label}</StatusBadge>
               {d.verificationStatus && (
@@ -307,11 +307,11 @@ export function ComplianceApprovals() {
       {/* ── QUEUE → PREVIEW → FULL DOCUMENT ────────────────────────────────
           The drawer previews the REAL document record; the existing full
           document preview (generated artefact iframe + review actions) is still
-          reached through the row's "View" control. No workflow was replaced. */}
+          reached through the row's"View" control. No workflow was replaced. */}
       <RecordDrawer
         open={drawerDoc !== null}
         onClose={function() { setDrawerId(null); }}
-        title={drawerDoc ? drawerDoc.type.replace(/_/g, ' ') : ''}
+        title={drawerDoc ? drawerDoc.type.replace(/_/g,'') :''}
         subtitle={drawerDoc ? (brandsList.find(function(b) { return b.id === drawerDoc.brandId; })?.profile.businessName ?? drawerDoc.brandId) : undefined}
         testId="doc-record-drawer"
         footer={
@@ -349,7 +349,7 @@ export function ComplianceApprovals() {
         return (<div className="fixed inset-0 z-[60] bg-surface-hover backdrop-blur-sm flex items-center justify-center p-4">
           <Card className="w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col bg-surface-raised border-hairline">
             <div className="flex items-center justify-between px-5 py-4 border-b border-hairline">
-              <span className="text-sm font-semibold text-strong capitalize">{preview.type.replace(/_/g, ' ')} — {docBrand?.profile.businessName}</span>
+              <span className="text-sm font-semibold text-strong capitalize">{preview.type.replace(/_/g,'')} — {docBrand?.profile.businessName}</span>
               <button onClick={function() { setPreviewId(null); }} className="text-muted hover:text-strong">✕</button>
             </div>
             <iframe title="doc-preview" srcDoc={bundle?.html ?? '<p>No preview.</p>'} className="w-full h-[60vh] bg-tint" />
@@ -401,10 +401,10 @@ function ComplianceDocPreviewBody({
       <RecordFieldList
         fields={[
           { label: 'Brand', value: brandName },
-          { label: 'Document type', value: doc.type.replace(/_/g, ' ') },
+          { label: 'Document type', value: doc.type.replace(/_/g,'') },
           { label: 'Version', value: String(doc.version ?? 1) },
           { label: 'Verification method', value: doc.verificationStatus ? 'Recorded' : 'Not yet verified' },
-          { label: 'Supersedes', value: doc.supersedesDocumentId ? `v${(doc.version ?? 2) - 1}` : '—' },
+          { label: 'Supersedes', value: doc.supersedesDocumentId ?`v${(doc.version ?? 2) - 1}`: '—' },
           { label: 'Expiry', value: doc.expiryDate ?? '—' },
           { label: 'Products in scope', value: String(products.length) },
           { label: 'Issuing body', value: doc.issuer ?? '—' },

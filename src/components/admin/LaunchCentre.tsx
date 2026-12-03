@@ -119,19 +119,19 @@ export function LaunchCentre() {
           </Button>
         </div>
         <div className="grid gap-2 sm:grid-cols-4 mt-4 text-ds-label">
-          <div className="rounded-ds-md border border-hairline bg-surface-raised px-2.5 py-2">
+          <div className="border border-hairline bg-surface-raised px-2.5 py-2">
             <p className="text-ds-micro text-muted">Platforms</p>
             <p className="text-sm font-bold text-strong">{summary.total}</p>
           </div>
-          <div className="rounded-ds-md border border-hairline bg-surface-raised px-2.5 py-2">
+          <div className="border border-hairline bg-surface-raised px-2.5 py-2">
             <p className="text-ds-micro text-muted">Accounts created</p>
             <p className="text-sm font-bold text-strong">{summary.accountsCreated}</p>
           </div>
-          <div className="rounded-ds-md border border-hairline bg-surface-raised px-2.5 py-2">
+          <div className="border border-hairline bg-surface-raised px-2.5 py-2">
             <p className="text-ds-micro text-muted">Profiles prepared</p>
             <p className="text-sm font-bold text-strong">{summary.prepared}</p>
           </div>
-          <div className="rounded-ds-md border border-hairline bg-surface-raised px-2.5 py-2">
+          <div className="border border-hairline bg-surface-raised px-2.5 py-2">
             <p className="text-ds-micro text-muted">Submitted</p>
             <p className="text-sm font-bold text-strong">{summary.submitted}</p>
           </div>
@@ -150,14 +150,14 @@ export function LaunchCentre() {
             />
             <label className="text-ds-micro text-muted">Short description</label>
             <textarea
-              className="w-full bg-surface-raised border border-hairline rounded-ds-md px-2 py-1.5 text-ds-label text-strong"
+              className="w-full bg-surface-raised border border-hairline px-2 py-1.5 text-ds-label text-strong"
               rows={2}
               value={profile.shortDescription}
               onChange={(e) => setProfile({ ...profile, shortDescription: e.target.value })}
             />
             <label className="text-ds-micro text-muted">Long description</label>
             <textarea
-              className="w-full bg-surface-raised border border-hairline rounded-ds-md px-2 py-1.5 text-ds-label text-strong"
+              className="w-full bg-surface-raised border border-hairline px-2 py-1.5 text-ds-label text-strong"
               rows={5}
               value={profile.longDescription}
               onChange={(e) => setProfile({ ...profile, longDescription: e.target.value })}
@@ -168,7 +168,7 @@ export function LaunchCentre() {
               onChange={(e) =>
                 setProfile({
                   ...profile,
-                  categories: e.target.value.split(',').map((c) => c.trim()),
+                  categories: e.target.value.split(', ').map((c) => c.trim()),
                 })
               }
             />
@@ -248,11 +248,11 @@ export function LaunchCentre() {
                           void copy(`${p.name} package`, buildSubmissionPackage(p, profile));
                         }}
                       >
-                        {copied === `${p.name} package` ? (
+                        {copied ===`${p.name} package`? (
                           <Check className="w-3 h-3" />
                         ) : (
                           <Copy className="w-3 h-3" />
-                        )}{' '}
+                        )}{''}
                         Copy
                       </Button>
                       <a
@@ -287,7 +287,7 @@ export function LaunchCentre() {
           <h3 className="text-xs font-semibold text-strong">
             {selected.name}
             <span className="ml-2 text-ds-micro font-normal text-muted">
-              {CHANNEL_LABEL[selected.submissionChannel]} · requirements{' '}
+              {CHANNEL_LABEL[selected.submissionChannel]} · requirements{''}
               {selected.requirementsVerified ? 'verified' : 'NOT yet verified'}
             </span>
           </h3>
@@ -298,7 +298,7 @@ export function LaunchCentre() {
               <p key={item.label} className="text-ds-micro text-muted">
                 <span className={item.done ? 'text-state-success' : 'text-state-warning'}>
                   {item.done ? '✓' : '○'}
-                </span>{' '}
+                </span>{''}
                 {item.label}
                 {item.verifyOnPlatform && (
                   <span className="text-faint"> — must be read on the platform itself</span>
@@ -327,7 +327,7 @@ export function LaunchCentre() {
           </div>
 
           <p className="text-ds-micro text-muted mt-2">Submission package (copyable)</p>
-          <pre className="mt-1 whitespace-pre-wrap bg-surface border border-hairline rounded-ds-md p-2 text-ds-micro text-strong max-h-64 overflow-y-auto">
+          <pre className="mt-1 whitespace-pre-wrap bg-surface border border-hairline p-2 text-ds-micro text-strong max-h-64 overflow-y-auto">
             {buildSubmissionPackage(selected, profile)}
           </pre>
         </Card>

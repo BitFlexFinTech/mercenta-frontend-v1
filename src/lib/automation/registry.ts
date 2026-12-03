@@ -37,7 +37,7 @@
  *   automation degrades to a truthful `degraded` outcome when no AI provider is
  *   available and never blocks a deterministic automation.
  */
-import type { WorkItem, WorkScope } from '@/lib/work/types';
+import type { WorkItem, WorkScope } from'@/lib/work/types';
 import {
   DEDUCTION_DISPUTE_WINDOW_DAYS,
   EXPIRY_HORIZON_DAYS,
@@ -47,20 +47,20 @@ import {
   demoToday,
   getWorkItems,
   overdueWorkItems,
-} from '@/lib/work/workStore';
-import { invoiceIsOverdue } from '@/lib/commerce/invoiceTerms';
-import { runReminderSweep } from '@/lib/work/reminderRunner';
+} from'@/lib/work/workStore';
+import { invoiceIsOverdue } from'@/lib/commerce/invoiceTerms';
+import { runReminderSweep } from'@/lib/work/reminderRunner';
 import {
   PO_ACK_NOTIFICATION_AUTOMATION_ID,
   resetPoAckNotificationStore,
   runPoAckNotificationFanout,
-} from '@/lib/commerce/poAcknowledgementNotifications';
-import { allCommercialReadinessRecords } from '@/data/commercialReadinessStore';
-import { commercialViabilityInputFromRecord } from '@/lib/commercial/commercialReadinessRecorder';
-import { evaluateCommercialViability } from '@/lib/commercial/commercialGate';
-import { COMMERCIAL_WORK_BY_ROUTE } from '@/config/commercialReadiness';
-import { getWorkItem, workItemId } from '@/lib/work/workStore';
-import { AUTO_APPROVE_THRESHOLD_GBP, shouldAutoApproveCommission } from './autoApprove';
+} from'@/lib/commerce/poAcknowledgementNotifications';
+import { allCommercialReadinessRecords } from'@/data/commercialReadinessStore';
+import { commercialViabilityInputFromRecord } from'@/lib/commercial/commercialReadinessRecorder';
+import { evaluateCommercialViability } from'@/lib/commercial/commercialGate';
+import { COMMERCIAL_WORK_BY_ROUTE } from'@/config/commercialReadiness';
+import { getWorkItem, workItemId } from'@/lib/work/workStore';
+import { AUTO_APPROVE_THRESHOLD_GBP, shouldAutoApproveCommission } from'./autoApprove';
 import {
   demoAuditLog,
   demoCommerceInvoices,
@@ -69,20 +69,20 @@ import {
   demoPurchaseOrders,
   getCommercePaymentsForInvoice,
   getAllCommercePayments,
-} from '@/data/demoStore';
-import { ensureProspectStore, getProspects } from '@/data/prospectStore';
-import { emitEvent } from '@/lib/events/eventFeed';
-import { defaultIntegrationMode } from '@/integrations/registry';
-import { isProviderSimulationSafe, type ProviderResolutionMode } from '@/integrations/types';
-import { notifyCanonicalStoreChange } from '@/lib/domain/canonicalSignal';
+} from'@/data/demoStore';
+import { ensureProspectStore, getProspects } from'@/data/prospectStore';
+import { emitEvent } from'@/lib/events/eventFeed';
+import { defaultIntegrationMode } from'@/integrations/registry';
+import { isProviderSimulationSafe, type ProviderResolutionMode } from'@/integrations/types';
+import { notifyCanonicalStoreChange } from'@/lib/domain/canonicalSignal';
 
 /* ── Declared catalogue ────────────────────────────────────────────────────── */
 
-export type AutomationDomain = 'operations' | 'finance' | 'compliance' | 'acquisition' | 'intelligence';
+export type AutomationDomain ='operations' |'finance' |'compliance' |'acquisition' |'intelligence';
 
 export type AutomationId =
-  | 'work_projection'
-  | 'reminder_sweep'
+  |'work_projection'
+  |'reminder_sweep'
   /**
    * §P13 / S5 — THE ACKNOWLEDGEMENT NOTIFICATION FAN-OUT. The declared
    * notification schedule (12/6/2h remaining) actually reaches the brand on every
@@ -92,16 +92,16 @@ export type AutomationId =
    * the implementation can never disagree about what is being run.
    */
   | typeof PO_ACK_NOTIFICATION_AUTOMATION_ID
-  | 'overdue_escalation'
-  | 'compliance_gate_monitor'
-  | 'finance_overdue_monitor'
-  | 'acquisition_followup_monitor'
-  | 'commission_review'
+  |'overdue_escalation'
+  |'compliance_gate_monitor'
+  |'finance_overdue_monitor'
+  |'acquisition_followup_monitor'
+  |'commission_review'
   // §Phase 2 — the commercial readiness monitor: consistency-checks every stored
   // commercial route against the deterministic gate, escalates the items that
   // genuinely need a human, and never mutates a commercial decision itself.
-  | 'commercial_readiness_monitor'
-  | 'founder_brief';
+  |'commercial_readiness_monitor'
+  |'founder_brief';
 
 export interface AutomationDefinition {
   id: AutomationId;
@@ -145,186 +145,186 @@ export const AUTOMATION_ORDER: readonly AutomationId[] = [
 
 export const AUTOMATION_REGISTRY: Record<AutomationId, AutomationDefinition> = {
   work_projection: {
-    id: 'work_projection',
-    name: 'Work projection',
+    id:'work_projection',
+    name:'Work projection',
     description:
       'Projects every open unit of work out of the canonical records (PO acknowledgement windows, compliance gates, invoice terms, deduction windows, carrier exceptions, returns, outreach follow-ups, onboarding steps, contract renewals) with deterministic ids and declared deadlines.',
-    domain: 'operations',
-    cadence: 'every invocation / on canonical state change',
+    domain:'operations',
+    cadence:'every invocation / on canonical state change',
     cadenceDays: 1,
-    entryPoint: "runAutomation('work_projection')",
-    scope: 'admin',
+    entryPoint:"runAutomation('work_projection')",
+    scope:'admin',
     deterministic: true,
     requiresAi: false,
     externalProviders: [],
-    idempotencyKey: '<automationId>|<demoDate>|<work-set fingerprint>',
+    idempotencyKey:'<automationId>|<demoDate>|<work-set fingerprint>',
     approvalRequired: false,
     tenantScoped: true,
-    costNote: 'Pure in-process projection over stores already loaded — $0, no provider, no scheduler.',
+    costNote:'Pure in-process projection over stores already loaded — $0, no provider, no scheduler.',
   },
   reminder_sweep: {
-    id: 'reminder_sweep',
-    name: 'Proactive reminder sweep',
+    id:'reminder_sweep',
+    name:'Proactive reminder sweep',
     description:
       'Escalates a work item past a declared deadline boundary (overdue / due today / due soon) into a reminder, emits the canonical reminder event and stops reminding the moment the underlying item is resolved.',
-    domain: 'operations',
-    cadence: 'daily (morning) + on demand',
+    domain:'operations',
+    cadence:'daily (morning) + on demand',
     cadenceDays: 1,
-    entryPoint: "runAutomation('reminder_sweep')",
-    scope: 'admin',
+    entryPoint:"runAutomation('reminder_sweep')",
+    scope:'admin',
     deterministic: true,
     requiresAi: false,
     externalProviders: [],
-    idempotencyKey: '<automationId>|<demoDate>|<deadline fingerprint>',
+    idempotencyKey:'<automationId>|<demoDate>|<deadline fingerprint>',
     approvalRequired: false,
     tenantScoped: true,
-    costNote: 'Deterministic sweep over the canonical work set — $0.',
+    costNote:'Deterministic sweep over the canonical work set — $0.',
   },
   [PO_ACK_NOTIFICATION_AUTOMATION_ID]: {
     id: PO_ACK_NOTIFICATION_AUTOMATION_ID,
-    name: 'PO acknowledgement notification fan-out',
+    name:'PO acknowledgement notification fan-out',
     description:
       'Delivers the declared acknowledgement reminder schedule (12/6/2 hours remaining — Mercenta scheduling, never presented as a retail-channel rule) to the brand on every channel it can genuinely deliver on (in-app and email), records each delivery and refusal with its attribution, and at the FINAL stage produces Mercenta’s on-behalf rejection draft for the brand’s approval.',
-    domain: 'operations',
-    cadence: 'at each declared notification stage (12h / 6h / 2h remaining) + on demand',
+    domain:'operations',
+    cadence:'at each declared notification stage (12h / 6h / 2h remaining) + on demand',
     cadenceDays: 1,
-    entryPoint: "runAutomation('po_acknowledgement_fanout')",
-    scope: 'admin',
+    entryPoint:"runAutomation('po_acknowledgement_fanout')",
+    scope:'admin',
     deterministic: true,
     requiresAi: false,
     externalProviders: [],
-    idempotencyKey: '<automationId>|<demoDate>|<PO acknowledgement fingerprint>',
+    idempotencyKey:'<automationId>|<demoDate>|<PO acknowledgement fingerprint>',
     approvalRequired: false,
     tenantScoped: true,
     costNote:
-      'Deterministic fan-out over the canonical purchase orders and the brand’s own notification preferences — $0; the ' +
+      'Deterministic fan-out over the canonical purchase orders and the brand’s own notification preferences — $0; the' +
       'instant-message provider is asked for nothing until it positively resolves.',
   },
   overdue_escalation: {
-    id: 'overdue_escalation',
-    name: 'Overdue escalation',
+    id:'overdue_escalation',
+    name:'Overdue escalation',
     description:
       'Escalates critical and high-priority work that is past its deadline to the founder with a canonical event and an audit record — once per item per day, never repeatedly.',
-    domain: 'operations',
-    cadence: 'daily',
+    domain:'operations',
+    cadence:'daily',
     cadenceDays: 1,
-    entryPoint: "runAutomation('overdue_escalation')",
-    scope: 'admin',
+    entryPoint:"runAutomation('overdue_escalation')",
+    scope:'admin',
     deterministic: true,
     requiresAi: false,
     externalProviders: [],
-    idempotencyKey: '<automationId>|<demoDate>|<overdue fingerprint>',
+    idempotencyKey:'<automationId>|<demoDate>|<overdue fingerprint>',
     approvalRequired: false,
     tenantScoped: true,
-    costNote: 'Threshold arithmetic over the work layer — $0. No AI is used to decide what is overdue.',
+    costNote:'Threshold arithmetic over the work layer — $0. No AI is used to decide what is overdue.',
   },
   compliance_gate_monitor: {
-    id: 'compliance_gate_monitor',
-    name: 'Compliance gate monitor',
+    id:'compliance_gate_monitor',
+    name:'Compliance gate monitor',
     description:
       'Evaluates the canonical compliance documents and reports every blocking state (missing / rejected) and every approaching expiry inside the declared horizon. The compliance gate itself is never bypassed by automation.',
-    domain: 'compliance',
-    cadence: 'daily',
+    domain:'compliance',
+    cadence:'daily',
     cadenceDays: 1,
-    entryPoint: "runAutomation('compliance_gate_monitor')",
-    scope: 'admin',
+    entryPoint:"runAutomation('compliance_gate_monitor')",
+    scope:'admin',
     deterministic: true,
     requiresAi: false,
     externalProviders: [],
-    idempotencyKey: '<automationId>|<demoDate>|<compliance fingerprint>',
+    idempotencyKey:'<automationId>|<demoDate>|<compliance fingerprint>',
     approvalRequired: false,
     tenantScoped: true,
-    costNote: 'Category-aware rule evaluation already implemented in src/lib/compliance — $0.',
+    costNote:'Category-aware rule evaluation already implemented in src/lib/compliance — $0.',
   },
   finance_overdue_monitor: {
-    id: 'finance_overdue_monitor',
-    name: 'Finance overdue monitor',
+    id:'finance_overdue_monitor',
+    name:'Finance overdue monitor',
     description:
       'Evaluates issued invoices with no settled payment against the declared payment terms, and open deductions against the declared dispute window, and reports what is genuinely overdue.',
-    domain: 'finance',
-    cadence: 'daily',
+    domain:'finance',
+    cadence:'daily',
     cadenceDays: 1,
-    entryPoint: "runAutomation('finance_overdue_monitor')",
-    scope: 'admin',
+    entryPoint:"runAutomation('finance_overdue_monitor')",
+    scope:'admin',
     deterministic: true,
     requiresAi: false,
     externalProviders: [],
-    idempotencyKey: '<automationId>|<demoDate>|<finance fingerprint>',
+    idempotencyKey:'<automationId>|<demoDate>|<finance fingerprint>',
     approvalRequired: false,
     tenantScoped: true,
-    costNote: 'Deterministic date arithmetic over the canonical invoice/payment/deduction records — $0.',
+    costNote:'Deterministic date arithmetic over the canonical invoice/payment/deduction records — $0.',
   },
   acquisition_followup_monitor: {
-    id: 'acquisition_followup_monitor',
-    name: 'Acquisition follow-up monitor',
+    id:'acquisition_followup_monitor',
+    name:'Acquisition follow-up monitor',
     description:
       'Evaluates the canonical prospect pipeline and reports every contacted prospect whose declared follow-up cadence has elapsed, with the owner and the next action. Prospects are NEVER silently converted into brands.',
-    domain: 'acquisition',
-    cadence: 'daily',
+    domain:'acquisition',
+    cadence:'daily',
     cadenceDays: 1,
-    entryPoint: "runAutomation('acquisition_followup_monitor')",
-    scope: 'admin',
+    entryPoint:"runAutomation('acquisition_followup_monitor')",
+    scope:'admin',
     deterministic: true,
     requiresAi: false,
     externalProviders: [],
-    idempotencyKey: '<automationId>|<demoDate>|<prospect fingerprint>',
+    idempotencyKey:'<automationId>|<demoDate>|<prospect fingerprint>',
     approvalRequired: false,
     tenantScoped: false,
-    costNote: 'Cadence arithmetic over the canonical prospect store — $0 (no enrichment or AI call).',
+    costNote:'Cadence arithmetic over the canonical prospect store — $0 (no enrichment or AI call).',
   },
   commission_review: {
-    id: 'commission_review',
-    name: 'Commission review',
+    id:'commission_review',
+    name:'Commission review',
     description:
       'Evaluates each accrued commission against the declared auto-approve threshold. A commission above the threshold STOPS at a founder approval gate — the automation never releases money, and no payout can leave Mercenta without explicit human approval.',
-    domain: 'finance',
-    cadence: 'daily',
+    domain:'finance',
+    cadence:'daily',
     cadenceDays: 1,
-    entryPoint: "runAutomation('commission_review')",
-    scope: 'admin',
+    entryPoint:"runAutomation('commission_review')",
+    scope:'admin',
     deterministic: true,
     requiresAi: false,
     externalProviders: [],
-    idempotencyKey: '<automationId>|<demoDate>|<commission fingerprint>',
+    idempotencyKey:'<automationId>|<demoDate>|<commission fingerprint>',
     approvalRequired: true,
     tenantScoped: true,
-    costNote: 'Reuses the canonical auto-approve threshold rule (src/lib/automation/autoApprove) — $0.',
+    costNote:'Reuses the canonical auto-approve threshold rule (src/lib/automation/autoApprove) — $0.',
   },
   founder_brief: {
-    id: 'founder_brief',
-    name: 'Founder brief',
+    id:'founder_brief',
+    name:'Founder brief',
     description:
       'Composes the founder briefing from canonical state: what changed, what needs attention, what is overdue, financial signals, acquisition movement and automation failures — with the underlying record references. AI may add a narrative on top; the FACTS never come from AI.',
-    domain: 'intelligence',
-    cadence: 'daily (morning)',
+    domain:'intelligence',
+    cadence:'daily (morning)',
     cadenceDays: 1,
-    entryPoint: "runAutomation('founder_brief')",
-    scope: 'admin',
+    entryPoint:"runAutomation('founder_brief')",
+    scope:'admin',
     deterministic: true,
     requiresAi: false,
     externalProviders: [],
-    idempotencyKey: '<automationId>|<demoDate>|<brief fingerprint>',
+    idempotencyKey:'<automationId>|<demoDate>|<brief fingerprint>',
     approvalRequired: false,
     tenantScoped: false,
-    costNote: 'Deterministic-first: every fact is computed locally. AI narrative is optional and refused when no free model is available.',
+    costNote:'Deterministic-first: every fact is computed locally. AI narrative is optional and refused when no free model is available.',
   },
   commercial_readiness_monitor: {
-    id: 'commercial_readiness_monitor',
-    name: 'Commercial readiness monitor',
+    id:'commercial_readiness_monitor',
+    name:'Commercial readiness monitor',
     description:
       'Verifies every stored commercial readiness record against the deterministic commercial gate (a drift check, never a re-decision), reports the products needing brand information and the products needing a Mercenta decision, and escalates the critical ones through the EXISTING overdue-escalation mechanism. The monitor never changes a commercial route and never invents a threshold.',
-    domain: 'operations',
-    cadence: 'daily',
+    domain:'operations',
+    cadence:'daily',
     cadenceDays: 1,
-    entryPoint: "runAutomation('commercial_readiness_monitor')",
-    scope: 'admin',
+    entryPoint:"runAutomation('commercial_readiness_monitor')",
+    scope:'admin',
     deterministic: true,
     requiresAi: false,
     externalProviders: [],
-    idempotencyKey: '<automationId>|<demoDate>|<commercial readiness fingerprint>',
+    idempotencyKey:'<automationId>|<demoDate>|<commercial readiness fingerprint>',
     approvalRequired: false,
     tenantScoped: true,
-    costNote: 'Pure re-evaluation of the declared condition catalogue over records already in memory — $0, no provider, no AI.',
+    costNote:'Pure re-evaluation of the declared condition catalogue over records already in memory — $0, no provider, no AI.',
   },
 };
 
@@ -335,22 +335,22 @@ export function automationDefinition(id: AutomationId): AutomationDefinition {
 /* ── Run model ─────────────────────────────────────────────────────────────── */
 
 export type AutomationRunStatus =
-  | 'succeeded'
-  | 'failed'
-  | 'duplicate_suppressed'
-  | 'blocked_approval'
-  | 'skipped_disabled'
-  | 'skipped_halted'
-  | 'degraded';
+  |'succeeded'
+  |'failed'
+  |'duplicate_suppressed'
+  |'blocked_approval'
+  |'skipped_disabled'
+  |'skipped_halted'
+  |'degraded';
 
 export const AUTOMATION_RUN_STATUS_LABELS: Record<AutomationRunStatus, string> = {
-  succeeded: 'Succeeded',
-  failed: 'Failed',
-  duplicate_suppressed: 'Duplicate suppressed',
-  blocked_approval: 'Awaiting approval',
-  skipped_disabled: 'Disabled',
-  skipped_halted: 'Halted',
-  degraded: 'Degraded',
+  succeeded:'Succeeded',
+  failed:'Failed',
+  duplicate_suppressed:'Duplicate suppressed',
+  blocked_approval:'Awaiting approval',
+  skipped_disabled:'Disabled',
+  skipped_halted:'Halted',
+  degraded:'Degraded',
 };
 
 export interface AutomationOutcome {
@@ -405,7 +405,7 @@ export interface PendingApproval {
   entityId: string;
   reason: string;
   requestedAt: string;
-  status: 'pending' | 'approved' | 'rejected';
+  status:'pending' |'approved' |'rejected';
   decidedAt?: string;
   decidedBy?: string;
   decisionReason?: string;
@@ -437,9 +437,9 @@ export interface AutomationHaltState {
 
 const DEFAULT_HALT: AutomationHaltState = {
   halted: false,
-  reason: 'Automation is running normally.',
-  actor: 'system',
-  at: 'declared',
+  reason:'Automation is running normally.',
+  actor:'system',
+  at:'declared',
 };
 
 let haltState: AutomationHaltState = { ...DEFAULT_HALT };
@@ -480,7 +480,7 @@ function notifyAutomation(): void {
 
 /** Deterministic run id — never time- or random-derived. */
 export function automationRunId(automationId: AutomationId, n: number): string {
-  return `run-${automationId}-${String(n).padStart(4, '0')}`;
+  return`run-${automationId}-${String(n).padStart(4,'0')}`;
 }
 
 function pushAudit(
@@ -492,7 +492,7 @@ function pushAudit(
   metadata?: Record<string, unknown>
 ): void {
   demoAuditLog.push({
-    id: `audit-automation-${entityType}-${entityId}-${demoAuditLog.length}`,
+    id:`audit-automation-${entityType}-${entityId}-${demoAuditLog.length}`,
     createdAt: new Date().toISOString(),
     actorId: actor,
     action,
@@ -519,20 +519,20 @@ function fingerprint(input: string): string {
 
 function workFingerprint(includeResolved: boolean): string {
   const rows = getWorkItems('admin', null, { includeResolved });
-  return fingerprint(rows.map((w) => `${w.id}:${w.status}:${w.dueDate ?? '-'}`).join('|'));
+  return fingerprint(rows.map((w) =>`${w.id}:${w.status}:${w.dueDate ??'-'}`).join('|'));
 }
 
 function complianceFingerprint(): string {
   return fingerprint(
-    demoComplianceDocs.map((d) => `${d.id}:${d.brandId}:${d.status}:${d.expiryDate ?? '-'}`).join('|')
+    demoComplianceDocs.map((d) =>`${d.id}:${d.brandId}:${d.status}:${d.expiryDate ??'-'}`).join('|')
   );
 }
 
 function financeFingerprint(): string {
   const invoices = demoCommerceInvoices
-    .map((i) => `${i.id}:${i.status}:${getCommercePaymentsForInvoice(i.id).length}`)
+    .map((i) =>`${i.id}:${i.status}:${getCommercePaymentsForInvoice(i.id).length}`)
     .join('|');
-  const deductions = demoDeductions.map((d) => `${d.id}:${d.status}:${d.amountGbp}`).join('|');
+  const deductions = demoDeductions.map((d) =>`${d.id}:${d.status}:${d.amountGbp}`).join('|');
   return fingerprint(`${invoices}#${deductions}`);
 }
 
@@ -540,20 +540,20 @@ function acquisitionFingerprint(): string {
   ensureProspectStore();
   return fingerprint(
     getProspects()
-      .map((p) => `${p.id}:${p.outreachStatus}:${p.lastResearched}:${p.disqualified ? 'dq' : 'ok'}`)
+      .map((p) =>`${p.id}:${p.outreachStatus}:${p.lastResearched}:${p.disqualified ?'dq' :'ok'}`)
       .join('|')
   );
 }
 
 function commissionFingerprint(): string {
-  return fingerprint(demoPurchaseOrders.map((po) => `${po.id}:${po.status}:${po.commissionAmount}`).join('|'));
+  return fingerprint(demoPurchaseOrders.map((po) =>`${po.id}:${po.status}:${po.commissionAmount}`).join('|'));
 }
 
 /** §Phase 2 — what the commercial readiness monitor actually reads. */
 function commercialReadinessFingerprint(): string {
   return fingerprint(
     allCommercialReadinessRecords()
-      .map((r) => `${r.id}:${r.route}:${r.routingDecisionId}:${r.terms.length}`)
+      .map((r) =>`${r.id}:${r.route}:${r.routingDecisionId}:${r.terms.length}`)
       .join('|')
   );
 }
@@ -568,8 +568,8 @@ function poAckNotificationFingerprint(): string {
     demoPurchaseOrders
       .map(
         (po) =>
-          `${po.id}:${po.status}:${po.acknowledgedAt ?? '-'}:${po.orderDate}:${po.lineItems.length}:${
-            po.onBehalfDraft?.digest ?? '-'
+          `${po.id}:${po.status}:${po.acknowledgedAt ??'-'}:${po.orderDate}:${po.lineItems.length}:${
+            po.onBehalfDraft?.digest ??'-'
           }`
       )
       .join('|')
@@ -607,18 +607,18 @@ export function automationInputDigest(id: AutomationId): string {
 
 /** Escalate ONE overdue item — at most once per item per day (deterministic). */
 function escalate(item: WorkItem, actor: string, note: string): boolean {
-  const key = `${item.id}|${demoToday()}`;
+  const key =`${item.id}|${demoToday()}`;
   if (escalationKeys.has(key)) return false;
   escalationKeys.add(key);
   emitEvent({
-    type: 'work_escalated',
-    severity: item.priority === 'critical' ? 'critical' : 'important',
-    title: `Escalated: ${item.title}`,
-    description: `${note} · due ${item.dueDate ?? 'no deadline'} · owner ${item.owner}`,
+    type:'work_escalated',
+    severity: item.priority ==='critical' ?'critical' :'important',
+    title:`Escalated: ${item.title}`,
+    description:`${note} · due ${item.dueDate ??'no deadline'} · owner ${item.owner}`,
     entityId: item.tenantId ?? undefined,
     metadata: { workItemId: item.id, priority: item.priority, source: item.source, simulated: true },
   });
-  pushAudit('work_escalated', 'work_item', item.id, note, actor, {
+  pushAudit('work_escalated','work_item', item.id, note, actor, {
     workItemId: item.id,
     source: item.source,
   });
@@ -628,7 +628,7 @@ function escalate(item: WorkItem, actor: string, note: string): boolean {
 const IMPLEMENTATIONS: Record<AutomationId, (actor: string) => AutomationOutcome> = {
   work_projection: () => {
     const rows = getWorkItems('admin', null, { includeResolved: true });
-    const open = rows.filter((r) => r.status !== 'done');
+    const open = rows.filter((r) => r.status !=='done');
     const bySource = new Map<string, number>();
     for (const r of open) bySource.set(r.source, (bySource.get(r.source) ?? 0) + 1);
     return {
@@ -640,7 +640,7 @@ const IMPLEMENTATIONS: Record<AutomationId, (actor: string) => AutomationOutcome
         `${open.length} open item(s) projected from ${rows.length} canonical record(s).`,
         ...[...bySource.entries()]
           .sort((a, b) => b[1] - a[1])
-          .map(([src, n]) => `${src.replace(/_/g, ' ')}: ${n}`),
+          .map(([src, n]) =>`${src.replace(/_/g,'')}: ${n}`),
       ],
     };
   },
@@ -650,7 +650,7 @@ const IMPLEMENTATIONS: Record<AutomationId, (actor: string) => AutomationOutcome
     return {
       evaluated: result.evaluated,
       raised: result.raised.length,
-      escalated: result.raised.filter((r) => r.bucket === 'overdue').length,
+      escalated: result.raised.filter((r) => r.bucket ==='overdue').length,
       affected: result.raised.map((r) => r.workItemId),
       notes: [
         `${result.raised.length} reminder(s) raised at ${result.sweptAt}; ${result.duplicatesSuppressed} boundary(ies) already raised (suppressed).`,
@@ -682,11 +682,11 @@ const IMPLEMENTATIONS: Record<AutomationId, (actor: string) => AutomationOutcome
 
   overdue_escalation: (actor) => {
     const overdue = overdueWorkItems('admin');
-    const material = overdue.filter((w) => w.priority === 'critical' || w.priority === 'high');
+    const material = overdue.filter((w) => w.priority ==='critical' || w.priority ==='high');
     let raised = 0;
     for (const item of material) {
       const days = item.dueDate ? Math.abs(daysBetween(demoToday(), item.dueDate)) : 0;
-      if (escalate(item, actor, `Overdue by ${days} day(s) at ${item.priority} priority`)) raised += 1;
+      if (escalate(item, actor,`Overdue by ${days} day(s) at ${item.priority} priority`)) raised += 1;
     }
     return {
       evaluated: overdue.length,
@@ -702,7 +702,7 @@ const IMPLEMENTATIONS: Record<AutomationId, (actor: string) => AutomationOutcome
 
   compliance_gate_monitor: () => {
     const today = demoToday();
-    const blocking = demoComplianceDocs.filter((d) => d.status === 'missing' || d.status === 'rejected');
+    const blocking = demoComplianceDocs.filter((d) => d.status ==='missing' || d.status ==='rejected');
     const expiring = demoComplianceDocs.filter((d) => {
       if (!d.expiryDate) return false;
       const left = daysBetween(today, d.expiryDate);
@@ -731,7 +731,7 @@ const IMPLEMENTATIONS: Record<AutomationId, (actor: string) => AutomationOutcome
       invoiceIsOverdue(inv, payments, today)
     );
     const overdueDeductions = demoDeductions.filter((d) => {
-      if (d.status === 'resolved' || d.status === 'accepted') return false;
+      if (d.status ==='resolved' || d.status ==='accepted') return false;
       return addDays(d.date, DEDUCTION_DISPUTE_WINDOW_DAYS) < today;
     });
     return {
@@ -749,7 +749,7 @@ const IMPLEMENTATIONS: Record<AutomationId, (actor: string) => AutomationOutcome
   acquisition_followup_monitor: () => {
     ensureProspectStore();
     const today = demoToday();
-    const FOLLOW_UP_STATUSES = ['contacted', 'opened', 'replied', 'interested', 'meeting_scheduled', 'negotiating'];
+    const FOLLOW_UP_STATUSES = ['contacted','opened','replied','interested','meeting_scheduled','negotiating'];
     const rows = getProspects().filter((p) => !p.disqualified && FOLLOW_UP_STATUSES.includes(p.outreachStatus));
     const due = rows
       .map((p) => ({ p, dueDate: addDays(p.lastResearched, OUTREACH_FOLLOW_UP_DAYS) }))
@@ -766,7 +766,7 @@ const IMPLEMENTATIONS: Record<AutomationId, (actor: string) => AutomationOutcome
           .slice(0, 5)
           .map(
             (r) =>
-              `${r.p.brand} — ${r.p.outreachStatus.replace(/_/g, ' ')} · due ${r.dueDate} · owner ${r.p.owner ?? 'unassigned'}`
+              `${r.p.brand} — ${r.p.outreachStatus.replace(/_/g,'')} · due ${r.dueDate} · owner ${r.p.owner ??'unassigned'}`
           ),
         'A prospect is never converted into a brand by automation — onboarding is a separate, gated workflow.',
       ],
@@ -789,10 +789,10 @@ const IMPLEMENTATIONS: Record<AutomationId, (actor: string) => AutomationOutcome
       if (recomputed.decision.id !== r.routingDecisionId) {
         drift.push(`${r.productLabel ?? r.id}: stored ${r.route}, gate now computes ${recomputed.record.route}`);
       }
-      if (r.route === 'blocked' || r.route === 'human_review') {
-        needsDecision.push(`${r.productLabel ?? r.id} (${r.route.replace('_', ' ')})`);
+      if (r.route ==='blocked' || r.route ==='human_review') {
+        needsDecision.push(`${r.productLabel ?? r.id} (${r.route.replace('_','')})`);
         const item = getWorkItem(workItemId(COMMERCIAL_WORK_BY_ROUTE[r.route].source!, r.id));
-        if (item && escalate(item, actor, `Commercial route ${r.route} requires a Mercenta decision`)) escalated += 1;
+        if (item && escalate(item, actor,`Commercial route ${r.route} requires a Mercenta decision`)) escalated += 1;
       }
     }
 
@@ -800,34 +800,34 @@ const IMPLEMENTATIONS: Record<AutomationId, (actor: string) => AutomationOutcome
       evaluated: rows.length,
       raised: 0,
       escalated,
-      affected: rows.filter((r) => r.route !== 'ready').map((r) => r.id),
+      affected: rows.filter((r) => r.route !=='ready').map((r) => r.id),
       notes: [
         `${rows.length} commercial readiness record(s): ${byRoute.ready} ready, ${byRoute.remediation} remediation, ${byRoute.blocked} blocked, ${byRoute.human_review} human review.`,
         `${byRoute.remediation} product(s) need the BRAND to supply information; ${needsDecision.length} need a MERCENTA decision.`,
         drift.length === 0
-          ? 'No route drift: every stored route still matches the deterministic gate.'
-          : `ROUTE DRIFT detected in ${drift.length} record(s): ${drift.join('; ')}`,
+          ?'No route drift: every stored route still matches the deterministic gate.'
+          :`ROUTE DRIFT detected in ${drift.length} record(s): ${drift.join(';')}`,
         'The monitor never changes a commercial route and never invents a threshold — a commercial decision stays with the gate and a human.',
       ],
     };
   },
 
   commission_review: () => {
-    const candidates = demoPurchaseOrders.filter((po) => po.status !== 'rejected' && (po.commissionAmount ?? 0) > 0);
+    const candidates = demoPurchaseOrders.filter((po) => po.status !=='rejected' && (po.commissionAmount ?? 0) > 0);
     const held = candidates.filter((po) => !shouldAutoApproveCommission(po.commissionAmount).autoApproved);
     const pending: { key: string; entityId: string; reason: string }[] = [];
     for (const po of held) {
-      const key = `approval-${po.id}`;
+      const key =`approval-${po.id}`;
       const existing = approvals.get(key);
-      if (existing && existing.status !== 'pending') continue; // a human already decided
+      if (existing && existing.status !=='pending') continue; // a human already decided
       if (!existing) {
         approvals.set(key, {
           key,
-          automationId: 'commission_review',
+          automationId:'commission_review',
           entityId: po.id,
-          reason: `Commission £${po.commissionAmount.toLocaleString('en-GB')} is at or above the declared £${AUTO_APPROVE_THRESHOLD_GBP.toLocaleString('en-GB')} auto-approve threshold.`,
+          reason:`Commission £${po.commissionAmount.toLocaleString('en-GB')} is at or above the declared £${AUTO_APPROVE_THRESHOLD_GBP.toLocaleString('en-GB')} auto-approve threshold.`,
           requestedAt: demoToday(),
-          status: 'pending',
+          status:'pending',
         });
       }
       pending.push({ key, entityId: po.id, reason: approvals.get(key)!.reason });
@@ -849,7 +849,7 @@ const IMPLEMENTATIONS: Record<AutomationId, (actor: string) => AutomationOutcome
   founder_brief: () => {
     const attention = getWorkItems('admin', null);
     const overdue = overdueWorkItems('admin');
-    const critical = attention.filter((w) => w.priority === 'critical');
+    const critical = attention.filter((w) => w.priority ==='critical');
     return {
       evaluated: attention.length,
       raised: 0,
@@ -894,7 +894,7 @@ function recordRun(run: AutomationRun): AutomationRun {
  */
 export function runAutomation(id: AutomationId, options: RunAutomationOptions = {}): AutomationRun {
   const definition = AUTOMATION_REGISTRY[id];
-  const actor = options.actor ?? `automation:${id}`;
+  const actor = options.actor ??`automation:${id}`;
   const at = demoToday();
 
   sequence += 1;
@@ -909,12 +909,12 @@ export function runAutomation(id: AutomationId, options: RunAutomationOptions = 
       at,
       sequence,
       actor,
-      inputDigest: 'halted',
+      inputDigest:'halted',
       retryOf: options.retryOf,
       attempt: options.attempt ?? 1,
       approvals: [],
       id: automationRunId(id, sequence),
-      status: 'skipped_halted',
+      status:'skipped_halted',
       evaluated: 0,
       raised: 0,
       escalated: 0,
@@ -927,7 +927,7 @@ export function runAutomation(id: AutomationId, options: RunAutomationOptions = 
   }
 
   const digest = automationInputDigest(id);
-  const runKey = `${id}|${at}|${digest}`;
+  const runKey =`${id}|${at}|${digest}`;
   const base = {
     automationId: id,
     at,
@@ -945,7 +945,7 @@ export function runAutomation(id: AutomationId, options: RunAutomationOptions = 
     return recordRun({
       ...base,
       id: automationRunId(id, sequence),
-      status: 'skipped_disabled',
+      status:'skipped_disabled',
       evaluated: 0,
       raised: 0,
       escalated: 0,
@@ -956,11 +956,11 @@ export function runAutomation(id: AutomationId, options: RunAutomationOptions = 
   }
 
   const previous = runKeys.get(runKey);
-  if (previous && previous.status !== 'failed' && !options.force) {
+  if (previous && previous.status !=='failed' && !options.force) {
     return recordRun({
       ...base,
       id: automationRunId(id, sequence),
-      status: 'duplicate_suppressed',
+      status:'duplicate_suppressed',
       evaluated: previous.evaluated,
       raised: 0,
       escalated: previous.escalated,
@@ -978,7 +978,7 @@ export function runAutomation(id: AutomationId, options: RunAutomationOptions = 
     const run: AutomationRun = {
       ...base,
       id: automationRunId(id, sequence),
-      status: 'failed',
+      status:'failed',
       evaluated: 0,
       raised: 0,
       escalated: 0,
@@ -988,13 +988,13 @@ export function runAutomation(id: AutomationId, options: RunAutomationOptions = 
       simulatedFailure: true,
     };
     emitEvent({
-      type: 'automation_run_failed',
-      severity: 'important',
-      title: `${definition.name} failed`,
+      type:'automation_run_failed',
+      severity:'important',
+      title:`${definition.name} failed`,
       description: injected,
       metadata: { automationId: id, runId: run.id, simulated: true },
     });
-    pushAudit('automation_run_failed', 'automation', id, injected, actor, { runId: run.id, simulated: true });
+    pushAudit('automation_run_failed','automation', id, injected, actor, { runId: run.id, simulated: true });
     return recordRun(run);
   }
 
@@ -1006,7 +1006,7 @@ export function runAutomation(id: AutomationId, options: RunAutomationOptions = 
     const run: AutomationRun = {
       ...base,
       id: automationRunId(id, sequence),
-      status: 'failed',
+      status:'failed',
       evaluated: 0,
       raised: 0,
       escalated: 0,
@@ -1016,19 +1016,19 @@ export function runAutomation(id: AutomationId, options: RunAutomationOptions = 
       simulatedFailure: false,
     };
     emitEvent({
-      type: 'automation_run_failed',
-      severity: 'important',
-      title: `${definition.name} failed`,
+      type:'automation_run_failed',
+      severity:'important',
+      title:`${definition.name} failed`,
       description: message,
       metadata: { automationId: id, runId: run.id },
     });
-    pushAudit('automation_run_failed', 'automation', id, message, actor, { runId: run.id });
+    pushAudit('automation_run_failed','automation', id, message, actor, { runId: run.id });
     return recordRun(run);
   }
 
   const pendingApprovals = outcome.approvals ?? [];
   const status: AutomationRunStatus =
-    pendingApprovals.length > 0 ? 'blocked_approval' : outcome.degradedReason ? 'degraded' : 'succeeded';
+    pendingApprovals.length > 0 ?'blocked_approval' : outcome.degradedReason ?'degraded' :'succeeded';
 
   const run: AutomationRun = {
     ...base,
@@ -1046,16 +1046,16 @@ export function runAutomation(id: AutomationId, options: RunAutomationOptions = 
 
   runKeys.set(runKey, run);
 
-  if (status === 'blocked_approval') {
+  if (status ==='blocked_approval') {
     for (const approval of pendingApprovals) {
       emitEvent({
-        type: 'automation_approval_required',
-        severity: 'important',
-        title: `Approval required: ${definition.name}`,
+        type:'automation_approval_required',
+        severity:'important',
+        title:`Approval required: ${definition.name}`,
         description: approval.reason,
         metadata: { automationId: id, runId: run.id, entityId: approval.entityId, approvalKey: approval.key },
       });
-      pushAudit('automation_approval_required', 'automation_approval', approval.key, approval.reason, actor, {
+      pushAudit('automation_approval_required','automation_approval', approval.key, approval.reason, actor, {
         automationId: id,
         entityId: approval.entityId,
       });
@@ -1065,7 +1065,7 @@ export function runAutomation(id: AutomationId, options: RunAutomationOptions = 
     'automation_run',
     'automation',
     id,
-    `${AUTOMATION_RUN_STATUS_LABELS[status]} — ${outcome.notes[0] ?? ''}`,
+    `${AUTOMATION_RUN_STATUS_LABELS[status]} — ${outcome.notes[0] ??''}`,
     actor,
     { runId: run.id, evaluated: outcome.evaluated, raised: outcome.raised, escalated: outcome.escalated }
   );
@@ -1074,14 +1074,14 @@ export function runAutomation(id: AutomationId, options: RunAutomationOptions = 
 }
 
 /** Run every automation in declared order. Returns one run per automation. */
-export function runAllAutomations(actor = 'automation:all'): AutomationRun[] {
+export function runAllAutomations(actor ='automation:all'): AutomationRun[] {
   return AUTOMATION_ORDER.map((id) => runAutomation(id, { actor }));
 }
 
 /** Retry a FAILED run. Refuses anything that did not fail (no fake retries). */
-export function retryAutomation(runId: string, actor = 'staff:founder'): AutomationRun | null {
+export function retryAutomation(runId: string, actor ='staff:founder'): AutomationRun | null {
   const failed = runs.find((r) => r.id === runId);
-  if (!failed || failed.status !== 'failed') return null;
+  if (!failed || failed.status !=='failed') return null;
   injectedFailures.delete(failed.automationId);
   return runAutomation(failed.automationId, {
     actor,
@@ -1111,7 +1111,7 @@ export function isAutomationHalted(): boolean {
 export function setAutomationHalt(halted: boolean, actor: string, reason: string): AutomationHaltState {
   if (!reason.trim()) throw new Error('[automation] a reason is required to halt or resume automation');
   haltState = { halted, reason, actor, at: demoToday() };
-  pushAudit(halted ? 'automation_halted' : 'automation_resumed', 'automation_halt', 'global', reason, actor, {
+  pushAudit(halted ?'automation_halted' :'automation_resumed','automation_halt','global', reason, actor, {
     halted,
   });
   notifyAutomation();
@@ -1124,9 +1124,9 @@ export function automationState(id: AutomationId): AutomationState {
   return (
     state.get(id) ?? {
       enabled: true,
-      reason: 'Enabled by default — declared automation.',
-      actor: 'system',
-      at: 'declared',
+      reason:'Enabled by default — declared automation.',
+      actor:'system',
+      at:'declared',
     }
   );
 }
@@ -1140,23 +1140,23 @@ export function setAutomationEnabled(
   if (!reason.trim()) throw new Error('[automation] a reason is required to change automation state');
   const row: AutomationState = { enabled, reason, actor, at: demoToday() };
   state.set(id, row);
-  pushAudit(enabled ? 'automation_enabled' : 'automation_disabled', 'automation', id, reason, actor);
+  pushAudit(enabled ?'automation_enabled' :'automation_disabled','automation', id, reason, actor);
   notifyAutomation();
   return row;
 }
 
 /* ── Failure simulation (deterministic, labelled, audited) ─────────────────── */
 
-export function simulateAutomationFailure(id: AutomationId, reason: string, actor = 'staff:founder'): void {
+export function simulateAutomationFailure(id: AutomationId, reason: string, actor ='staff:founder'): void {
   injectedFailures.set(id, reason);
-  pushAudit('automation_failure_simulated', 'automation', id, reason, actor, { simulated: true });
+  pushAudit('automation_failure_simulated','automation', id, reason, actor, { simulated: true });
   notifyAutomation();
 }
 
-export function clearSimulatedFailure(id: AutomationId, actor = 'staff:founder'): void {
+export function clearSimulatedFailure(id: AutomationId, actor ='staff:founder'): void {
   if (!injectedFailures.has(id)) return;
   injectedFailures.delete(id);
-  pushAudit('automation_failure_cleared', 'automation', id, 'Simulated failure cleared', actor, { simulated: true });
+  pushAudit('automation_failure_cleared','automation', id,'Simulated failure cleared', actor, { simulated: true });
   notifyAutomation();
 }
 
@@ -1167,7 +1167,7 @@ export function simulatedFailures(): { automationId: AutomationId; reason: strin
 /* ── Approvals ─────────────────────────────────────────────────────────────── */
 
 export function pendingApprovals(): PendingApproval[] {
-  return [...approvals.values()].filter((a) => a.status === 'pending');
+  return [...approvals.values()].filter((a) => a.status ==='pending');
 }
 
 export function allApprovals(): PendingApproval[] {
@@ -1177,7 +1177,7 @@ export function allApprovals(): PendingApproval[] {
 /** A human decision on a consequential automation step. Attributed and audited. */
 export function decideAutomationApproval(
   key: string,
-  decision: 'approved' | 'rejected',
+  decision:'approved' |'rejected',
   actor: string,
   reason: string
 ): PendingApproval | null {
@@ -1187,7 +1187,7 @@ export function decideAutomationApproval(
   row.decidedAt = demoToday();
   row.decidedBy = actor;
   row.decisionReason = reason;
-  pushAudit(`automation_approval_${decision}`, 'automation_approval', key, reason, actor, {
+  pushAudit(`automation_approval_${decision}`,'automation_approval', key, reason, actor, {
     automationId: row.automationId,
     entityId: row.entityId,
   });
@@ -1227,7 +1227,7 @@ export interface AutomationHealth {
   cadence: string;
   lastRun: AutomationRun | null;
   nextRunAt: string;
-  status: AutomationRunStatus | 'never_run';
+  status: AutomationRunStatus |'never_run';
   failureCount: number;
   retryable: boolean;
   approvalsPending: number;
@@ -1252,12 +1252,12 @@ export function automationHealth(): AutomationHealth[] {
       cadence: definition.cadence,
       lastRun: last,
       nextRunAt: nextRunAt(id),
-      status: last?.status ?? 'never_run',
-      failureCount: idRuns.filter((r) => r.status === 'failed').length,
-      retryable: last?.status === 'failed',
+      status: last?.status ??'never_run',
+      failureCount: idRuns.filter((r) => r.status ==='failed').length,
+      retryable: last?.status ==='failed',
       approvalsPending: pendingApprovals().filter((a) => a.automationId === id).length,
       requiresAi: definition.requiresAi,
-      degraded: last?.status === 'degraded',
+      degraded: last?.status ==='degraded',
       optionalDependency: definition.externalProviders.length > 0 || definition.requiresAi,
     };
   });
@@ -1282,10 +1282,10 @@ export function automationSummary(): AutomationSummary {
     declared: health.length,
     enabled: health.filter((h) => h.enabled).length,
     disabled: health.filter((h) => !h.enabled).length,
-    neverRun: health.filter((h) => h.status === 'never_run').length,
-    succeeded: health.filter((h) => h.status === 'succeeded').length,
-    failed: health.filter((h) => h.status === 'failed').length,
-    degraded: health.filter((h) => h.status === 'degraded').length,
+    neverRun: health.filter((h) => h.status ==='never_run').length,
+    succeeded: health.filter((h) => h.status ==='succeeded').length,
+    failed: health.filter((h) => h.status ==='failed').length,
+    degraded: health.filter((h) => h.status ==='degraded').length,
     awaitingApproval: pendingApprovals().length,
     totalRuns: runs.length,
     retryableFailures: health.filter((h) => h.retryable).length,
@@ -1312,44 +1312,44 @@ export function describeAutomationScheduler(): {
   entryPoint: string;
 } {
   return {
-    chosen: 'Explicit invocation + declared cadence (scheduler seam)',
+    chosen:'Explicit invocation + declared cadence (scheduler seam)',
     mechanism:
-      'Automation is invoked explicitly (operator "Run" control today; a cron/edge-function trigger on the declared cadence later). The run ledger, idempotency keys and failure states are canonical, so the trigger can be swapped without touching business logic.',
+      'Automation is invoked explicitly (operator"Run" control today; a cron/edge-function trigger on the declared cadence later). The run ledger, idempotency keys and failure states are canonical, so the trigger can be swapped without touching business logic.',
     costUsd: 0,
     newDependencies: [],
     usesTimer: false,
     deterministic: true,
     evaluatedAlternatives: [
       {
-        option: 'setInterval inside the SPA',
-        cost: '$0',
-        verdict: 'REJECTED — business state would depend on a tab being open, and it is neither testable nor auditable.',
+        option:'setInterval inside the SPA',
+        cost:'$0',
+        verdict:'REJECTED — business state would depend on a tab being open, and it is neither testable nor auditable.',
       },
       {
-        option: 'n8n (self-hosted or cloud)',
-        cost: 'self-host adds a service to run and upgrade; cloud adds a paid tier',
+        option:'n8n (self-hosted or cloud)',
+        cost:'self-host adds a service to run and upgrade; cloud adds a paid tier',
         verdict:
           'REJECTED as a global dependency — it would make an optional external workflow platform the single point of failure for core operations.',
       },
       {
-        option: 'Cloudflare Workers cron',
-        cost: '$0 on the free tier',
+        option:'Cloudflare Workers cron',
+        cost:'$0 on the free tier',
         verdict:
           'DEFERRED — a legitimate free trigger, but it is an infrastructure migration (Cloudflare/Supabase migration is parked) and not required while explicit invocation is sufficient.',
       },
       {
-        option: 'GitHub Actions scheduled workflow',
-        cost: '$0 on the free tier',
-        verdict: 'DEFERRED — a viable free trigger for a future hosted run; it would call these same entry points.',
+        option:'GitHub Actions scheduled workflow',
+        cost:'$0 on the free tier',
+        verdict:'DEFERRED — a viable free trigger for a future hosted run; it would call these same entry points.',
       },
       {
-        option: 'Database/edge-function cron (Supabase pg_cron)',
-        cost: '$0 (already-provisioned infrastructure)',
+        option:'Database/edge-function cron (Supabase pg_cron)',
+        cost:'$0 (already-provisioned infrastructure)',
         verdict:
           'PREFERRED FUTURE TRIGGER — reuses infrastructure Mercenta already has; a wiring change only, because the seam is declared here.',
       },
     ],
-    entryPoint: 'runAutomation(id) / runAllAutomations(actor)',
+    entryPoint:'runAutomation(id) / runAllAutomations(actor)',
   };
 }
 
@@ -1372,36 +1372,36 @@ const OPTIONAL_DEPENDENCIES: {
   degradation: string;
 }[] = [
   {
-    providerId: 'openrouter',
-    label: 'AI provider (OpenRouter)',
+    providerId:'openrouter',
+    label:'AI provider (OpenRouter)',
     requiredBy: ['founder_brief'],
     degradation:
       'No AI: every deterministic automation, dashboard, work item, finance and compliance view continues unchanged; the AI-assisted narrative is refused and the surface states it truthfully.',
   },
   {
-    providerId: 'firecrawl',
-    label: 'Web research (Firecrawl)',
+    providerId:'firecrawl',
+    label:'Web research (Firecrawl)',
     requiredBy: [],
     degradation:
       'No web research: prospect research stays on canonical/seed evidence; nothing is invented to fill the gap and the acquisition pipeline keeps working.',
   },
   {
-    providerId: 'email',
-    label: 'Transactional email (Postmark/SendGrid)',
+    providerId:'email',
+    label:'Transactional email (Postmark/SendGrid)',
     requiredBy: [],
     degradation:
-      'No email provider: outreach sends are refused with a truthful error (never a fake "sent"), and every queued action stays observable and retryable.',
+      'No email provider: outreach sends are refused with a truthful error (never a fake"sent"), and every queued action stays observable and retryable.',
   },
   {
-    providerId: 'instantly',
-    label: 'Outreach sequencing (Instantly)',
+    providerId:'instantly',
+    label:'Outreach sequencing (Instantly)',
     requiredBy: [],
     degradation:
       'No sequencing provider: the acquisition pipeline still records stage, owner and next action; sends degrade to a labelled simulation or a refusal.',
   },
   {
-    providerId: 'companies_house',
-    label: 'Company register (Companies House)',
+    providerId:'companies_house',
+    label:'Company register (Companies House)',
     requiredBy: [],
     degradation:
       'No register lookup: enrichment is skipped, not faked; the prospect keeps its canonical evidence and is flagged as unenriched.',
@@ -1425,7 +1425,7 @@ export function automationDependencies(): AutomationDependency[] {
 
 /** True when an optional dependency is in a state that could make a run degrade. */
 export function hasUnsafeOptionalDependency(): boolean {
-  return automationDependencies().some((d) => !d.simulationSafe && d.mode !== 'live');
+  return automationDependencies().some((d) => !d.simulationSafe && d.mode !=='live');
 }
 
 /* ── Deterministic reset (demo/repeatability) ──────────────────────────────── */

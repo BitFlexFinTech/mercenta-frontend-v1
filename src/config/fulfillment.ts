@@ -37,7 +37,7 @@
  */
 
 /** The ONLY declared 3PL partner today. A future second partner is a config row. */
-export type FulfillmentPartnerId = 'delta_fulfillment';
+export type FulfillmentPartnerId ='delta_fulfillment';
 
 export interface FulfillmentPartnerCapability {
   /** One-line, operator-readable statement of what the partner does. */
@@ -51,9 +51,9 @@ export interface FulfillmentPartner {
   /** The partner's name, exactly as the business names it. */
   name: string;
   /** The partner's ROLE — a 3PL fulfils; it does not carry. */
-  role: '3pl';
+  role:'3pl';
   /** Who holds the relationship + credentials. Mercenta, never the brand. */
-  relationshipOwner: 'mercenta';
+  relationshipOwner:'mercenta';
   /** The declared capability. */
   capability: FulfillmentPartnerCapability;
   /** The stated basis, rendered wherever the partner is shown. */
@@ -69,12 +69,12 @@ export interface FulfillmentPartner {
  */
 export const FULFILLMENT_PARTNERS: Record<FulfillmentPartnerId, FulfillmentPartner> = {
   delta_fulfillment: {
-    id: 'delta_fulfillment',
-    name: 'Delta Fulfillment',
-    role: '3pl',
-    relationshipOwner: 'mercenta',
+    id:'delta_fulfillment',
+    name:'Delta Fulfillment',
+    role:'3pl',
+    relationshipOwner:'mercenta',
     capability: {
-      label: 'UK warehousing, inventory buffer, consolidation and final-mile hand-off',
+      label:'UK warehousing, inventory buffer, consolidation and final-mile hand-off',
       services: [
         'UK warehousing and inventory buffer',
         'Consolidation across purchase orders',
@@ -89,7 +89,7 @@ export const FULFILLMENT_PARTNERS: Record<FulfillmentPartnerId, FulfillmentPartn
 };
 
 /** The declared 3PL partner (the ONE place a default partner is named). */
-export const DECLARED_3PL_PARTNER: FulfillmentPartnerId = 'delta_fulfillment';
+export const DECLARED_3PL_PARTNER: FulfillmentPartnerId ='delta_fulfillment';
 
 /** Look a partner up; an undeclared id is REFUSED, never silently defaulted. */
 export function getFulfillmentPartner(id: FulfillmentPartnerId): FulfillmentPartner {

@@ -19,10 +19,10 @@
  * PURE: the ledger is passed in and returned; this module never touches a store.
  * That is what lets the validator execute the REAL allocation arithmetic.
  */
-import type { CommerceInvoice, InvoiceNumberAllocation } from '@/types';
+import type { CommerceInvoice, InvoiceNumberAllocation } from'@/types';
 
 /** The unmistakably-simulated prefix (never a plausible-looking live number). */
-export const INVOICE_NUMBER_PREFIX = 'SIM-INV';
+export const INVOICE_NUMBER_PREFIX ='SIM-INV';
 
 /** The `AV-022` rules, as text, for the surfaces and the docs to state. */
 export const INVOICE_NUMBER_RULES = [
@@ -38,8 +38,8 @@ export const INVOICE_NUMBER_RULES = [
  * a re-issue after a cancellation → `SIM-INV-<poNumber>-R<n>`.
  */
 export function invoiceNumberForOrdinal(poNumber: string, ordinal: number): string {
-  if (ordinal <= 1) return `${INVOICE_NUMBER_PREFIX}-${poNumber}`;
-  return `${INVOICE_NUMBER_PREFIX}-${poNumber}-R${ordinal}`;
+  if (ordinal <= 1) return`${INVOICE_NUMBER_PREFIX}-${poNumber}`;
+  return`${INVOICE_NUMBER_PREFIX}-${poNumber}-R${ordinal}`;
 }
 
 /** How many allocations a PO has ever consumed (voided ones included). */
@@ -85,8 +85,8 @@ export function invoiceIdForOrdinal(
   poNumber: string,
   ordinal: number
 ): string {
-  const base = `cinv-${brandId}-${poNumber}`;
-  return ordinal <= 1 ? base : `${base}-r${ordinal}`;
+  const base =`cinv-${brandId}-${poNumber}`;
+  return ordinal <= 1 ? base :`${base}-r${ordinal}`;
 }
 
 /* ── The AV-022 validation rules ───────────────────────────────────────────── */
@@ -98,7 +98,7 @@ export function invoiceAmountIsValid(subtotalGbp: number): boolean {
 
 /** An invoice that may carry a payment: issued, not cancelled, not already paid. */
 export function invoiceCannotBeCancelled(
-  invoice: Pick<CommerceInvoice, 'status'>
+  invoice: Pick<CommerceInvoice,'status'>
 ): boolean {
-  return invoice.status !== 'issued';
+  return invoice.status !=='issued';
 }

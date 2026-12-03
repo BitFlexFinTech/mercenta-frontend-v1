@@ -31,6 +31,7 @@ export function BrandMark({ className, alt }: { className?: string; alt?: string
     <img
       src={isDark ? markDark : markLight}
       alt={alt ?? `${BRAND_NAME} mark`}
+      referrerPolicy="no-referrer"
       className={className}
     />
   );

@@ -9,7 +9,7 @@ export interface ChartDatum {
 
 /**
  * Lightweight monochrome SVG vertical bar chart with tabular values and hairline baseline.
- * Uses only Mercenta editorial zinc + #C2410C accent tokens (zero chart libraries).
+ * Uses only Mercenta editorial zinc + #FF6A00 accent tokens (zero chart libraries).
  */
 export function ConsoleBarChart({
   data,
@@ -24,7 +24,7 @@ export function ConsoleBarChart({
 }) {
   if (data.length === 0) {
     return (
-      <div className="py-8 text-center text-[12px] text-zinc-500 border border-dashed border-zinc-200 rounded-md">
+      <div className="rounded-lg py-8 text-center text-[12px] text-zinc-500 border border-dashed border-zinc-200">
         {emptyText}
       </div>
     );
@@ -51,8 +51,8 @@ export function ConsoleBarChart({
               <div className="w-full max-w-[36px] flex items-end flex-1">
                 <div
                   title={d.hint ?? `${d.label}: ${formatValue(d.value)}`}
-                  className={`w-full rounded-t-[3px] transition-all ${
-                    isLast ? 'bg-[#C2410C]' : 'bg-zinc-900'
+                  className={`w-full transition-all ${
+                    isLast ? 'bg-[#FF6A00]' : 'bg-zinc-900'
                   }`}
                   style={{ height: `${pct}%` }}
                 />
@@ -89,7 +89,7 @@ export function ConsoleTrendChart({
 }) {
   if (data.length === 0) {
     return (
-      <div className="py-8 text-center text-[12px] text-zinc-500 border border-dashed border-zinc-200 rounded-md">
+      <div className="rounded-lg py-8 text-center text-[12px] text-zinc-500 border border-dashed border-zinc-200">
         {emptyText}
       </div>
     );
@@ -145,7 +145,7 @@ export function ConsoleTrendChart({
             cx={c.x}
             cy={c.y}
             r={idx === coords.length - 1 ? 4 : 3}
-            fill={idx === coords.length - 1 ? '#C2410C' : '#09090B'}
+            fill={idx === coords.length - 1 ? '#FF6A00' : '#09090B'}
           >
             <title>{`${c.label}: ${formatValue(c.value)}`}</title>
           </circle>
@@ -183,8 +183,8 @@ export function ConsoleProgressTrack({
           <span>{pct}%</span>
         </div>
       )}
-      <div className="h-2 w-full rounded bg-zinc-100 overflow-hidden">
-        <div className="h-full bg-zinc-900 rounded" style={{ width: `${pct}%` }} />
+      <div className="h-2 w-full rounded-full bg-zinc-100 overflow-hidden">
+        <div className="h-full rounded-full bg-zinc-900" style={{ width: `${pct}%` }} />
       </div>
     </div>
   );
@@ -209,7 +209,7 @@ export function SectionCard({
   return (
     <section
       data-testid={testId}
-      className="border border-zinc-200 bg-white rounded-md overflow-hidden"
+      className="rounded-xl border border-zinc-200 bg-white overflow-hidden"
     >
       <div className="px-4 py-3 border-b border-zinc-200 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
@@ -254,7 +254,7 @@ export function ConsoleTabs<T extends string>({
             role="tab"
             aria-selected={active}
             onClick={() => onChange(t.id)}
-            className={`px-3 py-1.5 rounded text-[12px] font-medium transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#C2410C] ${
+            className={`rounded-lg px-3 py-1.5 text-[12px] font-medium transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#FF6A00] ${
               active
                 ? 'bg-zinc-950 text-white'
                 : 'text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100'
@@ -263,7 +263,7 @@ export function ConsoleTabs<T extends string>({
             {t.label}
             {typeof t.count === 'number' && (
               <span
-                className={`ml-1.5 font-mono text-[11px] tabular-nums ${
+                className={`ml-1.5 font-sans text-[11px] tabular-nums ${
                   active ? 'text-zinc-300' : 'text-zinc-500'
                 }`}
               >
@@ -306,7 +306,7 @@ export function NoticeBanner({
         : Info;
 
   return (
-    <div role="status" className={`rounded-md border px-3.5 py-2.5 flex items-start gap-2.5 text-[12px] ${styles}`}>
+    <div role="status" className={`rounded-lg border px-3.5 py-2.5 flex items-start gap-2.5 text-[12px] ${styles}`}>
       <Icon className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
       <div className="min-w-0">
         {title && <div className="font-semibold">{title}</div>}

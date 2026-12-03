@@ -15,8 +15,8 @@
  * figure is rounded to pennies through ONE helper, and the facility terms come
  * from `src/config/financing.ts` — never retyped here.
  */
-import type { CapitalFacilityTerms } from '@/config/financing';
-import { DEMO_MODEL_B_BRAND_B } from '@/lib/finance/commercialModel';
+import type { CapitalFacilityTerms } from'@/config/financing';
+import { DEMO_MODEL_B_BRAND_B } from'@/lib/finance/commercialModel';
 
 function round2(n: number): number {
   return Math.round(n * 100) / 100;
@@ -180,7 +180,7 @@ export function computeCapitalRequirement(
   const concentrationBreaches = concentration.filter((c) => c.breachesLimit);
 
   const basis = rows.length
-    ? `${rows.length} purchase${rows.length === 1 ? '' : 's'} need £${totalRequiredFundingGbp.toFixed(
+    ?`${rows.length} purchase${rows.length === 1 ?'' :'s'} need £${totalRequiredFundingGbp.toFixed(
         2
       )}; the facility advances £${totalAdvanceDrawnGbp.toFixed(2)} at ${
         facility.advanceRate * 100
@@ -190,10 +190,10 @@ export function computeCapitalRequirement(
         1
       )}% of a £${facility.facilityCapacityGbp.toFixed(2)} facility.${
         concentrationBreaches.length
-          ? ` ${concentrationBreaches.length} brand(s) exceed the ${facility.concentrationLimitPct}% concentration limit.`
-          : ''
+          ?`${concentrationBreaches.length} brand(s) exceed the ${facility.concentrationLimitPct}% concentration limit.`
+          :''
       }`
-    : 'No Model B purchase is currently being financed, so the facility is undrawn.';
+    :'No Model B purchase is currently being financed, so the facility is undrawn.';
 
   return {
     configured: facility.configured,
@@ -215,6 +215,6 @@ export function computeCapitalRequirement(
 
 /** £ formatting for a surface — ONE helper so every money figure reads the same. */
 export function formatGbp(n: number): string {
-  return `£${round2(n).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return`£${round2(n).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 

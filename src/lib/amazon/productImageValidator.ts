@@ -5,13 +5,13 @@
  * per-requirement check results. Works with both real images (URL-based)
  * and mock/placeholder images.
  */
-import type { ProductImage } from '@/types';
-import { AMAZON_IMAGE_SPECS } from '@/lib/amazon/productImageSpecs';
+import type { ProductImage } from'@/types';
+import { AMAZON_IMAGE_SPECS } from'@/lib/amazon/productImageSpecs';
 
 export interface ValidationCheck {
   id: string;
   label: string;
-  severity: 'error' | 'warning' | 'info';
+  severity:'error' |'warning' |'info';
   passed: boolean;
 }
 
@@ -28,35 +28,35 @@ export function validateProductImage(slot: string, url: string, isMock: boolean 
 }
 
 function validateMockImage(slot: string, _url: string): ValidationCheck[] {
-  if (slot === 'main') {
+  if (slot ==='main') {
     return AMAZON_IMAGE_SPECS.main.requirements.map((r) => ({
       id: r.id,
       label: r.label,
-      severity: r.severity as 'error' | 'warning' | 'info',
-      passed: r.id !== 'bg_white' && r.id !== 'size_1000', // mock main images pass everything except those requiring real checks
+      severity: r.severity as'error' |'warning' |'info',
+      passed: r.id !=='bg_white' && r.id !=='size_1000', // mock main images pass everything except those requiring real checks
     }));
   }
   if (slot.startsWith('alt')) {
     return AMAZON_IMAGE_SPECS.alternate.requirements.map((r) => ({
       id: r.id,
       label: r.label,
-      severity: r.severity as 'error' | 'warning' | 'info',
+      severity: r.severity as'error' |'warning' |'info',
       passed: true, // mock alt images always pass
     }));
   }
-  if (slot === 'lifestyle') {
+  if (slot ==='lifestyle') {
     return AMAZON_IMAGE_SPECS.lifestyle.requirements.map((r) => ({
       id: r.id,
       label: r.label,
-      severity: r.severity as 'error' | 'warning' | 'info',
+      severity: r.severity as'error' |'warning' |'info',
       passed: true,
     }));
   }
-  if (slot === 'packaging') {
+  if (slot ==='packaging') {
     return AMAZON_IMAGE_SPECS.packaging.requirements.map((r) => ({
       id: r.id,
       label: r.label,
-      severity: r.severity as 'error' | 'warning' | 'info',
+      severity: r.severity as'error' |'warning' |'info',
       passed: true,
     }));
   }
@@ -71,16 +71,16 @@ function validateRealImage(slot: string, _url: string): ValidationCheck[] {
   return specs.requirements.map((r: any) => ({
     id: r.id,
     label: r.label,
-    severity: r.severity as 'error' | 'warning' | 'info',
+    severity: r.severity as'error' |'warning' |'info',
     passed: false, // unverified — real check would go here
   }));
 }
 
 function getSpecsForSlot(slot: string): any {
-  if (slot === 'main') return AMAZON_IMAGE_SPECS.main;
+  if (slot ==='main') return AMAZON_IMAGE_SPECS.main;
   if (slot.startsWith('alt')) return AMAZON_IMAGE_SPECS.alternate;
-  if (slot === 'lifestyle') return AMAZON_IMAGE_SPECS.lifestyle;
-  if (slot === 'packaging') return AMAZON_IMAGE_SPECS.packaging;
+  if (slot ==='lifestyle') return AMAZON_IMAGE_SPECS.lifestyle;
+  if (slot ==='packaging') return AMAZON_IMAGE_SPECS.packaging;
   return null;
 }
 
@@ -89,7 +89,7 @@ function getSpecsForSlot(slot: string): any {
  */
 export function createProductImage(slot: string, url: string, isMock: boolean = true): ProductImage {
   const checks = validateProductImage(slot, url, isMock);
-  const compliant = checks.every((c) => c.severity !== 'error' || c.passed);
+  const compliant = checks.every((c) => c.severity !=='error' || c.passed);
   return {
     slot,
     url,
@@ -104,13 +104,13 @@ export function createProductImage(slot: string, url: string, isMock: boolean = 
  * Uses the existing category emoji as the main image and adds mock alt images.
  */
 export function generateDefaultProductImages(category: string): ProductImage[] {
-  const seed = category.toLowerCase().replace(/[^a-z]/g, '');
+  const seed = category.toLowerCase().replace(/[^a-z]/g,'');
   return [
-    createProductImage('main', `https://picsum.photos/seed/${seed}-main/400/400`, true),
-    createProductImage('alt1', `https://picsum.photos/seed/${seed}-alt1/400/400`, true),
-    createProductImage('alt2', `https://picsum.photos/seed/${seed}-alt2/400/400`, true),
-    createProductImage('alt3', `https://picsum.photos/seed/${seed}-alt3/400/400`, true),
-    { slot: 'lifestyle', url: `https://picsum.photos/seed/${seed}-lifestyle/800/600`, compliant: true, checks: [], verifiedAt: new Date().toISOString() },
-    { slot: 'packaging', url: `https://picsum.photos/seed/${seed}-packaging/400/400`, compliant: true, checks: [], verifiedAt: new Date().toISOString() },
+    createProductImage('main',`https://picsum.photos/seed/${seed}-main/400/400`, true),
+    createProductImage('alt1',`https://picsum.photos/seed/${seed}-alt1/400/400`, true),
+    createProductImage('alt2',`https://picsum.photos/seed/${seed}-alt2/400/400`, true),
+    createProductImage('alt3',`https://picsum.photos/seed/${seed}-alt3/400/400`, true),
+    { slot:'lifestyle', url:`https://picsum.photos/seed/${seed}-lifestyle/800/600`, compliant: true, checks: [], verifiedAt: new Date().toISOString() },
+    { slot:'packaging', url:`https://picsum.photos/seed/${seed}-packaging/400/400`, compliant: true, checks: [], verifiedAt: new Date().toISOString() },
   ];
 }

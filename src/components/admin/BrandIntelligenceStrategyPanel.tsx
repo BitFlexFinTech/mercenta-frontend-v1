@@ -42,7 +42,7 @@ export function BrandIntelligenceStrategyPanel() {
   const storeVersion = useCanonicalStoreVersion();
   const [prospects, setProspects] = useState<BrandProspect[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
-  const [programme, setProgramme] = useState<TradeProgrammeId | ''>('');
+  const [programme, setProgramme] = useState<TradeProgrammeId |''>('');
   const [partnerSource, setPartnerSource] = useState('');
   const [campaign, setCampaign] = useState('');
   const [sourceCountry, setSourceCountry] = useState('');
@@ -76,7 +76,7 @@ export function BrandIntelligenceStrategyPanel() {
     );
     setMessage(
       event
-        ? `Market-access route recorded for ${selectedProspect.brand}: ${event.after}`
+        ?`Market-access route recorded for ${selectedProspect.brand}: ${event.after}`
         : 'Nothing changed — the recorded route already matches.'
     );
     setProspects(getProspects());
@@ -97,7 +97,7 @@ export function BrandIntelligenceStrategyPanel() {
     <div className="space-y-4">
       <Card title="Acquisition strategy — both engines, one destination market">
         <p className="text-ds-label text-muted mb-3">
-          Every projection below is an estimate derived from the stored prospect score —{' '}
+          Every projection below is an estimate derived from the stored prospect score —{''}
           <span className="text-muted">{ESTIMATE_LABEL}</span>. The destination market is the UK in
           both strategies.
         </p>
@@ -109,7 +109,7 @@ export function BrandIntelligenceStrategyPanel() {
             return (
               <div
                 key={id}
-                className="rounded-ds-md border border-hairline p-3"
+                className="border border-hairline p-3"
                 data-testid={`strategy-card-${id}`}
               >
                 <div className="flex items-center gap-2 mb-1.5">
@@ -122,15 +122,15 @@ export function BrandIntelligenceStrategyPanel() {
                     Tracked: <span className="text-strong">{stats.count}</span>
                   </p>
                   <p className="text-muted">
-                    Avg weeks to revenue:{' '}
-                    <span className="text-strong">{stats.averageWeeksToRevenue || '—'}</span>
+                    Avg weeks to revenue:{''}
+                    <span className="text-strong">{stats.averageWeeksToRevenue ||'—'}</span>
                   </p>
                   <p className="text-muted">
-                    Projected revenue:{' '}
+                    Projected revenue:{''}
                     <span className="text-strong">{gbp(stats.projectedRevenueGbp)}</span>
                   </p>
                   <p className="text-muted">
-                    Projected margin:{' '}
+                    Projected margin:{''}
                     <span className="text-state-success">{gbp(stats.projectedMarginGbp)}</span>
                   </p>
                 </div>
@@ -165,7 +165,7 @@ export function BrandIntelligenceStrategyPanel() {
                     key={r.prospectId}
                     className={cn(
                       'border-b border-hairline cursor-pointer hover:bg-tint',
-                      selected === r.prospectId ? 'bg-tint' : ''
+                      selected === r.prospectId ? 'bg-tint' :''
                     )}
                     data-testid={`speed-row-${r.prospectId}`}
                     onClick={() => {
@@ -239,7 +239,7 @@ export function BrandIntelligenceStrategyPanel() {
                   value={sourceCountry}
                   onChange={(e) => setSourceCountry(e.target.value)}
                   options={[
-                    { value: '', label: 'Keep as-is' },
+                    { value:'', label: 'Keep as-is' },
                     ...Object.values(SOURCE_MARKETS).map((m) => ({
                       value: m.label,
                       label: m.label,
@@ -249,9 +249,9 @@ export function BrandIntelligenceStrategyPanel() {
                 <Select
                   label="Trade programme"
                   value={programme}
-                  onChange={(e) => setProgramme(e.target.value as TradeProgrammeId | '')}
+                  onChange={(e) => setProgramme(e.target.value as TradeProgrammeId |'')}
                   options={[
-                    { value: '', label: 'None' },
+                    { value:'', label: 'None' },
                     ...Object.values(TRADE_PROGRAMMES).map((t) => ({
                       value: t.id,
                       label: t.label,
@@ -291,7 +291,7 @@ export function BrandIntelligenceStrategyPanel() {
 
             {estimate && (
               <div
-                className="rounded-ds-md border border-hairline p-3 text-ds-label"
+                className="border border-hairline p-3 text-ds-label"
                 data-testid="admin-sales-estimate"
               >
                 <p className="text-xs font-medium text-strong mb-1">

@@ -12,12 +12,12 @@
 export const CH_MOCK_CREDENTIALS: {
   apiKey: string;
   companyNumber: string;
-  mode: 'simulation';
+  mode:'simulation';
   description: string;
 } = {
-  apiKey: 'mock:ch-demo-key',
-  companyNumber: 'MOCK-CH-10000001',
-  mode: 'simulation',
+  apiKey:'mock:ch-demo-key',
+  companyNumber:'MOCK-CH-10000001',
+  mode:'simulation',
   description:
     'Simulation-only Companies House configuration. No live query to the registrar is made. Enter a real Companies House API key in Integrations → Companies House to activate live lookups.',
 };
@@ -25,12 +25,12 @@ export const CH_MOCK_CREDENTIALS: {
 export const HMRC_MOCK_CREDENTIALS: {
   clientId: string;
   clientSecret: string;
-  mode: 'simulation';
+  mode:'simulation';
   description: string;
 } = {
-  clientId: 'mock:hmrc-demo-client',
-  clientSecret: 'mock:hmrc-demo-secret',
-  mode: 'simulation',
+  clientId:'mock:hmrc-demo-client',
+  clientSecret:'mock:hmrc-demo-secret',
+  mode:'simulation',
   description:
     'Simulation-only HMRC configuration. No live OAuth handshake or filing is made. Enter real Making Tax Digital credentials in Integrations → HMRC to activate live VAT/CT status and filing.',
 };

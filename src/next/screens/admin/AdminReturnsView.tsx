@@ -82,7 +82,7 @@ export function AdminReturnsView({
         <div>
           <div className="font-medium text-zinc-950">{r.productName}</div>
           <div className="font-mono text-[11px] text-zinc-500">
-            {r.entry.returnId} · {r.quantity ?? '?'} units
+            {r.entry.returnId} · {r.quantity ?? '? '} units
           </div>
         </div>
       ),
@@ -129,7 +129,7 @@ export function AdminReturnsView({
               e.stopPropagation();
               onAdvanceStage(r.entry.id);
             }}
-            className="px-2.5 py-1 rounded bg-zinc-950 text-white text-[11px] font-medium hover:bg-zinc-800"
+            className="px-2.5 py-1 bg-zinc-950 text-white text-[11px] font-medium hover:bg-zinc-800"
           >
             Advance
           </button>
@@ -181,7 +181,7 @@ export function AdminReturnsView({
                   onChange={(e) => onSearchChange(e.target.value)}
                   placeholder="Search return or tracking…"
                   aria-label="Search return tracking"
-                  className="pl-8 pr-3 py-1.5 rounded border border-zinc-300 text-[12px] bg-white focus:outline-none focus:border-zinc-900"
+                  className="pl-8 pr-3 py-1.5 border border-zinc-300 text-[12px] bg-white focus:outline-none focus:border-zinc-900"
                 />
               </div>
             }
@@ -201,7 +201,7 @@ export function AdminReturnsView({
         <aside className="space-y-6">
           <SectionCard title="Warehouse partner">
             <div className="flex items-center gap-2 text-[13px] font-medium text-zinc-950">
-              <Boxes className="w-4 h-4 text-[#C2410C]" aria-hidden="true" />
+              <Boxes className="w-4 h-4 text-[#FF6A00]" aria-hidden="true" />
               <span>{warehousePartner.name}</span>
             </div>
             <p className="mt-1.5 text-[12px] text-zinc-600">
@@ -235,7 +235,7 @@ export function AdminReturnsView({
             <button
               type="button"
               onClick={() => onAdvanceStage(selectedRow.entry.id)}
-              className="px-3.5 py-2 rounded-md bg-[#C2410C] text-white text-[12px] font-medium hover:bg-[#9A3412]"
+              className="px-3.5 py-2 bg-[#FF6A00] text-white text-[12px] font-medium hover:bg-[#E55F00]"
             >
               Advance stage
             </button>
@@ -245,16 +245,16 @@ export function AdminReturnsView({
         {selectedRow && (
           <div className="space-y-4 text-[13px]">
             <InlineStatus label={selectedRow.statusLabel} tone={selectedRow.statusTone} />
-            <dl className="space-y-2 border border-zinc-200 rounded-md p-3">
+            <dl className="space-y-2 border border-zinc-200 p-3">
               <div className="flex justify-between"><dt className="text-zinc-500">Product</dt><dd>{selectedRow.productName}</dd></div>
-              <div className="flex justify-between"><dt className="text-zinc-500">Quantity</dt><dd className="font-mono">{selectedRow.quantity ?? '?'}</dd></div>
+              <div className="flex justify-between"><dt className="text-zinc-500">Quantity</dt><dd className="font-mono">{selectedRow.quantity ?? '? '}</dd></div>
               <div className="flex justify-between"><dt className="text-zinc-500">Received</dt><dd className="font-mono">{selectedRow.entry.receivedAtWarehouse}</dd></div>
               <div className="flex justify-between"><dt className="text-zinc-500">Condition</dt><dd>{selectedRow.entry.conditionOnReceipt}</dd></div>
               <div className="flex justify-between"><dt className="text-zinc-500">Inbound carrier</dt><dd className="font-mono">{selectedRow.entry.inboundCarrier} · {selectedRow.entry.inboundTrackingNumber}</dd></div>
               <div className="flex justify-between"><dt className="text-zinc-500">Forward carrier</dt><dd className="font-mono">{selectedRow.entry.forwardedCarrier ?? '—'} {selectedRow.entry.forwardedTrackingNumber ?? ''}</dd></div>
             </dl>
             {selectedRow.entry.qualityCheckNotes && (
-              <div className="border border-zinc-200 rounded-md p-3">
+              <div className="border border-zinc-200 p-3">
                 <div className="text-[11px] uppercase tracking-[0.06em] text-zinc-500 mb-1">
                   Quality check notes
                 </div>

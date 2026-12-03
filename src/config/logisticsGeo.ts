@@ -39,10 +39,10 @@
  *    a schematic leg — it is never plotted at the hub's old coordinate.
  */
 
-export type GeoNodeKind = 'brand_facility' | 'uk_gateway' | 'amazon_fc';
+export type GeoNodeKind ='brand_facility' |'uk_gateway' |'amazon_fc';
 
 /** How precise the plotted coordinate actually is. Never inflated. */
-export type GeoPrecision = 'city' | 'country_centroid';
+export type GeoPrecision ='city' |'country_centroid';
 
 export interface GeoPlace {
   /** Stable id derived from the resolved place. */
@@ -84,26 +84,26 @@ const COUNTRY_CENTROIDS: Record<string, [number, number]> = {
 /** Real city / UK gateway coordinates. City-level precision. */
 const CITY_POINTS: Record<string, { lat: number; lon: number; kind: GeoNodeKind; label: string }> = {
   // ── International origin cities named by the canonical seed ─────────────
-  'harare, zimbabwe': { lat: -17.8252, lon: 31.0335, kind: 'brand_facility', label: 'Harare, Zimbabwe' },
-  'durban, south africa': { lat: -29.8587, lon: 31.0218, kind: 'brand_facility', label: 'Durban, South Africa' },
-  'cape town, south africa': { lat: -33.9249, lon: 18.4241, kind: 'brand_facility', label: 'Cape Town, South Africa' },
-  'nairobi, kenya': { lat: -1.2863, lon: 36.8172, kind: 'brand_facility', label: 'Nairobi, Kenya' },
-  'lagos, nigeria': { lat: 6.5244, lon: 3.3792, kind: 'brand_facility', label: 'Lagos, Nigeria' },
-  'austin, texas, usa': { lat: 30.2672, lon: -97.7431, kind: 'brand_facility', label: 'Austin, Texas, USA' },
-  'austin, texas': { lat: 30.2672, lon: -97.7431, kind: 'brand_facility', label: 'Austin, Texas, USA' },
-  'munich, germany': { lat: 48.1351, lon: 11.582, kind: 'brand_facility', label: 'Munich, Germany' },
+  'harare, zimbabwe': { lat: -17.8252, lon: 31.0335, kind:'brand_facility', label:'Harare, Zimbabwe' },
+  'durban, south africa': { lat: -29.8587, lon: 31.0218, kind:'brand_facility', label:'Durban, South Africa' },
+  'cape town, south africa': { lat: -33.9249, lon: 18.4241, kind:'brand_facility', label:'Cape Town, South Africa' },
+  'nairobi, kenya': { lat: -1.2863, lon: 36.8172, kind:'brand_facility', label:'Nairobi, Kenya' },
+  'lagos, nigeria': { lat: 6.5244, lon: 3.3792, kind:'brand_facility', label:'Lagos, Nigeria' },
+  'austin, texas, usa': { lat: 30.2672, lon: -97.7431, kind:'brand_facility', label:'Austin, Texas, USA' },
+  'austin, texas': { lat: 30.2672, lon: -97.7431, kind:'brand_facility', label:'Austin, Texas, USA' },
+  'munich, germany': { lat: 48.1351, lon: 11.582, kind:'brand_facility', label:'Munich, Germany' },
   // ── UK gateways named by the canonical seed ─────────────────────────────
-  'felixstowe, uk': { lat: 51.9637, lon: 1.3513, kind: 'uk_gateway', label: 'Port of Felixstowe, UK' },
-  'heathrow, uk': { lat: 51.47, lon: -0.4543, kind: 'uk_gateway', label: 'London Heathrow, UK' },
-  'london, uk': { lat: 51.5074, lon: -0.1278, kind: 'uk_gateway', label: 'London, UK' },
-  'coventry, uk': { lat: 52.4068, lon: -1.5197, kind: 'uk_gateway', label: 'Coventry, UK' },
+  'felixstowe, uk': { lat: 51.9637, lon: 1.3513, kind:'uk_gateway', label:'Port of Felixstowe, UK' },
+  'heathrow, uk': { lat: 51.47, lon: -0.4543, kind:'uk_gateway', label:'London Heathrow, UK' },
+  'london, uk': { lat: 51.5074, lon: -0.1278, kind:'uk_gateway', label:'London, UK' },
+  'coventry, uk': { lat: 52.4068, lon: -1.5197, kind:'uk_gateway', label:'Coventry, UK' },
 };
 
 /* §P5 — `MERCENTA_UK_HUB` DELETED.
    It declared Northampton as the destination hub and was read by the Hero, the
    Logistics Hub header and the map. The destination is now the FC on the PO
    (`src/config/destinationFc.ts`), so no Mercenta-owned node exists here at all.
-   `src/config/customs.ts → MERCENTA_REGISTERED_ADDRESS` is untouched: it is the
+   `src/config/customs.ts → MERCENTA_REGISTERED_ADDRESS`is untouched: it is the
    company's registered address on customs documents, not the shipment route. */
 
 /**
@@ -153,7 +153,7 @@ export const UNLOCATABLE_PLACE_STRINGS: readonly string[] = [
  * module owns place strings); `src/config/destinationFc.ts` — the destination
  * owner — imports and re-exports it, so the two can never drift.
  */
-export const DESTINATION_NOT_DECLARED = 'Destination FC not declared on this PO';
+export const DESTINATION_NOT_DECLARED ='Destination FC not declared on this PO';
 
 export interface GeoResolution {
   place: GeoPlace | null;
@@ -186,7 +186,7 @@ export function fcCityKeys(): string[] {
 }
 
 function slug(value: string): string {
-  return value.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+  return value.trim().toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
 }
 
 function lookupFcCity(text: string): GeoPlace | null {
@@ -194,13 +194,13 @@ function lookupFcCity(text: string): GeoPlace | null {
   for (const [city, [lat, lon]] of Object.entries(FC_CITY_POINTS)) {
     if (lower.includes(city)) {
       return {
-        id: `fc_${slug(city)}`,
-        label: `${text} — retail-channel UK FC city: ${city}`,
-        kind: 'amazon_fc',
+        id:`fc_${slug(city)}`,
+        label:`${text} — retail-channel UK FC city: ${city}`,
+        kind:'amazon_fc',
         lat,
         lon,
-        precision: 'city',
-        source: 'src/types.ts → DEFAULT_UK_FC_LIST (city precision)',
+        precision:'city',
+        source:'src/types.ts → DEFAULT_UK_FC_LIST (city precision)',
       };
     }
   }
@@ -219,9 +219,9 @@ function lookupFcCity(text: string): GeoPlace | null {
  * (`src/config/destinationFc.ts`) and no Mercenta-owned site is on the route.
  */
 export function resolveGeoPlace(raw?: string | null): GeoResolution {
-  const text = (raw ?? '').trim();
+  const text = (raw ??'').trim();
   if (!text) {
-    return { place: null, raw: text, reason: 'No location declared on this record.' };
+    return { place: null, raw: text, reason:'No location declared on this record.' };
   }
   const lower = text.toLowerCase();
 
@@ -229,22 +229,22 @@ export function resolveGeoPlace(raw?: string | null): GeoResolution {
   if (city) {
     return {
       place: {
-        id: `${city.kind}_${slug(city.label)}`,
+        id:`${city.kind}_${slug(city.label)}`,
         label: city.label,
         kind: city.kind,
         lat: city.lat,
         lon: city.lon,
-        precision: 'city',
-        source: 'Canonical seed city (src/data/bootstrap.ts)',
+        precision:'city',
+        source:'Canonical seed city (src/data/bootstrap.ts)',
       },
       raw: text,
-      reason: `Named city/port coordinate: ${city.label}.`,
+      reason:`Named city/port coordinate: ${city.label}.`,
     };
   }
 
   const fc = lookupFcCity(text);
   if (fc) {
-    return { place: fc, raw: text, reason: 'Matched a retail-channel UK fulfilment-centre city.' };
+    return { place: fc, raw: text, reason:'Matched a retail-channel UK fulfilment-centre city.' };
   }
 
   for (const [nation, [lat, lon]] of Object.entries(COUNTRY_CENTROIDS)) {
@@ -252,16 +252,16 @@ export function resolveGeoPlace(raw?: string | null): GeoResolution {
       const label = nation.replace(/\b\w/g, (c) => c.toUpperCase());
       return {
         place: {
-          id: `country_${slug(nation)}`,
+          id:`country_${slug(nation)}`,
           label,
-          kind: 'brand_facility',
+          kind:'brand_facility',
           lat,
           lon,
-          precision: 'country_centroid',
-          source: 'Country centroid (origin declared as a country only)',
+          precision:'country_centroid',
+          source:'Country centroid (origin declared as a country only)',
         },
         raw: text,
-        reason: `Origin declared as a country ("${text}") — plotted at the national centroid, not a precise site.`,
+        reason:`Origin declared as a country ("${text}") — plotted at the national centroid, not a precise site.`,
       };
     }
   }
@@ -269,7 +269,7 @@ export function resolveGeoPlace(raw?: string | null): GeoResolution {
   return {
     place: null,
     raw: text,
-    reason: `"${text}" is not a declared location — plotted schematically, never guessed.`,
+    reason:`"${text}" is not a declared location — plotted schematically, never guessed.`,
   };
 }
 
@@ -313,40 +313,40 @@ export const MAP_FRAME = {
  *                    provenance. Contextual only: it may be plotted, but it is
  *                    claimed to be nothing.
  */
-export type OperationalTruth = 'live_verified' | 'simulated' | 'ambient';
+export type OperationalTruth ='live_verified' |'simulated' |'ambient';
 
 export interface TruthPresentation {
   label: string;
   short: string;
-  tone: 'success' | 'info' | 'neutral';
+  tone:'success' |'info' |'neutral';
   /** Stated in the legend and the inspector — the claim being made. */
   claim: string;
 }
 
 export const OPERATIONAL_TRUTH: Record<OperationalTruth, TruthPresentation> = {
   live_verified: {
-    label: 'Live verified',
-    short: 'LIVE',
-    tone: 'success',
-    claim: 'Provider mode is live and the record carries that provider’s own identifier.',
+    label:'Live verified',
+    short:'LIVE',
+    tone:'success',
+    claim:'Provider mode is live and the record carries that provider’s own identifier.',
   },
   simulated: {
-    label: 'Simulated',
-    short: 'SIM',
-    tone: 'info',
-    claim: 'Provider mode positively resolves to simulation — no external network call was made.',
+    label:'Simulated',
+    short:'SIM',
+    tone:'info',
+    claim:'Provider mode positively resolves to simulation — no external network call was made.',
   },
   ambient: {
-    label: 'Ambient / contextual',
-    short: 'AMBIENT',
-    tone: 'neutral',
-    claim: 'No positive provider resolution — plotted for operational context only, claiming nothing.',
+    label:'Ambient / contextual',
+    short:'AMBIENT',
+    tone:'neutral',
+    claim:'No positive provider resolution — plotted for operational context only, claiming nothing.',
   },
 };
 
 /* ── Freight-term semantics (preserved, never invented) ───────────────── */
 
-import type { FreightTerm } from '@/types';
+import type { FreightTerm } from'@/types';
 
 export interface FreightSemantics {
   term: FreightTerm;
@@ -374,26 +374,26 @@ export interface FreightSemantics {
  */
 export const FREIGHT_SEMANTICS: Record<FreightTerm, FreightSemantics> = {
   collect: {
-    term: 'collect',
-    label: 'Freight Collect — the retail channel arranges the carrier',
-    arranges: 'The retail channel selects and books the carrier. Mercenta does not choose it.',
+    term:'collect',
+    label:'Freight Collect — the retail channel arranges the carrier',
+    arranges:'The retail channel selects and books the carrier. Mercenta does not choose it.',
     mercentaRole:
       'Mercenta follows the channel-assigned carrier on the routing request. Mercenta’s own DHL / Palletline accounts are NOT selected for this leg.',
-    window: 'Ship Window (earliest / latest ship date)',
-    windowFields: 'shipWindowStart → shipWindowEnd',
+    window:'Ship Window (earliest / latest ship date)',
+    windowFields:'shipWindowStart → shipWindowEnd',
     channelArranged: true,
     detail:
       'Because the channel arranges carriage, the partnered-carrier value is the permitted carrier value on this PO. A Mercenta account is NOT selected for this leg; if it is used at all it is an attributed, audited admin override — and a provider that is not positively operational is refused even then.',
   },
   prepaid: {
-    term: 'prepaid',
-    label: 'Freight Prepaid — carriage arranged through Mercenta',
+    term:'prepaid',
+    label:'Freight Prepaid — carriage arranged through Mercenta',
     arranges:
       'Mercenta arranges carriage using the account the lane rule selects (international → DHL, UK domestic → Palletline).',
     mercentaRole:
       'Mercenta books, pays and invoices the carrier; the brand is charged per the shipping commercial terms.',
-    window: 'Delivery Window (the carrier must deliver to the destination within it)',
-    windowFields: 'deliveryWindowStart → deliveryWindowEnd',
+    window:'Delivery Window (the carrier must deliver to the destination within it)',
+    windowFields:'deliveryWindowStart → deliveryWindowEnd',
     channelArranged: false,
     detail:
       'No single carrier is universal: the lane decides the account, and an admin may override a single shipment — attributed and audited.',
@@ -401,7 +401,7 @@ export const FREIGHT_SEMANTICS: Record<FreightTerm, FreightSemantics> = {
 };
 
 export function freightSemantics(term?: FreightTerm | null): FreightSemantics | null {
-  if (term === 'collect' || term === 'prepaid') return FREIGHT_SEMANTICS[term];
+  if (term ==='collect' || term ==='prepaid') return FREIGHT_SEMANTICS[term];
   return null;
 }
 
@@ -424,6 +424,6 @@ export function freightSemantics(term?: FreightTerm | null): FreightSemantics | 
 export function originForBrand(
   brand?: { nation?: string | null } | null
 ): string {
-  const nation = (brand?.nation ?? '').trim();
-  return nation ? `${nation} facility` : 'Origin not declared';
+  const nation = (brand?.nation ??'').trim();
+  return nation ?`${nation} facility`:'Origin not declared';
 }

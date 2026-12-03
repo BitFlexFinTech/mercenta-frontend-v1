@@ -30,8 +30,8 @@
  *    `logisticsGeo.resolveGeoPlace` — the canonical FC-city owner.
  */
 
-import { DEFAULT_UK_FC_LIST, type AmazonFulfilmentCentre, type ShipToParty } from '@/types';
-import { DESTINATION_NOT_DECLARED, resolveGeoPlace, type GeoPlace } from '@/config/logisticsGeo';
+import { DEFAULT_UK_FC_LIST, type AmazonFulfilmentCentre, type ShipToParty } from'@/types';
+import { DESTINATION_NOT_DECLARED, resolveGeoPlace, type GeoPlace } from'@/config/logisticsGeo';
 
 /**
  * The destination string recorded when a PO genuinely declares no ship-to party.
@@ -43,7 +43,7 @@ import { DESTINATION_NOT_DECLARED, resolveGeoPlace, type GeoPlace } from '@/conf
 export { DESTINATION_NOT_DECLARED };
 
 /** The unmistakable placeholder used only if the canonical FC directory is empty. */
-export const DESTINATION_FALLBACK_PARTY_ID = 'XX-DESTINATION-UNDECLARED';
+export const DESTINATION_FALLBACK_PARTY_ID ='XX-DESTINATION-UNDECLARED';
 
 export interface DestinationFc {
   /** The channel-assigned party id — the FC code. */
@@ -61,7 +61,7 @@ export interface DestinationFc {
 
 /** Look a fulfilment centre up by its channel code. Fail closed on an unknown code. */
 export function fcByCode(code?: string | null): AmazonFulfilmentCentre | null {
-  const key = (code ?? '').trim().toUpperCase();
+  const key = (code ??'').trim().toUpperCase();
   if (!key) return null;
   return DEFAULT_UK_FC_LIST.find((fc) => fc.code.toUpperCase() === key) ?? null;
 }
@@ -78,19 +78,19 @@ export function fcByCode(code?: string | null): AmazonFulfilmentCentre | null {
 export function resolveDestinationFc(
   declaration?: ShipToParty | null
 ): DestinationFc | null {
-  const partyId = (declaration?.partyId ?? '').trim();
+  const partyId = (declaration?.partyId ??'').trim();
   if (!partyId) return null;
 
   const known = fcByCode(partyId);
   const code = partyId.toUpperCase();
-  const declaredName = (declaration?.name ?? '').trim();
-  const baseName = declaredName || known?.name || `Destination FC ${code}`;
-  const name = baseName.toUpperCase().includes(code) ? baseName : `${baseName} (${code})`;
-  const city = ((declaration?.city ?? known?.city ?? '').trim() || null);
-  const postcode = ((declaration?.postcode ?? known?.postcode ?? '').trim() || null);
+  const declaredName = (declaration?.name ??'').trim();
+  const baseName = declaredName || known?.name ||`Destination FC ${code}`;
+  const name = baseName.toUpperCase().includes(code) ? baseName :`${baseName} (${code})`;
+  const city = ((declaration?.city ?? known?.city ??'').trim() || null);
+  const postcode = ((declaration?.postcode ?? known?.postcode ??'').trim() || null);
 
   const place = city ? resolveGeoPlace(city).place : null;
-  const label = postcode ? `${name}, ${postcode}` : city ? `${name}, ${city}` : name;
+  const label = postcode ?`${name}, ${postcode}`: city ?`${name}, ${city}`: name;
 
   return { partyId: code, name, city, postcode, place, label };
 }

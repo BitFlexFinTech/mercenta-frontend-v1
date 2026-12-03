@@ -57,7 +57,7 @@ export function ReturnsTrackingDashboard() {
   const [notice, setNotice] = useState<string | null>(null);
   /** REAL stage filter + density over the queue. */
   const [stageFilter, setStageFilter] = useState<'all' | ReturnTrackingStatus>('all');
-  const [density, setDensity] = useState<'compact' | 'comfortable'>('compact');
+  const [density, setDensity] = useState<'compact' |'comfortable'>('compact');
   /**
    * §UI/UX Wave 2 completion — mutation stamp (the project's established
    * `mutationStamp` pattern, as used by ListingAnalyzer / AmazonAdsDashboard /
@@ -81,7 +81,7 @@ export function ReturnsTrackingDashboard() {
     const q = searchQuery.toLowerCase();
     return byStage.filter(function(t) {
       const bn = brands.find(function(b) { return b.id === t.brandId; })?.profile.businessName ?? t.brandId;
-      return bn.toLowerCase().includes(q) || t.inboundTrackingNumber.toLowerCase().includes(q) || (t.forwardedTrackingNumber || '').toLowerCase().includes(q) || t.returnId.toLowerCase().includes(q);
+      return bn.toLowerCase().includes(q) || t.inboundTrackingNumber.toLowerCase().includes(q) || (t.forwardedTrackingNumber ||'').toLowerCase().includes(q) || t.returnId.toLowerCase().includes(q);
     });
   }, [allTracking, searchQuery, brands, stageFilter, mutationStamp]);
 
@@ -105,7 +105,7 @@ export function ReturnsTrackingDashboard() {
     if (!t) return;
     if (t.status === 'received_at_warehouse') {
       const updated = recordQualityCheck(trackingId, true, 'Auto-checked at demo. Passed visual inspection.');
-      if (updated) showNotice('Quality check recorded for return ' + updated.returnId + '.');
+      if (updated) showNotice('Quality check recorded for return' + updated.returnId +'.');
     } else if (t.status === 'quality_checked') {
       /**
        * §UI/UX Wave 2 completion — REAL DEFECT FIXED. This suffix was
@@ -122,7 +122,7 @@ export function ReturnsTrackingDashboard() {
       if (updated) showNotice('Return forwarded to brand via DHL.');
     } else if (t.status === 'forwarded_to_brand') {
       const updated = recordBrandConfirmation(trackingId);
-      if (updated) showNotice('Brand confirmed receipt of return ' + updated.returnId + '.');
+      if (updated) showNotice('Brand confirmed receipt of return' + updated.returnId +'.');
     }
     setSelectedId(trackingId);
     /* §UI/UX Wave 2 completion — the store mutated a record in place; bump the
@@ -152,12 +152,12 @@ return (
               <input type="text" value={searchQuery} onChange={function(e) { setSearchQuery(e.target.value); }}
                 aria-label="Search return tracking"
                 placeholder="Search by brand, tracking number, or return…"
-                className="w-full bg-surface border border-hairline rounded-ds-md pl-8 pr-3 py-1.5 text-xs text-strong placeholder-faint focus:outline-none focus:border-accent-500/40" />
+                className="w-full bg-surface border border-hairline pl-8 pr-3 py-1.5 text-xs text-strong placeholder-faint focus:outline-none focus:border-accent-500/40" />
             </div>
             <SegmentedControl
               ariaLabel="Filter by stage"
               active={stageFilter}
-              onSelect={function(id) { setStageFilter(id as 'all' | ReturnTrackingStatus); }}
+              onSelect={function(id) { setStageFilter(id as'all' | ReturnTrackingStatus); }}
               items={[
                 { id: 'all', label: 'All', count: allTracking.length },
                 { id: 'received_at_warehouse', label: 'Received', count: stats.received },
@@ -173,7 +173,7 @@ return (
               <SegmentedControl
                 ariaLabel="Row density"
                 active={density}
-                onSelect={function(id) { setDensity(id as 'compact' | 'comfortable'); }}
+                onSelect={function(id) { setDensity(id as'compact' |'comfortable'); }}
                 items={[
                   { id: 'compact', label: 'Compact' },
                   { id: 'comfortable', label: 'Comfortable' },
@@ -184,7 +184,7 @@ return (
         }
       />
 
-      {notice && <div role="status" className="mb-3 bg-state-success/10 border border-state-success/20 rounded-ds-md p-3 text-xs text-state-success">{notice}</div>}
+      {notice && <div role="status" className="mb-3 bg-state-success/10 border border-state-success/20 p-3 text-xs text-state-success">{notice}</div>}
 
       <MetricBand
         columns={4}
@@ -275,7 +275,7 @@ return (
                       <span
                         key={s.status}
                         aria-hidden="true"
-                        className={cn('h-2 w-2 rounded-full', i <= idx ? 'bg-accent-500' : 'bg-surface-overlay')}
+                        className={cn('h-2 w-2', i <= idx ? 'bg-accent-500' : 'bg-surface-overlay')}
                       />
                     ))}
                     <StatusBadge className="text-ds-micro" dataStatus={p.dataStatus} tone={p.tone}>
@@ -345,7 +345,7 @@ return (
       <RecordDrawer
         open={selectedTracking !== null}
         onClose={function() { setSelectedId(null); }}
-        title={selectedTracking ? selectedTracking.returnId : ''}
+        title={selectedTracking ? selectedTracking.returnId :''}
         subtitle={selectedTracking ? brandName(selectedTracking.brandId) : undefined}
         testId="return-record-drawer"
         footer={
@@ -401,10 +401,10 @@ function ReturnPreviewBody({
           { label: 'Brand', value: brandName },
           { label: 'Return', value: tracking.returnId },
           { label: 'Product', value: returnInfo?.productName ?? '—' },
-          { label: 'Quantity', value: returnInfo?.quantity !== undefined ? `${returnInfo.quantity} units` : '—' },
+          { label: 'Quantity', value: returnInfo?.quantity !== undefined ?`${returnInfo.quantity} units`: '—' },
           { label: 'Received', value: tracking.receivedAtWarehouse },
           { label: 'Condition on receipt', value: tracking.conditionOnReceipt },
-          { label: 'Inbound carrier', value: `${tracking.inboundCarrier} · ${tracking.inboundTrackingNumber}` },
+          { label: 'Inbound carrier', value:`${tracking.inboundCarrier} · ${tracking.inboundTrackingNumber}`},
           { label: 'Quality check', value: tracking.qualityCheckedAt ? (tracking.qualityCheckPassed ? 'Passed' : 'Failed') : 'Not yet performed' },
         ]}
       />
@@ -443,7 +443,7 @@ function ReturnPreviewBody({
               <li key={s.status} className="flex items-center gap-2">
                 <span
                   aria-hidden="true"
-                  className={cn('h-2 w-2 rounded-full', reached ? 'bg-accent-500' : 'bg-surface-overlay')}
+                  className={cn('h-2 w-2', reached ? 'bg-accent-500' : 'bg-surface-overlay')}
                 />
                 <span className={cn('text-ds-label', reached ? 'text-strong' : 'text-faint')}>
                   {s.label}

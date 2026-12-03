@@ -60,6 +60,7 @@ export function BrandPurchaseOrdersScreen({
       }}
       tenantId={activeBrandId}
       brandLabel={brandLabel}
+      brandCountry={activeBrand?.nation}
       isFinancedBrand={activeBrand?.track === 'financed'}
       instructionsByPoId={instructionsByPoId}
       deepLinkPoNumber={deepLinkPo}

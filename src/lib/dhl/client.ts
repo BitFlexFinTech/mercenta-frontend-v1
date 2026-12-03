@@ -28,12 +28,12 @@ export interface DhlCredentials {
 }
 
 export type DhlMilestone =
-  | 'label_created'
-  | 'pickup_scheduled'
-  | 'picked_up'
-  | 'in_transit'
-  | 'customs_clearance'
-  | 'delivered';
+  |'label_created'
+  |'pickup_scheduled'
+  |'picked_up'
+  |'in_transit'
+  |'customs_clearance'
+  |'delivered';
 
 export interface DhlCreateShipmentInput {
   /** Internal Mercenta reference (e.g. the shipment id / PO number). */
@@ -50,7 +50,7 @@ export interface DhlCreateShipmentResult {
   waybill?: string;
   trackingNumber?: string;
   /** Label state — 'created' means the label PDF is available. */
-  labelState?: 'created' | 'pending';
+  labelState?:'created' |'pending';
   error?: string;
 }
 
@@ -76,8 +76,8 @@ export type FetchLike = (
 /** Default transport: POSTs through the server-side Edge Function proxy. */
 const defaultFetch: FetchLike = async (url, init) => {
   const res = await fetch(url, {
-    method: init?.method ?? 'GET',
-    headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
+    method: init?.method ??'GET',
+    headers: {'Content-Type':'application/json', ...(init?.headers ?? {}) },
     body: init?.body !== undefined ? JSON.stringify(init.body) : undefined,
   });
   return { ok: res.ok, status: res.status, json: () => res.json() };
@@ -106,22 +106,22 @@ export function createDhlClient(
     async createShipment(input: DhlCreateShipmentInput): Promise<DhlCreateShipmentResult> {
       const creds = requireCredentials();
       const res = await transport(`${edgeFunctionBase}/shipments`, {
-        method: 'POST',
-        headers: { 'X-Secret-Ref': creds.secretRef },
+        method:'POST',
+        headers: {'X-Secret-Ref': creds.secretRef },
         body: { ...input, accountNumber: creds.accountNumber },
       });
       const body = (await res.json()) as {
         waybill?: string;
         trackingNumber?: string;
-        labelState?: 'created' | 'pending';
+        labelState?:'created' |'pending';
         error?: string;
       };
-      if (!res.ok) return { ok: false, error: body.error ?? `HTTP ${res.status}` };
+      if (!res.ok) return { ok: false, error: body.error ??`HTTP ${res.status}`};
       return {
         ok: true,
         waybill: body.waybill,
         trackingNumber: body.trackingNumber,
-        labelState: body.labelState ?? 'created',
+        labelState: body.labelState ??'created',
       };
     },
 
@@ -130,7 +130,7 @@ export function createDhlClient(
       const creds = requireCredentials();
       const res = await transport(
         `${edgeFunctionBase}/shipments/${encodeURIComponent(waybill)}`,
-        { method: 'GET', headers: { 'X-Secret-Ref': creds.secretRef } }
+        { method:'GET', headers: {'X-Secret-Ref': creds.secretRef } }
       );
       const body = (await res.json()) as {
         milestone?: DhlMilestone;
@@ -140,7 +140,7 @@ export function createDhlClient(
         delayed?: boolean;
         error?: string;
       };
-      if (!res.ok) return { ok: false, error: body.error ?? `HTTP ${res.status}` };
+      if (!res.ok) return { ok: false, error: body.error ??`HTTP ${res.status}`};
       return {
         ok: true,
         milestone: body.milestone,
@@ -155,13 +155,13 @@ export function createDhlClient(
     async requestPickup(waybill: string, pickupDate: string): Promise<{ ok: boolean; error?: string }> {
       const creds = requireCredentials();
       const res = await transport(`${edgeFunctionBase}/shipments/pickup`, {
-        method: 'POST',
-        headers: { 'X-Secret-Ref': creds.secretRef },
+        method:'POST',
+        headers: {'X-Secret-Ref': creds.secretRef },
         body: { waybill, pickupDate },
       });
       if (!res.ok) {
         const body = (await res.json()) as { error?: string };
-        return { ok: false, error: body.error ?? `HTTP ${res.status}` };
+        return { ok: false, error: body.error ??`HTTP ${res.status}`};
       }
       return { ok: true };
     },

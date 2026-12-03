@@ -22,13 +22,13 @@
  * always reassesses to the same route for the same information. Nothing is
  * re-invented between the first assessment and the reassessment.
  */
-import type { CommercialReadinessRecord, CommercialTermValue } from '@/types';
+import type { CommercialReadinessRecord, CommercialTermValue } from'@/types';
 import {
   type CommercialViabilityEvaluation,
   type CommercialViabilityInput,
-} from '@/lib/commercial/commercialGate';
-import { runCommercialAssessment } from '@/lib/commercial/commercialAssessment';
-import { type RouteRecordResult } from '@/data/routingStore';
+} from'@/lib/commercial/commercialGate';
+import { runCommercialAssessment } from'@/lib/commercial/commercialAssessment';
+import { type RouteRecordResult } from'@/data/routingStore';
 import {
   getCommercialReadinessRecord,
   submitCommercialTerms,
@@ -36,7 +36,7 @@ import {
   type CommercialTermSubmission,
   type ReadinessWriteResult,
   type TermSubmissionResult,
-} from '@/data/commercialReadinessStore';
+} from'@/data/commercialReadinessStore';
 
 export interface CommercialAssessmentOutcome {
   evaluation: CommercialViabilityEvaluation;
@@ -74,8 +74,8 @@ function packWithDeclaredTerms(
   const termNum = (field: string): number | null => {
     const t = terms.find((x) => x.field === field);
     if (!t) return null;
-    if (typeof t.value === 'number') return t.value;
-    if (typeof t.value === 'string' && t.value.trim() !== '' && !Number.isNaN(Number(t.value))) {
+    if (typeof t.value ==='number') return t.value;
+    if (typeof t.value ==='string' && t.value.trim() !=='' && !Number.isNaN(Number(t.value))) {
       return Number(t.value);
     }
     return null;
@@ -113,7 +113,7 @@ export function commercialViabilityInputFromRecord(
     owner: record.owner,
     actor,
     subject: {
-      type: 'product_opportunity',
+      type:'product_opportunity',
       id: record.productRef ?? record.id,
       label: record.productLabel ?? record.id,
     },
@@ -130,7 +130,7 @@ export function commercialViabilityInputFromRecord(
     intendedOrderQuantity: basis?.intendedOrderQuantity ?? null,
     projectedDemandUnits: basis?.projectedDemandUnits ?? null,
     declaredSupplyCapacityUnits: basis?.declaredSupplyCapacityUnits ?? null,
-    supplyVariability: basis?.supplyVariability ?? 'unknown',
+    supplyVariability: basis?.supplyVariability ??'unknown',
     planningLeadTimeDays: basis?.planningLeadTimeDays ?? null,
     agreedMaxLeadTimeDays: basis?.agreedMaxLeadTimeDays ?? null,
   };

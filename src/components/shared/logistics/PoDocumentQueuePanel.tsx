@@ -23,17 +23,19 @@
  *     DESIGN (the ops team chases the brands). It names the brand and states that the
  *     pack itself belongs to the brand's own Hub.
  */
-import { useMemo, useState } from 'react';
-import { Button } from '@/components/ui';
-import { ChevronDown, ChevronUp, FileText } from 'lucide-react';
-import { poStatusPresentation } from '@/lib/statusPresentation';
-import type { ChannelInstruction, Product, PurchaseOrder } from '@/types';
-import { asnForInstruction } from '@/lib/commerce/proxyProcessor';
+import { useMemo, useState } from'react';
+import { Button } from'@/components/ui';
+import { ChevronDown, ChevronUp, FileText } from'lucide-react';
+import { poStatusPresentation } from'@/lib/statusPresentation';
+import type { ChannelInstruction, Product, PurchaseOrder } from'@/types';
+import { asnForInstruction } from'@/lib/commerce/proxyProcessor';
 import {
   buildPoDocumentPack,
   documentsAwaitingDownload,
-} from '@/lib/documents/poDocumentPack';
-import { PoDocumentPackPanel } from './PoDocumentPackPanel';
+} from'@/lib/documents/poDocumentPack';
+import { PoDocumentPackPanel } from'./PoDocumentPackPanel';
+import { UnifiedBrandLogo } from '@/components/shared/UnifiedBrandLogo';
+import { CountryFlag } from '@/components/shared/CountryFlag';
 
 /** The consignment facts the pack's carrier artefacts read (never a second lookup). */
 export interface PoDocumentQueueShipment {
@@ -53,11 +55,11 @@ export interface PoDocumentQueuePanelProps {
   instructionForPo?: (poId: string) => ChannelInstruction | undefined;
   shipmentForPo?: (poNumber: string) => PoDocumentQueueShipment | null;
   onOpenCarrierArtefact: (
-    kind: 'carrier_label' | 'freight_waybill',
+    kind:'carrier_label' |'freight_waybill',
     shipmentId: string | null
   ) => void;
   /** `brand` = this tenant's queue; `admin` = the cross-tenant operations view. */
-  scope: 'brand' | 'admin';
+  scope:'brand' |'admin';
 }
 
 export function PoDocumentQueuePanel({
@@ -108,14 +110,14 @@ export function PoDocumentQueuePanel({
         <p className="text-ds-micro uppercase tracking-[0.12em] text-muted">
           Shipping documents awaiting download
         </p>
-        <span className="font-mono text-ds-micro text-muted" data-testid="po-documents-queue-count">
+        <span className="font-sans tabular-nums text-ds-micro text-muted" data-testid="po-documents-queue-count">
           {summaries.length} of {pos.length} purchase orders
         </span>
       </div>
       <p className="mt-1 text-ds-micro leading-relaxed text-muted">
-        {scope === 'brand'
-          ? 'Every pack is produced automatically when Mercenta accepts a purchase order, and stays in this queue until its consignment is dispatched.'
-          : "The same derived queue the brand sees: Mercenta has already filed the ASN and produced the pack, so this is the brand's remaining job — download and print before dispatch."}
+        {scope ==='brand'
+          ?'Every pack is produced automatically when Mercenta accepts a purchase order, and stays in this queue until its consignment is dispatched.'
+          :"The same derived queue the brand sees: Mercenta has already filed the ASN and produced the pack, so this is the brand's remaining job — download and print before dispatch."}
       </p>
 
       {summaries.length === 0 ? (
@@ -129,27 +131,32 @@ export function PoDocumentQueuePanel({
             const open = openPoId === po.id;
             const status = poStatusPresentation(po.status);
             const generatedAt = instruction?.outcome?.documentsGeneratedAt;
+            const brandLabel = brandNameFor(po.brandId);
+            const brandNation = brandNationFor?.(po.brandId) ?? null;
             return (
               <li
                 key={po.id}
-                className="rounded-ds-md border border-hairline bg-tint"
+                className="rounded-xl border border-hairline bg-tint"
                 data-testid={`po-documents-queue-row-${po.poNumber}`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 p-2.5">
                   <div className="min-w-0">
-                    <p className="flex items-center gap-1.5 text-ds-label font-medium text-strong">
+                    <p className="flex flex-wrap items-center gap-1.5 text-ds-label font-medium text-strong">
                       <FileText className="h-3.5 w-3.5 flex-shrink-0 text-muted" aria-hidden="true" />
-                      <span className="font-mono">{po.poNumber}</span>
+                      <span className="font-sans tabular-nums">{po.poNumber}</span>
                       <span className="font-normal text-muted">{status.label}</span>
-                      {scope === 'admin' && (
-                        <span className="text-ds-micro text-muted">
-                          · {brandNameFor(po.brandId)}
+                      {scope ==='admin' && (
+                        <span className="inline-flex items-center gap-1.5 text-ds-micro text-muted">
+                          <span>·</span>
+                          <UnifiedBrandLogo brandId={po.brandId} brandName={brandLabel} size="xs" />
+                          <span>{brandLabel}</span>
+                          {brandNation && <CountryFlag country={brandNation} size="xs" />}
                         </span>
                       )}
                     </p>
                     <p className="mt-0.5 text-ds-micro leading-relaxed text-muted">
-                      Destination <span className="text-strong">{pack.destinationLabel}</span> ·{' '}
-                      {pack.lane === 'international' ? 'International' : 'UK domestic'} lane ·{' '}
+                      Destination <span className="text-strong">{pack.destinationLabel}</span> ·{''}
+                      {pack.lane ==='international' ?'International' :'UK domestic'} lane ·{''}
                       <span data-testid={`po-documents-queue-ready-${po.poNumber}`}>
                         {pack.readyCount}/{pack.applicableCount} documents ready
                       </span>
@@ -164,7 +171,7 @@ export function PoDocumentQueuePanel({
                     onClick={() => setOpenPoId(open ? null : po.id)}
                   >
                     {open ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
-                    {open ? 'Close' : 'Open documents'}
+                    {open ?'Close' :'Open documents'}
                   </Button>
                 </div>
 

@@ -16,11 +16,11 @@ import {
   REVENUE_STREAM_LABELS,
   type CostSourceLabel,
   type RevenueStreamId,
-} from '@/config/operatingCosts';
-import { demoPurchaseOrders, demoShippingMargins } from '@/data/demoStore';
-import { getAcquisitionLeads, getProspects } from '@/data/prospectStore';
-import { ALL_DEMO_BRANDS } from '@/data/demoData';
-import { aiUsageSummary, type AiUsageSummary } from './usageLog';
+} from'@/config/operatingCosts';
+import { demoPurchaseOrders, demoShippingMargins } from'@/data/demoStore';
+import { getAcquisitionLeads, getProspects } from'@/data/prospectStore';
+import { ALL_DEMO_BRANDS } from'@/data/demoData';
+import { aiUsageSummary, type AiUsageSummary } from'./usageLog';
 
 export interface ProviderCostRow {
   id: string;
@@ -72,7 +72,7 @@ function round2(n: number): number {
 /** The AI line's live figure comes from the usage log, not from the config. */
 export function providerCostRows(ai: AiUsageSummary): ProviderCostRow[] {
   return OPERATING_COST_LINES.map((line) => {
-    const usageActual = line.providerId === 'openrouter' ? ai.estimatedCostGbp : 0;
+    const usageActual = line.providerId ==='openrouter' ? ai.estimatedCostGbp : 0;
     return {
       id: line.id,
       name: line.name,
@@ -96,13 +96,13 @@ export function revenueByStream(): { id: RevenueStreamId; label: string; gbp: nu
     demoShippingMargins.reduce((s, m) => s + (m.brandBilledPrice - m.carrierCostPrice), 0)
   );
   return [
-    { id: 'subscription', label: REVENUE_STREAM_LABELS.subscription, gbp: 0, source: 'not priced — founder approval required' },
-    { id: 'distribution_commission', label: REVENUE_STREAM_LABELS.distribution_commission, gbp: commission, source: 'canonical PO store (demo data)' },
-    { id: 'commercial_spread', label: REVENUE_STREAM_LABELS.commercial_spread, gbp: 0, source: 'not modelled separately yet' },
-    { id: 'shipping_margin', label: REVENUE_STREAM_LABELS.shipping_margin, gbp: shipping, source: 'canonical shipping-margin ledger (demo data)' },
-    { id: 'advertising_commission', label: REVENUE_STREAM_LABELS.advertising_commission, gbp: 0, source: 'no ad spend recorded yet' },
-    { id: 'launch_programme_fee', label: REVENUE_STREAM_LABELS.launch_programme_fee, gbp: 0, source: 'no service fee recorded yet' },
-    { id: 'optional_services', label: REVENUE_STREAM_LABELS.optional_services, gbp: 0, source: 'not offered yet' },
+    { id:'subscription', label: REVENUE_STREAM_LABELS.subscription, gbp: 0, source:'not priced — founder approval required' },
+    { id:'distribution_commission', label: REVENUE_STREAM_LABELS.distribution_commission, gbp: commission, source:'canonical PO store (demo data)' },
+    { id:'commercial_spread', label: REVENUE_STREAM_LABELS.commercial_spread, gbp: 0, source:'not modelled separately yet' },
+    { id:'shipping_margin', label: REVENUE_STREAM_LABELS.shipping_margin, gbp: shipping, source:'canonical shipping-margin ledger (demo data)' },
+    { id:'advertising_commission', label: REVENUE_STREAM_LABELS.advertising_commission, gbp: 0, source:'no ad spend recorded yet' },
+    { id:'launch_programme_fee', label: REVENUE_STREAM_LABELS.launch_programme_fee, gbp: 0, source:'no service fee recorded yet' },
+    { id:'optional_services', label: REVENUE_STREAM_LABELS.optional_services, gbp: 0, source:'not offered yet' },
   ];
 }
 
@@ -123,9 +123,9 @@ export function operatingCostSummary(now = new Date()): OperatingCostSummary {
   const grossGbp = round2(revenueTotal - monthlyTotalGbp);
   const marginPct = revenueTotal > 0 ? round2((grossGbp / revenueTotal) * 100) : 0;
 
-  const targetMargin = COST_MODEL_INPUTS.find((i) => i.id === 'target_gross_contribution_pct');
-  const cac = COST_MODEL_INPUTS.find((i) => i.id === 'cac_tolerance_gbp');
-  const subscription = COST_MODEL_INPUTS.find((i) => i.id === 'brand_subscription_gbp');
+  const targetMargin = COST_MODEL_INPUTS.find((i) => i.id ==='target_gross_contribution_pct');
+  const cac = COST_MODEL_INPUTS.find((i) => i.id ==='cac_tolerance_gbp');
+  const subscription = COST_MODEL_INPUTS.find((i) => i.id ==='brand_subscription_gbp');
   // Break-even subscription per brand, at the target contribution margin. Only
   // computable when brands and a target margin exist — otherwise honestly null.
   const minSubscription =
@@ -155,10 +155,10 @@ export function operatingCostSummary(now = new Date()): OperatingCostSummary {
       minSubscriptionGbp: minSubscription,
       minSubscriptionNote:
         subscription?.value === 0
-          ? 'No subscription price is set (founder approval required), so this is the break-even requirement at the target margin — not a recommended price.'
-          : 'Derived from the current cost base, brand count and the target contribution margin.',
+          ?'No subscription price is set (founder approval required), so this is the break-even requirement at the target margin — not a recommended price.'
+          :'Derived from the current cost base, brand count and the target contribution margin.',
       cacToleranceGbp: cac?.value ?? 0,
-      cacToleranceNote: cac?.note ?? '',
+      cacToleranceNote: cac?.note ??'',
     },
   };
 }

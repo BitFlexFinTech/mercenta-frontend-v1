@@ -33,22 +33,22 @@ import {
   evaluateExclusiveGateway,
   type GatewayConditionInput,
   type GatewayRouteInput,
-} from '@/lib/routing/gateways';
-import type { RouteConditionEvaluation } from '@/types';
-import type { CapitalFacilityTerms } from '@/config/financing';
+} from'@/lib/routing/gateways';
+import type { RouteConditionEvaluation } from'@/types';
+import type { CapitalFacilityTerms } from'@/config/financing';
 import type {
   FinancingRouteDefinition,
   FinancingRouteId,
   FinancingRoutingConfig,
-} from '@/config/financingRouter';
+} from'@/config/financingRouter';
 import {
   computePurchaseCapital,
   type FinancedPurchase,
-} from '@/lib/finance/capitalRequirement';
-import { MERCENTA_OPS_TENANT } from '@/data/domainRepository';
+} from'@/lib/finance/capitalRequirement';
+import { MERCENTA_OPS_TENANT } from'@/data/domainRepository';
 
-const FINANCING_ROUTING_WORKFLOW_ID = 'financing-route';
-const FINANCING_ROUTING_ACTOR = 'system:financing-router';
+const FINANCING_ROUTING_WORKFLOW_ID ='financing-route';
+const FINANCING_ROUTING_ACTOR ='system:financing-router';
 
 /** The routing decision for ONE financed purchase. */
 export interface FinancedRouteDecision {
@@ -102,7 +102,7 @@ function round2(n: number): number {
 }
 
 function money(n: number): string {
-  return `£${round2(n).toFixed(2)}`;
+  return`£${round2(n).toFixed(2)}`;
 }
 
 /** The plain-language rationale for a selected route. */
@@ -113,22 +113,22 @@ function selectedRationale(
   facilityAvailable: number
 ): string {
   switch (routeId) {
-    case 'self_funded':
-      return `Advance ${money(advance)} is within the own-cash buffer ${money(
+    case'self_funded':
+      return`Advance ${money(advance)} is within the own-cash buffer ${money(
         ownCash
       )} — funded from own cash, no financing fee.`;
-    case 'facility_draw':
-      return `Advance ${money(advance)} exceeds the own-cash buffer ${money(
+    case'facility_draw':
+      return`Advance ${money(advance)} exceeds the own-cash buffer ${money(
         ownCash
       )} but fits the facility's remaining ${money(
         facilityAvailable
       )} — drawn on the working-capital facility.`;
-    case 'external_referral':
-      return `Advance ${money(advance)} exceeds the facility's remaining ${money(
+    case'external_referral':
+      return`Advance ${money(advance)} exceeds the facility's remaining ${money(
         facilityAvailable
       )} — referred to an external financier for a human decision.`;
     default:
-      return 'No financing route could be selected deterministically.';
+      return'No financing route could be selected deterministically.';
   }
 }
 
@@ -173,12 +173,12 @@ export function routeFinancingPurchase(
   }));
 
   const conditions: GatewayConditionInput[] = config.routes.map((r) => ({
-    id: `financing_route_${r.routeId}`,
-    label: `${r.label} route applies`,
+    id:`financing_route_${r.routeId}`,
+    label:`${r.label} route applies`,
     rule: config.rule,
     observed: metByRoute[r.routeId]
       ? selectedRationale(r.routeId, advance, ownCash, facilityAvailable)
-      : `Not this route for an advance of ${money(advance)}.`,
+      :`Not this route for an advance of ${money(advance)}.`,
     expected: r.label,
     met: metByRoute[r.routeId],
     routeId: r.routeId,
@@ -186,13 +186,13 @@ export function routeFinancingPurchase(
 
   const decision = evaluateExclusiveGateway({
     workflowId: FINANCING_ROUTING_WORKFLOW_ID,
-    gatewayId: `financing-route-${purchase.id}`,
+    gatewayId:`financing-route-${purchase.id}`,
     subject: {
-      type: 'financed_purchase',
+      type:'financed_purchase',
       id: purchase.id,
-      label: `${capital.brandName} · ${purchase.id}`,
+      label:`${capital.brandName} · ${purchase.id}`,
     },
-    owner: { kind: 'ops', tenantId: MERCENTA_OPS_TENANT },
+    owner: { kind:'ops', tenantId: MERCENTA_OPS_TENANT },
     actor: FINANCING_ROUTING_ACTOR,
     routes: routeInputs,
     conditions,
@@ -212,7 +212,7 @@ export function routeFinancingPurchase(
     refused: decision.refused,
     refusalReason: decision.refusalReason,
     rationale: decision.refused
-      ? (decision.refusalDetail ?? 'The financing gateway refused to select a route.')
+      ? (decision.refusalDetail ??'The financing gateway refused to select a route.')
       : selectedRationale(routeId, advance, ownCash, facilityAvailable),
     decision,
     conditions: decision.conditions,
@@ -249,16 +249,16 @@ export function routeFinancing(
   const refusedCount = decisions.filter((d) => d.refused).length;
 
   const basis = decisions.length
-    ? `${decisions.length} purchase${decisions.length === 1 ? '' : 's'} routed: ${countOf(
+    ?`${decisions.length} purchase${decisions.length === 1 ?'' :'s'} routed: ${countOf(
         'self_funded'
       )} self-funded · ${countOf('facility_draw')} facility draw · ${countOf(
         'external_referral'
       )} external referral${
-        refusedCount ? ` · ${refusedCount} refused (queued for a human)` : ''
+        refusedCount ?`· ${refusedCount} refused (queued for a human)`:''
       }. ${money(
         totalAdvanceRoutedGbp
       )} of advance routed deterministically — no AI, no model call.`
-    : 'No Model B purchase is currently awaiting a financing route.';
+    :'No Model B purchase is currently awaiting a financing route.';
 
   return {
     configured: config.configured,

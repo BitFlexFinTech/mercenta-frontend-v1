@@ -24,7 +24,7 @@
  * module answers "what does Mercenta earn on this brand relationship"; this one
  * answers "does this PRODUCT's unit economics work").
  */
-import type { CommercialTermValue, PackProfile } from '@/types';
+import type { CommercialTermValue, PackProfile } from'@/types';
 import {
   COMMERCIAL_TERM_FIELDS,
   MOQ_HONOUR_DISCLAIMER,
@@ -32,8 +32,8 @@ import {
   PACK_MATHS_WORKED_EXAMPLE,
   type CommercialTermFieldId,
   type CommercialValueBasis,
-} from '@/config/commercialReadiness';
-import type { ConfidenceLevel } from '@/types';
+} from'@/config/commercialReadiness';
+import type { ConfidenceLevel } from'@/types';
 
 /** Money is rounded to pennies in ONE place, so no surface can round differently. */
 function round2(n: number): number {
@@ -66,7 +66,7 @@ export function commercialTermValue(input: {
     observedAt: input.observedAt ?? null,
     confidence:
       input.confidence ??
-      (input.basis === 'actual' ? 'high' : input.basis === 'observed' ? 'medium' : 'low'),
+      (input.basis ==='actual' ?'high' : input.basis ==='observed' ?'medium' :'low'),
     note: input.note ?? null,
   };
 }
@@ -76,7 +76,7 @@ export function missingRequiredTermFields(
   terms: readonly CommercialTermValue[]
 ): CommercialTermFieldId[] {
   const present = new Set(
-    terms.filter((t) => t.value !== null && t.value !== '').map((t) => t.field)
+    terms.filter((t) => t.value !== null && t.value !=='').map((t) => t.field)
   );
   return COMMERCIAL_TERM_FIELDS.filter((f) => f.required && !present.has(f.id)).map((f) => f.id);
 }
@@ -86,7 +86,7 @@ export function unevaluableTermFields(
   terms: readonly CommercialTermValue[]
 ): CommercialTermFieldId[] {
   return terms
-    .filter((t) => t.value !== null && (t.basis === 'assumed' || t.basis === 'unknown'))
+    .filter((t) => t.value !== null && (t.basis ==='assumed' || t.basis ==='unknown'))
     .map((t) => t.field);
 }
 
@@ -152,10 +152,10 @@ export function buildPackProfile(input: PackProfileInput): PackProfile {
     valid: issues.length === 0 && bothPresent,
     issue:
       issues.length > 0
-        ? issues.join(' ')
+        ? issues.join('')
         : bothPresent
           ? null
-          : 'The carton arithmetic cannot be validated until the case pack and cases per carton are both recorded.',
+          :'The carton arithmetic cannot be validated until the case pack and cases per carton are both recorded.',
     rule: PACK_MATHS_RULE,
   };
 }
@@ -223,7 +223,7 @@ export function computeUnitEconomics(input: UnitEconomicsInput): UnitEconomicsRe
   if (missingInputs.length > 0) {
     return {
       evaluated: false,
-      unevaluableReason: `Unit economics cannot be computed without: ${missingInputs.join(', ')}.`,
+      unevaluableReason:`Unit economics cannot be computed without: ${missingInputs.join(',')}.`,
       retailGbp: null,
       acquisitionGbp: null,
       variableCostsGbp: null,
@@ -231,7 +231,7 @@ export function computeUnitEconomics(input: UnitEconomicsInput): UnitEconomicsRe
       contributionPct: null,
       missingInputs,
       assumptions: [],
-      formula: 'Not computed — required commercial terms are missing.',
+      formula:'Not computed — required commercial terms are missing.',
       vatApplied: false,
     };
   }
@@ -266,11 +266,11 @@ export function computeUnitEconomics(input: UnitEconomicsInput): UnitEconomicsRe
     contributionPct,
     missingInputs,
     assumptions,
-    formula: `£${retail.toFixed(2)} expected UK retail − £${acquisition.toFixed(
+    formula:`£${retail.toFixed(2)} expected UK retail − £${acquisition.toFixed(
       2
     )} acquisition − £${variableCosts.toFixed(2)} variable costs = £${contribution.toFixed(
       2
-    )} contribution per unit${contributionPct === null ? '' : ` (${contributionPct}% of retail)`}.`,
+    )} contribution per unit${contributionPct === null ?'' :`(${contributionPct}% of retail)`}.`,
     vatApplied: false,
   };
 }
@@ -278,11 +278,11 @@ export function computeUnitEconomics(input: UnitEconomicsInput): UnitEconomicsRe
 /* ── §20 — commercial ↔ supply interaction (system conditions) ────────────── */
 
 export type SupplyCommercialConditionKind =
-  | 'low_unit_economics_with_expensive_route'
-  | 'viable_economics_with_excessive_lead_time'
-  | 'attractive_product_with_excessive_moq'
-  | 'strong_demand_with_insufficient_capacity'
-  | 'viable_margin_with_unacceptable_variability';
+  |'low_unit_economics_with_expensive_route'
+  |'viable_economics_with_excessive_lead_time'
+  |'attractive_product_with_excessive_moq'
+  |'strong_demand_with_insufficient_capacity'
+  |'viable_margin_with_unacceptable_variability';
 
 export interface SupplyCommercialObservation {
   kind: SupplyCommercialConditionKind;
@@ -308,7 +308,7 @@ export interface SupplyCommercialInput {
   projectedDemandUnits?: number | null;
   /** What the brand has declared it can supply. */
   declaredSupplyCapacityUnits?: number | null;
-  supplyVariability?: 'low' | 'medium' | 'high' | 'unknown';
+  supplyVariability?:'low' |'medium' |'high' |'unknown';
 }
 
 /**
@@ -327,12 +327,12 @@ export function detectSupplyCommercialConditions(
     unitEconomics.contributionGbp != null &&
     input.perUnitFreightCostGbp > Math.max(unitEconomics.contributionGbp, 0);
   observations.push({
-    kind: 'low_unit_economics_with_expensive_route',
+    kind:'low_unit_economics_with_expensive_route',
     detected: expensiveRoute,
     observed:
       input.perUnitFreightCostGbp == null || unitEconomics.contributionGbp == null
-        ? 'Not evaluated — the freight cost or the unit contribution is not recorded.'
-        : `Freight £${input.perUnitFreightCostGbp.toFixed(2)}/unit against a contribution of £${unitEconomics.contributionGbp.toFixed(2)}/unit.`,
+        ?'Not evaluated — the freight cost or the unit contribution is not recorded.'
+        :`Freight £${input.perUnitFreightCostGbp.toFixed(2)}/unit against a contribution of £${unitEconomics.contributionGbp.toFixed(2)}/unit.`,
     requiresAttention: expensiveRoute,
   });
 
@@ -341,14 +341,14 @@ export function detectSupplyCommercialConditions(
     input.agreedMaxLeadTimeDays != null &&
     input.planningLeadTimeDays > input.agreedMaxLeadTimeDays;
   observations.push({
-    kind: 'viable_economics_with_excessive_lead_time',
+    kind:'viable_economics_with_excessive_lead_time',
     detected: excessiveLeadTime,
     observed:
       input.planningLeadTimeDays == null
-        ? 'Not evaluated — no planning lead time is recorded.'
+        ?'Not evaluated — no planning lead time is recorded.'
         : input.agreedMaxLeadTimeDays == null
-          ? `Planning lead time ${input.planningLeadTimeDays} days, but NO agreed maximum exists — a universal lead-time rule is not invented, so this routes to human review.`
-          : `Planning lead time ${input.planningLeadTimeDays} days against an agreed maximum of ${input.agreedMaxLeadTimeDays} days.`,
+          ?`Planning lead time ${input.planningLeadTimeDays} days, but NO agreed maximum exists — a universal lead-time rule is not invented, so this routes to human review.`
+          :`Planning lead time ${input.planningLeadTimeDays} days against an agreed maximum of ${input.agreedMaxLeadTimeDays} days.`,
     requiresAttention: input.planningLeadTimeDays != null && input.agreedMaxLeadTimeDays == null,
   });
 
@@ -357,12 +357,12 @@ export function detectSupplyCommercialConditions(
     input.intendedOrderQuantity != null &&
     input.intendedOrderQuantity < input.brandMoq;
   observations.push({
-    kind: 'attractive_product_with_excessive_moq',
+    kind:'attractive_product_with_excessive_moq',
     detected: excessiveMoq,
     observed:
       input.brandMoq == null || input.intendedOrderQuantity == null
-        ? 'Not evaluated — the brand MOQ or the intended order quantity is not recorded.'
-        : `Brand MOQ ${input.brandMoq} units against an intended order of ${input.intendedOrderQuantity} units.`,
+        ?'Not evaluated — the brand MOQ or the intended order quantity is not recorded.'
+        :`Brand MOQ ${input.brandMoq} units against an intended order of ${input.intendedOrderQuantity} units.`,
     requiresAttention: excessiveMoq,
   });
 
@@ -371,26 +371,26 @@ export function detectSupplyCommercialConditions(
     input.declaredSupplyCapacityUnits != null &&
     input.declaredSupplyCapacityUnits < input.projectedDemandUnits;
   observations.push({
-    kind: 'strong_demand_with_insufficient_capacity',
+    kind:'strong_demand_with_insufficient_capacity',
     detected: insufficientCapacity,
     observed:
       input.projectedDemandUnits == null || input.declaredSupplyCapacityUnits == null
-        ? 'Not evaluated — the projected demand or the declared supply capacity is not recorded.'
-        : `Declared capacity ${input.declaredSupplyCapacityUnits} units against projected demand ${input.projectedDemandUnits} units.`,
+        ?'Not evaluated — the projected demand or the declared supply capacity is not recorded.'
+        :`Declared capacity ${input.declaredSupplyCapacityUnits} units against projected demand ${input.projectedDemandUnits} units.`,
     requiresAttention: insufficientCapacity,
   });
 
   const unacceptableVariability =
-    input.supplyVariability === 'high' &&
+    input.supplyVariability ==='high' &&
     unitEconomics.contributionPct !== null &&
     unitEconomics.contributionPct > 0;
   observations.push({
-    kind: 'viable_margin_with_unacceptable_variability',
+    kind:'viable_margin_with_unacceptable_variability',
     detected: unacceptableVariability,
-    observed: `Declared supply variability: ${input.supplyVariability ?? 'unknown'}${
+    observed:`Declared supply variability: ${input.supplyVariability ??'unknown'}${
       unitEconomics.contributionPct === null
-        ? ''
-        : `, contribution ${unitEconomics.contributionPct}% of retail`
+        ?''
+        :`, contribution ${unitEconomics.contributionPct}% of retail`
     }.`,
     requiresAttention: unacceptableVariability,
   });

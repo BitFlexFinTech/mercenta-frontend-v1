@@ -49,15 +49,15 @@ export function LoadingRows({
       role="status"
       aria-live="polite"
       aria-label={label}
-      className="border border-zinc-200 bg-white rounded-md divide-y divide-zinc-200"
+      className="rounded-xl border border-zinc-200 bg-white divide-y divide-zinc-200 overflow-hidden"
     >
       {Array.from({ length: rows }).map((_, i) => (
         <div key={i} className="px-4 py-3 flex items-center justify-between gap-4">
           <div className="flex-1 space-y-2">
-            <div className="h-3.5 w-44 bg-zinc-100 rounded animate-pulse" />
-            <div className="h-3 w-72 max-w-full bg-zinc-100 rounded animate-pulse" />
+            <div className="h-3.5 w-44 rounded bg-zinc-100 animate-pulse" />
+            <div className="h-3 w-72 max-w-full rounded bg-zinc-100 animate-pulse" />
           </div>
-          <div className="h-4 w-20 bg-zinc-100 rounded animate-pulse" />
+          <div className="h-4 w-20 rounded bg-zinc-100 animate-pulse" />
         </div>
       ))}
     </div>
@@ -76,7 +76,7 @@ export function ErrorStateBlock({
   return (
     <div
       role="alert"
-      className="border border-red-200 bg-red-50/70 rounded-md p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
+      className="rounded-xl border border-red-200 bg-red-50/70 p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
     >
       <div className="flex items-start gap-3">
         <AlertCircle className="w-5 h-5 text-red-700 shrink-0 mt-0.5" aria-hidden="true" />
@@ -91,7 +91,7 @@ export function ErrorStateBlock({
         <button
           type="button"
           onClick={onRetry}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C2410C] shrink-0 whitespace-nowrap"
+          className="rounded-lg inline-flex items-center gap-1.5 px-3.5 py-2 border border-zinc-300 bg-white text-[12px] font-medium text-zinc-900 hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6A00] shrink-0 whitespace-nowrap"
         >
           <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
           Retry
@@ -113,7 +113,7 @@ export function EmptyStateBlock({
   onAction?: () => void;
 }) {
   return (
-    <div className="border border-zinc-200 bg-white rounded-md p-8 text-center">
+    <div className="rounded-xl border border-zinc-200 bg-white p-8 text-center">
       <Inbox className="w-6 h-6 text-zinc-400 mx-auto" aria-hidden="true" />
       <h2 className="mt-3 text-[16px] font-semibold text-zinc-950">{title}</h2>
       <p className="mt-1 text-[14px] text-zinc-600 max-w-md mx-auto">{description}</p>
@@ -121,7 +121,7 @@ export function EmptyStateBlock({
         <button
           type="button"
           onClick={onAction}
-          className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-[#C2410C] text-white text-[12px] font-medium hover:bg-[#9A3412] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C2410C] whitespace-nowrap"
+          className="mt-4 rounded-lg inline-flex items-center gap-1.5 px-4 py-2 bg-[#FF6A00] text-white text-[12px] font-medium hover:bg-[#E55F00] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6A00] whitespace-nowrap"
         >
           {actionLabel}
         </button>
@@ -163,9 +163,9 @@ export function MetricStrip({
     return (
       <div className={`grid ${gridCols} gap-3 mb-6`}>
         {Array.from({ length: columns }).map((_, idx) => (
-          <div key={idx} className="border border-zinc-200 bg-white rounded-md p-4">
-            <div className="h-3 w-20 bg-zinc-100 rounded animate-pulse" />
-            <div className="mt-2 h-6 w-24 bg-zinc-100 rounded animate-pulse" />
+          <div key={idx} className="rounded-xl border border-zinc-200 bg-white p-4">
+            <div className="h-3 w-20 rounded bg-zinc-100 animate-pulse" />
+            <div className="mt-2 h-6 w-24 rounded bg-zinc-100 animate-pulse" />
           </div>
         ))}
       </div>
@@ -181,7 +181,7 @@ export function MetricStrip({
               {item.label}
             </div>
             <div
-              className="mt-1.5 text-[20px] font-semibold text-zinc-950 tabular-nums font-mono"
+              className="mt-1.5 text-[20px] font-semibold text-zinc-950 font-sans tabular-nums"
               data-testid={item.valueTestId}
             >
               {item.value}
@@ -199,7 +199,7 @@ export function MetricStrip({
               type="button"
               onClick={item.onClick}
               data-testid={item.testId}
-              className={`text-left border rounded-md p-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C2410C] ${
+              className={`rounded-xl text-left border p-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6A00] ${
                 item.active
                   ? 'border-zinc-900 bg-zinc-50'
                   : 'border-zinc-200 bg-white hover:border-zinc-300 hover:bg-zinc-50/60'
@@ -214,7 +214,7 @@ export function MetricStrip({
           <div
             key={item.id}
             data-testid={item.testId}
-            className="border border-zinc-200 bg-white rounded-md p-4"
+            className="rounded-xl border border-zinc-200 bg-white p-4"
           >
             {inner}
           </div>
@@ -226,15 +226,15 @@ export function MetricStrip({
 
 /* ── STATE INDICATOR (EXPLICIT TEXT LABEL + OPTIONAL COLOR) ───────────────── */
 
-export type SemanticTone = 'neutral' | 'success' | 'warning' | 'danger' | 'info' | 'brass';
+export type SemanticTone = 'neutral' | 'success' | 'warning' | 'danger' | 'info' | 'accent';
 
 const TONE_TEXT: Record<SemanticTone, string> = {
-  neutral: 'text-zinc-700',
-  success: 'text-emerald-800',
-  warning: 'text-amber-800',
-  danger: 'text-red-800',
-  info: 'text-blue-800',
-  brass: 'text-amber-700',
+  neutral: 'text-zinc-700 dark:text-zinc-300',
+  success: 'text-emerald-800 dark:text-emerald-400',
+  warning: 'text-amber-800 dark:text-amber-400',
+  danger: 'text-red-800 dark:text-red-400',
+  info: 'text-zinc-600 dark:text-zinc-400',
+  accent: 'text-[#FF6A00]',
 };
 
 export function InlineStatus({
@@ -321,7 +321,7 @@ export function ConsoleTable<T>({
   const pageRows = rows.slice(start, start + pageSize);
 
   return (
-    <div className="border border-zinc-200 bg-white rounded-md overflow-hidden" data-testid={testId}>
+    <div className="rounded-xl border border-zinc-200 bg-white overflow-hidden" data-testid={testId}>
       {/* Desktop table >= 768px */}
       <div className="hidden md:block overflow-x-auto">
         <table className="w-full border-collapse text-left">
@@ -391,7 +391,7 @@ export function ConsoleTable<T>({
                   <button
                     type="button"
                     onClick={() => onRowClick(row)}
-                    className="text-[12px] font-medium text-[#C2410C] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C2410C]"
+                    className="text-[12px] font-medium text-[#FF6A00] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF6A00]"
                   >
                     Inspect record
                   </button>
@@ -408,7 +408,7 @@ export function ConsoleTable<T>({
       {/* Pagination footer when > pageSize */}
       {totalPages > 1 && (
         <div className="border-t border-zinc-200 bg-zinc-50/40 px-4 py-2.5 flex items-center justify-between gap-4 text-[12px] text-zinc-600">
-          <span className="tabular-nums font-mono">
+          <span className="font-sans tabular-nums">
             Showing {start + 1}–{Math.min(start + pageSize, rows.length)} of {rows.length}
           </span>
           <div className="flex items-center gap-1.5">
@@ -417,11 +417,11 @@ export function ConsoleTable<T>({
               disabled={safePage <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               aria-label="Previous page"
-              className="p-1.5 rounded border border-zinc-200 bg-white text-zinc-700 disabled:opacity-40 hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-[#C2410C]"
+              className="rounded-lg p-1.5 border border-zinc-200 bg-white text-zinc-700 disabled:opacity-40 hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-[#FF6A00]"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
-            <span className="px-2 tabular-nums font-mono">
+            <span className="px-2 font-sans tabular-nums">
               Page {safePage} of {totalPages}
             </span>
             <button
@@ -429,7 +429,7 @@ export function ConsoleTable<T>({
               disabled={safePage >= totalPages}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               aria-label="Next page"
-              className="p-1.5 rounded border border-zinc-200 bg-white text-zinc-700 disabled:opacity-40 hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-[#C2410C]"
+              className="rounded-lg p-1.5 border border-zinc-200 bg-white text-zinc-700 disabled:opacity-40 hover:bg-zinc-50 focus-visible:outline-2 focus-visible:outline-[#FF6A00]"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -470,7 +470,7 @@ function FragmentRow<T>({
           <td
             key={col.key}
             className={`px-4 py-3 text-[14px] text-zinc-900 align-top ${
-              col.align === 'right' ? 'text-right tabular-nums font-mono' : 'text-left'
+              col.align === 'right' ? 'text-right font-sans tabular-nums' : 'text-left'
             }`}
           >
             {col.render(row)}
@@ -531,7 +531,7 @@ export function SlideOverDrawer({
         onClick={onClose}
         aria-hidden="true"
       />
-      <aside className="relative z-10 w-full max-w-xl h-full bg-white border-l border-zinc-200 flex flex-col">
+      <aside className="relative z-10 w-full max-w-xl h-full rounded-l-xl bg-white border-l border-zinc-200 flex flex-col overflow-hidden">
         <div className="px-6 py-4 border-b border-zinc-200 flex items-start justify-between gap-4 shrink-0">
           <div className="min-w-0">
             <h2 className="text-[16px] font-semibold text-zinc-950 truncate">{title}</h2>
@@ -543,7 +543,7 @@ export function SlideOverDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close drawer"
-            className="p-2 -mr-2 rounded-md text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-[#C2410C]"
+            className="rounded-lg p-2 -mr-2 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-[#FF6A00]"
           >
             <X className="w-4 h-4" />
           </button>

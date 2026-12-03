@@ -74,13 +74,13 @@ function previewTicket(brandId: string, category: CaseCategory, relatedPoNumber?
     id: 'preview',
     brandId,
     messageIds: [],
-    lastMessagePreview: '',
-    lastMessageAt: '',
+    lastMessagePreview:'',
+    lastMessageAt:'',
     status: 'open',
     priority: 'medium',
     source: 'in_app',
-    subject: '',
-    createdAt: '',
+    subject:'',
+    createdAt:'',
     seenByStaff: false,
     caseCategory: category,
     escalationState: 'brand_submitted',
@@ -175,7 +175,7 @@ export function BrandSupport() {
         description="Tell Mercenta what has happened. Mercenta checks your own platform data and our guidance first, then answers you — and handles the retail channel itself where that is needed."
         meta={
           <span className="text-ds-label text-muted">
-            {brandProfile.businessName || 'Your brand'} · {cases.length} case{cases.length === 1 ? '' : 's'} on record
+            {brandProfile.businessName ||'Your brand'} · {cases.length} case{cases.length === 1 ?'' : 's'} on record
           </span>
         }
       />
@@ -217,7 +217,7 @@ export function BrandSupport() {
               value={relatedPoNumber}
               onChange={(e) => setRelatedPoNumber(e.target.value)}
               options={[
-                { value: '', label: 'Not related to a purchase order' },
+                { value:'', label: 'Not related to a purchase order' },
                 ...ownPurchaseOrders.map((po) => ({ value: po.poNumber, label: po.poNumber })),
               ]}
             />
@@ -320,7 +320,7 @@ export function BrandSupport() {
                     )}
                     {c.providerResponse && (
                       <p className="text-ds-label text-muted" data-state="brand-case-provider-response">
-                        Retail channel{c.amazonCase?.simulated ? ' (simulated)' : ''}:{' '}
+                        Retail channel{c.amazonCase?.simulated ? ' (simulated)' :''}:{''}
                         {c.providerResponse.response}
                       </p>
                     )}

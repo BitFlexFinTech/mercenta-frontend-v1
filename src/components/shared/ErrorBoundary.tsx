@@ -6,12 +6,10 @@
  * portal, individual heavy views).
  *
  * §OPENSHIP BATCH 8 — the fallback's TREATMENT is no longer declared here: it
- * renders the canonical `ErrorState` (`src/components/ui.tsx`), so the previous
- * sentence describing this file as "dark ink background, brass accents,
- * stamp-red error icon" is SUPERSEDED rather than left standing — those were the
- * pre-theme values, and the state now takes the theme's card token, its danger
- * token and the canonical control. What this file owns is the CONTAINMENT
- * behaviour: catching the fault, reporting it, and offering the reset.
+ * renders the canonical `ErrorState` (`src/components/ui.tsx`), taking the
+ * active theme card surface, danger token, and canonical control. What this
+ * file owns is the CONTAINMENT behaviour: catching the fault, reporting it,
+ * and offering the reset.
  */
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { ErrorState } from '@/components/ui';
@@ -74,9 +72,9 @@ function ErrorFallback({ sectionLabel, error, onReset }: {
   return (
     <ErrorState
       className="h-full min-h-[200px]"
-      title={sectionLabel ? `${sectionLabel} — something went wrong` : 'Something went wrong'}
+      title={sectionLabel ?`${sectionLabel} — something went wrong`: 'Something went wrong'}
       description="This section encountered an unexpected error. The rest of the platform is unaffected."
-      details={error ? `${error.message}\n${error.stack ?? ''}` : undefined}
+      details={error ?`${error.message}\n${error.stack ??''}`: undefined}
       onRetry={onReset}
     />
   );

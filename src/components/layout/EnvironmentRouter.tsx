@@ -69,7 +69,7 @@ export function EnvironmentRouter({ compact = false }: { compact?: boolean }) {
               title={env.label}
               data-testid={`env-switch-${env.id}`}
               className={cn(
-                'flex h-7 w-7 items-center justify-center rounded-ds-md transition-ds duration-ds-fast',
+                'flex h-7 w-7 items-center justify-center transition-ds duration-ds-fast',
                 active
                   ? 'bg-surface-hover text-strong'
                   : 'text-faint hover:bg-tint hover:text-strong'
@@ -94,7 +94,7 @@ export function EnvironmentRouter({ compact = false }: { compact?: boolean }) {
         <span className="text-ds-micro font-semibold uppercase tracking-[0.14em] text-faint">
           Environment
         </span>
-        <span className="rounded-full border border-hairline px-1.5 py-px text-ds-micro font-medium uppercase tracking-wide text-muted">
+        <span className="border border-hairline px-1.5 py-px text-ds-micro font-medium uppercase tracking-wide text-muted">
           Demo
         </span>
       </div>
@@ -125,7 +125,7 @@ export function EnvironmentRouter({ compact = false }: { compact?: boolean }) {
               title={env.label}
               data-testid={`env-switch-${env.id}`}
               className={cn(
-                'flex min-h-[36px] flex-col items-center justify-center gap-0.5 rounded-ds-md border px-1 py-1 text-ds-micro font-medium transition-ds duration-ds-fast',
+                'flex min-h-[36px] flex-col items-center justify-center gap-0.5 border px-1 py-1 text-ds-micro font-medium transition-ds duration-ds-fast',
                 active
                   ? 'border-hairline-strong bg-surface-hover text-strong'
                   : 'border-transparent text-muted hover:bg-tint hover:text-strong'

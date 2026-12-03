@@ -126,7 +126,7 @@ export function BrandSupportView({
                   <select
                     value={category}
                     onChange={(e) => onChangeCategory(e.target.value as CaseCategory)}
-                    className="w-full px-2.5 py-1.5 rounded border border-zinc-300 bg-white text-zinc-950"
+                    className="w-full px-2.5 py-1.5 border border-zinc-300 bg-white text-zinc-950"
                   >
                     {categoryOptions.map((o) => (
                       <option key={o.value} value={o.value}>
@@ -140,7 +140,7 @@ export function BrandSupportView({
                   <select
                     value={relatedPoNumber}
                     onChange={(e) => setRelatedPoNumber(e.target.value)}
-                    className="w-full px-2.5 py-1.5 rounded border border-zinc-300 bg-white text-zinc-950"
+                    className="w-full px-2.5 py-1.5 border border-zinc-300 bg-white text-zinc-950"
                   >
                     <option value="">Not related to a purchase order</option>
                     {ownPurchaseOrders.map((po) => (
@@ -157,7 +157,7 @@ export function BrandSupportView({
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
                   placeholder="Short summary of the issue"
-                  className="w-full px-3 py-1.5 rounded border border-zinc-300 bg-white text-zinc-950"
+                  className="w-full px-3 py-1.5 border border-zinc-300 bg-white text-zinc-950"
                 />
               </label>
               <label className="block space-y-1">
@@ -167,11 +167,11 @@ export function BrandSupportView({
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Include dates, SKUs, ASN/POD references, and checks already completed."
-                  className="w-full px-3 py-2 rounded border border-zinc-300 bg-white text-zinc-950"
+                  className="w-full px-3 py-2 border border-zinc-300 bg-white text-zinc-950"
                 />
               </label>
               {previewVerdict && (
-                <div className="rounded border border-zinc-200 bg-zinc-50 px-3 py-2 space-y-1">
+                <div className="border border-zinc-200 bg-zinc-50 px-3 py-2 space-y-1">
                   <InlineStatus
                     label={BRAND_VERDICT_LABELS[previewVerdict.verdict]}
                     tone={VERDICT_TONE[previewVerdict.verdict]}
@@ -188,7 +188,7 @@ export function BrandSupportView({
                   disabled={!canSubmit}
                   onClick={submit}
                   data-testid="brand-case-submit"
-                  className="px-4 py-1.5 rounded bg-[#C2410C] text-white font-medium hover:bg-[#9A3412] disabled:opacity-40"
+                  className="px-4 py-1.5 bg-[#FF6A00] text-white font-medium hover:bg-[#E55F00] disabled:opacity-40"
                 >
                   Submit Case to Mercenta
                 </button>
@@ -199,7 +199,7 @@ export function BrandSupportView({
                     setDescription('');
                     setRelatedPoNumber('');
                   }}
-                  className="px-3 py-1.5 rounded border border-zinc-300 bg-white text-zinc-700"
+                  className="px-3 py-1.5 border border-zinc-300 bg-white text-zinc-700"
                 >
                   Clear
                 </button>
@@ -216,7 +216,7 @@ export function BrandSupportView({
                   <li key={c.id} className="py-3 first:pt-0 last:pb-0 space-y-1.5" data-state="brand-case-row">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
                       <div>
-                        <span className="font-mono text-[#C2410C] font-medium mr-2">
+                        <span className="font-mono text-[#FF6A00] font-medium mr-2">
                           {c.caseRef ?? c.id}
                         </span>
                         <span className="font-medium text-zinc-950">{c.subject}</span>

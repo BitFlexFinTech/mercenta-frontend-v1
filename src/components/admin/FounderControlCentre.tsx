@@ -87,7 +87,7 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
   const [notice, setNotice] = useState<string | null>(null);
   const [drawerRun, setDrawerRun] = useState<AutomationRun | null>(null);
   const [brief, setBrief] = useState<FounderBrief | null>(null);
-  const [question, setQuestion] = useState('What needs my attention today?');
+  const [question, setQuestion] = useState('What needs my attention today? ');
   const [answer, setAnswer] = useState<MercentaAnswer | null>(null);
   const [asking, setAsking] = useState(false);
   /** §Phase 1 — the pre-audit row opened in the drawer + the feed outcome. */
@@ -97,7 +97,7 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
   const [preAuditNotice, setPreAuditNotice] = useState<string | null>(null);
   const [preAuditStamp, setPreAuditStamp] = useState(0);
 
-  const actor = actingStaffId ?? (role ? `staff:${role}` : 'staff:founder');
+  const actor = actingStaffId ?? (role ?`staff:${role}`: 'staff:founder');
 
   /* Rebuild from canonical state on every work/automation mutation. */
   const model: ControlCentreModel = useMemo(
@@ -158,8 +158,8 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
     statusText: m.statusText,
     context: m.context,
     onOpen: () => go(m.destination),
-    testId: `control-metric-${m.id}`,
-    valueTestId: `control-metric-value-${m.id}`,
+    testId:`control-metric-${m.id}`,
+    valueTestId:`control-metric-value-${m.id}`,
   }));
 
   /**
@@ -173,8 +173,8 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
   const runAll = () => {
     const runs = runAllAutomations(actor);
     setNotice(
-      `Ran ${runs.length} automation(s): ${runs.filter((r) => r.status === 'succeeded').length} succeeded, ` +
-        `${runs.filter((r) => r.status === 'duplicate_suppressed').length} duplicate-suppressed, ` +
+      `Ran ${runs.length} automation(s): ${runs.filter((r) => r.status === 'succeeded').length} succeeded,`+
+        `${runs.filter((r) => r.status === 'duplicate_suppressed').length} duplicate-suppressed,`+
         `${runs.filter((r) => r.status === 'failed').length} failed.`
     );
   };
@@ -253,7 +253,7 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
                 <ul className="space-y-1.5" data-testid="control-integration-issues">
                   {integrationIssues.map((i) => (
                     <li key={i.id} className="text-ds-label">
-                      <span className="text-strong">{i.id.replace(/_/g, ' ')}</span>
+                      <span className="text-strong">{i.id.replace(/_/g,'')}</span>
                       <span className="ml-1 text-ds-micro text-muted">{String(i.mode)}</span>
                       <span className="block text-ds-micro text-state-danger">{String(i.state?.error)}</span>
                     </li>
@@ -286,7 +286,7 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
                 dependencies.
               </p>
             </ContextPanel>
-            <ContextPanel title="AI" action={<Badge className="text-ds-micro">{model.ai.state.replace(/_/g, ' ')}</Badge>}>
+            <ContextPanel title="AI" action={<Badge className="text-ds-micro">{model.ai.state.replace(/_/g,'')}</Badge>}>
               <p className="text-ds-label text-muted" data-testid="ai-state">
                 {model.ai.reason}
               </p>
@@ -296,8 +296,8 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
               <ActivityFeed
                 entries={model.audit.slice(0, 6).map((a) => ({
                   id: a.id,
-                  title: a.action.replace(/_/g, ' '),
-                  meta: `${a.reason} · ${a.actor}`,
+                  title: a.action.replace(/_/g,''),
+                  meta:`${a.reason} · ${a.actor}`,
                   at: a.at,
                 }))}
                 empty={<p className="text-ds-label text-faint">No audit records yet this session.</p>}
@@ -311,7 +311,7 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
         {/*
           §P3 (2026-09-22) — THE WORK/ATTENTION LISTS LEFT THIS SCREEN.
 
-          Founder decision: "Control Centre = ONE action list, founder-only
+          Founder decision:"Control Centre = ONE action list, founder-only
           controls; the work/attention lists leave it; Work Management is the
           single action list" (three action lists → one). Two things were removed
           here:
@@ -319,11 +319,11 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
             1. the Command Centre panel (the retired THIRD list). Its founder-only
                derivations are NOT lost — they are projected into the single action
                list as Super-Admin-scoped work items (`src/lib/work/workStore.ts`
-               §11, `founder_*` sources), carrying the SAME rank and the SAME
+               §11,`founder_*`sources), carrying the SAME rank and the SAME
                auditable WHY, and its PO/shipment rows now have exactly one owner
-               (the work layer's own `po_acknowledgement` / `shipment_exception`
+               (the work layer's own`po_acknowledgement`/`shipment_exception`
                derivations).
-            2. this screen's own "Attention" queue, which duplicated the work layer
+            2. this screen's own"Attention" queue, which duplicated the work layer
                (critical/overdue work), the automation approvals controls and the
                automation health table — all of which are still here, in their
                proper form.
@@ -345,7 +345,7 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
           }
         >
           <p className="text-ds-label text-muted">
-            {model.counts.openWork} open item(s) · {model.counts.criticalWork} critical ·{' '}
+            {model.counts.openWork} open item(s) · {model.counts.criticalWork} critical ·{''}
             {model.counts.overdueWork} overdue · {model.counts.approvalsPending} approval(s) awaiting your decision.
           </p>
         </WorkspaceSection>
@@ -370,7 +370,7 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
           >
             <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2" data-testid="founder-intelligence-questions">
               {model.founderIntelligence.questions.map((q) => (
-                <li key={q.id} className="rounded-ds-md border border-hairline bg-tint p-3">
+                <li key={q.id} className="border border-hairline bg-tint p-3">
                   <p className="text-ds-label text-strong">{q.question}</p>
                   <p className="mt-1 text-ds-micro text-muted">{q.about}</p>
                   <p className="mt-1 font-mono text-ds-micro text-faint">{q.dataOwner}</p>
@@ -378,11 +378,11 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
               ))}
             </ul>
             <p className="mt-3 text-ds-micro text-muted" data-testid="founder-intelligence-refusal">
-              Fail-closed proof: AI supplying the data for “{model.founderIntelligence.exampleRefusal.question}” →{' '}
+              Fail-closed proof: AI supplying the data for “{model.founderIntelligence.exampleRefusal.question}” →{''}
               {model.founderIntelligence.exampleRefusal.refusal}. {model.founderIntelligence.exampleRefusal.reason}
             </p>
             <p className="mt-3 text-ds-micro text-muted" data-testid="founder-intelligence-rule">
-              {model.founderIntelligence.rules.join(' ')}
+              {model.founderIntelligence.rules.join('')}
             </p>
             <p className="mt-2 text-ds-micro text-muted" data-testid="founder-intelligence-basis">
               {model.founderIntelligence.basis} {model.founderIntelligence.disclaimer}
@@ -406,7 +406,7 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
             <ol className="flex flex-wrap items-center gap-1" data-testid="control-integrated-loop">
               {model.integratedLoop.stages.map((s, i) => (
                 <li key={s.id} className="flex items-center gap-1">
-                  <span className="rounded-full border border-hairline bg-tint px-3 py-1 text-ds-micro text-strong">
+                  <span className="border border-hairline bg-tint px-3 py-1 text-ds-micro text-strong">
                     {s.label}
                   </span>
                   {i < model.integratedLoop.stageCount - 1 && (
@@ -417,7 +417,7 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
             </ol>
             <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2" data-testid="control-integrated-loop-stages">
               {model.integratedLoop.stages.map((s) => (
-                <li key={s.id} className="rounded-ds-md border border-hairline bg-tint p-3">
+                <li key={s.id} className="border border-hairline bg-tint p-3">
                   <p className="text-ds-label text-strong">{s.label}</p>
                   <p className="mt-1 text-ds-micro text-muted">{s.about}</p>
                   <p className="mt-1 font-mono text-ds-micro text-faint">{s.dataOwner}</p>
@@ -425,11 +425,11 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
               ))}
             </ul>
             <p className="mt-3 text-ds-micro text-muted" data-testid="control-integrated-loop-refusal">
-              Fail-closed proof: {model.integratedLoop.exampleRefusal.from} → {model.integratedLoop.exampleRefusal.to} →{' '}
+              Fail-closed proof: {model.integratedLoop.exampleRefusal.from} → {model.integratedLoop.exampleRefusal.to} →{''}
               {model.integratedLoop.exampleRefusal.refusal}. {model.integratedLoop.exampleRefusal.reason}
             </p>
             <p className="mt-3 text-ds-micro text-muted" data-testid="control-integrated-loop-rule">
-              {model.integratedLoop.rules.join(' ')}
+              {model.integratedLoop.rules.join('')}
             </p>
             <p className="mt-2 text-ds-micro text-muted" data-testid="control-integrated-loop-basis">
               {model.integratedLoop.basis} {model.integratedLoop.disclaimer}
@@ -455,14 +455,14 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
             }
           >
             <p className="text-ds-micro text-muted">
-              Dimensions:{' '}
+              Dimensions:{''}
               <span className="text-muted" data-testid="control-acquisition-intelligence-dimensions">
-                {model.acquisitionIntelligence.dimensions.map((d) => d.label).join(' · ')}
+                {model.acquisitionIntelligence.dimensions.map((d) => d.label).join(' ·')}
               </span>
             </p>
             <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2" data-testid="control-acquisition-intelligence-sources">
               {model.acquisitionIntelligence.sources.map((s) => (
-                <li key={s.id} className="rounded-ds-md border border-hairline bg-tint p-3">
+                <li key={s.id} className="border border-hairline bg-tint p-3">
                   <span className="flex justify-between gap-3">
                     <span className="text-ds-label text-strong">{s.label}</span>
                     <span className="font-mono text-ds-micro text-muted">{s.available ? 'available' : 'not available'}</span>
@@ -489,7 +489,7 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
               Fail-closed proof: {model.acquisitionIntelligence.exampleRefusal.refusal} — {model.acquisitionIntelligence.exampleRefusal.reason}
             </p>
             <p className="mt-3 text-ds-micro text-muted" data-testid="control-acquisition-intelligence-rule-text">
-              {model.acquisitionIntelligence.rules.join(' ')}
+              {model.acquisitionIntelligence.rules.join('')}
             </p>
             <p className="mt-2 text-ds-micro text-muted" data-testid="control-acquisition-intelligence-basis">
               {model.acquisitionIntelligence.basis} {model.acquisitionIntelligence.disclaimer}
@@ -515,14 +515,14 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
             }
           >
             <p className="text-ds-micro text-muted">
-              Chain:{' '}
+              Chain:{''}
               <span className="text-muted" data-testid="control-uk-opportunity-states-chain">
-                {model.ukOpportunityStates.chainStages.map((s) => s.label).join(' → ')}
+                {model.ukOpportunityStates.chainStages.map((s) => s.label).join(' →')}
               </span>
             </p>
             <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2" data-testid="control-uk-opportunity-states-sources">
               {model.ukOpportunityStates.evidenceSources.map((s) => (
-                <li key={s.id} className="rounded-ds-md border border-hairline bg-tint p-3">
+                <li key={s.id} className="border border-hairline bg-tint p-3">
                   <span className="flex justify-between gap-3">
                     <span className="text-ds-label text-strong">{s.label}</span>
                     <span className="font-mono text-ds-micro text-muted">{s.available ? 'available' : 'not available'}</span>
@@ -541,7 +541,7 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
                     <span className="text-strong">{st.id} — {st.label}</span>
                     <span className="font-mono text-muted">{st.assertable ? 'asserted' : st.refusal}</span>
                   </span>
-                  <span className="text-ds-micro text-faint">Evidence: {st.evidenceLabels.join(' · ')}</span>
+                  <span className="text-ds-micro text-faint">Evidence: {st.evidenceLabels.join(' ·')}</span>
                 </li>
               ))}
             </ul>
@@ -549,7 +549,7 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
               Fail-closed proof: {model.ukOpportunityStates.exampleRefusal.refusal} — {model.ukOpportunityStates.exampleRefusal.reason}
             </p>
             <p className="mt-3 text-ds-micro text-muted" data-testid="control-uk-opportunity-states-rule-text">
-              {model.ukOpportunityStates.rules.join(' ')}
+              {model.ukOpportunityStates.rules.join('')}
             </p>
             <p className="mt-2 text-ds-micro text-muted" data-testid="control-uk-opportunity-states-basis">
               {model.ukOpportunityStates.basis} {model.ukOpportunityStates.disclaimer}
@@ -591,10 +591,10 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
             >
               <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3" data-testid="learning-loop-stages">
                 {model.learningLoop.stages.map((s) => (
-                  <li key={s.id} className="rounded-ds-md border border-hairline bg-tint p-3">
+                  <li key={s.id} className="border border-hairline bg-tint p-3">
                     <p className="text-ds-micro uppercase tracking-wide text-muted">
                       {s.label}
-                      {s.gate ? ' · gate' : ''}
+                      {s.gate ? ' · gate' :''}
                     </p>
                     <p className="mt-1 text-ds-label text-strong">{s.meaning}</p>
                     <p className="mt-1 text-ds-micro text-muted">{s.action}</p>
@@ -604,10 +604,10 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
               <div className="mt-4" data-testid="learning-loop-demo">
                 <p className="text-ds-micro uppercase tracking-wide text-muted">
                   DEMO topic ({model.learningLoop.topicCount} canonical topic(s)) — {model.learningLoop.demo.label}
-                  {model.learningLoop.demo.academyStage ? ` · academy stage ${model.learningLoop.demo.academyStage}` : ''}
+                  {model.learningLoop.demo.academyStage ?`· academy stage ${model.learningLoop.demo.academyStage}`:''}
                 </p>
                 <p className="mt-1 text-ds-label text-strong">
-                  current stage: <span className="font-mono">{model.learningLoop.demo.currentStage}</span> ·{' '}
+                  current stage: <span className="font-mono">{model.learningLoop.demo.currentStage}</span> ·{''}
                   {model.learningLoop.demo.complete ? 'complete' : 'not complete'}
                 </p>
               </div>
@@ -634,25 +634,25 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
             >
               <ol className="grid grid-cols-1 gap-3 sm:grid-cols-3" data-testid="curriculum-stages">
                 {model.onboardingCurriculum.stages.map((s) => (
-                  <li key={s.id} className="rounded-ds-md border border-hairline bg-tint p-3">
+                  <li key={s.id} className="border border-hairline bg-tint p-3">
                     <p className="text-ds-micro uppercase tracking-wide text-muted">
                       {s.order}. {s.label}
                       {s.gating ? ' · teaching' : s.kind === 'readiness' ? ' · final' : ' · orientation'}
                     </p>
                     <p className="mt-1 text-ds-micro text-muted">
-                      {s.topicCount} topic{s.topicCount === 1 ? '' : 's'}
+                      {s.topicCount} topic{s.topicCount === 1 ?'' : 's'}
                     </p>
                   </li>
                 ))}
               </ol>
               <div className="mt-4" data-testid="curriculum-demo">
                 <p className="text-ds-micro uppercase tracking-wide text-muted">
-                  DEMO position ({model.onboardingCurriculum.topicCount} canonical topic(s)) —{' '}
+                  DEMO position ({model.onboardingCurriculum.topicCount} canonical topic(s)) —{''}
                   {model.onboardingCurriculum.demo.currentStageLabel}
                 </p>
                 <p className="mt-1 text-ds-label text-strong">
-                  current stage:{' '}
-                  <span className="font-mono">{model.onboardingCurriculum.demo.currentStageId}</span> ·{' '}
+                  current stage:{''}
+                  <span className="font-mono">{model.onboardingCurriculum.demo.currentStageId}</span> ·{''}
                   {model.onboardingCurriculum.demo.readinessReached
                     ? 'catalogue-ready'
                     : 'not yet catalogue-ready'}
@@ -664,7 +664,7 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
             </WorkspaceSection>
 
             {/* §PHASE 5 — contextual education. Each real field on a real screen
-                carries a "why do we need this?" explanation that LINKS to the
+                carries a"why do we need this?" explanation that LINKS to the
                 canonical Knowledge Base article (LEARN) and the canonical guided
                 tour of that screen (WATCH). The help text is never duplicated. */}
             <WorkspaceSection
@@ -681,18 +681,18 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
             >
               <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3" data-testid="contextual-education-screens">
                 {model.contextualEducation.screens.map((s) => (
-                  <li key={s.id} className="rounded-ds-md border border-hairline bg-tint p-3">
+                  <li key={s.id} className="border border-hairline bg-tint p-3">
                     <p className="text-ds-micro uppercase tracking-wide text-muted">{s.label}</p>
                     <p className="mt-1 text-ds-micro text-muted">
-                      {s.fieldCount} field{s.fieldCount === 1 ? '' : 's'}
-                      {s.tourName ? ` · tour: ${s.tourName}` : ''}
+                      {s.fieldCount} field{s.fieldCount === 1 ?'' : 's'}
+                      {s.tourName ?`· tour: ${s.tourName}`:''}
                     </p>
                   </li>
                 ))}
               </ul>
               <ul className="mt-4 space-y-2" data-testid="contextual-education-fields">
                 {model.contextualEducation.explanations.map((e) => (
-                  <li key={e.key} className="rounded-ds-md border border-hairline bg-tint p-3">
+                  <li key={e.key} className="border border-hairline bg-tint p-3">
                     <p className="text-ds-label text-strong">
                       <span className="font-mono">{e.screenLabel}</span> · {e.label}
                     </p>
@@ -704,7 +704,7 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
               <div className="mt-4" data-testid="contextual-education-demo">
                 <p className="text-ds-micro uppercase tracking-wide text-muted">
                   DEMO field ({model.contextualEducation.explanationCount} explanation(s))
-                  {model.contextualEducation.demo ? ` — ${model.contextualEducation.demo.label}` : ''}
+                  {model.contextualEducation.demo ?`— ${model.contextualEducation.demo.label}`:''}
                 </p>
                 {model.contextualEducation.demo && (
                   <p className="mt-1 text-ds-label text-strong">
@@ -736,18 +736,18 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
             >
               <ul className="mb-4 flex flex-wrap gap-2" data-testid="shared-workflows-consumers">
                 {model.sharedWorkflows.consumers.map((c) => (
-                  <li key={c.id} className="rounded-full border border-hairline bg-tint px-3 py-1 text-ds-micro text-muted">
+                  <li key={c.id} className="border border-hairline bg-tint px-3 py-1 text-ds-micro text-muted">
                     {c.label}
                   </li>
                 ))}
               </ul>
               <ul className="space-y-2" data-testid="shared-workflows-list">
                 {model.sharedWorkflows.workflows.map((w) => (
-                  <li key={w.id} className="rounded-ds-md border border-hairline bg-tint p-3">
+                  <li key={w.id} className="border border-hairline bg-tint p-3">
                     <p className="text-ds-label text-strong">{w.label}</p>
                     <p className="mt-1 text-ds-micro text-muted">{w.description}</p>
                     <p className="mt-1 text-ds-micro text-faint">
-                      {w.stepCount} step{w.stepCount === 1 ? '' : 's'} · tour: {w.tourName} · test: {w.e2eSpec} · Learn: {w.articleTitle}
+                      {w.stepCount} step{w.stepCount === 1 ?'' : 's'} · tour: {w.tourName} · test: {w.e2eSpec} · Learn: {w.articleTitle}
                     </p>
                   </li>
                 ))}
@@ -755,11 +755,11 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
               <div className="mt-4" data-testid="shared-workflows-demo">
                 <p className="text-ds-micro uppercase tracking-wide text-muted">
                   DEMO workflow ({model.sharedWorkflows.workflowCount} workflow(s))
-                  {model.sharedWorkflows.demo ? ` — ${model.sharedWorkflows.demo.label}` : ''}
+                  {model.sharedWorkflows.demo ?`— ${model.sharedWorkflows.demo.label}`:''}
                 </p>
                 {model.sharedWorkflows.demo && (
                   <p className="mt-1 text-ds-micro text-muted">
-                    {model.sharedWorkflows.demo.stepCount} steps · {model.sharedWorkflows.demo.consumerCount} consumers · anchors:{' '}
+                    {model.sharedWorkflows.demo.stepCount} steps · {model.sharedWorkflows.demo.consumerCount} consumers · anchors:{''}
                     <span className="font-mono">{model.sharedWorkflows.demo.anchors.join(', ')}</span>
                   </p>
                 )}
@@ -790,10 +790,10 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
               }
             >
               <p className="text-ds-micro text-muted">
-                Served UI version:{' '}
+                Served UI version:{''}
                 <span className="font-mono text-muted" data-testid="control-tutorial-recordings-served">
                   {model.tutorialRecordings.servedUiVersion}
-                </span>{' '}
+                </span>{''}
                 · assets: <span className="font-mono text-muted">{model.tutorialRecordings.assetDir}</span>
               </p>
               <p className="mt-3 text-ds-micro text-muted" data-testid="control-tutorial-recordings-counts">
@@ -801,7 +801,7 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
               </p>
               <ul className="mt-4 space-y-2" data-testid="control-tutorial-recordings-list">
                 {model.tutorialRecordings.recordings.map((t) => (
-                  <li key={t.id} className="rounded-ds-md border border-hairline bg-tint p-3">
+                  <li key={t.id} className="border border-hairline bg-tint p-3">
                     <span className="flex justify-between gap-3">
                       <span className="text-ds-label text-strong">{t.title}</span>
                       <span className="font-mono text-ds-micro text-muted">{t.playable ? 'current' : t.refusal}</span>
@@ -855,7 +855,7 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
               </p>
               <ul className="mt-4 space-y-2" data-testid="control-credential-vault-list">
                 {model.credentialVault.providers.map((p) => (
-                  <li key={p.providerId} className="rounded-ds-md border border-hairline bg-tint p-3">
+                  <li key={p.providerId} className="border border-hairline bg-tint p-3">
                     <span className="flex justify-between gap-3">
                       <span className="text-ds-label text-strong">{p.providerId}</span>
                       <span className="font-mono text-ds-micro text-muted">{p.usable ? 'usable' : p.refusal}</span>
@@ -903,10 +903,10 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
                   id: r.recordId,
                   ref: r.routeLabel,
                   title: r.product,
-                  meta: `${r.brandLabel} · owner ${r.ownerLabel}${
-                    r.dueDate ? ` · due ${r.dueDate}` : ''
+                  meta:`${r.brandLabel} · owner ${r.ownerLabel}${
+                    r.dueDate ?`· due ${r.dueDate}`:''
                   }${
-                    r.missingInputs.length ? ` · ${r.missingInputs.length} missing input(s)` : ''
+                    r.missingInputs.length ?`· ${r.missingInputs.length} missing input(s)`:''
                   }`,
                   status: {
                     tone:
@@ -922,7 +922,7 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
                   facts: [{ label: 'next', value: r.nextStep, emphasis: true }],
                   actionLabel: 'Open',
                   onOpen: () => setDrawerCommercial(r),
-                  testId: `commercial-readiness-queue-row-${r.recordId}`,
+                  testId:`commercial-readiness-queue-row-${r.recordId}`,
                 }))}
                 empty={
                   <EmptyState
@@ -944,8 +944,8 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
                   .map((r) => ({
                     id: r.workItemId as string,
                     ref: r.routeLabel,
-                    title: `${r.ownerLabel} action — ${r.product}`,
-                    meta: `${r.missingInputs.length} missing input(s) · ${r.openQuestions.length} open question(s)`,
+                    title:`${r.ownerLabel} action — ${r.product}`,
+                    meta:`${r.missingInputs.length} missing input(s) · ${r.openQuestions.length} open question(s)`,
                     status: {
                       tone: r.owner === 'brand' ? 'warning' : 'danger',
                       label: r.owner === 'brand' ? 'brand action' : 'Mercenta decision',
@@ -953,7 +953,7 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
                     facts: r.dueDate ? [{ label: 'due', value: r.dueDate, emphasis: true }] : [],
                     actionLabel: 'Open record',
                     onOpen: () => setDrawerCommercial(r),
-                    testId: `commercial-readiness-work-row-${r.recordId}`,
+                    testId:`commercial-readiness-work-row-${r.recordId}`,
                   }))}
                 empty={
                   <EmptyState
@@ -976,7 +976,7 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
             >
               <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3" data-testid="localisation-concepts-grid">
                 {model.localisation.concepts.map((c) => (
-                  <li key={c.id} className="rounded-ds-md border border-hairline bg-tint p-3">
+                  <li key={c.id} className="border border-hairline bg-tint p-3">
                     <p className="text-ds-micro uppercase tracking-wide text-muted">{c.label}</p>
                     <p className="mt-1 text-ds-label text-strong">{c.description}</p>
                     <p className="mt-1 text-ds-micro text-muted">{c.source}</p>
@@ -1017,7 +1017,7 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
                     {model.localisationSeo.publicRouteAlternates.map((r) => (
                       <li key={r.path} className="flex justify-between gap-3 text-ds-label">
                         <span className="font-mono text-muted">{r.path}</span>
-                        <span className="text-muted">{r.alternates.map((a) => a.hreflang).join(' · ')}</span>
+                        <span className="text-muted">{r.alternates.map((a) => a.hreflang).join(' ·')}</span>
                       </li>
                     ))}
                   </ul>
@@ -1052,7 +1052,7 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
                   </ul>
                 </div>
                 <p className="mt-3 text-ds-micro text-muted" data-testid="localisation-seo-rule">
-                  {model.localisationSeo.rules.join(' ')}
+                  {model.localisationSeo.rules.join('')}
                 </p>
                 <p className="mt-2 text-ds-micro text-muted" data-testid="localisation-seo-basis">
                   {model.localisationSeo.basis} {model.localisationSeo.disclaimer}
@@ -1072,7 +1072,7 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
             >
               <ul className="grid grid-cols-1 gap-2 sm:grid-cols-3" data-testid="amazon-governance-sources">
                 {model.amazonGovernance.sources.map((s) => (
-                  <li key={s.id} className="rounded-ds-md border border-hairline bg-tint p-3">
+                  <li key={s.id} className="border border-hairline bg-tint p-3">
                     <div className="flex items-center justify-between gap-2">
                       <p className="text-ds-micro uppercase tracking-wide text-muted">{s.id}</p>
                       <span className={`text-ds-micro ${s.status === 'verified' ? 'text-state-success' : 'text-state-warning'}`}>{s.status}</span>
@@ -1087,7 +1087,7 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
                 Fail-closed proof: “{model.amazonGovernance.exampleRefusal.claim}” → {model.amazonGovernance.exampleRefusal.refusal}. {model.amazonGovernance.exampleRefusal.reason}
               </p>
               <p className="mt-3 text-ds-micro text-muted" data-testid="amazon-governance-rule">
-                {model.amazonGovernance.rules.join(' ')}
+                {model.amazonGovernance.rules.join('')}
               </p>
               <p className="mt-2 text-ds-micro text-muted" data-testid="amazon-governance-basis">
                 {model.amazonGovernance.basis} {model.amazonGovernance.disclaimer}
@@ -1106,7 +1106,7 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
             >
               <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3" data-testid="country-framework-roles">
                 {model.countryFramework.roles.map((role) => (
-                  <li key={role.id} className="rounded-ds-md border border-hairline bg-tint p-3">
+                  <li key={role.id} className="border border-hairline bg-tint p-3">
                     <p className="text-ds-micro uppercase tracking-wide text-muted">{role.label}</p>
                     <p className="mt-1 text-ds-label text-strong">{role.description}</p>
                     <p className="mt-1 text-ds-micro text-muted">
@@ -1149,7 +1149,7 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
               outreach was sent; replied = a response exists; engaged = a
               meeting/negotiation/pilot is in progress; converted = the onboarding
               completed). Nothing here re-classifies a reply: the definitions live
-              once, in `src/lib/acquisition/conversionMetrics.ts`.
+              once, in`src/lib/acquisition/conversionMetrics.ts`.
             */}
             <WorkspaceSection
               title="Conversion"
@@ -1159,11 +1159,11 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4" data-testid="control-acquisition-conversion">
                 {[
                   { label: 'Contacted', count: model.acquisitionConversion.counts.contacted, sub: 'outreach sent' },
-                  { label: 'Replied', count: model.acquisitionConversion.counts.replied, sub: `${formatRate(model.acquisitionConversion.rates.replyRate)} of contacted` },
-                  { label: 'Engaged', count: model.acquisitionConversion.counts.engaged, sub: `${formatRate(model.acquisitionConversion.rates.engagementRate)} of contacted` },
-                  { label: 'Converted', count: model.acquisitionConversion.counts.converted, sub: `${formatRate(model.acquisitionConversion.rates.conversionRate)} of contacted` },
+                  { label: 'Replied', count: model.acquisitionConversion.counts.replied, sub:`${formatRate(model.acquisitionConversion.rates.replyRate)} of contacted`},
+                  { label: 'Engaged', count: model.acquisitionConversion.counts.engaged, sub:`${formatRate(model.acquisitionConversion.rates.engagementRate)} of contacted`},
+                  { label: 'Converted', count: model.acquisitionConversion.counts.converted, sub:`${formatRate(model.acquisitionConversion.rates.conversionRate)} of contacted`},
                 ].map((funnel) => (
-                  <div key={funnel.label} className="rounded-ds-md border border-hairline bg-tint p-3">
+                  <div key={funnel.label} className="border border-hairline bg-tint p-3">
                     <p className="text-ds-micro uppercase tracking-wide text-muted">{funnel.label}</p>
                     <p className="mt-1 font-mono text-lg text-strong">{funnel.count}</p>
                     <p className="text-ds-micro text-accent-300">{funnel.sub}</p>
@@ -1196,7 +1196,7 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
                   id: r.prospectId,
                   ref: r.stageLabel,
                   title: r.brand,
-                  meta: `${r.category} · owner ${r.owner} · score ${r.score} (${r.tier.replace(/_/g, ' ')})`,
+                  meta:`${r.category} · owner ${r.owner} · score ${r.score} (${r.tier.replace(/_/g,'')})`,
                   status: {
                     tone: r.disqualified ? 'danger' : r.followUpState === 'overdue' ? 'warning' : 'neutral',
                     label: r.disqualified
@@ -1211,7 +1211,7 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
                   ],
                   actionLabel: 'Open',
                   onOpen: () => go(r.destination),
-                  testId: `control-acquisition-row-${r.prospectId}`,
+                  testId:`control-acquisition-row-${r.prospectId}`,
                 }))}
                 empty={<EmptyState title="No prospects" description="The canonical prospect store is empty." />}
               />
@@ -1239,7 +1239,7 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
                   id: r.assessmentId,
                   ref: r.qualificationLabel,
                   title: r.brand,
-                  meta: `${r.category} · presence ${r.presence} · research ${r.researchMode} · ${r.openQuestions} open question(s)`,
+                  meta:`${r.category} · presence ${r.presence} · research ${r.researchMode} · ${r.openQuestions} open question(s)`,
                   status: {
                     tone:
                       r.qualification === 'qualified'
@@ -1262,7 +1262,7 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
                     }
                     setDrawerPreAudit(r);
                   },
-                  testId: `control-preaudit-row-${r.assessmentId}`,
+                  testId:`control-preaudit-row-${r.assessmentId}`,
                 }))}
                 empty={
                   <EmptyState
@@ -1331,7 +1331,7 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
                 { label: 'Cross-tenant', value: String(model.objectResolution.crossTenant), sub: 'fails closed · queued' },
                 { label: 'Replays deduped', value: String(model.objectResolution.replays), sub: 'duplicates contained' },
               ].map((tile) => (
-                <div key={tile.label} className="rounded-ds-md border border-hairline bg-tint p-3">
+                <div key={tile.label} className="border border-hairline bg-tint p-3">
                   <p className="text-ds-micro uppercase tracking-wide text-muted">{tile.label}</p>
                   <p className="mt-1 font-mono text-lg text-strong">{tile.value}</p>
                   <p className="text-ds-micro text-accent-300">{tile.sub}</p>
@@ -1344,15 +1344,15 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
             <Queue
               rows={model.objectResolution.unresolved.map((r) => ({
                 id: r.key,
-                ref: `${r.ref.objectType} · ${r.ref.externalId}`,
-                title: `Unresolved ${r.ref.objectType} "${r.ref.externalId}"`,
+                ref:`${r.ref.objectType} · ${r.ref.externalId}`,
+                title:`Unresolved ${r.ref.objectType}"${r.ref.externalId}"`,
                 meta: r.reason,
                 status: {
                   tone: r.outcome === 'cross_tenant' ? 'danger' : 'warning',
                   label: r.outcome === 'cross_tenant' ? 'Cross-tenant' : 'Unknown',
                 },
                 domain: 'logistics',
-                testId: `control-object-resolution-${r.key}`,
+                testId:`control-object-resolution-${r.key}`,
               }))}
               empty={
                 <EmptyState
@@ -1411,11 +1411,11 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
                 {
                   label: 'Advance drawn',
                   value: formatGbp(model.capitalRequirement.totalAdvanceDrawnGbp),
-                  sub: `${(model.capitalRequirement.facility.advanceRate * 100).toFixed(0)}% of cost`,
+                  sub:`${(model.capitalRequirement.facility.advanceRate * 100).toFixed(0)}% of cost`,
                 },
                 {
                   label: 'Utilisation',
-                  value: `${model.capitalRequirement.facilityUtilisationPct.toFixed(1)}%`,
+                  value:`${model.capitalRequirement.facilityUtilisationPct.toFixed(1)}%`,
                   sub: model.capitalRequirement.withinCapacity ? 'within capacity' : 'over capacity',
                 },
                 {
@@ -1426,7 +1426,7 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
                 {
                   label: 'Financing fees',
                   value: formatGbp(model.capitalRequirement.totalFinancingFeesGbp),
-                  sub: `over ${model.capitalRequirement.facility.termDays} days`,
+                  sub:`over ${model.capitalRequirement.facility.termDays} days`,
                 },
                 {
                   label: 'Purchases financed',
@@ -1434,7 +1434,7 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
                   sub: 'Model B orders',
                 },
               ].map((tile) => (
-                <div key={tile.label} className="rounded-ds-md border border-hairline bg-tint p-3">
+                <div key={tile.label} className="border border-hairline bg-tint p-3">
                   <p className="text-ds-micro uppercase tracking-wide text-muted">{tile.label}</p>
                   <p className="mt-1 font-mono text-lg text-strong">{tile.value}</p>
                   <p className="text-ds-micro text-accent-300">{tile.sub}</p>
@@ -1450,7 +1450,7 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
                       <span className="text-strong">{c.brandName}</span>
                       <span className="font-mono text-muted">
                         {formatGbp(c.advanceGbp)} · {c.sharePct.toFixed(1)}%
-                        {c.breachesLimit ? ' · over limit' : ''}
+                        {c.breachesLimit ? ' · over limit' :''}
                       </span>
                     </li>
                   ))}
@@ -1477,7 +1477,7 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
               {model.financingRouting.byRoute.map((b) => (
                 <div
                   key={b.routeId}
-                  className="rounded-ds-md border border-hairline bg-tint p-3"
+                  className="border border-hairline bg-tint p-3"
                 >
                   <p className="text-ds-micro uppercase tracking-wide text-muted">{b.label}</p>
                   <p className="mt-1 font-mono text-lg text-strong">{b.count}</p>
@@ -1507,7 +1507,7 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
               ))}
             </ul>
             <p className="mt-3 text-ds-micro text-muted" data-testid="control-financing-basis">
-              {model.financingRouting.basis} {model.financingRouting.label}.{' '}
+              {model.financingRouting.basis} {model.financingRouting.label}.{''}
               {model.financingRouting.disclaimer}
             </p>
           </WorkspaceSection>
@@ -1534,7 +1534,7 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
             <ol className="flex flex-wrap items-center gap-1" data-testid="control-financier-lifecycle">
               {model.financierLifecycle.stages.map((s, i) => (
                 <li key={s.id} className="flex items-center gap-1">
-                  <span className="rounded-full border border-hairline bg-tint px-3 py-1 text-ds-micro text-strong">
+                  <span className="border border-hairline bg-tint px-3 py-1 text-ds-micro text-strong">
                     {s.label}
                   </span>
                   {i < model.financierLifecycle.stageCount - 1 && (
@@ -1544,9 +1544,9 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
               ))}
             </ol>
             <p className="mt-2 text-ds-micro text-muted">
-              Off-ramps:{' '}
+              Off-ramps:{''}
               <span className="text-muted">
-                {model.financierLifecycle.offRamps.map((o) => o.label).join(' · ')}
+                {model.financierLifecycle.offRamps.map((o) => o.label).join(' ·')}
               </span>
             </p>
             <ul className="mt-4 space-y-1" data-testid="control-financier-lifecycle-candidates">
@@ -1557,7 +1557,7 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
                     <span className="font-mono text-muted">{c.stageLabel}</span>
                   </span>
                   <span className="text-ds-micro text-muted">
-                    Next: {c.nextStages.length ? c.nextStages.map((n) => n.label).join(' · ') : 'terminal'}
+                    Next: {c.nextStages.length ? c.nextStages.map((n) => n.label).join(' ·') : 'terminal'}
                   </span>
                 </li>
               ))}
@@ -1600,8 +1600,8 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
                     <span className="font-mono text-muted">{s.kindLabel}</span>
                   </span>
                   <span className="text-ds-micro text-muted">
-                    {s.sourceOwner ? `Source: ${s.sourceOwner}` : 'Mercenta prose'}
-                    {s.aiMayDraft ? ' · AI may draft' : ''}
+                    {s.sourceOwner ?`Source: ${s.sourceOwner}`: 'Mercenta prose'}
+                    {s.aiMayDraft ? ' · AI may draft' :''}
                   </span>
                 </li>
               ))}
@@ -1610,7 +1610,7 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
               {model.pitchWorkspace.requiresAllRequiredSections
                 ? model.pitchWorkspace.readiness.ready
                   ? 'Ready — every required section is present.'
-                  : `Not ready — required section missing: ${model.pitchWorkspace.readiness.missingRequired.join(', ')}.`
+                  :`Not ready — required section missing: ${model.pitchWorkspace.readiness.missingRequired.join(', ')}.`
                 : 'READINESS NOT ENFORCED'}
             </p>
             <p className="mt-3 text-ds-micro text-muted" data-testid="control-pitch-workspace-basis">
@@ -1641,7 +1641,7 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
             <ol className="flex flex-wrap items-center gap-1" data-testid="control-founder-outreach-cadence">
               {model.founderOutreach.cadence.map((s, i) => (
                 <li key={s.id} className="flex items-center gap-1">
-                  <span className="rounded-full border border-hairline bg-tint px-3 py-1 text-ds-micro text-strong">
+                  <span className="border border-hairline bg-tint px-3 py-1 text-ds-micro text-strong">
                     Day {s.dayOffset} · {s.typeLabel}
                   </span>
                   {i < model.founderOutreach.cadenceCount - 1 && (
@@ -1651,9 +1651,9 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
               ))}
             </ol>
             <p className="mt-2 text-ds-micro text-muted">
-              Channels:{' '}
+              Channels:{''}
               <span className="text-muted">
-                {model.founderOutreach.channels.map((c) => c.label).join(' · ')}
+                {model.founderOutreach.channels.map((c) => c.label).join(' ·')}
               </span>
             </p>
             <ul className="mt-4 space-y-1" data-testid="control-founder-outreach-touchpoints">
@@ -1697,15 +1697,15 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
             }
           >
             <p className="text-ds-micro text-muted">
-              Provider types:{' '}
+              Provider types:{''}
               <span className="text-muted" data-testid="control-financier-universe-types">
-                {model.financierUniverse.providerTypes.map((t) => t.label).join(' · ')}
+                {model.financierUniverse.providerTypes.map((t) => t.label).join(' ·')}
               </span>
             </p>
             <p className="mt-1 text-ds-micro text-muted">
-              Markets:{' '}
+              Markets:{''}
               <span className="text-muted" data-testid="control-financier-universe-markets">
-                {model.financierUniverse.markets.map((m) => m.label).join(' · ')}
+                {model.financierUniverse.markets.map((m) => m.label).join(' ·')}
               </span>
             </p>
             <ul className="mt-4 space-y-1" data-testid="control-financier-universe-fields">
@@ -1737,7 +1737,7 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
               Fail-closed proof: {model.financierUniverse.exampleRefusal.refusal} — {model.financierUniverse.exampleRefusal.reason}
             </p>
             <p className="mt-3 text-ds-micro text-muted" data-testid="control-financier-universe-rule-text">
-              {model.financierUniverse.rules.join(' ')}
+              {model.financierUniverse.rules.join('')}
             </p>
             <p className="mt-2 text-ds-micro text-muted" data-testid="control-financier-universe-basis">
               {model.financierUniverse.basis} {model.financierUniverse.disclaimer}
@@ -1769,7 +1769,7 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
             {/*
               §FOUNDATION — THE GLOBAL HALT (kill switch). One act stops every
               declared automation; it is enforced in the domain (`runAutomation`
-              returns `skipped_halted` before reading anything), attributed and
+              returns`skipped_halted`before reading anything), attributed and
               audited, and requires a reason. The banner is the honest state.
             */}
             <WorkspaceSection
@@ -1778,14 +1778,14 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
               domain="risk"
             >
               <div
-                className="flex flex-wrap items-center justify-between gap-3 rounded-ds-md border border-hairline bg-tint px-3 py-2"
+                className="flex flex-wrap items-center justify-between gap-3 border border-hairline bg-tint px-3 py-2"
                 data-testid="automation-halt-panel"
                 data-halted={halt.halted ? 'true' : 'false'}
               >
                 <p className="text-ds-label text-strong" data-testid="automation-halt-state">
                   {halt.halted
-                    ? `HALTED — ${halt.reason} (by ${halt.actor}, ${halt.at}). Every automation is skipped until this is cleared.`
-                    : `Running normally — ${halt.reason}`}
+                    ?`HALTED — ${halt.reason} (by ${halt.actor}, ${halt.at}). Every automation is skipped until this is cleared.`
+                    :`Running normally — ${halt.reason}`}
                 </p>
                 <Button
                   variant={halt.halted ? 'secondary' : 'destructive'}
@@ -1813,7 +1813,7 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
               description="What automation exists, when it last ran, whether it succeeded, what it affected, and how it can be safely retried."
               domain="risk"
             >
-            <div className="overflow-hidden rounded-ds-lg border border-hairline" data-testid="automation-table">
+            <div className="overflow-hidden border border-hairline" data-testid="automation-table">
               <div className="grid grid-cols-[1.4fr_0.8fr_0.8fr_1.6fr] gap-px bg-tint text-ds-micro font-semibold uppercase tracking-[0.14em] text-muted">
                 <span className="bg-surface px-3 py-2">Automation</span>
                 <span className="bg-surface px-3 py-2">Status</span>
@@ -1832,7 +1832,7 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
                   </div>
                   <div className="bg-surface px-3 py-2">
                     <span data-testid={`automation-status-${h.id}`}>
-                      <Badge className="text-ds-micro">{h.status.replace(/_/g, ' ')}</Badge>
+                      <Badge className="text-ds-micro">{h.status.replace(/_/g,'')}</Badge>
                     </span>
                     {!h.enabled && <p className="mt-1 text-ds-micro text-state-warning">disabled: {h.enabledReason}</p>}
                     {h.approvalsPending > 0 && (
@@ -1946,7 +1946,7 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
                       actor,
                       'Approved by the founder from the Control Centre.'
                     ),
-                  testId: `approval-row-${a.key}`,
+                  testId:`approval-row-${a.key}`,
                 }))}
                 empty={
                   <EmptyState
@@ -1964,10 +1964,10 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
             >
               <ul className="space-y-1" data-testid="automation-dependencies">
                 {model.dependencies.map((d) => (
-                  <li key={d.providerId} className="rounded-ds-md border border-hairline bg-tint px-3 py-2">
+                  <li key={d.providerId} className="border border-hairline bg-tint px-3 py-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-ds-label text-strong">{d.label}</span>
-                      <Badge className="text-ds-micro">{d.mode.replace(/_/g, ' ')}</Badge>
+                      <Badge className="text-ds-micro">{d.mode.replace(/_/g,'')}</Badge>
                     </div>
                     <p className="mt-1 text-ds-micro text-muted">{d.degradation}</p>
                   </li>
@@ -1990,7 +1990,7 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
                   <p className="text-ds-label text-muted">Composing the brief…</p>
                 ) : (
                   <>
-                    <div className="rounded-ds-md border border-hairline bg-tint px-3 py-2">
+                    <div className="border border-hairline bg-tint px-3 py-2">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="text-ds-label font-semibold text-strong">Narrative</span>
                         <span data-testid="ai-narrative-basis">
@@ -2005,7 +2005,7 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
                       <p className="mt-1 text-ds-micro text-faint">{brief.narrative.reason}</p>
                     </div>
                     {brief.facts.sections.map((s) => (
-                      <div key={s.id} className="rounded-ds-md border border-hairline bg-tint px-3 py-2">
+                      <div key={s.id} className="border border-hairline bg-tint px-3 py-2">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="text-ds-label font-semibold text-strong">{s.title}</span>
                           <Badge className="text-ds-micro">canonical facts</Badge>
@@ -2019,13 +2019,13 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
                         </ul>
                         {s.sources.length > 0 && (
                           <p className="mt-1 text-ds-micro text-faint">
-                            sources: {s.sources.slice(0, 4).map((x) => `${x.type}:${x.id}`).join(', ')}
+                            sources: {s.sources.slice(0, 4).map((x) =>`${x.type}:${x.id}`).join(', ')}
                           </p>
                         )}
                       </div>
                     ))}
                     {brief.facts.recommendedActions.length > 0 && (
-                      <div className="rounded-ds-md border border-hairline bg-tint px-3 py-2">
+                      <div className="border border-hairline bg-tint px-3 py-2">
                         <span className="text-ds-label font-semibold text-strong">Recommended next actions</span>
                         <ul className="mt-1 space-y-1">
                           {brief.facts.recommendedActions.map((a) => (
@@ -2065,7 +2065,7 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
                 value={question}
                 onChange={(e) => setQuestion(e.target.value)}
                 aria-label="Ask Mercenta a question"
-                className="min-w-[240px] flex-1 rounded-ds-md border border-hairline bg-surface-raised px-3 py-2 text-ds-label text-strong outline-none focus:border-hairline-strong"
+                className="min-w-[240px] flex-1 border border-hairline bg-surface-raised px-3 py-2 text-ds-label text-strong outline-none focus:border-hairline-strong"
               />
               <Button
                 variant="secondary"
@@ -2080,7 +2080,7 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
             </div>
             {answer && (
               <div
-                className="mt-3 rounded-ds-md border border-hairline bg-tint px-3 py-2"
+                className="mt-3 border border-hairline bg-tint px-3 py-2"
                 data-testid="ai-ask-answer"
               >
                 <div className="flex flex-wrap items-center gap-2">
@@ -2099,7 +2099,7 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
                 </ul>
                 {answer.sources.length > 0 && (
                   <p className="mt-1 text-ds-micro text-faint">
-                    sources: {answer.sources.slice(0, 5).map((s) => `${s.type}:${s.id}`).join(', ')}
+                    sources: {answer.sources.slice(0, 5).map((s) =>`${s.type}:${s.id}`).join(', ')}
                   </p>
                 )}
                 <p className="mt-1.5 text-ds-micro text-faint">
@@ -2123,8 +2123,8 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
             <ActivityFeed
               entries={model.audit.map((a) => ({
                 id: a.id,
-                title: a.action.replace(/_/g, ' '),
-                meta: `${a.reason} · ${a.actor}`,
+                title: a.action.replace(/_/g,''),
+                meta:`${a.reason} · ${a.actor}`,
                 at: a.at,
                 onOpen: () => go('audit_log'),
               }))}
@@ -2137,8 +2137,8 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
       <RecordDrawer
         open={drawerPreAudit !== null}
         onClose={() => setDrawerPreAudit(null)}
-        title={drawerPreAudit ? `Explore UK Market Fit — ${drawerPreAudit.brand}` : 'Assessment'}
-        subtitle={drawerPreAudit ? `${drawerPreAudit.assessmentId} · ${drawerPreAudit.qualificationLabel}` : undefined}
+        title={drawerPreAudit ?`Explore UK Market Fit — ${drawerPreAudit.brand}`: 'Assessment'}
+        subtitle={drawerPreAudit ?`${drawerPreAudit.assessmentId} · ${drawerPreAudit.qualificationLabel}`: undefined}
         testId="control-preaudit-drawer"
       >
         {drawerPreAudit && (
@@ -2173,8 +2173,8 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
         title={drawerCommercial ? drawerCommercial.product : 'Commercial readiness'}
         subtitle={
           drawerCommercial
-            ? `${drawerCommercial.routeLabel} · owner ${drawerCommercial.ownerLabel}${
-                drawerCommercial.dueDate ? ` · due ${drawerCommercial.dueDate}` : ''
+            ?`${drawerCommercial.routeLabel} · owner ${drawerCommercial.ownerLabel}${
+                drawerCommercial.dueDate ?`· due ${drawerCommercial.dueDate}`:''
               }`
             : undefined
         }
@@ -2258,8 +2258,8 @@ export function FounderControlCentre({ onNavigate }: { onNavigate: (view: string
       <RecordDrawer
         open={drawerRun !== null}
         onClose={() => setDrawerRun(null)}
-        title={drawerRun ? `Automation run ${drawerRun.id}` : 'Automation run'}
-        subtitle={drawerRun ? `${drawerRun.automationId} · ${drawerRun.status}` : undefined}
+        title={drawerRun ?`Automation run ${drawerRun.id}`: 'Automation run'}
+        subtitle={drawerRun ?`${drawerRun.automationId} · ${drawerRun.status}`: undefined}
         testId="control-run-drawer"
       >
         {drawerRun && (

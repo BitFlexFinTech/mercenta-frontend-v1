@@ -33,18 +33,18 @@
  * operational the moment real credentials are configured — a credentials change,
  * not a code change.
  */
-import type { PurchaseOrder, PurchaseOrderStatus, ReceivingStatus } from '@/types';
+import type { PurchaseOrder, PurchaseOrderStatus, ReceivingStatus } from'@/types';
 import type {
   ChannelPurchaseOrderStatus,
   ChannelPurchaseOrdersStatusResult,
-} from '@/lib/spapi/client';
-import type { PoChannelState } from '@/config/purchaseOrders';
+} from'@/lib/spapi/client';
+import type { PoChannelState } from'@/config/purchaseOrders';
 import {
   channelStateForSeamStatus,
   mercentaStatusesForChannelState,
-} from '@/lib/commerce/poChannelVocabulary';
-import { demoPurchaseOrders } from '@/data/demoStore';
-import { deriveReceivingStatus } from './receivingStatus';
+} from'@/lib/commerce/poChannelVocabulary';
+import { demoPurchaseOrders } from'@/data/demoStore';
+import { deriveReceivingStatus } from'./receivingStatus';
 
 /** The seam shape this owner needs — the SP-API client satisfies it exactly. */
 export interface ChannelReceivingStatusReader {
@@ -112,7 +112,7 @@ export interface ChannelReceivingSyncResult {
    * `unknown` when the channel returned no readable status at all — never guessed
    * from configuration.
    */
-  mode: 'mock' | 'real' | 'unknown';
+  mode:'mock' |'real' |'unknown';
   readings: ChannelReceivingReading[];
   refused: ChannelReceivingRefusal[];
   /** Ids the CHANNEL does not know — reported, never silently dropped. */
@@ -126,9 +126,9 @@ export const CHANNEL_RECEIVING_SYNC_REFUSALS = {
 } as const;
 
 /** The provenance of a set of readings — stated from the seam's own flags. */
-function modeOf(readings: readonly ChannelReceivingReading[]): 'mock' | 'real' | 'unknown' {
-  if (readings.length === 0) return 'unknown';
-  return readings.every((r) => r.simulated) ? 'mock' : 'real';
+function modeOf(readings: readonly ChannelReceivingReading[]):'mock' |'real' |'unknown' {
+  if (readings.length === 0) return'unknown';
+  return readings.every((r) => r.simulated) ?'mock' :'real';
 }
 
 /**
@@ -149,14 +149,14 @@ export async function readChannelReceivingStatus(input: {
     .filter(Boolean);
 
   if (ids.length === 0) {
-    return { ok: true, mode: 'unknown', readings: [], refused: [], unknownPurchaseOrderIds: [] };
+    return { ok: true, mode:'unknown', readings: [], refused: [], unknownPurchaseOrderIds: [] };
   }
 
   const read = await input.reader.getPurchaseOrdersStatus(ids);
   if (!read.ok) {
     return {
       ok: false,
-      mode: 'unknown',
+      mode:'unknown',
       readings: [],
       refused: [],
       unknownPurchaseOrderIds: [],
@@ -270,7 +270,7 @@ export function applyChannelReceivingReading(input: {
     receivedBySku,
     actorId: input.actorId,
   });
-  if (!written.ok) return { ok: false, refusal: written.error ?? 'CHANNEL_RECEIVING_WRITE_REFUSED' };
+  if (!written.ok) return { ok: false, refusal: written.error ??'CHANNEL_RECEIVING_WRITE_REFUSED' };
   return {
     ok: true,
     ...(written.receivingStatus ? { receivingStatus: written.receivingStatus } : {}),

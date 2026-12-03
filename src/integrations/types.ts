@@ -7,52 +7,43 @@
  * otherwise-simulated unconfigured provider becomes `available` (UNAVAILABLE),
  * never simulation.
  */
-import { environmentDefaultMode } from '@/config/environment';
+import { environmentDefaultMode } from'@/config/environment';
 
 export type IntegrationId =
-  | 'amazon_sp_api'
-  | 'amazon_ads'
-  | 'stripe'
-  | 'esignature'
-  | 'email'
-  | 'lead_sourcing'
-  | 'openrouter'
-  | 'hunter'
-  | 'instantly'
-  | 'keepa'
-  | 'firecrawl'
-  | 'usertour'
+  |'amazon_sp_api'
+  |'amazon_ads'
+  |'stripe'
+  |'esignature'
+  |'email'
+  |'lead_sourcing'
+  |'openrouter'
+  |'hunter'
+  |'instantly'
+  |'keepa'
+  |'firecrawl'
+  |'usertour'
   // §Phase 4 — scenario-required providers registered so their mode is
   // authoritative (docs-verified current state: DHL waiting/simulation,
   // Xero demo/simulation). No longer implicit/unknown.
-  | 'dhl'
-  // §Canonical model §11 — the UK-domestic Mercenta carrier account. Registered
-  // so its mode is authoritative (no adapter yet → `available`, never
-  // simulation-by-accident).
-  | 'palletline'
-  // §PHASE 3 — the 3PL FULFILMENT partner (Delta Fulfillment). A 3PL fulfils,
-  // it does not carry, so it is registered HERE rather than as a carrier.
-  // Registered so its mode is authoritative and the mock-first adapter
-  // (`src/lib/fulfillment/`) can never be treated as live by accident.
-  | 'delta_fulfillment'
-  | 'xero'
+  |'dhl'
+  |'xero'
   // §Priority-1 — compliance providers registered so their mode is
   // authoritative and the safety gate can resolve them (never UNKNOWN).
-  | 'companies_house'
-  | 'hmrc'
+  |'companies_house'
+  |'hmrc'
   // §Canonical model §6 / T-1 — the payout rails. Payoneer is the DEFAULT rail
   // Mercenta pays brands through (and the retail-channel payment account); Wise
   // is the SECONDARY rail. Registered so their
   // mode is authoritative and an unregistered rail can never be treated as
   // simulation by accident. Xero (accounting) and Stripe (subscriptions) are
   // explicitly NOT payout rails — see `src/config/payouts.ts`.
-  | 'wise'
-  | 'payoneer'
+  |'wise'
+  |'payoneer'
   // §21 (M13 Phase 8) — Google Drive / Docs / Sheets / Slides / Calendar via the
   // founder's personal Google account. Registered so its mode is authoritative
   // (OAuth connect, no API-key form) and an unconfigured Google can never be
   // treated as simulation by accident.
-  | 'google'
+  |'google'
   /**
    * §IMAGERY (2026-11-20) — Google Gemini (AI Studio API key), used to generate
    * the public site's marketing imagery.
@@ -62,14 +53,14 @@ export type IntegrationId =
    * ever receives the `vault:<name>` reference and a yes/no existence answer —
    * never the value. See `supabase/functions/_shared/vault.ts`.
    */
-  | 'gemini';
+  |'gemini';
 
 export type IntegrationStatus =
-  | 'disconnected'
-  | 'connecting'
-  | 'connected'
-  | 'needs_attention'
-  | /** OAuth: authorization code captured, server exchange pending */ 'code_received';
+  |'disconnected'
+  |'connecting'
+  |'connected'
+  |'needs_attention'
+  | /** OAuth: authorization code captured, server exchange pending */'code_received';
 
 /**
  * §8 — standardized integration operational mode. The mode model the whole
@@ -79,22 +70,22 @@ export type IntegrationStatus =
  * The cardinal rule: SIMULATION must never be presented or gated as LIVE.
  */
 export type IntegrationMode =
-  | 'simulation'
-  | 'available'
-  | 'configuring'
-  | 'live'
-  | 'degraded'
-  | 'error'
-  | 'disabled';
+  |'simulation'
+  |'available'
+  |'configuring'
+  |'live'
+  |'degraded'
+  |'error'
+  |'disabled';
 
 export const INTEGRATION_MODE_LABELS: Record<IntegrationMode, string> = {
-  simulation: 'Simulation',
-  available: 'Available',
-  configuring: 'Configuring',
-  live: 'Live',
-  degraded: 'Degraded',
-  error: 'Error',
-  disabled: 'Disabled',
+  simulation:'Simulation',
+  available:'Available',
+  configuring:'Configuring',
+  live:'Live',
+  degraded:'Degraded',
+  error:'Error',
+  disabled:'Disabled',
 };
 
 /** §11 — health snapshot shown in the Hub; never fabricated for LIVE mode. */
@@ -115,28 +106,28 @@ export interface IntegrationHealth {
 
 /** §36 — conceptual grouping for the Integrations Hub + admin IA. */
 export type IntegrationCategory =
-  | 'core'
-  | 'commerce'
-  | 'finance'
-  | 'logistics'
-  | 'communications'
-  | 'marketing'
-  | 'data'
-  | 'ai'
-  | 'compliance'
-  | 'infrastructure';
+  |'core'
+  |'commerce'
+  |'finance'
+  |'logistics'
+  |'communications'
+  |'marketing'
+  |'data'
+  |'ai'
+  |'compliance'
+  |'infrastructure';
 
 export const INTEGRATION_CATEGORY_LABELS: Record<IntegrationCategory, string> = {
-  core: 'Core',
-  commerce: 'Commerce',
-  finance: 'Finance',
-  logistics: 'Logistics',
-  communications: 'Communications',
-  marketing: 'Marketing',
-  data: 'Data',
-  ai: 'AI & Research',
-  compliance: 'Compliance',
-  infrastructure: 'Infrastructure',
+  core:'Core',
+  commerce:'Commerce',
+  finance:'Finance',
+  logistics:'Logistics',
+  communications:'Communications',
+  marketing:'Marketing',
+  data:'Data',
+  ai:'AI & Research',
+  compliance:'Compliance',
+  infrastructure:'Infrastructure',
 };
 
 export interface IntegrationConnectionTestResult {
@@ -167,7 +158,7 @@ export interface IntegrationField {
   secret?: boolean;
 }
 
-export type AuthMethod = 'oauth' | 'api_key';
+export type AuthMethod ='oauth' |'api_key';
 
 export interface ProviderOption {
   id: string;
@@ -220,48 +211,41 @@ export interface IntegrationState {
 export type IntegrationsMap = Record<IntegrationId, IntegrationState>;
 
 export const INITIAL_INTEGRATIONS: IntegrationsMap = {
-  amazon_sp_api: { status: 'disconnected', sandbox: false },
-  amazon_ads: { status: 'disconnected', sandbox: false },
-  stripe: { status: 'disconnected', sandbox: false },
-  esignature: { status: 'disconnected', sandbox: false },
-  email: { status: 'disconnected', sandbox: false },
-  lead_sourcing: { status: 'disconnected', sandbox: false },
-  openrouter: { status: 'disconnected', sandbox: false },
+  amazon_sp_api: { status:'disconnected', sandbox: false },
+  amazon_ads: { status:'disconnected', sandbox: false },
+  stripe: { status:'disconnected', sandbox: false },
+  esignature: { status:'disconnected', sandbox: false },
+  email: { status:'disconnected', sandbox: false },
+  lead_sourcing: { status:'disconnected', sandbox: false },
+  openrouter: { status:'disconnected', sandbox: false },
   // §IMAGERY (2026-11-20) — Gemini starts disconnected. It is NOT a simulated
   // provider: connecting it writes a real key to Vault. Until the Google Cloud
   // project has billing enabled, image generation returns 429 (free tier limit 0).
-  gemini: { status: 'disconnected', sandbox: false },
-  hunter: { status: 'disconnected', sandbox: false },
-  instantly: { status: 'disconnected', sandbox: false },
-  keepa: { status: 'disconnected', sandbox: false },
-  firecrawl: { status: 'disconnected', sandbox: false },
-  usertour: { status: 'connected', sandbox: true, connectedAt: '2026-09-05T00:00:00.000Z', lastVerifiedAt: '2026-09-05T00:00:00.000Z', metadata: { note: 'Self-hosted Docker service — provisioned via vps-bootstrap.sh on the Mercenta VPS.' } },
+  gemini: { status:'disconnected', sandbox: false },
+  hunter: { status:'disconnected', sandbox: false },
+  instantly: { status:'disconnected', sandbox: false },
+  keepa: { status:'disconnected', sandbox: false },
+  firecrawl: { status:'disconnected', sandbox: false },
+  usertour: { status:'connected', sandbox: true, connectedAt:'2026-09-05T00:00:00.000Z', lastVerifiedAt:'2026-09-05T00:00:00.000Z', metadata: { note:'Self-hosted Docker service — provisioned via vps-bootstrap.sh on the Mercenta VPS.' } },
   // §Phase 4 — scenario-required providers with authoritative (docs-verified)
   // simulation default. They are simulation-capable ONLY because current
   // repository state confirms DHL = waiting/simulation, Xero = demo/simulation.
-  dhl: { status: 'disconnected', sandbox: false },
-  // §Canonical model §11 — registered so the routing rule's carrier resolves
-  // authoritatively. No live adapter yet: defaultMode is `available`.
-  palletline: { status: 'disconnected', sandbox: false },
-  // §PHASE 3 — the 3PL fulfilment partner (Delta Fulfillment). Registered so its
-  // mode is authoritative; entering real credentials activates the already-built
-  // mock-first adapter (`src/lib/fulfillment/`).
-  delta_fulfillment: { status: 'disconnected', sandbox: false },
-  xero: { status: 'disconnected', sandbox: false },
+  dhl: { status:'disconnected', sandbox: false },
+  xero: { status:'disconnected', sandbox: false },
   // §Priority-1 — compliance providers simulation-capable by docs-verified
   // current state (no live credentials held). Registered so the safety gate
   // resolves them authoritatively — never UNKNOWN.
-  companies_house: { status: 'disconnected', sandbox: false },
-  hmrc: { status: 'disconnected', sandbox: false },
+  companies_house: { status:'disconnected', sandbox: false },
+  hmrc: { status:'disconnected', sandbox: false },
   // §Canonical model §6 — payout rails. Simulation is authoritative until real
   // rail credentials are configured; entering credentials activates the already
   // built `payouts-transfer` Edge Function with no other code change.
-  wise: { status: 'disconnected', sandbox: false },
-  payoneer: { status: 'disconnected', sandbox: false },
+  wise: { status:'disconnected', sandbox: false },
+  payoneer: { status:'disconnected', sandbox: false },
   // §21 (M13 Phase 8) — Google. Disconnected until the founder completes the
   // OAuth flow; the wizard drives it and never claims 'connected' without a
   // confirmed server-side token exchange.
-  google: { status: 'disconnected', sandbox: false },
+  google: { status:'disconnected', sandbox: false },
 };
 
 /** API keys are held IN-MEMORY ONLY until Vault-backed storage is wired. */
@@ -276,7 +260,7 @@ export function peekApiKey(id: IntegrationId): string | undefined {
 }
 
 export function isConnected(state: IntegrationState | undefined): boolean {
-  return state?.status === 'connected' && !state.sandbox && !state.disabled;
+  return state?.status ==='connected' && !state.sandbox && !state.disabled;
 }
 
 /**
@@ -289,11 +273,11 @@ export function modeForState(
   defaultMode: IntegrationMode
 ): IntegrationMode {
   if (!state) return environmentDefaultMode(defaultMode);
-  if (state.disabled) return 'disabled';
-  if (state.status === 'connected') return state.sandbox ? 'simulation' : 'live';
-  if (state.status === 'connecting') return 'configuring';
-  if (state.status === 'code_received') return 'configuring';
-  if (state.status === 'needs_attention') return state.error ? 'error' : 'degraded';
+  if (state.disabled) return'disabled';
+  if (state.status ==='connected') return state.sandbox ?'simulation' :'live';
+  if (state.status ==='connecting') return'configuring';
+  if (state.status ==='code_received') return'configuring';
+  if (state.status ==='needs_attention') return state.error ?'error' :'degraded';
   return environmentDefaultMode(defaultMode);
 }
 
@@ -310,7 +294,7 @@ export function modeForState(
  * simulation-isolated and must be treated as UNKNOWN/UNSAFE unless the
  * scenario demonstrably does not require that provider's external execution.
  */
-export type ProviderResolutionMode = IntegrationMode | 'unknown' | 'not_registered';
+export type ProviderResolutionMode = IntegrationMode |'unknown' |'not_registered';
 
 /**
  * The ONLY mode that is simulation-safe. All other modes — including
@@ -318,8 +302,8 @@ export type ProviderResolutionMode = IntegrationMode | 'unknown' | 'not_register
  */
 export function isProviderSimulationSafe(
   mode: ProviderResolutionMode | undefined
-): mode is 'simulation' {
-  return mode === 'simulation';
+): mode is'simulation' {
+  return mode ==='simulation';
 }
 
 /**
@@ -331,5 +315,5 @@ export function resolveProviderMode(
   providerId: string
 ): ProviderResolutionMode {
   const mode = (modes as Record<string, IntegrationMode | undefined>)[providerId];
-  return mode ?? 'not_registered';
+  return mode ??'not_registered';
 }

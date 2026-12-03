@@ -28,7 +28,14 @@
  * canonical `signIn` / activation paths already created.
  */
 import type { Environment, SessionRole } from '@/types';
-import { canAccessEnvironment, tierForRole, type DemoSession, type SessionTier } from '@/lib/auth/rbac';
+import type { OperatingVertical } from '@/data/verticalData';
+import {
+  canAccessEnvironment,
+  tierForRole,
+  type AgencyTeamRole,
+  type DemoSession,
+  type SessionTier,
+} from '@/lib/auth/rbac';
 
 const KEY = 'mercenta.session.v1';
 
@@ -38,28 +45,19 @@ export interface PersistedSession {
   role: SessionRole;
   /** Brand sessions only — never persisted for any other tier. */
   tenantId?: string;
+  /** Agency Admin or Agency-backed Talent portal scope. */
+  agencyId?: string;
+  teamRole?: AgencyTeamRole;
+  talentId?: string;
+  /** Locked operating vertical for the session. */
+  operatingVertical?: OperatingVertical;
 }
 
-/**
- * §P9 (programme decision 4) — REPOINTED. The old contract was
- * `TIERS: […, '3pl']`, `ROLES: […, '3PL Carrier']`,
- * `ENVIRONMENTS: ['home','login','brand','admin','carrier']`.
- * A carrier session, role and environment no longer exist, so a STALE persisted
- * value carrying any of them is now REJECTED on restore (fail-closed) instead of
- * being restored into a shell that is gone.
- */
-const TIERS: readonly SessionTier[] = ['brand', 'admin_staff', 'super_admin'];
-const ROLES: readonly SessionRole[] = ['Brand Partner', 'Mercenta Admin', 'Super Admin'];
+const TIERS: readonly SessionTier[] = ['brand', 'agency_admin', 'admin_staff', 'super_admin'];
+const ROLES: readonly SessionRole[] = ['Brand Partner', 'Agency Admin', 'Mercenta Admin', 'Super Admin'];
 const ENVIRONMENTS: readonly Environment[] = ['home', 'login', 'brand', 'admin'];
+const VERTICALS: readonly OperatingVertical[] = ['core', 'bws', 'talent_commerce'];
 
-/**
- * Shape + allowlist check for a persisted session.
- *
- * Exported deliberately: it is PURE, and `scripts/validate-product-routes.mjs`
- * asserts through it that a STALE value carrying a removed environment/role/tier
- * (the §P9-removed carrier session) is refused, rather than trusting a source
- * text match on this file.
- */
 export function isPersistedSession(value: unknown): value is PersistedSession {
   if (!value || typeof value !== 'object') return false;
   const v = value as Record<string, unknown>;
@@ -70,7 +68,13 @@ export function isPersistedSession(value: unknown): value is PersistedSession {
     TIERS.includes(v.tier as SessionTier) &&
     typeof v.role === 'string' &&
     ROLES.includes(v.role as SessionRole) &&
-    (v.tenantId === undefined || typeof v.tenantId === 'string')
+    (v.tenantId === undefined || typeof v.tenantId === 'string') &&
+    (v.agencyId === undefined || typeof v.agencyId === 'string') &&
+    (v.teamRole === undefined || typeof v.teamRole === 'string') &&
+    (v.talentId === undefined || typeof v.talentId === 'string') &&
+    (v.operatingVertical === undefined ||
+      (typeof v.operatingVertical === 'string' &&
+        VERTICALS.includes(v.operatingVertical as OperatingVertical)))
   );
 }
 
@@ -100,6 +104,7 @@ export function readPersistedSession(): PersistedSession | null {
   if (tierForRole(parsed.role) !== parsed.tier) return null;
   if (!canAccessEnvironment(parsed.tier, parsed.environment)) return null;
   if (parsed.tier !== 'brand' && parsed.tenantId) return null;
+  if (parsed.tier === 'agency_admin' && !parsed.agencyId) return null;
   if (parsed.environment === 'home' || parsed.environment === 'login') return null;
 
   return parsed.tenantId ? parsed : { ...parsed, tenantId: undefined };
@@ -135,6 +140,10 @@ export function toPersistedSession(
     environment,
     tier: session.tier,
     role,
+    operatingVertical: session.operatingVertical ?? 'core',
     ...(session.tier === 'brand' && session.tenantId ? { tenantId: session.tenantId } : {}),
+    ...(session.agencyId ? { agencyId: session.agencyId } : {}),
+    ...(session.teamRole ? { teamRole: session.teamRole } : {}),
+    ...(session.talentId ? { talentId: session.talentId } : {}),
   };
 }

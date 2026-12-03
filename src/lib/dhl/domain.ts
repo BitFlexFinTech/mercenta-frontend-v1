@@ -20,14 +20,14 @@ import {
   demoShipments,
   raiseShipmentException,
   setShipmentMilestone,
-} from '@/data/demoStore';
-import { emitEvent } from '@/lib/events/eventFeed';
-import { createDhlClientForConnection } from './index';
-import { milestoneToShipmentStatus } from './transform';
-import { isProviderSimulationSafe } from '@/integrations/types';
-import type { ProviderResolutionMode } from '@/integrations/types';
-import type { ShipmentStatus } from '@/types';
-import { notifyCanonicalStoreChange } from '@/lib/domain/canonicalSignal';
+} from'@/data/demoStore';
+import { emitEvent } from'@/lib/events/eventFeed';
+import { createDhlClientForConnection } from'./index';
+import { milestoneToShipmentStatus } from'./transform';
+import { isProviderSimulationSafe } from'@/integrations/types';
+import type { ProviderResolutionMode } from'@/integrations/types';
+import type { ShipmentStatus } from'@/types';
+import { notifyCanonicalStoreChange } from'@/lib/domain/canonicalSignal';
 
 export interface DhlDomainInput {
   shipmentId: string;
@@ -54,7 +54,7 @@ export interface DhlDomainInput {
 
 export interface DhlAdvanceResult {
   ok: boolean;
-  status?: 'ok' | 'safety_refused' | 'not_found' | 'provider_error';
+  status?:'ok' |'safety_refused' |'not_found' |'provider_error';
   safetyReason?: string;
   providerMode?: ProviderResolutionMode;
   from?: ShipmentStatus;
@@ -70,7 +70,7 @@ export interface DhlAdvanceResult {
 }
 
 function resolveMode(ctx: DhlDomainInput): ProviderResolutionMode {
-  return (ctx.getMode ?? (() => 'unknown' as const))('dhl');
+  return (ctx.getMode ?? (() =>'unknown' as const))('dhl');
 }
 
 /** Find — or register — the domain shipment record. */
@@ -83,13 +83,13 @@ function findShipment(ctx: DhlDomainInput) {
   // all operate on real shared state.
   const record = {
     id: ctx.shipmentId,
-    brandId: ctx.brandId ?? 'brand-astonish',
+    brandId: ctx.brandId ??'brand-astonish',
     poNumber: (ctx.manifest.reference ?? ctx.shipmentId).toUpperCase(),
-    carrier: 'dhl' as const,
+    carrier:'dhl' as const,
     reference: ctx.manifest.reference,
     title: ctx.manifest.customer,
     value: ctx.manifest.value,
-    status: 'factory_intake',
+    status:'factory_intake',
     origin: ctx.manifest.origin,
     destination: ctx.manifest.destination,
     delayed: false,
@@ -110,7 +110,7 @@ function pushAudit(entry: {
   brandId: string;
   reason: string;
 }): string {
-  const id = `dhl-audit-${Date.now()}-${demoAuditLog.length}`;
+  const id =`dhl-audit-${Date.now()}-${demoAuditLog.length}`;
   demoAuditLog.push({
     id,
     createdAt: new Date().toISOString(),
@@ -141,23 +141,23 @@ export async function recordDhlWaybill(
     return {
       ok: false,
       safetyRefused: true,
-      safetyReason: `DHL resolved '${mode}' (not positively SIMULATION). Refusing simulated waybill booking.`,
+      safetyReason:`DHL resolved'${mode}' (not positively SIMULATION). Refusing simulated waybill booking.`,
     };
   }
   const shipment = findShipment({ ...ctx, manifest: ctx.manifest, brandId: ctx.brandId });
-  if (!shipment) return { ok: false, error: `Unknown shipment: ${ctx.shipmentId}` };
+  if (!shipment) return { ok: false, error:`Unknown shipment: ${ctx.shipmentId}`};
   if (shipment.waybill) return { ok: true, waybill: shipment.waybill, trackingNumber: shipment.trackingNumber };
 
-  const { client } = createDhlClientForConnection({ credentials: null, edgeFunctionBase: '/functions/v1/dhl' });
+  const { client } = createDhlClientForConnection({ credentials: null, edgeFunctionBase:'/functions/v1/dhl' });
   const booked = await client.createShipment({
     reference: shipment.reference,
     origin: shipment.origin,
     destination: shipment.destination,
     cartons: 1,
-    service: 'express',
+    service:'express',
   });
   if (!booked.ok || !booked.waybill) {
-    return { ok: false, error: booked.error ?? 'Simulated DHL booking failed' };
+    return { ok: false, error: booked.error ??'Simulated DHL booking failed' };
   }
   shipment.waybill = booked.waybill;
   shipment.trackingNumber = booked.trackingNumber;
@@ -165,7 +165,7 @@ export async function recordDhlWaybill(
   return { ok: true, waybill: booked.waybill, trackingNumber: booked.trackingNumber };
 }
 
-export { mockWaybillForReference } from './mockClient';
+export { mockWaybillForReference } from'./mockClient';
 /**
  * Advance a shipment by one simulated provider milestone. Every call polls
  * the provider contract once, maps the returned milestone onto the domain
@@ -175,15 +175,15 @@ export { mockWaybillForReference } from './mockClient';
  */
 export async function advanceShipmentViaDhl(ctx: DhlDomainInput): Promise<DhlAdvanceResult> {
   const mode = resolveMode(ctx);
-  const actor = ctx.actorId ?? 'system';
+  const actor = ctx.actorId ??'system';
   const auditIds: string[] = [];
   let eventsEmitted = 0;
 
   if (!isProviderSimulationSafe(mode)) {
     return {
       ok: false,
-      status: 'safety_refused',
-      safetyReason: `DHL resolved '${mode}' (not positively SIMULATION). Shipment progression refused.`,
+      status:'safety_refused',
+      safetyReason:`DHL resolved'${mode}' (not positively SIMULATION). Shipment progression refused.`,
       providerMode: mode,
       auditIds,
       eventsEmitted,
@@ -192,18 +192,18 @@ export async function advanceShipmentViaDhl(ctx: DhlDomainInput): Promise<DhlAdv
 
   const shipment = findShipment(ctx);
   if (!shipment) {
-    return { ok: false, status: 'not_found', error: `Unknown shipment: ${ctx.shipmentId}`, providerMode: mode, auditIds, eventsEmitted };
+    return { ok: false, status:'not_found', error:`Unknown shipment: ${ctx.shipmentId}`, providerMode: mode, auditIds, eventsEmitted };
   }
   const from = shipment.status as ShipmentStatus;
 
   // Book a waybill first if the carrier has not yet been handed a consignment.
   const booked = await recordDhlWaybill(ctx);
   if (!booked.ok) {
-    return { ok: false, status: 'provider_error', error: booked.error ?? 'Waybill booking failed', providerMode: mode, auditIds, eventsEmitted };
+    return { ok: false, status:'provider_error', error: booked.error ??'Waybill booking failed', providerMode: mode, auditIds, eventsEmitted };
   }
   const waybill = booked.waybill as string;
 
-  const { client } = createDhlClientForConnection({ credentials: null, edgeFunctionBase: '/functions/v1/dhl' });
+  const { client } = createDhlClientForConnection({ credentials: null, edgeFunctionBase:'/functions/v1/dhl' });
   const status = await client.getShipmentStatus(waybill);
 
   if (!status.ok) {
@@ -211,26 +211,26 @@ export async function advanceShipmentViaDhl(ctx: DhlDomainInput): Promise<DhlAdv
     // transition (the retry is the NEXT poll, which the mock recovers).
     auditIds.push(pushAudit({
       actor,
-      action: 'shipment_provider_error',
-      entityType: 'shipment',
+      action:'shipment_provider_error',
+      entityType:'shipment',
       entityId: ctx.shipmentId,
       brandId: shipment.brandId,
-      reason: `DHL status poll failed (simulated): ${status.error ?? 'provider error'}`,
+      reason:`DHL status poll failed (simulated): ${status.error ??'provider error'}`,
     }));
     emitEvent({
-      type: 'provider_failure',
-      severity: 'important',
-      title: 'DHL status poll failed (simulated)',
-      description: `Waybill ${waybill} — ${status.error ?? 'provider error'}`,
+      type:'provider_failure',
+      severity:'important',
+      title:'DHL status poll failed (simulated)',
+      description:`Waybill ${waybill} — ${status.error ??'provider error'}`,
       entityId: ctx.shipmentId,
-      metadata: { provider: 'dhl', waybill, shipmentId: ctx.shipmentId, retryable: true },
+      metadata: { provider:'dhl', waybill, shipmentId: ctx.shipmentId, retryable: true },
     });
     eventsEmitted += 1;
-    return { ok: false, status: 'provider_error', error: status.error, providerMode: mode, waybill, auditIds, eventsEmitted };
+    return { ok: false, status:'provider_error', error: status.error, providerMode: mode, waybill, auditIds, eventsEmitted };
   }
 
   if (!status.milestone) {
-    return { ok: false, status: 'provider_error', error: 'DHL returned no milestone (mock or live)', providerMode: mode, waybill, auditIds, eventsEmitted };
+    return { ok: false, status:'provider_error', error:'DHL returned no milestone (mock or live)', providerMode: mode, waybill, auditIds, eventsEmitted };
   }
 
   const to = milestoneToShipmentStatus(status.milestone);
@@ -255,36 +255,36 @@ export async function advanceShipmentViaDhl(ctx: DhlDomainInput): Promise<DhlAdv
     { delayed, exception },
     actor,
     exception
-      ? `DHL exception (simulated): ${status.exceptionReason ?? 'customs hold'}`
-      : `DHL reported a transit delay on milestone ${status.milestone}`
+      ?`DHL exception (simulated): ${status.exceptionReason ??'customs hold'}`
+      :`DHL reported a transit delay on milestone ${status.milestone}`
   );
 
   auditIds.push(pushAudit({
     actor,
-    action: exception ? 'shipment_exception' : 'shipment_milestone',
-    entityType: 'shipment',
+    action: exception ?'shipment_exception' :'shipment_milestone',
+    entityType:'shipment',
     entityId: ctx.shipmentId,
     brandId: shipment.brandId,
     reason: exception
-      ? `DHL exception (simulated): ${status.exceptionReason ?? 'customs hold'}`
-      : `DHL milestone ${status.milestone} applied — ${from} → ${to}`,
+      ?`DHL exception (simulated): ${status.exceptionReason ??'customs hold'}`
+      :`DHL milestone ${status.milestone} applied — ${from} → ${to}`,
   }));
 
   emitEvent({
-    type: exception ? 'provider_failure' : 'shipment_milestone',
-    severity: exception ? 'important' : 'informational',
+    type: exception ?'provider_failure' :'shipment_milestone',
+    severity: exception ?'important' :'informational',
     title: exception
-      ? `Shipment exception: ${status.exceptionReason ?? 'DHL hold'}`
-      : `${to.replace(/_/g, ' ')} milestone`,
-    description: `${from.replace(/_/g, ' ')} → ${to.replace(/_/g, ' ')} (DHL simulated waybill ${waybill})`,
+      ?`Shipment exception: ${status.exceptionReason ??'DHL hold'}`
+      :`${to.replace(/_/g,'')} milestone`,
+    description:`${from.replace(/_/g,'')} → ${to.replace(/_/g,'')} (DHL simulated waybill ${waybill})`,
     entityId: ctx.shipmentId,
-    metadata: { provider: 'dhl', waybill, from, to, milestone: status.milestone, exception, delayed },
+    metadata: { provider:'dhl', waybill, from, to, milestone: status.milestone, exception, delayed },
   });
   eventsEmitted += 1;
 
   return {
     ok: true,
-    status: 'ok',
+    status:'ok',
     providerMode: mode,
     from,
     to,

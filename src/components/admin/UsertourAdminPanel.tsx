@@ -30,14 +30,14 @@ function StepList({ steps }: { steps: TourDefinition['steps'] }) {
         className="flex items-center gap-1 text-ds-micro text-muted hover:text-strong transition-colors"
       >
         {open ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
-        {steps.length} step{steps.length !== 1 ? 's' : ''}
+        {steps.length} step{steps.length !== 1 ? 's' :''}
       </button>
       {open && (
         <ol className="mt-2 space-y-1.5 pl-4 list-decimal">
           {steps.map((s) => (
             <li key={s.id} className="text-ds-micro text-muted leading-relaxed">
               <span className="text-strong">{s.title}</span>
-              <span className="text-muted"> — {s.description.slice(0, 60)}{s.description.length > 60 ? '…' : ''}</span>
+              <span className="text-muted"> — {s.description.slice(0, 60)}{s.description.length > 60 ? '…' :''}</span>
             </li>
           ))}
         </ol>
@@ -50,7 +50,7 @@ function StepList({ steps }: { steps: TourDefinition['steps'] }) {
 
 function TourCard({ tour }: { tour: TourDefinition }) {
   return (
-    <div className="relative flex flex-col rounded-ds-lg bg-surface-raised border border-hairline overflow-hidden transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-ds-raised">
+    <div className="relative flex flex-col bg-surface-raised border border-hairline overflow-hidden transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-ds-raised">
       {/* Preview area — step count summary */}
       <div className="flex min-h-0 flex-1 items-center justify-center bg-tint border-b border-hairline px-4 py-6">
         <div className="text-center">
@@ -72,7 +72,7 @@ function TourCard({ tour }: { tour: TourDefinition }) {
             {tour.name}
           </span>
           <span className="flex shrink-0 items-center gap-1">
-            <span className={cn('w-1.5 h-1.5 rounded-full', tour.autoStart ? 'bg-emerald-400' : 'bg-state-muted/40')} />
+            <span className={cn('w-1.5 h-1.5', tour.autoStart ? 'bg-emerald-400' : 'bg-state-muted/40')} />
             <span className={cn('text-ds-micro font-medium', tour.autoStart ? 'text-state-success' : 'text-muted')}>
               {tour.autoStart ? 'Published' : 'Draft'}
             </span>
@@ -86,11 +86,11 @@ function TourCard({ tour }: { tour: TourDefinition }) {
           )}
           {tour.autoStartViews && tour.autoStartViews.length > 0 && (
             <Badge className="text-ds-micro bg-state-info/10 text-state-info border-state-info/20">
-              {tour.autoStartViews.length} trigger{tour.autoStartViews.length !== 1 ? 's' : ''}
+              {tour.autoStartViews.length} trigger{tour.autoStartViews.length !== 1 ? 's' :''}
             </Badge>
           )}
           <Badge className="text-ds-micro bg-tint text-muted border-hairline">
-            {tour.steps.length} step{tour.steps.length !== 1 ? 's' : ''}
+            {tour.steps.length} step{tour.steps.length !== 1 ? 's' :''}
           </Badge>
         </div>
 
@@ -141,7 +141,7 @@ function TourPreviewModal({ tour, onClose }: { tour: TourDefinition; onClose: ()
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-surface-hover" onClick={onClose}>
       <div
-        className="w-[460px] bg-surface border border-hairline rounded-ds-lg shadow-ds-overlay overflow-hidden"
+        className="w-[460px] bg-surface border border-hairline shadow-ds-overlay overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -159,7 +159,7 @@ function TourPreviewModal({ tour, onClose }: { tour: TourDefinition; onClose: ()
         <div className="px-5 py-6">
           <div className="flex items-center gap-1.5 mb-1">
             {tour.steps.map((_, i) => (
-              <span key={i} className={cn('w-2 h-2 rounded-full', i === stepIndex ? 'bg-accent-500' : 'bg-surface-overlay')} />
+              <span key={i} className={cn('w-2 h-2', i === stepIndex ? 'bg-accent-500' : 'bg-surface-overlay')} />
             ))}
           </div>
           <p className="text-ds-micro text-muted mb-3">
@@ -169,7 +169,7 @@ function TourPreviewModal({ tour, onClose }: { tour: TourDefinition; onClose: ()
           <p className="text-xs text-muted leading-relaxed mb-4">{step.description}</p>
 
           {/* Target selector info */}
-          <div className="bg-tint border border-hairline rounded-ds-md px-3 py-2 mb-4">
+          <div className="bg-tint border border-hairline px-3 py-2 mb-4">
             <div className="text-ds-micro text-muted">Target element</div>
             <code className="text-ds-micro text-accent-300 font-mono">{step.targetSelector}</code>
           </div>
@@ -222,7 +222,7 @@ export function UsertourAdminPanel() {
 
   /* §Sprint 2 — real filtering over the ONE canonical tour registry. */
   const [tourQuery, setTourQuery] = useState('');
-  const [tourStatus, setTourStatus] = useState<'all' | 'published' | 'draft' | 'required'>('all');
+  const [tourStatus, setTourStatus] = useState<'all' |'published' |'draft' |'required'>('all');
   const visibleTours = useMemo(() => {
     const q = tourQuery.trim().toLowerCase();
     return ALL_TOUR_DEFINITIONS.filter((t) => {
@@ -233,7 +233,7 @@ export function UsertourAdminPanel() {
       return (
         t.name.toLowerCase().includes(q) ||
         t.id.toLowerCase().includes(q) ||
-        (t.description ?? '').toLowerCase().includes(q)
+        (t.description ??'').toLowerCase().includes(q)
       );
     });
   }, [tourQuery, tourStatus]);
@@ -245,7 +245,7 @@ export function UsertourAdminPanel() {
       value: String(totalTours),
       size: 'hero',
       tone: 'info',
-      statusText: `${visibleTours.length} in view`,
+      statusText:`${visibleTours.length} in view`,
       context: 'Guided tours defined for the brand portal',
       domain: 'catalogue',
       onOpen: () => { setTourStatus('all'); setTourQuery(''); },
@@ -326,14 +326,14 @@ export function UsertourAdminPanel() {
               onChange={(e) => setTourQuery(e.target.value)}
               placeholder="Search tours"
               data-testid="tours-search"
-              className="w-48 bg-surface border border-hairline rounded-ds-md px-3 py-1.5 text-xs text-strong"
+              className="w-48 bg-surface border border-hairline px-3 py-1.5 text-xs text-strong"
             />
             <select
               aria-label="Tour status filter"
               value={tourStatus}
-              onChange={(e) => setTourStatus(e.target.value as 'all' | 'published' | 'draft' | 'required')}
+              onChange={(e) => setTourStatus(e.target.value as'all' |'published' |'draft' |'required')}
               data-testid="tours-status-filter"
-              className="cursor-pointer rounded-ds-sm border border-hairline bg-surface px-2 py-1.5 text-xs text-strong"
+              className="cursor-pointer border border-hairline bg-surface px-2 py-1.5 text-xs text-strong"
             >
               <option value="all">Status: all</option>
               <option value="published">Published</option>

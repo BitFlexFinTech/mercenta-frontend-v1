@@ -30,12 +30,12 @@
  * article that does not exist (fail closed), and the gate refuses a workflow
  * whose E2E spec does not exist on disk.
  */
-import { KB_ARTICLES } from '@/data/knowledgeBase';
-import { TOUR_REGISTRY } from '@/config/tours/tourDefinitions';
+import { KB_ARTICLES } from'@/data/knowledgeBase';
+import { TOUR_REGISTRY } from'@/config/tours/tourDefinitions';
 
 /* ── 1. The three consumers of ONE automation ────────────────────────────── */
 
-export type WorkflowConsumer = 'onboarding_walkthrough' | 'tutorial_recording' | 'e2e_test';
+export type WorkflowConsumer ='onboarding_walkthrough' |'tutorial_recording' |'e2e_test';
 
 export const WORKFLOW_CONSUMERS: readonly WorkflowConsumer[] = [
   'onboarding_walkthrough',
@@ -44,9 +44,9 @@ export const WORKFLOW_CONSUMERS: readonly WorkflowConsumer[] = [
 ] as const;
 
 export const WORKFLOW_CONSUMER_LABELS: Record<WorkflowConsumer, string> = {
-  onboarding_walkthrough: 'Onboarding walkthrough',
-  tutorial_recording: 'Tutorial recording',
-  e2e_test: 'E2E test',
+  onboarding_walkthrough:'Onboarding walkthrough',
+  tutorial_recording:'Tutorial recording',
+  e2e_test:'E2E test',
 };
 
 /* ── 2. The canonical workflows ──────────────────────────────────────────── */
@@ -71,52 +71,52 @@ export interface SharedWorkflowDefinition {
 
 export const SHARED_WORKFLOWS: readonly SharedWorkflowDefinition[] = [
   {
-    id: 'first-login-orientation',
-    label: 'First login & orientation',
-    description: 'The first-time walk through the main navigation and the key rules a brand must know.',
-    tourId: 'orientation',
-    e2eSpec: 'e2e/tours.spec.ts',
-    kbArticleId: 'kb-welcome',
+    id:'first-login-orientation',
+    label:'First login & orientation',
+    description:'The first-time walk through the main navigation and the key rules a brand must know.',
+    tourId:'orientation',
+    e2eSpec:'e2e/tours.spec.ts',
+    kbArticleId:'kb-welcome',
   },
   {
-    id: 'add-a-product',
-    label: 'Add a product',
-    description: 'Create a catalogue listing and understand the image, cost and compliance requirements.',
-    tourId: 'catalog',
-    e2eSpec: 'e2e/catalog-product-management.spec.ts',
-    kbArticleId: 'kb-catalog',
+    id:'add-a-product',
+    label:'Add a product',
+    description:'Create a catalogue listing and understand the image, cost and compliance requirements.',
+    tourId:'catalog',
+    e2eSpec:'e2e/catalog-product-management.spec.ts',
+    kbArticleId:'kb-catalog',
   },
   {
-    id: 'acknowledge-a-purchase-order',
-    label: 'Acknowledge a purchase order',
-    description: 'Accept, reject or backorder the lines of a purchase order, and what the deadline means.',
-    tourId: 'po-acknowledgment',
-    e2eSpec: 'e2e/channel-po-ingestion.spec.ts',
-    kbArticleId: 'kb-purchase-orders',
+    id:'acknowledge-a-purchase-order',
+    label:'Acknowledge a purchase order',
+    description:'Accept, reject or backorder the lines of a purchase order, and what the deadline means.',
+    tourId:'po-acknowledgment',
+    e2eSpec:'e2e/channel-po-ingestion.spec.ts',
+    kbArticleId:'kb-purchase-orders',
   },
   {
-    id: 'file-a-shipment',
-    label: 'File a shipment',
-    description: 'How a shipment is raised and tracked once a purchase order is accepted.',
-    tourId: 'shipping',
-    e2eSpec: 'e2e/logistics-providers.spec.ts',
-    kbArticleId: 'kb-shipments',
+    id:'file-a-shipment',
+    label:'File a shipment',
+    description:'How a shipment is raised and tracked once a purchase order is accepted.',
+    tourId:'shipping',
+    e2eSpec:'e2e/logistics-providers.spec.ts',
+    kbArticleId:'kb-shipments',
   },
   {
-    id: 'handle-a-deduction',
-    label: 'Handle a deduction',
-    description: 'Review a deduction and dispute one that is wrong, with the evidence that supports the position.',
-    tourId: 'deductions',
-    e2eSpec: 'e2e/deductions.spec.ts',
-    kbArticleId: 'kb-guidance',
+    id:'handle-a-deduction',
+    label:'Handle a deduction',
+    description:'Review a deduction and dispute one that is wrong, with the evidence that supports the position.',
+    tourId:'deductions',
+    e2eSpec:'e2e/deductions.spec.ts',
+    kbArticleId:'kb-guidance',
   },
   {
-    id: 'keep-compliance-current',
-    label: 'Keep compliance current',
-    description: 'Why documents must stay in date, and what happens to a catalogue when one expires.',
-    tourId: 'compliance',
-    e2eSpec: 'e2e/compliance-gate.spec.ts',
-    kbArticleId: 'kb-compliance',
+    id:'keep-compliance-current',
+    label:'Keep compliance current',
+    description:'Why documents must stay in date, and what happens to a catalogue when one expires.',
+    tourId:'compliance',
+    e2eSpec:'e2e/compliance-gate.spec.ts',
+    kbArticleId:'kb-compliance',
   },
 ];
 
@@ -165,13 +165,13 @@ if (WORKFLOW_CONSUMERS.length !== 3) {
   const articleIds = new Set(KB_ARTICLES.map((a) => a.id));
   for (const w of SHARED_WORKFLOWS) {
     if (!TOUR_REGISTRY[w.tourId]) {
-      throw new Error(`[sharedWorkflows] workflow "${w.id}" points at a missing tour "${w.tourId}"`);
+      throw new Error(`[sharedWorkflows] workflow"${w.id}" points at a missing tour"${w.tourId}"`);
     }
     if (!w.e2eSpec || !w.e2eSpec.endsWith('.spec.ts')) {
-      throw new Error(`[sharedWorkflows] workflow "${w.id}" must name a canonical E2E spec`);
+      throw new Error(`[sharedWorkflows] workflow"${w.id}" must name a canonical E2E spec`);
     }
     if (!articleIds.has(w.kbArticleId)) {
-      throw new Error(`[sharedWorkflows] workflow "${w.id}" points at a missing Knowledge Base article "${w.kbArticleId}"`);
+      throw new Error(`[sharedWorkflows] workflow"${w.id}" points at a missing Knowledge Base article"${w.kbArticleId}"`);
     }
   }
 }

@@ -26,6 +26,7 @@ import { carrierOptionsForLane, selectCarrierForShipment } from '@/lib/shipping/
 import { simulateMockChannelPoRevision } from '@/lib/spapi/mockClient';
 import { poStatusPresentation } from '@/lib/statusPresentation';
 import type { PoChannelHoldStatement, PoRejectionCode, PurchaseOrder } from '@/types';
+import { fulfillmentTrackLabel } from '@/config/fulfillmentTrack';
 import { formatGbp } from '@/next/components/ConsoleCharts';
 import type { MetricItem } from '@/next/components/ConsolePrimitives';
 import { AdminPurchaseOrdersView, type AdminPoDetailModel } from './AdminPurchaseOrdersView';
@@ -168,9 +169,13 @@ export function AdminPurchaseOrdersScreen() {
     list.sort((a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status));
     return list.map((po) => {
       const pres = poStatusPresentation(po.status);
+      const brand = brands.find((b) => b.id === po.brandId);
       return {
         po,
+        brandId: po.brandId,
         brandName: brandName(po.brandId),
+        brandCountry: brand?.nation,
+        trackLabel: fulfillmentTrackLabel(brand?.track),
         deductionsCount: deductions.filter((d) => d.purchaseOrderId === po.id).length,
         statusLabel: pres.label,
         statusTone: pres.tone as 'neutral' | 'success' | 'warning' | 'danger' | 'info',
@@ -199,8 +204,11 @@ export function AdminPurchaseOrdersScreen() {
     }
     return {
       po: selectedPo,
+      brandId: selectedPo.brandId,
       brandName: brand?.profile.businessName ?? selectedPo.brandId,
+      brandCountry: brand?.nation,
       brandCategory: brand?.category ?? '',
+      trackLabel: fulfillmentTrackLabel(brand?.track),
       ackWindow,
       onBehalfAuthority,
       onBehalfRejectDraft,

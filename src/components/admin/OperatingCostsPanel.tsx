@@ -31,21 +31,21 @@ import { Wallet, RefreshCw } from 'lucide-react';
 
 function sourceClass(source: CostSourceLabel): string {
   switch (source) {
-    case 'NOT CONNECTED':
-      return 'bg-tint text-muted border-hairline';
-    case 'ESTIMATED':
-      return 'bg-state-warning/10 text-state-warning border-state-warning/20';
-    case 'SIMULATED':
-      return 'bg-sky-500/15 text-state-info border-sky-500/20';
-    case 'LIVE':
-      return 'bg-state-success/10 text-state-success border-state-success/20';
+    case'NOT CONNECTED':
+      return'bg-tint text-muted border-hairline';
+    case'ESTIMATED':
+      return'bg-state-warning/10 text-state-warning border-state-warning/20';
+    case'SIMULATED':
+      return'bg-sky-500/15 text-state-info border-sky-500/20';
+    case'LIVE':
+      return'bg-state-success/10 text-state-success border-state-success/20';
     default:
-      return 'bg-tint text-strong border-hairline-strong';
+      return'bg-tint text-strong border-hairline-strong';
   }
 }
 
 function money(n: number): string {
-  return `£${n.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return`£${n.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 export function OperatingCostsPanel() {
@@ -107,23 +107,23 @@ export function OperatingCostsPanel() {
           </div>
         </div>
         <div className="grid gap-2 sm:grid-cols-4 mt-4 text-ds-label">
-          <div className="rounded-ds-md border border-hairline bg-surface-raised px-2.5 py-2">
+          <div className="border border-hairline bg-surface-raised px-2.5 py-2">
             <p className="text-ds-micro text-muted">Fixed monthly (MANUAL)</p>
             <p className="text-sm font-bold text-strong" data-testid="cost-fixed">
               {money(summary.monthlyFixedGbp)}
             </p>
           </div>
-          <div className="rounded-ds-md border border-hairline bg-surface-raised px-2.5 py-2">
+          <div className="border border-hairline bg-surface-raised px-2.5 py-2">
             <p className="text-ds-micro text-muted">AI usage this month (ESTIMATED)</p>
             <p className="text-sm font-bold text-strong" data-testid="cost-ai-month">
               {money(summary.ai.monthlySpendGbp)}
             </p>
           </div>
-          <div className="rounded-ds-md border border-hairline bg-surface-raised px-2.5 py-2">
+          <div className="border border-hairline bg-surface-raised px-2.5 py-2">
             <p className="text-ds-micro text-muted">Projected month (ESTIMATED)</p>
             <p className="text-sm font-bold text-strong">{money(summary.projectedMonthGbp)}</p>
           </div>
-          <div className="rounded-ds-md border border-hairline bg-surface-raised px-2.5 py-2">
+          <div className="border border-hairline bg-surface-raised px-2.5 py-2">
             <p className="text-ds-micro text-muted">Total this month</p>
             <p className="text-sm font-bold text-strong" data-testid="cost-total-month">
               {money(summary.monthlyTotalGbp)}
@@ -137,7 +137,7 @@ export function OperatingCostsPanel() {
           {summary.providers.map((p) => (
             <div
               key={p.id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-ds-md border border-hairline bg-surface-raised px-3 py-2"
+              className="flex flex-wrap items-center justify-between gap-2 border border-hairline bg-surface-raised px-3 py-2"
               data-testid="cost-provider"
             >
               <div className="min-w-[220px]">
@@ -172,21 +172,21 @@ export function OperatingCostsPanel() {
         subtitle={`Runtime policy: FREE models only (${FREE_RUNTIME_MODELS.join(', ')}). Ceilings £${AI_SPEND_CEILINGS.dailyGbp}/day, £${AI_SPEND_CEILINGS.monthlyGbp}/month.`}
       >
         <div className="grid gap-2 sm:grid-cols-4 text-ds-label">
-          <div className="rounded-ds-md border border-hairline bg-surface-raised px-2.5 py-2">
+          <div className="border border-hairline bg-surface-raised px-2.5 py-2">
             <p className="text-ds-micro text-muted">Calls</p>
             <p className="text-sm font-bold text-strong" data-testid="ai-calls">{summary.ai.calls}</p>
           </div>
-          <div className="rounded-ds-md border border-hairline bg-surface-raised px-2.5 py-2">
+          <div className="border border-hairline bg-surface-raised px-2.5 py-2">
             <p className="text-ds-micro text-muted">Tokens</p>
             <p className="text-sm font-bold text-strong">{summary.ai.tokens}</p>
           </div>
-          <div className="rounded-ds-md border border-hairline bg-surface-raised px-2.5 py-2">
+          <div className="border border-hairline bg-surface-raised px-2.5 py-2">
             <p className="text-ds-micro text-muted">Cache hit / miss</p>
             <p className="text-sm font-bold text-strong">
               {summary.ai.cacheHits} / {summary.ai.cacheMisses}
             </p>
           </div>
-          <div className="rounded-ds-md border border-hairline bg-surface-raised px-2.5 py-2">
+          <div className="border border-hairline bg-surface-raised px-2.5 py-2">
             <p className="text-ds-micro text-muted">Refused by budget</p>
             <p className="text-sm font-bold text-strong" data-testid="ai-refused">{summary.ai.refused}</p>
           </div>
@@ -223,7 +223,7 @@ export function OperatingCostsPanel() {
             <ul className="mt-1 space-y-0.5" data-testid="ai-usage-entries">
               {entries.map((e) => (
                 <li key={e.id} className="text-ds-micro font-mono text-muted">
-                  {e.at} · {e.taskId} · {e.model ?? 'no model'} · {e.tokens} tok · {money(e.estimatedCostGbp)} ·{' '}
+                  {e.at} · {e.taskId} · {e.model ?? 'no model'} · {e.tokens} tok · {money(e.estimatedCostGbp)} ·{''}
                   {e.status} · cache {e.cache}
                 </li>
               ))}
@@ -238,7 +238,7 @@ export function OperatingCostsPanel() {
               const d = selectRuntimeModel(spec);
               return (
                 <li key={spec.id} className="text-ds-micro text-muted">
-                  {spec.id} → {d.tier} {d.model ? `(${d.model})` : '(no model call)'} — {d.reason}
+                  {spec.id} → {d.tier} {d.model ?`(${d.model})`: '(no model call)'} — {d.reason}
                 </li>
               );
             })}
@@ -264,17 +264,17 @@ export function OperatingCostsPanel() {
 
         <Card className="p-5" title="Contribution" subtitle="Provisional while any input still requires founder approval">
           <div className="grid gap-2 sm:grid-cols-3 text-ds-label">
-            <div className="rounded-ds-md border border-hairline bg-surface-raised px-2.5 py-2">
+            <div className="border border-hairline bg-surface-raised px-2.5 py-2">
               <p className="text-ds-micro text-muted">Gross contribution</p>
               <p className="text-sm font-bold text-strong" data-testid="contribution-gross">
                 {money(summary.contribution.grossGbp)}
               </p>
             </div>
-            <div className="rounded-ds-md border border-hairline bg-surface-raised px-2.5 py-2">
+            <div className="border border-hairline bg-surface-raised px-2.5 py-2">
               <p className="text-ds-micro text-muted">Margin</p>
               <p className="text-sm font-bold text-strong">{summary.contribution.marginPct}%</p>
             </div>
-            <div className="rounded-ds-md border border-hairline bg-surface-raised px-2.5 py-2">
+            <div className="border border-hairline bg-surface-raised px-2.5 py-2">
               <p className="text-ds-micro text-muted">Status</p>
               <p className="text-sm font-bold text-strong">
                 {summary.contribution.provisional ? 'provisional' : 'confirmed'}
@@ -290,19 +290,19 @@ export function OperatingCostsPanel() {
 
       <Card className="p-5" title="Unit economics" subtitle="What each unit of the platform costs at the current run-rate">
         <div className="grid gap-2 sm:grid-cols-4 text-ds-label" data-testid="unit-economics">
-          <div className="rounded-ds-md border border-hairline bg-surface-raised px-2.5 py-2">
+          <div className="border border-hairline bg-surface-raised px-2.5 py-2">
             <p className="text-ds-micro text-muted">Cost per brand ({summary.units.brands})</p>
             <p className="text-sm font-bold text-strong">{money(summary.perUnit.perBrandGbp)}</p>
           </div>
-          <div className="rounded-ds-md border border-hairline bg-surface-raised px-2.5 py-2">
+          <div className="border border-hairline bg-surface-raised px-2.5 py-2">
             <p className="text-ds-micro text-muted">Cost per opportunity ({summary.units.opportunities})</p>
             <p className="text-sm font-bold text-strong">{money(summary.perUnit.perOpportunityGbp)}</p>
           </div>
-          <div className="rounded-ds-md border border-hairline bg-surface-raised px-2.5 py-2">
+          <div className="border border-hairline bg-surface-raised px-2.5 py-2">
             <p className="text-ds-micro text-muted">Cost per lead ({summary.units.leads})</p>
             <p className="text-sm font-bold text-strong">{money(summary.perUnit.perLeadGbp)}</p>
           </div>
-          <div className="rounded-ds-md border border-hairline bg-surface-raised px-2.5 py-2">
+          <div className="border border-hairline bg-surface-raised px-2.5 py-2">
             <p className="text-ds-micro text-muted">Cost per AI operation ({summary.units.aiOperations})</p>
             <p className="text-sm font-bold text-strong">{money(summary.perUnit.perAiOperationGbp)}</p>
           </div>
@@ -318,7 +318,7 @@ export function OperatingCostsPanel() {
             <li key={i.id} className="text-ds-label text-strong flex flex-wrap items-center gap-2">
               <span>{i.label}:</span>
               <span className="text-strong">
-                {i.unit === 'percent' ? `${i.value}%` : i.unit === 'GBP/month' ? `${money(i.value)}/month` : money(i.value)}
+                {i.unit === 'percent' ?`${i.value}%`: i.unit === 'GBP/month' ?`${money(i.value)}/month`: money(i.value)}
               </span>
               {i.requiresFounderApproval && (
                 <Badge className="text-ds-micro bg-state-warning/10 text-state-warning border-state-warning/20">
@@ -330,7 +330,7 @@ export function OperatingCostsPanel() {
           ))}
         </ul>
         <p className="text-ds-label text-muted mt-2" data-testid="derived-min-subscription">
-          Break-even subscription per brand at the target margin:{' '}
+          Break-even subscription per brand at the target margin:{''}
           <span className="text-strong">
             {summary.derived.minSubscriptionGbp === null ? 'not computable yet' : money(summary.derived.minSubscriptionGbp)}
           </span>

@@ -2,12 +2,12 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { cn } from '@/utils/cn';
 import { useApp } from '@/context/GlobalStateContext';
 import { useTheme } from '@/context/ThemeContext';
-import { Sidebar, type NavSection } from '@/components/layout/Sidebar';
+import { Sidebar, type NavSection } from '@/components/layout/LegacySidebar';
 import { Header } from '@/components/layout/Header';
 import { EnvironmentRouter } from '@/components/layout/EnvironmentRouter';
 import { CommandPalette, type CommandGroup } from '@/components/shared/CommandPalette';
 
-const COMPACT_KEY = 'mercenta.nav.compact';
+const COMPACT_KEY ='mercenta.nav.compact';
 
 interface AppShellProps {
   children: ReactNode;
@@ -146,7 +146,7 @@ export function AppShell({
       label: 'Navigate',
       items: navSections.flatMap((s) =>
         s.items.map((it) => ({
-          id: `nav-${it.id}`,
+          id:`nav-${it.id}`,
           label: it.label,
           meta: s.label,
           onSelect: () => handleNavChange(it.id),
@@ -164,7 +164,7 @@ export function AppShell({
       {/* Accessible skip link — first element in tab order. */}
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 bg-accent-500 px-3 py-2 rounded-ds-sm text-on-accent shadow-ds-overlay"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 bg-accent-500 px-3 py-2 text-on-accent shadow-ds-overlay"
       >
         Skip to content
       </a>

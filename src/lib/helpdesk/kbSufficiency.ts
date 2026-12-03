@@ -29,29 +29,29 @@
  *   · READ-ONLY — it writes nothing and therefore records no audit entry;
  *     every case STATE transition stays audited by `ticketStore`.
  */
-import type { CaseCategory, Ticket } from '@/types';
-import { getKnowledgeArticle } from '@/data/knowledgeBase';
+import type { CaseCategory, Ticket } from'@/types';
+import { getKnowledgeArticle } from'@/data/knowledgeBase';
 import {
   demoPurchaseOrders,
   demoShipments,
   demoComplianceDocs,
   demoDeductions,
   demoCommercePayments,
-} from '@/data/demoStore';
+} from'@/data/demoStore';
 
 /** The three-valued verdict. `not_applicable` is its own state, not a refusal. */
 export type CaseSufficiencyVerdict =
-  | 'internally_resolvable'
-  | 'requires_founder_review'
-  | 'not_applicable';
+  |'internally_resolvable'
+  |'requires_founder_review'
+  |'not_applicable';
 
 /** The domain objects a case can be anchored to. */
 export type CaseContextKind =
-  | 'purchase_order'
-  | 'shipment'
-  | 'deduction'
-  | 'payment'
-  | 'compliance_document';
+  |'purchase_order'
+  |'shipment'
+  |'deduction'
+  |'payment'
+  |'compliance_document';
 
 export interface CaseContextLookup {
   kind: CaseContextKind;
@@ -91,12 +91,12 @@ export const CASE_CATEGORY_KB_ARTICLES: Record<CaseCategory, readonly string[]> 
   po_question: ['kb-purchase-orders'],
   shipment_issue: ['kb-shipments'],
   delivery_issue: ['kb-shipments'],
-  deduction: ['kb-purchase-orders', 'kb-shipments'],
+  deduction: ['kb-purchase-orders','kb-shipments'],
   payment_issue: ['kb-guidance'],
   compliance_question: ['kb-compliance'],
   catalogue_issue: ['kb-catalog'],
   amazon_related: [],
-  general: ['kb-welcome', 'kb-dashboard'],
+  general: ['kb-welcome','kb-dashboard'],
 };
 
 /**
@@ -105,20 +105,20 @@ export const CASE_CATEGORY_KB_ARTICLES: Record<CaseCategory, readonly string[]> 
  * answerable if PO-9045 genuinely exists in that brand's own data.
  */
 export const CASE_CATEGORY_CONTEXT: Partial<Record<CaseCategory, CaseContextKind>> = {
-  po_question: 'purchase_order',
-  shipment_issue: 'shipment',
-  delivery_issue: 'shipment',
-  deduction: 'deduction',
-  payment_issue: 'payment',
-  compliance_question: 'compliance_document',
+  po_question:'purchase_order',
+  shipment_issue:'shipment',
+  delivery_issue:'shipment',
+  deduction:'deduction',
+  payment_issue:'payment',
+  compliance_question:'compliance_document',
 };
 
 const CONTEXT_LABELS: Record<CaseContextKind, string> = {
-  purchase_order: 'purchase order',
-  shipment: 'shipment',
-  deduction: 'deduction',
-  payment: 'payment',
-  compliance_document: 'compliance document',
+  purchase_order:'purchase order',
+  shipment:'shipment',
+  deduction:'deduction',
+  payment:'payment',
+  compliance_document:'compliance document',
 };
 
 export function caseContextLabel(kind: CaseContextKind): string {
@@ -127,9 +127,9 @@ export function caseContextLabel(kind: CaseContextKind): string {
 
 /** Operator/brand-facing verdict words (never colour-only). */
 export const CASE_SUFFICIENCY_LABELS: Record<CaseSufficiencyVerdict, string> = {
-  internally_resolvable: 'Sufficiently supported — Mercenta can resolve this internally',
-  requires_founder_review: 'Not fully supported — Founder / Super Admin review required',
-  not_applicable: 'Already past Mercenta review — sufficiency check not applicable',
+  internally_resolvable:'Sufficiently supported — Mercenta can resolve this internally',
+  requires_founder_review:'Not fully supported — Founder / Super Admin review required',
+  not_applicable:'Already past Mercenta review — sufficiency check not applicable',
 };
 
 /** A minimal tenant-scoped view of a store row (never the whole row). */
@@ -141,15 +141,15 @@ interface TenantScopedRow {
 /** The reference a category expects, read off the ticket. */
 function contextRefFor(kind: CaseContextKind, ticket: Ticket): string | undefined {
   switch (kind) {
-    case 'purchase_order':
+    case'purchase_order':
       return ticket.relatedPoNumber;
-    case 'shipment':
+    case'shipment':
       return ticket.relatedShipmentId;
-    case 'deduction':
+    case'deduction':
       return ticket.relatedDeductionId;
-    case 'payment':
+    case'payment':
       return ticket.relatedPaymentId;
-    case 'compliance_document':
+    case'compliance_document':
       return ticket.relatedComplianceDocId;
     default:
       return undefined;
@@ -159,15 +159,15 @@ function contextRefFor(kind: CaseContextKind, ticket: Ticket): string | undefine
 /** The canonical rows for a kind, as tenant-scoped views. */
 function rowsFor(kind: CaseContextKind): readonly TenantScopedRow[] {
   switch (kind) {
-    case 'purchase_order':
+    case'purchase_order':
       return demoPurchaseOrders;
-    case 'shipment':
+    case'shipment':
       return demoShipments;
-    case 'deduction':
+    case'deduction':
       return demoDeductions;
-    case 'payment':
+    case'payment':
       return demoCommercePayments;
-    case 'compliance_document':
+    case'compliance_document':
       return demoComplianceDocs;
     default:
       return [];
@@ -176,7 +176,7 @@ function rowsFor(kind: CaseContextKind): readonly TenantScopedRow[] {
 
 /** A purchase order is keyed by its PO NUMBER; the other kinds by record id. */
 function findRow(kind: CaseContextKind, reference: string): TenantScopedRow | undefined {
-  if (kind === 'purchase_order') {
+  if (kind ==='purchase_order') {
     return (demoPurchaseOrders as readonly (TenantScopedRow & { poNumber?: string })[]).find(
       (po) => po.poNumber === reference
     );
@@ -207,7 +207,7 @@ export function lookupCaseContextObject(
       reference: ref,
       resolved: false,
       crossTenant: false,
-      detail: `No ${label} "${ref}" exists in Mercenta's canonical data — the reference cannot be verified.`,
+      detail:`No ${label}"${ref}" exists in Mercenta's canonical data — the reference cannot be verified.`,
     };
   }
 
@@ -217,7 +217,7 @@ export function lookupCaseContextObject(
       reference: ref,
       resolved: false,
       crossTenant: true,
-      detail: `The ${label} "${ref}" belongs to a different tenant — it is NOT available to this case and was not read.`,
+      detail:`The ${label}"${ref}" belongs to a different tenant — it is NOT available to this case and was not read.`,
     };
   }
 
@@ -227,7 +227,7 @@ export function lookupCaseContextObject(
     resolved: true,
     brandId: row.brandId,
     crossTenant: false,
-    detail: `The ${label} "${ref}" was found in this brand's own data.`,
+    detail:`The ${label}"${ref}" was found in this brand's own data.`,
   };
 }
 
@@ -267,9 +267,9 @@ export function lookupCaseContext(ticket: Ticket): CaseContextLookup[] {
  */
 export function evaluateCaseSufficiency(ticket: Ticket): CaseSufficiency {
   const state = ticket.escalationState;
-  if (state && state !== 'brand_submitted' && state !== 'under_mercenta_review') {
+  if (state && state !=='brand_submitted' && state !=='under_mercenta_review') {
     return {
-      verdict: 'not_applicable',
+      verdict:'not_applicable',
       articleIds: [],
       context: [],
       reasons: [
@@ -291,8 +291,8 @@ export function evaluateCaseSufficiency(ticket: Ticket): CaseSufficiency {
   for (const c of context.filter((x) => !x.resolved)) {
     reasons.push(
       c.crossTenant
-        ? `${c.detail} Mercenta review is required before this reference can be used.`
-        : `${c.detail} Mercenta review is required.`
+        ?`${c.detail} Mercenta review is required before this reference can be used.`
+        :`${c.detail} Mercenta review is required.`
     );
   }
 
@@ -309,7 +309,7 @@ export function evaluateCaseSufficiency(ticket: Ticket): CaseSufficiency {
     ? CASE_CATEGORY_KB_ARTICLES[category].filter((id) => !!getKnowledgeArticle(id))
     : [];
 
-  if (category === 'amazon_related') {
+  if (category ==='amazon_related') {
     reasons.push(
       'The case concerns the retail channel. Mercenta answers a channel matter through a Mercenta review and, where appropriate, an escalation with the retail channel itself — it is never resolved internally from guidance alone.'
     );
@@ -320,14 +320,14 @@ export function evaluateCaseSufficiency(ticket: Ticket): CaseSufficiency {
   }
 
   const verdict: CaseSufficiencyVerdict =
-    reasons.length === 0 ? 'internally_resolvable' : 'requires_founder_review';
+    reasons.length === 0 ?'internally_resolvable' :'requires_founder_review';
 
-  if (verdict === 'internally_resolvable') {
+  if (verdict ==='internally_resolvable') {
     reasons.push(
-      `Supported by ${articleIds.length} Knowledge Base article${articleIds.length === 1 ? '' : 's'}` +
+      `Supported by ${articleIds.length} Knowledge Base article${articleIds.length === 1 ?'' :'s'}`+
         (context.length > 0
-          ? ` and ${context.length} verified platform record${context.length === 1 ? '' : 's'}.`
-          : '.')
+          ?`and ${context.length} verified platform record${context.length === 1 ?'' :'s'}.`
+          :'.')
     );
   }
 

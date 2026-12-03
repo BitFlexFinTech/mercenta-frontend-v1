@@ -31,8 +31,8 @@ function ChangeRequestReview({ brandId }: { brandId: string }) {
   return (
     <Card title="Change Requests">
       <div className="px-1 pb-1 space-y-2">{pending.map(function(r) { return (
-        <div key={r.id} className="border border-hairline rounded-ds-md p-2">
-          <p className="text-ds-label text-strong">{r.field}: {r.currentValue || '(empty)'} → {r.requestedValue}</p>
+        <div key={r.id} className="border border-hairline p-2">
+          <p className="text-ds-label text-strong">{r.field}: {r.currentValue ||'(empty)'} → {r.requestedValue}</p>
           <p className="text-ds-micro text-muted">Reason: {r.reason}</p>
           <div className="flex gap-2 mt-1">
             <Button className="text-ds-micro" disabled={!canCurrentUserMutate} onClick={function() { reviewProfileChangeRequest(r.id, true, actingStaffId); setVersion(function(v) { return v + 1; }); }}>Approve</Button>
@@ -65,7 +65,7 @@ export function BrandCRM() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const [nameDraft, setNameDraft] = useState('');
-  const [trackDraft, setTrackDraft] = useState<'direct_fulfillment' | 'financed'>('financed');
+  const [trackDraft, setTrackDraft] = useState<'direct_fulfillment' |'financed'>('financed');
   const [overrideReason, setOverrideReason] = useState('');
   const [savedNote, setSavedNote] = useState<string | null>(null);
   const [brandQuery, setBrandQuery] = useState('');
@@ -78,14 +78,14 @@ export function BrandCRM() {
   function selectBrand(id: string) {
     setSelectedId(id); setActiveSection(null); setSavedNote(null);
     const b = brands.find(function(x) { return x.id === id; });
-    setNameDraft(b?.profile.businessName ?? '');
-    setTrackDraft((b?.track as 'direct_fulfillment' | 'financed') ?? 'financed');
+    setNameDraft(b?.profile.businessName ??'');
+    setTrackDraft((b?.track as'direct_fulfillment' |'financed') ?? 'financed');
     setOverrideReason('');
   }
   const allCats = ['all', ...APPROVED_CATEGORIES];
   /* §Sprint 2 — the metric band's drill-downs narrow this ONE list (no second
      data source). Default cohort shows every canonical brand. */
-  const [cohort, setCohort] = useState<'all' | 'with_po' | 'with_docs' | 'no_contract'>('all');
+  const [cohort, setCohort] = useState<'all' |'with_po' |'with_docs' |'no_contract'>('all');
   const inCohort = function(b: typeof brands[number]) {
     if (cohort === 'all') return true;
     if (cohort === 'with_po') return poQuery.data.some(function(p) { return p.brandId === b.id; });
@@ -103,7 +103,7 @@ export function BrandCRM() {
       value: String(brands.length),
       size: 'hero',
       tone: 'info',
-      statusText: `${filtered.length} in view`,
+      statusText:`${filtered.length} in view`,
       context: 'Canonical brand tenants on the platform',
       domain: 'catalogue',
       onOpen: function() { setCohort('all'); setCategoryFilter('all'); setBrandQuery(''); },
@@ -167,7 +167,7 @@ export function BrandCRM() {
             <span className="font-mono text-ds-label text-muted">
               {filtered.length} of {brands.length} brands
             </span>
-            <span className="font-mono text-ds-label text-muted">cohort: {cohort.replace(/_/g, ' ')}</span>
+            <span className="font-mono text-ds-label text-muted">cohort: {cohort.replace(/_/g,'')}</span>
           </>
         }
         toolbar={
@@ -179,10 +179,10 @@ export function BrandCRM() {
               placeholder="Search brands"
               aria-label="Search brands"
               data-testid="crm-search"
-              className="w-48 bg-surface border border-hairline rounded-ds-md px-3 py-1.5 text-xs text-strong"
+              className="w-48 bg-surface border border-hairline px-3 py-1.5 text-xs text-strong"
             />
             <div className="flex flex-wrap gap-1 text-ds-micro">
-              {allCats.map(function(c) { return (<button key={c} onClick={function() { setCategoryFilter(c); }} data-testid={`crm-cat-${c}`} className={cn('px-1.5 py-0.5 rounded-ds-sm', categoryFilter === c ? 'bg-accent-500/20 text-accent-300' : 'text-muted hover:text-strong')}>{c === 'all' ? 'All' : c}</button>);})}
+              {allCats.map(function(c) { return (<button key={c} onClick={function() { setCategoryFilter(c); }} data-testid={`crm-cat-${c}`} className={cn('px-1.5 py-0.5', categoryFilter === c ? 'bg-accent-500/20 text-accent-300' : 'text-muted hover:text-strong')}>{c === 'all' ? 'All' : c}</button>);})}
             </div>
           </div>
         }
@@ -225,13 +225,13 @@ export function BrandCRM() {
         </div>
         <div className="col-span-12 md:col-span-8 space-y-3">
           {!selected && <Card className="p-8 text-center"><p className="text-xs text-faint">Select a brand.</p></Card>}
-          {selected && !activeSection && (<><div className="grid grid-cols-1 sm:grid-cols-2 gap-3">{sections.map(function(s) { const Icon = s.icon; return (<button key={s.id} onClick={function() { setActiveSection(s.id); }} className="bg-surface-raised border border-hairline hover:border-accent-500/40 rounded-ds-lg p-3.5 text-left"><Icon className="w-4 h-4 text-accent-400 inline" /><span className="text-xs font-medium text-strong ml-1.5">{s.label}</span></button>);})}</div><ChangeRequestReview brandId={selected.id} /></>)}
+          {selected && !activeSection && (<><div className="grid grid-cols-1 sm:grid-cols-2 gap-3">{sections.map(function(s) { const Icon = s.icon; return (<button key={s.id} onClick={function() { setActiveSection(s.id); }} className="bg-surface-raised border border-hairline hover:border-accent-500/40 p-3.5 text-left"><Icon className="w-4 h-4 text-accent-400 inline" /><span className="text-xs font-medium text-strong ml-1.5">{s.label}</span></button>);})}</div><ChangeRequestReview brandId={selected.id} /></>)}
           {selected && activeSection && (<Card className="p-4"><div className="flex items-center justify-between mb-3 border-b border-hairline pb-2"><span className="text-sm font-semibold text-strong">{sections.find(function(s) { return s.id === activeSection; })?.label}</span><button onClick={function() { setActiveSection(null); }} className="text-muted hover:text-strong"><X className="w-3.5 h-3.5" /></button></div>
-            {activeSection === 'detail' && (<div className="space-y-2"><div className="flex items-center gap-2"><input type="text" value={nameDraft} onChange={function(e) { setNameDraft(e.target.value); }} className="flex-1 bg-surface border border-hairline rounded-ds-sm px-2 py-1.5 text-xs text-strong" /><Button className="text-ds-micro" onClick={function() { if (nameDraft.trim() && nameDraft.trim() !== selected.profile.businessName) { renameBrand(selected.id, nameDraft.trim()); setSavedNote('Name updated.'); setTimeout(function() { setSavedNote(null); }, 3000); } }}>Rename</Button></div>{savedNote && <p className="text-ds-micro text-state-success">{savedNote}</p>}<div className="text-ds-label space-y-1"><div className="flex justify-between"><span className="text-muted">Category</span><span className="text-strong">{selected.category}</span></div><div className="flex justify-between"><span className="text-muted">Track</span><span className="text-strong capitalize">{selected.track.replace(/_/g, ' ')}</span></div><div className="flex justify-between"><span className="text-muted">Contract</span><span className="text-strong capitalize">{selected.contractStatus.replace(/_/g, ' ')}</span></div></div><p className="text-ds-micro text-faint mt-2 text-right">Admin action on behalf of brand</p></div>)}
-            {activeSection === 'fulfillment' && (<div className="space-y-2"><select value={trackDraft} onChange={function(e) { setTrackDraft(e.target.value as 'direct_fulfillment' | 'financed'); }} className="bg-surface border border-hairline rounded-ds-sm px-2 py-1.5 text-xs text-strong"><option value="direct_fulfillment">{fulfillmentTrackLabel('direct_fulfillment')}</option><option value="financed">{fulfillmentTrackLabel('financed')}</option></select><input type="text" value={overrideReason} onChange={function(e) { setOverrideReason(e.target.value); }} placeholder="Override reason" className="bg-surface border border-hairline rounded-ds-sm px-2 py-1.5 text-xs text-strong ml-2" /><Button className="text-ds-micro" onClick={function() { if (!overrideReason.trim()) { setSavedNote('Override reason is required before applying.'); setTimeout(function() { setSavedNote(null); }, 3000); return; } setBrandTrack(selected.id, trackDraft, overrideReason); setSavedNote('Track updated.'); setTimeout(function() { setSavedNote(null); }, 3000); }}>Override</Button>{savedNote && <p className="text-ds-micro text-state-success">{savedNote}</p>}<p className="text-ds-micro text-faint mt-2 text-right">Admin action on behalf of brand</p></div>)}
-            {activeSection === 'compliance' && (<div className="space-y-1">{brandDocs.length === 0 ? <p className="text-xs text-faint">No documents.</p> : brandDocs.map(function(d) { return (<div key={d.id} className="flex items-center justify-between border-b border-hairline py-1.5"><span className="text-xs text-strong capitalize">{d.type.replace(/_/g, ' ')}</span>{(() => { const p = complianceDocStatusPresentation(d.status); return (<StatusBadge className="text-ds-micro" dataStatus={p.dataStatus} tone={p.tone}>{p.label}</StatusBadge>); })()}</div>);})}</div>)}
+            {activeSection === 'detail' && (<div className="space-y-2"><div className="flex items-center gap-2"><input type="text" value={nameDraft} onChange={function(e) { setNameDraft(e.target.value); }} className="flex-1 bg-surface border border-hairline px-2 py-1.5 text-xs text-strong" /><Button className="text-ds-micro" onClick={function() { if (nameDraft.trim() && nameDraft.trim() !== selected.profile.businessName) { renameBrand(selected.id, nameDraft.trim()); setSavedNote('Name updated.'); setTimeout(function() { setSavedNote(null); }, 3000); } }}>Rename</Button></div>{savedNote && <p className="text-ds-micro text-state-success">{savedNote}</p>}<div className="text-ds-label space-y-1"><div className="flex justify-between"><span className="text-muted">Category</span><span className="text-strong">{selected.category}</span></div><div className="flex justify-between"><span className="text-muted">Track</span><span className="text-strong capitalize">{selected.track.replace(/_/g,'')}</span></div><div className="flex justify-between"><span className="text-muted">Contract</span><span className="text-strong capitalize">{selected.contractStatus.replace(/_/g,'')}</span></div></div><p className="text-ds-micro text-faint mt-2 text-right">Admin action on behalf of brand</p></div>)}
+            {activeSection === 'fulfillment' && (<div className="space-y-2"><select value={trackDraft} onChange={function(e) { setTrackDraft(e.target.value as'direct_fulfillment' |'financed'); }} className="bg-surface border border-hairline px-2 py-1.5 text-xs text-strong"><option value="direct_fulfillment">{fulfillmentTrackLabel('direct_fulfillment')}</option><option value="financed">{fulfillmentTrackLabel('financed')}</option></select><input type="text" value={overrideReason} onChange={function(e) { setOverrideReason(e.target.value); }} placeholder="Override reason" className="bg-surface border border-hairline px-2 py-1.5 text-xs text-strong ml-2" /><Button className="text-ds-micro" onClick={function() { if (!overrideReason.trim()) { setSavedNote('Override reason is required before applying.'); setTimeout(function() { setSavedNote(null); }, 3000); return; } setBrandTrack(selected.id, trackDraft, overrideReason); setSavedNote('Track updated.'); setTimeout(function() { setSavedNote(null); }, 3000); }}>Override</Button>{savedNote && <p className="text-ds-micro text-state-success">{savedNote}</p>}<p className="text-ds-micro text-faint mt-2 text-right">Admin action on behalf of brand</p></div>)}
+            {activeSection === 'compliance' && (<div className="space-y-1">{brandDocs.length === 0 ? <p className="text-xs text-faint">No documents.</p> : brandDocs.map(function(d) { return (<div key={d.id} className="flex items-center justify-between border-b border-hairline py-1.5"><span className="text-xs text-strong capitalize">{d.type.replace(/_/g,'')}</span>{(() => { const p = complianceDocStatusPresentation(d.status); return (<StatusBadge className="text-ds-micro" dataStatus={p.dataStatus} tone={p.tone}>{p.label}</StatusBadge>); })()}</div>);})}</div>)}
             {activeSection === 'agreements' && (<div className="space-y-1">{brandAgreements.length === 0 ? <p className="text-xs text-muted">No agreements accepted yet.</p> : brandAgreements.map(function(a) { return (<div key={a.id} className="flex items-center justify-between border-b border-hairline py-1.5"><span className="text-xs text-strong">{a.agreementType === 'logistics_sla' ? 'Logistics SLAs (§4.1)' : 'Chargeback Indemnity (§4.2)'}</span><div className="flex items-center gap-2"><Badge className="text-ds-micro bg-state-success/10 text-state-success">Accepted v{a.version}</Badge><span className="text-ds-micro text-faint">{new Date(a.acceptedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</span></div></div>);})}</div>)}
-            {activeSection === 'history' && (<div>{brandPOs.length > 0 && <div><p className="text-ds-micro text-muted font-medium">Recent POs</p>{brandPOs.slice(0,5).map(function(po) { return (<div key={po.id} className="flex items-center justify-between text-xs border-b border-hairline py-1"><span className="font-mono text-strong">{po.poNumber}</span>{(() => { const p = poStatusPresentation(po.status); return (<StatusBadge className="text-ds-micro" dataStatus={p.dataStatus} tone={p.tone}>{p.label}</StatusBadge>); })()}</div>);})}</div>}{brandContracts.length > 0 && <div className="mt-2"><p className="text-ds-micro text-muted font-medium">Contracts</p>{brandContracts.map(function(c) { return (<div key={c.id} className="flex items-center justify-between text-xs border-b border-hairline py-1"><span className="text-strong capitalize">{c.type.replace(/_/g, ' ')}</span>{(() => { const p = contractStatusPresentation(c.status); return (<StatusBadge className="text-ds-micro" dataStatus={p.dataStatus} tone={p.tone}>{p.label}</StatusBadge>); })()}</div>);})}</div>}</div>)}
+            {activeSection === 'history' && (<div>{brandPOs.length > 0 && <div><p className="text-ds-micro text-muted font-medium">Recent POs</p>{brandPOs.slice(0,5).map(function(po) { return (<div key={po.id} className="flex items-center justify-between text-xs border-b border-hairline py-1"><span className="font-mono text-strong">{po.poNumber}</span>{(() => { const p = poStatusPresentation(po.status); return (<StatusBadge className="text-ds-micro" dataStatus={p.dataStatus} tone={p.tone}>{p.label}</StatusBadge>); })()}</div>);})}</div>}{brandContracts.length > 0 && <div className="mt-2"><p className="text-ds-micro text-muted font-medium">Contracts</p>{brandContracts.map(function(c) { return (<div key={c.id} className="flex items-center justify-between text-xs border-b border-hairline py-1"><span className="text-strong capitalize">{c.type.replace(/_/g,'')}</span>{(() => { const p = contractStatusPresentation(c.status); return (<StatusBadge className="text-ds-micro" dataStatus={p.dataStatus} tone={p.tone}>{p.label}</StatusBadge>); })()}</div>);})}</div>}</div>)}
             {activeSection === 'contact' && <BrandCommPanel brandId={selected.id} brandName={selected.profile.businessName} poRef={undefined} />}
             {activeSection === 'crm_depth' && <BrandCrmDepth brandId={selected.id} />}
           </Card>)}

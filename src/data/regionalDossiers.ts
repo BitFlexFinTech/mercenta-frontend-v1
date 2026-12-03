@@ -17,9 +17,9 @@
 import type {
   DemoRegion,
   RegionalDossier,
-} from '../types';
-import { ALL_DEMO_BRANDS } from './demoData';
-import { buildBrandDossier } from './brandDossiers';
+} from'../types';
+import { ALL_DEMO_BRANDS } from'./demoData';
+import { buildBrandDossier } from'./brandDossiers';
 
 /**
  * canonicalBrandForRegion — the single representative canonical real brand
@@ -28,9 +28,9 @@ import { buildBrandDossier } from './brandDossiers';
  */
 const canonicalBrandForRegion = (region: DemoRegion) => {
   const id =
-    region === 'uk' ? 'brand-astonish'
-    : region === 'usa' ? 'brand-tapatio'
-    : 'brand-lecreuset';
+    region ==='uk' ?'brand-astonish'
+    : region ==='usa' ?'brand-tapatio'
+    :'brand-lecreuset';
   const brand = ALL_DEMO_BRANDS.find((b) => b.id === id);
   if (!brand) throw new Error(`[regionalDossiers] canonical brand ${id} missing — dataset is corrupted`);
   return brand;

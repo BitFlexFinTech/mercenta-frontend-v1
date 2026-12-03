@@ -335,7 +335,7 @@ export function AdminDashboard({
     .map((c) => ({ c, urgency: renewalUrgency(c.renewalDate, nowIso) }))
     .filter(({ urgency }) => urgency !== 'ok');
   const earliestRenewal =
-    renewalsDue.length > 0 ? renewalsDue.map((r) => r.c.renewalDate).sort()[0] : '';
+    renewalsDue.length > 0 ? renewalsDue.map((r) => r.c.renewalDate).sort()[0] :'';
 
   const activeTickets = demoTickets.filter(
     (t) => t.status === 'open' || t.status === 'pending'
@@ -362,7 +362,7 @@ export function AdminDashboard({
    * The settlement destination is Super Admin → Accounting → Brand Payouts.
    */
   const brandTrackById = useMemo(() => {
-    const m = new Map<string, 'direct_fulfillment' | 'financed'>();
+    const m = new Map<string, 'direct_fulfillment' |'financed'>();
     for (const b of brands) m.set(b.id, normalisePayoutTrack(b.track));
     return m;
   }, [brands]);
@@ -401,7 +401,7 @@ export function AdminDashboard({
       value: String(posAwaitingAction.length),
       tone: posAwaitingAction.length > 0 ? 'warning' : 'success',
       statusText: posAwaitingAction.length > 0 ? 'Action needed' : 'None pending',
-      context: `£${awaitingValue.toLocaleString()} open value`,
+      context:`£${awaitingValue.toLocaleString()} open value`,
       onOpen: go('purchase_orders_admin'),
     },
     {
@@ -411,7 +411,7 @@ export function AdminDashboard({
       tone: posInFulfilment.length > 0 ? 'info' : 'neutral',
       statusText: posInFulfilment.length > 0 ? 'Active' : 'No active POs',
       context:
-        shipmentsAll.length > 0 ? `${shipmentsAll.length} live shipments` : 'No shipments created yet',
+        shipmentsAll.length > 0 ?`${shipmentsAll.length} live shipments`: 'No shipments created yet',
       // §Phase E5 (G5) — REAL DEFECT FIXED: this drilled to Fulfillment Track,
       // which is the brand score/track-placement surface, not shipments. The
       // fulfilment destination is Logistics Control.
@@ -423,15 +423,15 @@ export function AdminDashboard({
       value: String(docsPending.length),
       tone: docsPending.length > 0 ? 'warning' : 'success',
       statusText: docsPending.length > 0 ? 'Review needed' : 'All reviewed',
-      context: `${brandsWithPendingDocs} brand(s) affected`,
+      context:`${brandsWithPendingDocs} brand(s) affected`,
       onOpen: go('compliance'),
     },
     {
       id: 'gate',
       label: 'Brands compliance-gate cleared',
-      value: `${complianceCleared} / ${brands.length}`,
+      value:`${complianceCleared} / ${brands.length}`,
       tone: complianceBlocked === 0 ? 'success' : 'info',
-      statusText: complianceBlocked === 0 ? 'All clear' : `${complianceBlocked} not cleared`,
+      statusText: complianceBlocked === 0 ? 'All clear' :`${complianceBlocked} not cleared`,
       context: 'Required docs + signed contract',
       onOpen: go('compliance'),
     },
@@ -453,7 +453,7 @@ export function AdminDashboard({
             : 'None due',
       context:
         renewalsDue.length > 0
-          ? `soonest ${earliestRenewal}`
+          ?`soonest ${earliestRenewal}`
           : 'Next renewals beyond 60 days',
       onOpen: go('contracts_admin'),
     },
@@ -473,7 +473,7 @@ export function AdminDashboard({
           : activeTickets.length > 0
             ? 'Open'
             : 'Inbox clear',
-      context: `${urgentTickets.length} urgent / high priority`,
+      context:`${urgentTickets.length} urgent / high priority`,
       onOpen: go('helpdesk'),
     },
     {
@@ -482,7 +482,7 @@ export function AdminDashboard({
       value: String(pendingPayouts.length),
       tone: pendingPayouts.length > 0 ? 'warning' : 'success',
       statusText: pendingPayouts.length > 0 ? 'Settle in Accounting' : 'All settled',
-      context: `£${pendingPayoutValue.toFixed(2)} net owed to brands`,
+      context:`£${pendingPayoutValue.toFixed(2)} net owed to brands`,
       onOpen: go('super_admin'),
     },
     /*
@@ -490,7 +490,7 @@ export function AdminDashboard({
       business position reads first. Nothing was removed: the three
       §Dashboard-cleanup figures (recorded revenue, gross contribution,
       contribution margin) are unchanged, and two more are ADDED — open PO value
-      and receivables. Values come from `operatingCostSummary()` and the
+      and receivables. Values come from`operatingCostSummary()`and the
       canonical commerce invoice ledger; each tile states its own basis so a
       provisional figure can never be read as audited.
     */
@@ -507,40 +507,40 @@ export function AdminDashboard({
     {
       id: 'open-po-value',
       label: 'Open PO value',
-      value: `£${awaitingValue.toLocaleString('en-GB')}`,
+      value:`£${awaitingValue.toLocaleString('en-GB')}`,
       tone: awaitingValue > 0 ? 'warning' : 'success',
       statusText:
         posAwaitingAction.length > 0
-          ? `${posAwaitingAction.length} awaiting action`
+          ?`${posAwaitingAction.length} awaiting action`
           : 'Nothing awaiting action',
-      context: `Purchase-order value on ${posAwaitingAction.length} PO(s) received but not yet actioned.`,
+      context:`Purchase-order value on ${posAwaitingAction.length} PO(s) received but not yet actioned.`,
       onOpen: go('purchase_orders_admin'),
     },
     {
       id: 'revenue',
       label: 'Recorded revenue',
-      value: `£${costs.revenue.totalGbp.toLocaleString('en-GB')}`,
+      value:`£${costs.revenue.totalGbp.toLocaleString('en-GB')}`,
       tone: costs.revenue.totalGbp > 0 ? 'info' : 'neutral',
       statusText: 'Canonical streams',
       context:
         revenueStreams.length > 0
-          ? revenueStreams.map((s) => `${s.label}: £${s.gbp.toLocaleString('en-GB')}`).join(' · ')
+          ? revenueStreams.map((s) =>`${s.label}: £${s.gbp.toLocaleString('en-GB')}`).join(' ·')
           : 'No revenue recorded in the canonical streams yet.',
       onOpen: go('super_admin'),
     },
     {
       id: 'contribution',
       label: 'Gross contribution',
-      value: `£${costs.contribution.grossGbp.toLocaleString('en-GB')}`,
+      value:`£${costs.contribution.grossGbp.toLocaleString('en-GB')}`,
       tone: costs.contribution.grossGbp >= 0 ? 'success' : 'danger',
       statusText: costs.contribution.provisional ? 'Provisional' : 'Derived',
-      context: `Recorded revenue less the monthly operating cost base (£${costs.monthlyTotalGbp.toLocaleString('en-GB')}).`,
+      context:`Recorded revenue less the monthly operating cost base (£${costs.monthlyTotalGbp.toLocaleString('en-GB')}).`,
       onOpen: go('super_admin'),
     },
     {
       id: 'margin',
       label: 'Contribution margin',
-      value: `${costs.contribution.marginPct}%`,
+      value:`${costs.contribution.marginPct}%`,
       tone: costs.revenue.totalGbp > 0 ? 'neutral' : 'neutral',
       statusText: costs.contribution.provisional ? 'Provisional' : 'Derived',
       context: 'Gross profit as a share of recorded revenue — provisional until the cost model is founder-approved.',
@@ -549,18 +549,18 @@ export function AdminDashboard({
     {
       id: 'receivables',
       label: 'Receivables',
-      value: `£${receivablesGbp.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+      value:`£${receivablesGbp.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
       tone: overdueInvoices.length > 0 ? 'danger' : receivablesGbp > 0 ? 'info' : 'success',
       statusText:
         unpaidInvoices.length === 0
           ? 'Nothing outstanding'
           : overdueInvoices.length > 0
-            ? `${overdueInvoices.length} past terms`
-            : `${unpaidInvoices.length} unpaid`,
+            ?`${overdueInvoices.length} past terms`
+            :`${unpaidInvoices.length} unpaid`,
       context:
         unpaidInvoices.length === 0
           ? 'No issued-and-unpaid invoices recorded in the canonical ledger.'
-          : `${unpaidInvoices.length} issued-and-unpaid invoice(s) · each due on its own terms (14/30/60 days from issue, derived — no Vendor Payments API exists).`,
+          :`${unpaidInvoices.length} issued-and-unpaid invoice(s) · each due on its own terms (14/30/60 days from issue, derived — no Vendor Payments API exists).`,
       // §P2 — Accounting lives inside Super Admin (Accounting → Brand Payouts /
       // receivables); `super_admin` is the real shell view id (there is no
       // `accounting` nav id, and a dead id would be a dead end).
@@ -579,8 +579,8 @@ export function AdminDashboard({
       label: 'Brands on platform',
       value: String(brands.length),
       tone: 'neutral',
-      statusText: complianceBlocked === 0 ? 'All gate-cleared' : `${complianceBlocked} not cleared`,
-      context: `${complianceCleared} brand(s) clear the compliance gate (required docs + signed contract).`,
+      statusText: complianceBlocked === 0 ? 'All gate-cleared' :`${complianceBlocked} not cleared`,
+      context:`${complianceCleared} brand(s) clear the compliance gate (required docs + signed contract).`,
       // §P2 — the brand relationship surface is Brand CRM (`crm`); there is no
       // `brands` shell view id, and a dead id would be a dead end.
       onOpen: go('crm'),
@@ -591,7 +591,7 @@ export function AdminDashboard({
       value: String(productsAll.length),
       tone: 'neutral',
       statusText: 'Canonical catalog',
-      context: `${productsAll.length} SKU(s) across ${productsByBrand} brand(s) in the canonical catalog.`,
+      context:`${productsAll.length} SKU(s) across ${productsByBrand} brand(s) in the canonical catalog.`,
       // §P2 — the catalog destination is Global Catalog (`catalog`); there is no
       // `catalog_admin` shell view id, and a dead id would be a dead end.
       onOpen: go('catalog'),
@@ -601,8 +601,8 @@ export function AdminDashboard({
       label: 'Purchase orders',
       value: String(posAll.length),
       tone: 'neutral',
-      statusText: posInFulfilment.length > 0 ? `${posInFulfilment.length} in fulfilment` : 'None in fulfilment',
-      context: `£${lifetimePoValue.toLocaleString('en-GB')} lifetime purchase-order value.`,
+      statusText: posInFulfilment.length > 0 ?`${posInFulfilment.length} in fulfilment`: 'None in fulfilment',
+      context:`£${lifetimePoValue.toLocaleString('en-GB')} lifetime purchase-order value.`,
       onOpen: go('purchase_orders_admin'),
     },
     {
@@ -611,7 +611,7 @@ export function AdminDashboard({
       value: String(orderLineCount),
       tone: 'neutral',
       statusText: 'All POs',
-      context: `${orderedUnits.toLocaleString('en-GB')} units ordered across ${posAll.length} purchase order(s).`,
+      context:`${orderedUnits.toLocaleString('en-GB')} units ordered across ${posAll.length} purchase order(s).`,
       onOpen: go('purchase_orders_admin'),
     },
     {
@@ -620,7 +620,7 @@ export function AdminDashboard({
       value: String(shipmentsAll.length),
       tone: 'neutral',
       statusText: shipmentsAll.length > 0 ? 'In the logistics layer' : 'None created yet',
-      context: `£${valueInMotion.toLocaleString('en-GB')} consignment value recorded across all shipments.`,
+      context:`£${valueInMotion.toLocaleString('en-GB')} consignment value recorded across all shipments.`,
       onOpen: go('logistics'),
     },
     {
@@ -629,19 +629,19 @@ export function AdminDashboard({
       value: unitsInFulfilment.toLocaleString('en-GB'),
       tone: 'neutral',
       statusText: posInFulfilment.length > 0 ? 'In fulfilment' : 'Nothing in fulfilment',
-      context: `Units on the ${posInFulfilment.length} purchase order(s) currently accepted, ready-to-fulfil or shipped.`,
+      context:`Units on the ${posInFulfilment.length} purchase order(s) currently accepted, ready-to-fulfil or shipped.`,
       onOpen: go('logistics'),
     },
     {
       id: 'upcoming-payments',
       label: 'Upcoming payments',
-      value: `£${upcomingPaymentsGbp.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+      value:`£${upcomingPaymentsGbp.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
       tone: 'info',
       statusText: 'Derived',
       context:
         dueWithinHorizon.length === 0
-          ? `No invoice falls due within ${UPCOMING_PAYMENTS_HORIZON_DAYS} days at the invoices' own terms.`
-          : `${dueWithinHorizon.length} invoice(s) fall due within ${UPCOMING_PAYMENTS_HORIZON_DAYS} days at the invoices' own terms (derived from the invoice date — no Vendor Payments API exists).`,
+          ?`No invoice falls due within ${UPCOMING_PAYMENTS_HORIZON_DAYS} days at the invoices' own terms.`
+          :`${dueWithinHorizon.length} invoice(s) fall due within ${UPCOMING_PAYMENTS_HORIZON_DAYS} days at the invoices' own terms (derived from the invoice date — no Vendor Payments API exists).`,
       // §P2 — receivables/payments drill into Super Admin → Accounting (the real
       // shell view id); no dead `accounting` id.
       onOpen: go('super_admin'),
@@ -652,7 +652,7 @@ export function AdminDashboard({
       value: String(shipmentExceptions),
       tone: shipmentExceptions > 0 ? 'danger' : 'success',
       statusText: shipmentExceptions > 0 ? 'Carrier action' : 'No exceptions',
-      context: `${delayedShipments} shipment(s) flagged delayed · ${shipmentsAll.length} consignment(s) tracked.`,
+      context:`${delayedShipments} shipment(s) flagged delayed · ${shipmentsAll.length} consignment(s) tracked.`,
       onOpen: go('logistics'),
     },
   ];
@@ -746,17 +746,17 @@ export function AdminDashboard({
   const orderValueSeries = useMemo(() => {
     const byMonth = new Map<string, number>();
     for (const p of posAll) {
-      const month = (p.orderDate ?? '').slice(0, 7);
+      const month = (p.orderDate ??'').slice(0, 7);
       if (!month) continue;
       byMonth.set(month, (byMonth.get(month) ?? 0) + p.poValue);
     }
     const months = [...byMonth.keys()].sort().slice(-6);
     const points = months.map((m) => ({
-      label: m.slice(5) + '/' + m.slice(2, 4),
+      label: m.slice(5) +'/' + m.slice(2, 4),
       value: Math.round(byMonth.get(m) ?? 0),
     }));
     const orderCount = months.map(
-      (m) => posAll.filter((p) => (p.orderDate ?? '').slice(0, 7) === m).length
+      (m) => posAll.filter((p) => (p.orderDate ??'').slice(0, 7) === m).length
     );
     return [
       { name: 'Order value (£)', points },
@@ -779,7 +779,7 @@ export function AdminDashboard({
       .sort((a, b) => b[1] - a[1])
       .slice(0, 6)
       .map(([id, value]) => ({
-        label: (brandName.get(id) ?? id).split(' ')[0] ?? id,
+        label: (brandName.get(id) ?? id).split('')[0] ?? id,
         value: Math.round(value),
       }));
   }, [posAll, brandName]);
@@ -791,7 +791,7 @@ export function AdminDashboard({
     for (const d of docsAll) counts.set(d.status, (counts.get(d.status) ?? 0) + 1);
     return [...counts.entries()]
       .sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]))
-      .map(([status, value]) => ({ label: status.replace(/_/g, ' '), value }));
+      .map(([status, value]) => ({ label: status.replace(/_/g,''), value }));
   }, [docsAll]);
 
   /**
@@ -845,7 +845,7 @@ export function AdminDashboard({
         id: s.id,
         ref: s.reference,
         title: s.title,
-        meta: `${s.carrier.toUpperCase()} · ${s.origin} → ${s.destination}`,
+        meta:`${s.carrier.toUpperCase()} · ${s.origin} → ${s.destination}`,
         status: STATUS_LABELS[s.status as ShipmentStatus] ?? s.status,
         tone:
           s.status === 'live_amazon' || s.status === 'uk_customs_cleared'
@@ -858,8 +858,8 @@ export function AdminDashboard({
       id: p.id,
       ref: p.poNumber,
       title: brandName.get(p.brandId) ?? p.brandId,
-      meta: `awaiting fulfilment · ${p.status.replace(/_/g, ' ')}`,
-      status: p.status.replace(/_/g, ' ').toUpperCase(),
+      meta:`awaiting fulfilment · ${p.status.replace(/_/g,'')}`,
+      status: p.status.replace(/_/g,'').toUpperCase(),
       tone: 'info' as StatusTone,
       onOpen: go('purchase_orders_admin'),
     }));
@@ -914,8 +914,8 @@ export function AdminDashboard({
       <WorkspaceFrame>
         {/*
           §discovered-overview-vestigial-toolbar-strip (option a) — the sticky
-          `toolbar` slot is REMOVED from this Overview. Its only remaining content
-          was the inert "⌘K for records and destinations" hint (now in the header
+          `toolbar`slot is REMOVED from this Overview. Its only remaining content
+          was the inert"⌘K for records and destinations" hint (now in the header
           facts line), so the workspace rendered a bordered, backdrop-blurred strip
           that read as an EMPTY control bar. The density / grouping controls it was
           built for were removed in the 2026-09-22 §Dashboard-cleanup pass; the
@@ -958,7 +958,7 @@ export function AdminDashboard({
               {/*
                 §discovered-overview-vestigial-toolbar-strip — the ⌘K hint moved
                 here (the header facts line). It used to sit alone inside the
-                sticky `toolbar` slot, which rendered as an empty control bar
+                sticky`toolbar`slot, which rendered as an empty control bar
                 because its only other content (the Density / Group-rows Queue
                 options) was removed in the 2026-09-22 §Dashboard-cleanup pass.
               */}
@@ -976,7 +976,7 @@ export function AdminDashboard({
 
         {/*
           §Dashboard-cleanup (2026-09-22) — the Command Centre was REMOVED from
-          the Overview. It answers "what needs my attention, and what do I do
+          the Overview. It answers"what needs my attention, and what do I do
           next" — an action surface, not overview content — and it now renders on
           the Control Centre, its intended home. The component and its model are
           UNCHANGED; reconciling it with the Control Centre's own attention list
@@ -1010,15 +1010,15 @@ export function AdminDashboard({
                     centerLabel="documents"
                     legend
                     ariaLabel={`Compliance documents by status: ${docStatusSegments
-                      .map((s) => `${s.label} ${s.value}`)
+                      .map((s) =>`${s.label} ${s.value}`)
                       .join(', ')}`}
                   />
                 )}
               </ContextPanel>
 
               {/*
-                §Dashboard-cleanup (2026-09-22) — the rail "Activity" panel was
-                REMOVED: it rendered the same `recentMessages` data as the
+                §Dashboard-cleanup (2026-09-22) — the rail"Activity" panel was
+                REMOVED: it rendered the same`recentMessages`data as the
                 "Recent communications" section below it, on the same screen, and
                 the Messages destination owns the full list. One summary remains.
               */}
@@ -1026,7 +1026,7 @@ export function AdminDashboard({
           }
         >
           {/*
-            §Dashboard-cleanup (2026-09-22) — "Portfolio at a glance" is now the
+            §Dashboard-cleanup (2026-09-22) —"Portfolio at a glance" is now the
             FIRST section of the Overview: the business position before any
             activity detail. It already contains the derived KPI band (portfolio,
             orders, compliance, contracts, support, billing AND the business
@@ -1086,7 +1086,7 @@ export function AdminDashboard({
               </Button>
             }
           >
-            <div className="overflow-hidden rounded-ds-lg border border-hairline bg-surface">
+            <div className="overflow-hidden border border-hairline bg-surface">
               <table className="w-full text-left">
                 <caption className="sr-only">
                   Recorded revenue by canonical stream, with each stream's source
@@ -1130,7 +1130,7 @@ export function AdminDashboard({
                   </tr>
                   <tr className="border-t border-hairline text-xs">
                     <td className="px-3 py-2 text-muted">
-                      Gross profit {costs.contribution.provisional ? '(provisional)' : ''}
+                      Gross profit {costs.contribution.provisional ? '(provisional)' :''}
                     </td>
                     <td className="px-3 py-2 text-right font-mono font-semibold text-strong">
                       £{costs.contribution.grossGbp.toLocaleString('en-GB')}
@@ -1145,7 +1145,7 @@ export function AdminDashboard({
           </WorkspaceSection>
 
           {/*
-            §Dashboard-cleanup (2026-09-22) — "Needs your attention" and
+            §Dashboard-cleanup (2026-09-22) —"Needs your attention" and
             "Next actions" were REMOVED here. Both duplicated surfaces that own
             this purpose authoritatively:
               · Work Management / Operations Calendar (the canonical work layer),
@@ -1171,9 +1171,9 @@ export function AdminDashboard({
                   <MercentaLineChart
                     series={orderValueSeries}
                     height={180}
-                    yFormat={(v) => (v >= 1000 ? `${Math.round(v / 1000)}k` : String(v))}
+                    yFormat={(v) => (v >= 1000 ?`${Math.round(v / 1000)}k`: String(v))}
                     ariaLabel={`Purchase order value by month: ${orderValueSeries[0].points
-                      .map((p) => `${p.label} £${p.value}`)
+                      .map((p) =>`${p.label} £${p.value}`)
                       .join(', ')}`}
                   />
                 </div>
@@ -1196,9 +1196,9 @@ export function AdminDashboard({
                     bars={valueByBrand}
                     height={180}
                     paletteIndex={0}
-                    valueFormat={(v) => (v >= 1000 ? `£${Math.round(v / 1000)}k` : `£${v}`)}
+                    valueFormat={(v) => (v >= 1000 ?`£${Math.round(v / 1000)}k`:`£${v}`)}
                     ariaLabel={`Purchase order value by brand: ${valueByBrand
-                      .map((b) => `${b.label} £${b.value}`)
+                      .map((b) =>`${b.label} £${b.value}`)
                       .join(', ')}`}
                   />
                 </div>
@@ -1230,7 +1230,7 @@ export function AdminDashboard({
               />
             ) : (
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                <div className="rounded-ds-lg border border-hairline bg-surface px-3 py-3">
+                <div className="border border-hairline bg-surface px-3 py-3">
                   <h3 className="text-ds-label font-semibold uppercase tracking-[0.14em] text-muted">
                     By status
                   </h3>
@@ -1241,12 +1241,12 @@ export function AdminDashboard({
                       centerLabel="consignments"
                       legend
                       ariaLabel={`Shipments by status: ${shipmentStatusSegments
-                        .map((s) => `${s.label} ${s.value}`)
+                        .map((s) =>`${s.label} ${s.value}`)
                         .join(', ')}`}
                     />
                   </div>
                 </div>
-                <div className="rounded-ds-lg border border-hairline bg-surface px-3 py-3">
+                <div className="border border-hairline bg-surface px-3 py-3">
                   <h3 className="text-ds-label font-semibold uppercase tracking-[0.14em] text-muted">
                     By carrier
                   </h3>
@@ -1322,9 +1322,9 @@ export function AdminDashboard({
                 label: m.requiresHuman ? 'HUMAN REPLY' : m.channel.toUpperCase(),
               },
               title: m.subject ?? m.body,
-              meta: `${brandName.get(m.brandId) ?? m.brandId} · ${m.direction} · ${m.createdAt
+              meta:`${brandName.get(m.brandId) ?? m.brandId} · ${m.direction} · ${m.createdAt
                 .slice(0, 16)
-                .replace('T', ' ')}`,
+                .replace('T','')}`,
               domain: 'communications',
               actionLabel: 'Open',
               onOpen: go('messages'),

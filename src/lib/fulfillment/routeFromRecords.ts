@@ -20,8 +20,8 @@
  * export lead time, transit estimate, customs buffer, safety buffer, variability,
  * and the purchase-order frequency.
  */
-import { resolveShippingLane } from '@/lib/shipping/carrierRouting';
-import type { FreightMode, RouteVariability, SupplyRouteInput } from './supplyRoute';
+import { resolveShippingLane } from'@/lib/shipping/carrierRouting';
+import type { FreightMode, RouteVariability, SupplyRouteInput } from'./supplyRoute';
 
 export interface SupplyRouteRecordInput {
   /** The consignment's recorded origin, when one is held. */
@@ -39,15 +39,15 @@ export const ROUTE_DERIVATION_BASIS =
 
 /** The freight mode implied by the consignment's canonical status. */
 export function freightModeForShipmentStatus(status: string): FreightMode {
-  if (status === 'sea_transit') return 'sea';
-  if (status === 'air_transit') return 'air';
-  return 'unknown';
+  if (status ==='sea_transit') return'sea';
+  if (status ==='air_transit') return'air';
+  return'unknown';
 }
 
 /** Build the DECLARED route input from records — a missing field stays unknown. */
 export function deriveSupplyRouteInput(input: SupplyRouteRecordInput): SupplyRouteInput {
   const lane = resolveShippingLane({ brandNation: input.brandNation });
-  const variability: RouteVariability = 'unknown';
+  const variability: RouteVariability ='unknown';
   return {
     origin: input.origin,
     shipFrom: null,
@@ -55,7 +55,7 @@ export function deriveSupplyRouteInput(input: SupplyRouteRecordInput): SupplyRou
     exportLeadTimeDays: null,
     freightMode: freightModeForShipmentStatus(input.shipmentStatus),
     transitEstimateDays: null,
-    customsRequired: lane === 'international',
+    customsRequired: lane ==='international',
     customsBufferDays: null,
     ukFinalMile: true,
     appointmentRequired: input.appointmentRequired,

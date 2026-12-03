@@ -27,31 +27,31 @@
  *   Amazon relationship — the wording gate (`npm run validate:wording`) covers
  *   this surface like every other.
  */
-import type { PaletteDomain } from '@/config/themes';
-import type { BrandProspect, OutreachStatus } from '@/types';
-import { ensureProspectStore, getProspects } from '@/data/prospectStore';
+import type { PaletteDomain } from'@/config/themes';
+import type { BrandProspect, OutreachStatus } from'@/types';
+import { ensureProspectStore, getProspects } from'@/data/prospectStore';
 import {
   getCurrentOutreach,
   getOnboardingForProspect,
   getOpportunityForProspect,
   getOutreachForProspect,
   getResponsesForProspect,
-} from '@/data/acquisitionStore';
-import { normalizeBrandKey } from '@/lib/intelligence/prospectPipeline';
-import { OUTREACH_FOLLOW_UP_DAYS, addDays, daysBetween, demoToday } from '@/lib/work/workStore';
+} from'@/data/acquisitionStore';
+import { normalizeBrandKey } from'@/lib/intelligence/prospectPipeline';
+import { OUTREACH_FOLLOW_UP_DAYS, addDays, daysBetween, demoToday } from'@/lib/work/workStore';
 
 export type AcquisitionStageId =
-  | 'prospect'
-  | 'research'
-  | 'qualification'
-  | 'opportunity'
-  | 'outreach'
-  | 'follow_up'
-  | 'response'
-  | 'meeting'
-  | 'due_diligence'
-  | 'onboarding'
-  | 'active_brand';
+  |'prospect'
+  |'research'
+  |'qualification'
+  |'opportunity'
+  |'outreach'
+  |'follow_up'
+  |'response'
+  |'meeting'
+  |'due_diligence'
+  |'onboarding'
+  |'active_brand';
 
 export interface AcquisitionStageDefinition {
   id: AcquisitionStageId;
@@ -65,24 +65,24 @@ export interface AcquisitionStageDefinition {
 }
 
 export const ACQUISITION_STAGES: readonly AcquisitionStageDefinition[] = [
-  { id: 'prospect', label: 'Prospect', description: 'Identified, not yet researched.', order: 1, destination: 'crm', domain: 'intelligence' },
-  { id: 'research', label: 'Research', description: 'Canonical evidence being gathered.', order: 2, destination: 'brand_intelligence', domain: 'intelligence' },
-  { id: 'qualification', label: 'Qualification', description: 'Scored against the ICP; a decision is owed.', order: 3, destination: 'brand_intelligence', domain: 'intelligence' },
-  { id: 'opportunity', label: 'Opportunity', description: 'An opportunity record exists.', order: 4, destination: 'crm', domain: 'orders' },
-  { id: 'outreach', label: 'Outreach', description: 'A recommendation exists (draft → approval → send).', order: 5, destination: 'crm', domain: 'communications' },
-  { id: 'follow_up', label: 'Follow-up', description: 'Contacted with no reply inside the declared cadence.', order: 6, destination: 'crm', domain: 'communications' },
-  { id: 'response', label: 'Response', description: 'The brand replied.', order: 7, destination: 'crm', domain: 'communications' },
-  { id: 'meeting', label: 'Meeting / engagement', description: 'A meeting, negotiation or pilot is in progress.', order: 8, destination: 'crm', domain: 'communications' },
-  { id: 'due_diligence', label: 'Due diligence', description: 'Qualified — terms and readiness being checked.', order: 9, destination: 'onboarding_pipeline', domain: 'compliance' },
-  { id: 'onboarding', label: 'Onboarding', description: 'A canonical onboarding is in progress.', order: 10, destination: 'onboarding_pipeline', domain: 'compliance' },
-  { id: 'active_brand', label: 'Active brand', description: 'Onboarding completed — now a tenant.', order: 11, destination: 'crm', domain: 'orders' },
+  { id:'prospect', label:'Prospect', description:'Identified, not yet researched.', order: 1, destination:'crm', domain:'intelligence' },
+  { id:'research', label:'Research', description:'Canonical evidence being gathered.', order: 2, destination:'brand_intelligence', domain:'intelligence' },
+  { id:'qualification', label:'Qualification', description:'Scored against the ICP; a decision is owed.', order: 3, destination:'brand_intelligence', domain:'intelligence' },
+  { id:'opportunity', label:'Opportunity', description:'An opportunity record exists.', order: 4, destination:'crm', domain:'orders' },
+  { id:'outreach', label:'Outreach', description:'A recommendation exists (draft → approval → send).', order: 5, destination:'crm', domain:'communications' },
+  { id:'follow_up', label:'Follow-up', description:'Contacted with no reply inside the declared cadence.', order: 6, destination:'crm', domain:'communications' },
+  { id:'response', label:'Response', description:'The brand replied.', order: 7, destination:'crm', domain:'communications' },
+  { id:'meeting', label:'Meeting / engagement', description:'A meeting, negotiation or pilot is in progress.', order: 8, destination:'crm', domain:'communications' },
+  { id:'due_diligence', label:'Due diligence', description:'Qualified — terms and readiness being checked.', order: 9, destination:'onboarding_pipeline', domain:'compliance' },
+  { id:'onboarding', label:'Onboarding', description:'A canonical onboarding is in progress.', order: 10, destination:'onboarding_pipeline', domain:'compliance' },
+  { id:'active_brand', label:'Active brand', description:'Onboarding completed — now a tenant.', order: 11, destination:'crm', domain:'orders' },
 ] as const;
 
 export const ACQUISITION_STAGE_BY_ID: Record<AcquisitionStageId, AcquisitionStageDefinition> = Object.fromEntries(
   ACQUISITION_STAGES.map((s) => [s.id, s])
 ) as Record<AcquisitionStageId, AcquisitionStageDefinition>;
 
-export type FollowUpState = 'none' | 'scheduled' | 'due' | 'overdue';
+export type FollowUpState ='none' |'scheduled' |'due' |'overdue';
 
 export interface AcquisitionRecord {
   /** Canonical BI prospect id — identity survives BI → ICP → CRM → tenant. */
@@ -137,7 +137,7 @@ const ACTIVE_OUTREACH_STATUSES: OutreachStatus[] = [
   'pilot',
 ];
 
-const ENGAGED_OUTREACH_STATUSES: OutreachStatus[] = ['meeting_scheduled', 'negotiating', 'pilot'];
+const ENGAGED_OUTREACH_STATUSES: OutreachStatus[] = ['meeting_scheduled','negotiating','pilot'];
 
 /**
  * Derive the acquisition stage for one prospect from canonical records only.
@@ -146,29 +146,29 @@ const ENGAGED_OUTREACH_STATUSES: OutreachStatus[] = ['meeting_scheduled', 'negot
  */
 export function acquisitionStageOf(prospect: BrandProspect): AcquisitionStageId {
   const onboarding = getOnboardingForProspect(prospect.id);
-  if (onboarding && (onboarding.status === 'completed' || onboarding.completedAt)) return 'active_brand';
-  if (onboarding) return 'onboarding';
+  if (onboarding && (onboarding.status ==='completed' || onboarding.completedAt)) return'active_brand';
+  if (onboarding) return'onboarding';
 
   const opportunity = getOpportunityForProspect(prospect.id);
-  if (opportunity && (opportunity.stage === 'qualified' || opportunity.stage === 'won')) return 'due_diligence';
+  if (opportunity && (opportunity.stage ==='qualified' || opportunity.stage ==='won')) return'due_diligence';
 
-  if (ENGAGED_OUTREACH_STATUSES.includes(prospect.outreachStatus)) return 'meeting';
+  if (ENGAGED_OUTREACH_STATUSES.includes(prospect.outreachStatus)) return'meeting';
 
-  if (getResponsesForProspect(prospect.id).length > 0) return 'response';
+  if (getResponsesForProspect(prospect.id).length > 0) return'response';
 
   const outreach = getOutreachForProspect(prospect.id);
-  const sent = outreach.some((o) => o.status === 'sent' || o.status === 'opened' || o.status === 'replied');
-  if (sent) return 'follow_up';
+  const sent = outreach.some((o) => o.status ==='sent' || o.status ==='opened' || o.status ==='replied');
+  if (sent) return'follow_up';
 
-  if (outreach.length > 0) return 'outreach';
+  if (outreach.length > 0) return'outreach';
 
-  if (opportunity) return 'opportunity';
+  if (opportunity) return'opportunity';
 
-  if (prospect.score.tier !== 'unscored' || prospect.disqualified) return 'qualification';
+  if (prospect.score.tier !=='unscored' || prospect.disqualified) return'qualification';
 
-  if (prospect.outreachStatus === 'researching' || prospect.lastResearched) return 'research';
+  if (prospect.outreachStatus ==='researching' || prospect.lastResearched) return'research';
 
-  return 'prospect';
+  return'prospect';
 }
 
 /** The next legitimate stage — null at the end of the lifecycle. */
@@ -180,41 +180,41 @@ export function nextAcquisitionStage(stage: AcquisitionStageId): AcquisitionStag
 
 function nextActionFor(prospect: BrandProspect, stage: AcquisitionStageId): { label: string; detail: string } {
   switch (stage) {
-    case 'prospect':
-      return { label: 'Research the brand', detail: 'Gather canonical evidence (products, channel presence, restrictions) before scoring.' };
-    case 'research':
-      return { label: 'Complete research', detail: 'Finish the evidence set so the ICP score can be computed.' };
-    case 'qualification':
+    case'prospect':
+      return { label:'Research the brand', detail:'Gather canonical evidence (products, channel presence, restrictions) before scoring.' };
+    case'research':
+      return { label:'Complete research', detail:'Finish the evidence set so the ICP score can be computed.' };
+    case'qualification':
       return prospect.disqualified
-        ? { label: 'Review disqualification', detail: prospect.disqualificationReason ?? 'Disqualified — requalify only with new evidence.' }
-        : { label: 'Decide qualification', detail: 'Accept the ICP score or disqualify with a reason.' };
-    case 'opportunity':
-      return { label: 'Prepare outreach', detail: 'Prepare a recommendation for founder review — nothing is sent without approval.' };
-    case 'outreach':
-      return { label: 'Approve or modify the outreach', detail: 'A recommendation exists and is awaiting a human decision.' };
-    case 'follow_up':
-      return { label: `Follow up ${prospect.brand}`, detail: `No reply yet — the declared cadence is ${OUTREACH_FOLLOW_UP_DAYS} days.` };
-    case 'response':
-      return { label: 'Review the response', detail: 'A reply was received — route it and set the next step.' };
-    case 'meeting':
-      return { label: 'Progress the engagement', detail: 'Meeting, negotiation or pilot in progress — record the outcome.' };
-    case 'due_diligence':
-      return { label: 'Start onboarding', detail: 'Qualified — begin the canonical onboarding (eligibility is gated).' };
-    case 'onboarding':
-      return { label: 'Complete the onboarding steps', detail: 'Each incomplete step is already derived as work with an SLA deadline.' };
-    case 'active_brand':
-      return { label: 'Open the brand workspace', detail: 'Onboarding completed — this prospect is now a tenant.' };
+        ? { label:'Review disqualification', detail: prospect.disqualificationReason ??'Disqualified — requalify only with new evidence.' }
+        : { label:'Decide qualification', detail:'Accept the ICP score or disqualify with a reason.' };
+    case'opportunity':
+      return { label:'Prepare outreach', detail:'Prepare a recommendation for founder review — nothing is sent without approval.' };
+    case'outreach':
+      return { label:'Approve or modify the outreach', detail:'A recommendation exists and is awaiting a human decision.' };
+    case'follow_up':
+      return { label:`Follow up ${prospect.brand}`, detail:`No reply yet — the declared cadence is ${OUTREACH_FOLLOW_UP_DAYS} days.`};
+    case'response':
+      return { label:'Review the response', detail:'A reply was received — route it and set the next step.' };
+    case'meeting':
+      return { label:'Progress the engagement', detail:'Meeting, negotiation or pilot in progress — record the outcome.' };
+    case'due_diligence':
+      return { label:'Start onboarding', detail:'Qualified — begin the canonical onboarding (eligibility is gated).' };
+    case'onboarding':
+      return { label:'Complete the onboarding steps', detail:'Each incomplete step is already derived as work with an SLA deadline.' };
+    case'active_brand':
+      return { label:'Open the brand workspace', detail:'Onboarding completed — this prospect is now a tenant.' };
   }
 }
 
 function followUpStateFor(prospect: BrandProspect, stage: AcquisitionStageId): FollowUpState {
-  if (!ACTIVE_OUTREACH_STATUSES.includes(prospect.outreachStatus)) return 'none';
-  if (stage !== 'follow_up') return 'scheduled';
+  if (!ACTIVE_OUTREACH_STATUSES.includes(prospect.outreachStatus)) return'none';
+  if (stage !=='follow_up') return'scheduled';
   const due = addDays(prospect.lastResearched, OUTREACH_FOLLOW_UP_DAYS);
   const left = daysBetween(demoToday(), due);
-  if (left < 0) return 'overdue';
-  if (left === 0) return 'due';
-  return 'scheduled';
+  if (left < 0) return'overdue';
+  if (left === 0) return'due';
+  return'scheduled';
 }
 
 /* ── The canonical record set ──────────────────────────────────────────────── */
@@ -245,7 +245,7 @@ function toRecord(prospect: BrandProspect): AcquisitionRecord {
     tier: prospect.score.tier,
     disqualified: prospect.disqualified,
     disqualificationReason: prospect.disqualificationReason,
-    owner: prospect.owner ? `staff:${prospect.owner}` : 'staff:mercenta-ops',
+    owner: prospect.owner ?`staff:${prospect.owner}`:'staff:mercenta-ops',
     source: prospect.source,
     lastResearched: prospect.lastResearched,
     followUpDue,
@@ -260,7 +260,7 @@ function toRecord(prospect: BrandProspect): AcquisitionRecord {
     onboardingStatus: onboarding?.status ?? null,
     // A prospect becomes a brand ONLY when the canonical onboarding completed.
     brandId:
-      onboarding && (onboarding.status === 'completed' || onboarding.completedAt) ? onboarding.brandId : null,
+      onboarding && (onboarding.status ==='completed' || onboarding.completedAt) ? onboarding.brandId : null,
     nextAction: nextActionFor(prospect, stage),
   };
 }
@@ -317,16 +317,16 @@ export function acquisitionPipeline(): AcquisitionPipelineModel {
       share: total > 0 ? counts[s.id] / total : 0,
       domain: s.domain,
       destination: s.destination,
-      attention: s.id === 'qualification' || s.id === 'follow_up' || s.id === 'due_diligence',
+      attention: s.id ==='qualification' || s.id ==='follow_up' || s.id ==='due_diligence',
     })),
     total,
-    active: records.filter((r) => r.stage !== 'active_brand' && !r.disqualified).length,
+    active: records.filter((r) => r.stage !=='active_brand' && !r.disqualified).length,
     disqualified: records.filter((r) => r.disqualified).length,
     activatedBrands: records.filter((r) => r.brandId !== null).length,
-    awaitingApproval: records.filter((r) => r.outreachApproval === 'pending_approval').length,
-    followUpsDue: records.filter((r) => r.followUpState === 'due').length,
-    followUpsOverdue: records.filter((r) => r.followUpState === 'overdue').length,
-    unassigned: records.filter((r) => r.owner === 'staff:mercenta-ops').length,
+    awaitingApproval: records.filter((r) => r.outreachApproval ==='pending_approval').length,
+    followUpsDue: records.filter((r) => r.followUpState ==='due').length,
+    followUpsOverdue: records.filter((r) => r.followUpState ==='overdue').length,
+    unassigned: records.filter((r) => r.owner ==='staff:mercenta-ops').length,
     duplicates: findDuplicateProspects(),
   };
 }
@@ -335,11 +335,11 @@ export function acquisitionPipeline(): AcquisitionPipelineModel {
 export function acquisitionAttention(): AcquisitionRecord[] {
   return acquisitionRecords().filter(
     (r) =>
-      r.followUpState === 'due' ||
-      r.followUpState === 'overdue' ||
-      r.stage === 'qualification' ||
-      r.stage === 'due_diligence' ||
-      r.outreachApproval === 'pending_approval'
+      r.followUpState ==='due' ||
+      r.followUpState ==='overdue' ||
+      r.stage ==='qualification' ||
+      r.stage ==='due_diligence' ||
+      r.outreachApproval ==='pending_approval'
   );
 }
 
@@ -391,11 +391,11 @@ export function prospectConversionState(prospectId: string): ProspectConversionS
       brandId: null,
       onboardingId: null,
       onboardingStatus: null,
-      blockingReason: 'No canonical prospect exists for that id.',
+      blockingReason:'No canonical prospect exists for that id.',
     };
   }
   const onboarding = getOnboardingForProspect(prospectId);
-  const completed = Boolean(onboarding && (onboarding.status === 'completed' || onboarding.completedAt));
+  const completed = Boolean(onboarding && (onboarding.status ==='completed' || onboarding.completedAt));
   return {
     prospectId,
     isBrand: completed,
@@ -405,8 +405,8 @@ export function prospectConversionState(prospectId: string): ProspectConversionS
     blockingReason: completed
       ? null
       : onboarding
-        ? `Onboarding ${onboarding.status} — the prospect is not a tenant until every step completes.`
-        : 'No onboarding record exists — a prospect is never silently converted into a brand.',
+        ?`Onboarding ${onboarding.status} — the prospect is not a tenant until every step completes.`
+        :'No onboarding record exists — a prospect is never silently converted into a brand.',
   };
 }
 

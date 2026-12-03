@@ -38,6 +38,9 @@ export interface IntegrationCategoryGroup {
 }
 
 export interface AdminIntegrationsViewProps {
+  activeTab: 'providers' | 'spapi_dpp';
+  onTabChange: (tab: 'providers' | 'spapi_dpp') => void;
+  spapiGovernanceNode: React.ReactNode;
   totalProviders: number;
   shownCount: number;
   filter: IntegrationsFilter;
@@ -102,6 +105,9 @@ function connectionLabel(state: IntegrationState): string {
 }
 
 export function AdminIntegrationsView({
+  activeTab,
+  onTabChange,
+  spapiGovernanceNode,
   totalProviders,
   shownCount,
   filter,
@@ -152,27 +158,59 @@ export function AdminIntegrationsView({
         }
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => onQueryChange(e.target.value)}
-              placeholder="Search name, capability, category…"
-              aria-label="Search integrations"
-              className="w-60 px-2.5 py-1.5 rounded border border-zinc-300 bg-white text-[12px] text-zinc-950"
-            />
-            {(filter !== 'all' || query.trim() !== '') && (
+            <div className="inline-flex border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950">
               <button
                 type="button"
-                onClick={onResetFilters}
-                className="px-2.5 py-1.5 rounded border border-zinc-300 bg-white text-[12px] font-medium text-zinc-800 hover:bg-zinc-50"
+                onClick={() => onTabChange('providers')}
+                className={`px-3 py-1.5 text-xs font-medium ${
+                  activeTab === 'providers'
+                    ? 'bg-black text-white dark:bg-white dark:text-black'
+                    : 'text-zinc-600 dark:text-zinc-400 hover:text-black dark:hover:text-white'
+                }`}
               >
-                Clear filters
+                Providers ({totalProviders})
               </button>
+              <button
+                type="button"
+                onClick={() => onTabChange('spapi_dpp')}
+                className={`px-3 py-1.5 text-xs font-medium border-l border-zinc-300 dark:border-zinc-700 ${
+                  activeTab === 'spapi_dpp'
+                    ? 'bg-black text-white dark:bg-white dark:text-black'
+                    : 'text-zinc-600 dark:text-zinc-400 hover:text-black dark:hover:text-white'
+                }`}
+              >
+                SP-API Security & DPP
+              </button>
+            </div>
+            {activeTab === 'providers' && (
+              <>
+                <input
+                  type="text"
+                  value={query}
+                  onChange={(e) => onQueryChange(e.target.value)}
+                  placeholder="Search name, capability, category…"
+                  aria-label="Search integrations"
+                  className="w-60 px-2.5 py-1.5 border border-zinc-300 bg-white text-[12px] text-zinc-950"
+                />
+                {(filter !== 'all' || query.trim() !== '') && (
+                  <button
+                    type="button"
+                    onClick={onResetFilters}
+                    className="px-2.5 py-1.5 border border-zinc-300 bg-white text-[12px] font-medium text-zinc-800 hover:bg-zinc-50"
+                  >
+                    Clear filters
+                  </button>
+                )}
+              </>
             )}
           </div>
         }
       />
 
+      {activeTab === 'spapi_dpp' ? (
+        spapiGovernanceNode
+      ) : (
+        <>
       <NoticeBanner
         tone="info"
         title="Vault-backed secrets & simulation-safe boundary"
@@ -223,7 +261,7 @@ export function AdminIntegrationsView({
                       key={item.id}
                       data-mode={item.mode}
                       data-connection={item.state.status}
-                      className="border border-zinc-200 rounded-md p-4 bg-white flex flex-col justify-between gap-3"
+                      className="border border-zinc-200 p-4 bg-white flex flex-col justify-between gap-3"
                     >
                       <div className="space-y-2.5">
                         <div className="flex items-start justify-between gap-2">
@@ -247,7 +285,7 @@ export function AdminIntegrationsView({
                         </p>
 
                         {item.serverSecretPresent && item.mode !== 'live' && !connected && (
-                          <div className="border border-zinc-200 bg-zinc-50 rounded p-2 text-[11px] text-zinc-700">
+                          <div className="border border-zinc-200 bg-zinc-50 p-2 text-[11px] text-zinc-700">
                             <strong>Server-side key hint:</strong>{' '}
                             {item.serverSecretName ?? 'Vault secret'} is present on the server;
                             run the connect flow to verify.
@@ -255,19 +293,19 @@ export function AdminIntegrationsView({
                         )}
 
                         {item.mode === 'simulation' && item.simMockLabel && (
-                          <div className="border border-amber-200 bg-amber-50/70 rounded p-2 text-[11px] text-amber-950">
+                          <div className="border border-amber-200 bg-amber-50/70 p-2 text-[11px] text-amber-950">
                             <strong>Simulation adapter:</strong> {item.simMockLabel}
                           </div>
                         )}
 
                         {item.state.error && (
-                          <div className="border border-red-200 bg-red-50/70 rounded p-2 text-[11px] text-red-900">
+                          <div className="border border-red-200 bg-red-50/70 p-2 text-[11px] text-red-900">
                             {item.state.error}
                           </div>
                         )}
 
                         {health && (
-                          <div className="border border-zinc-200 bg-zinc-50/60 rounded p-2.5 text-[11px] font-mono space-y-1">
+                          <div className="border border-zinc-200 bg-zinc-50/60 p-2.5 text-[11px] font-mono space-y-1">
                             <div className="flex justify-between">
                               <span className="text-zinc-500">Auth</span>
                               <span className={health.authValid ? 'text-emerald-800' : 'text-red-800'}>
@@ -303,7 +341,7 @@ export function AdminIntegrationsView({
                                 setHealthBusyId(null);
                               }
                             }}
-                            className="px-2.5 py-1 rounded border border-zinc-300 bg-white text-[11px] font-medium text-zinc-800 hover:bg-zinc-50"
+                            className="px-2.5 py-1 border border-zinc-300 bg-white text-[11px] font-medium text-zinc-800 hover:bg-zinc-50"
                           >
                             {healthBusyId === item.id
                               ? 'Checking…'
@@ -316,7 +354,7 @@ export function AdminIntegrationsView({
                             <button
                               type="button"
                               onClick={() => onEnableSimulation(item.id)}
-                              className="px-2.5 py-1 rounded border border-zinc-300 bg-white text-[11px] font-medium text-zinc-800 hover:bg-zinc-50"
+                              className="px-2.5 py-1 border border-zinc-300 bg-white text-[11px] font-medium text-zinc-800 hover:bg-zinc-50"
                             >
                               Enable simulation
                             </button>
@@ -326,7 +364,7 @@ export function AdminIntegrationsView({
                             <button
                               type="button"
                               onClick={() => onDisableIntegration(item.id)}
-                              className="px-2.5 py-1 rounded border border-zinc-300 bg-white text-[11px] font-medium text-zinc-700 hover:bg-zinc-50"
+                              className="px-2.5 py-1 border border-zinc-300 bg-white text-[11px] font-medium text-zinc-700 hover:bg-zinc-50"
                             >
                               Disable
                             </button>
@@ -339,14 +377,14 @@ export function AdminIntegrationsView({
                               <button
                                 type="button"
                                 onClick={() => handleOpenWizard(item)}
-                                className="px-2.5 py-1 rounded border border-zinc-300 bg-white text-[11px] font-medium text-zinc-900 hover:bg-zinc-50"
+                                className="px-2.5 py-1 border border-zinc-300 bg-white text-[11px] font-medium text-zinc-900 hover:bg-zinc-50"
                               >
                                 Reconnect
                               </button>
                               <button
                                 type="button"
                                 onClick={() => onDisconnect(item.id)}
-                                className="px-2.5 py-1 rounded border border-red-200 bg-red-50 text-[11px] font-medium text-red-900 hover:bg-red-100"
+                                className="px-2.5 py-1 border border-red-200 bg-red-50 text-[11px] font-medium text-red-900 hover:bg-red-100"
                               >
                                 Disconnect
                               </button>
@@ -355,7 +393,7 @@ export function AdminIntegrationsView({
                             <button
                               type="button"
                               onClick={() => handleOpenWizard(item)}
-                              className="px-3 py-1 rounded bg-[#C2410C] text-white text-[11px] font-medium hover:bg-[#9A3412]"
+                              className="px-3 py-1 bg-[#FF6A00] text-white text-[11px] font-medium hover:bg-[#E55F00]"
                             >
                               {item.state.status === 'needs_attention' ? 'Retry Connect' : 'Connect'}
                             </button>
@@ -388,7 +426,7 @@ export function AdminIntegrationsView({
                   onSimulateConnect(wizardItem.id, wizardProvider || undefined);
                   onOpenWizard(null);
                 }}
-                className="px-3 py-1.5 rounded border border-zinc-300 bg-white text-[12px] font-medium text-zinc-800 hover:bg-zinc-50"
+                className="px-3 py-1.5 border border-zinc-300 bg-white text-[12px] font-medium text-zinc-800 hover:bg-zinc-50"
               >
                 Simulate Connect (mock)
               </button>
@@ -396,7 +434,7 @@ export function AdminIntegrationsView({
                 <button
                   type="button"
                   onClick={() => onOpenWizard(null)}
-                  className="px-3 py-1.5 rounded border border-zinc-300 bg-white text-[12px] text-zinc-700"
+                  className="px-3 py-1.5 border border-zinc-300 bg-white text-[12px] text-zinc-700"
                 >
                   Cancel
                 </button>
@@ -417,7 +455,7 @@ export function AdminIntegrationsView({
                       if (!res.ok) setWizardError(res.error ?? 'Exchange failed.');
                       else onOpenWizard(null);
                     }}
-                    className="px-3.5 py-1.5 rounded bg-[#C2410C] text-white text-[12px] font-medium hover:bg-[#9A3412] disabled:opacity-40"
+                    className="px-3.5 py-1.5 bg-[#FF6A00] text-white text-[12px] font-medium hover:bg-[#E55F00] disabled:opacity-40"
                   >
                     {wizardBusy ? 'Exchanging…' : 'Complete OAuth Exchange'}
                   </button>
@@ -437,7 +475,7 @@ export function AdminIntegrationsView({
                       if (!res.ok) setWizardError(res.error ?? 'Connection failed.');
                       else onOpenWizard(null);
                     }}
-                    className="px-3.5 py-1.5 rounded bg-[#C2410C] text-white text-[12px] font-medium hover:bg-[#9A3412] disabled:opacity-40"
+                    className="px-3.5 py-1.5 bg-[#FF6A00] text-white text-[12px] font-medium hover:bg-[#E55F00] disabled:opacity-40"
                   >
                     {wizardBusy ? 'Testing…' : 'Test Connection & Save'}
                   </button>
@@ -458,7 +496,7 @@ export function AdminIntegrationsView({
                       key={opt.id}
                       type="button"
                       onClick={() => setWizardProvider(opt.id)}
-                      className={`w-full text-left px-3 py-2 rounded border text-[13px] ${
+                      className={`w-full text-left px-3 py-2 border text-[13px] ${
                         wizardProvider === opt.id
                           ? 'border-zinc-950 bg-zinc-50 font-medium text-zinc-950'
                           : 'border-zinc-200 text-zinc-700 hover:bg-zinc-50'
@@ -482,19 +520,19 @@ export function AdminIntegrationsView({
                     value={oauthClientId}
                     onChange={(e) => setOauthClientId(e.target.value)}
                     placeholder="Public application/client ID"
-                    className="w-full px-2.5 py-1.5 rounded border border-zinc-300 bg-white text-[12px]"
+                    className="w-full px-2.5 py-1.5 border border-zinc-300 bg-white text-[12px]"
                   />
                 </label>
                 {wizardItem.def.oauth && oauthClientId.trim() && (
                   <a
                     href={`${wizardItem.def.oauth.authorizeUrlBase}${
-                      wizardItem.def.oauth.authorizeUrlBase.includes('?') ? '&' : '?'
+                      wizardItem.def.oauth.authorizeUrlBase.includes('? ') ? '&' : '? '
                     }${wizardItem.def.oauth.clientIdParam}=${encodeURIComponent(
                       oauthClientId.trim()
                     )}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-block text-[12px] font-medium text-[#C2410C] hover:underline"
+                    className="inline-block text-[12px] font-medium text-[#FF6A00] hover:underline"
                   >
                     Open provider consent screen in new tab
                   </a>
@@ -508,7 +546,7 @@ export function AdminIntegrationsView({
                     value={oauthCode}
                     onChange={(e) => setOauthCode(e.target.value)}
                     placeholder="Paste authorization code from callback"
-                    className="w-full px-2.5 py-1.5 rounded border border-zinc-300 bg-white text-[12px] font-mono"
+                    className="w-full px-2.5 py-1.5 border border-zinc-300 bg-white text-[12px] font-mono"
                   />
                 </label>
               </div>
@@ -524,7 +562,7 @@ export function AdminIntegrationsView({
                       onChange={(e) =>
                         setWizardFields((prev) => ({ ...prev, [f.key]: e.target.value }))
                       }
-                      className="w-full px-2.5 py-1.5 rounded border border-zinc-300 bg-white text-[12px]"
+                      className="w-full px-2.5 py-1.5 border border-zinc-300 bg-white text-[12px]"
                     />
                   </label>
                 ))}
@@ -535,6 +573,8 @@ export function AdminIntegrationsView({
           </div>
         )}
       </SlideOverDrawer>
+      </>
+      )}
     </div>
   );
 }

@@ -28,17 +28,17 @@ import {
   FINANCIER_STAGE_ORDER,
   ONE_FINANCIER_LIFECYCLE_OWNER,
   type FinancierStageId,
-} from '@/config/financierLifecycle';
+} from'@/config/financierLifecycle';
 
 export type FinancierTransitionRefusal =
-  | 'FINANCIER_STAGE_UNKNOWN'
-  | 'FINANCIER_TRANSITION_ILLEGAL'
-  | 'FINANCIER_ACTIVE_REQUIRES_PILOT';
+  |'FINANCIER_STAGE_UNKNOWN'
+  |'FINANCIER_TRANSITION_ILLEGAL'
+  |'FINANCIER_ACTIVE_REQUIRES_PILOT';
 
 const ALL_STAGES: readonly string[] = [...FINANCIER_STAGE_ORDER, ...FINANCIER_OFFRAMP_STAGES];
 
 export function isFinancierStage(value: string | null | undefined): value is FinancierStageId {
-  return typeof value === 'string' && ALL_STAGES.includes(value);
+  return typeof value ==='string' && ALL_STAGES.includes(value);
 }
 
 /** The legal next stages from `from`; [] for an unknown stage (fail closed). */
@@ -71,17 +71,17 @@ export function transitionFinancier(
       from: null,
       to: null,
       allowed: false,
-      refusal: 'FINANCIER_STAGE_UNKNOWN',
-      reason: 'That is not a declared lifecycle stage, so the move is refused rather than guessed.',
+      refusal:'FINANCIER_STAGE_UNKNOWN',
+      reason:'That is not a declared lifecycle stage, so the move is refused rather than guessed.',
     };
   }
-  if (to === 'active_partner' && from !== 'pilot') {
+  if (to ==='active_partner' && from !=='pilot') {
     return {
       candidateId,
       from,
       to,
       allowed: false,
-      refusal: 'FINANCIER_ACTIVE_REQUIRES_PILOT',
+      refusal:'FINANCIER_ACTIVE_REQUIRES_PILOT',
       reason:
         'A provider is never marked ACTIVE merely because it was researched — ACTIVE PARTNER is reachable only from PILOT.',
     };
@@ -92,8 +92,8 @@ export function transitionFinancier(
       from,
       to,
       allowed: false,
-      refusal: 'FINANCIER_TRANSITION_ILLEGAL',
-      reason: `A provider may not move from ${FINANCIER_STAGE_LABELS[from]} to ${FINANCIER_STAGE_LABELS[to]}.`,
+      refusal:'FINANCIER_TRANSITION_ILLEGAL',
+      reason:`A provider may not move from ${FINANCIER_STAGE_LABELS[from]} to ${FINANCIER_STAGE_LABELS[to]}.`,
     };
   }
   return {
@@ -102,7 +102,7 @@ export function transitionFinancier(
     to,
     allowed: true,
     refusal: null,
-    reason: `Allowed: ${FINANCIER_STAGE_LABELS[from]} → ${FINANCIER_STAGE_LABELS[to]}.`,
+    reason:`Allowed: ${FINANCIER_STAGE_LABELS[from]} → ${FINANCIER_STAGE_LABELS[to]}.`,
   };
 }
 
@@ -153,8 +153,8 @@ export function buildFinancierLifecycleSummary(): FinancierLifecycleSummary {
     offRamps: FINANCIER_OFFRAMP_STAGES.map((id) => ({ id, label: FINANCIER_STAGE_LABELS[id] })),
     candidates,
     candidateCount: candidates.length,
-    activeCount: candidates.filter((c) => c.stage === 'active_partner').length,
-    researchedCount: candidates.filter((c) => c.stage === 'researched').length,
+    activeCount: candidates.filter((c) => c.stage ==='active_partner').length,
+    researchedCount: candidates.filter((c) => c.stage ==='researched').length,
     oneOwner: ONE_FINANCIER_LIFECYCLE_OWNER,
     forwardOnly: FINANCIER_LIFECYCLE_IS_FORWARD_ONLY,
     activeRequiresPilot: FINANCIER_ACTIVE_REQUIRES_PILOT,

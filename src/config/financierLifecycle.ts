@@ -43,27 +43,27 @@ export const FINANCIER_STAGE_ORDER = [
 ] as const;
 
 /** The two off-ramps a provider can take at any active stage. */
-export const FINANCIER_OFFRAMP_STAGES = ['rejected', 'parked'] as const;
+export const FINANCIER_OFFRAMP_STAGES = ['rejected','parked'] as const;
 
 export type FinancierStageId =
   | (typeof FINANCIER_STAGE_ORDER)[number]
   | (typeof FINANCIER_OFFRAMP_STAGES)[number];
 
 /** The successful end of the happy path. */
-export const FINANCIER_ACTIVE_STAGE: FinancierStageId = 'active_partner';
+export const FINANCIER_ACTIVE_STAGE: FinancierStageId ='active_partner';
 
 export const FINANCIER_STAGE_LABELS: Record<FinancierStageId, string> = {
-  researched: 'Researched',
-  qualified: 'Qualified',
-  target: 'Target',
-  contacted: 'Contacted',
-  engaged: 'Engaged',
-  due_diligence: 'Due diligence',
-  terms: 'Terms',
-  pilot: 'Pilot',
-  active_partner: 'Active partner',
-  rejected: 'Rejected',
-  parked: 'Parked',
+  researched:'Researched',
+  qualified:'Qualified',
+  target:'Target',
+  contacted:'Contacted',
+  engaged:'Engaged',
+  due_diligence:'Due diligence',
+  terms:'Terms',
+  pilot:'Pilot',
+  active_partner:'Active partner',
+  rejected:'Rejected',
+  parked:'Parked',
 };
 
 /** What each stage means — a definition a surface or a gate can quote. */
@@ -72,16 +72,16 @@ export const FINANCIER_STAGE_DEFINITIONS: Record<FinancierStageId, string> = {
     'The provider has been researched from a named, published source; nothing beyond that is established.',
   qualified:
     'The provider is confirmed to fit Mercenta’s need and eligibility — this is a judgement, not a research note.',
-  target: 'The provider is selected as a target to approach.',
-  contacted: 'A first approach has been made.',
-  engaged: 'The provider has responded and a conversation is open.',
-  due_diligence: 'Terms and counterparty checks are being examined.',
-  terms: 'Terms have been discussed but not agreed.',
-  pilot: 'A pilot facility or trial is running.',
+  target:'The provider is selected as a target to approach.',
+  contacted:'A first approach has been made.',
+  engaged:'The provider has responded and a conversation is open.',
+  due_diligence:'Terms and counterparty checks are being examined.',
+  terms:'Terms have been discussed but not agreed.',
+  pilot:'A pilot facility or trial is running.',
   active_partner:
     'A provider is ACTIVE — reachable ONLY through a completed PILOT, never from research alone.',
-  rejected: 'The provider is not a fit. Terminal.',
-  parked: 'Work is paused. A parked provider re-enters at RESEARCHED and must be re-qualified.',
+  rejected:'The provider is not a fit. Terminal.',
+  parked:'Work is paused. A parked provider re-enters at RESEARCHED and must be re-qualified.',
 };
 
 /* ── The transition map — DERIVED from the ordered stages (no second list) ── */
@@ -107,7 +107,7 @@ export const FINANCIER_LIFECYCLE_TRANSITIONS: Record<
     const outs: FinancierStageId[] = [];
     if (next) {
       outs.push(next); // strictly forward, exactly one step
-      outs.push('rejected', 'parked'); // any non-terminal active stage may be rejected or parked
+      outs.push('rejected','parked'); // any non-terminal active stage may be rejected or parked
     }
     map[stage] = outs;
   });
@@ -165,12 +165,12 @@ export interface DemoFinancierCandidate {
 }
 
 export const DEMO_FINANCIER_CANDIDATES: readonly DemoFinancierCandidate[] = [
-  { id: 'demo-provider-a', label: 'Illustrative provider A — (not a researched financier)', stage: 'researched', illustrative: true },
-  { id: 'demo-provider-b', label: 'Illustrative provider B — (not a researched financier)', stage: 'qualified', illustrative: true },
-  { id: 'demo-provider-c', label: 'Illustrative provider C — (not a researched financier)', stage: 'due_diligence', illustrative: true },
-  { id: 'demo-provider-d', label: 'Illustrative provider D — (not a researched financier)', stage: 'pilot', illustrative: true },
-  { id: 'demo-provider-e', label: 'Illustrative provider E — (not a researched financier)', stage: 'active_partner', illustrative: true },
-  { id: 'demo-provider-f', label: 'Illustrative provider F — (not a researched financier)', stage: 'rejected', illustrative: true },
+  { id:'demo-provider-a', label:'Illustrative provider A — (not a researched financier)', stage:'researched', illustrative: true },
+  { id:'demo-provider-b', label:'Illustrative provider B — (not a researched financier)', stage:'qualified', illustrative: true },
+  { id:'demo-provider-c', label:'Illustrative provider C — (not a researched financier)', stage:'due_diligence', illustrative: true },
+  { id:'demo-provider-d', label:'Illustrative provider D — (not a researched financier)', stage:'pilot', illustrative: true },
+  { id:'demo-provider-e', label:'Illustrative provider E — (not a researched financier)', stage:'active_partner', illustrative: true },
+  { id:'demo-provider-f', label:'Illustrative provider F — (not a researched financier)', stage:'rejected', illustrative: true },
 ] as const;
 
 /* ── Module-load guards (fail closed) ────────────────────────────────────── */
@@ -179,7 +179,7 @@ export const DEMO_FINANCIER_CANDIDATES: readonly DemoFinancierCandidate[] = [
   if (FINANCIER_STAGE_ORDER.length !== 9) {
     throw new Error('[financierLifecycle] exactly nine active stages must be declared');
   }
-  if (FINANCIER_STAGE_ORDER[FINANCIER_STAGE_ORDER.length - 1] !== 'active_partner') {
+  if (FINANCIER_STAGE_ORDER[FINANCIER_STAGE_ORDER.length - 1] !=='active_partner') {
     throw new Error('[financierLifecycle] ACTIVE PARTNER must be the final active stage');
   }
   if (FINANCIER_OFFRAMP_STAGES.length !== 2) {
@@ -189,7 +189,7 @@ export const DEMO_FINANCIER_CANDIDATES: readonly DemoFinancierCandidate[] = [
   const intoActive = (Object.keys(FINANCIER_LIFECYCLE_TRANSITIONS) as FinancierStageId[]).filter(
     (from) => FINANCIER_LIFECYCLE_TRANSITIONS[from].includes('active_partner')
   );
-  if (intoActive.length !== 1 || intoActive[0] !== 'pilot') {
+  if (intoActive.length !== 1 || intoActive[0] !=='pilot') {
     throw new Error('[financierLifecycle] ACTIVE PARTNER must be reachable ONLY from PILOT');
   }
   if (FINANCIER_LIFECYCLE_TRANSITIONS.active_partner.length !== 0) {
@@ -200,7 +200,7 @@ export const DEMO_FINANCIER_CANDIDATES: readonly DemoFinancierCandidate[] = [
   }
   for (const c of DEMO_FINANCIER_CANDIDATES) {
     if (!c.illustrative) {
-      throw new Error(`[financierLifecycle] demo candidate "${c.id}" must be marked illustrative`);
+      throw new Error(`[financierLifecycle] demo candidate"${c.id}" must be marked illustrative`);
     }
   }
 }

@@ -45,7 +45,7 @@ import {
 } from '@/lib/commerce/receiptInvoiceAutomation';
 import type { ReceiptInvoiceAutomationOutcome } from '@/lib/commerce/receiptInvoiceAutomation';
 
-const MONO = 'font-mono text-ds-label';
+const MONO ='font-mono text-ds-label';
 
 /** §S9 — the receipt result's automation fields, as this console needs them. */
 type ReceiveInvoiceResult = {
@@ -61,7 +61,7 @@ export function CommerceSimulationPanel() {
 
   const brandId = session?.tier === 'brand' ? session.tenantId ?? null : null;
   const actor = useMemo<CommerceActor>(
-    () => ({ staffId: `brand:${brandId ?? 'none'}`, canMutate: true, tenantId: brandId ?? undefined }),
+    () => ({ staffId:`brand:${brandId ?? 'none'}`, canMutate: true, tenantId: brandId ?? undefined }),
     [brandId]
   );
 
@@ -73,7 +73,7 @@ export function CommerceSimulationPanel() {
   const [eligibility, setEligibility] = useState<CommerceEligibility | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const effectiveSku = sku || products[0]?.sku || '';
+  const effectiveSku = sku || products[0]?.sku ||'';
 
   /** Eligibility is DERIVED (E3 readiness + latest submission), never assumed. */
   useEffect(() => {
@@ -117,7 +117,7 @@ export function CommerceSimulationPanel() {
     const res = await run();
     setBusy(false);
     if (!res.ok) {
-      setError(`${res.error}${res.reasons?.length ? ` — ${res.reasons.join('; ')}` : ''}`);
+      setError(`${res.error}${res.reasons?.length ?`— ${res.reasons.join(';')}`:''}`);
       return;
     }
     setNotice(`${label}: ${describe(res.value)}`);
@@ -130,7 +130,7 @@ export function CommerceSimulationPanel() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="text-sm font-semibold text-strong">
-            Operational commerce simulation{' '}
+            Operational commerce simulation{''}
             <Badge className="ml-1 text-ds-micro bg-accent-500/15 text-accent-400 border-accent-500/20">(sim)</Badge>
           </h3>
           <p className="text-ds-label text-muted mt-0.5">
@@ -156,7 +156,7 @@ export function CommerceSimulationPanel() {
           <select
             value={effectiveSku}
             onChange={(e) => setSku(e.target.value)}
-            className="block mt-1 bg-surface border border-hairline rounded-ds-sm px-2 py-1.5 text-xs text-strong max-w-[280px]"
+            className="block mt-1 bg-surface border border-hairline px-2 py-1.5 text-xs text-strong max-w-[280px]"
           >
             {products.length === 0 && <option value="">No catalog products</option>}
             {products.map((p) => (
@@ -173,7 +173,7 @@ export function CommerceSimulationPanel() {
             min={1}
             value={quantity}
             onChange={(e) => setQuantity(Number(e.target.value))}
-            className="block mt-1 w-24 bg-surface border border-hairline rounded-ds-sm px-2 py-1.5 text-xs text-strong"
+            className="block mt-1 w-24 bg-surface border border-hairline px-2 py-1.5 text-xs text-strong"
           />
         </label>
       </div>
@@ -187,7 +187,7 @@ export function CommerceSimulationPanel() {
             act(
               'Raise simulated PO',
               () => createCommercePurchaseOrder(brandId, effectiveSku, quantity, actor),
-              (p: PurchaseOrder) => `${p.poNumber} — ${p.status} (sim)`
+              (p: PurchaseOrder) =>`${p.poNumber} — ${p.status} (sim)`
             )
           }
         >
@@ -203,7 +203,7 @@ export function CommerceSimulationPanel() {
             act(
               'Acknowledge',
               () => Promise.resolve(acknowledgeCommercePurchaseOrder(po.id, actor)),
-              (p: PurchaseOrder) => `${p.poNumber} — ${p.status} (sim)`
+              (p: PurchaseOrder) =>`${p.poNumber} — ${p.status} (sim)`
             )
           }
         >
@@ -219,7 +219,7 @@ export function CommerceSimulationPanel() {
             act(
               'Fulfil',
               () => Promise.resolve(fulfilCommercePurchaseOrder(po.id, actor)),
-              (r: { po: PurchaseOrder; shipmentId: string }) => `${r.shipmentId} — PO ${r.po.status} (sim)`
+              (r: { po: PurchaseOrder; shipmentId: string }) =>`${r.shipmentId} — PO ${r.po.status} (sim)`
             )
           }
         >
@@ -254,7 +254,7 @@ export function CommerceSimulationPanel() {
             act(
               'Raise exception',
               () => Promise.resolve(raiseCommerceException(po.id, 'shortage_claim', 42.5, 'Simulated receiving discrepancy (demonstration)', actor)),
-              (d: { id: string; type: string }) => `${d.id} — ${d.type} (sim)`
+              (d: { id: string; type: string }) =>`${d.id} — ${d.type} (sim)`
             )
           }
         >
@@ -273,7 +273,7 @@ export function CommerceSimulationPanel() {
             act(
               'Issue simulated invoice',
               () => Promise.resolve(issueCommerceInvoice(po.id, actor)),
-              (i: { number: string; subtotalGbp: number }) => `${i.number} — £${i.subtotalGbp.toFixed(2)} (sim)`
+              (i: { number: string; subtotalGbp: number }) =>`${i.number} — £${i.subtotalGbp.toFixed(2)} (sim)`
             )
           }
         >
@@ -289,7 +289,7 @@ export function CommerceSimulationPanel() {
             act(
               'Record simulated payment',
               () => Promise.resolve(recordCommercePayment(commerceInvoice.id, actor)),
-              (p: { amountGbp: number; invoiceId: string }) => `£${p.amountGbp.toFixed(2)} settled against ${p.invoiceId} (sim)`
+              (p: { amountGbp: number; invoiceId: string }) =>`£${p.amountGbp.toFixed(2)} settled against ${p.invoiceId} (sim)`
             )
           }
         >
@@ -300,7 +300,7 @@ export function CommerceSimulationPanel() {
       {eligibility && (
         <div
           className={cn(
-            'rounded-ds-md p-3 text-ds-label border',
+            ' p-3 text-ds-label border',
             eligibility.eligible
               ? 'bg-state-success/10 border-state-success/20 text-state-success'
               : 'bg-state-warning/10 border-state-warning/20 text-state-warning'
@@ -308,31 +308,31 @@ export function CommerceSimulationPanel() {
         >
           {eligibility.eligible ? (
             <>
-              Eligible for the commerce simulation — catalog submission state:{' '}
+              Eligible for the commerce simulation — catalog submission state:{''}
               {eligibility.submissionStatus ?? 'none'}.
             </>
           ) : (
             <>
-              <span className="font-semibold">Not eligible:</span>{' '}
-              {eligibility.reasons.join(' ')}
+              <span className="font-semibold">Not eligible:</span>{''}
+              {eligibility.reasons.join('')}
             </>
           )}
         </div>
       )}
 
       {error && (
-        <div className="bg-state-danger/10 border border-state-danger/20 rounded-ds-md p-3 text-ds-label text-state-danger">
+        <div className="bg-state-danger/10 border border-state-danger/20 p-3 text-ds-label text-state-danger">
           {error}
         </div>
       )}
       {notice && (
-        <div className="bg-sky-500/10 border border-sky-500/20 rounded-ds-md p-3 text-ds-label text-state-info">
+        <div className="bg-sky-500/10 border border-sky-500/20 p-3 text-ds-label text-state-info">
           {notice}
         </div>
       )}
 
       {po && (
-        <div className="rounded-ds-md border border-hairline bg-surface-raised/60 p-3 space-y-1">
+        <div className="border border-hairline bg-surface-raised/60 p-3 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className={cn(MONO, 'text-accent')}>{po.poNumber}</span>
             <Badge className="text-ds-micro bg-tint text-strong border-hairline">{po.status}</Badge>
@@ -346,16 +346,16 @@ export function CommerceSimulationPanel() {
               .map(
                 (l) =>
                   `${l.sku} ×${l.quantity} (ack ${l.ackStatus ?? 'pending'}${
-                    l.receivedQty !== undefined ? `, received ${l.receivedQty}` : ''
+                    l.receivedQty !== undefined ?`, received ${l.receivedQty}`:''
                   })`
               )
-              .join(' · ')}
+              .join(' ·')}
           </div>
         </div>
       )}
 
       {commerceInvoice && (
-        <div className="rounded-ds-md border border-hairline bg-surface-raised/60 p-3 text-ds-label space-y-1">
+        <div className="border border-hairline bg-surface-raised/60 p-3 text-ds-label space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className={cn(MONO, 'text-accent')}>{commerceInvoice.number}</span>
             <Badge className="text-ds-micro bg-tint text-strong border-hairline">
@@ -411,7 +411,7 @@ export function CommerceSimulationPanel() {
                             actor
                           )
                         ),
-                      (x: { id: string; status: string }) => `${x.id} — ${x.status} (sim)`
+                      (x: { id: string; status: string }) =>`${x.id} — ${x.status} (sim)`
                     )
                   }
                 >
@@ -445,8 +445,8 @@ export function CommerceSimulationPanel() {
           <div className="max-h-56 overflow-auto divide-y divide-hairline-06">
             {[...activities.value].reverse().map((a) => (
               <div key={a.id} className="py-1 text-ds-label text-muted">
-                <span className="text-muted">{a.at.slice(11, 19)}</span>{' '}
-                <span className={cn(MONO, 'text-strong')}>{a.type}</span>{' '}
+                <span className="text-muted">{a.at.slice(11, 19)}</span>{''}
+                <span className={cn(MONO, 'text-strong')}>{a.type}</span>{''}
                 <span className="text-muted">[{a.status}]</span> {a.detail}
                 {a.simulated && <span className="text-ds-micro text-accent-400"> (sim)</span>}
               </div>

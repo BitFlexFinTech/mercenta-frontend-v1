@@ -12,8 +12,8 @@ import {
   type GoogleClient,
   type GoogleCredentials,
   type GoogleFetchLike,
-} from './googleClient';
-import { createMockGoogleClient } from './googleMock';
+} from'./googleClient';
+import { createMockGoogleClient } from'./googleMock';
 
 export type {
   GoogleClient,
@@ -22,28 +22,28 @@ export type {
   GoogleOpResult,
   GoogleSearchResult,
   GoogleFetchLike,
-} from './googleClient';
-export { resetMockGoogleState, mockGoogleDriveContents } from './googleMock';
+} from'./googleClient';
+export { resetMockGoogleState, mockGoogleDriveContents } from'./googleMock';
 
 export function createGoogleClientForConnection(
   getConnection: () => GoogleCredentials | null,
   edgeFunctionBase: string
-): { client: GoogleClient | ReturnType<typeof createMockGoogleClient>; mode: 'real' | 'mock' } {
+): { client: GoogleClient | ReturnType<typeof createMockGoogleClient>; mode:'real' |'mock' } {
   const creds = getConnection();
   if (creds && creds.verified && !creds.secretRef.startsWith('mock:')) {
-    return { client: createGoogleClient(() => creds, edgeFunctionBase), mode: 'real' };
+    return { client: createGoogleClient(() => creds, edgeFunctionBase), mode:'real' };
   }
-  return { client: createMockGoogleClient(), mode: 'mock' };
+  return { client: createMockGoogleClient(), mode:'mock' };
 }
 
 export function createGoogleClientForConnectionWithTransport(
   getConnection: () => GoogleCredentials | null,
   edgeFunctionBase: string,
   transport: GoogleFetchLike
-): { client: GoogleClient | ReturnType<typeof createMockGoogleClient>; mode: 'real' | 'mock' } {
+): { client: GoogleClient | ReturnType<typeof createMockGoogleClient>; mode:'real' |'mock' } {
   const creds = getConnection();
   if (creds && creds.verified && !creds.secretRef.startsWith('mock:')) {
-    return { client: createGoogleClient(() => creds, edgeFunctionBase, transport), mode: 'real' };
+    return { client: createGoogleClient(() => creds, edgeFunctionBase, transport), mode:'real' };
   }
-  return { client: createMockGoogleClient(), mode: 'mock' };
+  return { client: createMockGoogleClient(), mode:'mock' };
 }

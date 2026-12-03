@@ -48,7 +48,7 @@ export function DesignA(props: HomeDesignProps) {
           {hero.trustBadges.map((badge, i) => (
             <div
               key={badge}
-              className={`px-0 py-7 sm:px-8 ${i > 0 ? 'sm:border-l sm:border-hairline' : ''}`}
+              className={`px-0 py-7 sm:px-8 ${i > 0 ? 'sm:border-l sm:border-hairline' :''}`}
             >
               <dt className="font-mono text-ds-label uppercase tracking-[0.18em] text-[var(--mr-text-faint)]">
                 {['Route', 'Categories', 'Compliance'][i] ?? 'Fact'}
@@ -74,7 +74,7 @@ export function DesignA(props: HomeDesignProps) {
         <div className="mx-auto max-w-5xl">
           <HomeImage role={image} ratio="16/9" className="w-full" />
           <p className="mt-4 max-w-lg text-ds-body text-[var(--mr-text-faint)]">
-            {HOME_IMAGES[image].alt}. A placeholder picture — replace it in{' '}
+            {HOME_IMAGES[image].alt}. A placeholder picture — replace it in{''}
             <code className="font-mono">public/imagery/</code>.
           </p>
         </div>

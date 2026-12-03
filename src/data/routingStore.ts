@@ -30,30 +30,30 @@
  * `important` event, and the reason is written to the audit registry. Nothing is
  * dropped.
  */
-import type { RouteBranchResult, RoutingOwner, WorkflowRoutingDecision } from '@/types';
+import type { RouteBranchResult, RoutingOwner, WorkflowRoutingDecision } from'@/types';
 import {
   ATTENTION_OUTCOMES,
   GATEWAY_KINDS,
   ROUTE_DISPOSITIONS,
   ROUTE_REFUSAL_DISPOSITIONS,
   type RouteDispositionId,
-} from '@/config/routing';
+} from'@/config/routing';
 import {
   COMMERCIAL_GATE_ID,
   COMMERCIAL_ROUTE_SELECTED_EVENT,
-} from '@/config/commercialReadiness';
-import { demoAuditLog } from './demoStore';
+} from'@/config/commercialReadiness';
+import { demoAuditLog } from'./demoStore';
 import {
   MERCENTA_OPS_TENANT,
   createPersistenceMirror,
   getDomainRepository,
   type PersistenceStatus,
   type TenantScope,
-} from './domainRepository';
-import { emitEvent } from '@/lib/events/eventFeed';
-import { demoToday } from '@/lib/work/workStore';
-import type { PreAuditScope } from './preAuditStore';
-import { notifyCanonicalStoreChange } from '@/lib/domain/canonicalSignal';
+} from'./domainRepository';
+import { emitEvent } from'@/lib/events/eventFeed';
+import { demoToday } from'@/lib/work/workStore';
+import type { PreAuditScope } from'./preAuditStore';
+import { notifyCanonicalStoreChange } from'@/lib/domain/canonicalSignal';
 
 /**
  * The scope a reader is asking from. The SAME three-way ownership the pre-audit
@@ -96,17 +96,17 @@ function notify(): void {
 
 /** The owning tenant id for the persistence port (public → the ops tenant). */
 export function tenantIdForRouting(owner: RoutingOwner): string {
-  return owner.kind === 'public_session' ? MERCENTA_OPS_TENANT : owner.tenantId;
+  return owner.kind ==='public_session' ? MERCENTA_OPS_TENANT : owner.tenantId;
 }
 
 /* ── The ONE visibility rule ─────────────────────────────────────────────── */
 
 export function ownerMatchesRoutingScope(owner: RoutingOwner, scope: RoutingScope): boolean {
-  if (scope.kind === 'ops') return true;
-  if (scope.kind === 'public_session') {
-    return owner.kind === 'public_session' && owner.sessionId === scope.sessionId;
+  if (scope.kind ==='ops') return true;
+  if (scope.kind ==='public_session') {
+    return owner.kind ==='public_session' && owner.sessionId === scope.sessionId;
   }
-  return owner.kind === 'brand' && owner.tenantId === scope.tenantId;
+  return owner.kind ==='brand' && owner.tenantId === scope.tenantId;
 }
 
 export function routeDecisionsForScope(scope: RoutingScope): WorkflowRoutingDecision[] {
@@ -142,11 +142,11 @@ function audit(
   subjectId?: string
 ): void {
   demoAuditLog.push({
-    id: `audit-${action}-${decisionId}-${demoAuditLog.length}`,
+    id:`audit-${action}-${decisionId}-${demoAuditLog.length}`,
     createdAt: demoToday(),
     actorId: actor,
     action,
-    entityType: 'routing_decision',
+    entityType:'routing_decision',
     entityId: decisionId,
     brandId: subjectId ?? decisionId,
     reason,
@@ -164,17 +164,17 @@ export function routeDispositionFor(decision: WorkflowRoutingDecision): RouteDis
   if (decision.refused && decision.refusalReason) {
     return ROUTE_REFUSAL_DISPOSITIONS[decision.refusalReason];
   }
-  if (decision.join && !decision.join.complete) return 'escalation';
+  if (decision.join && !decision.join.complete) return'escalation';
   const attention = decision.branches.filter((b) => ATTENTION_OUTCOMES.includes(b.outcome));
-  if (attention.some((b) => b.outcome === 'retryable')) return 'retry';
-  if (attention.some((b) => b.outcome === 'human_review')) return 'human_review';
-  if (attention.some((b) => b.outcome === 'failed' || b.outcome === 'timed_out')) return 'exception';
-  return decision.terminal ? 'blocked' : 'human_review';
+  if (attention.some((b) => b.outcome ==='retryable')) return'retry';
+  if (attention.some((b) => b.outcome ==='human_review')) return'human_review';
+  if (attention.some((b) => b.outcome ==='failed' || b.outcome ==='timed_out')) return'exception';
+  return decision.terminal ?'blocked' :'human_review';
 }
 
 /** The event tenant scope: a brand-owned decision is brand-scoped, otherwise platform-wide. */
 function eventTenantId(owner: RoutingOwner): string | null {
-  return owner.kind === 'brand' ? owner.tenantId : null;
+  return owner.kind ==='brand' ? owner.tenantId : null;
 }
 
 /**
@@ -194,10 +194,10 @@ function emitRoutingEvents(decision: WorkflowRoutingDecision, disposition: Route
 
   if (decision.refused) {
     emitEvent({
-      type: 'route_refused',
-      severity: 'important',
-      title: `${GATEWAY_KINDS[decision.gatewayKind].label} refused`,
-      description: decision.refusalDetail ?? 'The gateway refused to select a route.',
+      type:'route_refused',
+      severity:'important',
+      title:`${GATEWAY_KINDS[decision.gatewayKind].label} refused`,
+      description: decision.refusalDetail ??'The gateway refused to select a route.',
       ...base,
       metadata: {
         gatewayId: decision.gatewayId,
@@ -214,12 +214,12 @@ function emitRoutingEvents(decision: WorkflowRoutingDecision, disposition: Route
   const attention = decision.branches.filter((b) => ATTENTION_OUTCOMES.includes(b.outcome));
   if (!decision.refused && attention.length > 0) {
     emitEvent({
-      type: 'route_branch_failed',
-      severity: 'important',
-      title: `${attention.length} branch(es) need attention`,
+      type:'route_branch_failed',
+      severity:'important',
+      title:`${attention.length} branch(es) need attention`,
       description: attention
-        .map((b) => `${b.label}: ${b.outcome} — ${b.reason}`)
-        .join(' | ')
+        .map((b) =>`${b.label}: ${b.outcome} — ${b.reason}`)
+        .join(' |')
         .slice(0, 500),
       ...base,
       branchOutcomes: attention.map((b) => ({ routeId: b.routeId, outcome: b.outcome })),
@@ -231,19 +231,19 @@ function emitRoutingEvents(decision: WorkflowRoutingDecision, disposition: Route
   if (decision.join) {
     if (decision.join.complete) {
       emitEvent({
-        type: 'route_join_satisfied',
-        severity: 'informational',
-        title: 'Fan-in satisfied',
-        description: `${decision.join.reason} The workflow may proceed.`,
+        type:'route_join_satisfied',
+        severity:'informational',
+        title:'Fan-in satisfied',
+        description:`${decision.join.reason} The workflow may proceed.`,
         ...base,
         metadata: { policy: decision.join.policy, state: decision.join.state },
       });
-    } else if (decision.join.state !== 'satisfied') {
+    } else if (decision.join.state !=='satisfied') {
       emitEvent({
-        type: 'route_join_incomplete',
-        severity: 'important',
-        title: 'Fan-in not satisfied — the workflow is not complete',
-        description: `${decision.join.reason} Completion is never inferred from the initiating operation.`,
+        type:'route_join_incomplete',
+        severity:'important',
+        title:'Fan-in not satisfied — the workflow is not complete',
+        description:`${decision.join.reason} Completion is never inferred from the initiating operation.`,
         ...base,
         metadata: { policy: decision.join.policy, state: decision.join.state },
       });
@@ -253,11 +253,11 @@ function emitRoutingEvents(decision: WorkflowRoutingDecision, disposition: Route
 
   if (!decision.refused && !decision.join && attention.length === 0) {
     emitEvent({
-      type: 'routing_decision_recorded',
-      severity: 'informational',
-      title: `${GATEWAY_KINDS[decision.gatewayKind].label} evaluated`,
-      description: `Route(s) selected: ${
-        decision.selectedRouteIds.join(', ') || 'none'
+      type:'routing_decision_recorded',
+      severity:'informational',
+      title:`${GATEWAY_KINDS[decision.gatewayKind].label} evaluated`,
+      description:`Route(s) selected: ${
+        decision.selectedRouteIds.join(',') ||'none'
       }. The decision is recorded and auditable.`,
       ...base,
       metadata: { gatewayId: decision.gatewayId, selected: decision.selectedRouteIds },
@@ -270,11 +270,11 @@ function emitRoutingEvents(decision: WorkflowRoutingDecision, disposition: Route
   if (decision.gatewayId === COMMERCIAL_GATE_ID) {
     emitEvent({
       type: COMMERCIAL_ROUTE_SELECTED_EVENT,
-      severity: 'important',
-      title: `Commercial route: ${decision.selectedRouteIds[0] ?? decision.refusalReason ?? 'none'}`,
+      severity:'important',
+      title:`Commercial route: ${decision.selectedRouteIds[0] ?? decision.refusalReason ??'none'}`,
       description: decision.refused
-        ? `The commercial gate refused (${decision.refusalReason}); disposition ${disposition}.`
-        : `The commercial gate selected "${decision.selectedRouteIds.join(', ')}".`,
+        ?`The commercial gate refused (${decision.refusalReason}); disposition ${disposition}.`
+        :`The commercial gate selected"${decision.selectedRouteIds.join(',')}".`,
       ...base,
       metadata: { selected: decision.selectedRouteIds, disposition, subject: decision.subject },
     });
@@ -328,7 +328,7 @@ export function recordRoutingDecision(
       decision: existing,
       duplicateSuppressed: true,
       disposition: routeDispositionFor(existing),
-      reason: `A decision with the idempotency key "${decision.idempotencyKey}" was already recorded as ${existing.id}. Nothing was written a second time.`,
+      reason:`A decision with the idempotency key"${decision.idempotencyKey}" was already recorded as ${existing.id}. Nothing was written a second time.`,
       eventsEmitted: 0,
       persistence: getRoutingPersistenceStatus(),
     };
@@ -347,12 +347,12 @@ export function recordRoutingDecision(
 
   const disposition = routeDispositionFor(decision);
   audit(
-    decision.refused ? 'routing_decision_refused' : 'routing_decision_recorded',
+    decision.refused ?'routing_decision_refused' :'routing_decision_recorded',
     decision.id,
     `${GATEWAY_KINDS[decision.gatewayKind].label} on ${decision.subject.type} ${decision.subject.id}: ${
       decision.refused
-        ? `REFUSED (${decision.refusalReason}) — ${decision.refusalDetail ?? 'reason not stated'}`
-        : `selected ${decision.selectedRouteIds.join(', ') || 'no route'}; terminal=${decision.terminal}`
+        ?`REFUSED (${decision.refusalReason}) — ${decision.refusalDetail ??'reason not stated'}`
+        :`selected ${decision.selectedRouteIds.join(',') ||'no route'}; terminal=${decision.terminal}`
     }. Disposition: ${disposition} — ${ROUTE_DISPOSITIONS[disposition]}`,
     actor,
     decision.subject.id
@@ -367,9 +367,9 @@ export function recordRoutingDecision(
     duplicateSuppressed: false,
     disposition,
     reason: decision.refused
-      ? `Recorded the refusal (${decision.refusalReason}); disposition ${disposition}.`
-      : `Recorded the decision: route(s) ${
-          decision.selectedRouteIds.join(', ') || 'none'
+      ?`Recorded the refusal (${decision.refusalReason}); disposition ${disposition}.`
+      :`Recorded the decision: route(s) ${
+          decision.selectedRouteIds.join(',') ||'none'
         }; terminal=${decision.terminal}.`,
     eventsEmitted,
     persistence: getRoutingPersistenceStatus(),

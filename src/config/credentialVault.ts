@@ -30,8 +30,8 @@
 import {
   INTEGRATION_ORDER,
   INTEGRATION_REGISTRY,
-} from '@/integrations/registry';
-import type { AuthMethod, IntegrationId } from '@/integrations/types';
+} from'@/integrations/registry';
+import type { AuthMethod, IntegrationId } from'@/integrations/types';
 
 /* ── 1. The vault status vocabulary — declared once ───────────────────────── */
 
@@ -44,13 +44,13 @@ import type { AuthMethod, IntegrationId } from '@/integrations/types';
  * masked reference; `disabled` means the operator has switched the credential OFF
  * while keeping it configured.
  */
-export type CredentialVaultStatus = 'not_stored' | 'pending_exchange' | 'stored' | 'disabled';
+export type CredentialVaultStatus ='not_stored' |'pending_exchange' |'stored' |'disabled';
 
 export const CREDENTIAL_VAULT_STATUS_LABELS: Record<CredentialVaultStatus, string> = {
-  not_stored: 'Not stored',
-  pending_exchange: 'Pending exchange',
-  stored: 'Stored',
-  disabled: 'Disabled',
+  not_stored:'Not stored',
+  pending_exchange:'Pending exchange',
+  stored:'Stored',
+  disabled:'Disabled',
 };
 
 /* ── 2. The mask policy — declared once ───────────────────────────────────── */
@@ -67,15 +67,15 @@ export const VAULT_MASK_LAST_CHARS = 4;
 /** The canonical masked readback for a value. The value itself never leaves here. */
 export function maskCredentialValue(value: string): string {
   const trimmed = value.trim();
-  if (trimmed.length <= VAULT_MASK_LAST_CHARS) return '••••';
-  return `•••• ${trimmed.slice(-VAULT_MASK_LAST_CHARS)}`;
+  if (trimmed.length <= VAULT_MASK_LAST_CHARS) return'••••';
+  return`•••• ${trimmed.slice(-VAULT_MASK_LAST_CHARS)}`;
 }
 
 /** A `vault:` reference is a HANDLE, never the value — the durable-store contract. */
-export const VAULT_REF_PREFIX = 'vault:';
+export const VAULT_REF_PREFIX ='vault:';
 
 export function looksLikeVaultRef(value: string | null | undefined): boolean {
-  return typeof value === 'string' && value.startsWith(VAULT_REF_PREFIX);
+  return typeof value ==='string' && value.startsWith(VAULT_REF_PREFIX);
 }
 
 /* ── 3. The vault contract, DERIVED from the canonical registry ────────────── */
@@ -113,7 +113,7 @@ export const CREDENTIAL_VAULT_CONTRACTS: CredentialVaultContract[] = INTEGRATION
 /* ── 4. The declared rules, basis, disclaimer and pinned invariants ────────── */
 
 export const CREDENTIAL_VAULT_RULES = [
-  'Entry — a Super Admin enters the provider-specific fields through the existing connect wizard; the value is written to the durable store and immediately discarded from the record, which keeps only a `vault:` handle and a mask.',
+  'Entry — a Super Admin enters the provider-specific fields through the existing connect wizard; the value is written to the durable store and immediately discarded from the record, which keeps only a`vault:`handle and a mask.',
   'Replacement — re-entering a credential REPLACES the stored handle rather than adding a second, so a provider never holds two live credentials at once.',
   'Secure persistence — a credential is USABLE only from a DURABLE store; the in-memory store the integration layer holds today is NOT durable, so a credential on it is refused rather than treated as production.',
   'Masked readback — only a mask (the last few characters) is ever returned; the full value is never exposed to the frontend, the audit trail, metadata or a report.',
@@ -153,26 +153,26 @@ function assertCredentialVaultIntegrity(): void {
   const declared = new Set<string>(ids);
   for (const id of INTEGRATION_ORDER) {
     if (!declared.has(id)) {
-      throw new Error(`[credentialVault] the canonical provider "${id}" has no vault contract`);
+      throw new Error(`[credentialVault] the canonical provider"${id}" has no vault contract`);
     }
   }
   for (const c of CREDENTIAL_VAULT_CONTRACTS) {
-    if (c.authMethod !== 'oauth' && c.authMethod !== 'api_key') {
-      throw new Error(`[credentialVault] provider "${c.providerId}" declares an unknown auth method`);
+    if (c.authMethod !=='oauth' && c.authMethod !=='api_key') {
+      throw new Error(`[credentialVault] provider"${c.providerId}" declares an unknown auth method`);
     }
     const declaredFields = INTEGRATION_REGISTRY[c.providerId].fields.length;
-    if (c.authMethod === 'api_key' && declaredFields > 0 && c.secretFieldKeys.length === 0) {
+    if (c.authMethod ==='api_key' && declaredFields > 0 && c.secretFieldKeys.length === 0) {
       throw new Error(
-        `[credentialVault] the API-key provider "${c.providerId}" declares fields but none secret to store`
+        `[credentialVault] the API-key provider"${c.providerId}" declares fields but none secret to store`
       );
     }
-    if (c.authMethod === 'oauth' && c.secretFieldKeys.length > 0) {
+    if (c.authMethod ==='oauth' && c.secretFieldKeys.length > 0) {
       throw new Error(
-        `[credentialVault] the OAuth provider "${c.providerId}" must not declare pasted secret fields`
+        `[credentialVault] the OAuth provider"${c.providerId}" must not declare pasted secret fields`
       );
     }
     if (!c.storesSecretRef) {
-      throw new Error(`[credentialVault] provider "${c.providerId}" must store a vault reference`);
+      throw new Error(`[credentialVault] provider"${c.providerId}" must store a vault reference`);
     }
   }
 }

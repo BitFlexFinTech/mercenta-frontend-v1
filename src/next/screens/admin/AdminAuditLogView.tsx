@@ -111,13 +111,13 @@ export function AdminAuditLogView({
               onChange={(e) => onQueryChange(e.target.value)}
               placeholder="Search actor, action, brand, reason…"
               aria-label="Search audit records"
-              className="w-60 px-2.5 py-1.5 rounded border border-zinc-300 bg-white text-[12px] text-zinc-950"
+              className="w-60 px-2.5 py-1.5 border border-zinc-300 bg-white text-[12px] text-zinc-950"
             />
             <select
               value={actionFilter}
               onChange={(e) => onActionFilterChange(e.target.value)}
               aria-label="Filter by action"
-              className="px-2.5 py-1.5 rounded border border-zinc-300 bg-white text-[12px] text-zinc-950"
+              className="px-2.5 py-1.5 border border-zinc-300 bg-white text-[12px] text-zinc-950"
             >
               <option value="all">Action: all</option>
               {actions.map((a) => (
@@ -130,7 +130,7 @@ export function AdminAuditLogView({
               value={range}
               onChange={(e) => onRangeChange(e.target.value as AuditRange)}
               aria-label="Filter by time range"
-              className="px-2.5 py-1.5 rounded border border-zinc-300 bg-white text-[12px] text-zinc-950"
+              className="px-2.5 py-1.5 border border-zinc-300 bg-white text-[12px] text-zinc-950"
             >
               <option value="all">All time</option>
               <option value="24h">Last 24h</option>

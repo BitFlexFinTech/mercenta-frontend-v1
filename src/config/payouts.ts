@@ -29,7 +29,7 @@
  */
 
 /** The rails Mercenta can pay a brand through. Nothing else. */
-export type PayoutRail = 'wise' | 'payoneer';
+export type PayoutRail ='wise' |'payoneer';
 
 export interface PayoutRailDefinition {
   id: PayoutRail;
@@ -47,30 +47,30 @@ export interface PayoutRailDefinition {
 
 export const PAYOUT_RAILS: Record<PayoutRail, PayoutRailDefinition> = {
   wise: {
-    id: 'wise',
-    label: 'Wise',
-    accountLabel: 'Wise (Mercenta business account)',
-    destinationLabel: 'Wise recipient / business account id',
+    id:'wise',
+    label:'Wise',
+    accountLabel:'Wise (Mercenta business account)',
+    destinationLabel:'Wise recipient / business account id',
     // Keeps the `mock_tr_` prefix every pinned test layer asserts, with the rail
     // appended so a simulated transfer can never be mistaken for the other rail.
-    simulationIdPrefix: 'mock_tr_wise_',
-    liveEnvKeys: ['WISE_API_TOKEN', 'WISE_PROFILE_ID'],
+    simulationIdPrefix:'mock_tr_wise_',
+    liveEnvKeys: ['WISE_API_TOKEN','WISE_PROFILE_ID'],
   },
   payoneer: {
-    id: 'payoneer',
-    label: 'Payoneer',
-    accountLabel: 'Payoneer (Mercenta account)',
-    destinationLabel: 'Payoneer payee id',
-    simulationIdPrefix: 'mock_tr_payoneer_',
-    liveEnvKeys: ['PAYONEER_CLIENT_ID', 'PAYONEER_CLIENT_SECRET', 'PAYONEER_PROGRAM_ID'],
+    id:'payoneer',
+    label:'Payoneer',
+    accountLabel:'Payoneer (Mercenta account)',
+    destinationLabel:'Payoneer payee id',
+    simulationIdPrefix:'mock_tr_payoneer_',
+    liveEnvKeys: ['PAYONEER_CLIENT_ID','PAYONEER_CLIENT_SECRET','PAYONEER_PROGRAM_ID'],
   },
 } as const;
 
 /** §6 / T-1 — Payoneer is the DEFAULT payout rail. Declared once, read everywhere. */
-export const DEFAULT_PAYOUT_RAIL: PayoutRail = 'payoneer';
+export const DEFAULT_PAYOUT_RAIL: PayoutRail ='payoneer';
 
 /** §6 / T-1 — Wise is the SECONDARY payout rail. */
-export const SECONDARY_PAYOUT_RAIL: PayoutRail = 'wise';
+export const SECONDARY_PAYOUT_RAIL: PayoutRail ='wise';
 
 /** Display/iteration order: default first, then secondary. */
 export const PAYOUT_RAIL_ORDER: readonly PayoutRail[] = [
@@ -82,7 +82,7 @@ export const PAYOUT_RAIL_ORDER: readonly PayoutRail[] = [
  * Providers that are registered, are used by Mercenta, and are explicitly NOT
  * payout rails. Kept as data (not a comment) so the refusal is testable.
  */
-export const NON_PAYOUT_RAIL_PROVIDERS: readonly string[] = ['xero', 'stripe'] as const;
+export const NON_PAYOUT_RAIL_PROVIDERS: readonly string[] = ['xero','stripe'] as const;
 
 /**
  * §6/§7 — NO PAYOUT LEAVES MERCENTA WITHOUT HUMAN APPROVAL.
@@ -94,10 +94,10 @@ export const NON_PAYOUT_RAIL_PROVIDERS: readonly string[] = ['xero', 'stripe'] a
 export const PAYOUT_REQUIRES_HUMAN_APPROVAL = true;
 
 /** Roles permitted to approve/execute a payout (§28). Sensitive operation. */
-export const PAYOUT_APPROVER_ROLES: readonly string[] = ['super_admin', 'admin_staff'] as const;
+export const PAYOUT_APPROVER_ROLES: readonly string[] = ['super_admin','admin_staff'] as const;
 
 export function isPayoutRail(value: string): value is PayoutRail {
-  return value === 'wise' || value === 'payoneer';
+  return value ==='wise' || value ==='payoneer';
 }
 
 /**
@@ -110,7 +110,7 @@ export function isPayoutRail(value: string): value is PayoutRail {
  * `NON_PAYOUT_RAIL_PROVIDERS`.)
  */
 export function assertPayoutRail(requested: string | null | undefined): PayoutRail {
-  if (requested == null || requested === '') return DEFAULT_PAYOUT_RAIL;
+  if (requested == null || requested ==='') return DEFAULT_PAYOUT_RAIL;
   if (isPayoutRail(requested)) return requested;
   if (NON_PAYOUT_RAIL_PROVIDERS.includes(requested)) {
     throw new Error(
@@ -119,7 +119,7 @@ export function assertPayoutRail(requested: string | null | undefined): PayoutRa
       ].label} (default) or ${PAYOUT_RAILS[SECONDARY_PAYOUT_RAIL].label} (secondary)`
     );
   }
-  throw new Error(`Unknown payout rail "${requested}" — refusing to guess a destination provider`);
+  throw new Error(`Unknown payout rail"${requested}" — refusing to guess a destination provider`);
 }
 
 export function payoutRailDefinition(rail: PayoutRail): PayoutRailDefinition {

@@ -19,8 +19,8 @@ import { normalizeBrandKey } from '@/lib/intelligence/prospectPipeline';
 /** Deterministic demo inbox address per brand — canonical `normalizeBrandKey` SSOT
  *  (diacritics normalised, not stripped; ASCII behaviour unchanged). */
 export function brandInboxAddress(businessName: string | undefined): string {
-  const slug = normalizeBrandKey(businessName ?? '') || 'brand';
-  return `hello@${slug}.example`;
+  const slug = normalizeBrandKey(businessName ??'') ||'brand';
+  return`hello@${slug}.example`;
 }
 
 type EmailResult = { ok: boolean; sandbox?: boolean; error?: string };
@@ -37,7 +37,7 @@ export function useBrandComms() {
     const creds =
       email?.status === 'connected'
         ? {
-            secretRef: `vault:email-${email.provider ?? 'postmark'}`,
+            secretRef:`vault:email-${email.provider ?? 'postmark'}`,
             provider: email.provider ?? 'postmark',
             verified: !email.sandbox,
           }
@@ -55,18 +55,18 @@ export function useBrandComms() {
   ): Promise<EmailResult> {
     const result = await emailClient.send({
       to,
-      subject: subject || '(no subject)',
+      subject: subject ||'(no subject)',
       body,
     });
     await logMessage({
       brandId,
       channel: 'email',
       direction: 'outbound',
-      subject: subject || '(no subject)',
+      subject: subject ||'(no subject)',
       body:
         result.ok && !result.sandbox
           ? body
-          : `[${result.ok ? 'SANDBOX SEND' : `SEND FAILED — ${result.error}`}] ${body}`,
+          :`[${result.ok ? 'SANDBOX SEND' :`SEND FAILED — ${result.error}`}] ${body}`,
       sentBy: 'staff',
       requiresHuman: false,
       poRef,
@@ -112,7 +112,7 @@ export function BrandCommPanel({
   const { sendToBrand, logCall, emailLive, emailSandbox } = useBrandComms();
   const messagesQuery = useMessages();
 
-  const [tab, setTab] = useState<'message' | 'call'>('message');
+  const [tab, setTab] = useState<'message' |'call'>('message');
   const [subject, setSubject] = useState('');
   const [body, setBody] = useState('');
   const [callNote, setCallNote] = useState('');
@@ -131,7 +131,7 @@ export function BrandCommPanel({
         ? 'Logged as sandbox send — connect a live provider for real delivery.'
         : result.ok
           ? 'Message sent and logged to the brand thread.'
-          : `Send failed (${result.error}) — logged anyway so nothing is lost.`
+          :`Send failed (${result.error}) — logged anyway so nothing is lost.`
     );
     setSubject('');
     setBody('');
@@ -139,7 +139,7 @@ export function BrandCommPanel({
 
   async function handleLogCall() {
     if (!callNote.trim()) return;
-    await logCall(brandId, `[CALL] ${callNote.trim()}`, poRef);
+    await logCall(brandId,`[CALL] ${callNote.trim()}`, poRef);
     setNote('Call logged to the brand timeline.');
     setCallNote('');
   }
@@ -155,7 +155,7 @@ export function BrandCommPanel({
           <div
             key={m.id}
             className={cn(
-              'rounded-ds-md px-3 py-2 text-ds-label leading-relaxed',
+              ' px-3 py-2 text-ds-label leading-relaxed',
               m.direction === 'outbound'
                 ? 'bg-accent-500/10 text-strong'
                 : 'bg-tint text-muted'
@@ -174,7 +174,7 @@ export function BrandCommPanel({
         <button
           onClick={() => setTab('message')}
           className={cn(
-            'flex items-center gap-1 px-2 py-1 rounded-ds-sm text-ds-label',
+            'flex items-center gap-1 px-2 py-1 text-ds-label',
             tab === 'message' ? 'bg-accent-500/15 text-accent-300' : 'text-muted hover:text-strong'
           )}
         >
@@ -183,7 +183,7 @@ export function BrandCommPanel({
         <button
           onClick={() => setTab('call')}
           className={cn(
-            'flex items-center gap-1 px-2 py-1 rounded-ds-sm text-ds-label',
+            'flex items-center gap-1 px-2 py-1 text-ds-label',
             tab === 'call' ? 'bg-accent-500/15 text-accent-300' : 'text-muted hover:text-strong'
           )}
         >
@@ -211,7 +211,7 @@ export function BrandCommPanel({
             onChange={(e) => setBody(e.target.value)}
             rows={compact ? 2 : 3}
             placeholder="Write a reply…"
-            className="w-full bg-surface border border-hairline rounded-ds-sm px-3 py-2 text-xs text-strong focus:outline-none focus:border-accent-500/40"
+            className="w-full bg-surface border border-hairline px-3 py-2 text-xs text-strong focus:outline-none focus:border-accent-500/40"
           />
           <Button className="text-xs" disabled={!body.trim()} onClick={() => void handleSend()}>
             <Send className="w-3.5 h-3.5 mr-1.5" />
@@ -225,7 +225,7 @@ export function BrandCommPanel({
             onChange={(e) => setCallNote(e.target.value)}
             rows={compact ? 2 : 3}
             placeholder="What was discussed on the call?"
-            className="w-full bg-surface border border-hairline rounded-ds-sm px-3 py-2 text-xs text-strong focus:outline-none focus:border-accent-500/40"
+            className="w-full bg-surface border border-hairline px-3 py-2 text-xs text-strong focus:outline-none focus:border-accent-500/40"
           />
           <Button
             className="text-xs"

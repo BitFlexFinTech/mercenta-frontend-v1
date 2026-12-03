@@ -1,15 +1,16 @@
 /* Mercenta Partners — Redesign Design System Tokens & Utilities
- * Imported ONCE by src/next/shell/NextShell.tsx.
- * Rules:
- * - Strictly 11 / 12 / 14 / 16 / 20 / 24 px type scale (no sub-11px).
- * - Calm neutral base, 1px hairline borders, tabular numerals on money/quantities.
- * - Single primary accent (#C2410C, AA 5.18:1 on #FFFFFF) + ink black (#111827).
- * - Zero gradients, glows, or thick left accent borders.
+ * Imported by CoreWorkspace.tsx.
+ * Aligned to Design System Lock:
+ * - Fonts: Plus Jakarta Sans (--font-display), DM Sans (--font-sans), JetBrains Mono (--font-mono).
+ * - Square corners (border-radius: 0) everywhere.
+ * - Single primary accent (#FF6A00) + zinc scale + black/white.
+ * - Light mode default; .dark class on <html> for dark mode.
  */
 
 :root {
-  --font-sans: "Plus Jakarta Sans", "DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
   --text-xs: 0.75rem;     /* 12px */
   --text-sm: 0.875rem;    /* 14px */
@@ -25,18 +26,30 @@
   --color-next-ink: #09090b;
   --color-next-secondary: #3f3f46;
   --color-next-muted: #52525b;
-  --color-next-accent: #c2410c;
-  --color-next-accent-hover: #9a3412;
-  --color-next-accent-tint: #fff7ed;
+  --color-next-accent: #ff6a00;
+  --color-next-accent-hover: #e55f00;
+  --color-next-accent-tint: #fff3eb;
 }
 
 .mercenta-next {
   font-family: var(--font-sans);
   font-size: 14px;
   line-height: 1.5;
-  color: #09090b;
-  background-color: #fafafa;
+  color: #18181b;
+  background-color: #f7f7f8;
   -webkit-font-smoothing: antialiased;
+}
+
+.dark .mercenta-next {
+  color: #f4f4f5;
+  background-color: #000000;
+}
+
+.mercenta-next h1,
+.mercenta-next h2,
+.mercenta-next h3,
+.mercenta-next h4 {
+  font-family: var(--font-display);
 }
 
 .mercenta-next .tabular-nums,
@@ -67,115 +80,217 @@
   line-height: 1.25;
 }
 
-/* Semantic compatibility tokens so canonical Mercenta child panels
-   (PoDocumentQueuePanel, PoDocumentPackPanel, BrandCommPanel,
-   CarrierProviderConfigurationPanel, CommerceSimulationPanel)
-   render cleanly on the light neutral console without modifying src/index.css. */
+/* Semantic compatibility tokens (light default + .dark overrides) */
 .mercenta-next .text-strong {
   color: #09090b;
+}
+.dark .mercenta-next .text-strong {
+  color: #ffffff;
 }
 .mercenta-next .text-muted {
   color: #52525b;
 }
+.dark .mercenta-next .text-muted {
+  color: #a1a1aa;
+}
 .mercenta-next .text-faint {
+  color: #71717a;
+}
+.dark .mercenta-next .text-faint {
   color: #71717a;
 }
 .mercenta-next .text-accent,
 .mercenta-next .text-accent-300,
 .mercenta-next .text-accent-400 {
-  color: #c2410c;
+  color: #ff6a00;
 }
 .mercenta-next .bg-surface {
-  background-color: #fafafa;
+  background-color: #f7f7f8;
+}
+.dark .mercenta-next .bg-surface {
+  background-color: #000000;
 }
 .mercenta-next .bg-surface-raised {
   background-color: #ffffff;
 }
+.dark .mercenta-next .bg-surface-raised {
+  background-color: #0b0b0d;
+}
 .mercenta-next .bg-tint {
   background-color: #f4f4f5;
 }
+.dark .mercenta-next .bg-tint {
+  background-color: #18181b;
+}
 .mercenta-next .bg-surface-hover {
-  background-color: rgba(9, 9, 11, 0.35);
+  background-color: rgba(9, 9, 11, 0.08);
+}
+.dark .mercenta-next .bg-surface-hover {
+  background-color: rgba(255, 255, 255, 0.08);
 }
 .mercenta-next .border-hairline {
   border-color: #e4e4e7;
 }
+.dark .mercenta-next .border-hairline {
+  border-color: #27272a;
+}
 .mercenta-next .border-hairline-strong {
   border-color: #d4d4d8;
+}
+.dark .mercenta-next .border-hairline-strong {
+  border-color: #3f3f46;
 }
 .mercenta-next .divide-hairline-06 > :not(:first-child) {
   border-color: #e4e4e7;
 }
-.mercenta-next .rounded-ds-sm {
-  border-radius: 6px;
+.dark .mercenta-next .divide-hairline-06 > :not(:first-child) {
+  border-color: #27272a;
 }
-.mercenta-next .rounded-ds-md {
-  border-radius: 8px;
-}
+.mercenta-next .rounded-ds-sm,
+.mercenta-next .rounded-ds-md,
 .mercenta-next .rounded-ds-lg {
-  border-radius: 10px;
+  border-radius: 0px;
 }
 .mercenta-next .shadow-ds-overlay {
   box-shadow: 0 12px 32px -8px rgba(9, 9, 11, 0.14), 0 0 0 1px #e4e4e7;
 }
+.dark .mercenta-next .shadow-ds-overlay {
+  box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.7), 0 0 0 1px #27272a;
+}
 .mercenta-next .text-state-success {
   color: #15803d;
+}
+.dark .mercenta-next .text-state-success {
+  color: #4ade80;
 }
 .mercenta-next .bg-state-success\/10,
 .mercenta-next .bg-state-success\/15 {
   background-color: #f0fdf4;
 }
+.dark .mercenta-next .bg-state-success\/10,
+.dark .mercenta-next .bg-state-success\/15 {
+  background-color: rgba(21, 128, 61, 0.15);
+}
 .mercenta-next .border-state-success\/20,
 .mercenta-next .border-state-success\/40 {
   border-color: #bbf7d0;
 }
+.dark .mercenta-next .border-state-success\/20,
+.dark .mercenta-next .border-state-success\/40 {
+  border-color: rgba(74, 222, 128, 0.35);
+}
 .mercenta-next .text-state-warning {
   color: #b45309;
+}
+.dark .mercenta-next .text-state-warning {
+  color: #fbbf24;
 }
 .mercenta-next .bg-state-warning\/10,
 .mercenta-next .bg-state-warning\/15 {
   background-color: #fffbeb;
 }
+.dark .mercenta-next .bg-state-warning\/10,
+.dark .mercenta-next .bg-state-warning\/15 {
+  background-color: rgba(180, 83, 9, 0.15);
+}
 .mercenta-next .border-state-warning\/20,
 .mercenta-next .border-state-warning\/40 {
   border-color: #fde68a;
 }
+.dark .mercenta-next .border-state-warning\/20,
+.dark .mercenta-next .border-state-warning\/40 {
+  border-color: rgba(251, 191, 36, 0.35);
+}
 .mercenta-next .text-state-danger {
   color: #b91c1c;
+}
+.dark .mercenta-next .text-state-danger {
+  color: #f87171;
 }
 .mercenta-next .bg-state-danger\/10 {
   background-color: #fef2f2;
 }
+.dark .mercenta-next .bg-state-danger\/10 {
+  background-color: rgba(185, 28, 28, 0.15);
+}
 .mercenta-next .border-state-danger\/20 {
   border-color: #fecaca;
 }
+.dark .mercenta-next .border-state-danger\/20 {
+  border-color: rgba(248, 113, 113, 0.35);
+}
 .mercenta-next .text-state-info,
 .mercenta-next .text-state-info\/80 {
-  color: #1d4ed8;
+  color: #52525b;
+}
+.dark .mercenta-next .text-state-info,
+.dark .mercenta-next .text-state-info\/80 {
+  color: #a1a1aa;
 }
 .mercenta-next .bg-state-info\/10 {
-  background-color: #eff6ff;
+  background-color: #f4f4f5;
+}
+.dark .mercenta-next .bg-state-info\/10 {
+  background-color: #18181b;
 }
 .mercenta-next .border-state-info\/20 {
-  border-color: #bfdbfe;
+  border-color: #e4e4e7;
+}
+.dark .mercenta-next .border-state-info\/20 {
+  border-color: #27272a;
 }
 .mercenta-next .text-palette-indigo {
-  color: #3730a3;
+  color: #ff6a00;
 }
 .mercenta-next .bg-palette-indigo\/10 {
-  background-color: #eef2ff;
+  background-color: rgba(255, 106, 0, 0.1);
 }
 .mercenta-next .border-palette-indigo\/40 {
-  border-color: #c7d2fe;
+  border-color: rgba(255, 106, 0, 0.4);
 }
 .mercenta-next .text-palette-orange {
-  color: #c2410c;
+  color: #ff6a00;
 }
 .mercenta-next .bg-palette-orange\/10 {
-  background-color: #fff7ed;
+  background-color: rgba(255, 106, 0, 0.1);
 }
 .mercenta-next .border-palette-orange\/40 {
-  border-color: #fed7aa;
+  border-color: rgba(255, 106, 0, 0.4);
+}
+
+/* Ensure Core surface cards adapt cleanly under .dark */
+.dark .mercenta-next .bg-white {
+  background-color: #0b0b0d;
+}
+.dark .mercenta-next .bg-zinc-50,
+.dark .mercenta-next .bg-\[\#FAFAFA\] {
+  background-color: #111114;
+}
+.dark .mercenta-next .border-zinc-200,
+.dark .mercenta-next .border-zinc-300 {
+  border-color: #27272a;
+}
+.dark .mercenta-next .divide-zinc-200 > :not(:first-child),
+.dark .mercenta-next .divide-zinc-100 > :not(:first-child) {
+  border-color: #27272a;
+}
+.dark .mercenta-next .text-zinc-950,
+.dark .mercenta-next .text-zinc-900 {
+  color: #ffffff;
+}
+.dark .mercenta-next .text-zinc-700,
+.dark .mercenta-next .text-zinc-600 {
+  color: #a1a1aa;
+}
+.dark .mercenta-next .text-zinc-500 {
+  color: #71717a;
+}
+.dark .mercenta-next input,
+.dark .mercenta-next select,
+.dark .mercenta-next textarea {
+  background-color: #09090b;
+  color: #ffffff;
+  border-color: #27272a;
 }
 
 @media (prefers-reduced-motion: reduce) {

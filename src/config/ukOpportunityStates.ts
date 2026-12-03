@@ -33,11 +33,11 @@
  *
  * NO AI, no clock, no randomness, no network: this module is fully deterministic.
  */
-import { UK_PRESENCE_CLASSES, type UkPresenceClass } from '@/config/ukMarketFit';
+import { UK_PRESENCE_CLASSES, type UkPresenceClass } from'@/config/ukMarketFit';
 
 /* ── The chain the states feed (REUSING the canonical integrated-loop stage ids) ─ */
 
-export type UkOpportunityChainStageId = 'uk-market-fit' | 'qualification' | 'outreach';
+export type UkOpportunityChainStageId ='uk-market-fit' |'qualification' |'outreach';
 
 export interface UkOpportunityChainStage {
   id: UkOpportunityChainStageId;
@@ -50,9 +50,9 @@ export interface UkOpportunityChainStage {
  * REUSED rather than re-declared, so the chain cannot drift from the loop.
  */
 export const UK_OPPORTUNITY_CHAIN_STAGES: readonly UkOpportunityChainStage[] = [
-  { id: 'uk-market-fit', label: 'Explore UK Market Fit' },
-  { id: 'qualification', label: 'Qualification' },
-  { id: 'outreach', label: 'Outreach' },
+  { id:'uk-market-fit', label:'Explore UK Market Fit' },
+  { id:'qualification', label:'Qualification' },
+  { id:'outreach', label:'Outreach' },
 ];
 
 /* ── The research sources that may back a state (each REUSING a provider id) ──── */
@@ -75,10 +75,10 @@ export interface UkOpportunityEvidenceSource {
  * provider id. A state citing anything else is REFUSED rather than guessed.
  */
 export const UK_OPPORTUNITY_EVIDENCE_SOURCES: readonly UkOpportunityEvidenceSource[] = [
-  { id: 'marketplace_listing_data', label: 'Marketplace listing data', description: 'Whether the product is listed in the UK, and under which product identity.', providerId: 'amazon_sp_api' },
-  { id: 'product_history_demand', label: 'Product history and demand', description: 'Product history, ranking and demand evidence for the product.', providerId: 'keepa' },
-  { id: 'brand_web_presence', label: 'Brand web presence', description: 'The brand’s own UK web presence and catalogue footprint.', providerId: 'firecrawl' },
-  { id: 'company_register', label: 'Company register', description: 'Legal-entity facts about the brand from the company register.', providerId: 'companies_house' },
+  { id:'marketplace_listing_data', label:'Marketplace listing data', description:'Whether the product is listed in the UK, and under which product identity.', providerId:'amazon_sp_api' },
+  { id:'product_history_demand', label:'Product history and demand', description:'Product history, ranking and demand evidence for the product.', providerId:'keepa' },
+  { id:'brand_web_presence', label:'Brand web presence', description:'The brand’s own UK web presence and catalogue footprint.', providerId:'firecrawl' },
+  { id:'company_register', label:'Company register', description:'Legal-entity facts about the brand from the company register.', providerId:'companies_house' },
 ];
 
 /* ── The six opportunity states at scale (class ids/labels REUSED) ────────────── */
@@ -104,12 +104,12 @@ const CLASS_LABEL = new Map(UK_PRESENCE_CLASSES.map((c) => [c.id, c.label] as co
  * `UK_PRESENCE_CLASSES`; the module-load guard fails if they ever drift.
  */
 export const UK_OPPORTUNITY_STATES: readonly UkOpportunityStateDefinition[] = [
-  { id: 'A', label: CLASS_LABEL.get('A')!, evidenceSourceIds: ['marketplace_listing_data'] },
-  { id: 'B', label: CLASS_LABEL.get('B')!, evidenceSourceIds: ['marketplace_listing_data'] },
-  { id: 'C', label: CLASS_LABEL.get('C')!, evidenceSourceIds: ['brand_web_presence', 'marketplace_listing_data'] },
-  { id: 'D', label: CLASS_LABEL.get('D')!, evidenceSourceIds: ['brand_web_presence', 'product_history_demand'] },
-  { id: 'E', label: CLASS_LABEL.get('E')!, evidenceSourceIds: ['brand_web_presence', 'marketplace_listing_data'] },
-  { id: 'F', label: CLASS_LABEL.get('F')!, evidenceSourceIds: ['product_history_demand', 'marketplace_listing_data'] },
+  { id:'A', label: CLASS_LABEL.get('A')!, evidenceSourceIds: ['marketplace_listing_data'] },
+  { id:'B', label: CLASS_LABEL.get('B')!, evidenceSourceIds: ['marketplace_listing_data'] },
+  { id:'C', label: CLASS_LABEL.get('C')!, evidenceSourceIds: ['brand_web_presence','marketplace_listing_data'] },
+  { id:'D', label: CLASS_LABEL.get('D')!, evidenceSourceIds: ['brand_web_presence','product_history_demand'] },
+  { id:'E', label: CLASS_LABEL.get('E')!, evidenceSourceIds: ['brand_web_presence','marketplace_listing_data'] },
+  { id:'F', label: CLASS_LABEL.get('F')!, evidenceSourceIds: ['product_history_demand','marketplace_listing_data'] },
 ];
 
 /* ── The founder-facing explanation + pinned invariants ─────────────────────── */
@@ -128,7 +128,7 @@ export const STATES_FEED_THE_MARKET_FIT_TO_OUTREACH_CHAIN = true;
 
 export const UK_OPPORTUNITY_STATES_RULES: readonly string[] = [
   'The six UK opportunity states A–F are the §PHASE 1 classification; this owner declares the EVIDENCE each state rests on at scale, never a second classification.',
-  'The state ids and labels are REUSED from `UK_PRESENCE_CLASSES` (`src/config/ukMarketFit.ts`): the classification and the scaled states cannot drift apart.',
+  'The state ids and labels are REUSED from`UK_PRESENCE_CLASSES`(`src/config/ukMarketFit.ts`): the classification and the scaled states cannot drift apart.',
   'A state may be asserted at scale ONLY when it names a DECLARED evidence source and every one of its sources is backed by a genuinely available provider.',
   'The evidence sources REUSE the canonical integration-registry providers; availability is resolved through the SAME mode machine as the rest of the platform, so a source can never claim a live provider the platform reports as simulated.',
   'When no evidence provider is available the platform asserts NO state: the state is REFUSED, never fabricated — real data in, nothing invented.',
@@ -160,7 +160,7 @@ function assertUkOpportunityStatesIntegrity(): void {
   }
   for (const s of UK_OPPORTUNITY_EVIDENCE_SOURCES) {
     if (s.providerId.trim().length === 0) {
-      throw new Error(`[ukOpportunityStates] evidence source "${s.id}" must name a provider id`);
+      throw new Error(`[ukOpportunityStates] evidence source"${s.id}" must name a provider id`);
     }
   }
   if (UK_OPPORTUNITY_STATES.length === 0) {
@@ -178,17 +178,17 @@ function assertUkOpportunityStatesIntegrity(): void {
   }
   for (const s of UK_OPPORTUNITY_STATES) {
     if (!classIds.has(s.id)) {
-      throw new Error(`[ukOpportunityStates] state "${s.id}" is not a declared presence class`);
+      throw new Error(`[ukOpportunityStates] state"${s.id}" is not a declared presence class`);
     }
     if (CLASS_LABEL.get(s.id) !== s.label) {
-      throw new Error(`[ukOpportunityStates] state "${s.id}" must REUSE the presence-class label`);
+      throw new Error(`[ukOpportunityStates] state"${s.id}" must REUSE the presence-class label`);
     }
     if (s.evidenceSourceIds.length === 0) {
-      throw new Error(`[ukOpportunityStates] state "${s.id}" must rest on at least one evidence source`);
+      throw new Error(`[ukOpportunityStates] state"${s.id}" must rest on at least one evidence source`);
     }
     for (const src of s.evidenceSourceIds) {
       if (!sourceIds.has(src)) {
-        throw new Error(`[ukOpportunityStates] state "${s.id}" names an undeclared evidence source "${src}"`);
+        throw new Error(`[ukOpportunityStates] state"${s.id}" names an undeclared evidence source"${src}"`);
       }
     }
   }

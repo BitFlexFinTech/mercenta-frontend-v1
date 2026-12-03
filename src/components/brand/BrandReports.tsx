@@ -23,7 +23,7 @@ type Period = 30 | 60 | 90;
 const CHART_TT = {
   background: 'var(--mr-surface-overlay)',
   border: '1px solid var(--mr-hairline)',
-  borderRadius: '8px',
+  borderRadius: '0px',
   fontSize: '11px',
   color: 'var(--mr-text)',
 };
@@ -44,7 +44,7 @@ export function BrandReports({ onNavigate }: { onNavigate?: (view: string) => vo
     void canonicalVersion; // reactivity anchor (the canonical store change signal)
     if (!inventoryBrandId) return undefined;
     const res = inventorySummaryForBrand(inventoryBrandId, {
-      staffId: `brand:${inventoryBrandId}`,
+      staffId:`brand:${inventoryBrandId}`,
       canMutate: false,
       tenantId: inventoryBrandId,
     });
@@ -92,17 +92,17 @@ export function BrandReports({ onNavigate }: { onNavigate?: (view: string) => vo
   }, [shippedPOs, deliveredPOs]);
 
   const metrics = [
-    { label: 'ASIN Confirmation Rate', value: asinRate + '%', icon: BarChart3, trend: totalLines > 0 ? confirmedLines + '/' + totalLines + ' lines' : 'No data', trendUp: asinRate >= 80 },
-    { label: 'Sourceable Products OOS', value: String(outOfStock), icon: Package, trend: 'of ' + products.length + ' total SKUs', trendUp: outOfStock === 0 },
-    { label: 'Open PO Quantity', value: String(openPOQty), icon: ShoppingCart, trend: openPOs.length + ' open POs', trendUp: false },
+    { label: 'ASIN Confirmation Rate', value: asinRate +'%', icon: BarChart3, trend: totalLines > 0 ? confirmedLines +'/' + totalLines +' lines' : 'No data', trendUp: asinRate >= 80 },
+    { label: 'Sourceable Products OOS', value: String(outOfStock), icon: Package, trend: 'of' + products.length +' total SKUs', trendUp: outOfStock === 0 },
+    { label: 'Open PO Quantity', value: String(openPOQty), icon: ShoppingCart, trend: openPOs.length +' open POs', trendUp: false },
     { label: 'On-Hand Inventory', value: canonicalOnHand === undefined ? '—' : String(canonicalOnHand), icon: Package, trend: 'Recorded units on hand', trendUp: true },
     { label: 'Net PPM', value: '\u00a3' + netPPM.toLocaleString(), icon: DollarSign, trend: 'Per 1000 units shipped', trendUp: netPPM > 500 },
   ];
   const poStatuses = ['received', 'under_review', 'accepted', 'ready_to_fulfil', 'shipped', 'delivered', 'rejected'] as const;
 
   /* §Wave 3 Part 5 — while the purchase-order query resolves, `.data` is
-     undefined so `pos` is [] and this surface rendered its EMPTY report: "No
-     accepted activity in the selected period yet.", "No purchase orders yet for
+     undefined so`pos`is [] and this surface rendered its EMPTY report:"No
+     accepted activity in the selected period yet.","No purchase orders yet for
      Astonish in the selected period." and a board of zeroed metrics. Measured in
      a real browser with a slow data source: those strings were painted during
      load and gone once the 5 seeded orders arrived. */
@@ -112,7 +112,7 @@ export function BrandReports({ onNavigate }: { onNavigate?: (view: string) => vo
         <WorkspaceHeader
           eyebrow="BRAND PORTAL · REPORTING"
           title="Reports"
-          description={`Loading performance metrics for ${brandProfile.businessName || 'your brand'}.`}
+          description={`Loading performance metrics for ${brandProfile.businessName ||'your brand'}.`}
         />
         <Card title="Reports">
           <LoadingState rows={5} label="Loading your performance metrics…" />
@@ -127,11 +127,11 @@ export function BrandReports({ onNavigate }: { onNavigate?: (view: string) => vo
         <WorkspaceHeader
           eyebrow="BRAND PORTAL · REPORTING"
           title="Reports"
-          description={`Performance metrics for ${brandProfile.businessName || 'your brand'}.`}
+          description={`Performance metrics for ${brandProfile.businessName ||'your brand'}.`}
           meta={<span className="text-ds-label text-muted">No accepted activity in the selected period yet.</span>}
         />
         <Card title="Reports">
-          <p className="text-xs text-faint">No purchase orders yet for {brandProfile.businessName || 'your brand'} in the selected period.</p>
+          <p className="text-xs text-faint">No purchase orders yet for {brandProfile.businessName ||'your brand'} in the selected period.</p>
         </Card>
         {/* §Phase G1 — the deductions ledger is independent of the reporting
             period, so it renders (with its own honest empty state) on every
@@ -146,14 +146,14 @@ export function BrandReports({ onNavigate }: { onNavigate?: (view: string) => vo
       <WorkspaceHeader
         eyebrow="BRAND PORTAL · REPORTING"
         title="Reports"
-        description={`Performance metrics for ${brandProfile.businessName || 'your brand'}`}
+        description={`Performance metrics for ${brandProfile.businessName ||'your brand'}`}
         toolbar={
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="text-ds-micro font-semibold uppercase tracking-[0.14em] text-muted">
               Reporting period
             </span>
             <div className="flex items-center gap-2">
-              <div className="flex overflow-hidden rounded-ds-md border border-hairline bg-surface-raised" role="group" aria-label="Reporting period">
+              <div className="flex overflow-hidden border border-hairline bg-surface-raised" role="group" aria-label="Reporting period">
                 {([30, 60, 90] as Period[]).map((p) => (
                   <button key={p} onClick={() => setPeriod(p)}
                     aria-pressed={period === p}
@@ -165,7 +165,7 @@ export function BrandReports({ onNavigate }: { onNavigate?: (view: string) => vo
                 ))}
               </div>
               <Button className="text-ds-micro" onClick={() => {
-            const csv = [['PO','Status','Value','Units','ASIN Rate']];
+            const csv = [['PO', 'Status', 'Value', 'Units', 'ASIN Rate']];
             for (const po of rp) {
               const units = po.lineItems.reduce((s,l) => s + l.quantity, 0);
               csv.push([po.poNumber, po.status, String(po.poValue), String(units), String(asinRate)+'%']);
@@ -184,7 +184,7 @@ export function BrandReports({ onNavigate }: { onNavigate?: (view: string) => vo
           const Icon = m.icon;
           return (
             <button key={m.label} type="button" onClick={() => setDrillCard(m.label)}
-              className="bg-surface-raised border border-hairline hover:border-hairline-strong rounded-ds-lg p-4 text-left transition-all">
+              className="bg-surface-raised border border-hairline hover:border-hairline-strong p-4 text-left transition-all">
               <div className="flex items-center gap-2 mb-2">
                 <Icon className="w-4 h-4 text-muted" />
                 <span className="text-ds-micro text-muted font-medium">{m.label}</span>
@@ -207,7 +207,7 @@ export function BrandReports({ onNavigate }: { onNavigate?: (view: string) => vo
                 <BarChart data={salesChart}>
                   <CartesianGrid {...CHART.gridProps} />
                   <XAxis dataKey="month" {...CHART.axisProps} />
-                  <YAxis {...CHART.axisProps} tickFormatter={(v) => '\\u00a3' + (v/1000).toFixed(0) + 'k'} />
+                  <YAxis {...CHART.axisProps} tickFormatter={(v) =>'\\u00a3' + (v/1000).toFixed(0) +'k'} />
                   <Tooltip contentStyle={CHART_TT} formatter={(v) => ['£' + Number(v ?? 0).toLocaleString(), 'Shipped Value']} />
                   <Bar dataKey="value" fill={CHART.palette[0]} radius={[4,4,0,0]} />
                 </BarChart>
@@ -223,7 +223,7 @@ export function BrandReports({ onNavigate }: { onNavigate?: (view: string) => vo
                   <CartesianGrid {...CHART.gridProps} />
                   <XAxis dataKey="month" {...CHART.axisProps} />
                   <YAxis {...CHART.axisProps} />
-                  <Tooltip contentStyle={CHART_TT} formatter={(v) => [Number(v ?? 0).toLocaleString() + ' units', 'Dispatched']} />
+                  <Tooltip contentStyle={CHART_TT} formatter={(v) => [Number(v ?? 0).toLocaleString() +' units', 'Dispatched']} />
                   <Bar dataKey="units" fill={CHART.palette[2]} radius={[4,4,0,0]} />
                 </BarChart>
               </ResponsiveContainer>
@@ -240,9 +240,9 @@ export function BrandReports({ onNavigate }: { onNavigate?: (view: string) => vo
             const pct = rp.length > 0 ? Math.round((count/rp.length)*100) : 0;
             if (count === 0) return null;
             return (
-              <div key={s} className="bg-surface-raised border border-hairline rounded-ds-md px-3 py-2 text-center min-w-[80px]">
+              <div key={s} className="bg-surface-raised border border-hairline px-3 py-2 text-center min-w-[80px]">
                 <div className="text-lg font-bold text-strong">{count}</div>
-                <div className="text-ds-micro text-muted capitalize">{s.replace(/_/g, ' ')}</div>
+                <div className="text-ds-micro text-muted capitalize">{s.replace(/_/g,'')}</div>
                 <div className="text-ds-micro text-faint">{pct}%</div>
               </div>
             );
@@ -253,7 +253,7 @@ export function BrandReports({ onNavigate }: { onNavigate?: (view: string) => vo
       {/* Drill-down modal */}
       {drillCard && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-surface-hover backdrop-blur-sm" onClick={() => setDrillCard(null)}>
-          <div className="bg-surface-raised border border-hairline rounded-ds-lg w-full max-w-lg max-h-[80vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+          <div className="bg-surface-raised border border-hairline w-full max-w-lg max-h-[80vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between px-5 py-4 border-b border-hairline">
               <h3 className="text-sm font-semibold text-strong">{drillCard}</h3>
               <button onClick={() => setDrillCard(null)} className="text-muted hover:text-strong"><X className="w-4 h-4" /></button>
@@ -262,8 +262,8 @@ export function BrandReports({ onNavigate }: { onNavigate?: (view: string) => vo
               {drillCard === 'ASIN Confirmation Rate' && (
                 <div className="space-y-2">
                   <p className="text-xs text-muted">{confirmedLines} of {totalLines} lines confirmed ({asinRate}%)</p>
-                  <div className="h-2 bg-tint rounded-full overflow-hidden">
-                    <div className="h-full bg-accent-500 rounded-full transition-all" style={{ width: asinRate + '%' }} />
+                  <div className="h-2 bg-tint overflow-hidden">
+                    <div className="h-full bg-accent-500 transition-all" style={{ width: asinRate +'%' }} />
                   </div>
                 </div>
               )}
@@ -300,7 +300,7 @@ export function BrandReports({ onNavigate }: { onNavigate?: (view: string) => vo
                   <p className="text-xs text-muted">
                     {canonicalOnHand === undefined
                       ? 'No inventory recorded for this tenant yet.'
-                      : `${canonicalOnHand} units on hand, derived from the movement ledger`}
+                      :`${canonicalOnHand} units on hand, derived from the movement ledger`}
                   </p>
                   <p className="text-ds-micro text-faint">
                     Source: the canonical inventory ledger (§P8) — the same figures the Inventory

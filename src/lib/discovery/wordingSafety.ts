@@ -9,7 +9,7 @@
  * BANNED_PATTERNS comes from ./banned-patterns.mjs — the shared canonical
  * definition also used by the static gate (scripts/lint-wording.mjs).
  */
-import { BANNED_PATTERNS } from './banned-patterns';
+import { BANNED_PATTERNS } from'./banned-patterns';
 
 export interface WordingLintResult {
   safe: boolean;
