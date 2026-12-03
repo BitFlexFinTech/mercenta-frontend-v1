@@ -1,6 +1,7 @@
 import { ErrorBoundary } from '@/components/shared/ErrorBoundary';
 import { RouteMetadata } from '@/components/shared/RouteMetadata';
 import { Login } from '@/components/auth/Login';
+import HomeShell from '@/components/layout/HomeShell';
 import { CoreWorkspace } from '@/components/core/CoreWorkspace';
 import { BwsWorkspace } from '@/components/bws/BwsWorkspace';
 import { TalentWorkspace } from '@/components/talent/TalentWorkspace';
@@ -10,7 +11,19 @@ import { AppearanceProvider } from '@/context/AppearanceContext';
 function AppContent() {
   const { session, operatingVertical, environment } = useApp();
 
-  if (!session || !operatingVertical || environment === 'login' || environment === 'home') {
+  /* §DEMO ENTRY — the marketing homepage is the public landing (`/` IS the
+     homepage per the runtime-parity contract), and it stays public even for a
+     signed-in tab; the platform is reached from its portal/login path. */
+  if (environment === 'home') {
+    return (
+      <>
+        <RouteMetadata />
+        <HomeShell />
+      </>
+    );
+  }
+
+  if (!session || !operatingVertical || environment === 'login') {
     return (
       <>
         <RouteMetadata />
