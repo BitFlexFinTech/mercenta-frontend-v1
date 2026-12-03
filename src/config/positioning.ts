@@ -575,6 +575,7 @@ export type PublicLinkPage =
   |'brand-registry'
   |'pricing-governance'
   |'advertising-search'
+  |'amazon-ads'
   |'creative-assets'
   |'product-launch'
   /* §NAVIGATION REPAIR (2026-11-20) — `order-automation-page`,
@@ -611,6 +612,7 @@ export const PUBLIC_LINK = {
   brandRegistry: { label:'Brand Registry, Content & Merchandising', page:'brand-registry' },
   pricingGovernance: { label:'Pricing Governance & Channel Integrity', page:'pricing-governance' },
   advertisingSearch: { label:'Advertising & Search Optimisation', page:'advertising-search' },
+  amazonAds: { label:'Amazon Ads Manager', page:'amazon-ads' },
   creativeAssets: { label:'Creative Assets & Merchandising', page:'creative-assets' },
   productLaunch: { label:'Product Launch & Catalogue Management', page:'product-launch' },
   /* §NAVIGATION REPAIR (2026-11-20) — REMOVED, with every dependent:
@@ -672,6 +674,7 @@ export const PUBLIC_NAV: readonly PublicNavGroup[] = [
       PUBLIC_LINK.brandRegistry,
       PUBLIC_LINK.pricingGovernance,
       PUBLIC_LINK.advertisingSearch,
+      PUBLIC_LINK.amazonAds,
       PUBLIC_LINK.creativeAssets,
       PUBLIC_LINK.productLaunch,
     ],

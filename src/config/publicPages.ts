@@ -39,6 +39,7 @@ export type PublicContentPageId =
   |'brand-registry'
   |'pricing-governance'
   |'advertising-search'
+  |'amazon-ads'
   |'creative-assets'
   |'product-launch'
   /* Two standalone pages the navigation also pointed at with nothing behind
@@ -874,14 +875,68 @@ const PAGE_ADVERTISING_SEARCH: PublicContentPage = {
       ],
     },
     {
+      heading: 'Ad formats explained',
+      bullets: [
+        'Sponsored Products — ads for a single product shown on search results and product pages.',
+        'Sponsored Brands — brand-led ads in search results featuring your logo and headline.',
+        'Sponsored Display — display ads that follow shoppers across the channel and beyond.',
+        'Amazon DSP — programmatic display and video ads across streaming TV, video and audio, reaching shoppers at scale.',
+      ],
+    },
+    {
       heading:'What we will not promise',
       body: [
         'A position, a volume or a return. Nobody can promise those, and a supplier who does is guessing with your money.',
       ],
     },
   ],
-  cta: { label:'Explore UK market fit', to:'explore-uk-market-fit' },
+  cta: { label: 'Explore UK market fit', to: 'explore-uk-market-fit' },
 };
+
+const PAGE_AMAZON_ADS: PublicContentPage = {
+  id: "amazon-ads",
+  path: "/amazon-ads",
+  navGroup: "Retail Infrastructure",
+  navLabel: "Amazon Ads Manager",
+  title: "Amazon Ads Manager",
+  description:
+    "The Mercenta Amazon Ads Manager: every ad format, every placement channel, and how campaigns sync with 1P retail stock and merchandising.",
+  eyebrow: "Retail Infrastructure",
+  heading: "One advertising operation, run for you.",
+  lede:
+    "Mercenta runs your channel advertising end to end — every format, every placement — and reports on what it actually produces. Campaigns are planned against 1P stock and merchandising so visibility and availability arrive together.",
+  blocks: [
+    {
+      heading: "Ad formats explained",
+      bullets: [
+        "Sponsored Products — ads for a single product shown on search results and product pages.",
+        "Sponsored Brands — brand-led ads in search results featuring your logo and headline.",
+        "Sponsored Display — display ads that follow shoppers across the channel and beyond.",
+        "Amazon DSP — programmatic display and video ads across streaming TV, video and audio, reaching shoppers at scale.",
+      ],
+    },
+    {
+      heading: "Where customers see your ads",
+      body: [
+        "Eleven placement channels carry your campaign across the purchase journey — from the storefront to streaming, audio, gaming and grocery. The grid below shows where each one reaches shoppers.",
+      ],
+    },
+    {
+      heading: "1P retail readiness and attribution",
+      body: [
+        "Campaigns sync with 1P retail stock levels, Buy Box health, A+ Content, Amazon Vine and Brand Analytics — so advertising never drives demand into a listing that cannot fulfil it, and every campaign reports against the retail record behind it.",
+      ],
+    },
+    {
+      heading: "What we will not promise",
+      body: [
+        "A position, a volume or a return. Nobody can promise those, and advertising is planned to the retail reality of your stock rather than to a guess.",
+      ],
+    },
+  ],
+  cta: { label: "Explore UK market fit", to: "explore-uk-market-fit" },
+};
+
 
 const PAGE_CREATIVE_ASSETS: PublicContentPage = {
   id:'creative-assets',
@@ -1053,6 +1108,7 @@ export const PUBLIC_CONTENT_PAGES: readonly PublicContentPage[] = [
   PAGE_BRAND_REGISTRY,
   PAGE_PRICING_GOVERNANCE,
   PAGE_ADVERTISING_SEARCH,
+  PAGE_AMAZON_ADS,
   PAGE_CREATIVE_ASSETS,
   PAGE_PRODUCT_LAUNCH,
   ...PUBLIC_SOLUTION_PAGES,

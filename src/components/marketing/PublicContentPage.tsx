@@ -23,6 +23,24 @@ import type { PublicLinkPage } from '@/config/positioning';
 import type { PublicContentPage as PublicContentPageModel } from '@/config/publicPages';
 import { EXPLORE_UK_MARKET_FIT_CTA } from '@/config/ukMarketFit';
 
+/* §CORPORATE SITE (2026-12-03) — the 11 Amazon Ads placement channels, shown
+   on the Ads Manager pages. Amazon, Prime Video, Twitch, Kindle, IMDb, Whole Foods
+   Market, Amazon Music, Fire TV, Alexa and Wondery are trademarks of Amazon.com, Inc.
+   or its affiliates. */
+const AMAZON_ADS_CHANNELS: { name: string; blurb: string }[] = [
+  { name: "Amazon Store", blurb: "Shoppers browse and buy your products on the storefront itself." },
+  { name: "Live Sports", blurb: "Ads reach live sports audiences on screen as the action happens." },
+  { name: "Twitch", blurb: "Live-streaming audiences in gaming and lifestyle communities." },
+  { name: "Amazon Kindle", blurb: "Readers and tablet audiences across Kindle devices and apps." },
+  { name: "Prime Video", blurb: "Streaming TV and video placements on the Prime Video service." },
+  { name: "IMDb", blurb: "Film and entertainment audiences browsing cast, trailers and reviews." },
+  { name: "Whole Foods Market", blurb: "In-store and grocery audiences within the Whole Foods ecosystem." },
+  { name: "Amazon Music", blurb: "Audio listeners on the Amazon Music service." },
+  { name: "Fire TV", blurb: "Living-room audiences on Fire TV streaming devices." },
+  { name: "Alexa", blurb: "Voice-assisted discovery on Alexa-enabled devices." },
+  { name: "Wondery", blurb: "Podcast and audio audiences on the Wondery network." },
+];
+
 interface PublicContentPageProps {
   page: PublicContentPageModel;
   onNavigate: (page: PublicLinkPage) => void;
@@ -116,6 +134,28 @@ export function PublicContentPage({ page, onNavigate, onOpenPortal }: PublicCont
               </div>
             ))}
           </div>
+        {/* §CORPORATE SITE (2026-12-03) — the 11-channel placement grid, on the Ads Manager pages */}
+        {(page.id === 'advertising-search' || page.id === 'amazon-ads') && (
+          <section className="border-t border-hairline px-6 py-14">
+            <div className="mx-auto max-w-5xl">
+              <h2 className="font-display text-xl font-bold tracking-tight text-[var(--mr-text-strong)] md:text-2xl">
+                Where customers see your ads
+              </h2>
+              <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {AMAZON_ADS_CHANNELS.map((ch) => (
+                  <div key={ch.name} className="border border-hairline bg-[var(--mr-surface)] p-5">
+                    <p className="font-display text-base font-bold text-[var(--mr-text-strong)]">{ch.name}</p>
+                    <p className="mt-2 text-sm leading-relaxed text-[var(--mr-text-muted)]">{ch.blurb}</p>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-6 text-ds-micro leading-relaxed text-[var(--mr-text-muted)]">
+                Amazon, Prime Video, Twitch, Kindle, IMDb, Whole Foods Market, Amazon Music, Fire TV, Alexa, and Wondery are trademarks of Amazon.com, Inc. or its affiliates.
+              </p>
+            </div>
+          </section>
+        )}
+
         </section>
 
         {/* ── Availability — what is live and what is not ──────────────────── */}
