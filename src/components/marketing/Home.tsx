@@ -34,6 +34,7 @@ import { CookieNotice } from '@/components/marketing/CookieNotice';
 // §Phase 15 — the custom 404 view (website-integrity launch gate).
 import { NotFound } from '@/components/marketing/NotFound';
 import { DoorsNotice } from '@/components/marketing/DoorsNotice';
+import { OnePvsThreeP } from '@/components/marketing/OnePvsThreeP';
 /* §BRAND REDESIGN (2026-11-19) — the four homepage designs and their registry.
    The composition is selected by`content.design`(owner: homepageDesign.ts). */
 /* §LINT FIX (2026-11-19) — the registry lives in its own module so HomeDesigns.tsx
@@ -323,6 +324,8 @@ export function Home({ content: c = DEFAULT_HOMEPAGE_CONTENT }: { content?: Home
           );
         })()}
       </main>
+
+      <OnePvsThreeP />
 
       <PublicFooter onNavigate={navigate} onOpenPortal={openPortal} />
       {/* §B4 — the cookie notice, on the homepage as on every other public page. */}

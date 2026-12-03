@@ -125,6 +125,16 @@ export const PUBLIC_PLATFORM_PAGES: readonly PublicContentPage[] = [
           'Mercenta takes it from there — the movement, the paperwork and the communication back to the channel. You see the outcome in the same place you made the decision.',
         ],
       },
+      {
+        heading: 'The five-stage weekly operating cycle',
+        body: [
+          'Stage 1 — Weekly channel purchase-order ingestion: the week’s orders arrive in your workspace with quantities, lines and value.',
+          'Stage 2 — Wholesale order confirmation and dual-model prep: you approve, amend or decline, and Mercenta prepares the order against the agreed fulfillment model.',
+          'Stage 3 — SSCC carton and pallet labelling and ASN transmission: stock is labelled to channel standards and the advance shipment notification is transmitted.',
+          'Stage 4 — Scheduled delivery into the channel fulfillment centre, with proof of delivery captured.',
+          'Stage 5 — Brand analytics and wholesale settlement: the order is reconciled, reported and settled on the agreed terms.',
+        ],
+      },
     ],
   },
   {
@@ -420,6 +430,15 @@ export const PUBLIC_CATEGORY_PAGE: PublicContentPage = {
         'A product sometimes sits between two. Tell us what you make and we will tell you where it belongs, or that it does not fit.',
       ],
     },
+    {
+      heading: 'Category readiness and onboarding criteria',
+      bullets: [
+        'A product must satisfy its category compliance requirements before it can enter the catalogue — the requirement list is checked against the product, never assumed.',
+        'Each category has its own evidence set: conformity and safety documents, labelling, and any regulated approvals the product needs.',
+        'Once compliant, the product is assessed for UK market fit and then onboarded into the catalogue and the purchase-order workflow.',
+        'A product outside the ten approved categories is filtered out or marked ineligible — never pushed through because it is close.',
+      ],
+    },
   ],
   cta: { label:'Explore UK Market Fit', to:'explore-uk-market-fit' },
 };
@@ -527,6 +546,16 @@ export const PUBLIC_RESOURCE_PAGES: readonly PublicContentPage[] = [
           'The most useful thing we publish is the honest read on whether the UK wants a product. That is what the UK Market Fit assessment exists to produce.',
         ],
       },
+      {
+        heading: 'What we check before a product ships to the UK',
+        bullets: [
+          'UKCA and CE conformity where the product requires it.',
+          'CLP classification and Safety Data Sheets (SDS) for chemicals and hazardous goods.',
+          'UK food and allergen labelling where the product is food or drink.',
+          'Extended Producer Responsibility (EPR) packaging data obligations.',
+          'Customs clearance and, for alcohol, HMRC Excise Notice 2002 governance.',
+        ],
+      },
     ],
     cta: { label:'Explore UK Market Fit', to:'explore-uk-market-fit' },
   },
@@ -553,6 +582,15 @@ export const PUBLIC_RESOURCE_PAGES: readonly PublicContentPage[] = [
         heading:'Nothing here is a sales page',
         body: ['If a piece does not help you decide something, it does not get published.'],
       },
+      {
+        heading: 'What UK buyers ask a brand for',
+        bullets: [
+          'Proof that the product is compliant for its category.',
+          'A replenishment answer, not just a launch order.',
+          'Honest lead times they can plan against.',
+          'One accountable supplier for the whole retail operation.',
+        ],
+      },
     ],
   },
   {
@@ -568,9 +606,9 @@ export const PUBLIC_RESOURCE_PAGES: readonly PublicContentPage[] = [
       'We publish how an arrangement actually runs only where the brand has agreed to it — and we never publish a result we cannot stand behind.',
     blocks: [
       {
-        heading:'Why this page is short for now',
+        heading:'How a case study is published',
         body: [
-          'A case study that names a brand, a category or a figure requires that brand’s consent and a record behind every number. Until those exist, this page says so rather than filling the space with a story that did not happen.',
+          'A case study that names a brand, a category or a figure requires that brand’s consent and a record behind every number. The publication sequence: the brand agrees in writing, the figures are pulled from the operating record, the draft is approved by the brand, and only then is the study published with the date and the record cited. Until a study passes every step, this page says so rather than filling the space with a story that did not happen.',
         ],
       },
       {
@@ -609,6 +647,15 @@ export const PUBLIC_RESOURCE_PAGES: readonly PublicContentPage[] = [
         heading:'How to use them',
         body: [
           'Each guide is written to be read in one sitting and to leave you able to decide something. None require a call with us first.',
+        ],
+      },
+      {
+        heading: 'The partner onboarding criteria',
+        bullets: [
+          'Genuine brand and product ownership.',
+          'A compliant, documented product for its category.',
+          'Honest demand and lead times.',
+          'Agreement to the chosen fulfillment model — Mercenta managed or brand managed.',
         ],
       },
     ],
@@ -659,6 +706,13 @@ const PAGE_VENDOR_OF_RECORD: PublicContentPage = {
         'A sales office, a warehouse, a finance function working in a second currency, and the regulatory work that comes with all three. Those are what stand between a good product and a UK shelf.',
       ],
     },
+    {
+      heading: 'Two fulfillment models, one agreement',
+      body: [
+        'Option 1 — Mercenta managed fulfillment: your brand ships bulk stock to our contracted UK 3PL facility in Stowmarket (IP14 5AT). Mercenta handles goods-in inspection, channel-compliant SSCC carton and pallet labelling, advance shipment notifications (ASNs) and scheduled carrier delivery into channel fulfillment centres — minimising preventable inbound prep and ASN defects.',
+        'Option 2 — Brand managed fulfillment: brands with existing UK or EU warehouse operations dispatch directly to channel fulfillment centres against Mercenta purchase orders. Mercenta provides routing guidelines, SSCC label files and ASN coordination, while physical prep, carton labelling and dispatch accuracy remain the responsibility of the brand’s warehouse under our wholesale supply agreement.',
+      ],
+    },
   ],
   cta: { label:'Talk to us about your brand', to:'contact' },
 };
@@ -697,6 +751,17 @@ const PAGE_IMPORT_COMPLIANCE: PublicContentPage = {
         'A shipment refused at the border costs more than a shipment that waited. Nothing enters stock until its category requirements are satisfied, and no exception is made for a launch date.',
       ],
     },
+    {
+      heading: 'UK retail and product compliance readiness',
+      bullets: [
+        'Pre-shipment screening for UKCA and CE conformity where the product requires it.',
+        'CLP classification and Safety Data Sheets (SDS) for chemicals and hazardous goods.',
+        'UK food and allergen labelling where the product is food or drink.',
+        'Extended Producer Responsibility (EPR) packaging data obligations.',
+        'UK customs clearance on every inbound shipment.',
+        'HMRC Excise Notice 2002 alcohol governance where the product is alcoholic.',
+      ],
+    },
   ],
   cta: { label:'Check your product fits', to:'explore-uk-market-fit' },
 };
@@ -732,6 +797,12 @@ const PAGE_BRAND_REGISTRY: PublicContentPage = {
       heading:'What you can see',
       body: [
         'Every listing, its current state and what changed since you last looked. Nothing about your brand goes live without an approved version behind it.',
+      ],
+    },
+    {
+      heading: 'The merchandising and promotional calendar',
+      body: [
+        'Mercenta operates the seasonal merchandising calendar on your behalf — the operational submission and management of Prime Day, Black Friday, Best Deals, Coupons, Subscribe and Save, Amazon Business B2B pricing, Manage Your Experiments (A/B testing) and Amazon Vine. Every submission is prepared, approved by you and tracked to its outcome.',
       ],
     },
   ],
@@ -881,6 +952,12 @@ const PAGE_PRODUCT_LAUNCH: PublicContentPage = {
       heading:'After launch',
       body: [
         'Replenishment, listing health and price position are watched continuously, because a launch is a start rather than an event.',
+      ],
+    },
+    {
+      heading: 'Launching with merchandising attached',
+      body: [
+        'A launch is not just a live listing. Mercenta runs the promotional calendar around it — Prime Day, Black Friday, Best Deals, Coupons, Subscribe and Save, Amazon Business B2B pricing, Manage Your Experiments (A/B testing) and Amazon Vine — so the product enters the channel with the merchandising levers already in place.',
       ],
     },
   ],

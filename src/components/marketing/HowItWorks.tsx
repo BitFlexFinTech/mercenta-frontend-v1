@@ -99,6 +99,46 @@ export function HowItWorks({ onNavigate, onOpenPortal }: { onNavigate: (p: Publi
                   <p className="mt-1 text-sm leading-relaxed text-muted">{row.carried}</p>
                 </div>
               ))}
+        {/* §CORPORATE SITE (2026-12-03) — dual fulfillment models + the weekly cycle */}
+        <section className="border-t border-hairline px-6 py-16">
+          <div className="mx-auto max-w-4xl">
+            <h2 className="mb-3 text-center font-display text-2xl font-semibold md:text-3xl">
+              Two fulfillment models, one agreement
+            </h2>
+            <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
+              <div className="border border-hairline bg-surface-raised p-6">
+                <p className="font-mono uppercase text-ds-micro tracking-[0.14em] text-accent">Option 1</p>
+                <h3 className="mt-2 font-display text-lg font-semibold text-soft">Mercenta managed fulfillment</h3>
+                <p className="mt-3 text-sm leading-relaxed text-muted">
+                  Your brand ships bulk stock to our contracted UK 3PL facility in Stowmarket (IP14 5AT).
+                  Mercenta handles goods-in inspection, channel-compliant SSCC carton and pallet labelling,
+                  advance shipment notifications (ASNs) and scheduled carrier delivery into channel fulfillment
+                  centres — minimising preventable inbound prep and ASN defects.
+                </p>
+              </div>
+              <div className="border border-hairline bg-surface-raised p-6">
+                <p className="font-mono uppercase text-ds-micro tracking-[0.14em] text-accent">Option 2</p>
+                <h3 className="mt-2 font-display text-lg font-semibold text-soft">Brand managed fulfillment</h3>
+                <p className="mt-3 text-sm leading-relaxed text-muted">
+                  Brands with existing UK or EU warehouse operations dispatch directly to channel fulfillment
+                  centres against Mercenta purchase orders. Mercenta provides routing guidelines, SSCC label
+                  files and ASN coordination, while physical prep, carton labelling and dispatch accuracy remain
+                  the responsibility of the brand warehouse under our wholesale supply agreement.
+                </p>
+              </div>
+            </div>
+            <div className="mt-10 border border-hairline bg-surface-raised p-6">
+              <h3 className="font-display text-lg font-semibold text-soft">The five-stage weekly operating cycle</h3>
+              <ol className="mt-4 space-y-2 text-sm leading-relaxed text-muted">
+                <li>1. Weekly channel purchase-order ingestion — the week’s orders arrive in your workspace with quantities, lines and value.</li>
+                <li>2. Wholesale order confirmation and dual-model prep — you approve, amend or decline; Mercenta prepares the order against the agreed fulfillment model.</li>
+                <li>3. SSCC carton and pallet labelling and ASN transmission — stock is labelled to channel standards and the advance shipment notification is transmitted.</li>
+                <li>4. Scheduled delivery into the channel fulfillment centre, with proof of delivery captured.</li>
+                <li>5. Brand analytics and wholesale settlement — the order is reconciled, reported and settled on the agreed terms.</li>
+              </ol>
+            </div>
+          </div>
+        </section>
             </div>
           </div>
         </section>
