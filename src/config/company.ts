@@ -158,6 +158,19 @@ export const COMPANY_TAX_REGISTRATION = {
 } as const;
 
 /**
+ * §CORPORATE SITE (2026-12-03) — PUBLIC CONTACT DETAILS (owner-supplied).
+ * The ONLY place the public telephone and the public email addresses live.
+ * admin@mercenta.co.uk is the data-controller and security-incident contact;
+ * hello@mercenta.co.uk is the general enquiry address. Neither the EORI, the
+ * CT UTR nor any bank identifier is defined here — they are never published.
+ */
+export const COMPANY_PUBLIC_CONTACT = {
+  telephone: '+44 20 8058 1441',
+  helloEmail: 'hello@mercenta.co.uk',
+  adminEmail: 'admin@mercenta.co.uk',
+} as const;
+
+/**
  * §16 — HMRC is READY but NOT CONNECTED. It must never be presented as live.
  * This flag is the single source of truth the panel, the store and the command
  * centre all read.

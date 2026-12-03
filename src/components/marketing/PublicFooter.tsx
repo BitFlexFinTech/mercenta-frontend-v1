@@ -7,6 +7,8 @@ import {
   PUBLIC_REGISTERED_OFFICE,
   PUBLIC_JURISDICTION_LINE,
   PUBLIC_CONTACT_EMAIL,
+  PUBLIC_TELEPHONE,
+  PUBLIC_ADMIN_EMAIL,
   PUBLIC_LINK,
   publicCompanyLine,
   type PublicLinkPage,
@@ -202,6 +204,7 @@ export function PublicFooter({ onNavigate, onOpenPortal }: PublicFooterProps) {
               {PUBLIC_JURISDICTION_LINE} · Company number {PUBLIC_COMPANY_NUMBER}
             </span>
             <span>Registered office: {PUBLIC_REGISTERED_OFFICE}</span>
+            <span>Telephone: {PUBLIC_TELEPHONE}</span>
             {COMPANY_TAX_REGISTRATION.vatRegistered && (
               <span>VAT registration number: {COMPANY_TAX_REGISTRATION.vatNumber}</span>
             )}
@@ -212,6 +215,14 @@ export function PublicFooter({ onNavigate, onOpenPortal }: PublicFooterProps) {
                 className="text-[var(--mr-accent)] hover:underline"
               >
                 {PUBLIC_CONTACT_EMAIL}
+              </a>
+            </span>
+            <span>
+              Data protection and security contact: <a
+                href={`mailto:${PUBLIC_ADMIN_EMAIL}`}
+                className="text-[var(--mr-accent)] hover:underline"
+              >
+                {PUBLIC_ADMIN_EMAIL}
               </a>
             </span>
           </div>

@@ -2,6 +2,8 @@ import { ErrorBoundary } from '@/components/shared/ErrorBoundary';
 import { RouteMetadata } from '@/components/shared/RouteMetadata';
 import { Login } from '@/components/auth/Login';
 import HomeShell from '@/components/layout/HomeShell';
+import { platformLinksGated } from '@/config/doors';
+import { DoorsNotice } from '@/components/marketing/DoorsNotice';
 import { CoreWorkspace } from '@/components/core/CoreWorkspace';
 import { BwsWorkspace } from '@/components/bws/BwsWorkspace';
 import { TalentWorkspace } from '@/components/talent/TalentWorkspace';
@@ -23,7 +25,16 @@ function AppContent() {
     );
   }
 
-  if (!session || !operatingVertical || environment === 'login') {
+  if (environment === 'login') {
+    return (
+      <>
+        <RouteMetadata />
+        {platformLinksGated() ? <DoorsNotice /> : <Login />}
+      </>
+    );
+  }
+
+  if (!session || !operatingVertical) {
     return (
       <>
         <RouteMetadata />

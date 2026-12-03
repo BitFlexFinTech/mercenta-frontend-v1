@@ -34,7 +34,7 @@
  * from ONE edit.
  */
 import { BRAND_LEGAL_NAME, BRAND_DOMAIN } from'./brand';
-import { COMPANY_REGISTRATION } from'./company';
+import { COMPANY_REGISTRATION, COMPANY_PUBLIC_CONTACT } from'./company';
 /**
  * §PUBLIC MESSAGING B4 (2026-09-29) — the Explore CTA's wording is declared once
  * in `src/config/ukMarketFit.ts` and READ here, never retyped, so the header,
@@ -201,6 +201,8 @@ export const PUBLIC_JURISDICTION_LINE =`Registered in ${COMPANY_REGISTRATION.jur
 
 /** Public contact addresses, derived from the brand domain (never hardcoded). */
 export const PUBLIC_CONTACT_EMAIL =`hello@${BRAND_DOMAIN}`;
+export const PUBLIC_ADMIN_EMAIL = COMPANY_PUBLIC_CONTACT.adminEmail;
+export const PUBLIC_TELEPHONE = COMPANY_PUBLIC_CONTACT.telephone;
 export const PUBLIC_PRIVACY_EMAIL =`privacy@${BRAND_DOMAIN}`;
 export const PUBLIC_LEGAL_EMAIL =`legal@${BRAND_DOMAIN}`;
 

@@ -8,6 +8,7 @@ import {
   type HomeIconName,
 } from '@/config/homepageContent';
 import { cn } from '@/utils/cn';
+import { platformLinksGated } from '@/config/doors';
 import { LoadingState } from '@/components/ui';
 import { PRE_AUDIT_TESTIDS } from '@/config/ukMarketFit';
 
@@ -32,6 +33,7 @@ import { PublicFooter } from '@/components/marketing/PublicFooter';
 import { CookieNotice } from '@/components/marketing/CookieNotice';
 // §Phase 15 — the custom 404 view (website-integrity launch gate).
 import { NotFound } from '@/components/marketing/NotFound';
+import { DoorsNotice } from '@/components/marketing/DoorsNotice';
 /* §BRAND REDESIGN (2026-11-19) — the four homepage designs and their registry.
    The composition is selected by`content.design`(owner: homepageDesign.ts). */
 /* §LINT FIX (2026-11-19) — the registry lives in its own module so HomeDesigns.tsx
@@ -237,7 +239,14 @@ export function Home({ content: c = DEFAULT_HOMEPAGE_CONTENT }: { content?: Home
     []
   );
 
-  const openPortal = () => setEnvironment('login');
+  const [doorsNoticeOpen, setDoorsNoticeOpen] = useState(false);
+  const openPortal = () => {
+    if (platformLinksGated()) {
+      setDoorsNoticeOpen(true);
+      return;
+    }
+    setEnvironment('login');
+  };
 
   // ALL hooks must run before any conditional logic (Rules of Hooks).
   const reducedMotion =
@@ -318,6 +327,7 @@ export function Home({ content: c = DEFAULT_HOMEPAGE_CONTENT }: { content?: Home
       <PublicFooter onNavigate={navigate} onOpenPortal={openPortal} />
       {/* §B4 — the cookie notice, on the homepage as on every other public page. */}
       <CookieNotice onNavigate={navigate} />
+      {doorsNoticeOpen && <DoorsNotice onClose={() => setDoorsNoticeOpen(false)} />}
     </div>
   );
 }
