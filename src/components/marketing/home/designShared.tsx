@@ -26,6 +26,7 @@ import type { ReactNode } from 'react';
 import type { HomepageContent } from '@/config/homepageContent';
 import { UnlockGrowth } from '@/components/shared/UnlockGrowth';
 import { cn } from '@/utils/cn';
+import { MarketAccessComparison } from '@/components/MarketAccessComparison';
 
 export interface HomeDesignProps {
   content: HomepageContent;
@@ -119,6 +120,8 @@ export function Closing({
           <UnlockGrowth />
         </div>
       </section>
+
+      <MarketAccessComparison />
 
       <section
         className={cn(
