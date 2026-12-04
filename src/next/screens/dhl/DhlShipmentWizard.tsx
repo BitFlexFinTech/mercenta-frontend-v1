@@ -27,6 +27,8 @@ import {
   type FulfillmentTrackDto,
 } from '@/lib/api/platformClient';
 import type { DhlQuoteData } from './DhlLiveQuoteDrawer';
+import { useApp } from '@/context/GlobalStateContext';
+import { resolveHsCode } from '@/lib/onboarding/hsClassifier';
 
 export interface PoPresetData {
   poNumber: string;
@@ -41,10 +43,24 @@ export interface PoPresetData {
   deliveryWindowEnd: string;
 }
 
+/** A hero SKU from the onboarding catalogue (BrandProfile.heroSkus). */
+export interface DhlHeroSku {
+  sku: string;
+  productName?: string;
+  gtinEan13: string;
+  hsCode: string;
+  wholesaleGbp?: number;
+  rrpGbp?: number;
+  shelfLifeMonths?: number;
+}
+
 export interface DhlShipmentWizardProps {
   initialPo?: PoPresetData | null;
   brandId?: string;
   brandName?: string;
+  /** §MILESTONE B — optional hero-SKU catalogue override (defaults to the global brandProfile). */
+  heroSkus?: DhlHeroSku[];
+  brandCategory?: string;
   ownedAsins?: string[];
   fulfillmentTrack?: FulfillmentTrackDto;
   collectionAddresses?: CollectionAddressDto[];
@@ -128,6 +144,8 @@ export const DhlShipmentWizard: React.FC<DhlShipmentWizardProps> = ({
   initialPo,
   brandId,
   brandName,
+  heroSkus,
+  brandCategory,
   ownedAsins = [],
   fulfillmentTrack = 'direct_shipment',
   collectionAddresses = [],
@@ -139,6 +157,33 @@ export const DhlShipmentWizard: React.FC<DhlShipmentWizardProps> = ({
 }) => {
   const effectiveBrandId = initialPo?.brandId || brandId || '';
   const effectiveBrandName = initialPo?.brandName || brandName || 'Brand Partner';
+
+  const { brandProfile } = useApp();
+
+  // Auto tariff-code resolution from the onboarding hero-SKU catalogue (Batch 2).
+  // Prefers an exact SKU match, then any catalogue HS code, then the deterministic
+  // classifier on the PO product title. The operator can always override.
+  const catalogueHeroSkus: DhlHeroSku[] = heroSkus ?? brandProfile?.heroSkus ?? [];
+  const categoryForHs = brandCategory ?? brandProfile?.category;
+
+  const suggestedHsCode = useMemo(() => {
+    const poSku = initialPo?.sku?.trim();
+    if (poSku) {
+      const hit = catalogueHeroSkus.find(
+        (s) => s.hsCode && s.sku.trim().toLowerCase() === poSku.toLowerCase()
+      );
+      if (hit?.hsCode) return hit.hsCode;
+    }
+    const firstWithCode = catalogueHeroSkus.find((s) => s.hsCode);
+    if (firstWithCode?.hsCode) return firstWithCode.hsCode;
+    if (initialPo?.productTitle) {
+      const r = resolveHsCode(initialPo.productTitle, categoryForHs);
+      if (r.ok) return r.code;
+    }
+    return '';
+  }, [catalogueHeroSkus, categoryForHs, initialPo]);
+  const hsTouchedRef = useRef(false);
+
   const poManagedByMercenta = !isAdminView && fulfillmentTrack === 'local_storage_weprep';
   const canShipToPo = Boolean(initialPo) && !poManagedByMercenta;
 
@@ -268,11 +313,17 @@ export const DhlShipmentWizard: React.FC<DhlShipmentWizardProps> = ({
       : `${effectiveBrandName} Verified Wholesale Goods`
   );
   // Step 4: Customs & Commercial Invoice — HS code is NEVER hardcoded.
-  // §MILESTONE A (2026-12-04) — the former `useState('2208.30.00')` default
+  // §MILESTONE A/B (2026-12-04) — the former `useState('2208.30.00')` default
   // (a whisky tariff code) shipped on every customs invoice for every product.
-  // It now starts EMPTY; the operator enters/confirms the 10-digit UK Trade
-  // Tariff code (Batch 2 adds the auto-resolver from the hero-SKU catalogue).
-  const [hsCode, setHsCode] = useState('');
+  // Batch 2 AUTOMATICALLY resolves it from the hero-SKU catalogue
+  // (suggestedHsCode); the operator confirms/overrides the editable field.
+  const [hsCode, setHsCode] = useState<string>(suggestedHsCode);
+
+  // Backfill the editable HS code only while the operator has not touched it.
+  useEffect(() => {
+    if (hsTouchedRef.current) return;
+    if (suggestedHsCode && hsCode !== suggestedHsCode) setHsCode(suggestedHsCode);
+  }, [suggestedHsCode, hsCode]);
   const [declaredValueGbp, setDeclaredValueGbp] = useState<number>(
     initialPo?.partnerPayoutValueGbp ?? Math.round(storageUnits * 28)
   );
@@ -1195,10 +1246,22 @@ export const DhlShipmentWizard: React.FC<DhlShipmentWizardProps> = ({
                 <input
                   type="text"
                   value={hsCode}
-                  onChange={(e) => setHsCode(e.target.value)}
+                  onChange={(e) => {
+                    hsTouchedRef.current = true;
+                    setHsCode(e.target.value);
+                  }}
                   placeholder="10-digit UK Trade Tariff code (e.g. 2208.30.00)"
                   className="w-full rounded-lg px-3 py-2 bg-white dark:bg-[#0B0B0D] border border-zinc-300 dark:border-zinc-700 text-black dark:text-white font-sans tabular-nums font-bold"
                 />
+                {catalogueHeroSkus.length > 0 ? (
+                  <p className="mt-1 text-[11px] text-emerald-600 dark:text-emerald-400">
+                    Auto-resolved from the brand's onboarding product list. Confirm or edit.
+                  </p>
+                ) : (
+                  <p className="mt-1 text-[11px] text-zinc-400">
+                    Auto-suggested from the product title when available; always confirm.
+                  </p>
+                )}
               </div>
               <div className="md:col-span-2">
                 <label className="block font-sans text-zinc-500 mb-1">Item Description on Commercial Invoice</label>

@@ -14,8 +14,9 @@
     "validate:links": "node scripts/validate-public-links.mjs",
     "validate:customs-ssot": "node scripts/validate-customs-ssot.mjs",
     "validate:onboarding-8step": "node scripts/validate-onboarding-8step.mjs",
+    "validate:active-host": "node scripts/validate-active-host.mjs",
     "sync:seo": "node scripts/sync-seo-files.mjs",
-    "validate:all": "npm run typecheck && npm run validate:links && npm run validate:customs-ssot && npm run validate:onboarding-8step && npm run build"
+    "validate:all": "npm run typecheck && npm run validate:links && npm run validate:customs-ssot && npm run validate:onboarding-8step && npm run validate:active-host && npm run build"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

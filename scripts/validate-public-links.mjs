@@ -32,6 +32,14 @@ const leak = publicRender.filter((f) => /GB532445309000|CT UTR|sort code|bank ac
 ok("no public-render file leaks EORI / UTR / bank figures", leak.length === 0, leak.join(","));
 ok("EORI marked internal-only in company.ts", /eoriPublicationAllowed:[\s]*false/.test(read("src/config/company.ts")));
 const doors = existsSync(join(ROOT, "src/config/doors.ts")) ? read("src/config/doors.ts") : "";
-ok("doors gate present: PLATFORM_READY false + platformLinksGated + app origin", doors.includes("PLATFORM_READY = false") && doors.includes("platformLinksGated") && doors.includes("app.mercenta.co.uk"));
+const activeHost = existsSync(join(ROOT, "src/config/activeHost.ts")) ? read("src/config/activeHost.ts") : "";
+ok(
+  "doors gate present: PLATFORM_READY false + platformLinksGated + host-aware origin derived from activeHost",
+  doors.includes("PLATFORM_READY = false") &&
+    doors.includes("platformLinksGated") &&
+    doors.includes("resolvePlatformOrigin") &&
+    activeHost.includes("https://app.mercenta.co.uk") &&
+    activeHost.includes("https://demo.mercenta.co.uk")
+);
 console.log("PUBLIC_LINKS_VALIDATION_" + (fail === 0 ? "PASS" : "FAIL") + " (" + pass + " passed, " + fail + " failed)");
 process.exit(fail === 0 ? 0 : 1);

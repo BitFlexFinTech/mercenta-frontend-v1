@@ -90,15 +90,19 @@ for (const f of srcFiles) {
 if (placeholderHits === 0) pass('no live placeholder EORI/VAT/address string anywhere in src/');
 
 // 3. No hardcoded whisky HS default survives in DhlShipmentWizard.
-//    (The historical comment documents the old defect; the check targets the
-//    actual useState line only, which must start EMPTY — not a whisky code.)
+//    §MILESTONE B — the field now AUTO-RESOLVES from the hero-SKU catalogue
+//    (Batch 2), so the guard is repointed: it must reference the suggestion
+//    and must NEVER carry the whisky code. (The onboarding validator §7 also
+//    pins the auto-resolution and asserts the whisky literal never returns.)
 const wizard = readFileSync(join(SRC, 'next/screens/dhl/DhlShipmentWizard.tsx'), 'utf8');
-const hsCodeLine = wizard.split('\n').find((line) => line.includes('const [hsCode, setHsCode] = useState('));
+const hsCodeLine = wizard.split('\n').find((line) => line.includes('const [hsCode, setHsCode] = useState'));
 if (!hsCodeLine) {
   fail('DhlShipmentWizard hsCode useState line not found');
-} else if (!/const \[hsCode, setHsCode\] = useState\(''\);/.test(hsCodeLine.trim())) {
-  fail(`DhlShipmentWizard hsCode must initialize EMPTY (found: ${hsCodeLine.trim()})`);
-} else pass('DhlShipmentWizard hsCode initializes empty (no hardcoded whisky default)');
+} else if (hsCodeLine.includes('2208.30.00')) {
+  fail('DhlShipmentWizard hsCode must NEVER default to the whisky code 2208.30.00');
+} else if (!hsCodeLine.includes('suggestedHsCode')) {
+  fail(`DhlShipmentWizard hsCode must auto-resolve from the catalogue (found: ${hsCodeLine.trim()})`);
+} else pass('DhlShipmentWizard hsCode auto-resolves from the catalogue (no hardcoded whisky default)');
 
 // 4. The statutory values are exactly right — full-string in the SSOT.
 const eoriMatch = companySrc.match(/eoriNumber:'([^']+)'/);

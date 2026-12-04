@@ -89,5 +89,23 @@ else pass('trademark is documented as non-blocking');
 if (/canNext[\s\S]{0,400}trademark/.test(view)) fail('canNext must NOT gate on trademark');
 else pass('canNext does not gate on trademark');
 
+// ── 7. DHL wizard auto-resolves the HS code from the hero-SKU catalogue (Batch 2) ──
+const wizard = readFileSync(join(ROOT, 'src/next/screens/dhl/DhlShipmentWizard.tsx'), 'utf8');
+if (!wizard.includes('resolveHsCode') || !wizard.includes('@/lib/onboarding/hsClassifier'))
+  fail('DHL wizard must use the HS classifier module');
+else pass('DHL wizard uses the HS classifier module');
+if (!wizard.includes('heroSkus') || !wizard.includes('suggestedHsCode'))
+  fail('DHL wizard must resolve the HS code from the hero-SKU catalogue');
+else pass('DHL wizard resolves the HS code from the hero-SKU catalogue');
+if (!wizard.includes('useState<string>(suggestedHsCode)'))
+  fail('DHL wizard must initialise the HS code from the catalogue suggestion');
+else pass('DHL wizard initialises the HS code from the catalogue suggestion');
+// The whisky default is banned in the ACTIVE useState line (the §REPOINTED
+// comment above it recounts the old defect, which is historical, not active).
+const wizardHsInit = wizard.split('\n').find((line) => line.includes('const [hsCode, setHsCode] = useState'));
+if (!wizardHsInit || wizardHsInit.includes('2208.30.00'))
+  fail('the hardcoded whisky HS default must never return');
+else pass('the hardcoded whisky HS default never returns');
+
 console.log(`\n8-STEP ONBOARDING: ${failures === 0 ? 'PASS' : `${failures} FAILURE(S)`}`);
 process.exit(failures === 0 ? 0 : 1);
