@@ -1123,6 +1123,46 @@ export interface BrandProfile {
    * brand and can never change which retail-channel compliance documents apply.
    */
   commercialModel?: CommercialModelSelection;
+
+  /* ── §MILESTONE A — EXTENDED ONBOARDING PROFILE (all optional, additive) ── */
+  /** Non-blocking trademark ownership — NEVER gates onboarding. */
+  trademark?: {
+    status: 'registered' | 'pending' | 'not_registered';
+    regNumber?: string;
+    office?: 'UKIPO' | 'EUIPO' | 'USPTO' | 'WIPO' | 'other';
+  };
+  /** Hero SKUs captured in Step 2 (GS1 EAN-13 + auto HS code). */
+  heroSkus?: Array<{
+    sku: string;
+    productName?: string;
+    gtinEan13: string;
+    hsCode: string;
+    wholesaleGbp?: number;
+    rrpGbp?: number;
+    shelfLifeMonths?: number;
+  }>;
+  /** Step 3 — MOQ, case pack & UK palletisation (120 × 100 cm). */
+  packaging?: {
+    moqUnits?: number;
+    leadTimeWeeks?: number;
+    casePackQty?: number;
+    cartonDimsCm?: { length?: number; width?: number; height?: number };
+    cartonWeightKg?: number;
+    palletTi?: number;
+    palletHi?: number;
+    shelfLifeMonths?: number;
+  };
+  /** Step 4 — worldwide country of origin resolution (UK preferential duty). */
+  origin?: {
+    country: string;
+    regime: string;
+    statement: string;
+    preferential: boolean;
+  };
+  /** Step 5 — conditional producer certificates (never a blocker to save). */
+  certificates?: string[];
+  /** Step 7 — executed LOA digest (SHA-256 of the letter text). */
+  loaDigest?: string;
 }
 export type DemoRegion = 'uk' | 'usa' | 'europe';
 

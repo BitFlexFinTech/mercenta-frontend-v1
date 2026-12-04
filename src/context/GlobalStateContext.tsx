@@ -234,7 +234,7 @@ function resolveInitialRuntime(): InitialRuntime {
   if (!declared) {
     return restored
       ? { environment: restored.environment, session: restored.session, role: restored.role }
-      : { environment:'home', session: null, role: null };
+      : { environment:'login', session: null, role: null };
   }
   if (restored && canAccessEnvironment(restored.session!.tier, declared.environment)) {
     return { ...restored, environment: declared.environment };

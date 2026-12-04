@@ -12,6 +12,12 @@ import {
 } from '@/config/commercialModel';
 import { fulfillmentTrackLabel, FULFILLMENT_TRACK_HINTS } from '@/config/fulfillmentTrack';
 import { APPROVED_CATEGORIES, type BrandProfile, type BrandRegion } from '@/types';
+import { InfoPopover } from '@/components/shared/InfoPopover';
+import { validateEan13 } from '@/lib/onboarding/ean13';
+import { resolveHsCode } from '@/lib/onboarding/hsClassifier';
+import { resolveOrigin } from '@/lib/onboarding/originEngine';
+import { BUY_RESELL_EXPLAINER, BUY_RESELL_VS_COMMISSION } from '@/lib/onboarding/buyResellExplainer';
+import { buildAmazonUkLoa } from '@/lib/onboarding/loa';
 
 export interface BankDirectoryOption {
   name: string;
@@ -49,12 +55,14 @@ const NATIONS_BY_REGION: Record<BrandRegion, string[]> = {
 };
 
 const STEPS = [
-  { id: 1, label: 'Brand Profile' },
-  { id: 2, label: 'Distribution & Model' },
-  { id: 3, label: 'Banking' },
-  { id: 4, label: 'Fulfillment Track' },
-  { id: 5, label: 'Legal SLAs' },
-  { id: 6, label: 'Operational Rules' },
+  { id: 1, label: 'Brand Identity & Trademark' },
+  { id: 2, label: 'Hero SKUs & Tariff' },
+  { id: 3, label: 'Packaging & Palletisation' },
+  { id: 4, label: 'Origin & Duty' },
+  { id: 5, label: 'Certificates' },
+  { id: 6, label: 'Model, Banking & Fulfilment' },
+  { id: 7, label: 'Agreements & LOA' },
+  { id: 8, label: 'Operational Rules & Launch' },
 ];
 
 export function BrandOnboardingView({
@@ -74,6 +82,13 @@ export function BrandOnboardingView({
     chargebackIndemnity: chargebackIndemnityAccepted,
   });
   const [guidanceAck, setGuidanceAck] = useState(false);
+  // §MILESTONE A — Step 2 draft hero-SKU row (edited before committing to profile).
+  const [skuDraft, setSkuDraft] = useState({ sku: '', productName: '', gtinEan13: '', hsCode: '' });
+  const [skuError, setSkuError] = useState<string | null>(null);
+  // §MILESTONE A — Step 7 LOA signature state.
+  const [loaSignature, setLoaSignature] = useState('');
+  const [loaSignedAt, setLoaSignedAt] = useState<string | null>(null);
+  const [loaError, setLoaError] = useState<string | null>(null);
 
   if (profile.onboarded) {
     const gateCleared = allGateDocsApproved && logisticsSlaAccepted && chargebackIndemnityAccepted;
@@ -213,27 +228,33 @@ export function BrandOnboardingView({
           profile.email &&
           profile.category
       )) ||
-    (step === 2 &&
+    (step === 2 && Boolean(profile.heroSkus && profile.heroSkus.length > 0)) ||
+    (step === 3 && Boolean(profile.packaging && profile.packaging.moqUnits)) ||
+    (step === 4 && Boolean(profile.origin && profile.origin.country)) ||
+    (step === 5 && true) || // certificates are conditional — never block to save
+    (step === 6 &&
       Boolean(
         profile.signatory &&
           checks.exclusive &&
           checks.compliance &&
           checks.payment &&
-          checkCommercialModelSelection(profile.commercialModel).ok
+          checkCommercialModelSelection(profile.commercialModel).ok &&
+          profile.bic &&
+          profile.iban &&
+          profile.workingCapitalAnswer &&
+          profile.fulfillmentTrack !== 'unassigned'
       )) ||
-    (step === 3 && Boolean(profile.bic && profile.iban && profile.workingCapitalAnswer)) ||
-    (step === 4 && profile.fulfillmentTrack !== 'unassigned') ||
-    (step === 5 && legal.logisticsSla && legal.chargebackIndemnity) ||
-    (step === 6 && guidanceAck);
+    (step === 7 && legal.logisticsSla && legal.chargebackIndemnity && Boolean(loaSignedAt)) ||
+    (step === 8 && guidanceAck);
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Brand Onboarding & Legal"
-        description="Complete all six onboarding steps to establish your distribution agreement, commercial model, banking details, and fulfillment track."
+        description="Complete all eight onboarding steps to establish your distribution agreement, commercial model, banking details, and fulfillment track."
       />
 
-      <div className="grid grid-cols-2 sm:grid-cols-6 gap-2">
+      <div className="grid grid-cols-2 sm:grid-cols-8 gap-2">
         {STEPS.map((s) => (
           <button
             key={s.id}
@@ -270,6 +291,76 @@ export function BrandOnboardingView({
                   className="w-full px-3 py-2 border border-zinc-300 bg-white text-zinc-950"
                 />
               </label>
+
+              <div className="space-y-2">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-zinc-600 font-medium">Trademark Ownership</span>
+                  <InfoPopover
+                    heading="Why we ask"
+                    text="A UKIPO Registered or Pending trademark unlocks Amazon Brand Registry, which unlocks your Amazon Brand Storefront and A+ Content. Brands without a trademark can still supply Vendor Central 1P wholesale listings using GS1 EAN-13 barcodes until the mark is filed."
+                    footnote="Optional — never blocks onboarding"
+                  />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  {(
+                    [
+                      ['registered', 'Registered'],
+                      ['pending', 'Pending UKIPO'],
+                      ['not_registered', 'Not yet registered'],
+                    ] as const
+                  ).map(([value, label]) => (
+                    <button
+                      key={value}
+                      type="button"
+                      onClick={() => onUpdateProfile({ trademark: { ...profile.trademark, status: value } })}
+                      className={`px-2.5 py-1.5 border text-left ${
+                        profile.trademark?.status === value
+                          ? 'border-[#FF6A00] bg-orange-50 text-zinc-950 font-medium'
+                          : 'border-zinc-200 bg-white text-zinc-700'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                {profile.trademark?.status === 'registered' || profile.trademark?.status === 'pending' ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <label className="space-y-1">
+                      <span className="text-zinc-600">Trademark Registration Number</span>
+                      <input
+                        value={profile.trademark?.regNumber ?? ''}
+                        onChange={(e) =>
+                          onUpdateProfile({
+                            trademark: { ...profile.trademark!, regNumber: e.target.value },
+                          })
+                        }
+                        className="w-full px-2.5 py-2 border border-zinc-300 bg-white text-zinc-950 font-mono"
+                      />
+                    </label>
+                    <label className="space-y-1">
+                      <span className="text-zinc-600">Registering Office</span>
+                      <select
+                        value={profile.trademark?.office ?? 'UKIPO'}
+                        onChange={(e) =>
+                          onUpdateProfile({
+                            trademark: {
+                              ...profile.trademark!,
+                              office: e.target.value as 'UKIPO' | 'EUIPO' | 'USPTO' | 'WIPO' | 'other',
+                            },
+                          })
+                        }
+                        className="w-full px-2.5 py-2 border border-zinc-300 bg-white text-zinc-950"
+                      >
+                        <option value="UKIPO">UKIPO</option>
+                        <option value="EUIPO">EUIPO</option>
+                        <option value="USPTO">USPTO</option>
+                        <option value="WIPO">WIPO</option>
+                        <option value="other">Other</option>
+                      </select>
+                    </label>
+                  </div>
+                ) : null}
+              </div>
               <div className="space-y-1.5">
                 <span className="text-zinc-600 block">Approved Category</span>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -287,6 +378,13 @@ export function BrandOnboardingView({
                       {cat}
                     </button>
                   ))}
+                </div>
+                <div className="flex items-center gap-1.5 text-zinc-500">
+                  <span className="text-[11px]">One of the ten Amazon UK Vendor Central categories Mercenta operates in.</span>
+                  <InfoPopover
+                    heading="Why the category matters"
+                    text="Mercenta may only onboard brands in the ten approved Amazon UK Vendor Central categories. The category selects the default HS tariff code and the compliance documents your products need."
+                  />
                 </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -344,6 +442,346 @@ export function BrandOnboardingView({
 
           {step === 2 && (
             <>
+              <div className="flex items-center gap-1.5">
+                <span className="text-zinc-600 font-medium">Hero SKUs — GS1 EAN-13 &amp; HS Code</span>
+                <InfoPopover
+                  heading="GS1 EAN-13 + HS code"
+                  text="Each hero SKU needs a valid GS1 EAN-13 barcode (13 digits with a matching check digit). The 10-digit UK Trade Tariff HS code is auto-resolved from the product description and category — you can override it."
+                  footnote="HS codes feed your customs invoices and Amazon ASNs"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                  <input
+                    value={skuDraft.sku}
+                    onChange={(e) => setSkuDraft({ ...skuDraft, sku: e.target.value })}
+                    placeholder="SKU code"
+                    className="px-2.5 py-2 border border-zinc-300 bg-white text-zinc-950"
+                  />
+                  <input
+                    value={skuDraft.productName}
+                    onChange={(e) => setSkuDraft({ ...skuDraft, productName: e.target.value })}
+                    placeholder="Product name"
+                    className="px-2.5 py-2 border border-zinc-300 bg-white text-zinc-950"
+                  />
+                  <input
+                    value={skuDraft.gtinEan13}
+                    onChange={(e) => {
+                      const gtin = e.target.value;
+                      setSkuDraft({ ...skuDraft, gtinEan13: gtin });
+                      const check = validateEan13(gtin);
+                      if (check.ok) {
+                        setSkuError(null);
+                        const hs = resolveHsCode(skuDraft.productName || gtin, profile.category);
+                        if (hs.ok && !skuDraft.hsCode) {
+                          setSkuDraft((d) => ({ ...d, hsCode: hs.code }));
+                        }
+                      } else if (gtin) {
+                        setSkuError(check.error ?? null);
+                      } else {
+                        setSkuError(null);
+                      }
+                    }}
+                    placeholder="GS1 EAN-13 (13 digits)"
+                    className="px-2.5 py-2 border border-zinc-300 bg-white text-zinc-950 font-mono"
+                  />
+                  <input
+                    value={skuDraft.hsCode}
+                    onChange={(e) => setSkuDraft({ ...skuDraft, hsCode: e.target.value })}
+                    placeholder="10-digit HS code (auto)"
+                    className="px-2.5 py-2 border border-zinc-300 bg-white text-zinc-950 font-mono"
+                  />
+                </div>
+                {skuError && <div className="text-[11px] text-red-600">{skuError}</div>}
+                <button
+                  type="button"
+                  disabled={!skuDraft.sku || !validateEan13(skuDraft.gtinEan13).ok}
+                  onClick={() => {
+                    const hs = resolveHsCode(skuDraft.productName || skuDraft.sku, profile.category);
+                    const next = [...(profile.heroSkus ?? [])];
+                    next.push({
+                      sku: skuDraft.sku.trim(),
+                      productName: skuDraft.productName.trim(),
+                      gtinEan13: skuDraft.gtinEan13.trim(),
+                      hsCode: skuDraft.hsCode.trim() || (hs.ok ? hs.code : ''),
+                    });
+                    onUpdateProfile({ heroSkus: next });
+                    setSkuDraft({ sku: '', productName: '', gtinEan13: '', hsCode: '' });
+                    setSkuError(null);
+                  }}
+                  className="px-3.5 py-1.5 border border-zinc-300 bg-white text-zinc-700 disabled:opacity-40"
+                >
+                  Add hero SKU
+                </button>
+              </div>
+
+              {(profile.heroSkus ?? []).length > 0 && (
+                <div className="border border-zinc-200 divide-y divide-zinc-200">
+                  {(profile.heroSkus ?? []).map((s, i) => (
+                    <div key={`${s.sku}-${i}`} className="flex items-center justify-between gap-3 px-3 py-2">
+                      <div className="flex-1 min-w-0">
+                        <div className="font-medium text-zinc-950 truncate">{s.productName || s.sku}</div>
+                        <div className="font-mono text-[11px] text-zinc-500">
+                          EAN-13 {s.gtinEan13} · HS {s.hsCode || 'pending'}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onUpdateProfile({
+                            heroSkus: (profile.heroSkus ?? []).filter((_, idx) => idx !== i),
+                          })
+                        }
+                        className="text-[11px] text-red-600 hover:underline"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+
+
+          {step === 3 && (
+            <>
+              <div className="flex items-center gap-1.5">
+                <span className="text-zinc-600 font-medium">MOQ, Case Pack &amp; UK Palletisation</span>
+                <InfoPopover
+                  heading="Why we ask"
+                  text="Amazon UK Vendor Central orders are built from case packs. MOQ, carton dimensions/weight and the Ti × Hi pallet pattern (on a standard 120 × 100 cm UK pallet) let Mercenta quote DHL freight and build your ASN carton labels correctly."
+                />
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <label className="space-y-1">
+                  <span className="text-zinc-600">MOQ (units)</span>
+                  <input
+                    type="number"
+                    value={profile.packaging?.moqUnits ?? ''}
+                    onChange={(e) =>
+                      onUpdateProfile({
+                        packaging: { ...profile.packaging, moqUnits: Number(e.target.value) || undefined },
+                      })
+                    }
+                    className="w-full px-2.5 py-2 border border-zinc-300 bg-white text-zinc-950"
+                  />
+                </label>
+                <label className="space-y-1">
+                  <span className="text-zinc-600">Case pack qty</span>
+                  <input
+                    type="number"
+                    value={profile.packaging?.casePackQty ?? ''}
+                    onChange={(e) =>
+                      onUpdateProfile({
+                        packaging: { ...profile.packaging, casePackQty: Number(e.target.value) || undefined },
+                      })
+                    }
+                    className="w-full px-2.5 py-2 border border-zinc-300 bg-white text-zinc-950"
+                  />
+                </label>
+                <label className="space-y-1">
+                  <span className="text-zinc-600">Carton weight (kg)</span>
+                  <input
+                    type="number"
+                    step="0.1"
+                    value={profile.packaging?.cartonWeightKg ?? ''}
+                    onChange={(e) =>
+                      onUpdateProfile({
+                        packaging: { ...profile.packaging, cartonWeightKg: Number(e.target.value) || undefined },
+                      })
+                    }
+                    className="w-full px-2.5 py-2 border border-zinc-300 bg-white text-zinc-950"
+                  />
+                </label>
+                <label className="space-y-1">
+                  <span className="text-zinc-600">Lead time (weeks)</span>
+                  <input
+                    type="number"
+                    value={profile.packaging?.leadTimeWeeks ?? ''}
+                    onChange={(e) =>
+                      onUpdateProfile({
+                        packaging: { ...profile.packaging, leadTimeWeeks: Number(e.target.value) || undefined },
+                      })
+                    }
+                    className="w-full px-2.5 py-2 border border-zinc-300 bg-white text-zinc-950"
+                  />
+                </label>
+              </div>
+
+              <div className="border border-zinc-200 bg-zinc-50 p-3 text-zinc-600">
+                Pallet pattern (Ti × Hi) on a standard 120 × 100 cm UK pallet — cartons per layer × layers.
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <label className="space-y-1">
+                  <span className="text-zinc-600">Ti (cartons per layer)</span>
+                  <input
+                    type="number"
+                    value={profile.packaging?.palletTi ?? ''}
+                    onChange={(e) =>
+                      onUpdateProfile({
+                        packaging: { ...profile.packaging, palletTi: Number(e.target.value) || undefined },
+                      })
+                    }
+                    className="w-full px-2.5 py-2 border border-zinc-300 bg-white text-zinc-950"
+                  />
+                </label>
+                <label className="space-y-1">
+                  <span className="text-zinc-600">Hi (layers)</span>
+                  <input
+                    type="number"
+                    value={profile.packaging?.palletHi ?? ''}
+                    onChange={(e) =>
+                      onUpdateProfile({
+                        packaging: { ...profile.packaging, palletHi: Number(e.target.value) || undefined },
+                      })
+                    }
+                    className="w-full px-2.5 py-2 border border-zinc-300 bg-white text-zinc-950"
+                  />
+                </label>
+                <label className="space-y-1">
+                  <span className="text-zinc-600">Carton L (cm)</span>
+                  <input
+                    type="number"
+                    value={profile.packaging?.cartonDimsCm?.length ?? ''}
+                    onChange={(e) =>
+                      onUpdateProfile({
+                        packaging: {
+                          ...profile.packaging,
+                          cartonDimsCm: { ...profile.packaging?.cartonDimsCm, length: Number(e.target.value) || 0 },
+                        },
+                      })
+                    }
+                    className="w-full px-2.5 py-2 border border-zinc-300 bg-white text-zinc-950"
+                  />
+                </label>
+                <label className="space-y-1">
+                  <span className="text-zinc-600">Carton W × H (cm)</span>
+                  <div className="flex gap-1">
+                    <input
+                      type="number"
+                      value={profile.packaging?.cartonDimsCm?.width ?? ''}
+                      onChange={(e) =>
+                        onUpdateProfile({
+                          packaging: {
+                            ...profile.packaging,
+                            cartonDimsCm: { ...profile.packaging?.cartonDimsCm, width: Number(e.target.value) || 0 },
+                          },
+                        })
+                      }
+                      className="w-full px-2 py-2 border border-zinc-300 bg-white text-zinc-950"
+                    />
+                    <input
+                      type="number"
+                      value={profile.packaging?.cartonDimsCm?.height ?? ''}
+                      onChange={(e) =>
+                        onUpdateProfile({
+                          packaging: {
+                            ...profile.packaging,
+                            cartonDimsCm: { ...profile.packaging?.cartonDimsCm, height: Number(e.target.value) || 0 },
+                          },
+                        })
+                      }
+                      className="w-full px-2 py-2 border border-zinc-300 bg-white text-zinc-950"
+                    />
+                  </div>
+                </label>
+              </div>
+            </>
+          )}
+
+
+          {step === 4 && (
+            <>
+              <div className="flex items-center gap-1.5">
+                <span className="text-zinc-600 font-medium">Worldwide Country of Origin &amp; UK Preferential Duty</span>
+                <InfoPopover
+                  heading="Why we ask"
+                  text="The origin country decides which UK trade agreement applies (UK–EU TCA, CPTPP, EFTA, UK EPAs, UK DCTS, or MFN). The correct origin statement goes on your customs invoices and Amazon ASNs."
+                />
+              </div>
+              <label className="space-y-1">
+                <span className="text-zinc-600">Country of Origin</span>
+                <select
+                  value={profile.origin?.country ?? ''}
+                  onChange={(e) => {
+                    const country = e.target.value;
+                    const resolved = resolveOrigin(country);
+                    onUpdateProfile({ origin: { ...resolved } });
+                  }}
+                  className="w-full px-2.5 py-2 border border-zinc-300 bg-white text-zinc-950"
+                >
+                  <option value="">Select origin country…</option>
+                  {[...new Set([...(NATIONS_BY_REGION[profile.region] ?? []), 'United States', 'Canada', 'Germany', 'France', 'Italy', 'Netherlands', 'Spain', 'Zimbabwe', 'South Africa', 'Kenya', 'Ghana', 'China', 'Japan', 'Australia', 'India', 'Brazil', 'Turkey', 'Switzerland', 'Mexico', 'Vietnam', 'Morocco', 'Egypt'])].map((n) => (
+                    <option key={n} value={n}>{n}</option>
+                  ))}
+                </select>
+              </label>
+              {profile.origin?.country ? (
+                <div className="border border-zinc-200 bg-zinc-50 p-3">
+                  <div className="text-[11px] font-mono uppercase tracking-wider text-zinc-500">Resolved regime</div>
+                  <div className="font-medium text-zinc-950 mt-0.5">{profile.origin.statement}</div>
+                  <div className={`mt-1 text-[12px] ${profile.origin.preferential ? 'text-emerald-700' : 'text-zinc-500'}`}>
+                    {profile.origin.preferential ? 'Preferential rate applies' : 'Non-preferential (MFN — UK Global Tariff)'}
+                  </div>
+                </div>
+              ) : null}
+              <div className="border border-zinc-200 bg-zinc-50 p-3 text-zinc-600">
+                Mercenta clears UK customs (HMRC CDS) and accounts for postponed import VAT under EORI GB532445309000 · VAT GB532445309.
+              </div>
+            </>
+          )}
+
+
+          {step === 5 && (
+            <>
+              <div className="flex items-center gap-1.5">
+                <span className="text-zinc-600 font-medium">Product Certificates (producer responsibility)</span>
+                <InfoPopover
+                  heading="Conditional, never a blocker"
+                  text="Certificates are requested per category (e.g. HACCP/BRCGS for Grocery, UKCA/CE DoC, SDS, RoHS/UN38.3, EN71, distillery GI/ABV). Mercenta holds the UK AWRS umbrella. You can save a draft anytime — live POs are gated until required documents are verified."
+                  footnote="Saving never blocks — only live POs are gated"
+                />
+              </div>
+              <div className="space-y-2">
+                {[
+                  'product_liability',
+                  'ukca_ce_doc',
+                  'sds_16_section',
+                  'haccp_brcgs',
+                  'cpsr_pif',
+                  'rohs_un38_3',
+                  'en71',
+                  'distillery_gi_abv',
+                ].map((id) => {
+                  const selected = (profile.certificates ?? []).includes(id);
+                  return (
+                    <label key={id} className="flex items-center gap-2 text-zinc-800">
+                      <input
+                        type="checkbox"
+                        checked={selected}
+                        onChange={(e) => {
+                          const next = new Set(profile.certificates ?? []);
+                          if (e.target.checked) next.add(id);
+                          else next.delete(id);
+                          onUpdateProfile({ certificates: [...next] });
+                        }}
+                      />
+                      <span className="capitalize">{id.replace(/_/g, ' ')}</span>
+                    </label>
+                  );
+                })}
+              </div>
+              <div className="border border-zinc-200 bg-zinc-50 p-3 text-zinc-600">
+                Draft saved — certificates can be completed after onboarding. Live POs are gated until required documents are verified.
+              </div>
+            </>
+          )}
+
+
+          {step === 6 && (
+            <>
               <label className="block space-y-1">
                 <span className="text-zinc-600">Authorized Signatory Name</span>
                 <input
@@ -392,10 +830,31 @@ export function BrandOnboardingView({
                   );
                 })}
               </div>
+              <div className="pt-3 border-t border-zinc-200">
+                <div className="font-semibold text-zinc-950">{BUY_RESELL_EXPLAINER.headline}</div>
+                <p className="text-zinc-600 mt-1">{BUY_RESELL_EXPLAINER.intro}</p>
+                <div className="mt-2 grid grid-cols-1 md:grid-cols-2 gap-2">
+                  {BUY_RESELL_VS_COMMISSION.map((card) => (
+                    <div key={card.id} className="border border-zinc-200 p-3">
+                      <div className={`font-medium ${card.accent}`}>{card.title}</div>
+                      <ul className="mt-1.5 space-y-1">
+                        {card.bullets.map((b) => (
+                          <li key={b} className="text-[12px] text-zinc-600 flex gap-1.5">
+                            <span className="text-[#FF6A00]">·</span>
+                            <span>{b}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+                <p className="text-[11px] text-zinc-500 mt-2">{BUY_RESELL_EXPLAINER.note}</p>
+              </div>
+
             </>
           )}
 
-          {step === 3 && (
+          {step === 6 && (
             <>
               <label className="block space-y-1">
                 <span className="text-zinc-600">Select Bank</span>
@@ -444,7 +903,7 @@ export function BrandOnboardingView({
             </>
           )}
 
-          {step === 4 && (
+          {step === 6 && (
             <div className="space-y-3">
               <NoticeBanner
                 tone="info"
@@ -473,30 +932,100 @@ export function BrandOnboardingView({
             </div>
           )}
 
-          {step === 5 && (
-            <div className="space-y-3">
-              <label className="flex items-start gap-2 text-zinc-800">
-                <input
-                  type="checkbox"
-                  checked={legal.logisticsSla}
-                  onChange={(e) => setLegal({ ...legal, logisticsSla: e.target.checked })}
-                />
-                <span>Accept Schedule 4.1 Logistics SLAs</span>
-              </label>
-              <label className="flex items-start gap-2 text-zinc-800">
-                <input
-                  type="checkbox"
-                  checked={legal.chargebackIndemnity}
-                  onChange={(e) =>
-                    setLegal({ ...legal, chargebackIndemnity: e.target.checked })
-                  }
-                />
-                <span>Accept Schedule 4.2 Chargeback & Shortage Indemnity</span>
-              </label>
+          {step === 7 && (
+            <div className="space-y-4">
+              <div className="space-y-3">
+                <label className="flex items-start gap-2 text-zinc-800">
+                  <input
+                    type="checkbox"
+                    checked={legal.logisticsSla}
+                    onChange={(e) => setLegal({ ...legal, logisticsSla: e.target.checked })}
+                  />
+                  <span>Accept Schedule 4.1 Logistics SLAs</span>
+                </label>
+                <label className="flex items-start gap-2 text-zinc-800">
+                  <input
+                    type="checkbox"
+                    checked={legal.chargebackIndemnity}
+                    onChange={(e) =>
+                      setLegal({ ...legal, chargebackIndemnity: e.target.checked })
+                    }
+                  />
+                  <span>Accept Schedule 4.2 Chargeback &amp; Shortage Indemnity</span>
+                </label>
+              </div>
+
+              <div className="pt-3 border-t border-zinc-200">
+                <div className="font-semibold text-zinc-950">Amazon UK Letter of Authorisation (LOA)</div>
+                <p className="text-zinc-600 mt-1">
+                  Type your name to e-sign the formal A4 Amazon UK LOA addressed to Amazon EU S.à r.l. with
+                  Mercenta as UK Vendor of Record &amp; Importer of Record. A SHA-256 digest stamps the signed letter.
+                </p>
+                <div className="mt-3 space-y-3">
+                  <label className="block space-y-1">
+                    <span className="text-zinc-600">Signatory signature (typed name)</span>
+                    <input
+                      value={loaSignature}
+                      onChange={(e) => setLoaSignature(e.target.value)}
+                      placeholder="Full name as it appears on the agreement"
+                      className="w-full px-3 py-2 border border-zinc-300 bg-white text-zinc-950 font-mono"
+                    />
+                  </label>
+                  {loaError && <div className="text-[11px] text-red-600">{loaError}</div>}
+                  {loaSignedAt ? (
+                    <div className="border border-emerald-200 bg-emerald-50 p-3">
+                      <div className="font-medium text-emerald-900">LOA executed {loaSignedAt}</div>
+                      <div className="font-mono text-[11px] text-emerald-700 mt-1">
+                        SHA-256: {profile.loaDigest ?? '—'}
+                      </div>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={!loaSignature.trim() || !profile.heroSkus?.length}
+                      onClick={async () => {
+                        setLoaError(null);
+                        const name = loaSignature.trim();
+                        if (!name) {
+                          setLoaError('Enter your name to sign the LOA.');
+                          return;
+                        }
+                        const skus = (profile.heroSkus ?? []).map((s) => ({
+                          name: s.productName || s.sku,
+                          ean13: s.gtinEan13,
+                        }));
+                        try {
+                          const doc = await buildAmazonUkLoa({
+                            brandName: profile.businessName,
+                            brandLegalEntity: profile.businessName,
+                            brandAddress: `${profile.nation}`,
+                            brandCountry: profile.nation,
+                            signatoryName: name,
+                            dateIso: new Date().toISOString().slice(0, 10),
+                            skus,
+                          });
+                          onUpdateProfile({ loaDigest: doc.sha256 });
+                          setLoaSignedAt(new Date().toISOString());
+                        } catch {
+                          setLoaError('Could not generate the LOA digest — try again.');
+                        }
+                      }}
+                      className="px-4 py-1.5 bg-[#FF6A00] text-white font-medium hover:bg-[#E55F00] disabled:opacity-40"
+                    >
+                      Sign Amazon UK LOA
+                    </button>
+                  )}
+                  {!profile.heroSkus?.length && (
+                    <div className="text-[11px] text-zinc-500">
+                      Add at least one hero SKU in Step 2 before signing the LOA.
+                    </div>
+                  )}
+                </div>
+              </div>
             </div>
           )}
 
-          {step === 6 && (
+          {step === 8 && (
             <div className="space-y-3">
               <div className="border border-zinc-200 bg-zinc-50 p-3 text-zinc-700">
                 Purchase orders must be acknowledged within 24 hours on Mercenta. Unconfirmed POs
@@ -511,6 +1040,51 @@ export function BrandOnboardingView({
                 <ShieldCheck className="w-4 h-4 text-[#FF6A00]" aria-hidden="true" />
                 I acknowledge MOQ, packaging, and PO acknowledgement rules
               </label>
+
+              <div className="pt-3 border-t border-zinc-200">
+                <div className="font-semibold text-zinc-950">Printable Launch Pack</div>
+                <div className="mt-2 border border-zinc-200 divide-y divide-zinc-200 print:border-zinc-300">
+                  <div className="flex items-center justify-between px-3 py-2">
+                    <span className="text-zinc-700">24h PO acknowledgement SLA</span>
+                    <span className="font-mono text-[11px] text-zinc-500">Confirmed</span>
+                  </div>
+                  <div className="flex items-center justify-between px-3 py-2">
+                    <span className="text-zinc-700">GS1 EAN-13 barcodes ({profile.heroSkus?.length ?? 0})</span>
+                    <span className="font-mono text-[11px] text-zinc-500">
+                      {(profile.heroSkus ?? []).map((s) => s.gtinEan13).join(', ') || '—'}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between px-3 py-2">
+                    <span className="text-zinc-700">HS tariff codes</span>
+                    <span className="font-mono text-[11px] text-zinc-500">
+                      {(profile.heroSkus ?? []).map((s) => s.hsCode).join(', ') || '—'}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between px-3 py-2">
+                    <span className="text-zinc-700">Origin statement</span>
+                    <span className="font-mono text-[11px] text-zinc-500">
+                      {profile.origin?.statement ?? '—'}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between px-3 py-2">
+                    <span className="text-zinc-700">Mercenta EORI / VAT</span>
+                    <span className="font-mono text-[11px] text-zinc-500">GB532445309000 / GB532445309</span>
+                  </div>
+                  <div className="flex items-center justify-between px-3 py-2">
+                    <span className="text-zinc-700">LOA digest</span>
+                    <span className="font-mono text-[11px] text-zinc-500">
+                      {profile.loaDigest ? `${profile.loaDigest.slice(0, 16)}…` : 'Not signed'}
+                    </span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="mt-3 px-4 py-1.5 border border-zinc-300 bg-white text-zinc-700 hover:border-[#FF6A00]"
+                >
+                  Print / PDF launch pack
+                </button>
+              </div>
             </div>
           )}
 
@@ -523,11 +1097,11 @@ export function BrandOnboardingView({
             >
               Previous
             </button>
-            {step < 6 ? (
+            {step < 8 ? (
               <button
                 type="button"
                 disabled={!canNext}
-                onClick={() => setStep((s) => Math.min(6, s + 1))}
+                onClick={() => setStep((s) => Math.min(8, s + 1))}
                 className="px-4 py-1.5 bg-[#FF6A00] text-white font-medium hover:bg-[#E55F00] disabled:opacity-40"
               >
                 Continue

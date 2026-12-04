@@ -28,6 +28,7 @@ import {
   Crown,
   Globe2,
   Lock,
+  Monitor,
   Moon,
   Plus,
   ShieldCheck,
@@ -116,6 +117,7 @@ export function Login() {
     activateTalentPartner,
     activateOnboardingBrand,
     authMode,
+    setEnvironment,
   } = useApp();
   const { shellMode, setTheme } = useTheme();
   const [showForm, setShowForm] = useState(false);
@@ -356,23 +358,39 @@ export function Login() {
           />
         </div>
 
-        <button
-          type="button"
-          onClick={() => setTheme(shellMode === 'dark' ? 'brand-light' : 'brand-dark')}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:border-zinc-400 dark:hover:border-zinc-600 bg-zinc-50 dark:bg-zinc-900 transition-colors cursor-pointer"
-        >
-          {shellMode === 'dark' ? (
-            <>
-              <Sun className="w-3.5 h-3.5 text-[#FF6A00]" />
-              <span>Light Mode</span>
-            </>
-          ) : (
-            <>
-              <Moon className="w-3.5 h-3.5 text-black" />
-              <span>Dark Mode</span>
-            </>
-          )}
-        </button>
+        <div className="flex items-center gap-2">
+          {/* §DEMO (2026-12-03) — the website is the marketing homepage; the login
+              screen is the platform entry. A link lets visitors see the public site
+              without signing in. */}
+          <a
+            href="/"
+            onClick={(e) => {
+              e.preventDefault();
+              setEnvironment('home');
+            }}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:border-[#FF6A00] hover:text-[#FF6A00] bg-zinc-50 dark:bg-zinc-900 transition-colors cursor-pointer"
+          >
+            <Monitor className="w-3.5 h-3.5" />
+            <span>View the website</span>
+          </a>
+          <button
+            type="button"
+            onClick={() => setTheme(shellMode === 'dark' ? 'brand-light' : 'brand-dark')}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:border-zinc-400 dark:hover:border-zinc-600 bg-zinc-50 dark:bg-zinc-900 transition-colors cursor-pointer"
+          >
+            {shellMode === 'dark' ? (
+              <>
+                <Sun className="w-3.5 h-3.5 text-[#FF6A00]" />
+                <span>Light Mode</span>
+              </>
+            ) : (
+              <>
+                <Moon className="w-3.5 h-3.5 text-black" />
+                <span>Dark Mode</span>
+              </>
+            )}
+          </button>
+        </div>
       </header>
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 lg:px-8 py-10 space-y-10">

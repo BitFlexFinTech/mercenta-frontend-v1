@@ -267,7 +267,12 @@ export const DhlShipmentWizard: React.FC<DhlShipmentWizardProps> = ({
       ? `${initialPo.productTitle} (${initialPo.unitsRequested} units)`
       : `${effectiveBrandName} Verified Wholesale Goods`
   );
-  const [hsCode, setHsCode] = useState('2208.30.00');
+  // Step 4: Customs & Commercial Invoice — HS code is NEVER hardcoded.
+  // §MILESTONE A (2026-12-04) — the former `useState('2208.30.00')` default
+  // (a whisky tariff code) shipped on every customs invoice for every product.
+  // It now starts EMPTY; the operator enters/confirms the 10-digit UK Trade
+  // Tariff code (Batch 2 adds the auto-resolver from the hero-SKU catalogue).
+  const [hsCode, setHsCode] = useState('');
   const [declaredValueGbp, setDeclaredValueGbp] = useState<number>(
     initialPo?.partnerPayoutValueGbp ?? Math.round(storageUnits * 28)
   );
@@ -1191,6 +1196,7 @@ export const DhlShipmentWizard: React.FC<DhlShipmentWizardProps> = ({
                   type="text"
                   value={hsCode}
                   onChange={(e) => setHsCode(e.target.value)}
+                  placeholder="10-digit UK Trade Tariff code (e.g. 2208.30.00)"
                   className="w-full rounded-lg px-3 py-2 bg-white dark:bg-[#0B0B0D] border border-zinc-300 dark:border-zinc-700 text-black dark:text-white font-sans tabular-nums font-bold"
                 />
               </div>

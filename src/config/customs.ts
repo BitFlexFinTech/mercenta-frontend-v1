@@ -7,17 +7,27 @@
  * Brands NEVER register for a UK EORI or UK VAT number; that is a core part
  * of the service.
  *
- * ⚠️ PLACEHOLDER VALUES pending issuance/confirmation by finance.
+ * §MILESTONE A (2026-12-04) — REPOINTED to the statutory SSOT. The values
+ * below are DERIVED from `src/config/company.ts` (COMPANY_REGISTRATION /
+ * COMPANY_TAX_REGISTRATION), the single source of truth owned by the Company
+ * Control Centre — this module never holds its own copy of the numbers, so
+ * the EORI/VAT/address can never drift. The old placeholder strings
+ * (`GB-EORI-PENDING-REGISTRATION` / `GB-VAT-PENDING-REGISTRATION` /
+ * "Distribution Hub, Northampton") are gone everywhere.
  */
-export const MERCENTA_EORI ='GB-EORI-PENDING-REGISTRATION';
-export const MERCENTA_VAT ='GB-VAT-PENDING-REGISTRATION';
+import { COMPANY_REGISTRATION, COMPANY_TAX_REGISTRATION } from './company';
 
-/** Registered UK address used on declarations. Placeholder. */
-export const MERCENTA_REGISTERED_ADDRESS =
-  'Mercenta Partners Ltd, Distribution Hub, Northampton, UK';
+/** Mercenta's UK EORI (Importer of Record) — derived from the statutory SSOT. */
+export const MERCENTA_EORI = COMPANY_TAX_REGISTRATION.eoriNumber;
 
-/** Default Incoterms rule applied to shipments (placeholder — confirm with ops). */
-export const DEFAULT_INCOTERMS ='DAP';
+/** Mercenta's UK VAT number — derived from the statutory SSOT. */
+export const MERCENTA_VAT = COMPANY_TAX_REGISTRATION.vatNumber;
+
+/** Registered UK address used on declarations — derived from the statutory SSOT. */
+export const MERCENTA_REGISTERED_ADDRESS = `${COMPANY_REGISTRATION.legalName}, ${COMPANY_REGISTRATION.registrar.registeredOfficeAddress ?? ''}`.replace(/, $/, '');
+
+/** Default Incoterms rule applied to shipments. */
+export const DEFAULT_INCOTERMS = 'DAP';
 
 /**
  * §Stage-3 — EU Market feature flag.
@@ -26,3 +36,4 @@ export const DEFAULT_INCOTERMS ='DAP';
  * rebuild from scratch.
  */
 export const EU_MARKET_ENABLED = false;
+

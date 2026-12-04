@@ -230,7 +230,7 @@ export function buildBrandDossier(brand: DemoBrand): RegionalDossier {
       type:'payout',
       date: new Date().toLocaleDateString('en-GB', { month:'short', year:'numeric' }),
       note:'Net of commission per distribution agreement',
-      taxRef:'VAT GB-VAT-PENDING-REGISTRATION',
+      taxRef:'VAT GB532445309',
     },
     {
       id:`${slug}-f2`,
@@ -240,7 +240,7 @@ export function buildBrandDossier(brand: DemoBrand): RegionalDossier {
       type:'receivable',
       date: new Date().toLocaleDateString('en-GB', { month:'short', year:'numeric' }),
       note:'Payable on delivery confirmation',
-      taxRef:'EORI GB-EORI-PENDING-REGISTRATION',
+      taxRef:'EORI GB532445309000',
     },
   ];
 
