@@ -1163,6 +1163,8 @@ export interface BrandProfile {
   certificates?: string[];
   /** Step 7 — executed LOA digest (SHA-256 of the letter text). */
   loaDigest?: string;
+  /** Step 7 — the brand's committed monthly Amazon Ads media budget tier. */
+  monthlyAdBudgetTier?: 'launch_1000' | 'growth_2500' | 'scale_5000';
 }
 export type DemoRegion = 'uk' | 'usa' | 'europe';
 

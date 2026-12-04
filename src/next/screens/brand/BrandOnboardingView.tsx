@@ -18,6 +18,12 @@ import { resolveHsCode } from '@/lib/onboarding/hsClassifier';
 import { resolveOrigin } from '@/lib/onboarding/originEngine';
 import { BUY_RESELL_EXPLAINER, BUY_RESELL_VS_COMMISSION } from '@/lib/onboarding/buyResellExplainer';
 import { buildAmazonUkLoa } from '@/lib/onboarding/loa';
+import {
+  buildVaaSAgreementHtml,
+  buildVaaSAgreementText,
+  MONTHLY_AD_TIERS,
+  type MonthlyAdBudgetTier,
+} from '@/lib/onboarding/vaasAgreement';
 
 export interface BankDirectoryOption {
   name: string;
@@ -89,6 +95,14 @@ export function BrandOnboardingView({
   const [loaSignature, setLoaSignature] = useState('');
   const [loaSignedAt, setLoaSignedAt] = useState<string | null>(null);
   const [loaError, setLoaError] = useState<string | null>(null);
+  // §W5 — Step 7 monthly Amazon Ads budget + trademark route (single signature).
+  const [monthlyAdBudgetTier, setMonthlyAdBudgetTier] = useState<MonthlyAdBudgetTier>(
+    (profile.monthlyAdBudgetTier as MonthlyAdBudgetTier) ?? 'launch_1000'
+  );
+  const [trademarkRoute, setTrademarkRoute] = useState<'have' | 'needs'>('needs');
+  const [trademarkNumber, setTrademarkNumber] = useState('');
+  const [trademarkJurisdiction, setTrademarkJurisdiction] = useState<'UKIPO' | 'USPTO' | 'EUIPO'>('UKIPO');
+  const [vaaSdocPreview, setVaaSdocPreview] = useState<string | null>(null);
 
   if (profile.onboarded) {
     const gateCleared = allGateDocsApproved && logisticsSlaAccepted && chargebackIndemnityAccepted;
@@ -956,6 +970,70 @@ export function BrandOnboardingView({
               </div>
 
               <div className="pt-3 border-t border-zinc-200">
+                <div className="font-semibold text-zinc-950">Frictionless Brand Protection &amp; Trademark Routing</div>
+                <p className="text-zinc-600 mt-1 text-sm">
+                  Amazon UK Storefront, A+ Content and 1P Retail Channel operations are core launch
+                  infrastructure. UK trademark filing is seamlessly included when needed.
+                </p>
+                <div className="mt-2 space-y-2 text-sm">
+                  <label className="flex items-start gap-2">
+                    <input type="radio" checked={trademarkRoute === 'have'} onChange={() => setTrademarkRoute('have')} />
+                    <span>Option A: We already have a registered or pending UK, US, or EU trademark</span>
+                  </label>
+                  <label className="flex items-start gap-2">
+                    <input type="radio" checked={trademarkRoute === 'needs'} onChange={() => setTrademarkRoute('needs')} />
+                    <span>Option B: We don&rsquo;t have one yet &mdash; Mercenta Partners will file our UK trademark (included at no extra cost)</span>
+                  </label>
+                  {trademarkRoute === 'have' && (
+                    <div className="grid grid-cols-2 gap-2 pt-1">
+                      <label className="block space-y-1">
+                        <span className="text-zinc-600 text-xs">Trademark number</span>
+                        <input value={trademarkNumber} onChange={(e) => setTrademarkNumber(e.target.value)} placeholder="e.g. UK00003612345" className="w-full px-2 py-1.5 border border-zinc-300 bg-white text-zinc-950 font-mono text-sm" />
+                      </label>
+                      <label className="block space-y-1">
+                        <span className="text-zinc-600 text-xs">Jurisdiction</span>
+                        <select value={trademarkJurisdiction} onChange={(e) => setTrademarkJurisdiction(e.target.value as 'UKIPO' | 'USPTO' | 'EUIPO')} className="w-full px-2 py-1.5 border border-zinc-300 bg-white text-zinc-950 text-sm">
+                          <option value="UKIPO">UKIPO</option>
+                          <option value="USPTO">USPTO</option>
+                          <option value="EUIPO">EUIPO</option>
+                        </select>
+                      </label>
+                    </div>
+                  )}
+                  {trademarkRoute === 'needs' && (
+                    <p className="text-xs text-zinc-500 pt-1">
+                      We will auto-pull your brand word mark, uploaded logo and mapped Nice Class into the UKIPO filing sheet.
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className="pt-3 border-t border-zinc-200">
+                <div className="font-semibold text-zinc-950">Dedicated Monthly Amazon Ads Media Budget</div>
+                <p className="text-zinc-600 mt-1 text-sm">
+                  Mercenta deploys and optimises this ad spend via our Amazon Ads API / Ads Manager to drive
+                  ranking and repeat 1P Purchase Orders.
+                </p>
+                <div className="mt-2 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  {(Object.entries(MONTHLY_AD_TIERS) as Array<[MonthlyAdBudgetTier, { label: string; amountLabel: string }]>).map(([tier, info]) => (
+                    <label key={tier} className={`border p-3 cursor-pointer text-sm ${monthlyAdBudgetTier === tier ? 'border-[#FF6A00] bg-orange-50' : 'border-zinc-200'}`}>
+                      <input type="radio" className="sr-only" checked={monthlyAdBudgetTier === tier} onChange={() => setMonthlyAdBudgetTier(tier)} />
+                      <div className="font-semibold text-zinc-950">{info.amountLabel}</div>
+                      <div className="text-zinc-500 text-xs">{info.label}</div>
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              {vaaSdocPreview && (
+                <div className="pt-3 border-t border-zinc-200">
+                  <div className="font-semibold text-zinc-950">Mercenta Partners VaaS &amp; Onboarding Agreement</div>
+                  <div className="mt-2 border border-zinc-200 bg-zinc-50 p-4 text-xs leading-relaxed whitespace-pre-wrap text-zinc-700">{vaaSdocPreview}</div>
+                  <p className="text-[11px] text-zinc-500 mt-1">Signed in the same step as the Amazon LOA (single signature).</p>
+                </div>
+              )}
+
+              <div className="pt-3 border-t border-zinc-200">
                 <div className="font-semibold text-zinc-950">Amazon UK Letter of Authorisation (LOA)</div>
                 <p className="text-zinc-600 mt-1">
                   Type your name to e-sign the formal A4 Amazon UK LOA addressed to Amazon EU S.à r.l. with
@@ -1000,11 +1078,28 @@ export function BrandOnboardingView({
                             brandLegalEntity: profile.businessName,
                             brandAddress: `${profile.nation}`,
                             brandCountry: profile.nation,
+                            brandCompanyNumber: profile.taxId || undefined,
+                            brandEmail: profile.email || undefined,
+                            trademarkWordMark: profile.businessName,
+                            trademarkNumber: trademarkRoute === 'have' ? trademarkNumber.trim() || undefined : undefined,
+                            trademarkJurisdiction: trademarkRoute === 'have' ? trademarkJurisdiction : undefined,
+                            trademarkPending: trademarkRoute === 'needs',
                             signatoryName: name,
                             dateIso: new Date().toISOString().slice(0, 10),
                             skus,
                           });
-                          onUpdateProfile({ loaDigest: doc.sha256 });
+                          onUpdateProfile({ loaDigest: doc.sha256, monthlyAdBudgetTier });
+                          setVaaSdocPreview(
+                            buildVaaSAgreementText({
+                              brandLegalEntity: profile.businessName,
+                              brandName: profile.businessName,
+                              brandAddress: `${profile.nation}`,
+                              signatoryName: name,
+                              dateIso: new Date().toISOString().slice(0, 10),
+                              monthlyAdBudgetTier,
+                              enrolledCategories: profile.category ? [profile.category] : [],
+                            })
+                          );
                           setLoaSignedAt(new Date().toISOString());
                         } catch {
                           setLoaError('Could not generate the LOA digest — try again.');

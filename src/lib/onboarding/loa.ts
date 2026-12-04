@@ -14,12 +14,24 @@ export interface LoaInput {
   brandLegalEntity: string;
   brandAddress: string;
   brandCountry: string;
+  brandCompanyNumber?: string;
+  brandEmail?: string;
   brandVatNumber?: string;
+  /** Corporate letterhead logo (data URL) rendered at the top of the PDF. */
+  brandLogoDataUrl?: string;
   signatoryName: string;
   signatoryTitle?: string;
   dateIso: string;
   /** The brand's hero-SKU list rendered into the LOA (names + EAN-13s). */
   skus?: Array<{ name: string; ean13: string }>;
+  /** Trademark word mark (for the TM field). */
+  trademarkWordMark?: string;
+  /** Registered or application number, when one exists. */
+  trademarkNumber?: string;
+  /** Jurisdiction, e.g. UKIPO / USPTO / EUIPO. */
+  trademarkJurisdiction?: string;
+  /** True when a UKIPO application is pending (filed via Mercenta as authorised rep). */
+  trademarkPending?: boolean;
 }
 
 export interface LoaDocument {
@@ -38,10 +50,15 @@ const MERCENTA_BLOCK = {
   registeredOffice: COMPANY_REGISTRATION.registrar.registeredOfficeAddress ?? '',
   vatNumber: COMPANY_TAX_REGISTRATION.vatNumber,
   eoriNumber: COMPANY_TAX_REGISTRATION.eoriNumber,
+  email: 'admin@mercenta.co.uk',
 };
 
 /** Amazon EU S.à r.l. — the addressee for Amazon UK Vendor Central. */
 export const AMAZON_EU_ADDRESSEE = 'Amazon EU S.à r.l., 1 Principal Place, Worship Street, London EC2A 2FA, United Kingdom';
+
+/** Amazon Brand Registry — the addressee for Registered Agent / Administrator authority. */
+export const AMAZON_BRAND_REGISTRY_ADDRESSEE =
+  'Amazon Brand Registry & Amazon EU/UK Vendor Central Team';
 
 /** Deterministic SHA-256 (FIPS 180-4) of a UTF-8 string. */
 export async function sha256Hex(input: string): Promise<string> {
@@ -58,21 +75,32 @@ export async function buildAmazonUkLoa(input: LoaInput): Promise<LoaDocument> {
       ? input.skus.map((s) => `  - ${s.name} (EAN-13 ${s.ean13})`).join('\n')
       : '  - (Hero SKUs to be confirmed before first PO)';
 
+  const trademarkLine = input.trademarkNumber
+    ? `the trade mark "${input.trademarkWordMark ?? input.brandName}", number ${input.trademarkNumber} (${input.trademarkJurisdiction ?? 'registered office jurisdiction'})`
+    : input.trademarkPending
+      ? `a UKIPO trade mark application for "${input.trademarkWordMark ?? input.brandName}" (UKIPO Application Pending — Filed via Authorized Representative)`
+      : `the trade mark "${input.trademarkWordMark ?? input.brandName}" (registration details to be confirmed)`;
+
   const text = [
-    `LETTER OF AUTHORISATION — AMAZON UK VENDOR CENTRAL (1P)`,
+    `LETTER OF AUTHORISATION — AMAZON UK VENDOR CENTRAL (1P) & BRAND REGISTRY`,
     ``,
     `Date: ${input.dateIso}`,
     ``,
-    `To: ${AMAZON_EU_ADDRESSEE}`,
+    `To: ${AMAZON_BRAND_REGISTRY_ADDRESSEE}, ${AMAZON_EU_ADDRESSEE}`,
     ``,
-    `Re: Authorisation for ${MERCENTA_BLOCK.legalName} to act for ${input.brandLegalEntity} (${input.brandName})`,
+    `Re: Authorisation for ${MERCENTA_BLOCK.legalName} to act as UK 1P Vendor-Central distributor, Brand Registry Registered Agent/Administrator and Storefront/A+ manager for ${input.brandLegalEntity} (${input.brandName})`,
     ``,
-    `1. The undersigned, ${input.signatoryName}${input.signatoryTitle ? `, ${input.signatoryTitle}` : ''}, duly authorised by ${input.brandLegalEntity} (${input.brandName}), ${input.brandAddress}, ${input.brandCountry}, hereby authorises ${MERCENTA_BLOCK.legalName}, company number ${MERCENTA_BLOCK.companyNumber}, registered office ${MERCENTA_BLOCK.registeredOffice}, UK VAT ${MERCENTA_BLOCK.vatNumber}, UK EORI ${MERCENTA_BLOCK.eoriNumber}, to act as Amazon UK 1P Vendor of Record and UK Importer of Record for the above brand, including listing, purchase order management, fulfilment routing and customs declaration for the products below.`,
+    `1. The undersigned, ${input.signatoryName}${input.signatoryTitle ? `, ${input.signatoryTitle}` : ''}, duly authorised by ${input.brandLegalEntity} (${input.brandName}), ${input.brandAddress}, ${input.brandCountry}${input.brandCompanyNumber ? `, company number ${input.brandCompanyNumber}` : ''}${input.brandEmail ? `, email ${input.brandEmail}` : ''}, hereby authorises ${MERCENTA_BLOCK.legalName}, company number ${MERCENTA_BLOCK.companyNumber}, registered office ${MERCENTA_BLOCK.registeredOffice}, UK VAT ${MERCENTA_BLOCK.vatNumber}, UK EORI ${MERCENTA_BLOCK.eoriNumber}, email ${MERCENTA_BLOCK.email}, to:`,
+    `   (a) act as the Brand Owner's 1P UK Vendor Central distributor and UK Importer of Record;`,
+    `   (b) act as the Brand Owner's Registered Agent / Administrator in Amazon Brand Registry; and`,
+    `   (c) manage the Brand Owner's Amazon UK Storefront and A+ Content.`,
     ``,
-    `2. Products covered by this authorisation:`,
+    `2. The Brand Owner's trade mark: ${trademarkLine}.`,
+    ``,
+    `3. Products covered by this authorisation:`,
     skuLines,
     ``,
-    `3. This authorisation is given in support of the Mercenta–brand distribution agreement and remains in force until revoked in writing.`,
+    `4. This authorisation is given solely for retail-channel operations on Amazon.co.uk via 1P Vendor Central and Amazon Brand Registry. It is confined to operational authorisation and does not set out any commercial terms; the parties' commercial arrangements are recorded in a separate written agreement between them. This authorisation remains in force until revoked in writing.`,
     ``,
     `Signed: ______________________________`,
     `Name: ${input.signatoryName}`,
@@ -85,29 +113,20 @@ export async function buildAmazonUkLoa(input: LoaInput): Promise<LoaDocument> {
 
   const html = [
     '<div style="max-width:800px;margin:0 auto;background:#ffffff;color:#18181b;font-family:Arial,Helvetica,sans-serif;padding:40px;border:1px solid #e4e4e7">',
-    '<div style="border-top:4px solid #FF6A00;padding-top:16px">',
-    '<div style="font-size:11px;letter-spacing:0.12em;color:#FF6A00;font-weight:700;text-transform:uppercase">MERCENTA PARTNERS LTD</div>',
-    `<h1 style="font-size:20px;margin:8px 0 4px;color:#000">Letter of Authorisation — Amazon UK Vendor Central (1P)</h1>`,
-    `<div style="font-size:12px;color:#71717a">Date: ${esc(input.dateIso)}</div>`,
+    input.brandLogoDataUrl
+      ? `<img src="${input.brandLogoDataUrl}" alt="${esc(input.brandName)} corporate logo" style="max-height:80px;max-width:220px;margin:0 0 20px;display:block" />`
+      : '',
+    '<div style="border-top:4px solid #FF6A00;padding-top:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">',
+    '<div><div style="font-size:11px;letter-spacing:0.12em;color:#FF6A00;font-weight:700;text-transform:uppercase">MERCENTA PARTNERS LTD</div>',
+    `<div style="font-size:11px;color:#71717a;margin-top:2px">${esc(MERCENTA_BLOCK.registeredOffice)} &middot; ${esc(MERCENTA_BLOCK.email)}</div></div>`,
     '</div>',
-    '<div style="margin-top:20px;font-size:12px;line-height:1.6">',
-    `<p><strong>To:</strong> ${esc(AMAZON_EU_ADDRESSEE)}</p>`,
-    `<p><strong>Re:</strong> Authorisation for ${esc(MERCENTA_BLOCK.legalName)} to act for ${esc(input.brandLegalEntity)} (${esc(input.brandName)})</p>`,
-    `<p>1. The undersigned, <strong>${esc(input.signatoryName)}${input.signatoryTitle ? `, ${esc(input.signatoryTitle)}` : ''}</strong>, duly authorised by ${esc(input.brandLegalEntity)} (${esc(input.brandName)}), ${esc(input.brandAddress)}, ${esc(input.brandCountry)}, hereby authorises <strong>${esc(MERCENTA_BLOCK.legalName)}</strong>, company number ${esc(MERCENTA_BLOCK.companyNumber)}, registered office ${esc(MERCENTA_BLOCK.registeredOffice)}, UK VAT ${esc(MERCENTA_BLOCK.vatNumber)}, UK EORI ${esc(MERCENTA_BLOCK.eoriNumber)}, to act as Amazon UK 1P Vendor of Record and UK Importer of Record for the above brand.</p>`,
-    '<p>2. Products covered by this authorisation:</p>',
-    `<ul style="margin:0;padding-left:20px">${
-      input.skus && input.skus.length > 0
-        ? input.skus.map((s) => `<li>${esc(s.name)} (EAN-13 ${esc(s.ean13)})</li>`).join('')
-        : '<li>Hero SKUs to be confirmed before first PO</li>'
-    }</ul>`,
-    '<p>3. This authorisation is given in support of the Mercenta–brand distribution agreement and remains in force until revoked in writing.</p>',
+    `<h1 style="font-size:20px;margin:18px 0 6px;color:#000">Letter of Authorisation &mdash; Amazon UK Vendor Central (1P) &amp; Brand Registry</h1>`,
+    '<div style="font-size:12px;color:#71717a">Date: ' + esc(input.dateIso) + '</div>',
+    '<div style="margin-top:18px;font-size:12px;line-height:1.65;white-space:pre-wrap">',
+    esc(text),
     '</div>',
-    '<div style="margin-top:28px;border-top:1px solid #e4e4e7;padding-top:16px;font-size:12px">',
-    '<div>Signed: ______________________________</div>',
-    `<div style="margin-top:8px">Name: <strong>${esc(input.signatoryName)}</strong></div>`,
-    `<div style="margin-top:4px">For and on behalf of: ${esc(input.brandLegalEntity)} (${esc(input.brandName)})</div>`,
-    `</div>`,
-    `<div style="margin-top:24px;font-size:11px;font-family:monospace;color:#52525b">SHA-256: ${sha256}</div>`,
+    '<div style="margin-top:20px;font-size:11px;color:#71717a;border-top:1px solid #e4e4e7;padding-top:12px">SHA-256: ' + sha256 + '</div>',
+    '<div style="font-size:10px;color:#a1a1aa;margin-top:6px">This is the clean operational Amazon LOA. Commercial terms are set out only in the separate Mercenta Partners VaaS &amp; Onboarding Agreement.</div>',
     '</div>',
   ].join('\n');
 
