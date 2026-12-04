@@ -1314,6 +1314,54 @@ async function startServer() {
     res.json(result);
   });
 
+  /* ── SP-API A+ CONTENT DIAGNOSTIC (live LWA credential check) ────────────
+     Returns "Awaiting Live SP-API Credentials" until real LWA creds + live
+     mode are available; otherwise performs the real token exchange + A+
+     contentDocuments GET and reports the exact HTTP status (200 = Product
+     Listing role active, 403 = role not enabled). No credential value is ever
+     echoed back to the client. */
+  app.get('/api/admin/spapi/aplus-status', requireAuth, requireAdmin, async (req: AuthedRequest, res: Response) => {
+    const clientId = process.env.SPAPI_LWA_CLIENT_ID || process.env.SP_API_CLIENT_ID || platformState.spapiCredentials.clientId || '';
+    const clientSecret = process.env.SPAPI_LWA_CLIENT_SECRET || process.env.SP_API_CLIENT_SECRET || '';
+    const refreshToken = process.env.SPAPI_REFRESH_TOKEN || process.env.SP_API_REFRESH_TOKEN || '';
+    const marketplaceId = 'A1F83G8C2ARO7P';
+    if (platformState.platformMode !== 'live' || !(clientId && clientSecret && refreshToken)) {
+      res.json({ ok: true, status: 'awaiting_credentials', message: 'Awaiting Live SP-API Credentials', configured: false, httpStatus: null, marketplaceId });
+      return;
+    }
+    try {
+      const tokenRes = await fetch('https://api.amazon.com/auth/o2/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: refreshToken, client_id: clientId, client_secret: clientSecret }),
+      });
+      const tokenJson = tokenRes.ok ? ((await tokenRes.json()) as { access_token?: string }) : {};
+      if (!tokenJson.access_token) {
+        res.json({ ok: true, status: 'error', message: `LWA token exchange failed (${tokenRes.status})`, configured: true, httpStatus: tokenRes.status, marketplaceId });
+        return;
+      }
+      const ar = await fetch(`https://sellingpartnerapi-eu.amazon.com/aplus/2020-11-01/contentDocuments?marketplaceId=${marketplaceId}`, {
+        headers: { 'x-amz-access-token': tokenJson.access_token, 'x-amz-date': new Date().toISOString(), 'Accept': 'application/json' },
+      });
+      const message = ar.status === 200
+        ? 'SP-API A+ Product Listing role active (200 OK)'
+        : ar.status === 403
+          ? '403 - needs Product Listing role enabled in Developer Central'
+          : `Unexpected SP-API A+ status ${ar.status}`;
+      platformState.appendAudit({
+        actorId: req.mercentaSession!.sub,
+        actorTier: req.mercentaSession!.tier,
+        vertical: 'core',
+        action: 'SPAPI_APLUS_STATUS_CHECK',
+        entityId: 'A1F83G8C2ARO7P',
+        reason: `SP-API A+ connection diagnostic returned ${ar.status}`,
+      });
+      res.json({ ok: true, status: 'responded', message, configured: true, httpStatus: ar.status, marketplaceId });
+    } catch {
+      res.json({ ok: true, status: 'error', message: 'SP-API A+ diagnostic network error', configured: true, httpStatus: null, marketplaceId });
+    }
+  });
+
   app.get('/api/admin/spapi/governance', requireAuth, requireAdmin, (_req: AuthedRequest, res: Response) => {
     res.json({
       vault: spapiVault.getSummary(),

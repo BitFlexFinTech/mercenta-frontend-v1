@@ -837,6 +837,19 @@ export function testApiConnection(apiType: 'spapi' | 'ads'): Promise<{ success: 
     body: JSON.stringify({ apiType }),
   });
 }
+/** SP-API A+ content connection diagnostic (Super Admin). Returns "awaiting_credentials"
+ * until SP-API live credentials are configured, else the real HTTP status of a
+ * contentDocuments GET. */
+export function spapiAplusStatus(): Promise<{
+  ok: boolean;
+  status: 'awaiting_credentials' | 'responded' | 'error';
+  message: string;
+  configured: boolean;
+  httpStatus: number | null;
+  marketplaceId: string;
+}> {
+  return apiRequest('/api/admin/spapi/aplus-status', { method: 'GET' });
+}
 
 /* ── DHL EXPRESS, COMMISSION, COLLECTION ADDRESSES & FULFILLMENT ─────────── */
 

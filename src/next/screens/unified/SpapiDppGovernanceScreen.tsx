@@ -19,6 +19,7 @@ import {
   runIncidentDrill,
   runPiiPurge,
   runRdtBoundaryCheck,
+  spapiAplusStatus,
   testApiConnection,
   updatePlatformConfig,
   type SpapiGovernanceResponse,
@@ -39,6 +40,7 @@ export const SpapiDppGovernanceScreen: React.FC = () => {
   const [adsRefreshToken, setAdsRefreshToken] = useState('');
   const [configSaving, setConfigSaving] = useState(false);
   const [testResult, setTestResult] = useState<string | null>(null);
+  const [aplusStatus, setAplusStatus] = useState('Awaiting Live SP-API Credentials');
 
   const loadConfig = useCallback(async () => {
     try {
@@ -93,6 +95,18 @@ export const SpapiDppGovernanceScreen: React.FC = () => {
       setTestResult(`${apiType.toUpperCase()} Connection Test (${res.mode.toUpperCase()}): ${res.message}`);
     } catch (err) {
       setTestResult(`Connection test failed: ${err instanceof Error ? err.message : 'Unknown error'}`);
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
+  const handleAplusStatus = async () => {
+    setBusyAction('aplus');
+    try {
+      const res = await spapiAplusStatus();
+      setAplusStatus(res.message);
+    } catch {
+      setAplusStatus('Unable to reach the SP-API A+ diagnostic');
     } finally {
       setBusyAction(null);
     }
@@ -301,6 +315,21 @@ export const SpapiDppGovernanceScreen: React.FC = () => {
             </div>
           </div>
         </div>
+
+        <div className="mt-1 p-3 bg-zinc-50 dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <div className="font-mono text-[11px] text-zinc-500 uppercase tracking-wider mb-0.5">SP-API A+ Connection Status</div>
+              <span className="text-black dark:text-white font-mono">{aplusStatus}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => void handleAplusStatus()}
+              disabled={busyAction === 'aplus'}
+              className="px-2.5 py-1 text-[11px] font-mono bg-black dark:bg-white text-white dark:text-black hover:bg-[#FF6A00] dark:hover:bg-[#FF6A00] cursor-pointer shrink-0"
+            >
+              {busyAction === 'aplus' ? 'Testing...' : 'Test SP-API A+ Connection'}
+            </button>
+          </div>
 
         {testResult && (
           <div className="p-3 bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-mono text-black dark:text-white flex items-center justify-between">
