@@ -3,7 +3,6 @@ import { RouteMetadata } from '@/components/shared/RouteMetadata';
 import { Login } from '@/components/auth/Login';
 import HomeShell from '@/components/layout/HomeShell';
 import { platformLinksGated } from '@/config/doors';
-import { DoorsNotice } from '@/components/marketing/DoorsNotice';
 import { CoreWorkspace } from '@/components/core/CoreWorkspace';
 import { BwsWorkspace } from '@/components/bws/BwsWorkspace';
 import { TalentWorkspace } from '@/components/talent/TalentWorkspace';
@@ -29,7 +28,13 @@ function AppContent() {
     return (
       <>
         <RouteMetadata />
-        {platformLinksGated() ? <DoorsNotice /> : <Login />}
+        {/* §REPOINTED 2026-12-05 (owner instruction) — the platform is NEVER
+            reachable, and never advertised, from the corporate host. This used
+            to render <DoorsNotice /> ("The platform opens soon" + a button to
+            the demo). It now renders NOTHING: no message, no button, no link
+            (owner instruction — the public site must never show or link the
+            backend). */}
+        {platformLinksGated() ? null : <Login />}
       </>
     );
   }

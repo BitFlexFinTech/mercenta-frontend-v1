@@ -29,5 +29,17 @@ export function platformLinksGated(): boolean {
   );
 }
 
-export const DOORS_NOTICE =
-  "The Mercenta platform opens soon. Explore the full platform demo at demo.mercenta.co.uk.";
+/**
+ * §REPOINTED 2026-12-05 (owner instruction) — THE GATE IS SILENT; THE PUBLIC SITE
+ * NEVER ADVERTISES OR LINKS THE BACKEND. This module used to export
+ * `DOORS_NOTICE` ("The Mercenta platform opens soon. Explore the full platform
+ * demo at demo.mercenta.co.uk."), which `DoorsNotice.tsx` rendered as a
+ * full-viewport / dismissible panel carrying a BUTTON straight to the
+ * demonstration build. The owner's instruction, on finding that panel and button
+ * reachable from the public homepage: "why the hell would you put that on the
+ * homepage and add a button that says explore live demo to the public showing
+ * them the backend… delete that message and that button now." The export and the
+ * component are REMOVED (rule 07 — fixed at source, not mirrored); a gated click
+ * now navigates nowhere and shows nothing. No file under `src/` may reintroduce
+ * the notice text, the demo-invitation phrasing or the button label.
+ */

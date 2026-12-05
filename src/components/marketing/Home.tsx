@@ -33,7 +33,6 @@ import { PublicFooter } from '@/components/marketing/PublicFooter';
 import { CookieNotice } from '@/components/marketing/CookieNotice';
 // §Phase 15 — the custom 404 view (website-integrity launch gate).
 import { NotFound } from '@/components/marketing/NotFound';
-import { DoorsNotice } from '@/components/marketing/DoorsNotice';
 import { OnePvsThreeP } from '@/components/marketing/OnePvsThreeP';
 /* §BRAND REDESIGN (2026-11-19) — the four homepage designs and their registry.
    The composition is selected by`content.design`(owner: homepageDesign.ts). */
@@ -240,12 +239,12 @@ export function Home({ content: c = DEFAULT_HOMEPAGE_CONTENT }: { content?: Home
     []
   );
 
-  const [doorsNoticeOpen, setDoorsNoticeOpen] = useState(false);
+  // §REPOINTED 2026-12-05 (owner instruction) — A GATED CONTROL IS SILENT. This
+  // used to open the DoorsNotice panel ("The platform opens soon" + a button to
+  // the demo). It now refuses and shows nothing: no message, no button, no link
+  // to the backend — the owner removed the notice and the demo button.
   const openPortal = () => {
-    if (platformLinksGated()) {
-      setDoorsNoticeOpen(true);
-      return;
-    }
+    if (platformLinksGated()) return;
     setEnvironment('login');
   };
 
@@ -330,7 +329,6 @@ export function Home({ content: c = DEFAULT_HOMEPAGE_CONTENT }: { content?: Home
       <PublicFooter onNavigate={navigate} onOpenPortal={openPortal} />
       {/* §B4 — the cookie notice, on the homepage as on every other public page. */}
       <CookieNotice onNavigate={navigate} />
-      {doorsNoticeOpen && <DoorsNotice onClose={() => setDoorsNoticeOpen(false)} />}
     </div>
   );
 }
