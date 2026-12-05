@@ -22,6 +22,11 @@
  * prose.
  */
 import type { IntegrationMode } from'@/integrations/types';
+/* §OWNER RULE (2026-12-05) — the ADDRESS decides the data mode. The rule lives in
+   src/config/activeHost.ts (the ONE owner of "which address am I on?") and this
+   module — the ONE data-mode switch — consumes it rather than re-detecting the
+   host. The relative specifier is deliberate (no second host check here). */
+import { environmentModeForHost } from './activeHost';
 
 export type EnvironmentMode ='demo' |'live';
 
@@ -37,6 +42,13 @@ function readBuildDefault(): EnvironmentMode {
   return raw ==='live' ?'live' :'demo';
 }
 
+/**
+ * §OWNER RULE (2026-12-05) — THE ADDRESS DECIDES THE DATA MODE.
+ * The rule itself lives in `src/config/activeHost.ts` (`environmentModeForHost`)
+ * and is imported above; it is NOT re-implemented here. One build serves every
+ * address: demo.mercenta.co.uk → demo data, app.mercenta.co.uk → live data only.
+ */
+
 /** A remembered runtime choice, if the operator has flipped the switch before. */
 function readRememberedOverride(): EnvironmentMode | null {
   try {
@@ -49,7 +61,15 @@ function readRememberedOverride(): EnvironmentMode | null {
 }
 
 const BUILD_DEFAULT: EnvironmentMode = readBuildDefault();
-let currentMode: EnvironmentMode = readRememberedOverride() ?? BUILD_DEFAULT;
+
+/**
+ * The mode forced by the address, or null when the address does NOT fix it.
+ * On the two real addresses this WINS over every other source: a build setting,
+ * a remembered override and the database value may never contradict it.
+ */
+const HOST_MODE: EnvironmentMode | null = environmentModeForHost();
+
+let currentMode: EnvironmentMode = HOST_MODE ?? readRememberedOverride() ?? BUILD_DEFAULT;
 
 const listeners = new Set<() => void>();
 
@@ -71,9 +91,22 @@ export function buildDefaultEnvironmentMode(): EnvironmentMode {
   return BUILD_DEFAULT;
 }
 
-/** True when the operator has flipped the switch away from the build default. */
+/**
+ * True when the switch has been flipped AWAY from its effective default.
+ * §OWNER RULE — on the two real addresses the mode is FIXED by the address, so
+ * nothing counts as "overridden" there and the UI must not offer a reset.
+ */
 export function isEnvironmentOverridden(): boolean {
+  if (HOST_MODE !== null) return false;
   return currentMode !== BUILD_DEFAULT;
+}
+
+/**
+ * §OWNER RULE — true when THIS ADDRESS fixes the data mode, so the switch is not
+ * the operator's to change here (the demo shows demo data, the app shows live).
+ */
+export function isEnvironmentModeHostFixed(): boolean {
+  return HOST_MODE !== null;
 }
 
 /** Subscribe to runtime switch changes (used by the toggle UI only). */
@@ -87,6 +120,10 @@ export function subscribeEnvironment(listener: () => void): () => void {
 /** Flip the switch and remember it. Applies atomically: one assignment. */
 export function setEnvironmentMode(mode: EnvironmentMode): void {
   if (mode !=='demo' && mode !=='live') return;
+  /* §OWNER RULE (2026-12-05) — on demo.mercenta.co.uk / app.mercenta.co.uk the
+     ADDRESS decides, and the switch is REFUSED here: a flip could otherwise put
+     sample data in front of real users on the live platform. */
+  if (HOST_MODE !== null) return;
   currentMode = mode;
   try {
     if (typeof localStorage !=='undefined') localStorage.setItem(ENVIRONMENT_STORAGE_KEY, mode);
@@ -96,9 +133,9 @@ export function setEnvironmentMode(mode: EnvironmentMode): void {
   for (const l of listeners) l();
 }
 
-/** Forget any runtime override and return to the build-time default. */
+/** Forget any runtime override and return to the effective default. */
 export function resetEnvironmentMode(): void {
-  currentMode = BUILD_DEFAULT;
+  currentMode = HOST_MODE ?? BUILD_DEFAULT;
   try {
     if (typeof localStorage !=='undefined') localStorage.removeItem(ENVIRONMENT_STORAGE_KEY);
   } catch {
@@ -154,6 +191,10 @@ subscribeEnvironment(() => {
  * build/local value stands. Never throws.
  */
 export async function hydrateEnvironmentModeFromDb(): Promise<void> {
+  /* §OWNER RULE (2026-12-05) — a value stored in the database may NEVER
+     contradict the address: on demo/app the address decides, so hydration is a
+     no-op there. */
+  if (HOST_MODE !== null) return;
   try {
     const { readPlatformMode } = await import('@/lib/platform/platformConfig');
     const persisted = await readPlatformMode();

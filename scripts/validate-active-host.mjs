@@ -11,6 +11,11 @@
  *      production origin everywhere else.
  *   6. `doors.ts` derives its origins from the module (no re-hardcode).
  *   7. CORPORATE_HOST is the single corporate hostname.
+ *   8. §OWNER RULE (2026-12-05) — `environmentModeForHost` decides the DATA MODE
+ *      from the address: demo.mercenta.co.uk → demo data, app.mercenta.co.uk →
+ *      live data only, local/unknown → null (the build default stands); and
+ *      `src/config/environment.ts` consumes it and REFUSES a switch that would
+ *      contradict the address.
  *
  * Mutation-proved able to fail (rule 07): drop any branch in activeHost.ts and
  * the matching assertion below fails.
@@ -23,7 +28,7 @@ let failures = 0;
 const fail = (msg) => { failures++; console.log(`✗ ${msg}`); };
 const pass = (msg) => console.log(`✓ ${msg}`);
 
-const { resolveActiveHost, resolvePlatformOrigin, hostConfig, isDemoHost, isProductionHost, CORPORATE_HOST } =
+const { resolveActiveHost, resolvePlatformOrigin, hostConfig, isDemoHost, isProductionHost, CORPORATE_HOST, environmentModeForHost } =
   await import('../src/config/activeHost.ts');
 
 const cfg = hostConfig();
@@ -76,6 +81,33 @@ else pass('doors.ts does not re-hardcode the app origin');
 // ── 7. Corporate host SSOT ─────────────────────────────────────────────────
 if (CORPORATE_HOST === 'mercenta.co.uk') pass('CORPORATE_HOST is the single corporate hostname');
 else fail('CORPORATE_HOST must equal mercenta.co.uk');
+
+// ── 8. §OWNER RULE (2026-12-05) — THE ADDRESS DECIDES THE DATA MODE ────────
+// demo.mercenta.co.uk → demo data; app.mercenta.co.uk → live data only.
+if (environmentModeForHost(demoHost) === 'demo') pass('the demo address decides DEMO data');
+else fail(`the demo address must decide demo, got ${environmentModeForHost(demoHost)}`);
+
+if (environmentModeForHost(prodHost) === 'live') pass('the production address decides LIVE data');
+else fail(`the production address must decide live, got ${environmentModeForHost(prodHost)}`);
+
+if (environmentModeForHost('localhost') === null)
+  pass('local development is not address-fixed (the build default stands)');
+else fail('local development must not be address-fixed');
+
+if (environmentModeForHost('') === null)
+  pass('an empty/unknown host decides nothing (never mislabelled as live or demo)');
+else fail('an empty host must not be address-fixed');
+
+// The data-mode switch CONSUMES the rule and REFUSES a contradictory switch.
+const env = existsSync(join(ROOT, 'src/config/environment.ts'))
+  ? readFileSync(join(ROOT, 'src/config/environment.ts'), 'utf8')
+  : '';
+if (env.includes("from './activeHost'") && env.includes('environmentModeForHost'))
+  pass('environment.ts consumes the address rule (no host re-detection)');
+else fail('environment.ts must consume environmentModeForHost from ./activeHost');
+if (env.includes('const HOST_MODE') && env.includes('if (HOST_MODE !== null) return;'))
+  pass('the data-mode switch refuses to contradict the address');
+else fail('the data-mode switch must refuse to contradict the address (HOST_MODE guard)');
 
 console.log(`\nACTIVE-HOST RESOLUTION: ${failures === 0 ? 'PASS' : `${failures} FAILURE(S)`}`);
 process.exit(failures === 0 ? 0 : 1);

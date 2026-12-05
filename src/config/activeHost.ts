@@ -87,3 +87,28 @@ export function resolvePlatformOrigin(hostname?: string): string {
 
 /** The canonical corporate production hostname (mercenta.co.uk). */
 export const CORPORATE_HOST = 'mercenta.co.uk';
+
+import type { EnvironmentMode } from './environment';
+
+/**
+ * §OWNER RULE (2026-12-05) — THE ADDRESS DECIDES THE DATA MODE.
+ *
+ * The owner's words: "app.mercenta.co.uk should show only live data… the
+ * demo.mercenta.co.uk … is the one with all the demo data that we can play
+ * around with." ONE platform build therefore serves every address, and the data
+ * mode may NOT depend on a build setting a deploy could get wrong:
+ *
+ *   · demo.mercenta.co.uk → `demo` — seeded data, providers simulated, demo banner
+ *   · app.mercenta.co.uk  → `live` — real data only; a sample row is NEVER shown
+ *   · local / unknown     → `null`, so the build default (dev convenience) stands
+ *
+ * It lives HERE, in the ONE owner of "which address am I on?", and
+ * `src/config/environment.ts` (the ONE data-mode switch) consumes it. Pure and
+ * hostname-driven, so it is EXECUTED and proved by scripts/validate-active-host.mjs.
+ */
+export function environmentModeForHost(hostname?: string): EnvironmentMode | null {
+  const host = resolveActiveHost(hostname);
+  if (host === 'demo') return 'demo';
+  if (host === 'production') return 'live';
+  return null;
+}

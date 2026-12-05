@@ -37,6 +37,7 @@ import { isProviderSimulationSafe, resolveProviderMode } from '@/integrations/ty
 import {
   buildDefaultEnvironmentMode,
   environmentMode,
+  isEnvironmentModeHostFixed,
   isEnvironmentOverridden,
   resetEnvironmentMode,
   setEnvironmentMode,
@@ -156,6 +157,9 @@ function EnvironmentSwitch() {
 
   const isDemo = mode === 'demo';
   const defaultMode = buildDefaultEnvironmentMode();
+  /* §OWNER RULE (2026-12-05) — on demo.mercenta.co.uk / app.mercenta.co.uk the
+     ADDRESS fixes the mode, so the switch is not offered there. */
+  const hostFixed = isEnvironmentModeHostFixed();
 
   return (
     <Card className="p-4" data-testid="environment-switch">
@@ -195,9 +199,16 @@ function EnvironmentSwitch() {
               Reset to default ({defaultMode})
             </Button>
           )}
-          <Button variant="secondary" className="text-xs" onClick={() => setEnvironmentMode(isDemo ? 'live' : 'demo')}>
-            {isDemo ? 'Switch to Live' : 'Switch to Demo'}
-          </Button>
+          {hostFixed ? (
+            <span data-environment-host-fixed className="text-ds-micro text-muted max-w-md">
+              Fixed by this address — demo.mercenta.co.uk shows demo data;
+              app.mercenta.co.uk shows live data only.
+            </span>
+          ) : (
+            <Button variant="secondary" className="text-xs" onClick={() => setEnvironmentMode(isDemo ? 'live' : 'demo')}>
+              {isDemo ? 'Switch to Live' : 'Switch to Demo'}
+            </Button>
+          )}
         </div>
       </div>
     </Card>
