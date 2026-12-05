@@ -110,7 +110,7 @@ export const DEMO_MODEL_B_BRAND_ID ='brand-tapatio';
  * gate. The TEN approved Amazon categories remain KNOWN to the system through
  * the Amazon vendor-code registry (`src/config/amazonVendorCodes.ts`) — the demo
  * no longer carries one business per category. The retired 17-brand universe is
- * recorded in the git history and `docs/CLEANUP_AND_VERIFICATION_PLAN_2026-09-30.md`.
+ * recorded in the git history.
  */
 export const DEMO_BRANDS: DemoBrand[] = [
   // Brand A — Astonish (Model A, commission/agent); CLEARED, trading tenant.

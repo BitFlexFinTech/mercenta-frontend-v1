@@ -1,0 +1,9 @@
+{
+  // §09 editor-and-cli-agree (global rule): the editor MUST use the project's own
+  // TypeScript so its problem count matches the command line (tsc). Without this,
+  // VS Code uses its bundled TypeScript and reports thousands of problems the
+  // project's own typecheck never sees. Keep workspace-relative — never absolute.
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "typescript.enablePromptUseWorkspaceTsdk": true,
+  "typescript.tsserver.useSyntaxStatusPane": true
+}
