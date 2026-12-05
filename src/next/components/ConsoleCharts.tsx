@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { Dispatch, ReactNode, SetStateAction } from 'react';
 import { AlertCircle, CheckCircle2, Info } from 'lucide-react';
 
 export interface ChartDatum {
@@ -236,7 +236,7 @@ export function ConsoleTabs<T extends string>({
 }: {
   tabs: { id: T; label: string; count?: number }[];
   value: T;
-  onChange: (next: T) => void;
+  onChange: ((next: T) => void) | Dispatch<SetStateAction<T>>;
   ariaLabel?: string;
 }) {
   return (
