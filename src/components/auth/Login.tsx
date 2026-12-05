@@ -692,7 +692,13 @@ export function Login() {
           </div>
         </section>
 
-        {/* BWS Partner Portals (3 Demo Tenants) */}
+        {/* BWS Partner Portals — §OWNER RULE (2026-12-05): THIS LIST IS SAMPLE
+            DATA, so it obeys the ONE data-mode switch (src/config/environment.ts):
+            it renders on the DEMO address and is NEVER shown on the live platform
+            (app.mercenta.co.uk) — exactly as the Core brand list drops to zero in
+            live. Before this it was rendered unconditionally, so the live platform
+            listed three "demo tenants". */}
+        {isDemo && (
         <section aria-labelledby="bws-partners-heading" className="space-y-4 border-t border-zinc-200 dark:border-zinc-800 pt-8">
           <div className="flex items-center justify-between gap-2 text-xs">
             <span className="inline-flex items-center gap-2 font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
@@ -739,6 +745,7 @@ export function Login() {
             ))}
           </div>
         </section>
+        )}
 
         {/* Core Brand Partner Portals */}
         <section aria-label="Core Brand Partner Portals" className="space-y-4 border-t border-zinc-200 dark:border-zinc-800 pt-8">

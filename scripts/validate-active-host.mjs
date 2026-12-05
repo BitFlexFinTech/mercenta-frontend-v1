@@ -109,5 +109,19 @@ if (env.includes('const HOST_MODE') && env.includes('if (HOST_MODE !== null) ret
   pass('the data-mode switch refuses to contradict the address');
 else fail('the data-mode switch must refuse to contradict the address (HOST_MODE guard)');
 
+/* §SAMPLE DATA ON THE LANDING OBEYS THE SWITCH (rule 07 — the class, not the
+   instance). The platform's entry screen hardcodes a BWS demo-tenant list; it
+   rendered unconditionally at first, so the LIVE platform listed three "demo
+   tenants". It must be gated by the data mode (isDemo), like the Core brand list. */
+const loginSrc = existsSync(join(ROOT, 'src/components/auth/Login.tsx'))
+  ? readFileSync(join(ROOT, 'src/components/auth/Login.tsx'), 'utf8')
+  : '';
+if (loginSrc.includes('BWS_DEMO_PARTNERS'))
+  pass('the landing owns the BWS sample-tenant list');
+else fail('the landing must own the BWS sample-tenant list (BWS_DEMO_PARTNERS not found)');
+if (/isDemo\s*&&\s*\(\s*<section[^>]*aria-labelledby="bws-partners-heading"/.test(loginSrc))
+  pass('the BWS sample-tenant list is GATED by the data mode (never on the live platform)');
+else fail('the BWS sample-tenant list must be gated by the data mode (isDemo) — it must never render on app.mercenta.co.uk');
+
 console.log(`\nACTIVE-HOST RESOLUTION: ${failures === 0 ? 'PASS' : `${failures} FAILURE(S)`}`);
 process.exit(failures === 0 ? 0 : 1);
