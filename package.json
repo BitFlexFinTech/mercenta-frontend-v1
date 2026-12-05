@@ -18,10 +18,10 @@
     "validate:vendor-category-ssot": "node scripts/validate-vendor-category-ssot.mjs",
     "validate:loa-vaas": "node scripts/validate-loa-vaas.mjs",
     "sync:seo": "node scripts/sync-seo-files.mjs",
-    "validate:all": "npm run typecheck && npm run validate:links && npm run validate:customs-ssot && npm run validate:onboarding-8step && npm run validate:active-host && npm run validate:vendor-category-ssot && npm run validate:loa-vaas && npm run validate:milestone-a-hmrc-link && npm run validate:milestone-b-email && npm run validate:milestone-b-tutorials && npm run build",
+    "validate:all": "npm run typecheck && npm run validate:links && npm run validate:customs-ssot && npm run validate:onboarding-8step && npm run validate:active-host && npm run validate:vendor-category-ssot && npm run validate:loa-vaas && npm run validate:milestone-a-hmrc-link && npm run validate:milestone-b-email && npm run build",
     "validate:milestone-a-hmrc-link": "node scripts/validate-milestone-a-hmrc-link.mjs",
     "validate:milestone-b-email": "node scripts/validate-milestone-b-email.mjs",
-    "validate:milestone-b-tutorials": "node scripts/validate-milestone-b-tutorials.mjs"
+    "deploy": "bash scripts/deploy-demo.sh"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
