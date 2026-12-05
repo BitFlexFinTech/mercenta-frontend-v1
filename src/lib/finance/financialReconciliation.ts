@@ -58,7 +58,7 @@ import { notifyCanonicalStoreChange } from'@/lib/domain/canonicalSignal';
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
-export type FinanceResult<T> = { ok: true; value: T } | { ok: false; error: string };
+export type FinanceResult<T> = { ok: true; value: T; error?: never } | { ok: false; error: string; value?: never };
 
 export interface FinanceActor {
   staffId: string;

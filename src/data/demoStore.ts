@@ -2575,7 +2575,7 @@ export function setBrandCommercialModel(input: {
   source?: BrandCommercialModelRecord['source'];
   commissionRatePct?: number;
   brandAcquisitionSharePct?: number;
-}): { ok: true; record: BrandCommercialModelRecord } | { ok: false; error: string } {
+}): { ok: true; record: BrandCommercialModelRecord; error?: never } | { ok: false; error: string; record?: never } {
   const source = input.source ??'onboarding';
   if (!input.brandId) {
     return { ok: false, error:'A brand id is required to record a commercial relationship.' };

@@ -71,8 +71,8 @@ export interface AcquisitionActor {
 }
 
 export type AcquisitionResult<T> =
-  | { ok: true; value: T }
-  | { ok: false; error: string };
+  | { ok: true; value: T; error?: never }
+  | { ok: false; error: string; value?: never };
 
 const FORBIDDEN ='FORBIDDEN — the acting staff account is view-only.';
 const NO_PROSPECT ='NOT_FOUND — no canonical prospect with that id.';

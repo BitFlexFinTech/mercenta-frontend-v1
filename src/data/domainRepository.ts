@@ -135,6 +135,7 @@ export interface PersistOk {
   durable: boolean;
   table: DomainTable;
   id: string;
+  error?: never;
 }
 
 export interface PersistFail {

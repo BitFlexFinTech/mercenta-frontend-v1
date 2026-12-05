@@ -36,8 +36,8 @@ export interface CatalogCsvRow {
 }
 
 export type RowOutcome =
-  | { type:'row'; lineNumber: number; ok: true; row: CatalogCsvRow }
-  | { type:'row'; lineNumber: number; ok: false; errors: string[] };
+  | { type:'row'; lineNumber: number; ok: true; row: CatalogCsvRow; errors?: never }
+  | { type:'row'; lineNumber: number; ok: false; errors: string[]; row?: never };
 
 export interface ImportSummary {
   totalRows: number;

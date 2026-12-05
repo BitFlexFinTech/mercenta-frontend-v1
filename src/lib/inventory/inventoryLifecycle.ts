@@ -58,8 +58,8 @@ export interface InventoryActor extends AcquisitionActor {
 }
 
 export type InventoryResult<T> =
-  | { ok: true; value: T }
-  | { ok: false; error: string };
+  | { ok: true; value: T; error?: never }
+  | { ok: false; error: string; value?: never };
 
 const FORBIDDEN = 'FORBIDDEN — the acting account is view-only.';
 const CROSS_TENANT = 'CROSS_TENANT — that product belongs to another tenant.';

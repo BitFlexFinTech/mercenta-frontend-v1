@@ -375,8 +375,8 @@ function nextRecordId(documentId: string, version: number): string {
 }
 
 export type DocumentVerificationResult<T> =
-  | { ok: true; value: T }
-  | { ok: false; error: string; crossTenant?: boolean };
+  | { ok: true; value: T; error?: never; crossTenant?: never }
+  | { ok: false; error: string; crossTenant?: boolean; value?: never };
 
 /* ── Lifecycle: submit → verify (automated | manual) ─────────────────────── */
 

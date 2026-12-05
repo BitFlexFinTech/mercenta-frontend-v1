@@ -27,7 +27,7 @@ export interface FooterBadgeRecord {
   updatedAt: string;
 }
 
-export function sanitizeBadgeLinkUrl(raw: unknown): { ok: true; value?: string } | { ok: false; error: string } {
+export function sanitizeBadgeLinkUrl(raw: unknown): { ok: true; value?: string; error?: never } | { ok: false; error: string; value?: never } {
   if (raw === undefined || raw === null) return { ok: true, value: undefined };
   if (typeof raw !== 'string') return { ok: false, error: 'LINK_URL_MUST_BE_STRING' };
   const trimmed = raw.trim();

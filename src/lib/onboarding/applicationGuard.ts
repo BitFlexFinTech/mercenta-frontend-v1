@@ -247,8 +247,8 @@ export function fingerprintFromRaw(raw: unknown): string {
 }
 
 export type ValidationResult =
-  | { ok: true; normalised: NormalisedApplication }
-  | { ok: false; issues: FieldIssue[] };
+  | { ok: true; normalised: NormalisedApplication; issues?: never }
+  | { ok: false; issues: FieldIssue[]; normalised?: never };
 
 /**
  * Validate every answer and produce the canonical payload. Fail closed: a

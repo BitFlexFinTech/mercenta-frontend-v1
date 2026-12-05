@@ -106,7 +106,7 @@ export function simulatedAsinFor(sku: string): string {
 
 /** A validated identifier, or the refusal to state. */
 export type AsinValidation =
-  | { ok: true; asin: string }
+  | { ok: true; asin: string; error?: never }
   | { ok: false; error: string };
 
 /**

@@ -98,8 +98,8 @@ export type ChannelRoutingRefusal =
   |'CHANNEL_PO_CROSSES_TENANTS';
 
 export type ChannelRoutingVerdict =
-  | { ok: true; brandId: string }
-  | { ok: false; code: ChannelRoutingRefusal; reason: string };
+  | { ok: true; brandId: string; code?: never; reason?: never }
+  | { ok: false; code: ChannelRoutingRefusal; reason: string; brandId?: never };
 
 
 /**

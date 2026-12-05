@@ -41,8 +41,8 @@ export interface CatalogActor extends AcquisitionActor {
 }
 
 export type CatalogResult<T> =
-  | { ok: true; value: T }
-  | { ok: false; error: string; missing?: string[] };
+  | { ok: true; value: T; error?: never; missing?: never }
+  | { ok: false; error: string; missing?: string[]; value?: never };
 
 const FORBIDDEN ='FORBIDDEN — the acting account is view-only.';
 const CROSS_TENANT ='CROSS_TENANT — that catalog record belongs to another tenant.';

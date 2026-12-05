@@ -80,7 +80,7 @@ export interface GovernmentSecretRecord {
   manualActionUrl: string;
 }
 
-export type CompanyMutationResult<T> = { ok: true; value: T } | { ok: false; error: string };
+export type CompanyMutationResult<T> = { ok: true; value: T; error?: never } | { ok: false; error: string; value?: never };
 
 export interface CompanyComplianceTask {
   id: string;

@@ -326,6 +326,7 @@ export type MovementValidation =
       bucket: InventoryBucket;
       quantityDelta: number;
       unitsPerCaseUsed: number;
+      error?: never;
     }
   | { ok: false; error: string };
 

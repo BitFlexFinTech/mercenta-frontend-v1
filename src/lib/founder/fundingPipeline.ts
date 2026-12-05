@@ -397,8 +397,8 @@ export function advanceFundingStage(input: {
 }
 
 export type FundingMutationResult =
-  | { ok: true; entry: FundingPipelineEntry }
-  | { ok: false; error: string };
+  | { ok: true; entry: FundingPipelineEntry; error?: never }
+  | { ok: false; error: string; entry?: never };
 
 
 /**

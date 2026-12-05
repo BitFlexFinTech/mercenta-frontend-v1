@@ -102,7 +102,7 @@ export function OnboardingPipelineScreen() {
     completed: items.filter((r) => r.status === 'completed').length,
   };
 
-  function run<T>(res: { ok: true; value: T } | { ok: false; error: string }, msg: string) {
+  function run<T>(res: { ok: true; value: T; error?: never } | { ok: false; error: string; value?: never }, msg: string) {
     if (!res.ok) {
       setActionError(res.error);
       setNotice(null);

@@ -142,7 +142,7 @@ export interface ConsolidationCheckInput {
 }
 
 export type ConsolidationCheck =
-  | { ok: true; poNumbers: string[] }
+  | { ok: true; poNumbers: string[]; error?: never }
   | { ok: false; error: string };
 
 /**

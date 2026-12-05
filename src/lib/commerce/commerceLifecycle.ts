@@ -111,8 +111,8 @@ export interface CommerceActor extends AcquisitionActor {
 }
 
 export type CommerceResult<T> =
-  | { ok: true; value: T }
-  | { ok: false; error: string; reasons?: string[] };
+  | { ok: true; value: T; error?: never; reasons?: never }
+  | { ok: false; error: string; reasons?: string[]; value?: never };
 
 const FORBIDDEN ='FORBIDDEN — the acting account is view-only.';
 const CROSS_TENANT ='CROSS_TENANT — that operational record belongs to another tenant.';

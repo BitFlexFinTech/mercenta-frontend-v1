@@ -160,7 +160,7 @@ export function AcquisitionWorkflow({
   }
 
   function run<T>(
-    result: { ok: true; value: T } | { ok: false; error: string },
+    result: { ok: true; value: T; error?: never } | { ok: false; error: string; value?: never },
     message: string
   ): boolean {
     if (!result.ok) {

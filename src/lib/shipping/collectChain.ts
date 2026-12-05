@@ -85,7 +85,7 @@ export const REQUESTED_PICKUP_REFUSALS = {
 } as const;
 
 export type RequestedPickUpCheck =
-  | { ok: true; requestedPickUp: string; earliest: string }
+  | { ok: true; requestedPickUp: string; earliest: string; error?: never }
   | { ok: false; error: string };
 
 /**

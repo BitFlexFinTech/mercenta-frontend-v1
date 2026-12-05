@@ -107,7 +107,7 @@ export function gtinKindFor(length: GtinLength): IdentifierKind {
 
 /** The result of reading ONE raw identifier. */
 export type ClassifiedIdentifier =
-  | { ok: true; kind: IdentifierKind; value: string }
+  | { ok: true; kind: IdentifierKind; value: string; error?: never }
   | { ok: false; kind:'unknown'; value: string; error: string };
 
 /**

@@ -63,8 +63,8 @@ export type PoRevisionRefusal =
   |'CHANNEL_REVISION_UNCHANGED';
 
 export type PoRevisionVerdict =
-  | { ok: true; revision: PurchaseOrderRevision }
-  | { ok: false; code: PoRevisionRefusal; reason: string };
+  | { ok: true; revision: PurchaseOrderRevision; code?: never; reason?: never }
+  | { ok: false; code: PoRevisionRefusal; reason: string; revision?: never };
 
 /** The canonical record's version of this order. `undefined` = never revised. */
 export function poRevisionNumber(po: Pick<PurchaseOrder,'revisionNumber'>): number {

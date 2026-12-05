@@ -45,8 +45,8 @@ import { getApplicationById } from '@/data/applicationStore';
 import type { AcquisitionActor } from '@/lib/acquisition/outreachLifecycle';
 
 export type OnboardingResult<T> =
-  | { ok: true; value: T }
-  | { ok: false; error: string };
+  | { ok: true; value: T; error?: never }
+  | { ok: false; error: string; value?: never };
 
 /**
  * §Phase E2 — the actor performing an onboarding action. It extends the

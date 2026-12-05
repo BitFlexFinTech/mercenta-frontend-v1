@@ -92,8 +92,8 @@ function appendAudit(record: LaunchRecord, action: string, actorId: string, reas
 }
 
 export type LaunchMutationResult =
-  | { ok: true; record: LaunchRecord }
-  | { ok: false; error: string };
+  | { ok: true; record: LaunchRecord; error?: never }
+  | { ok: false; error: string; record?: never };
 
 /**
  * Update a platform's launch state. An unknown platform is REFUSED (fail-closed)
