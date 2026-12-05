@@ -50,7 +50,7 @@ export interface ImportSummary {
 const REQUIRED_NUMERIC = ['exWorksPrice','ukRetailPrice','length','width','height','weight'] as const;
 
 /** Validates one parsed CSV record (array of fields). Returns errors, if any. */
-export function validateCsvFields(fields: string[]): { ok: true; row: CatalogCsvRow } | { ok: false; errors: string[] } {
+export function validateCsvFields(fields: string[]): { ok: true; row: CatalogCsvRow; errors?: never } | { ok: false; errors: string[]; row?: never } {
   const errors: string[] = [];
   const [name, sku, barcode, _exWorksPrice, _ukRetailPrice, commodityCode, vatStatus, hazmat, _length, _width, _height, _weight] =
     fields.map((f) => (f ??'').trim());
