@@ -53,7 +53,7 @@ export function sanitizeBadgeLinkUrl(raw: unknown): { ok: true; value?: string; 
 const DISALLOWED_SVG_PATTERN =
   /<\s*(script|foreignobject|iframe|object|embed|meta|link|base)\b|\son[a-z]+\s*=|javascript\s*:|vbscript\s*:|data\s*:\s*text\/html/i;
 
-export function sanitizeBadgeArtwork(raw: unknown): { ok: true; value?: string } | { ok: false; error: string } {
+export function sanitizeBadgeArtwork(raw: unknown): { ok: true; value?: string; error?: never } | { ok: false; error: string; value?: never } {
   if (raw === undefined || raw === null) return { ok: true, value: undefined };
   if (typeof raw !== 'string') return { ok: false, error: 'ARTWORK_MUST_BE_STRING' };
   const trimmed = raw.trim();

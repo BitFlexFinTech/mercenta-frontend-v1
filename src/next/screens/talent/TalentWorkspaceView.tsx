@@ -544,7 +544,7 @@ export function TalentWorkspaceView({
                 rows={filteredProducts}
                 columns={prodColumns}
                 rowKey={(r) => r.id}
-                onRowClick={setSelectedProduct}
+                onRowClick={(row) => setSelectedProduct(row)}
               />
             </SectionCard>
           )}
@@ -586,7 +586,7 @@ export function TalentWorkspaceView({
                   rows={productReadiness}
                   columns={prodColumns}
                   rowKey={(r) => r.id}
-                  onRowClick={setSelectedProduct}
+                  onRowClick={(row) => setSelectedProduct(row)}
                 />
               </SectionCard>
             </div>

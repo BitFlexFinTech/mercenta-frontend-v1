@@ -189,7 +189,7 @@ export function BrandReturnsView({
         columns={columns}
         rowKey={(r) => r.id}
         selectedKey={selected?.id ?? null}
-        onRowClick={setSelected}
+        onRowClick={(row) => setSelected(row)}
         emptyTitle="No returns recorded"
         emptyDescription="No returned units match your tenant account or current filter."
       />
