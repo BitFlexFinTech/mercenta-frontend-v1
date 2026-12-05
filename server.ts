@@ -23,6 +23,7 @@ import {
 } from './server/footerBadgesSeed.ts';
 import { sanitizeForLogs, spapiVault } from './server/spapiVault.ts';
 import { dhlProxy } from './server/dhlApiProxy.ts';
+import { sendTransactionalEmail } from './server/mailSend.ts';
 import { renderBrandProductMockupSvg } from './server/storefrontMockupSvg.ts';
 import {
   ALLOWED_OPENROUTER_MODEL_IDS,
@@ -412,6 +413,23 @@ async function startServer() {
       reason: `Created ${actionMode} email campaign "${name}" targeting ${segment}`,
     });
     res.json({ ok: true, emailCampaign: created });
+  });
+
+  app.post('/api/admin/mail/send', requireAuth, requireAdmin, async (req: AuthedRequest, res: Response) => {
+    const to = typeof req.body?.to === 'string' ? req.body.to.trim() : '';
+    const subject = typeof req.body?.subject === 'string' ? req.body.subject.trim() : '';
+    const text = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
+    const result = await sendTransactionalEmail({ to, subject, text });
+    if (!result.ok) { res.status(400).json(result); return; }
+    platformState.appendAudit({
+      actorId: req.mercentaSession!.sub,
+      actorTier: req.mercentaSession!.tier,
+      vertical: 'core',
+      action: 'TRANSACTIONAL_EMAIL_SENT',
+      entityId: result.messageId ?? '',
+      reason: `Transactional email "${subject}" -> ${to}${result.simulated ? ' (simulated)' : ''}`,
+    });
+    res.json(result);
   });
 
   app.post('/api/admin/cases/:caseId/reply', requireAuth, requireAdmin, (req: AuthedRequest, res: Response) => {

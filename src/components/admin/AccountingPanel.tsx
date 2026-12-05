@@ -24,6 +24,7 @@ import { isXeroDemoMode } from '@/services/xero';
 import { getFinancialSummary } from '@/services/xero/xeroSync';
 import { checkAndReseed } from '@/services/xero/xeroReseed';
 import { cn } from '@/utils/cn';
+import { HmrcVatPostureCard } from './HmrcVatPostureCard';
 import {
   RefreshCw, Link2, AlertTriangle, CheckCircle2, Loader2,
   Clock, DollarSign, TrendingUp, TrendingDown,
@@ -918,6 +919,7 @@ export function AccountingPanel() {
         )}
       </Card>
 
+      <HmrcVatPostureCard />
       <Card title="Penny Pincher Integration" className="p-5">
         {/*
           §BATCH 7 (Part 4.3) — REMOVED: a"Sync Costs" button with NO handler (enabled
