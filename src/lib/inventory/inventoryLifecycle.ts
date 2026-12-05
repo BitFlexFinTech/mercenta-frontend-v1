@@ -129,7 +129,7 @@ export function inventorySummaryForBrand(
   actor: InventoryActor
 ): InventoryResult<InventorySummary> {
   const list = listBrandInventory(brandId, actor);
-  if (!list.ok) return list;
+  if (!list.ok) return { ok: false, error: list.error };
   return { ok: true, value: summariseInventory(list.value) };
 }
 

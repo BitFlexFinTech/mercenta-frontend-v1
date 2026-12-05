@@ -145,7 +145,8 @@ export function receiptInvoiceAutomationDecision(
         `automatically.`,
     };
   }
-  const termDays: InvoiceTermDays = stated === undefined ? INVOICE_TERM_DAYS : stated;
+  const termDays: InvoiceTermDays =
+    stated === undefined ? INVOICE_TERM_DAYS : (stated as InvoiceTermDays);
 
   if (input.existingInvoice && input.existingInvoice.status !=='cancelled') {
     return {

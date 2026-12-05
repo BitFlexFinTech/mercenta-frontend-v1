@@ -327,7 +327,7 @@ export function prepareOutreach(
   // Ensure the prospect is in the pipeline (ICP enrolment) first.
   if (prospect.outreachStatus ==='uncontacted') {
     const enrolled = enrollProspect(prospectId, actor);
-    if (!enrolled.ok) return enrolled;
+    if (!enrolled.ok) return { ok: false, error: enrolled.error };
   }
 
   const fresh = getProspect(prospectId) ?? prospect;

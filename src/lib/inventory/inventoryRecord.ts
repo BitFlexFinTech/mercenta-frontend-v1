@@ -181,7 +181,7 @@ export function unitsPerCaseOf(
 
 /** A converted entry, or the refusal to state. */
 export type EntryConversion =
-  | { ok: true; eaches: number; unitsPerCaseUsed: number }
+  | { ok: true; eaches: number; unitsPerCaseUsed: number; error?: never }
   | { ok: false; error: string };
 
 /**
@@ -363,7 +363,7 @@ export function validateMovement(
   }
 
   const conversion = convertEntryToEaches(magnitude, request.uom, unitsPerCase);
-  if (!conversion.ok) return conversion;
+  if (!conversion.ok) return { ok: false, error: conversion.error };
 
   // `adjustment` may be stated against a bucket in either direction; every other
   // type has its direction declared by the platform.

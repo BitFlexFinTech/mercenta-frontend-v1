@@ -414,7 +414,7 @@ export function submitDocumentForVerification(
   actor: VerificationActor
 ): DocumentVerificationResult<DocumentVerificationRecord> {
   const found = resolveComplianceDocument(documentId, actor);
-  if (!found.ok) return found;
+  if (!found.ok) return { ok: false, error: found.error };
   if (!actor.canMutate) return { ok: false, error: 'this account cannot mutate compliance records' };
   const doc = found.value;
   const version = documentVersionOf(doc);
@@ -567,7 +567,7 @@ export async function verifyDocumentVersion(
   opts: VerifyDocumentOptions = {}
 ): Promise<DocumentVerificationResult<DocumentVerificationRecord>> {
   const found = resolveComplianceDocument(documentId, actor);
-  if (!found.ok) return found;
+  if (!found.ok) return { ok: false, error: found.error };
   if (!actor.canMutate) return { ok: false, error: 'this account cannot mutate compliance records' };
   const doc = found.value;
 
@@ -650,7 +650,7 @@ export function replaceComplianceDocument(
   input: ReplaceDocumentInput
 ): DocumentVerificationResult<ReplaceDocumentResult> {
   const found = resolveComplianceDocument(input.documentId, input.actor);
-  if (!found.ok) return found;
+  if (!found.ok) return { ok: false, error: found.error };
   if (!input.actor.canMutate) {
     return { ok: false, error: 'this account cannot mutate compliance records' };
   }

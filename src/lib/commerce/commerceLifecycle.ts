@@ -315,7 +315,7 @@ export async function createCommercePurchaseOrder(
     product.id,
     actor.tenantId ? undefined : actor.staffId
   );
-  if (!result.ok) return { ok: false, error: result.error };
+  if (!result.ok) return { ok: false, error: ('error' in result ? result.error : '') };
 
   const po = stampSimulation(result.po);
   mirrorPo(po);
@@ -774,7 +774,7 @@ export function applyChannelReceivingReadingToStore(
           },
           receivedBySku
         );
-        if (!result.ok) return { ok: false, error: result.error };
+        if (!result.ok) return { ok: false, error: ('error' in result ? result.error : '') };
         return { ok: true, receivingStatus: result.value.receivingStatus };
       },
     },
