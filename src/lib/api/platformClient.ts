@@ -1552,10 +1552,17 @@ export function updateBrandCommercialSettings(
     modules?: Partial<BrandCommercialSettingsDto['modules']>;
   }
 ): Promise<{ ok: boolean; commercialSettings: BrandCommercialSettingsDto }> {
-  return apiRequest(`/api/admin/brands/${encodeURIComponent(brandId)}/commercial-settings`, {
-    method: 'PATCH',
-    body: JSON.stringify(patch),
-  });
+  const functions = supabaseFunctionsBase();
+  const body = JSON.stringify(patch);
+  return functions
+    ? apiRequest(`${functions}/platform-admin-commercial-settings?brandId=${encodeURIComponent(brandId)}`, {
+        method: 'PATCH',
+        body,
+      })
+    : apiRequest(`/api/admin/brands/${encodeURIComponent(brandId)}/commercial-settings`, {
+        method: 'PATCH',
+        body,
+      });
 }
 
 export function requestGrowthModuleActivation(
