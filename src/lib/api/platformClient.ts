@@ -1333,20 +1333,25 @@ export function createMarketingSocialPost(payload: {
   scheduledFor: string;
   status: 'scheduled' | 'published' | 'draft';
 }): Promise<{ ok: boolean; post: SocialPostDto }> {
-  return apiRequest('/api/admin/marketing-studio/social', {
-    method: 'POST',
-    body: JSON.stringify(payload),
-  });
+  const functions = supabaseFunctionsBase();
+  const body = JSON.stringify(payload);
+  return functions
+    ? apiRequest(`${functions}/platform-marketing-writes`, { method: 'POST', body })
+    : apiRequest('/api/admin/marketing-studio/social', { method: 'POST', body });
 }
 
 export function updateMarketingSocialStatus(
   id: string,
   status: 'scheduled' | 'published' | 'draft'
 ): Promise<{ ok: boolean; post: SocialPostDto }> {
-  return apiRequest(`/api/admin/marketing-studio/social/${encodeURIComponent(id)}`, {
-    method: 'PATCH',
-    body: JSON.stringify({ status }),
-  });
+  const functions = supabaseFunctionsBase();
+  const body = JSON.stringify({ status });
+  return functions
+    ? apiRequest(`${functions}/platform-marketing-writes?postId=${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        body,
+      })
+    : apiRequest(`/api/admin/marketing-studio/social/${encodeURIComponent(id)}`, { method: 'PATCH', body });
 }
 
 export function createMarketingEmailCampaign(payload: {
