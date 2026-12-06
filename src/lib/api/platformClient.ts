@@ -770,10 +770,15 @@ export function updateAdminPoStatus(
   poId: string,
   status: UnifiedPoDto['status']
 ): Promise<{ ok: boolean; po: UnifiedPoDto }> {
-  return apiRequest(`/api/admin/po/${encodeURIComponent(poId)}/status`, {
-    method: 'POST',
-    body: JSON.stringify({ status }),
-  });
+  /* §Stage 0.4d — served by Supabase when configured (five allowed statuses + its audit row). */
+  const functions = supabaseFunctionsBase();
+  const payload = JSON.stringify({ status });
+  return functions
+    ? apiRequest(`${functions}/platform-admin-po-status?poId=${encodeURIComponent(poId)}`, {
+        method: 'POST',
+        body: payload,
+      })
+    : apiRequest(`/api/admin/po/${encodeURIComponent(poId)}/status`, { method: 'POST', body: payload });
 }
 
 export function updateAdminCampaign(
