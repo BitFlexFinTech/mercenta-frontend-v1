@@ -1041,7 +1041,11 @@ export function updateDhlCommission(
 
 export function fetchCollectionAddresses(brandId?: string): Promise<{ ok: boolean; addresses: CollectionAddressDto[] }> {
   const qs = brandId ? `?brandId=${encodeURIComponent(brandId)}` : '';
-  return apiRequest(`/api/dhl/collection-addresses${qs}`);
+  /* §Stage 0.3d — served by Supabase when configured (the static host runs no server). */
+  const functions = supabaseFunctionsBase();
+  return functions
+    ? apiRequest(`${functions}/platform-collection-addresses${qs}`)
+    : apiRequest(`/api/dhl/collection-addresses${qs}`);
 }
 
 export function saveCollectionAddress(
