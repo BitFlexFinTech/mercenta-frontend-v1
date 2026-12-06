@@ -914,7 +914,13 @@ async function startServer() {
             ? req.body.brandId.trim()
             : '';
       if (!targetBrandId) {
-        if (session.tier !== 'brand') res.status(400).json({ error: 'BRAND_ID_REQUIRED' });
+        if (session.tier !== 'brand') {
+          res.status(400).json({ error: 'BRAND_ID_REQUIRED' });
+        } else {
+          // DEFECT FIX (2026-12-06, `07-fix-defects-at-source`): this branch used to `return`
+          // WITHOUT responding when a brand had no resolved tenant, hanging the request forever.
+          res.status(403).json({ error: 'BRAND_TENANT_REQUIRED' });
+        }
         return;
       }
       const tenant = platformState.tenants.find((t) => t.id === targetBrandId);

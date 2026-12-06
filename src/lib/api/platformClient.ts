@@ -1100,10 +1100,15 @@ export function calculateDhlRates(payload: {
   includeInsurance?: boolean;
   packageSpec?: { cartons: number; weightPerCartonKg: number; lengthCm: number; widthCm: number; heightCm: number };
 }): Promise<{ ok: boolean; calculation: DhlCalculationDto }> {
-  return apiRequest('/api/dhl/calculate-po', {
-    method: 'POST',
-    body: JSON.stringify(payload),
-  });
+  /* §Stage 0.3o — served by Supabase when configured (the static host runs no server, so
+     `/api/dhl/calculate-po` returned the site's HTML and the DHL quote step failed). The
+     function verifies the session and refuses a cross-tenant / unverified-ASIN quote. The
+     local server path is kept for a no-Supabase dev run. */
+  const functions = supabaseFunctionsBase();
+  const body = JSON.stringify(payload);
+  return functions
+    ? apiRequest(`${functions}/platform-dhl-calculate-po`, { method: 'POST', body })
+    : apiRequest('/api/dhl/calculate-po', { method: 'POST', body });
 }
 
 export function bookDhlPoShipment(payload: {
