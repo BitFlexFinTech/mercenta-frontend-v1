@@ -1264,10 +1264,14 @@ export function updateTenantFulfillmentTrack(
   brandId: string,
   fulfillmentTrack: FulfillmentTrackDto
 ): Promise<{ ok: boolean; tenant: UnifiedTenantDto }> {
-  return apiRequest(`/api/admin/tenants/${encodeURIComponent(brandId)}/track`, {
-    method: 'PATCH',
-    body: JSON.stringify({ fulfillmentTrack }),
-  });
+  const functions = supabaseFunctionsBase();
+  const body = JSON.stringify({ fulfillmentTrack });
+  return functions
+    ? apiRequest(`${functions}/platform-admin-tenant-track?brandId=${encodeURIComponent(brandId)}`, {
+        method: 'PATCH',
+        body,
+      })
+    : apiRequest(`/api/admin/tenants/${encodeURIComponent(brandId)}/track`, { method: 'PATCH', body });
 }
 
 export function createAdminCampaign(payload: {
