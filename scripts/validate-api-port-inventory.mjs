@@ -68,6 +68,9 @@ const PORTED_PATHS = new Set([
   '/api/admin/brands/:id/commercial-settings',
   /* §Stage 0.4m (2026-12-06) — the growth-request path is now FULLY ported. */
   '/api/admin/brands/:id/growth-request',
+  /* §Stage 0.4p (2026-12-06) — the partner PO acknowledge + decision paths are now FULLY ported. */
+  '/api/partner/po/:id/acknowledge',
+  '/api/partner/po/:id/decision',
 ]);
 
 /**

@@ -889,10 +889,16 @@ export function sendPartnerMessage(body: string): Promise<{ ok: boolean; message
 }
 
 export function ackPartnerPo(poId: string): Promise<{ ok: boolean; po: UnifiedPoDto }> {
-  return apiRequest(`/api/partner/po/${encodeURIComponent(poId)}/acknowledge`, {
-    method: 'POST',
-    body: JSON.stringify({}),
-  });
+  const functions = supabaseFunctionsBase();
+  return functions
+    ? apiRequest(`${functions}/platform-partner-po-decision?poId=${encodeURIComponent(poId)}&mode=acknowledge`, {
+        method: 'POST',
+        body: JSON.stringify({}),
+      })
+    : apiRequest(`/api/partner/po/${encodeURIComponent(poId)}/acknowledge`, {
+        method: 'POST',
+        body: JSON.stringify({}),
+      });
 }
 
 export function approvePartnerCampaign(campaignId: string): Promise<{ ok: boolean; campaign: UnifiedCampaignDto }> {
@@ -1254,10 +1260,17 @@ export function decidePartnerPo(
   poId: string,
   decision: 'accept' | 'reject'
 ): Promise<{ ok: boolean; po: UnifiedPoDto }> {
-  return apiRequest(`/api/partner/po/${encodeURIComponent(poId)}/decision`, {
-    method: 'POST',
-    body: JSON.stringify({ decision }),
-  });
+  const functions = supabaseFunctionsBase();
+  const body = JSON.stringify({ decision });
+  return functions
+    ? apiRequest(
+        `${functions}/platform-partner-po-decision?poId=${encodeURIComponent(poId)}&mode=decision`,
+        { method: 'POST', body }
+      )
+    : apiRequest(`/api/partner/po/${encodeURIComponent(poId)}/decision`, {
+        method: 'POST',
+        body,
+      });
 }
 
 export function updateTenantFulfillmentTrack(
