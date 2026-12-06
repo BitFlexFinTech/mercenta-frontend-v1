@@ -1580,7 +1580,11 @@ async function startServer() {
 
   app.post('/api/partner/cases', requireAuth, (req: AuthedRequest, res: Response) => {
     const pinnedTenantId = resolvePinnedTenant(req, res);
-    if (!pinnedTenantId) return;
+    if (!pinnedTenantId) {
+      /* §Stage 0.4q — a non-brand caller MUST name the brand; respond instead of hanging. */
+      if (!res.headersSent) res.status(400).json({ error: 'BRAND_ID_REQUIRED' });
+      return;
+    }
 
     const tenant = platformState.tenants.find((t) => t.id === pinnedTenantId);
     if (!tenant) {
@@ -1642,7 +1646,11 @@ async function startServer() {
 
   app.post('/api/partner/cases/:caseId/reply', requireAuth, (req: AuthedRequest, res: Response) => {
     const pinnedTenantId = resolvePinnedTenant(req, res);
-    if (!pinnedTenantId) return;
+    if (!pinnedTenantId) {
+      /* §Stage 0.4q — a non-brand caller MUST name the brand; respond instead of hanging. */
+      if (!res.headersSent) res.status(400).json({ error: 'BRAND_ID_REQUIRED' });
+      return;
+    }
 
     const target = platformState.cases.find((c) => c.id === req.params.caseId);
     if (!target) {
@@ -1683,7 +1691,11 @@ async function startServer() {
 
   app.post('/api/partner/messages', requireAuth, (req: AuthedRequest, res: Response) => {
     const pinnedTenantId = resolvePinnedTenant(req, res);
-    if (!pinnedTenantId) return;
+    if (!pinnedTenantId) {
+      /* §Stage 0.4q — a non-brand caller MUST name the brand; respond instead of hanging. */
+      if (!res.headersSent) res.status(400).json({ error: 'BRAND_ID_REQUIRED' });
+      return;
+    }
 
     const tenant = platformState.tenants.find((t) => t.id === pinnedTenantId);
     const text = typeof req.body?.body === 'string' ? req.body.body.trim() : '';
@@ -1719,7 +1731,11 @@ async function startServer() {
 
   app.post('/api/partner/po/:poId/acknowledge', requireAuth, (req: AuthedRequest, res: Response) => {
     const pinnedTenantId = resolvePinnedTenant(req, res);
-    if (!pinnedTenantId) return;
+    if (!pinnedTenantId) {
+      /* §Stage 0.4q — a non-brand caller MUST name the brand; respond instead of hanging. */
+      if (!res.headersSent) res.status(400).json({ error: 'BRAND_ID_REQUIRED' });
+      return;
+    }
 
     const po = platformState.purchaseOrders.find((p) => p.id === req.params.poId);
     if (!po) {
@@ -1761,7 +1777,11 @@ async function startServer() {
 
   app.post('/api/partner/po/:poId/decision', requireAuth, (req: AuthedRequest, res: Response) => {
     const pinnedTenantId = resolvePinnedTenant(req, res);
-    if (!pinnedTenantId) return;
+    if (!pinnedTenantId) {
+      /* §Stage 0.4q — a non-brand caller MUST name the brand; respond instead of hanging. */
+      if (!res.headersSent) res.status(400).json({ error: 'BRAND_ID_REQUIRED' });
+      return;
+    }
 
     const po = platformState.purchaseOrders.find((p) => p.id === req.params.poId);
     if (!po) {
@@ -1795,7 +1815,11 @@ async function startServer() {
 
   app.post('/api/partner/campaigns/:campaignId/approve', requireAuth, (req: AuthedRequest, res: Response) => {
     const pinnedTenantId = resolvePinnedTenant(req, res);
-    if (!pinnedTenantId) return;
+    if (!pinnedTenantId) {
+      /* §Stage 0.4q — a non-brand caller MUST name the brand; respond instead of hanging. */
+      if (!res.headersSent) res.status(400).json({ error: 'BRAND_ID_REQUIRED' });
+      return;
+    }
 
     const camp = platformState.campaigns.find((c) => c.id === req.params.campaignId);
     if (!camp) {

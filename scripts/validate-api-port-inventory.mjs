@@ -71,6 +71,12 @@ const PORTED_PATHS = new Set([
   /* §Stage 0.4p (2026-12-06) — the partner PO acknowledge + decision paths are now FULLY ported. */
   '/api/partner/po/:id/acknowledge',
   '/api/partner/po/:id/decision',
+  /* §Stage 0.4q (2026-12-06) — the REST of the partner actions are now FULLY ported: open a case,
+     reply to a case, post in the live chat, approve a campaign. */
+  '/api/partner/cases',
+  '/api/partner/cases/:id/reply',
+  '/api/partner/messages',
+  '/api/partner/campaigns/:id/approve',
 ]);
 
 /**

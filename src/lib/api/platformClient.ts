@@ -868,24 +868,45 @@ export function createPartnerCase(input: {
   category?: string;
   relatedPoNumber?: string;
 }): Promise<{ ok: boolean; item: UnifiedCaseDto }> {
-  return apiRequest('/api/partner/cases', {
-    method: 'POST',
-    body: JSON.stringify(input),
-  });
+  /* §Stage 0.4q — served by Supabase when configured (the static host runs no server). */
+  const functions = supabaseFunctionsBase();
+  return functions
+    ? apiRequest(`${functions}/platform-partner-actions?action=cases`, {
+        method: 'POST',
+        body: JSON.stringify(input),
+      })
+    : apiRequest('/api/partner/cases', {
+        method: 'POST',
+        body: JSON.stringify(input),
+      });
 }
 
 export function replyPartnerCase(caseId: string, body: string): Promise<{ ok: boolean; item: UnifiedCaseDto }> {
-  return apiRequest(`/api/partner/cases/${encodeURIComponent(caseId)}/reply`, {
-    method: 'POST',
-    body: JSON.stringify({ body }),
-  });
+  /* §Stage 0.4q — served by Supabase when configured. */
+  const functions = supabaseFunctionsBase();
+  return functions
+    ? apiRequest(
+        `${functions}/platform-partner-actions?action=case-reply&caseId=${encodeURIComponent(caseId)}`,
+        { method: 'POST', body: JSON.stringify({ body }) }
+      )
+    : apiRequest(`/api/partner/cases/${encodeURIComponent(caseId)}/reply`, {
+        method: 'POST',
+        body: JSON.stringify({ body }),
+      });
 }
 
 export function sendPartnerMessage(body: string): Promise<{ ok: boolean; message: UnifiedChatMessageDto }> {
-  return apiRequest('/api/partner/messages', {
-    method: 'POST',
-    body: JSON.stringify({ body }),
-  });
+  /* §Stage 0.4q — served by Supabase when configured. */
+  const functions = supabaseFunctionsBase();
+  return functions
+    ? apiRequest(`${functions}/platform-partner-actions?action=messages`, {
+        method: 'POST',
+        body: JSON.stringify({ body }),
+      })
+    : apiRequest('/api/partner/messages', {
+        method: 'POST',
+        body: JSON.stringify({ body }),
+      });
 }
 
 export function ackPartnerPo(poId: string): Promise<{ ok: boolean; po: UnifiedPoDto }> {
@@ -902,10 +923,17 @@ export function ackPartnerPo(poId: string): Promise<{ ok: boolean; po: UnifiedPo
 }
 
 export function approvePartnerCampaign(campaignId: string): Promise<{ ok: boolean; campaign: UnifiedCampaignDto }> {
-  return apiRequest(`/api/partner/campaigns/${encodeURIComponent(campaignId)}/approve`, {
-    method: 'POST',
-    body: JSON.stringify({}),
-  });
+  /* §Stage 0.4q — served by Supabase when configured. */
+  const functions = supabaseFunctionsBase();
+  return functions
+    ? apiRequest(
+        `${functions}/platform-partner-actions?action=campaign-approve&campaignId=${encodeURIComponent(campaignId)}`,
+        { method: 'POST', body: JSON.stringify({}) }
+      )
+    : apiRequest(`/api/partner/campaigns/${encodeURIComponent(campaignId)}/approve`, {
+        method: 'POST',
+        body: JSON.stringify({}),
+      });
 }
 
 export interface PlatformConfigResponse {
