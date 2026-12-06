@@ -557,7 +557,9 @@ export async function establishServerSessionWithResult(
   agencyOptions?: { agencyId?: string; teamRole?: AgencyTeamRole }
 ): Promise<SessionAuthResult> {
   try {
-    const res = await fetch('/api/auth/session', {
+    /* §Stage 0.3g — served by Supabase when configured (the static host runs no server). */
+    const functions = supabaseFunctionsBase();
+    const res = await fetch(functions ? `${functions}/platform-auth-session` : '/api/auth/session', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
