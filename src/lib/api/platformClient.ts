@@ -1,3 +1,4 @@
+import { isDemoEnvironment } from '@/config/environment';
 import { readPersistedSession } from '@/lib/runtime/sessionPersistence';
 import type { OperatingVertical } from '@/data/verticalData';
 import type { AgencyTeamRole } from '@/lib/auth/rbac';
@@ -245,7 +246,7 @@ export interface TalentAgencyDto {
   id: string;
   name: string;
   shortCode: string;
-  region: 'North America' | 'United Kingdom & Europe' | 'Asia-Pacific' | 'Global';
+  region: 'North America' | 'United Kingdom & Europe' | 'Africa' | 'Asia-Pacific' | 'Global';
   headquarters: string;
   logoVariant: AgencyLogoVariant;
   customLogoUrl?: string;
@@ -1207,7 +1208,28 @@ export function createMarketingEmailCampaign(payload: {
 /* ── MULTI-AGENCY TALENT COMMERCE & AMAZON UK GROWTH SDK ─────────────────── */
 
 export function fetchAgencies(): Promise<{ ok: boolean; agencies: TalentAgencyDto[] }> {
-  return apiRequest('/api/agencies');
+  /* §OWNER RULE (2026-12-05) — THE DEMO ADDRESS SHOWS THE SAMPLE DATA; LIVE DOES NOT.
+     The sample agencies/talents live in the platform's own back-end, which serves
+     them at /api/agencies. A static host runs no back-end, so this call failed and
+     the demo address showed "0 Active Agencies".
+     · On the DEMO address the platform's OWN seed is used instead (imported from the
+       single source, lazily so the live bundle never carries it).
+     · On the LIVE address the result stays EMPTY — a sample row is never shown. */
+  return apiRequest<{ ok: boolean; agencies: TalentAgencyDto[] }>('/api/agencies')
+    .then((res) => {
+      if (Array.isArray(res?.agencies) && res.agencies.length > 0) return res;
+      if (isDemoEnvironment()) return demoAgenciesWithSeed();
+      return { ok: false, agencies: [] as TalentAgencyDto[] };
+    })
+    .catch(() => {
+      if (isDemoEnvironment()) return demoAgenciesWithSeed();
+      return { ok: false, agencies: [] as TalentAgencyDto[] };
+    });
+}
+
+async function demoAgenciesWithSeed(): Promise<{ ok: boolean; agencies: TalentAgencyDto[] }> {
+  const { demoTalentAgencies } = await import('@/data/talent/demoTalentAgencies');
+  return { ok: true, agencies: demoTalentAgencies() };
 }
 
 export function onboardAgency(payload: {
