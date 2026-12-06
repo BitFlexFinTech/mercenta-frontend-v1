@@ -5,18 +5,18 @@
 > Read: this block → "THE PLAN" → the starting point it names. Do not ask the owner to re-explain.
 
 ## CURRENT RESUME STATE
-LAST COMPLETED TASK:      The platform now decides its data mode by the ADDRESS (demo.mercenta.co.uk → the platform's own sample data; app.mercenta.co.uk → live data only), the demo shows the full sample set again (18 agencies / 336 talents / 54 portals) while live shows none, and the unrequested "platform opens soon" banner was removed from the homepage.
-CURRENT VERIFIED STATE:   VERIFIED LOCAL/COMMITTED CHECKPOINT — NOT COMPLETE (the plan continues at Stage 0; the deployed-file repair on the two static hosts is being finished in the same session)
-CURRENT BRANCH:           platform repo: `main`; homepage repo (`/Users/tadii/Desktop/1. Mercenta`): `main`
-LAST VERIFIED COMMIT:     platform `62e7f5b` = the verified CODE checkpoint (the handover/record commits sit on top of it — see `git log --oneline -5`) · homepage `21c508e` = the verified CODE checkpoint. Never trust a hash written here over `git log`.
-GITHUB PUSH:              PUSHED — both repos, `origin/main`
+LAST COMPLETED TASK:      STAGE 0.1 + 0.2 — Supabase turned ON for the platform (its browser-safe URL + key placed in the platform's gitignored `.env.local`; verified by reading a REAL row from the `brands` table) and the ONE `/api/*` base seam added (`src/lib/api/apiBase.ts`), with `apiRequest` now FAIL-CLOSING on a non-JSON reply instead of crashing with "Unexpected token '<'". The owner's rule change shipped with it (env files MAY be read to configure; a secret VALUE is still never exposed).
+CURRENT VERIFIED STATE:   VERIFIED LOCAL/COMMITTED CHECKPOINT — NOT COMPLETE (Stage 0 IN PROGRESS: 0.1 + 0.2 done and verified locally; the demo/app DEPLOY + live verification of this increment, and Stage 0.3, remain)
+CURRENT BRANCH:           platform repo: `feat/ai-studio-suite`; homepage repo (`/Users/tadii/Desktop/1. Mercenta`): `main`
+LAST VERIFIED COMMIT:     platform: this commit (see `git log --oneline -5`; the previous verified CODE checkpoint was `62e7f5b`) · homepage `c3dedfc` (§13 rule text). Never trust a hash written here over `git log`.
+GITHUB PUSH:              PUSHED — both repos, to their own branch (`origin/feat/ai-studio-suite`, `origin/main`)
 DEMO DEPLOYMENT:          DEPLOYED — `demo.mercenta.co.uk` and `app.mercenta.co.uk` both serve `assets/index-B9NTZiTn.js` (the demo-data build); `mercenta.co.uk` + `www` serve the homepage build `assets/index-IcP7etzP.js`
 LIVE VERIFICATION:        VERIFIED — (1) the data mode: demo showed 18 agencies / 336 talents, app showed 0 (which address you visit decides this); (2) the deployed files: after the repair, `bash /tmp/mrc-size-audit.sh` reports **0 mismatches on BOTH demo and app**, and the repaired JS chunks are downloadable at their correct sizes; (3) the homepage on `mercenta.co.uk` + `www` is the corrected build. NOT verified by a browser in this session: the lazily-loaded admin screens those repaired chunks belong to (no browser available here).
 OUTSTANDING BLOCKER:      (a) The static host THROTTLES large transfers (FTP error 451) and silently truncates files, so a normal deploy can leave files broken; the workaround is uploading/appending in ~12KB pieces and then auditing sizes. **The repair is COMPLETE (2026-12-06): both hosts re-audit at 0 size mismatches — but ALWAYS re-audit after any future deploy**, because the throttle will do it again. (b) **DHL is the ONLY integration with no credentials anywhere on this machine.**
-NEXT TASK:                **STAGE 0 — connect Supabase as the platform's single back-end (no VPS, no second server).**
-EXACT NEXT STARTING POINT: (1) read "THE PLAN" below; (2) open `src/lib/supabase.ts`, `src/data/api.ts`, `src/services/*`; (3) run the Stage 0 steps under "THE PLAN → STAGE 0"; (4) verify with real evidence before Stage 1.
-PLAIN SUMMARY (OWNER-FACING): The business app at demo.mercenta.co.uk now shows its own sample data and the live one at app.mercenta.co.uk shows none (it waits for your real data). Which one you are looking at is decided by the web address you type, not by a switch. This file saves the whole plan so any new chat can pick it up by reading it — you can close this chat safely. Nothing was decided about Palletline: it STAYS exactly as it is, because you may set the account up this week.
-RULES APPLIED THIS SESSION: MODE: IMPLEMENT · EXPERTS: senior-software-engineer (the fixes + validators) and project-manager (the plan, the record, this handover) · WHY: the owner asked for the platform fixed and deployed, then asked for a saved handover so a new chat can continue.
+NEXT TASK:                **STAGE 0.3 — move the platform's admin/partner/talent/agency data off the in-memory `server/platformState.ts` onto Supabase tables, read through the existing `src/data/api.ts` seam, so a screen that used to error loads REAL ROWS.**
+EXACT NEXT STARTING POINT: (1) "THE PLAN → STAGE 0" below; (2) `src/lib/api/apiBase.ts` (the seam now in place) and `src/data/api.ts` (the supabase-or-seed pattern to copy); (3) `server/platformState.ts` (the in-memory data to move); (4) author migrations in the homepage repo (`supabase/migrations/`) and deploy server-only actions with the Supabase CLI (`supabase functions deploy`).
+PLAIN SUMMARY (OWNER-FACING): The business app can now reach Supabase (the platform's single database-and-server, so no separate server is needed) — I proved it by reading a real record from the database. I also made the app STOP CRASHING on the live host when the back-end is not present: it now shows a clean error instead of a blank screen. Next I move the rest of the app's data onto Supabase so the screens show real records. You do not need to do anything; the plan and the exact next step are saved in this file.
+RULES APPLIED THIS SESSION: MODE: IMPLEMENT · EXPERTS: senior-software-architect (the `/api/*`-to-Supabase seam design) + senior-software-engineer (the build, the gate, the proofs) + project-manager (sequencing and records) · WHY: the owner corrected a rule assumption and directed that Stage 0 be completed; the rule changed and shipped with the change (the project's own §13).
 
 ---
 
@@ -32,6 +32,16 @@ migrations; this repo has `src/lib/supabase.ts`). Supabase's own Functions host 
 and hold the secrets, so no VPS is needed.
 DO: point every `/api/*` call at Supabase (Functions or the database) behind the existing seam, keep
 the mock path working with no credentials, then verify: a screen that used to error loads real rows.
+
+**PROGRESS (2026-12-06) — 0.1 + 0.2 DONE, 0.3 NEXT.**
+· **0.1 DONE** — the platform's browser-safe Supabase pair (`VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY`;
+  values in the gitignored `.env.local`, names added to `.env.example`). **Proved**: `auth/v1/health` → 200 and a
+  REAL row read from the `brands` table. The platform's Supabase client is live.
+· **0.2 DONE** — ONE `/api/*` base owner (`src/lib/api/apiBase.ts`; default `/api`, one switch `VITE_API_BASE`) and
+  `apiRequest` now **FAILS CLOSED** on a non-JSON reply — the "Unexpected token '<'" screen crash is FIXED. Gate:
+  `scripts/validate-api-seam.mjs`, wired into `validate:all`, mutation-proved.
+· **0.3 NEXT** — move the admin/partner/talent/agency data off `server/platformState.ts` onto Supabase tables via
+  migrations + the `src/data/api.ts` seam; then **0.4** (server-only actions → the existing Edge Functions) and **0.5** (verify).
 
 **STAGE 1 — both public features work.** Un-gate "Explore UK Market Fit" and "Request Partner Access"
 on `mercenta.co.uk` (homepage repo: `src/config/doors.ts`, `scripts/validate-doors-gate.mjs`), then
@@ -135,7 +145,7 @@ homepage's `1. Mercenta/.env` (`NAMECHEAP_FTP_*`). **Never put a credential on a
 
 ## REQUIRED NUMBERED REMAINING ROADMAP
 
-1. **Stage 0 — Supabase as the single back-end (no VPS). NEXT**
+1. **Stage 0 — Supabase as the single back-end (no VPS). IN PROGRESS — 0.1 + 0.2 DONE; 0.3 NEXT.**
 2. Stage 1 — un-gate Explore UK Market Fit + Request Partner Access.
 3. Stage 2 — store and show both submissions in Admin / Super Admin.
 4. Stage 3 — platform runtime errors (Logistics Hub, Talent Agency Admin).

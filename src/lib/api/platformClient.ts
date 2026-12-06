@@ -3,6 +3,7 @@ import { readPersistedSession } from '@/lib/runtime/sessionPersistence';
 import type { OperatingVertical } from '@/data/verticalData';
 import type { AgencyTeamRole } from '@/lib/auth/rbac';
 import type { SessionRole } from '@/types';
+import { apiUrl } from './apiBase';
 
 export type FulfillmentTrackDto = 'direct_shipment' | 'local_storage_weprep';
 
@@ -634,7 +635,7 @@ async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
     headers.set('Authorization', `Bearer ${token}`);
   }
 
-  let response = await fetch(path, { ...init, headers });
+  let response = await fetch(apiUrl(path), { ...init, headers });
 
   // If server restarted (ephemeral session secret changed), re-issue once cleanly from persisted context
   if (response.status === 401) {
@@ -642,19 +643,39 @@ async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
     const reissued = await ensureBearerToken();
     if (reissued) {
       headers.set('Authorization', `Bearer ${reissued}`);
-      response = await fetch(path, { ...init, headers });
+      response = await fetch(apiUrl(path), { ...init, headers });
     }
   }
 
   if (!response.ok) {
     let errText = `HTTP ${response.status}`;
-    try {
-      const payload = (await response.json()) as { error?: string };
-      if (payload?.error) errText = payload.error;
-    } catch {
-      // keep HTTP code
+    const errorIsJson = (response.headers.get('content-type') || '').includes('application/json');
+    if (errorIsJson) {
+      try {
+        const payload = (await response.json()) as { error?: string };
+        if (payload?.error) errText = payload.error;
+      } catch {
+        // keep HTTP code
+      }
     }
     throw new Error(errText);
+  }
+
+  /**
+   * §Stage 0 — FAIL CLOSED ON A NON-JSON REPLY.
+   *
+   * On the static host an `/api/*` call answers with the site's HTML page (HTTP
+   * 200), so `response.json()` threw "Unexpected token '<'" and crashed the whole
+   * screen. Check the reply TYPE first and raise an HONEST, typed failure instead:
+   * the screen then shows its normal error/empty state. The base for these calls is
+   * owned by `./apiBase` (one switch, not per-screen edits).
+   */
+  const contentType = response.headers.get('content-type') || '';
+  if (!contentType.includes('application/json')) {
+    throw new Error(
+      `API_UNAVAILABLE — "${path}" returned a non-JSON reply on this host, so the platform ` +
+        `back-end is not reachable here (§Stage 0 routes these calls to Supabase).`
+    );
   }
 
   return (await response.json()) as T;
