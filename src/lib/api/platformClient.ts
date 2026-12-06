@@ -694,6 +694,11 @@ async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
  * to the client. This is the "Supabase Functions host the server-side calls" §Stage 0 path.
  */
 function supabaseFunctionsBase(): string | null {
+  /* §Stage 0.3j — THE ADDRESS DECIDES. The platform functions serve the platform's DEMO
+     fixtures (seeded sample data). On the LIVE address a sample row must NEVER appear, so the
+     functions are used ONLY in demo mode; live falls back to the server path (which fails
+     closed when no server is present, rather than showing demo data). */
+  if (!isDemoEnvironment()) return null;
   const u =
     typeof import.meta !== 'undefined' &&
     (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_SUPABASE_URL

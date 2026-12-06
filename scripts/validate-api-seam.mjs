@@ -59,6 +59,14 @@ if (client === null) {
   if (client.includes('fetchAdminOverview') && !client.includes('platform-admin-overview')) {
     fails.push('fetchAdminOverview must route to the `platform-admin-overview` Supabase function when configured (§Stage 0.3b)');
   }
+  /* §Stage 0.3j — the functions serve DEMO fixtures, so routing must be DEMO-GATED: on the
+     live address a sample row must never appear. The check is confined to the function BODY
+     (`[^}]*`, which cannot cross the closing brace) so a later function's `isDemoEnvironment`
+     call cannot satisfy it. */
+  const sfb = client.match(/function supabaseFunctionsBase\s*\([^)]*\)\s*:[^{]*\{([^}]*)\}/);
+  if (!sfb || !sfb[1].includes('isDemoEnvironment')) {
+    fails.push('supabaseFunctionsBase() must be DEMO-GATED on isDemoEnvironment() (§Stage 0.3j) — the functions serve demo fixtures');
+  }
   if (!body.includes('API_UNAVAILABLE')) {
     fails.push('apiRequest must FAIL CLOSED on a non-JSON reply (API_UNAVAILABLE) — the crash defect');
   }
