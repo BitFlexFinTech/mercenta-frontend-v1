@@ -1184,7 +1184,12 @@ export function fetchDhlDocumentHtml(
   waybill: string,
   docType: 'label' | 'invoice' | 'asn'
 ): Promise<{ ok: boolean; filename: string; html: string }> {
-  return apiRequest(`/api/dhl/documents/${encodeURIComponent(waybill)}/${docType}`);
+  /* §Stage 0.3m — served by Supabase when configured; the function verifies the session and
+     refuses a cross-tenant waybill. */
+  const functions = supabaseFunctionsBase();
+  return functions
+    ? apiRequest(`${functions}/platform-dhl-document?waybill=${encodeURIComponent(waybill)}&docType=${docType}`)
+    : apiRequest(`/api/dhl/documents/${encodeURIComponent(waybill)}/${docType}`);
 }
 
 export function decidePartnerPo(
