@@ -58,8 +58,12 @@ const PORTED_PATHS = new Set([
  * endpoint served by one function would be counted several times.
  *
  * IT IS PATH-LEVEL AND DELIBERATELY CONSERVATIVE: a path whose app calls still fall back to `/api`
- * for SOME methods counts as UNPORTED (e.g. the footer-badge path now READS on Supabase but its
- * add/edit/reorder/remove still do not). The remaining figure is therefore never under-stated.
+ * for SOME methods counts as UNPORTED (e.g. the footer-badge path now READS, CREATES and REMOVES on
+ * Supabase but its edit/reorder still do not). The remaining figure is therefore an UPPER BOUND and
+ * never under-states the work.
+ *
+ * MAINTENANCE (so the figure cannot go stale): when a path becomes FULLY ported, add it to
+ * PORTED_PATHS in the same change that finishes it. Until then this gate reports the higher number.
  */
 const PORTED_PREFIXES = [
   '/api/admin/overview',

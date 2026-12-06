@@ -1772,7 +1772,9 @@ export async function createFooterBadge(payload: {
   enabled?: boolean;
 }): Promise<{ ok: boolean; badge: FooterBadgeDto; badges: FooterBadgeDto[] }> {
   const res = await apiRequest<{ ok: boolean; badge: FooterBadgeDto; badges: FooterBadgeDto[] }>(
-    '/api/admin/footer-badges',
+    supabaseFunctionsBase()
+      ? `${supabaseFunctionsBase()}/platform-public-footer-badges?scope=admin`
+      : '/api/admin/footer-badges',
     {
       method: 'POST',
       body: JSON.stringify(payload),
