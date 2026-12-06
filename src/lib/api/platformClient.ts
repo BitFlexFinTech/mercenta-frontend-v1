@@ -1038,7 +1038,11 @@ export interface DhlPickupDto {
 }
 
 export function fetchDhlCommission(): Promise<{ ok: boolean; commission: DhlCommissionDto }> {
-  return apiRequest('/api/dhl/commission');
+  /* §Stage 0.3i — served by Supabase when configured; the function REQUIRES a Super-Admin session. */
+  const functions = supabaseFunctionsBase();
+  return functions
+    ? apiRequest(`${functions}/platform-dhl-commission`)
+    : apiRequest('/api/dhl/commission');
 }
 
 export function updateDhlCommission(
