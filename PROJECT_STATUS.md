@@ -93,8 +93,10 @@ refresh the review zip, and record the next starting point.
    `src/data/talent/demoTalentAgencies.ts`, used ONLY in demo mode; live returns empty. Gated by
    `scripts/validate-demo-dataset.mjs`.
 6. **A change is not finished until the Cline rules that describe it are updated in the same commit**
-   (owner instruction, 2026-12-06). The rule text itself is still owed: a new §13 "RULE MAINTENANCE" in
-   the homepage repo's `.clinerules/operating-model.md`, plus recording items 1–5 there.
+   (owner instruction, 2026-12-06). **DONE (2026-12-06, homepage commit `c3dedfc`)**: the §13 "RULE
+   MAINTENANCE" section now lives in the homepage repo's `.clinerules/operating-model.md` (§13.1 the rule,
+   §13.2 which repo a rule belongs to, §13.3 decisions 1–5, §13.4 the credential locations), with a
+   rules-structure gate (`scripts/validate-rules-structure.mjs`) that runs in `scripts/validate-all.sh`.
 
 ## CREDENTIALS — WHERE THEY LIVE (locations and NAMES only; values are never written down)
 
@@ -144,5 +146,6 @@ homepage's `1. Mercenta/.env` (`NAMECHEAP_FTP_*`). **Never put a credential on a
 9. Stage 8 — deploy repair + audit to 0 mismatches on both hosts.
 10. Stage 9 — live email → SP-API → Xero → HMRC (DHL blocked; Palletline later).
 11. Stage 10 — records, handover, commit/push, review zip.
-12. Owed rule text — §13 "RULE MAINTENANCE" + recording decisions 1–5 in the homepage `.clinerules`.
+12. Owed rule text — **DONE (2026-12-06, homepage `c3dedfc`)**: §13 "RULE MAINTENANCE" + decisions 1–5
+    are recorded in the homepage `.clinerules/operating-model.md`.
 
