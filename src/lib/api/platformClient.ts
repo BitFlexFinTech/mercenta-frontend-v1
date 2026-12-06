@@ -772,7 +772,11 @@ export function updateAdminCampaign(
 /* ── SP-API DPP & AUP GOVERNANCE API ───────────────────────────────────────── */
 
 export function fetchSpapiGovernance(): Promise<SpapiGovernanceResponse> {
-  return apiRequest<SpapiGovernanceResponse>('/api/admin/spapi/governance');
+  /* §Stage 0.3l — served by Supabase when configured (the static host runs no server). */
+  const functions = supabaseFunctionsBase();
+  return functions
+    ? apiRequest<SpapiGovernanceResponse>(`${functions}/platform-spapi-governance`)
+    : apiRequest<SpapiGovernanceResponse>('/api/admin/spapi/governance');
 }
 
 export function rotateVaultKey(): Promise<{ ok: boolean; keyVersion: number; providersReencrypted: number; vault: SpapiGovernanceResponse['vault'] }> {
