@@ -52,6 +52,8 @@ const PORTED_PATHS = new Set([
   '/api/admin/footer-badges', '/api/admin/footer-badges/:id', '/api/admin/footer-badges/reorder',
   /* §Stage 0.3z (2026-12-06) — the campaign ADMIN path is now FULLY ported (create + edit). */
   '/api/admin/campaigns', '/api/admin/campaigns/:id',
+  /* §Stage 0.4a (2026-12-06) — the CRM-note ADMIN path is now FULLY ported (add + tick). */
+  '/api/admin/crm/:id/notes', '/api/admin/crm/notes/:id',
 ]);
 
 /**

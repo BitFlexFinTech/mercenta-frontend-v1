@@ -1270,17 +1270,25 @@ export function addAdminCrmNote(
   brandId: string,
   payload: { type: 'note' | 'call' | 'task'; body: string }
 ): Promise<{ ok: boolean; note: CrmNoteDto }> {
-  return apiRequest(`/api/admin/crm/${encodeURIComponent(brandId)}/notes`, {
-    method: 'POST',
-    body: JSON.stringify(payload),
-  });
+  const functions = supabaseFunctionsBase();
+  const body = JSON.stringify(payload);
+  return functions
+    ? apiRequest(`${functions}/platform-admin-crm-notes?brandId=${encodeURIComponent(brandId)}`, {
+        method: 'POST',
+        body,
+      })
+    : apiRequest(`/api/admin/crm/${encodeURIComponent(brandId)}/notes`, { method: 'POST', body });
 }
 
 export function toggleAdminCrmTask(noteId: string, completed: boolean): Promise<{ ok: boolean; note: CrmNoteDto }> {
-  return apiRequest(`/api/admin/crm/notes/${encodeURIComponent(noteId)}`, {
-    method: 'PATCH',
-    body: JSON.stringify({ completed }),
-  });
+  const functions = supabaseFunctionsBase();
+  const body = JSON.stringify({ completed });
+  return functions
+    ? apiRequest(`${functions}/platform-admin-crm-notes?id=${encodeURIComponent(noteId)}`, {
+        method: 'PATCH',
+        body,
+      })
+    : apiRequest(`/api/admin/crm/notes/${encodeURIComponent(noteId)}`, { method: 'PATCH', body });
 }
 
 export function fetchMarketingStudio(): Promise<{
