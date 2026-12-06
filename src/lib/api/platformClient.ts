@@ -815,7 +815,12 @@ export function runRdtBoundaryCheck(): Promise<{ ok: boolean; rdtPolicy: string;
 
 export function fetchPartnerSummary(brandId?: string): Promise<PartnerSummaryResponse> {
   const qs = brandId ? `?brandId=${encodeURIComponent(brandId)}` : '';
-  return apiRequest<PartnerSummaryResponse>(`/api/partner/summary${qs}`);
+  /* §Stage 0.3h — served by Supabase when configured (the static host runs no server). The
+     function verifies the session token (added by apiRequest) and returns ONLY that brand's rows. */
+  const functions = supabaseFunctionsBase();
+  return functions
+    ? apiRequest<PartnerSummaryResponse>(`${functions}/platform-partner-summary${qs}`)
+    : apiRequest<PartnerSummaryResponse>(`/api/partner/summary${qs}`);
 }
 
 export function createPartnerCase(input: {
