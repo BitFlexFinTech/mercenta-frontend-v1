@@ -1741,7 +1741,11 @@ function notifyFooterBadgesUpdated(): void {
 }
 
 export async function fetchPublicFooterBadges(): Promise<FooterBadgeDto[]> {
-  const res = await fetch('/api/public/footer-badges');
+  /* §Stage 0.3s — served by Supabase when configured (the static host runs no server, so the footer
+     badges failed to load there). A PUBLIC read: the badges are public marketing artwork. */
+  const functions = supabaseFunctionsBase();
+  const path = functions ? `${functions}/platform-public-footer-badges` : '/api/public/footer-badges';
+  const res = await fetch(path);
   if (!res.ok) throw new Error('Unable to load public footer badges.');
   const json = (await res.json()) as { ok: boolean; badges: FooterBadgeDto[] };
   return json.badges ?? DEFAULT_PUBLIC_FOOTER_BADGES;
