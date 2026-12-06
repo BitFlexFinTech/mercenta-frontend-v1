@@ -1569,10 +1569,17 @@ export function requestGrowthModuleActivation(
   brandId: string,
   payload: { module: string; note?: string }
 ): Promise<{ ok: boolean; note: CrmNoteDto }> {
-  return apiRequest(`/api/admin/brands/${encodeURIComponent(brandId)}/growth-request`, {
-    method: 'POST',
-    body: JSON.stringify(payload),
-  });
+  const functions = supabaseFunctionsBase();
+  const body = JSON.stringify(payload);
+  return functions
+    ? apiRequest(`${functions}/platform-admin-growth-request?brandId=${encodeURIComponent(brandId)}`, {
+        method: 'POST',
+        body,
+      })
+    : apiRequest(`/api/admin/brands/${encodeURIComponent(brandId)}/growth-request`, {
+        method: 'POST',
+        body,
+      });
 }
 
 export function fetchAmazonGrowth(brandId: string): Promise<AmazonGrowthResponse> {

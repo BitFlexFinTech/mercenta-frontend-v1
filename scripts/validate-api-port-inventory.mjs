@@ -66,6 +66,8 @@ const PORTED_PATHS = new Set([
   '/api/admin/tenants/:id/track',
   /* §Stage 0.4l (2026-12-06) — the brand commercial-settings admin path is now FULLY ported. */
   '/api/admin/brands/:id/commercial-settings',
+  /* §Stage 0.4m (2026-12-06) — the growth-request path is now FULLY ported. */
+  '/api/admin/brands/:id/growth-request',
 ]);
 
 /**
