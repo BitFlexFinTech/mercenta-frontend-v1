@@ -1121,10 +1121,13 @@ export function bookDhlPoShipment(payload: {
   packageSpec?: { cartons: number; weightPerCartonKg: number; lengthCm: number; widthCm: number; heightCm: number };
   originAddress?: Record<string, unknown>;
 }): Promise<{ ok: boolean; booking: DhlBookedShipmentDto }> {
-  return apiRequest('/api/dhl/book-po', {
-    method: 'POST',
-    body: JSON.stringify(payload),
-  });
+  /* §Stage 0.3p — the BOOKING WRITE, served by Supabase when configured. It persists the booking
+     (booking + pickup + audit + PO status + commission ledger) and refuses a cross-tenant PO. */
+  const functions = supabaseFunctionsBase();
+  const body = JSON.stringify(payload);
+  return functions
+    ? apiRequest(`${functions}/platform-dhl-book`, { method: 'POST', body })
+    : apiRequest('/api/dhl/book-po', { method: 'POST', body });
 }
 
 export function bookDhlStorageShipment(payload: {
@@ -1139,10 +1142,12 @@ export function bookDhlStorageShipment(payload: {
   packageSpec?: { cartons: number; weightPerCartonKg: number; lengthCm: number; widthCm: number; heightCm: number };
   originAddress?: Record<string, unknown>;
 }): Promise<{ ok: boolean; booking: DhlBookedShipmentDto }> {
-  return apiRequest('/api/dhl/book-storage', {
-    method: 'POST',
-    body: JSON.stringify(payload),
-  });
+  /* §Stage 0.3p — the SAME booking write function (it branches on destinationType / poNumber). */
+  const functions = supabaseFunctionsBase();
+  const body = JSON.stringify(payload);
+  return functions
+    ? apiRequest(`${functions}/platform-dhl-book`, { method: 'POST', body })
+    : apiRequest('/api/dhl/book-storage', { method: 'POST', body });
 }
 
 export function scheduleDhlPickup(payload: {
