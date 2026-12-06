@@ -267,6 +267,8 @@ token -> 200): `platform-admin-overview` (EVERY collection), `platform-marketing
 `platform-spapi-governance` (+ `platform-platform-config` at 0.4f). **All FIXED** (401 without a
 session / 403 for a non-admin / 200 for an admin; each now imports `_shared/sessionAuth.ts`). Public
 BY DESIGN and unchanged: `platform-appearance`, `platform-auth-session`, `platform-public-footer-badges`.
-**⚠ STILL OPEN — URGENT: `platform-dhl-shipments` also answers unauthenticated, and its server route
+**⚠ WAS OPEN — CLOSED at §Stage 0.4h — URGENT: `platform-dhl-shipments` also answers unauthenticated, and its server route
 is `requireAuth` WITH TENANT FILTERING (a brand sees only its own shipments) — so it needs the
 brand-scope filter, not just a check. A brand's shipment list is exposed today. FIX THIS FIRST.**
+
+· **§Stage 0.4h — THE LAST SECURITY HOLE IS CLOSED.** `platform-dhl-shipments` now REQUIRES a session and enforces the server's TENANT SCOPE: **verified live** — no token → 401 (it previously returned EVERY brand's shipments); a brand → ONLY its own rows; an admin → all rows. **All five endpoints found by the 0.4f/0.4g sweep are now fixed.**
