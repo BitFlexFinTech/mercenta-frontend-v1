@@ -1057,10 +1057,12 @@ export function fetchDhlCommission(): Promise<{ ok: boolean; commission: DhlComm
 export function updateDhlCommission(
   payload: Partial<Pick<DhlCommissionDto, 'enabled' | 'mode' | 'ratePct' | 'flatFeeGbp'>>
 ): Promise<{ ok: boolean; commission: DhlCommissionDto }> {
-  return apiRequest('/api/dhl/commission', {
-    method: 'POST',
-    body: JSON.stringify(payload),
-  });
+  /* §Stage 0.3r — served by Supabase when configured; the function REQUIRES a Super-Admin session. */
+  const functions = supabaseFunctionsBase();
+  const body = JSON.stringify(payload);
+  return functions
+    ? apiRequest(`${functions}/platform-dhl-commission`, { method: 'POST', body })
+    : apiRequest('/api/dhl/commission', { method: 'POST', body });
 }
 
 export function fetchCollectionAddresses(brandId?: string): Promise<{ ok: boolean; addresses: CollectionAddressDto[] }> {
@@ -1075,17 +1077,30 @@ export function fetchCollectionAddresses(brandId?: string): Promise<{ ok: boolea
 export function saveCollectionAddress(
   payload: Omit<CollectionAddressDto, 'id'>
 ): Promise<{ ok: boolean; address: CollectionAddressDto }> {
-  return apiRequest('/api/dhl/collection-addresses', {
-    method: 'POST',
-    body: JSON.stringify(payload),
-  });
+  /* §Stage 0.3r — served by Supabase when configured (the add WRITES the tenant's own row). */
+  const functions = supabaseFunctionsBase();
+  const body = JSON.stringify(payload);
+  return functions
+    ? apiRequest(`${functions}/platform-collection-addresses`, { method: 'POST', body })
+    : apiRequest('/api/dhl/collection-addresses', { method: 'POST', body });
 }
 
 export function deleteCollectionAddress(addressId: string, brandId?: string): Promise<{ ok: boolean }> {
-  const qs = brandId ? `?brandId=${encodeURIComponent(brandId)}` : '';
-  return apiRequest(`/api/dhl/collection-addresses/${encodeURIComponent(addressId)}${qs}`, {
-    method: 'DELETE',
-  });
+  /* §Stage 0.3r — served by Supabase when configured. The function takes the id as a QUERY
+     parameter (`?addressId=`), because a stateless function has no path parameter to read. */
+  const functions = supabaseFunctionsBase();
+  const brand = brandId ? `&brandId=${encodeURIComponent(brandId)}` : '';
+  return functions
+    ? apiRequest(
+        `${functions}/platform-collection-addresses?addressId=${encodeURIComponent(addressId)}${brand}`,
+        { method: 'DELETE' }
+      )
+    : apiRequest(
+        `/api/dhl/collection-addresses/${encodeURIComponent(addressId)}${
+          brandId ? `?brandId=${encodeURIComponent(brandId)}` : ''
+        }`,
+        { method: 'DELETE' }
+      );
 }
 
 export function calculateDhlRates(payload: {
