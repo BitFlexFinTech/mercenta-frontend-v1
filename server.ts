@@ -1222,8 +1222,14 @@ async function startServer() {
         ? resolvePinnedTenant(req, res)
         : typeof req.body?.brandId === 'string'
           ? req.body.brandId.trim()
-          : platformState.tenants[0].id;
-    if (!targetBrandId) return;
+          : '';
+    // DEFECT FIX (2026-12-06, `07-fix-defects-at-source`): this used to fall back to
+    // `platformState.tenants[0].id` — silently scheduling a collection against the FIRST brand
+    // for a caller who never named one. A non-brand caller must now NAME the brand.
+    if (!targetBrandId) {
+      if (session.tier !== 'brand') res.status(400).json({ error: 'BRAND_ID_REQUIRED' });
+      return;
+    }
 
     const tenant = platformState.tenants.find((t) => t.id === targetBrandId);
     if (!tenant) {

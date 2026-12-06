@@ -1161,10 +1161,13 @@ export function scheduleDhlPickup(payload: {
   totalWeightKg: number;
   specialInstructions?: string;
 }): Promise<{ ok: boolean; pickup: DhlPickupDto }> {
-  return apiRequest('/api/dhl/pickup', {
-    method: 'POST',
-    body: JSON.stringify(payload),
-  });
+  /* §Stage 0.3q — the pickup-scheduling WRITE, served by Supabase when configured. It persists the
+     pickup (and an audit row) and refuses a caller that does not name the brand. */
+  const functions = supabaseFunctionsBase();
+  const body = JSON.stringify(payload);
+  return functions
+    ? apiRequest(`${functions}/platform-dhl-pickup`, { method: 'POST', body })
+    : apiRequest('/api/dhl/pickup', { method: 'POST', body });
 }
 
 export function fetchDhlShipments(): Promise<{
