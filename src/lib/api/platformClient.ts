@@ -1825,7 +1825,9 @@ export async function deleteFooterBadge(
   badgeId: string
 ): Promise<{ ok: boolean; removedId: string; badges: FooterBadgeDto[] }> {
   const res = await apiRequest<{ ok: boolean; removedId: string; badges: FooterBadgeDto[] }>(
-    `/api/admin/footer-badges/${encodeURIComponent(badgeId)}`,
+    supabaseFunctionsBase()
+      ? `${supabaseFunctionsBase()}/platform-public-footer-badges?scope=admin&id=${encodeURIComponent(badgeId)}`
+      : `/api/admin/footer-badges/${encodeURIComponent(badgeId)}`,
     {
       method: 'DELETE',
     }
