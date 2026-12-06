@@ -763,10 +763,18 @@ export function updateAdminCampaign(
   id: string,
   patch: { status?: UnifiedCampaignDto['status']; monthlyBudgetGbp?: number }
 ): Promise<{ ok: boolean; campaign: UnifiedCampaignDto }> {
-  return apiRequest(`/api/admin/campaigns/${encodeURIComponent(id)}`, {
-    method: 'PATCH',
-    body: JSON.stringify(patch),
-  });
+  /* §Stage 0.3z — served by Supabase when configured (it writes + audits; the CAP §18 gates apply
+     on create, and the status/budget rules on edit). */
+  const functions = supabaseFunctionsBase();
+  return functions
+    ? apiRequest(`${functions}/platform-admin-campaigns?id=${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        body: JSON.stringify(patch),
+      })
+    : apiRequest(`/api/admin/campaigns/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        body: JSON.stringify(patch),
+      });
 }
 
 /* ── SP-API DPP & AUP GOVERNANCE API ───────────────────────────────────────── */
@@ -1251,10 +1259,11 @@ export function createAdminCampaign(payload: {
   ageGate18Plus?: boolean;
   rightsSignOffConfirmed?: boolean;
 }): Promise<{ ok: boolean; campaign: UnifiedCampaignDto }> {
-  return apiRequest('/api/admin/campaigns', {
-    method: 'POST',
-    body: JSON.stringify(payload),
-  });
+  const functions = supabaseFunctionsBase();
+  const body = JSON.stringify(payload);
+  return functions
+    ? apiRequest(`${functions}/platform-admin-campaigns`, { method: 'POST', body })
+    : apiRequest('/api/admin/campaigns', { method: 'POST', body });
 }
 
 export function addAdminCrmNote(

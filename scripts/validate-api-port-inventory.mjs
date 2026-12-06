@@ -50,6 +50,8 @@ const PORTED_PATHS = new Set([
   /* §Stage 0.3u–0.3x (2026-12-06) — the footer-badge ADMIN path is now FULLY ported: its list,
      add, edit, reorder and remove all run on Supabase (the same badges function). */
   '/api/admin/footer-badges', '/api/admin/footer-badges/:id', '/api/admin/footer-badges/reorder',
+  /* §Stage 0.3z (2026-12-06) — the campaign ADMIN path is now FULLY ported (create + edit). */
+  '/api/admin/campaigns', '/api/admin/campaigns/:id',
 ]);
 
 /**
