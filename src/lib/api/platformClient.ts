@@ -683,8 +683,32 @@ async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
 
 /* ── ADMIN API ─────────────────────────────────────────────────────────────── */
 
+/**
+ * §Stage 0.3b — `${VITE_SUPABASE_URL}/functions/v1`, or null when Supabase is not
+ * configured. The platform's admin data is Mercenta-ops data the browser's publishable
+ * key may NOT read directly (the `platform_admin_state` table has RLS with no blanket
+ * allow-all — VERIFIED: 0 rows for the browser key), so the overview is read
+ * SERVER-SIDE by the `platform-admin-overview` Edge Function (service key) and returned
+ * to the client. This is the "Supabase Functions host the server-side calls" §Stage 0 path.
+ */
+function supabaseFunctionsBase(): string | null {
+  const u =
+    typeof import.meta !== 'undefined' &&
+    (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_SUPABASE_URL
+      ? String((import.meta as unknown as { env: Record<string, string> }).env.VITE_SUPABASE_URL)
+      : '';
+  return u ? `${u.replace(/\/+$/, '')}/functions/v1` : null;
+}
+
 export function fetchAdminOverview(vertical: 'all' | OperatingVertical = 'all'): Promise<AdminOverviewResponse> {
-  return apiRequest<AdminOverviewResponse>(`/api/admin/overview?vertical=${encodeURIComponent(vertical)}`);
+  /* §Stage 0.3b — Supabase serves the overview when configured (the static host runs no
+     server, so `/api/*` returns the site's HTML and used to crash the screen); the local
+     server path is kept for a dev run with no Supabase credentials. */
+  const qs = `?vertical=${encodeURIComponent(vertical)}`;
+  const functions = supabaseFunctionsBase();
+  return functions
+    ? apiRequest<AdminOverviewResponse>(`${functions}/platform-admin-overview${qs}`)
+    : apiRequest<AdminOverviewResponse>(`/api/admin/overview${qs}`);
 }
 
 export function replyAdminCase(caseId: string, body: string, senderName?: string): Promise<{ ok: boolean; item: UnifiedCaseDto }> {

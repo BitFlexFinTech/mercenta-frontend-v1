@@ -54,6 +54,11 @@ if (client === null) {
   if (!client.includes('fetch(apiUrl(path)')) {
     fails.push('apiRequest must fetch apiUrl(path) (the ONE base), not a hand-built path');
   }
+  /* §Stage 0.3b — the admin overview must be served by Supabase when configured (the
+     static host has no `/api`); the literal function name is the contract. */
+  if (client.includes('fetchAdminOverview') && !client.includes('platform-admin-overview')) {
+    fails.push('fetchAdminOverview must route to the `platform-admin-overview` Supabase function when configured (§Stage 0.3b)');
+  }
   if (!body.includes('API_UNAVAILABLE')) {
     fails.push('apiRequest must FAIL CLOSED on a non-JSON reply (API_UNAVAILABLE) — the crash defect');
   }
