@@ -1752,7 +1752,12 @@ export async function fetchPublicFooterBadges(): Promise<FooterBadgeDto[]> {
 }
 
 export function fetchAdminFooterBadges(): Promise<{ ok: boolean; badges: FooterBadgeDto[] }> {
-  return apiRequest('/api/admin/footer-badges');
+  /* §Stage 0.3u — served by Supabase when configured. `?scope=admin` selects the Super-Admin list
+     (ALL badges, enabled and disabled); the same function serves the public scope with no token. */
+  const functions = supabaseFunctionsBase();
+  return functions
+    ? apiRequest(`${functions}/platform-public-footer-badges?scope=admin`)
+    : apiRequest('/api/admin/footer-badges');
 }
 
 export async function createFooterBadge(payload: {

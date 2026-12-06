@@ -56,6 +56,10 @@ const PORTED_PATHS = new Set([
  * folds into `/api/admin/overview`, and `/api/admin/marketing-studio/social` folds into
  * `/api/admin/marketing-studio` (the same function serves all three). Without folding, one
  * endpoint served by one function would be counted several times.
+ *
+ * IT IS PATH-LEVEL AND DELIBERATELY CONSERVATIVE: a path whose app calls still fall back to `/api`
+ * for SOME methods counts as UNPORTED (e.g. the footer-badge path now READS on Supabase but its
+ * add/edit/reorder/remove still do not). The remaining figure is therefore never under-stated.
  */
 const PORTED_PREFIXES = [
   '/api/admin/overview',
