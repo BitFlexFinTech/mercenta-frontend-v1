@@ -1799,7 +1799,9 @@ export async function updateFooterBadge(
   }>
 ): Promise<{ ok: boolean; badge: FooterBadgeDto; badges: FooterBadgeDto[] }> {
   const res = await apiRequest<{ ok: boolean; badge: FooterBadgeDto; badges: FooterBadgeDto[] }>(
-    `/api/admin/footer-badges/${encodeURIComponent(badgeId)}`,
+    supabaseFunctionsBase()
+      ? `${supabaseFunctionsBase()}/platform-public-footer-badges?scope=admin&id=${encodeURIComponent(badgeId)}`
+      : `/api/admin/footer-badges/${encodeURIComponent(badgeId)}`,
     {
       method: 'PATCH',
       body: JSON.stringify(patch),
@@ -1813,7 +1815,9 @@ export async function reorderFooterBadges(
   orderedIds: string[]
 ): Promise<{ ok: boolean; badges: FooterBadgeDto[] }> {
   const res = await apiRequest<{ ok: boolean; badges: FooterBadgeDto[] }>(
-    '/api/admin/footer-badges/reorder',
+    supabaseFunctionsBase()
+      ? `${supabaseFunctionsBase()}/platform-public-footer-badges?scope=admin&action=reorder`
+      : '/api/admin/footer-badges/reorder',
     {
       method: 'POST',
       body: JSON.stringify({ orderedIds }),

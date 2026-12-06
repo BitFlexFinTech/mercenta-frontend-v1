@@ -47,6 +47,9 @@ const PORTED_PATHS = new Set([
   '/api/dhl/collection-addresses', '/api/dhl/commission', '/api/dhl/documents/:id/:id',
   '/api/dhl/pickup', '/api/dhl/shipments', '/api/dhl/track/:id', '/api/partner/summary',
   '/api/public/footer-badges',
+  /* §Stage 0.3u–0.3x (2026-12-06) — the footer-badge ADMIN path is now FULLY ported: its list,
+     add, edit, reorder and remove all run on Supabase (the same badges function). */
+  '/api/admin/footer-badges', '/api/admin/footer-badges/:id', '/api/admin/footer-badges/reorder',
 ]);
 
 /**
