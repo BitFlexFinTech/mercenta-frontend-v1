@@ -863,7 +863,11 @@ export interface PlatformConfigResponse {
 }
 
 export function fetchPlatformConfig(): Promise<PlatformConfigResponse> {
-  return apiRequest<PlatformConfigResponse>('/api/admin/platform-config');
+  /* §Stage 0.3f — served by Supabase when configured (the static host runs no server). */
+  const functions = supabaseFunctionsBase();
+  return functions
+    ? apiRequest<PlatformConfigResponse>(`${functions}/platform-platform-config`)
+    : apiRequest<PlatformConfigResponse>('/api/admin/platform-config');
 }
 
 export function updatePlatformConfig(payload: {
