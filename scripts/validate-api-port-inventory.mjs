@@ -56,6 +56,8 @@ const PORTED_PATHS = new Set([
   '/api/admin/crm/:id/notes', '/api/admin/crm/notes/:id',
   /* §Stage 0.4b (2026-12-06) — the CASE admin path is now FULLY ported (reply + status). */
   '/api/admin/cases/:id/reply', '/api/admin/cases/:id/status',
+  /* §Stage 0.4c (2026-12-06) — the message + onboarding-stage admin paths are now FULLY ported. */
+  '/api/admin/messages', '/api/admin/onboarding/:id/stage',
 ]);
 
 /**

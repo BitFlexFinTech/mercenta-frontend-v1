@@ -743,20 +743,27 @@ export function updateAdminCaseStatus(caseId: string, status: UnifiedCaseDto['st
 }
 
 export function sendAdminMessage(brandId: string, body: string): Promise<{ ok: boolean; message: UnifiedChatMessageDto }> {
-  return apiRequest('/api/admin/messages', {
-    method: 'POST',
-    body: JSON.stringify({ brandId, body }),
-  });
+  /* §Stage 0.4c — served by Supabase when configured (writes the message + its audit row). */
+  const functions = supabaseFunctionsBase();
+  const payload = JSON.stringify({ brandId, body });
+  return functions
+    ? apiRequest(`${functions}/platform-admin-messaging`, { method: 'POST', body: payload })
+    : apiRequest('/api/admin/messages', { method: 'POST', body: payload });
 }
 
 export function advanceOnboardingStage(
   id: string,
   stage: UnifiedOnboardingDto['stage']
 ): Promise<{ ok: boolean; item: UnifiedOnboardingDto }> {
-  return apiRequest(`/api/admin/onboarding/${encodeURIComponent(id)}/stage`, {
-    method: 'PATCH',
-    body: JSON.stringify({ stage }),
-  });
+  /* §Stage 0.4c — served by Supabase when configured (five allowed stages + its audit row). */
+  const functions = supabaseFunctionsBase();
+  const payload = JSON.stringify({ stage });
+  return functions
+    ? apiRequest(`${functions}/platform-admin-messaging?op=onboarding&id=${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        body: payload,
+      })
+    : apiRequest(`/api/admin/onboarding/${encodeURIComponent(id)}/stage`, { method: 'PATCH', body: payload });
 }
 
 export function updateAdminPoStatus(
