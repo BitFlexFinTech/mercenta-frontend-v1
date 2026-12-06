@@ -810,10 +810,17 @@ export function fetchSpapiGovernance(): Promise<SpapiGovernanceResponse> {
 }
 
 export function rotateVaultKey(): Promise<{ ok: boolean; keyVersion: number; providersReencrypted: number; vault: SpapiGovernanceResponse['vault'] }> {
-  return apiRequest('/api/admin/spapi/rotate-key', {
-    method: 'POST',
-    body: JSON.stringify({}),
-  });
+  /* §Stage 0.4r — served by Supabase when configured. */
+  const functions = supabaseFunctionsBase();
+  return functions
+    ? apiRequest(`${functions}/platform-spapi-ops?action=rotate-key`, {
+        method: 'POST',
+        body: JSON.stringify({}),
+      })
+    : apiRequest('/api/admin/spapi/rotate-key', {
+        method: 'POST',
+        body: JSON.stringify({}),
+      });
 }
 
 export function runPiiPurge(simulateExpiredSample = false): Promise<{
@@ -823,24 +830,45 @@ export function runPiiPurge(simulateExpiredSample = false): Promise<{
   purgedAt: string;
   directFulfillmentPiiBuffer: SpapiGovernanceResponse['directFulfillmentPiiBuffer'];
 }> {
-  return apiRequest('/api/admin/spapi/purge-pii', {
-    method: 'POST',
-    body: JSON.stringify({ simulateExpiredSample }),
-  });
+  /* §Stage 0.4r — served by Supabase when configured. */
+  const functions = supabaseFunctionsBase();
+  return functions
+    ? apiRequest(`${functions}/platform-spapi-ops?action=purge-pii`, {
+        method: 'POST',
+        body: JSON.stringify({ simulateExpiredSample }),
+      })
+    : apiRequest('/api/admin/spapi/purge-pii', {
+        method: 'POST',
+        body: JSON.stringify({ simulateExpiredSample }),
+      });
 }
 
 export function revokeStaffAccess(staffId: string): Promise<{ ok: boolean }> {
-  return apiRequest(`/api/admin/spapi/staff/${encodeURIComponent(staffId)}/revoke`, {
-    method: 'POST',
-    body: JSON.stringify({}),
-  });
+  /* §Stage 0.4r — served by Supabase when configured. */
+  const functions = supabaseFunctionsBase();
+  return functions
+    ? apiRequest(
+        `${functions}/platform-spapi-ops?action=staff-revoke&staffId=${encodeURIComponent(staffId)}`,
+        { method: 'POST', body: JSON.stringify({}) }
+      )
+    : apiRequest(`/api/admin/spapi/staff/${encodeURIComponent(staffId)}/revoke`, {
+        method: 'POST',
+        body: JSON.stringify({}),
+      });
 }
 
 export function runIncidentDrill(title?: string): Promise<{ ok: boolean }> {
-  return apiRequest('/api/admin/spapi/incidents/drill', {
-    method: 'POST',
-    body: JSON.stringify({ title }),
-  });
+  /* §Stage 0.4r — served by Supabase when configured. */
+  const functions = supabaseFunctionsBase();
+  return functions
+    ? apiRequest(`${functions}/platform-spapi-ops?action=incident-drill`, {
+        method: 'POST',
+        body: JSON.stringify({ title }),
+      })
+    : apiRequest('/api/admin/spapi/incidents/drill', {
+        method: 'POST',
+        body: JSON.stringify({ title }),
+      });
 }
 
 export function runRdtBoundaryCheck(): Promise<{ ok: boolean; rdtPolicy: string; simulated: boolean }> {
@@ -962,10 +990,17 @@ export function updatePlatformConfig(payload: {
 }
 
 export function testApiConnection(apiType: 'spapi' | 'ads'): Promise<{ success: boolean; mode: string; message: string; timestamp: string }> {
-  return apiRequest('/api/admin/spapi/test-connection', {
-    method: 'POST',
-    body: JSON.stringify({ apiType }),
-  });
+  /* §Stage 0.4r — served by Supabase when configured. */
+  const functions = supabaseFunctionsBase();
+  return functions
+    ? apiRequest(`${functions}/platform-spapi-ops?action=test-connection`, {
+        method: 'POST',
+        body: JSON.stringify({ apiType }),
+      })
+    : apiRequest('/api/admin/spapi/test-connection', {
+        method: 'POST',
+        body: JSON.stringify({ apiType }),
+      });
 }
 /** SP-API A+ content connection diagnostic (Super Admin). Returns "awaiting_credentials"
  * until SP-API live credentials are configured, else the real HTTP status of a

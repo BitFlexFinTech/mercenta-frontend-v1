@@ -77,6 +77,15 @@ const PORTED_PATHS = new Set([
   '/api/partner/cases/:id/reply',
   '/api/partner/messages',
   '/api/partner/campaigns/:id/approve',
+  /* §Stage 0.4r (2026-12-06) — the SP-API governance ACTIONS are now FULLY ported (connection
+     test, vault key rotation, 30-day PII purge, staff revoke, incident drill). `aplus-status` is
+     DELIBERATELY NOT here: its live branch calls Amazon LWA, so it belongs with the credential
+     activation (like the AI-keys test path, §0.4n). */
+  '/api/admin/spapi/test-connection',
+  '/api/admin/spapi/rotate-key',
+  '/api/admin/spapi/purge-pii',
+  '/api/admin/spapi/staff/:id/revoke',
+  '/api/admin/spapi/incidents/drill',
 ]);
 
 /**
