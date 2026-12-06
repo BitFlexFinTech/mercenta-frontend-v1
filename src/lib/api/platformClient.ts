@@ -1168,7 +1168,12 @@ export function fetchDhlShipments(): Promise<{
 }
 
 export function trackDhlWaybill(waybill: string): Promise<{ ok: boolean; shipment: DhlBookedShipmentDto }> {
-  return apiRequest(`/api/dhl/track/${encodeURIComponent(waybill)}`);
+  /* §Stage 0.3k — served by Supabase when configured; the function verifies the session and
+     returns ONLY the caller's own shipment (sanitised). */
+  const functions = supabaseFunctionsBase();
+  return functions
+    ? apiRequest(`${functions}/platform-dhl-track?waybill=${encodeURIComponent(waybill)}`)
+    : apiRequest(`/api/dhl/track/${encodeURIComponent(waybill)}`);
 }
 
 export function fetchDhlDocumentHtml(
