@@ -1849,9 +1849,16 @@ export interface SuperAdminAiKeysResponse {
 }
 
 export async function fetchAppearanceConfig(): Promise<{ ok: boolean; logoShape: LogoShapeMode }> {
-  const res = await fetch('/api/appearance');
-  if (!res.ok) return { ok: true, logoShape: 'rounded' };
-  return (await res.json()) as { ok: boolean; logoShape: LogoShapeMode };
+  /* §Stage 0.3n — served by Supabase when configured (the static host runs no server). It is a
+     PUBLIC read with a safe default, so a failure still yields `rounded`. */
+  const functions = supabaseFunctionsBase();
+  try {
+    const res = await fetch(functions ? `${functions}/platform-appearance` : '/api/appearance');
+    if (!res.ok) return { ok: true, logoShape: 'rounded' };
+    return (await res.json()) as { ok: boolean; logoShape: LogoShapeMode };
+  } catch {
+    return { ok: true, logoShape: 'rounded' };
+  }
 }
 
 export function updateAdminAppearanceConfig(logoShape: LogoShapeMode): Promise<{ ok: boolean; logoShape: LogoShapeMode }> {
