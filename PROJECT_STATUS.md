@@ -261,3 +261,12 @@ homepage's `1. Mercenta/.env` (`NAMECHEAP_FTP_*`). **Never put a credential on a
 12. Owed rule text — **DONE (2026-12-06, homepage `c3dedfc`)**: §13 "RULE MAINTENANCE" + decisions 1–5
     are recorded in the homepage `.clinerules/operating-model.md`.
 
+
+· **⚠⚠ 0.4g SECURITY SWEEP:** four endpoints were serving ADMIN data to ANYONE (verified live, no
+token -> 200): `platform-admin-overview` (EVERY collection), `platform-marketing-studio`,
+`platform-spapi-governance` (+ `platform-platform-config` at 0.4f). **All FIXED** (401 without a
+session / 403 for a non-admin / 200 for an admin; each now imports `_shared/sessionAuth.ts`). Public
+BY DESIGN and unchanged: `platform-appearance`, `platform-auth-session`, `platform-public-footer-badges`.
+**⚠ STILL OPEN — URGENT: `platform-dhl-shipments` also answers unauthenticated, and its server route
+is `requireAuth` WITH TENANT FILTERING (a brand sees only its own shipments) — so it needs the
+brand-scope filter, not just a check. A brand's shipment list is exposed today. FIX THIS FIRST.**
