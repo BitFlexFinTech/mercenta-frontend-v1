@@ -1216,7 +1216,11 @@ export function fetchMarketingStudio(): Promise<{
   socialPosts: SocialPostDto[];
   emailCampaigns: EmailCampaignDto[];
 }> {
-  return apiRequest('/api/admin/marketing-studio');
+  /* §Stage 0.3e — served by Supabase when configured (the static host runs no server). */
+  const functions = supabaseFunctionsBase();
+  return functions
+    ? apiRequest(`${functions}/platform-marketing-studio`)
+    : apiRequest('/api/admin/marketing-studio');
 }
 
 export function createMarketingSocialPost(payload: {
