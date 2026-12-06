@@ -1134,7 +1134,13 @@ export function fetchDhlShipments(): Promise<{
   shipments: DhlBookedShipmentDto[];
   pickups: DhlPickupDto[];
 }> {
-  return apiRequest('/api/dhl/shipments');
+  /* §Stage 0.3c — served by Supabase when configured (the static host runs no server, so
+     `/api/dhl/shipments` returned the site's HTML); the local server path is kept for a
+     no-Supabase dev run. */
+  const functions = supabaseFunctionsBase();
+  return functions
+    ? apiRequest(`${functions}/platform-dhl-shipments`)
+    : apiRequest('/api/dhl/shipments');
 }
 
 export function trackDhlWaybill(waybill: string): Promise<{ ok: boolean; shipment: DhlBookedShipmentDto }> {
