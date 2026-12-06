@@ -719,17 +719,27 @@ export function fetchAdminOverview(vertical: 'all' | OperatingVertical = 'all'):
 }
 
 export function replyAdminCase(caseId: string, body: string, senderName?: string): Promise<{ ok: boolean; item: UnifiedCaseDto }> {
-  return apiRequest(`/api/admin/cases/${encodeURIComponent(caseId)}/reply`, {
-    method: 'POST',
-    body: JSON.stringify({ body, senderName }),
-  });
+  /* §Stage 0.4b — served by Supabase when configured (writes the reply + its audit row). */
+  const functions = supabaseFunctionsBase();
+  const payload = JSON.stringify({ body, senderName });
+  return functions
+    ? apiRequest(`${functions}/platform-admin-cases?caseId=${encodeURIComponent(caseId)}`, {
+        method: 'POST',
+        body: payload,
+      })
+    : apiRequest(`/api/admin/cases/${encodeURIComponent(caseId)}/reply`, { method: 'POST', body: payload });
 }
 
 export function updateAdminCaseStatus(caseId: string, status: UnifiedCaseDto['status']): Promise<{ ok: boolean; item: UnifiedCaseDto }> {
-  return apiRequest(`/api/admin/cases/${encodeURIComponent(caseId)}/status`, {
-    method: 'PATCH',
-    body: JSON.stringify({ status }),
-  });
+  /* §Stage 0.4b — served by Supabase when configured (four allowed statuses + its audit row). */
+  const functions = supabaseFunctionsBase();
+  const payload = JSON.stringify({ status });
+  return functions
+    ? apiRequest(`${functions}/platform-admin-cases?caseId=${encodeURIComponent(caseId)}`, {
+        method: 'PATCH',
+        body: payload,
+      })
+    : apiRequest(`/api/admin/cases/${encodeURIComponent(caseId)}/status`, { method: 'PATCH', body: payload });
 }
 
 export function sendAdminMessage(brandId: string, body: string): Promise<{ ok: boolean; message: UnifiedChatMessageDto }> {

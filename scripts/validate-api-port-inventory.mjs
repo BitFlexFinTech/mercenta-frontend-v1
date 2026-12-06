@@ -54,6 +54,8 @@ const PORTED_PATHS = new Set([
   '/api/admin/campaigns', '/api/admin/campaigns/:id',
   /* §Stage 0.4a (2026-12-06) — the CRM-note ADMIN path is now FULLY ported (add + tick). */
   '/api/admin/crm/:id/notes', '/api/admin/crm/notes/:id',
+  /* §Stage 0.4b (2026-12-06) — the CASE admin path is now FULLY ported (reply + status). */
+  '/api/admin/cases/:id/reply', '/api/admin/cases/:id/status',
 ]);
 
 /**
