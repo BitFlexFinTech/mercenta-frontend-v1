@@ -1364,10 +1364,11 @@ export function createMarketingEmailCampaign(payload: {
   ctaLabel: string;
   status: 'sent' | 'scheduled' | 'draft';
 }): Promise<{ ok: boolean; emailCampaign: EmailCampaignDto }> {
-  return apiRequest('/api/admin/marketing-studio/email', {
-    method: 'POST',
-    body: JSON.stringify(payload),
-  });
+  const functions = supabaseFunctionsBase();
+  const body = JSON.stringify(payload);
+  return functions
+    ? apiRequest(`${functions}/platform-marketing-writes?op=email`, { method: 'POST', body })
+    : apiRequest('/api/admin/marketing-studio/email', { method: 'POST', body });
 }
 
 /* ── MULTI-AGENCY TALENT COMMERCE & AMAZON UK GROWTH SDK ─────────────────── */
