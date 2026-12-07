@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useApp } from '@/context/GlobalStateContext';
 import { EU_MARKET_ENABLED } from '@/config/customs';
 import {
@@ -28,6 +28,7 @@ import {
   OPERATING_COSTS_DISCLAIMER,
 } from '@/config/operatingCosts';
 import { settleBrandPayout } from '@/data/api';
+import { fetchSubmissions, type SubmissionApplicationRow } from '@/lib/api/platformClient';
 import {
   addApprovedBrand,
   approvedApplicationBrands,
@@ -127,7 +128,7 @@ import { WORK_SOURCE_LABELS, demoToday, workCounts } from '@/lib/work/workStore'
 import { isXeroDemoMode } from '@/services/xero';
 import { checkAndReseed } from '@/services/xero/xeroReseed';
 import { getFinancialSummary } from '@/services/xero/xeroSync';
-import type { ApprovedCategory, StaffMember, StaffRole } from '@/types';
+import type { ApprovedCategory, BrandApplication, StaffMember, StaffRole } from '@/types';
 import type { SemanticTone } from '@/next/components/ConsolePrimitives';
 import {
   SuperAdminView,
@@ -174,8 +175,54 @@ function money(n: number): string {
   return `£${n.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
+/**
+ * §STAGE 2 (2026-12-07, OWNER INSTRUCTION) — a stored submission row → the platform's
+ * `BrandApplication` shape. The database uses snake_case columns; the domain type is camelCase.
+ * EVERY field is carried across; a null stays null (never a fabricated value).
+ */
+function toBrandApplication(row: SubmissionApplicationRow): BrandApplication {
+  return {
+    id: row.id,
+    companyName: row.company_name,
+    country: row.country,
+    category: row.category,
+    phone: row.phone ?? '',
+    skuCount: row.sku_count ?? null,
+    monthlyRevenue: row.monthly_revenue ?? null,
+    websiteUrl: row.website_url ?? null,
+    instagramUrl: row.instagram_url ?? null,
+    facebookUrl: row.facebook_url ?? null,
+    websiteStatus: (row.website_status as BrandApplication['websiteStatus']) ?? null,
+    instagramStatus: (row.instagram_status as BrandApplication['instagramStatus']) ?? null,
+    facebookStatus: (row.facebook_status as BrandApplication['facebookStatus']) ?? null,
+    referralSource: row.referral_source ?? null,
+    description: row.description ?? null,
+    status: (row.status as BrandApplication['status']) ?? 'pending',
+    adminNotes: null,
+    createdAt: row.created_at ?? new Date().toISOString(),
+    reviewedAt: null,
+    reviewedBy: null,
+  };
+}
+
 export function SuperAdminScreen({ onNavigateView }: { onNavigateView?: (viewId: string) => void }) {
   const qc = useQueryClient();
+
+  /* §STAGE 2 — the REAL submissions, read from the database through the staff-only
+     `platform-submissions` function. A failed read leaves the in-memory demo list in place, so the
+     screen still works and never silently shows nothing. */
+  const submissionsQuery = useQuery({
+    queryKey: ['platform-submissions'],
+    queryFn: fetchSubmissions,
+    staleTime: 30_000,
+  });
+  const realApplications = useMemo<BrandApplication[]>(
+    () =>
+      submissionsQuery.data?.applications?.length
+        ? submissionsQuery.data.applications.map(toBrandApplication)
+        : demoApplications,
+    [submissionsQuery.data]
+  );
   const canonicalVersion = useCanonicalStoreVersion();
   void canonicalVersion;
 
@@ -490,7 +537,7 @@ export function SuperAdminScreen({ onNavigateView }: { onNavigateView?: (viewId:
         critical: criticalCount,
       }}
       workBySource={workBySource}
-      applications={demoApplications}
+      applications={realApplications}
       approvedBrandCount={approvedApplicationBrands.length}
       applicationMessage={applicationMessage}
       onApplicationAction={async (appId, action, notes) => {

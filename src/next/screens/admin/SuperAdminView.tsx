@@ -29,6 +29,7 @@ import type {
 
 import { FooterBadgesManager } from '@/components/admin/FooterBadgesManager';
 import { SuperAdminAiGovernancePanel } from '@/components/admin/SuperAdminAiGovernancePanel';
+import { SubmissionsPanel } from '@/components/admin/SubmissionsPanel';
 import { UnifiedBrandLogo } from '@/components/shared/UnifiedBrandLogo';
 import { CountryFlag } from '@/components/shared/CountryFlag';
 
@@ -1040,6 +1041,11 @@ export function SuperAdminView(props: SuperAdminViewProps) {
       {activeTab === 'applications' && (
         <div className="space-y-6">
           {applicationMessage && <NoticeBanner tone="success" message={applicationMessage} />}
+
+          {/* §STAGE 2 (2026-12-07) — the SECOND public submission: the Explore-UK-Market-Fit
+              pre-audit assessments, read live from the database. The FIRST (the partner
+              applications) is the card below, now fed the same real rows. */}
+          <SubmissionsPanel />
 
           <SectionCard
             title={`Brand Applications (${applications.length})`}

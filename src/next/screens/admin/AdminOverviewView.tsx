@@ -1,4 +1,5 @@
 import { ArrowRight } from 'lucide-react';
+import { SubmissionsPanel } from '@/components/admin/SubmissionsPanel';
 import {
   ConsoleBarChart,
   ConsoleProgressTrack,
@@ -365,6 +366,10 @@ export function AdminOverviewView({
             )}
           </SectionCard>
         </div>
+
+          {/* §STAGE 2 (2026-12-07) — the public submissions, visible in the ADMIN dashboard too
+              (the Super Admin console shows the same panel in its Applications tab). */}
+          <SubmissionsPanel compact />
 
         <aside className="space-y-6">
           <SectionCard

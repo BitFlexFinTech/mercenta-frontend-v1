@@ -2098,6 +2098,78 @@ export async function deleteFooterBadge(
   return res;
 }
 
+/* ── §STAGE 2 — THE PUBLIC SUBMISSIONS (staff-only) ──────────────────────────
+ *
+ * The public shop-front collects two kinds of submission: a brand's "Request Partner Access"
+ * application (the `applications` table) and an "Explore UK Market Fit" pre-audit assessment (the
+ * `preaudit_assessments` table). This reads BOTH from Supabase via the `platform-submissions`
+ * function, which is staff-only. With no Supabase configured (a local dev run) it returns EMPTY
+ * lists honestly — never a fabricated row.
+ */
+export interface SubmissionApplicationRow {
+  id: string;
+  company_name: string;
+  country: string;
+  category: string;
+  phone: string | null;
+  sku_count: number | null;
+  monthly_revenue: string | null;
+  website_url: string | null;
+  instagram_url: string | null;
+  facebook_url: string | null;
+  website_status: string | null;
+  instagram_status: string | null;
+  facebook_status: string | null;
+  referral_source: string | null;
+  description: string | null;
+  status: string;
+  created_at: string | null;
+}
+
+export interface SubmissionPreAuditRow {
+  id: string;
+  tenant_id: string;
+  brand_id: string | null;
+  status: string | null;
+  qualification: string | null;
+  simulated: boolean;
+  created_at: string | null;
+}
+
+export interface SubmissionsResponse {
+  ok: boolean;
+  applications: SubmissionApplicationRow[];
+  preauditAssessments: SubmissionPreAuditRow[];
+  counts: { applications: number; preauditAssessments: number };
+}
+
+const EMPTY_SUBMISSIONS: SubmissionsResponse = {
+  ok: true,
+  applications: [],
+  preauditAssessments: [],
+  counts: { applications: 0, preauditAssessments: 0 },
+};
+
+export async function fetchSubmissions(): Promise<SubmissionsResponse> {
+  const functions = supabaseFunctionsBase();
+  /* No Supabase (a local dev run): return EMPTY, honestly — never a fabricated submission. */
+  if (!functions) return EMPTY_SUBMISSIONS;
+  try {
+    const res = await apiRequest<SubmissionsResponse>(`${functions}/platform-submissions`);
+    return {
+      ok: Boolean(res?.ok),
+      applications: Array.isArray(res?.applications) ? res.applications : [],
+      preauditAssessments: Array.isArray(res?.preauditAssessments) ? res.preauditAssessments : [],
+      counts: {
+        applications: Array.isArray(res?.applications) ? res.applications.length : 0,
+        preauditAssessments: Array.isArray(res?.preauditAssessments) ? res.preauditAssessments.length : 0,
+      },
+    };
+  } catch {
+    return { ...EMPTY_SUBMISSIONS, ok: false };
+  }
+}
+
 /* ── GLOBAL APPEARANCE & SUPER ADMIN OPENROUTER AI KEYS ─────────────────── */
 
 export type LogoShapeMode = 'rounded' | 'circle';
