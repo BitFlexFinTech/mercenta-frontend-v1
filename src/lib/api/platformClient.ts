@@ -598,11 +598,21 @@ export async function establishServerSession(
   return result.ok ? result.token ?? null : null;
 }
 
+/** §Stage 0.4w — the base for proxying a Printful CDN image so it is canvas-safe (a same-origin,
+ *  CORS-enabled copy), or null when Supabase is not configured — the caller then keeps the legacy
+ *  `/api/cdn-img…` path, which the compositor already falls back from. */
+export function cdnImageProxyBase(): string | null {
+  const functions = supabaseFunctionsBase();
+  return functions ? `${functions}/platform-cdn-img?path=` : null;
+}
+
 export async function logoutServerSession(): Promise<void> {
   const token = activeBearerToken;
   clearServerBearerToken();
+  /* §Stage 0.4w — served by Supabase when configured (the same function that mints sessions). */
+  const functions = supabaseFunctionsBase();
   try {
-    await fetch('/api/auth/logout', {
+    await fetch(functions ? `${functions}/platform-auth-session?action=logout` : '/api/auth/logout', {
       method: 'POST',
       headers: token ? { Authorization: `Bearer ${token}` } : undefined,
     });

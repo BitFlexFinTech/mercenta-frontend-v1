@@ -1,3 +1,5 @@
+import { cdnImageProxyBase } from'@/lib/api/platformClient';
+
 export type MockupBlendMode = 'normal' | 'multiply' | 'screen';
 
 export interface MockupTextOverlay {
@@ -63,7 +65,11 @@ export function toCanvasSafeUrl(src: string): string {
   if (!src) return src;
   const cdnPrefix = 'https://files.cdn.printful.com';
   if (src.startsWith(cdnPrefix)) {
-    return `/api/cdn-img${src.slice(cdnPrefix.length)}`;
+    /* §Stage 0.4w — served by the Supabase CDN proxy when configured, else the legacy path (which
+       the compositor already falls back from to a CORS load). */
+    const rest = src.slice(cdnPrefix.length);
+    const base = cdnImageProxyBase();
+    return base ? `${base}${encodeURIComponent(rest)}` : `/api/cdn-img${rest}`;
   }
   return src;
 }

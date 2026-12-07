@@ -110,6 +110,12 @@ const PORTED_PATHS = new Set([
   /* §Stage 0.4v (2026-12-06) — the admin APPEARANCE write is now ported (the same
      `platform-appearance` function serves the public read and the admin update). */
   '/api/admin/appearance',
+  /* §Stage 0.4w (2026-12-06) — the sign-out endpoint and the Printful CDN image proxy are now ported
+     (the proxy is credential-free: it forwards to the PUBLIC CDN). `catalog-feed` is NOT here — it is
+     provider-backed (a Printful catalog API) with NO provider configured anywhere, so it belongs with
+     the credential activation; the client already falls back to a static snapshot. */
+  '/api/auth/logout',
+  '/api/cdn-img:id',
 ]);
 
 /**
