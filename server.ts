@@ -2429,7 +2429,8 @@ async function startServer() {
 
   app.patch('/api/talent/stores/:brandId', requireAuth, (req: AuthedRequest, res: Response) => {
     const session = req.mercentaSession!;
-    const store = platformState.getOrBuildStoreForBrand(req.params.brandId);
+    /* §Stage 0.4u — build WITHOUT caching first, so a REFUSED edit creates nothing. */
+    const store = platformState.getOrBuildStoreForBrand(req.params.brandId, false);
     if (session.tier === 'agency_admin' && store.agencyId !== session.agencyId) {
       res.status(403).json({ error: 'CROSS_AGENCY_STORE_BLOCKED' });
       return;
@@ -2437,6 +2438,10 @@ async function startServer() {
     if (session.tier === 'brand' && store.brandId !== session.tenantId) {
       res.status(403).json({ error: 'CROSS_TENANT_STORE_BLOCKED' });
       return;
+    }
+    /* The edit is ALLOWED — now (and only now) cache the store. */
+    if (!platformState.amazonStores.some((s) => s.brandId === store.brandId)) {
+      platformState.amazonStores.push(store);
     }
 
     if (typeof req.body?.heroTitle === 'string' && req.body.heroTitle.trim()) store.heroTitle = req.body.heroTitle.trim();

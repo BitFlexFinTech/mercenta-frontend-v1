@@ -1882,7 +1882,10 @@ class PlatformStateStore {
     return newAgency;
   }
 
-  getOrBuildStoreForBrand(brandId: string): AmazonUkStoreConfig {
+  /* §Stage 0.4u — `persist=false` builds the record WITHOUT caching it, so a caller that is about to
+     REFUSE the request (a 403) does not leave a lazily-built store behind. A refused request must not
+     create state. The default keeps every other caller's behaviour identical. */
+  getOrBuildStoreForBrand(brandId: string, persist = true): AmazonUkStoreConfig {
     const existing = this.amazonStores.find((s) => s.brandId === brandId);
     if (existing) return existing;
 
@@ -1913,7 +1916,7 @@ class PlatformStateStore {
       agencyAccentHex: ag?.accentHex ?? '#FF6A00',
       talent: tal,
     });
-    this.amazonStores.push(fallbackStore);
+    if (persist) this.amazonStores.push(fallbackStore);
     return fallbackStore;
   }
 

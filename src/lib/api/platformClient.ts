@@ -1679,17 +1679,56 @@ export function resubmitTalentConcept(
 }
 
 export function fetchAmazonStores(): Promise<{ ok: boolean; stores: AmazonUkStoreDto[] }> {
-  return apiRequest('/api/talent/stores');
+  /* §Stage 0.4u — served by Supabase when configured. A store's product/hero images ARE
+     `/api/talent/mockup.svg?...` URLs; on the static host that path returns the site's HTML, so every
+     such URL is rewritten to the Supabase mockup function BEFORE the data reaches a component. */
+  const functions = supabaseFunctionsBase();
+  const request = functions
+    ? apiRequest<{ ok: boolean; stores: AmazonUkStoreDto[] }>(`${functions}/platform-talent?action=stores-list`)
+    : apiRequest<{ ok: boolean; stores: AmazonUkStoreDto[] }>('/api/talent/stores');
+  return request.then((res) => ({
+    ...res,
+    stores: Array.isArray(res?.stores) ? (res.stores.map(rewriteTalentMockupUrls) as AmazonUkStoreDto[]) : [],
+  }));
+}
+
+/** Recursively rewrite any `/api/talent/mockup.svg` URL to the Supabase mockup function. */
+function rewriteTalentMockupUrls<T>(value: T): T {
+  const functions = supabaseFunctionsBase();
+  const PREFIX = '/api/talent/mockup.svg';
+  if (typeof value === 'string') {
+    if (!functions || !value.startsWith(PREFIX)) return value;
+    const qs = value.slice(PREFIX.length); // '' or '?a=b&…'
+    return `${functions}/platform-talent?action=mockup${qs ? `&${qs.slice(1)}` : ''}` as unknown as T;
+  }
+  if (Array.isArray(value)) return value.map((v) => rewriteTalentMockupUrls(v)) as unknown as T;
+  if (value && typeof value === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) out[k] = rewriteTalentMockupUrls(v);
+    return out as unknown as T;
+  }
+  return value;
 }
 
 export function updateAmazonStore(
   brandId: string,
   patch: Partial<Pick<AmazonUkStoreDto, 'heroTitle' | 'heroSubtitle' | 'brandStoryQuote' | 'approvalStatus' | 'aPlusModules'>>
 ): Promise<{ ok: boolean; store: AmazonUkStoreDto }> {
-  return apiRequest(`/api/talent/stores/${encodeURIComponent(brandId)}`, {
-    method: 'PATCH',
-    body: JSON.stringify(patch),
-  });
+  /* §Stage 0.4u — served by Supabase when configured. */
+  const functions = supabaseFunctionsBase();
+  const request = functions
+    ? apiRequest<{ ok: boolean; store: AmazonUkStoreDto }>(
+        `${functions}/platform-talent?action=store-update&brandId=${encodeURIComponent(brandId)}`,
+        { method: 'PATCH', body: JSON.stringify(patch) }
+      )
+    : apiRequest<{ ok: boolean; store: AmazonUkStoreDto }>(`/api/talent/stores/${encodeURIComponent(brandId)}`, {
+        method: 'PATCH',
+        body: JSON.stringify(patch),
+      });
+  return request.then((res) => ({
+    ...res,
+    store: res?.store ? rewriteTalentMockupUrls(res.store) : res?.store,
+  }));
 }
 
 export function updateBrandCommercialSettings(

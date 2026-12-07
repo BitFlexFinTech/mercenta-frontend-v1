@@ -101,6 +101,12 @@ const PORTED_PATHS = new Set([
   '/api/talent/concepts',
   '/api/talent/concepts/:id/review',
   '/api/talent/concepts/:id/resubmit',
+  /* §Stage 0.4u (2026-12-06) — the talent STORES + the public MOCKUP are now FULLY ported. The store
+     record's product images ARE `mockup.svg` URLs, so both went in one step; the client rewrites those
+     URLs to the function as the store data arrives. */
+  '/api/talent/stores',
+  '/api/talent/stores/:id',
+  '/api/talent/mockup.svg',
 ]);
 
 /**
