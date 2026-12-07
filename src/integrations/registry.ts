@@ -13,29 +13,47 @@ import {
  * Amazon SP-API first — it is the core of the whole platform.
  */
 export const INTEGRATION_REGISTRY: Record<IntegrationId, IntegrationDefinition> = {
+  /**
+   * §Stage Integrations-4 (2026-12-07) — THE SP-API CARD GETS ITS CREDENTIAL SET.
+   * It declared `oauth` with `fields: []`, so an operator had NO WAY to enter the
+   * credential. Mercenta holds an LWA refresh token + the app client id/secret — a
+   * static set — so the card now renders a form, stores it in Vault, and proves it
+   * through LWA's own token exchange (probed: 401 `invalid_client` for a bad one).
+   */
   amazon_sp_api: {
     id:'amazon_sp_api',
     name:'Amazon Selling Partner API',
     description:
-      'Vendor catalog submission, purchase orders and invoicing. One-time app registration in the Amazon Developer Console happens outside this wizard; after that the admin never touches credentials again.',
-    authMethod:'oauth',
-    fields: [],
-    testCallDescription:
-      'Harmless Catalog Items read against the connected vendor account',
+      'Vendor catalog submission, purchase orders and invoicing. Enter the LWA credential set here — it is stored encrypted and verified against Login With Amazon.',
+    authMethod:'api_key',
+    fields: [
+      { key:'api_key', label:'LWA Refresh Token', placeholder:'Atzr|…', secret: true },
+      { key:'client_id', label:'LWA Client ID', placeholder:'amzn1.application-oa2-client.…', secret: false },
+      { key:'client_secret', label:'LWA Client Secret', placeholder:'amzn1.oa2-cs.v1.…', secret: true },
+    ],
+    testCallDescription:'Exchange the refresh token for an access token (Login With Amazon)',
     oauth: {
       authorizeUrlBase:'https://sellercentral.amazon.com/apps/authorize/consent',
       clientIdParam:'application_id',
       clientIdLabel:'Application ID (from Seller Central)',
     },
   },
+  /**
+   * §Stage Integrations-4 (2026-12-07) — THE ADS CARD GETS ITS CREDENTIAL SET.
+   * Same defect and fix as SP-API: `fields: []` meant no way to enter the credential.
+   */
   amazon_ads: {
     id:'amazon_ads',
     name:'Amazon Ads API',
     description:
-      'Ad spend dashboard (§12). Requires the Brand Registry / Seller Central question to be resolved first — see §12.',
-    authMethod:'oauth',
-    fields: [],
-    testCallDescription:'Read-only profiles list call',
+      'Ad spend dashboard (§12). Enter the LWA credential set here — it is stored encrypted and validated through Login With Amazon.',
+    authMethod:'api_key',
+    fields: [
+      { key:'api_key', label:'LWA Refresh Token', placeholder:'Atzr|…', secret: true },
+      { key:'client_id', label:'LWA Client ID', placeholder:'amzn1.application-oa2-client.…', secret: false },
+      { key:'client_secret', label:'LWA Client Secret', placeholder:'amzn1.oa2-cs.v1.…', secret: true },
+    ],
+    testCallDescription:'Exchange the refresh token for an access token (Login With Amazon)',
   },
   stripe: {
     id:'stripe',
@@ -470,8 +488,9 @@ export interface IntegrationMeta {
 }
 
 export const INTEGRATION_META: Record<IntegrationId, IntegrationMeta> = {
-  amazon_sp_api: { category:'commerce', defaultMode:'simulation' },
-  amazon_ads: { category:'marketing', defaultMode:'available' },
+  /* §Stage Integrations-4 (2026-12-07) — the two Amazon cards hold a real credential set. */
+  amazon_sp_api: { category:'commerce', defaultMode:'simulation', serverSecretName:'SPAPI_REFRESH_TOKEN' },
+  amazon_ads: { category:'marketing', defaultMode:'available', serverSecretName:'AMAZON_ADS_REFRESH_TOKEN' },
   stripe: { category:'finance', defaultMode:'simulation' },
   esignature: { category:'commerce', defaultMode:'available' },
   /* §Stage Integrations-1 (2026-12-07) — email is RESEND, and every provider the

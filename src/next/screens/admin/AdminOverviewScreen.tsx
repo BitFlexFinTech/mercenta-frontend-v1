@@ -380,12 +380,20 @@ export function AdminOverviewScreen({ onNavigate }: { onNavigate?: (view: string
 
   const valueByBrand = useMemo(() => {
     const byBrand = new Map<string, number>();
-    for (const p of posAll) byBrand.set(p.brandId, (byBrand.get(p.brandId) ?? 0) + p.poValue);
+    for (const p of posAll) {
+      /* §UI-PHASE CLICK-THROUGH FINDING (2026-12-07) — a purchase order read from the
+         live table can carry NO brand (`brand_id` null), and this map then keyed on
+         `undefined`, so `brandName.get(undefined) ?? undefined` reached `.split(' ')`
+         and crashed the whole console. An order that cannot be attributed to a brand
+         simply does not appear in a PER-BRAND breakdown — it is skipped, never a crash. */
+      if (!p.brandId) continue;
+      byBrand.set(p.brandId, (byBrand.get(p.brandId) ?? 0) + (p.poValue ?? 0));
+    }
     return [...byBrand.entries()]
       .sort((a, b) => b[1] - a[1])
       .slice(0, 6)
       .map(([id, value]) => ({
-        label: (brandName.get(id) ?? id).split(' ')[0] ?? id,
+        label: String(brandName.get(id) ?? id).split(' ')[0] ?? id,
         value: Math.round(value),
         hint: brandName.get(id) ?? id,
       }));
@@ -453,7 +461,11 @@ export function AdminOverviewScreen({ onNavigate }: { onNavigate?: (view: string
         .map((m) => ({
           id: m.id,
           subject: m.subject ?? m.body,
-          meta: `${brandName.get(m.brandId) ?? m.brandId} · ${m.direction} · ${m.createdAt.slice(0, 16).replace('T', ' ')}`,
+          meta: `${brandName.get(m.brandId) ?? m.brandId} · ${m.direction} · ${String(
+            m.createdAt ?? ''
+          )
+            .slice(0, 16)
+            .replace('T', ' ')}`,
           badgeLabel: m.requiresHuman ? 'HUMAN REPLY' : m.channel.toUpperCase(),
           tone: (m.requiresHuman ? 'warning' : m.direction === 'inbound' ? 'info' : 'neutral') as SemanticTone,
         })),
