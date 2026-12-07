@@ -86,6 +86,15 @@ const PORTED_PATHS = new Set([
   '/api/admin/spapi/purge-pii',
   '/api/admin/spapi/staff/:id/revoke',
   '/api/admin/spapi/incidents/drill',
+  /* §Stage 0.4s (2026-12-06) — the AGENCY group is now FULLY ported (directory, onboarding,
+     activation, team add/update, talent add, talent portal access). */
+  '/api/agencies',
+  '/api/agencies/onboard',
+  '/api/agencies/:id/activate',
+  '/api/agencies/:id/team',
+  '/api/agencies/:id/team/:id',
+  '/api/agencies/:id/talents',
+  '/api/agencies/:id/talents/:id/access',
 ]);
 
 /**

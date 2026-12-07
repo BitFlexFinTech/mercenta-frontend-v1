@@ -1461,7 +1461,11 @@ export function fetchAgencies(): Promise<{ ok: boolean; agencies: TalentAgencyDt
      · On the DEMO address the platform's OWN seed is used instead (imported from the
        single source, lazily so the live bundle never carries it).
      · On the LIVE address the result stays EMPTY — a sample row is never shown. */
-  return apiRequest<{ ok: boolean; agencies: TalentAgencyDto[] }>('/api/agencies')
+  const functions = supabaseFunctionsBase();
+  const request = functions
+    ? apiRequest<{ ok: boolean; agencies: TalentAgencyDto[] }>(`${functions}/platform-agencies?action=list`)
+    : apiRequest<{ ok: boolean; agencies: TalentAgencyDto[] }>('/api/agencies');
+  return request
     .then((res) => {
       if (Array.isArray(res?.agencies) && res.agencies.length > 0) return res;
       if (isDemoEnvironment()) return demoAgenciesWithSeed();
@@ -1492,27 +1496,45 @@ export function onboardAgency(payload: {
   initialTalentName?: string;
   initialBrandName?: string;
 }): Promise<{ ok: boolean; agency: TalentAgencyDto }> {
-  return apiRequest('/api/agencies/onboard', {
-    method: 'POST',
-    body: JSON.stringify(payload),
-  });
+  /* §Stage 0.4s — served by Supabase when configured. */
+  const functions = supabaseFunctionsBase();
+  return functions
+    ? apiRequest(`${functions}/platform-agencies?action=onboard`, { method: 'POST', body: JSON.stringify(payload) })
+    : apiRequest('/api/agencies/onboard', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
 }
 
 export function activateAgency(agencyId: string): Promise<{ ok: boolean; agency: TalentAgencyDto }> {
-  return apiRequest(`/api/agencies/${encodeURIComponent(agencyId)}/activate`, {
-    method: 'POST',
-    body: JSON.stringify({}),
-  });
+  /* §Stage 0.4s — served by Supabase when configured. */
+  const functions = supabaseFunctionsBase();
+  return functions
+    ? apiRequest(`${functions}/platform-agencies?action=activate&agencyId=${encodeURIComponent(agencyId)}`, {
+        method: 'POST',
+        body: JSON.stringify({}),
+      })
+    : apiRequest(`/api/agencies/${encodeURIComponent(agencyId)}/activate`, {
+        method: 'POST',
+        body: JSON.stringify({}),
+      });
 }
 
 export function addAgencyTeamMember(
   agencyId: string,
   payload: { fullName: string; email: string; teamRole: AgencyTeamRole; department?: string }
 ): Promise<{ ok: boolean; member: AgencyTeamMemberDto; agency: TalentAgencyDto }> {
-  return apiRequest(`/api/agencies/${encodeURIComponent(agencyId)}/team`, {
-    method: 'POST',
-    body: JSON.stringify(payload),
-  });
+  /* §Stage 0.4s — served by Supabase when configured. */
+  const functions = supabaseFunctionsBase();
+  return functions
+    ? apiRequest(`${functions}/platform-agencies?action=team-add&agencyId=${encodeURIComponent(agencyId)}`, {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      })
+    : apiRequest(`/api/agencies/${encodeURIComponent(agencyId)}/team`, {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
 }
 
 export function updateAgencyTeamMember(
@@ -1520,10 +1542,19 @@ export function updateAgencyTeamMember(
   memberId: string,
   patch: { status?: AgencyTeamMemberDto['status']; teamRole?: AgencyTeamRole }
 ): Promise<{ ok: boolean; member: AgencyTeamMemberDto; agency: TalentAgencyDto }> {
-  return apiRequest(`/api/agencies/${encodeURIComponent(agencyId)}/team/${encodeURIComponent(memberId)}`, {
-    method: 'PATCH',
-    body: JSON.stringify(patch),
-  });
+  /* §Stage 0.4s — served by Supabase when configured. */
+  const functions = supabaseFunctionsBase();
+  return functions
+    ? apiRequest(
+        `${functions}/platform-agencies?action=team-update&agencyId=${encodeURIComponent(
+          agencyId
+        )}&memberId=${encodeURIComponent(memberId)}`,
+        { method: 'PATCH', body: JSON.stringify(patch) }
+      )
+    : apiRequest(`/api/agencies/${encodeURIComponent(agencyId)}/team/${encodeURIComponent(memberId)}`, {
+        method: 'PATCH',
+        body: JSON.stringify(patch),
+      });
 }
 
 export function addAgencyTalent(
@@ -1539,10 +1570,17 @@ export function addAgencyTalent(
     grantAccessNow?: boolean;
   }
 ): Promise<{ ok: boolean; talent: AgencyTalentDto; agency: TalentAgencyDto }> {
-  return apiRequest(`/api/agencies/${encodeURIComponent(agencyId)}/talents`, {
-    method: 'POST',
-    body: JSON.stringify(payload),
-  });
+  /* §Stage 0.4s — served by Supabase when configured. */
+  const functions = supabaseFunctionsBase();
+  return functions
+    ? apiRequest(`${functions}/platform-agencies?action=talent-add&agencyId=${encodeURIComponent(agencyId)}`, {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      })
+    : apiRequest(`/api/agencies/${encodeURIComponent(agencyId)}/talents`, {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
 }
 
 export function setTalentPortalAccess(
@@ -1550,10 +1588,19 @@ export function setTalentPortalAccess(
   talentId: string,
   portalAccessStatus: AgencyTalentDto['portalAccessStatus']
 ): Promise<{ ok: boolean; talent: AgencyTalentDto; agency: TalentAgencyDto }> {
-  return apiRequest(`/api/agencies/${encodeURIComponent(agencyId)}/talents/${encodeURIComponent(talentId)}/access`, {
-    method: 'POST',
-    body: JSON.stringify({ portalAccessStatus }),
-  });
+  /* §Stage 0.4s — served by Supabase when configured. */
+  const functions = supabaseFunctionsBase();
+  return functions
+    ? apiRequest(
+        `${functions}/platform-agencies?action=talent-access&agencyId=${encodeURIComponent(
+          agencyId
+        )}&talentId=${encodeURIComponent(talentId)}`,
+        { method: 'POST', body: JSON.stringify({ portalAccessStatus }) }
+      )
+    : apiRequest(`/api/agencies/${encodeURIComponent(agencyId)}/talents/${encodeURIComponent(talentId)}/access`, {
+        method: 'POST',
+        body: JSON.stringify({ portalAccessStatus }),
+      });
 }
 
 export function fetchTalentConcepts(): Promise<{ ok: boolean; concepts: MerchConceptDto[] }> {
