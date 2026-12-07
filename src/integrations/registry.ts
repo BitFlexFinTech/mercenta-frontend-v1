@@ -264,6 +264,61 @@ export const INTEGRATION_REGISTRY: Record<IntegrationId, IntegrationDefinition> 
     ],
     testCallDescription:'Validate the app credentials against Xero identity (posts no invoice)',
   },
+  /**
+   * §Stage Integrations-2 (2026-12-07) — THE FIVE MISSING CARDS.
+   *
+   * Printful and Sentry are used by this codebase but had NO card. Palletline and
+   * Delta Fulfillment existed on the HOMEPAGE registry but not here — and §13.3 of
+   * the operating model says Palletline "STAYS … must NOT be removed from the
+   * rules, the code or the carrier lists", so this repo could not configure a
+   * carrier the rules require it to keep. Rakazo is the Super-Admin bot-fleet
+   * dashboard (embedded, not an API).
+   *
+   * Field sets match the homepage registry exactly, so the two cannot drift.
+   */
+  printful: {
+    id:'printful',
+    name:'Printful',
+    description:'Print-on-demand catalogue and mock-up generation for Talent Commerce (the catalogue feed and the canvas-safe CDN images). Simulated until a Printful API token is entered.',
+    authMethod:'api_key',
+    fields: [{ key:'api_key', label:'Printful API Token', placeholder:'Paste the Printful API token', secret: true }],
+    testCallDescription:'List the stores on the account (creates no order)',
+  },
+  sentry: {
+    id:'sentry',
+    name:'Sentry',
+    description:'Error monitoring and crash reporting. The public site reports through a DSN; this card holds the API token used for reads.',
+    authMethod:'api_key',
+    fields: [{ key:'api_key', label:'Sentry Auth Token', placeholder:'Paste the Sentry API auth token', secret: true }],
+    testCallDescription:'List the organisations the token can read',
+  },
+  palletline: {
+    id:'palletline',
+    name:'Palletline',
+    description:"UK-domestic palletised-freight carrier — Mercenta's Palletline account, used for UK domestic shipments by the canonical routing rule. Simulated end-to-end until real Palletline credentials are entered.",
+    authMethod:'api_key',
+    fields: [{ key:'api_key', label:'API credential (via Edge Function)', placeholder:'Palletline account credential', secret: true }],
+    testCallDescription:'No harmless endpoint is declared — connects manually',
+  },
+  delta_fulfillment: {
+    id:'delta_fulfillment',
+    name:'Delta Fulfillment (3PL)',
+    description:"Mercenta's 3PL fulfilment partner — UK warehousing, an inventory buffer, consolidation and the final-mile hand-off. A 3PL fulfils, it does not carry. Simulated end-to-end until real credentials are entered.",
+    authMethod:'api_key',
+    fields: [{ key:'api_key', label:'Account credential (via Edge Function)', placeholder:'Delta Fulfillment account credential', secret: true }],
+    testCallDescription:'No harmless endpoint is declared — connects manually',
+  },
+  rakazo: {
+    id:'rakazo',
+    name:'Rakazo (bot fleet dashboard)',
+    description:'The Rakazo bot-fleet dashboard, embedded in the Super-Admin console. Supply the dashboard address — the previously hard-coded default does not resolve (verified 2026-12-07).',
+    authMethod:'api_key',
+    fields: [
+      { key:'dashboard_url', label:'Dashboard URL', placeholder:'https://your-rakazo-host', secret: false },
+      { key:'api_key', label:'API Key (optional)', placeholder:'Rakazo API key, if the host requires one', secret: true },
+    ],
+    testCallDescription:'No harmless endpoint is declared — connects manually',
+  },
   companies_house: {
     id:'companies_house',
     name:'Companies House',
@@ -369,9 +424,16 @@ export const INTEGRATION_ORDER: IntegrationId[] = [
   'keepa',
   'firecrawl',
   'usertour',
+  // §Stage Integrations-2 (2026-12-07) — the cards this phase adds, in the SAME
+  // order as the homepage registry so the two cannot drift.
+  'printful',
+  'sentry',
+  'rakazo',
   // §Priority-1 — provider control-plane coverage: logistics + compliance +
   // finance providers with authoritative simulation defaults.
   'dhl',
+  'palletline',
+  'delta_fulfillment',
   'xero',
   'companies_house',
   'hmrc',
@@ -420,6 +482,12 @@ export const INTEGRATION_META: Record<IntegrationId, IntegrationMeta> = {
   openrouter: { category:'ai', defaultMode:'available', serverSecretName:'OPENROUTER_API_KEY' },
   // §IMAGERY (2026-11-20) — Gemini holds the imagery-generation key server-side.
   gemini: { category:'ai', defaultMode:'available', serverSecretName:'GEMINI_API_KEY' },
+  /* §Stage Integrations-2 (2026-12-07) — the five cards this phase adds. */
+  printful: { category:'commerce', defaultMode:'simulation', serverSecretName:'PRINTFUL_API_TOKEN' },
+  sentry: { category:'infrastructure', defaultMode:'available', serverSecretName:'SENTRY_AUTH_TOKEN' },
+  palletline: { category:'logistics', defaultMode:'simulation', serverSecretName:'PALLETLINE_API_KEY' },
+  delta_fulfillment: { category:'logistics', defaultMode:'simulation', serverSecretName:'DELTA_FULFILLMENT_API_KEY' },
+  rakazo: { category:'infrastructure', defaultMode:'simulation', serverSecretName:'RAKAZO_API_KEY' },
   hunter: { category:'data', defaultMode:'available', serverSecretName:'HUNTER_API_KEY' },
   instantly: { category:'marketing', defaultMode:'available', serverSecretName:'INSTANTLY_API_KEY' },
   keepa: { category:'data', defaultMode:'available', serverSecretName:'KEEPA_API_KEY' },

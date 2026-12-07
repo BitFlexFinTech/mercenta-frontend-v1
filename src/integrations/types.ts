@@ -53,7 +53,20 @@ export type IntegrationId =
    * ever receives the `vault:<name>` reference and a yes/no existence answer —
    * never the value. See `supabase/functions/_shared/vault.ts`.
    */
-  |'gemini';
+  |'gemini'
+  /**
+   * §Stage Integrations-2 (2026-12-07) — the cards this phase adds.
+   * `printful` and `sentry` are real, testable providers. `palletline` and
+   * `delta_fulfillment` already existed on the homepage registry (and the rules
+   * say Palletline STAYS, §13.3) but were MISSING here, so this repo could not
+   * configure a carrier the rules require it to keep. `rakazo` is the Super-Admin
+   * bot-fleet dashboard: EMBEDDED, not called through an API.
+   */
+  |'printful'
+  |'sentry'
+  |'palletline'
+  |'delta_fulfillment'
+  |'rakazo';
 
 export type IntegrationStatus =
   |'disconnected'
@@ -222,6 +235,12 @@ export const INITIAL_INTEGRATIONS: IntegrationsMap = {
   // provider: connecting it writes a real key to Vault. Until the Google Cloud
   // project has billing enabled, image generation returns 429 (free tier limit 0).
   gemini: { status:'disconnected', sandbox: false },
+  /* §Stage Integrations-2 (2026-12-07) — the five cards this phase adds. */
+  printful: { status:'disconnected', sandbox: false },
+  sentry: { status:'disconnected', sandbox: false },
+  palletline: { status:'disconnected', sandbox: false },
+  delta_fulfillment: { status:'disconnected', sandbox: false },
+  rakazo: { status:'disconnected', sandbox: false },
   hunter: { status:'disconnected', sandbox: false },
   instantly: { status:'disconnected', sandbox: false },
   keepa: { status:'disconnected', sandbox: false },
