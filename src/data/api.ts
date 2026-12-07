@@ -10,6 +10,7 @@
  * or demoStore fixtures directly.
  */
 import { supabase } from'@/lib/supabase';
+import { apiRequest, supabaseFunctionsBase } from'@/lib/api/platformClient';
 /**
  * §P1 — THE ONE SWITCH. The seed fallback is DEMO-ONLY: in `live` this returns
  * an empty array, so a live platform can never serve a fake row. The decision
@@ -320,6 +321,26 @@ function _completeShape<T>(template: Record<string, unknown> | null, row: T): T 
 
 /* ── Core query helper: try Supabase first, fall back to seed on error ── */
 
+/**
+ * §STAGE 3 (2026-12-07, OWNER DECISION "Option 2") — READ A PLATFORM TABLE THROUGH THE FUNCTION.
+ *
+ * NO browser reads a platform table directly. `platform-domain` holds the service key and enforces
+ * tenancy, exactly as Stage 0 established for the admin overview. Returns `null` when the read is
+ * unavailable so the caller falls back to the seed exactly as before — never a fabricated row.
+ */
+export async function readDomainTable<T>(table: string, select = '*'): Promise<T[] | null> {
+  const functions = supabaseFunctionsBase();
+  if (!functions) return null;
+  try {
+    const body = await apiRequest<{ ok?: boolean; rows?: T[] }>(
+      `${functions}/platform-domain?table=${encodeURIComponent(table)}&select=${encodeURIComponent(select)}`
+    );
+    return body?.ok && Array.isArray(body.rows) ? body.rows : null;
+  } catch {
+    return null;
+  }
+}
+
 async function queryOrSeed<T>(
   table: string,
   seed: T[],
@@ -327,12 +348,12 @@ async function queryOrSeed<T>(
 ): Promise<{ data: T[]; source: DataSource }> {
   if (!supabase) return { data: seedFallback(seed), source:'seed' };
   await _ensureBrandIdMap();
-  const { data, error } = await supabase.from(table).select(select);
-  if (error) {
-    console.warn(`[api] Supabase query failed for"${table}", using demo fallback:`, error.message);
+  /* §STAGE 3 (owner decision "Option 2") — the read goes through `platform-domain`, NEVER the
+     browser's own client, which could never read these RLS-protected tables. */
+  const rows = await readDomainTable<T>(table, select);
+  if (rows === null) {
     return { data: seedFallback(seed), source:'seed' };
   }
-  const rows = (data ?? []) as T[];
   /* §DATA-SHAPE CONTRACT (2026-12-07) — the ONE place every database read is
      completed to the domain shape, so no screen needs a guard of its own. */
   const template = _shapeTemplate(seed);
@@ -3264,26 +3285,35 @@ async function paginatedQueryOrSeed<T>(
   }
 
   await _ensureBrandIdMap();
-  let query = supabase.from(table).select('*', { count:'exact', head: false });
-  if (brandFilter) {
-    // brandFilter is a row-level predicate only usable in seed mode;
-    // in live mode RLS scopes to the authenticated brand automatically.
-    void brandFilter;
+  /* §STAGE 3 (2026-12-07, owner decision "Option 2") — read through `platform-domain`, NEVER the
+     browser's own client. Rows are ordered and paged HERE, in one place, exactly as the seed path. */
+  const liveRows = await readDomainTable<T>(table, '*');
+  const key = (row: T): string => {
+    const v = (row as any)[orderBy];
+    if (typeof v ==='string') return v;
+    const alt = (row as any)[orderBy ==='created_at' ?'createdAt' : orderBy];
+    return typeof alt ==='string' ? (alt as string) :'';
+  };
+  if (liveRows !== null) {
+    const sorted = [...liveRows].sort((a, b) => {
+      const cmp = key(a).localeCompare(key(b));
+      return orderDir ==='asc' ? cmp : -cmp;
+    });
+    const total = sorted.length;
+    const start = page * pageSize;
+    return {
+      data: _translateRows(sorted.slice(start, start + pageSize)),
+      total,
+      page,
+      pageSize,
+      totalPages: Math.max(1, Math.ceil(total / pageSize)),
+      source:'supabase' as const,
+    };
   }
-  query = query.order(orderBy, { ascending: orderDir ==='asc' });
-  query = query.range(page * pageSize, page * pageSize + pageSize - 1);
-  const { data, count, error } = await query;
-  if (error) {
-    console.warn(`[api] Supabase paginated query failed for"${table}", using demo fallback:`, error.message);
-    // Fall through to seed-based pagination below
+  /* The read was unavailable — fall through to seed-based pagination. */
+  {
     let all = seedFallback(seed);
     if (brandFilter) all = all.filter(brandFilter);
-    const key = (row: T): string => {
-      const v = (row as any)[orderBy];
-      if (typeof v ==='string') return v;
-      const alt = (row as any)[orderBy ==='created_at' ?'createdAt' : orderBy];
-      return typeof alt ==='string' ? (alt as string) :'';
-    };
     all.sort((a, b) => {
       const cmp = key(a).localeCompare(key(b));
       return orderDir ==='asc' ? cmp : -cmp;
@@ -3293,15 +3323,6 @@ async function paginatedQueryOrSeed<T>(
     const sliced = all.slice(start, start + pageSize);
     return { data: sliced, total, page, pageSize, totalPages: Math.max(1, Math.ceil(total / pageSize)), source:'seed' as const };
   }
-  const total = count ?? 0;
-  return {
-    data: _translateRows((data ?? []) as T[]),
-    total,
-    page,
-    pageSize,
-    totalPages: Math.max(1, Math.ceil(total / pageSize)),
-    source:'supabase',
-  };
 }
 
 /* ── §Batch-4 — Paginated list fetchers ───────────────────────────── */

@@ -33,6 +33,7 @@
  * keeps operating deterministically and nothing is claimed to be persisted.
  */
 import { supabase, isSupabaseConfigured } from'@/lib/supabase';
+import { readDomainTable } from'@/data/api';
 import type {
   AcquisitionEvent,
   BrandOnboarding,
@@ -412,22 +413,24 @@ export class SupabaseDomainRepository implements DomainRepository {
     table: DomainTable,
     scope: TenantScope
   ): Promise<Record<string, unknown>[]> {
+    /* §STAGE 3 (2026-12-07, owner decision "Option 2") — NO browser reads a platform table
+       directly. The read goes through `platform-domain`, which holds the service key and scopes a
+       brand session to its own tenant. The client-side scope below stays as a SECOND guard. */
     if (!supabase) return [];
-    let q = supabase.from(table).select('payload, tenant_id, brand_id');
-    if (scope.kind ==='brand') {
-      // A brand scope sees ONLY rows linked to that tenant. Ops-owned rows that
-      // name the brand as their tenant (a handed-off opportunity, and the
-      // onboarding record that created the tenant) are visible to that brand —
-      // matching the brand-isolation RLS policy on those two tables.
-      const brandLinked =
-        table === DOMAIN_TABLES.opportunities || table === DOMAIN_TABLES.brandOnboarding;
-      q = brandLinked
-        ? q.or(`tenant_id.eq.${scope.tenantId},brand_id.eq.${scope.tenantId}`)
-        : q.eq('tenant_id', scope.tenantId);
-    }
-    const { data, error } = await q;
-    if (error) return [];
-    return (data ?? []) as Record<string, unknown>[];
+    const rows = await readDomainTable<Record<string, unknown>>(table, 'payload,tenant_id,brand_id');
+    if (rows === null) return [];
+    if (scope.kind !== 'brand') return rows;
+    // A brand scope sees ONLY rows linked to that tenant. Ops-owned rows that
+    // name the brand as their tenant (a handed-off opportunity, and the
+    // onboarding record that created the tenant) are visible to that brand —
+    // matching the brand-isolation policy on those two tables.
+    const brandLinked =
+      table === DOMAIN_TABLES.opportunities || table === DOMAIN_TABLES.brandOnboarding;
+    return rows.filter((r) =>
+      brandLinked
+        ? r.tenant_id === scope.tenantId || r.brand_id === scope.tenantId
+        : r.tenant_id === scope.tenantId
+    );
   }
 
 
