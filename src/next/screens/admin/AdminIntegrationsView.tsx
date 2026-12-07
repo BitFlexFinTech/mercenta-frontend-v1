@@ -55,6 +55,12 @@ export interface AdminIntegrationsViewProps {
   onEnableSimulation: (id: IntegrationId) => void;
   onDisableIntegration: (id: IntegrationId) => void;
   onDisconnect: (id: IntegrationId) => void;
+  /* §Stage Integrations-3 (2026-12-07) — rotation. Re-encrypts a stored credential
+     (one card, or every card) and bumps the recorded key version. */
+  onRotate: (id: IntegrationId) => void;
+  onRotateAll: () => void;
+  rotating: string | null;
+  rotationNotice: string | null;
   wizardItem: IntegrationCardItem | null;
   onOpenWizard: (id: IntegrationId | null) => void;
   onSimulateConnect: (id: IntegrationId, provider?: string) => void;
@@ -122,6 +128,10 @@ export function AdminIntegrationsView({
   onEnableSimulation,
   onDisableIntegration,
   onDisconnect,
+  onRotate,
+  onRotateAll,
+  rotating,
+  rotationNotice,
   wizardItem,
   onOpenWizard,
   onSimulateConnect,
@@ -200,6 +210,22 @@ export function AdminIntegrationsView({
                   >
                     Clear filters
                   </button>
+                )}
+                {/* §Stage Integrations-3 (2026-12-07) — ROTATE ALL. Re-encrypts every stored
+                    credential and bumps the recorded key version. A card with nothing stored
+                    is SKIPPED and reported as such — it is never counted as rotated. */}
+                <button
+                  type="button"
+                  disabled={rotating !== null}
+                  onClick={onRotateAll}
+                  className="px-2.5 py-1.5 border border-zinc-300 bg-white text-[12px] font-medium text-zinc-800 hover:bg-zinc-50 disabled:opacity-50"
+                >
+                  {rotating === '__all__' ? 'Rotating all…' : 'Rotate All Credentials'}
+                </button>
+                {rotationNotice && (
+                  <span role="status" className="text-[11px] text-zinc-600">
+                    {rotationNotice}
+                  </span>
                 )}
               </>
             )}
@@ -380,6 +406,15 @@ export function AdminIntegrationsView({
                                 className="px-2.5 py-1 border border-zinc-300 bg-white text-[11px] font-medium text-zinc-900 hover:bg-zinc-50"
                               >
                                 Reconnect
+                              </button>
+                              {/* §Stage Integrations-3 — ROTATE this card's credential. */}
+                              <button
+                                type="button"
+                                disabled={rotating !== null}
+                                onClick={() => onRotate(item.id)}
+                                className="px-2.5 py-1 border border-zinc-300 bg-white text-[11px] font-medium text-zinc-800 hover:bg-zinc-50 disabled:opacity-50"
+                              >
+                                {rotating === item.id ? 'Rotating…' : 'Rotate'}
                               </button>
                               <button
                                 type="button"

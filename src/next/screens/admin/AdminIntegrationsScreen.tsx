@@ -14,7 +14,7 @@ import {
   type IntegrationMode,
   type IntegrationState,
 } from '@/integrations/types';
-import { connectProvider, exchangeSpapiCode } from '@/lib/integrations/connectClient';
+import { connectProvider, exchangeSpapiCode, rotateIntegrationCredential, rotateAllIntegrationCredentials } from '@/lib/integrations/connectClient';
 import { runHealthCheck } from '@/lib/integrations/health';
 import { hasLiveTestEndpoint } from '@/lib/integrations/testCalls';
 import {
@@ -93,6 +93,44 @@ export function AdminIntegrationsScreen({
   const [filter, setFilter] = useState<IntegrationsFilter>('all');
   const [query, setQuery] = useState('');
   const [wizardFor, setWizardFor] = useState<IntegrationId | null>(null);
+
+  /* §Stage Integrations-3 (2026-12-07) — ROTATE. One card, or every stored credential.
+     The server RE-ENCRYPTS each stored secret and BUMPS the recorded key version; the
+     reply carries NAMES and a version, never a value. A card with nothing stored is
+     reported as skipped — it is never counted as rotated. */
+  const [rotating, setRotating] = useState<string | null>(null);
+  const [rotationNotice, setRotationNotice] = useState<string | null>(null);
+
+  async function rotateOne(id: IntegrationId) {
+    setRotating(id);
+    setRotationNotice(null);
+    const res = await rotateIntegrationCredential({ integrationId: id });
+    setRotating(null);
+    if (!res.ok) {
+      setRotationNotice(res.error ?? 'The credential could not be rotated.');
+      return;
+    }
+    const n = res.rotated?.length ?? 0;
+    setRotationNotice(
+      n > 0
+        ? `Rotated ${id} to key version ${res.keyVersion} — ${n} secret${n === 1 ? '' : 's'} re-encrypted.`
+        : `Nothing to rotate for ${id}: no credential is stored yet. (Key version ${res.keyVersion}.)`
+    );
+  }
+
+  async function rotateAll() {
+    setRotating('__all__');
+    setRotationNotice(null);
+    const res = await rotateAllIntegrationCredentials();
+    setRotating(null);
+    if (!res.ok) {
+      setRotationNotice(res.error ?? 'Rotation did not complete.');
+      return;
+    }
+    setRotationNotice(
+      `Rotate All complete — key version ${res.keyVersion}: ${res.rotated?.length ?? 0} credential(s) re-encrypted, ${res.skipped?.length ?? 0} skipped (nothing stored).`
+    );
+  }
 
   function matchesFilter(f: IntegrationsFilter, id: IntegrationId): boolean {
     const mode = modes[id];
@@ -208,6 +246,10 @@ export function AdminIntegrationsScreen({
       onEnableSimulation={(id) => setMode(id, 'simulation')}
       onDisableIntegration={(id) => setMode(id, 'disabled')}
       onDisconnect={(id) => disconnect(id)}
+      onRotate={(id) => void rotateOne(id)}
+      onRotateAll={() => void rotateAll()}
+      rotating={rotating}
+      rotationNotice={rotationNotice}
       wizardItem={wizardItem}
       onOpenWizard={setWizardFor}
       onSimulateConnect={(id, provider) => {
@@ -228,7 +270,17 @@ export function AdminIntegrationsScreen({
       }}
       onTestApiKey={async (id, provider, fields) => {
         if (!hasLiveTestEndpoint(id, provider)) {
+          /* §Stage Integrations-2/3 (2026-12-07) — RECORD THE OPERATOR'S NON-SECRET VALUES.
+             This used to record only a note, so a card whose whole configuration is a URL
+             (Rakazo) threw away what the operator typed. The NON-SECRET fields are now
+             kept; a field marked `secret` is NEVER copied into browser state, because
+             holding a real credential in the browser is what the Vault move prevents. */
+          const nonSecret: Record<string, string> = {};
+          for (const f of INTEGRATION_REGISTRY[id].fields) {
+            if (!f.secret) nonSecret[f.key] = (fields[f.key] ?? '').trim();
+          }
           markManualConnect(id, provider, {
+            ...nonSecret,
             note: 'No provider API to verify — nothing was connected.',
           });
           return { ok: true };
