@@ -2181,7 +2181,13 @@ export function updateAdminAppearanceConfig(logoShape: LogoShapeMode): Promise<{
 }
 
 export function fetchSuperAdminAiKeys(): Promise<SuperAdminAiKeysResponse> {
-  return apiRequest<SuperAdminAiKeysResponse>('/api/super-admin/ai-keys');
+  /* §Stage 0.4x — served by Supabase when configured. ONLY the READ is ported: the two WRITE paths
+     (`updateSuperAdminAiKey`, `testSuperAdminAiKey`) still call /api and are DELIBERATELY deferred —
+     the POST stores an API key and has no settled home, and the test path calls OpenRouter. */
+  const functions = supabaseFunctionsBase();
+  return functions
+    ? apiRequest<SuperAdminAiKeysResponse>(`${functions}/platform-super-admin-ai-keys`)
+    : apiRequest<SuperAdminAiKeysResponse>('/api/super-admin/ai-keys');
 }
 
 export function updateSuperAdminAiKey(
