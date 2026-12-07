@@ -142,15 +142,12 @@ export function mapLiveCatalogProduct(raw: RawCatalogProduct): CatalogBlankProdu
 
 export async function fetchLiveCatalogProducts(): Promise<CatalogBlankProduct[]> {
   try {
-    const liveRes = await fetch('/api/catalog-feed');
-    if (liveRes.ok) {
-      const contentType = liveRes.headers.get('content-type') ||'';
-      if (contentType.includes('application/json')) {
-        const json = (await liveRes.json()) as { result?: RawCatalogProduct[] };
-        if (Array.isArray(json.result) && json.result.length > 0) {
-          return json.result.map(mapLiveCatalogProduct);
-        }
-      }
+    /* §Integrations Phase 6 — routed through the Amazon/Printful seam (simulated unless the provider
+       is live), so this is a WORKING SIMULATION on the static host rather than a failed fetch. */
+    const { getPrintfulCatalogProvider } = await import('@/lib/providers/amazonProvider');
+    const json = await getPrintfulCatalogProvider().catalogFeed();
+    if (Array.isArray(json.result) && json.result.length > 0) {
+      return json.result.map(mapLiveCatalogProduct);
     }
   } catch {
     // Fallback to static live snapshot below
@@ -225,13 +222,11 @@ export async function fetchLiveCatalogVariants(
   if (cached) return cached;
 
   try {
-    const res = await fetch(`/api/catalog-feed/${blank.liveProductId}`);
-    if (res.ok) {
-      const contentType = res.headers.get('content-type') ||'';
-      if (contentType.includes('application/json')) {
-        const json = (await res.json()) as {
-          result?: { variants?: RawCatalogVariant[] };
-        };
+    /* §Integrations Phase 6 — routed through the seam (simulated unless the provider is live). */
+    const { getPrintfulCatalogProvider } = await import('@/lib/providers/amazonProvider');
+    const json = await getPrintfulCatalogProvider().catalogVariants(String(blank.liveProductId));
+    {
+      {
         const rawVars = json.result?.variants ?? [];
         if (rawVars.length > 0) {
           const mapped: CatalogBlankVariant[] = rawVars.map((v) => {

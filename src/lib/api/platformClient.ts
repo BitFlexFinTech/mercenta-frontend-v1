@@ -881,11 +881,10 @@ export function runIncidentDrill(title?: string): Promise<{ ok: boolean }> {
       });
 }
 
-export function runRdtBoundaryCheck(): Promise<{ ok: boolean; rdtPolicy: string; simulated: boolean }> {
-  return apiRequest('/api/spapi/rdt-check', {
-    method: 'POST',
-    body: JSON.stringify({}),
-  });
+export async function runRdtBoundaryCheck(): Promise<{ ok: boolean; rdtPolicy: string; simulated: boolean }> {
+  /* §Integrations Phase 6 — routed through the Amazon seam (simulated unless the provider is live). */
+  const { getAmazonProvider } = await import('@/lib/providers/amazonProvider');
+  return getAmazonProvider().rdtCheck();
 }
 
 /* ── PINNED EXTERNAL PARTNER API ───────────────────────────────────────────── */
@@ -1015,7 +1014,7 @@ export function testApiConnection(apiType: 'spapi' | 'ads'): Promise<{ success: 
 /** SP-API A+ content connection diagnostic (Super Admin). Returns "awaiting_credentials"
  * until SP-API live credentials are configured, else the real HTTP status of a
  * contentDocuments GET. */
-export function spapiAplusStatus(): Promise<{
+export async function spapiAplusStatus(): Promise<{
   ok: boolean;
   status: 'awaiting_credentials' | 'responded' | 'error';
   message: string;
@@ -1023,7 +1022,9 @@ export function spapiAplusStatus(): Promise<{
   httpStatus: number | null;
   marketplaceId: string;
 }> {
-  return apiRequest('/api/admin/spapi/aplus-status', { method: 'GET' });
+  /* §Integrations Phase 6 — routed through the Amazon seam (simulated unless the provider is live). */
+  const { getAmazonProvider } = await import('@/lib/providers/amazonProvider');
+  return getAmazonProvider().aplusStatus();
 }
 
 /* ── DHL EXPRESS, COMMISSION, COLLECTION ADDRESSES & FULFILLMENT ─────────── */
@@ -1783,7 +1784,7 @@ export function fetchAmazonGrowth(brandId: string): Promise<AmazonGrowthResponse
   return apiRequest(`/api/amazon/growth?brandId=${encodeURIComponent(brandId)}`);
 }
 
-export function validateAmazonVine(payload: {
+export async function validateAmazonVine(payload: {
   brandRegistryVerified?: boolean;
   reviewCount: number;
   hasActiveRetailOffer?: boolean;
@@ -1798,13 +1799,12 @@ export function validateAmazonVine(payload: {
   matchesExactPdp?: boolean;
   isAlcoholBws?: boolean;
 }): Promise<{ ok: boolean; check: { eligible: boolean; blockingReasons: string[] } }> {
-  return apiRequest('/api/amazon/vine/validate', {
-    method: 'POST',
-    body: JSON.stringify(payload),
-  });
+  /* §Integrations Phase 6 — routed through the Amazon seam (simulated unless the provider is live). */
+  const { getAmazonProvider } = await import('@/lib/providers/amazonProvider');
+  return getAmazonProvider().vineValidate(payload);
 }
 
-export function nominateAmazonVine(payload: {
+export async function nominateAmazonVine(payload: {
   brandId: string;
   asin: string;
   productTitle?: string;
@@ -1819,23 +1819,21 @@ export function nominateAmazonVine(payload: {
   requiresSeparateCompanionProduct?: boolean;
   matchesExactPdp?: boolean;
 }): Promise<{ ok: boolean; nomination: VineNominationDto }> {
-  return apiRequest('/api/amazon/vine/nominate', {
-    method: 'POST',
-    body: JSON.stringify(payload),
-  });
+  /* §Integrations Phase 6 — routed through the Amazon seam (simulated unless the provider is live). */
+  const { getAmazonProvider } = await import('@/lib/providers/amazonProvider');
+  return getAmazonProvider().vineNominate(payload);
 }
 
-export function enrollAmazonVineManual(
+export async function enrollAmazonVineManual(
   nominationId: string,
   vendorCentralRefId?: string
 ): Promise<{ ok: boolean; nomination: VineNominationDto }> {
-  return apiRequest(`/api/amazon/vine/${encodeURIComponent(nominationId)}/enroll`, {
-    method: 'PATCH',
-    body: JSON.stringify({ vendorCentralRefId }),
-  });
+  /* §Integrations Phase 6 — routed through the Amazon seam (simulated unless the provider is live). */
+  const { getAmazonProvider } = await import('@/lib/providers/amazonProvider');
+  return getAmazonProvider().vineEnroll(nominationId, vendorCentralRefId);
 }
 
-export function submitAmazonAPlus(payload: {
+export async function submitAmazonAPlus(payload: {
   brandId: string;
   title: string;
   targetAsins: string[];
@@ -1848,13 +1846,12 @@ export function submitAmazonAPlus(payload: {
   doc: APlusDocumentDto;
   audit: { passed: boolean; violations: string[]; warnings: string[] };
 }> {
-  return apiRequest('/api/amazon/aplus', {
-    method: 'POST',
-    body: JSON.stringify(payload),
-  });
+  /* §Integrations Phase 6 — routed through the Amazon seam (simulated unless the provider is live). */
+  const { getAmazonProvider } = await import('@/lib/providers/amazonProvider');
+  return getAmazonProvider().submitAPlus(payload);
 }
 
-export function createAmazonMarketingPackage(payload: {
+export async function createAmazonMarketingPackage(payload: {
   brandId: string;
   packageType: MarketingPackageDto['packageType'];
   title: string;
@@ -1863,10 +1860,9 @@ export function createAmazonMarketingPackage(payload: {
   coOpCapGbp?: number;
   vssMTermsAccepted: boolean;
 }): Promise<{ ok: boolean; pkg: MarketingPackageDto }> {
-  return apiRequest('/api/amazon/marketing-packages', {
-    method: 'POST',
-    body: JSON.stringify(payload),
-  });
+  /* §Integrations Phase 6 — routed through the Amazon seam (simulated unless the provider is live). */
+  const { getAmazonProvider } = await import('@/lib/providers/amazonProvider');
+  return getAmazonProvider().createMarketingPackage(payload);
 }
 
 /* ── FOOTER BADGES & UK COMPLIANCE TRUST STRIP ────────────────────────────── */

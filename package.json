@@ -20,12 +20,13 @@
     "validate:doors-notice-absent": "node scripts/validate-doors-notice-absent.mjs",
     "validate:demo-dataset": "node scripts/validate-demo-dataset.mjs",
     "sync:seo": "node scripts/sync-seo-files.mjs",
-    "validate:all": "npm run typecheck && npm run validate:links && npm run validate:customs-ssot && npm run validate:onboarding-8step && npm run validate:active-host && npm run validate:vendor-category-ssot && npm run validate:loa-vaas && npm run validate:doors-notice-absent && npm run validate:demo-dataset && npm run validate:milestone-a-hmrc-link && npm run validate:milestone-b-email && npm run validate:api-seam && npm run validate:api-port && npm run validate:ai-simulation-mode && npm run build",
+    "validate:all": "npm run typecheck && npm run validate:links && npm run validate:customs-ssot && npm run validate:onboarding-8step && npm run validate:active-host && npm run validate:vendor-category-ssot && npm run validate:loa-vaas && npm run validate:doors-notice-absent && npm run validate:demo-dataset && npm run validate:milestone-a-hmrc-link && npm run validate:milestone-b-email && npm run validate:api-seam && npm run validate:api-port && npm run validate:ai-simulation-mode && npm run validate:amazon-printful-simulation && npm run build",
     "validate:milestone-a-hmrc-link": "node scripts/validate-milestone-a-hmrc-link.mjs",
     "validate:milestone-b-email": "node scripts/validate-milestone-b-email.mjs",
     "validate:api-seam": "node scripts/validate-api-seam.mjs",
     "validate:api-port": "node scripts/validate-api-port-inventory.mjs",
-    "validate:ai-simulation-mode": "node scripts/validate-ai-simulation-mode.mjs"
+    "validate:ai-simulation-mode": "node scripts/validate-ai-simulation-mode.mjs",
+    "validate:amazon-printful-simulation": "node scripts/validate-amazon-printful-simulation.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
