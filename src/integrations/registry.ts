@@ -311,7 +311,7 @@ export const INTEGRATION_REGISTRY: Record<IntegrationId, IntegrationDefinition> 
   rakazo: {
     id:'rakazo',
     name:'Rakazo (bot fleet dashboard)',
-    description:'The Rakazo bot-fleet dashboard, embedded in the Super-Admin console. Supply the dashboard address — the previously hard-coded default does not resolve (verified 2026-12-07).',
+    description:'The Rakazo bot-fleet dashboard, embedded in the Super-Admin console. Paste the host URL here when the server is ready — the panel reads this value and shows "not configured" until it is set.',
     authMethod:'api_key',
     fields: [
       { key:'dashboard_url', label:'Dashboard URL', placeholder:'https://your-rakazo-host', secret: false },
