@@ -95,7 +95,11 @@ export function AdminOverviewScreen({ onNavigate }: { onNavigate?: (view: string
 
   const productsByBrand = new Set(productsAll.map((p) => p.brandId)).size;
   const lifetimePoValue = posAll.reduce((s, p) => s + p.poValue, 0);
-  const orderLineCount = posAll.reduce((s, p) => s + p.lineItems.length, 0);
+  /* §UI-PHASE CLICK-THROUGH FINDING (2026-12-07) — a PO read from the live
+     `purchase_orders` table carries NO `lineItems` (the table has no such column),
+     so this read threw and took the console down. An order with no readable lines
+     contributes 0 to the line count — never a crash. */
+  const orderLineCount = posAll.reduce((s, p) => s + (p.lineItems?.length ?? 0), 0);
   const orderedUnits = posAll.reduce(
     (s, p) => s + p.lineItems.reduce((a, l) => a + l.quantity, 0),
     0
@@ -440,7 +444,11 @@ export function AdminOverviewScreen({ onNavigate }: { onNavigate?: (view: string
   const recentMessages = useMemo(
     () =>
       [...messagesAll]
-        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+        /* §UI-PHASE CLICK-THROUGH FINDING (2026-12-07) — `createdAt` is absent on rows
+           read from the live `messages` table, so this sort threw
+           `Cannot read properties of undefined (reading 'localeCompare')` and took the
+           console down again. A row with no timestamp sorts LAST — never a crash. */
+        .sort((a, b) => String(b.createdAt ?? '').localeCompare(String(a.createdAt ?? '')))
         .slice(0, 6)
         .map((m) => ({
           id: m.id,

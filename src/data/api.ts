@@ -888,8 +888,34 @@ export function applyListingReviewOverrides(
 
 /* ── §PO workflow (Stage-4) — single source of truth via demoStore ── */
 
-export function fetchPurchaseOrders() {
-  return queryOrSeed<PurchaseOrder>('purchase_orders', demoPurchaseOrders);
+export async function fetchPurchaseOrders() {
+  const res = await queryOrSeed<PurchaseOrder>('purchase_orders', demoPurchaseOrders);
+  /*
+   * §UI-PHASE CLICK-THROUGH FINDING (2026-12-07) — THE ROOT-CAUSE FIX.
+   *
+   * The live `purchase_orders` TABLE has no `line_items` column (its columns are
+   * `id, brand_id, po_number, status, ship_window_start, ship_window_end,
+   *  delivery_window_start, delivery_window_end, created_at`), so EVERY row arrived
+   * with `lineItems: undefined`. Dozens of screens then read `po.lineItems.length` /
+   * `.some()` / `.map()` directly, and the first Playwright click-through against the
+   * deployed bundle caught the result: the whole admin console dying at the app-root
+   * error boundary with `Cannot read properties of undefined (reading 'some')`.
+   *
+   * Guarding every call site would be dozens of edits in one class of defect. The
+   * read is normalised ONCE, here, so every consumer receives the domain shape the
+   * type promises: a PO always has a `lineItems` ARRAY. An order whose lines the
+   * database does not carry has NO lines — never `undefined`.
+   *
+   * (Adding the `line_items` column and backfilling it is the separate data fix; this
+   * normalisation means a missing column can never crash the product again.)
+   */
+  return {
+    ...res,
+    data: res.data.map((po) => ({
+      ...po,
+      lineItems: Array.isArray(po.lineItems) ? po.lineItems : [],
+    })),
+  };
 }
 
 export function fetchPurchaseOrdersForBrand(brandId: string): PurchaseOrder[] {
