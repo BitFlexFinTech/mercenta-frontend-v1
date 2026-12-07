@@ -118,28 +118,11 @@ export function poAcknowledgementDeadline(po: Pick<PurchaseOrder,'orderDate'>): 
 /** TRUE when the PO carries an acknowledgement record of any shape. */
 export function poAcknowledgementRecorded(po: PurchaseOrder): boolean {
   if (po.acknowledgedAt) return true;
-  /*
-   * §UI-PHASE CLICK-THROUGH FINDING (2026-12-07) — FAIL CLOSED, NEVER CRASH.
-   *
-   * This read `po.lineItems.some(...)` and threw
-   * `TypeError: Cannot read properties of undefined (reading 'some')` on ANY purchase
-   * order whose lines are absent — which took the WHOLE admin console down to the
-   * app-root error boundary. The first Playwright click-through against the deployed
-   * bundle is what found it.
-   *
-   * It is reachable with REAL data, not a hypothetical: `fetchPurchaseOrders()` reads
-   * the live `purchase_orders` TABLE, whose columns are
-   * `id, brand_id, po_number, status, ship_window_start, ship_window_end,
-   *  delivery_window_start, delivery_window_end, created_at` — there is NO
-   * `line_items` column, so every row arrives with `lineItems: undefined`.
-   *
-   * A PO with no readable lines has no per-line acknowledgement, so `false` is the
-   * honest answer — the same fail-closed shape the rest of this module uses.
-   * (The ROOT cause — the missing column — is recorded separately; this guard makes
-   * a missing column unable to crash the product.)
-   */
-  const lines = Array.isArray(po.lineItems) ? po.lineItems : [];
-  return lines.some((l) => l.ackStatus !== undefined && l.ackStatus !== 'unacknowledged');
+  /* §DATA-SHAPE CONTRACT (2026-12-07) — `lineItems` is guaranteed to be an ARRAY by the
+     database read (`src/data/api.ts → queryOrSeed`), so this needs no guard of its own.
+     The contract is what makes the domain type's promise true; a guard here would be a
+     second, weaker copy of it. */
+  return po.lineItems.some((l) => l.ackStatus !== undefined && l.ackStatus !== 'unacknowledged');
 }
 
 /* ── §BATCH 2b (`AV-006`) — THE AMENDMENT (UPDATE) WINDOW ──────────────────── */

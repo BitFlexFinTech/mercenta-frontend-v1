@@ -258,6 +258,66 @@ function _translateRows<T>(rows: T[]): T[] {
   return rows.map(_translateRow);
 }
 
+/* ── §DATA-SHAPE CONTRACT (2026-12-07) — ONE PLACE, EVERY ENTITY ────────────
+ *
+ * WHY THIS EXISTS. The deployed console read rows from Supabase whose shape did
+ * NOT match the domain types: `purchase_orders` has no `line_items` column at all,
+ * a purchase order can have no `brand_id`, and `messages` rows have no
+ * `created_at`. Every screen that then read such a field crashed the whole app at
+ * the error boundary — observed at `.some`, `.localeCompare`, `.split`, `.slice`
+ * and `.toUpperCase` across FIVE sites, all ONE class of defect.
+ *
+ * Guarding each call site was tried and FAILED three times: fixing one only moved
+ * the crash to the next. This is the proper fix, in the ONE place every
+ * database-backed read passes through.
+ *
+ * HOW. The seed IS the canonical demo dataset and it has the full domain shape —
+ * that is what the screens render correctly in seed mode. So the seed supplies the
+ * SHAPE (which keys exist, and of what type) and each database row supplies its own
+ * VALUES. Any key the row is missing (or carries as null) is completed with an
+ * empty value OF THAT TYPE — `[]`, `''`, `0`, `false` — never with the seed's data,
+ * so no demo value is ever injected into a real row.
+ *
+ * The result is the contract the domain types already promise: a row always has
+ * every field, so no consumer needs a guard of its own.
+ */
+function _shapeTemplate<T>(seed: T[]): Record<string, unknown> | null {
+  if (!Array.isArray(seed) || seed.length === 0) return null;
+  const template: Record<string, unknown> = {};
+  for (const row of seed) {
+    if (!row || typeof row !== 'object') continue;
+    for (const [key, value] of Object.entries(row as Record<string, unknown>)) {
+      if (value === undefined) continue;
+      if (template[key] === undefined) template[key] = value;
+    }
+  }
+  return Object.keys(template).length > 0 ? template : null;
+}
+
+/** The empty value of the same TYPE as `sample` — never the sample itself. */
+function _emptyLike(sample: unknown): unknown {
+  if (Array.isArray(sample)) return [];
+  if (typeof sample === 'string') return '';
+  if (typeof sample === 'number') return 0;
+  if (typeof sample === 'boolean') return false;
+  if (sample && typeof sample === 'object') return {};
+  return sample;
+}
+
+/** Complete a database row to the domain shape. A row that already fits is returned as-is. */
+function _completeShape<T>(template: Record<string, unknown> | null, row: T): T {
+  if (!template) return row;
+  const r = row as Record<string, unknown>;
+  let changed = false;
+  const out: Record<string, unknown> = { ...r };
+  for (const [key, sample] of Object.entries(template)) {
+    if (out[key] !== undefined && out[key] !== null) continue;
+    out[key] = _emptyLike(sample);
+    changed = true;
+  }
+  return (changed ? out : r) as T;
+}
+
 /* ── Core query helper: try Supabase first, fall back to seed on error ── */
 
 async function queryOrSeed<T>(
@@ -273,7 +333,10 @@ async function queryOrSeed<T>(
     return { data: seedFallback(seed), source:'seed' };
   }
   const rows = (data ?? []) as T[];
-  return { data: _translateRows(rows), source:'supabase' };
+  /* §DATA-SHAPE CONTRACT (2026-12-07) — the ONE place every database read is
+     completed to the domain shape, so no screen needs a guard of its own. */
+  const template = _shapeTemplate(seed);
+  return { data: _translateRows(rows).map((r) => _completeShape(template, r)), source:'supabase' };
 }
 
 /* ── Brands — custom query maps Supabase columns to DemoBrandRow shape ── */
@@ -889,33 +952,10 @@ export function applyListingReviewOverrides(
 /* ── §PO workflow (Stage-4) — single source of truth via demoStore ── */
 
 export async function fetchPurchaseOrders() {
-  const res = await queryOrSeed<PurchaseOrder>('purchase_orders', demoPurchaseOrders);
-  /*
-   * §UI-PHASE CLICK-THROUGH FINDING (2026-12-07) — THE ROOT-CAUSE FIX.
-   *
-   * The live `purchase_orders` TABLE has no `line_items` column (its columns are
-   * `id, brand_id, po_number, status, ship_window_start, ship_window_end,
-   *  delivery_window_start, delivery_window_end, created_at`), so EVERY row arrived
-   * with `lineItems: undefined`. Dozens of screens then read `po.lineItems.length` /
-   * `.some()` / `.map()` directly, and the first Playwright click-through against the
-   * deployed bundle caught the result: the whole admin console dying at the app-root
-   * error boundary with `Cannot read properties of undefined (reading 'some')`.
-   *
-   * Guarding every call site would be dozens of edits in one class of defect. The
-   * read is normalised ONCE, here, so every consumer receives the domain shape the
-   * type promises: a PO always has a `lineItems` ARRAY. An order whose lines the
-   * database does not carry has NO lines — never `undefined`.
-   *
-   * (Adding the `line_items` column and backfilling it is the separate data fix; this
-   * normalisation means a missing column can never crash the product again.)
-   */
-  return {
-    ...res,
-    data: res.data.map((po) => ({
-      ...po,
-      lineItems: Array.isArray(po.lineItems) ? po.lineItems : [],
-    })),
-  };
+  /* §DATA-SHAPE CONTRACT (2026-12-07) — `queryOrSeed` now completes every row to the
+     domain shape in ONE place, so the bespoke `lineItems` normaliser this function
+     used to carry is gone: a single contract, not one per entity. */
+  return queryOrSeed<PurchaseOrder>('purchase_orders', demoPurchaseOrders);
 }
 
 export function fetchPurchaseOrdersForBrand(brandId: string): PurchaseOrder[] {
