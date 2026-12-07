@@ -7,7 +7,6 @@ import {
   ShieldCheck,
   Sparkles,
   Square,
-  Trash2,
   XCircle,
 } from 'lucide-react';
 import { NoticeBanner, SectionCard } from '@/next/components/ConsoleCharts';
@@ -19,7 +18,6 @@ import { CountryFlag } from '@/components/shared/CountryFlag';
 import { PoweredByMercenta } from '@/components/shared/PoweredByMercenta';
 import {
   fetchSuperAdminAiKeys,
-  testSuperAdminAiKey,
   updateSuperAdminAiKey,
   type AiFeatureId,
   type AiFeaturePublicDto,
@@ -46,7 +44,6 @@ export function SuperAdminAiGovernancePanel({
   const [modelOptions, setModelOptions] = useState<OpenRouterModelOptionDto[]>([]);
   const [features, setFeatures] = useState<AiFeaturePublicDto[]>([]);
 
-  const [draftKeys, setDraftKeys] = useState<Record<string, string>>({});
   const [busyFeatureId, setBusyFeatureId] = useState<string | null>(null);
 
   const loadAiKeys = useCallback(async () => {
@@ -87,7 +84,7 @@ export function SuperAdminAiGovernancePanel({
 
   const handleSaveFeature = async (
     featureId: AiFeatureId,
-    patch: { apiKey?: string; clearKey?: boolean; selectedModel?: string; allowMasterFallback?: boolean }
+    patch: { selectedModel?: string; allowMasterFallback?: boolean }
   ) => {
     if (!canMutate || busyFeatureId) return;
     setBusyFeatureId(featureId);
@@ -96,39 +93,9 @@ export function SuperAdminAiGovernancePanel({
     try {
       const res = await updateSuperAdminAiKey(featureId, patch);
       setFeatures(res.features);
-      if (patch.apiKey || patch.clearKey) {
-        setDraftKeys((prev) => ({ ...prev, [featureId]: '' }));
-      }
       setNotice(`Saved OpenRouter settings for ${res.feature.name}.`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to save AI configuration.');
-    } finally {
-      setBusyFeatureId(null);
-    }
-  };
-
-  const handleTestFeatureKey = async (feature: AiFeaturePublicDto) => {
-    if (!canMutate || busyFeatureId) return;
-    setBusyFeatureId(feature.featureId);
-    setError(null);
-    setNotice(null);
-    try {
-      const draftKey = (draftKeys[feature.featureId] ?? '').trim();
-      const res = await testSuperAdminAiKey(feature.featureId, draftKey || undefined);
-      if (res.feature) {
-        setFeatures((prev) =>
-          prev.map((f) => (f.featureId === feature.featureId ? res.feature! : f))
-        );
-      } else {
-        await loadAiKeys();
-      }
-      if (res.ok) {
-        setNotice(`${feature.name}: ${res.verification?.message ?? 'Key verified with OpenRouter.'}`);
-      } else {
-        setError(res.error ?? `${feature.name}: Key verification failed.`);
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'OpenRouter key test failed.');
     } finally {
       setBusyFeatureId(null);
     }
@@ -281,7 +248,6 @@ export function SuperAdminAiGovernancePanel({
             <div className="space-y-4">
               {features.map((feature, index) => {
                 const isBusy = busyFeatureId === feature.featureId;
-                const draftKey = draftKeys[feature.featureId] ?? '';
                 const isFreeSelected =
                   feature.selectedModel.includes(':free') ||
                   feature.selectedModel === 'openrouter/free';
@@ -392,56 +358,22 @@ export function SuperAdminAiGovernancePanel({
                         <label className="block text-[11px] font-medium text-zinc-600 mb-1">
                           OpenRouter API Key for {feature.name}
                         </label>
-                        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
-                          <input
-                            type="password"
-                            autoComplete="off"
-                            disabled={!canMutate || isBusy}
-                            value={draftKey}
-                            onChange={(e) =>
-                              setDraftKeys((prev) => ({
-                                ...prev,
-                                [feature.featureId]: e.target.value,
-                              }))
-                            }
-                            placeholder={
-                              feature.hasKey
-                                ? `Saved: ${feature.apiKeyMasked} (enter new key to replace)`
-                                : 'sk-or-v1-...'
-                            }
-                            className="flex-1 min-w-[200px] rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs text-zinc-950 placeholder:text-zinc-400 focus:outline-none focus:border-[#FF6A00]"
-                          />
-                          <button
-                            type="button"
-                            disabled={!canMutate || isBusy || !draftKey.trim()}
-                            onClick={() =>
-                              void handleSaveFeature(feature.featureId, { apiKey: draftKey.trim() })
-                            }
-                            className="rounded-lg px-3.5 py-2 bg-[#FF6A00] hover:bg-[#E55F00] text-white text-xs font-semibold disabled:opacity-40 whitespace-nowrap cursor-pointer"
-                          >
-                            Save Key
-                          </button>
-                          <button
-                            type="button"
-                            disabled={!canMutate || isBusy || (!draftKey.trim() && !feature.hasKey)}
-                            onClick={() => void handleTestFeatureKey(feature)}
-                            className="rounded-lg px-3 py-2 border border-zinc-300 bg-white hover:bg-zinc-50 text-zinc-900 text-xs font-medium disabled:opacity-40 whitespace-nowrap cursor-pointer"
-                          >
-                            Verify Key
-                          </button>
-                          {feature.hasKey && (
-                            <button
-                              type="button"
-                              disabled={!canMutate || isBusy}
-                              onClick={() =>
-                                void handleSaveFeature(feature.featureId, { clearKey: true })
-                              }
-                              title="Remove saved API key"
-                              className="rounded-lg p-2 border border-zinc-300 bg-white hover:bg-red-50 hover:border-red-300 text-zinc-600 hover:text-red-700 disabled:opacity-40 cursor-pointer"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          )}
+                        {/* §Stage 0.4y — THE OWNER'S DECISION (option B): an API key is a DEPLOYMENT
+                            SECRET, set OUTSIDE this screen. This panel therefore REPORTS the key's state
+                            and never offers a control that cannot succeed. */}
+                        <div className="rounded-lg border border-zinc-300 bg-zinc-50 px-3 py-2 text-xs text-zinc-700 leading-relaxed">
+                          {feature.hasKey ? (
+                            <span>
+                              Key configured as a deployment secret:{' '}
+                              <strong className="font-mono text-zinc-950">{feature.apiKeyMasked}</strong>.
+                            </span>
+                          ) : (
+                            <span>No key configured for this feature yet.</span>
+                          )}{' '}
+                          <span>
+                            Keys are set by Mercenta as a deployment secret — ask Mercenta to set or change
+                            the <strong>OPENROUTER_KEY_{feature.featureId.toUpperCase()}</strong> secret.
+                          </span>
                         </div>
                       </div>
                     </div>

@@ -116,6 +116,12 @@ const PORTED_PATHS = new Set([
      the credential activation; the client already falls back to a static snapshot. */
   '/api/auth/logout',
   '/api/cdn-img:id',
+  /* §Stage 0.4x–0.4y (2026-12-06) — the Super-Admin AI-keys READ and CONFIG WRITE are now FULLY
+     ported (the catalogue/masked state, and the non-secret config write). The TEST path
+     `/api/super-admin/ai-keys/:id/test` is DELIBERATELY NOT here: it calls OpenRouter, so it belongs
+     with the credential activation (the same rule as `aplus-status` and `catalog-feed`). */
+  '/api/super-admin/ai-keys',
+  '/api/super-admin/ai-keys/:id',
 ]);
 
 /**

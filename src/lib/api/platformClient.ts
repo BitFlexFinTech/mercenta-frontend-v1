@@ -2199,10 +2199,19 @@ export function updateSuperAdminAiKey(
     allowMasterFallback?: boolean;
   }
 ): Promise<{ ok: boolean; feature: AiFeaturePublicDto; features: AiFeaturePublicDto[] }> {
-  return apiRequest(`/api/super-admin/ai-keys/${encodeURIComponent(featureId)}`, {
-    method: 'POST',
-    body: JSON.stringify(payload),
-  });
+  /* §Stage 0.4y — served by Supabase when configured. The function writes the NON-SECRET config (the
+     chosen model + the fallback flag) and REFUSES a key with the exact remedy, per the OWNER'S DECISION
+     (option B: a key is a deployment secret, set outside the app). */
+  const functions = supabaseFunctionsBase();
+  return functions
+    ? apiRequest(
+        `${functions}/platform-super-admin-ai-keys?action=update&featureId=${encodeURIComponent(featureId)}`,
+        { method: 'POST', body: JSON.stringify(payload) }
+      )
+    : apiRequest(`/api/super-admin/ai-keys/${encodeURIComponent(featureId)}`, {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
 }
 
 export function testSuperAdminAiKey(
