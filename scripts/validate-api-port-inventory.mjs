@@ -95,6 +95,12 @@ const PORTED_PATHS = new Set([
   '/api/agencies/:id/team/:id',
   '/api/agencies/:id/talents',
   '/api/agencies/:id/talents/:id/access',
+  /* §Stage 0.4t (2026-12-06) — the TALENT CONCEPT workflow is now FULLY ported (list, submit,
+     review, resubmit). The stores + mockup.svg are the remaining talent paths (ported together,
+     because a store's product images ARE mockup.svg URLs). */
+  '/api/talent/concepts',
+  '/api/talent/concepts/:id/review',
+  '/api/talent/concepts/:id/resubmit',
 ]);
 
 /**

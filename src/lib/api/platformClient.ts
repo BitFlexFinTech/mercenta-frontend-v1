@@ -1604,7 +1604,11 @@ export function setTalentPortalAccess(
 }
 
 export function fetchTalentConcepts(): Promise<{ ok: boolean; concepts: MerchConceptDto[] }> {
-  return apiRequest('/api/talent/concepts');
+  /* §Stage 0.4t — served by Supabase when configured. */
+  const functions = supabaseFunctionsBase();
+  return functions
+    ? apiRequest(`${functions}/platform-talent?action=concepts-list`)
+    : apiRequest('/api/talent/concepts');
 }
 
 export function createTalentConcept(payload: {
@@ -1619,20 +1623,34 @@ export function createTalentConcept(payload: {
   imageUrl?: string;
   comment?: string;
 }): Promise<{ ok: boolean; concept: MerchConceptDto }> {
-  return apiRequest('/api/talent/concepts', {
-    method: 'POST',
-    body: JSON.stringify(payload),
-  });
+  /* §Stage 0.4t — served by Supabase when configured. */
+  const functions = supabaseFunctionsBase();
+  return functions
+    ? apiRequest(`${functions}/platform-talent?action=concept-create`, {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      })
+    : apiRequest('/api/talent/concepts', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
 }
 
 export function reviewTalentConcept(
   conceptId: string,
   payload: { decision: 'Approved' | 'Rejected' | 'Changes Requested'; targetArea?: string; comment: string }
 ): Promise<{ ok: boolean; concept: MerchConceptDto }> {
-  return apiRequest(`/api/talent/concepts/${encodeURIComponent(conceptId)}/review`, {
-    method: 'POST',
-    body: JSON.stringify(payload),
-  });
+  /* §Stage 0.4t — served by Supabase when configured. */
+  const functions = supabaseFunctionsBase();
+  return functions
+    ? apiRequest(`${functions}/platform-talent?action=concept-review&conceptId=${encodeURIComponent(conceptId)}`, {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      })
+    : apiRequest(`/api/talent/concepts/${encodeURIComponent(conceptId)}/review`, {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
 }
 
 export function resubmitTalentConcept(
@@ -1647,10 +1665,17 @@ export function resubmitTalentConcept(
     comment?: string;
   }
 ): Promise<{ ok: boolean; concept: MerchConceptDto }> {
-  return apiRequest(`/api/talent/concepts/${encodeURIComponent(conceptId)}/resubmit`, {
-    method: 'POST',
-    body: JSON.stringify(payload),
-  });
+  /* §Stage 0.4t — served by Supabase when configured. */
+  const functions = supabaseFunctionsBase();
+  return functions
+    ? apiRequest(`${functions}/platform-talent?action=concept-resubmit&conceptId=${encodeURIComponent(conceptId)}`, {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      })
+    : apiRequest(`/api/talent/concepts/${encodeURIComponent(conceptId)}/resubmit`, {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
 }
 
 export function fetchAmazonStores(): Promise<{ ok: boolean; stores: AmazonUkStoreDto[] }> {
