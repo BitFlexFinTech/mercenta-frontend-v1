@@ -107,6 +107,9 @@ const PORTED_PATHS = new Set([
   '/api/talent/stores',
   '/api/talent/stores/:id',
   '/api/talent/mockup.svg',
+  /* §Stage 0.4v (2026-12-06) — the admin APPEARANCE write is now ported (the same
+     `platform-appearance` function serves the public read and the admin update). */
+  '/api/admin/appearance',
 ]);
 
 /**

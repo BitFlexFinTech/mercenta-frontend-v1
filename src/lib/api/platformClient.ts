@@ -2157,10 +2157,17 @@ export async function fetchAppearanceConfig(): Promise<{ ok: boolean; logoShape:
 }
 
 export function updateAdminAppearanceConfig(logoShape: LogoShapeMode): Promise<{ ok: boolean; logoShape: LogoShapeMode }> {
-  return apiRequest('/api/admin/appearance', {
-    method: 'PATCH',
-    body: JSON.stringify({ logoShape }),
-  });
+  /* §Stage 0.4v — served by Supabase when configured (the same function as the public read). */
+  const functions = supabaseFunctionsBase();
+  return functions
+    ? apiRequest<{ ok: boolean; logoShape: LogoShapeMode }>(`${functions}/platform-appearance?action=update`, {
+        method: 'PATCH',
+        body: JSON.stringify({ logoShape }),
+      })
+    : apiRequest<{ ok: boolean; logoShape: LogoShapeMode }>('/api/admin/appearance', {
+        method: 'PATCH',
+        body: JSON.stringify({ logoShape }),
+      });
 }
 
 export function fetchSuperAdminAiKeys(): Promise<SuperAdminAiKeysResponse> {
