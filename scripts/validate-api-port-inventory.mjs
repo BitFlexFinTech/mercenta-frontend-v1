@@ -122,6 +122,9 @@ const PORTED_PATHS = new Set([
      with the credential activation (the same rule as `aplus-status` and `catalog-feed`). */
   '/api/super-admin/ai-keys',
   '/api/super-admin/ai-keys/:id',
+  /* §Integrations Phase 5 (2026-12-07) — the AI MODE write. The same `platform-super-admin-ai-keys`
+     function serves it (`?action=set-mode`); the local server route is the dev fallback. */
+  '/api/super-admin/ai-keys/mode',
 ]);
 
 /**

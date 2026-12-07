@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { getFeatureAi } from '@/lib/ai/featureAi';
 import {
   ArrowRight,
   Check,
@@ -519,18 +520,13 @@ export const OpportunityAssessmentView: React.FC<{
     setLoadingAi(true);
     setAiErr(null);
     try {
-      const res = await fetch('/api/research/brief', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          brand: matchedBrand,
-          briefType: 'compliance',
-          selectedModelId: aiRouting?.compliance,
-        }),
+      /* §Integrations Phase 5 — routed through the AI seam (simulation by default). */
+      const data = await getFeatureAi().researchBrief({
+        brand: matchedBrand,
+        briefType: 'compliance',
+        selectedModelId: aiRouting?.compliance,
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ||'Failed to run compliance pre-screen.');
-      setAiResult(data);
+      setAiResult(data as Parameters<typeof setAiResult>[0]);
     } catch (err) {
       setAiErr(err instanceof Error ? err.message : 'Unable to reach AI compliance pre-screen.');
     } finally {
@@ -792,24 +788,19 @@ export const OutreachPitchDrawer: React.FC<{
     setPitchLoading(true);
     setPitchError(null);
     try {
-      const res = await fetch('/api/outreach/generate', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          brand,
-          distillerContact: distiller,
-          outreachLog,
-          amazonListing,
-          ukDistribution,
-          opportunityAssessment,
-          mutualBenefit,
-          skus: brandSkus,
-          pitchType: pitchTone,
-          selectedModelId: aiRouting.outreach,
-        }),
+      /* §Integrations Phase 5 — routed through the AI seam (simulation by default). */
+      const data = await getFeatureAi().generateOutreach({
+        brand,
+        distillerContact: distiller,
+        outreachLog,
+        amazonListing,
+        ukDistribution,
+        opportunityAssessment,
+        mutualBenefit,
+        skus: brandSkus,
+        pitchType: pitchTone,
+        selectedModelId: aiRouting.outreach,
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ||'Failed to draft outreach pitch.');
       setPitchSubject(String(data.subject ||''));
       setPitchBody(String(data.emailBody ||''));
       setTalkingPoints(Array.isArray(data.talkingPoints) ? data.talkingPoints : []);

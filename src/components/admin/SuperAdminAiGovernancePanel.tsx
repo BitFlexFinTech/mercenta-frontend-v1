@@ -24,6 +24,7 @@ import {
   type LogoShapeMode,
   type OpenRouterModelOptionDto,
 } from '@/lib/api/platformClient';
+import { getAiMode, setAiMode, subscribeAiMode, type AiMode } from '@/lib/ai/featureAi';
 
 export function SuperAdminAiGovernancePanel({
   canMutate = true,
@@ -71,6 +72,56 @@ export function SuperAdminAiGovernancePanel({
     void loadAiKeys();
   }, [loadAiKeys]);
 
+  /* §Integrations Phase 5 — "AI Mode: Simulation / Live". Simulation is the DEFAULT; no real
+     OpenRouter call is made until the owner explicitly flips this to Live. */
+  const [aiMode, setAiModeState] = useState<AiMode>(getAiMode());
+  const [keyDrafts, setKeyDrafts] = useState<Record<string, string>>({});
+  useEffect(() => subscribeAiMode(() => setAiModeState(getAiMode())), []);
+
+  const handleAiModeToggle = (next: AiMode) => {
+    if (!canMutate || next === aiMode) return;
+    setAiMode(next);
+    setNotice(
+      next === 'live'
+        ? 'AI Mode set to LIVE — real OpenRouter calls will now be made wherever a key is configured.'
+        : 'AI Mode set to SIMULATION — no real OpenRouter calls will be made.'
+    );
+  };
+
+  const handleSaveKey = async (featureId: AiFeatureId) => {
+    const apiKey = (keyDrafts[featureId] ?? '').trim();
+    if (!canMutate || busyFeatureId || !apiKey) return;
+    setBusyFeatureId(featureId);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await updateSuperAdminAiKey(featureId, { apiKey });
+      setFeatures(res.features);
+      setKeyDrafts((prev) => ({ ...prev, [featureId]: '' }));
+      setNotice(`Saved the OpenRouter key for ${res.feature.name}.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to save the AI key.');
+    } finally {
+      setBusyFeatureId(null);
+    }
+  };
+
+  const handleClearKey = async (featureId: AiFeatureId) => {
+    if (!canMutate || busyFeatureId) return;
+    setBusyFeatureId(featureId);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await updateSuperAdminAiKey(featureId, { clearKey: true });
+      setFeatures(res.features);
+      setNotice(`Cleared the OpenRouter key for ${res.feature.name}.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to clear the AI key.');
+    } finally {
+      setBusyFeatureId(null);
+    }
+  };
+
   const handleShapeToggle = async (next: LogoShapeMode) => {
     if (!canMutate || savingShape || next === logoShape) return;
     setShapeNotice(null);
@@ -106,6 +157,75 @@ export function SuperAdminAiGovernancePanel({
 
   return (
     <div className="space-y-6">
+      {/* ── §Integrations Phase 5 — AI MODE: SIMULATION / LIVE ─────────────── */}
+      <SectionCard
+        title="AI Mode: Simulation / Live"
+        description="Controls whether the eight OpenRouter-backed AI features make REAL provider calls or return realistic simulated answers. Simulation is the default and protects your OpenRouter credits — no real call is ever made until you explicitly choose Live."
+        actions={
+          <InlineStatus
+            label={aiMode === 'live' ? 'Active: Live' : 'Active: Simulation'}
+            tone={aiMode === 'live' ? 'danger' : 'accent'}
+          />
+        }
+      >
+        <div className="space-y-4">
+          <NoticeBanner
+            tone={aiMode === 'live' ? 'warning' : 'info'}
+            title={aiMode === 'live' ? 'Live — real OpenRouter calls are enabled' : 'Simulation — no OpenRouter credits are used'}
+            message={
+              aiMode === 'live'
+                ? 'Real calls begin wherever a feature has a configured key. Flip back to Simulation to stop all real calls immediately.'
+                : 'All eight AI features return clearly-labelled simulated answers and make ZERO OpenRouter calls. Flip to Live only when you are ready to spend credits.'
+            }
+          />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <button
+              type="button"
+              disabled={!canMutate}
+              onClick={() => handleAiModeToggle('simulation')}
+              className={`rounded-xl border p-4 text-left transition-colors cursor-pointer disabled:opacity-50 ${
+                aiMode === 'simulation'
+                  ? 'border-[#FF6A00] bg-orange-50/40'
+                  : 'border-zinc-200 bg-white hover:border-zinc-300'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 font-semibold text-sm text-zinc-950">
+                  <Circle className="w-4 h-4 text-[#FF6A00]" />
+                  <span>Simulation (Default)</span>
+                </div>
+                {aiMode === 'simulation' && <CheckCircle2 className="w-4 h-4 text-[#FF6A00] shrink-0" />}
+              </div>
+              <p className="text-xs text-zinc-600 mt-1">
+                Every AI feature returns a realistic simulated answer. No OpenRouter request is sent and no credit is spent.
+              </p>
+            </button>
+
+            <button
+              type="button"
+              disabled={!canMutate}
+              onClick={() => handleAiModeToggle('live')}
+              className={`rounded-xl border p-4 text-left transition-colors cursor-pointer disabled:opacity-50 ${
+                aiMode === 'live'
+                  ? 'border-[#FF6A00] bg-orange-50/40'
+                  : 'border-zinc-200 bg-white hover:border-zinc-300'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 font-semibold text-sm text-zinc-950">
+                  <Sparkles className="w-4 h-4 text-[#FF6A00]" />
+                  <span>Live</span>
+                </div>
+                {aiMode === 'live' && <CheckCircle2 className="w-4 h-4 text-[#FF6A00] shrink-0" />}
+              </div>
+              <p className="text-xs text-zinc-600 mt-1">
+                Real OpenRouter calls begin where a key is configured. Only choose this once you intend to spend credits.
+              </p>
+            </button>
+          </div>
+        </div>
+      </SectionCard>
+
       {/* ── GLOBAL APPEARANCE & LOGO GEOMETRY CONTROL ───────────────────────── */}
       <SectionCard
         title="Global Appearance & Logo Shape"
@@ -358,23 +478,52 @@ export function SuperAdminAiGovernancePanel({
                         <label className="block text-[11px] font-medium text-zinc-600 mb-1">
                           OpenRouter API Key for {feature.name}
                         </label>
-                        {/* §Stage 0.4y — THE OWNER'S DECISION (option B): an API key is a DEPLOYMENT
-                            SECRET, set OUTSIDE this screen. This panel therefore REPORTS the key's state
-                            and never offers a control that cannot succeed. */}
-                        <div className="rounded-lg border border-zinc-300 bg-zinc-50 px-3 py-2 text-xs text-zinc-700 leading-relaxed">
-                          {feature.hasKey ? (
-                            <span>
-                              Key configured as a deployment secret:{' '}
-                              <strong className="font-mono text-zinc-950">{feature.apiKeyMasked}</strong>.
-                            </span>
-                          ) : (
-                            <span>No key configured for this feature yet.</span>
-                          )}{' '}
-                          <span>
-                            Keys are set by Mercenta as a deployment secret — ask Mercenta to set or change
-                            the <strong>OPENROUTER_KEY_{feature.featureId.toUpperCase()}</strong> secret.
-                          </span>
+                        {/* §Integrations Phase 5 — THE KEY BOX RETURNS. This SUPERSEDES §Stage 0.4y's
+                            option B (keys as deployment secrets with the box removed): the key is entered
+                            here and stored server-side. A key VALUE is never returned to this screen —
+                            only its masked form. In Simulation mode no key is used for any real call. */}
+                        <div className="flex flex-wrap items-center gap-2">
+                          <input
+                            type="password"
+                            autoComplete="off"
+                            disabled={!canMutate || isBusy}
+                            value={keyDrafts[feature.featureId] ?? ''}
+                            onChange={(e) =>
+                              setKeyDrafts((prev) => ({ ...prev, [feature.featureId]: e.target.value }))
+                            }
+                            placeholder={feature.hasKey ? 'Enter a new key to replace the saved one' : 'sk-or-…'}
+                            className="flex-1 min-w-[200px] rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs font-mono text-zinc-950 focus:outline-none focus:border-[#FF6A00]"
+                          />
+                          <button
+                            type="button"
+                            disabled={!canMutate || isBusy || !(keyDrafts[feature.featureId] ?? '').trim()}
+                            onClick={() => void handleSaveKey(feature.featureId)}
+                            className="rounded-lg px-3 py-2 text-xs font-semibold border border-zinc-900 bg-zinc-900 text-white hover:bg-[#FF6A00] hover:border-[#FF6A00] disabled:opacity-40 cursor-pointer"
+                          >
+                            Save Key
+                          </button>
+                          {feature.hasKey && (
+                            <button
+                              type="button"
+                              disabled={!canMutate || isBusy}
+                              onClick={() => void handleClearKey(feature.featureId)}
+                              className="rounded-lg px-3 py-2 text-xs font-medium border border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-50 disabled:opacity-40 cursor-pointer"
+                            >
+                              Clear
+                            </button>
+                          )}
                         </div>
+                        <p className="mt-1 text-[11px] text-zinc-500">
+                          {feature.hasKey ? (
+                            <>
+                              Key saved server-side:{' '}
+                              <strong className="font-mono text-zinc-800">{feature.apiKeyMasked}</strong>. The
+                              value is never shown again.
+                            </>
+                          ) : (
+                            <>No key saved for this feature yet.</>
+                          )}
+                        </p>
                       </div>
                     </div>
 

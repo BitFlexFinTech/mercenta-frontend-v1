@@ -10,6 +10,7 @@ import {
   ScoutCandidate,
 } from '@/types/bws';
 import { ALL_DRINK_CATEGORIES } from './MultiSelectCategoryFilter';
+import { getFeatureAi } from '@/lib/ai/featureAi';
 
 function normalizeDrinkCategory(raw: string): DrinkCategory {
   const exact = ALL_DRINK_CATEGORIES.find((c) => c.toLowerCase() === raw.trim().toLowerCase());
@@ -116,22 +117,16 @@ export const AiMarketScoutModal: React.FC<{
     setAddedBrandIds({});
 
     try {
-      const res = await fetch('/api/discovery/scout', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          regionOrCountry,
-          category,
-          objectiveCriterion,
-          excludeBrandNames: brands.map((b) => b.name),
-        }),
+      /* §Integrations Phase 5 — routed through the AI seam: a WORKING SIMULATION by default, a real
+         OpenRouter call ONLY when the owner has flipped "AI Mode" to Live. */
+      const data = await getFeatureAi().discoveryScout({
+        regionOrCountry,
+        category,
+        objectiveCriterion,
+        excludeBrandNames: brands.map((b) => b.name),
       });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error ||'Failed to run unbiased AI Market Scout.');
-      }
       setEngineUsed(String(data.engineUsed ||'AI Studio Gemini'));
-      setCandidates(Array.isArray(data.candidates) ? data.candidates : []);
+      setCandidates((Array.isArray(data.candidates) ? data.candidates : []) as ScoutCandidate[]);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'AI Market Scout request failed.');
     } finally {

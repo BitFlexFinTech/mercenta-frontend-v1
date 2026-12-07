@@ -639,7 +639,7 @@ async function ensureBearerToken(): Promise<string | null> {
   return pendingSessionPromise;
 }
 
-async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
+export async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
   const token = await ensureBearerToken();
   const headers = new Headers(init?.headers);
   headers.set('Content-Type', 'application/json');
@@ -703,7 +703,7 @@ async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
  * SERVER-SIDE by the `platform-admin-overview` Edge Function (service key) and returned
  * to the client. This is the "Supabase Functions host the server-side calls" §Stage 0 path.
  */
-function supabaseFunctionsBase(): string | null {
+export function supabaseFunctionsBase(): string | null {
   /* §Stage 0.3j — THE ADDRESS DECIDES. The platform functions serve the platform's DEMO
      fixtures (seeded sample data). On the LIVE address a sample row must NEVER appear, so the
      functions are used ONLY in demo mode; live falls back to the server path (which fails
@@ -2214,7 +2214,7 @@ export function updateSuperAdminAiKey(
       });
 }
 
-export function testSuperAdminAiKey(
+export async function testSuperAdminAiKey(
   featureId: AiFeatureId,
   apiKey?: string
 ): Promise<{
@@ -2223,19 +2223,18 @@ export function testSuperAdminAiKey(
   verification?: { message: string; openRouterLabel?: string | null };
   error?: string;
 }> {
-  return apiRequest(`/api/super-admin/ai-keys/${encodeURIComponent(featureId)}/test`, {
-    method: 'POST',
-    body: JSON.stringify(apiKey ? { apiKey } : {}),
-  });
+  /* §Integrations Phase 5 — routed through the AI seam: in Simulation (the default) NO OpenRouter
+     call is made. The dynamic import avoids a static import cycle (the seam imports this module). */
+  const { getFeatureAi } = await import('@/lib/ai/featureAi');
+  return getFeatureAi().testKey(featureId, apiKey);
 }
 
-export function invokeFeatureAiProxy(payload: {
+export async function invokeFeatureAiProxy(payload: {
   featureId: AiFeatureId;
   prompt: string;
   systemPrompt?: string;
 }): Promise<{ ok: boolean; model: string; keySource: string; text: string }> {
-  return apiRequest('/api/ai/proxy', {
-    method: 'POST',
-    body: JSON.stringify(payload),
-  });
+  /* §Integrations Phase 5 — routed through the AI seam (simulation by default). */
+  const { getFeatureAi } = await import('@/lib/ai/featureAi');
+  return getFeatureAi().proxy(payload);
 }

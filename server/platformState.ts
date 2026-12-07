@@ -283,6 +283,8 @@ export interface HashChainedAuditEvent {
 class PlatformStateStore {
   platformMode: 'demo' | 'live' = 'demo';
   logoShape: LogoShapeMode = 'rounded';
+  /* §Integrations Phase 5 — the AI MODE. DEFAULT: simulation (no real OpenRouter calls). */
+  aiMode: 'simulation' | 'live' = 'simulation';
   aiFeatureKeys: Record<AiFeatureId, AiFeatureSecretEntry> = createInitialAiFeatureStore();
   spapiCredentials = {
     clientId: process.env.SPAPI_CLIENT_ID || '',
@@ -2077,6 +2079,20 @@ class PlatformStateStore {
       reason: `Deleted footer badge "${removed.title}"`,
     });
     return removed;
+  }
+
+  /** §Integrations Phase 5 — set the AI mode (Super-Admin only). Audited. */
+  setAiMode(mode: 'simulation' | 'live', actorId: string): 'simulation' | 'live' {
+    this.aiMode = mode === 'live' ? 'live' : 'simulation';
+    this.appendAudit({
+      actorId,
+      actorTier: 'super_admin',
+      vertical: 'core',
+      action: 'SUPER_ADMIN_AI_MODE_UPDATED',
+      entityId: this.aiMode,
+      reason: `AI Mode set to ${this.aiMode}`,
+    });
+    return this.aiMode;
   }
 
   setLogoShape(shape: LogoShapeMode, actorId: string): LogoShapeMode {

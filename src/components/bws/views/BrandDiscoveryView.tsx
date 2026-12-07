@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { getFeatureAi } from '@/lib/ai/featureAi';
 import {
   ArrowRight,
   Building2,
@@ -252,19 +253,12 @@ export const BrandDiscoveryView: React.FC<{
     setAddedBrandId(null);
 
     try {
-      const res = await fetch('/api/discovery/lookup', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          query: lookupQuery.trim(),
-          countryHint: lookupCountryHint.trim(),
-        }),
+      /* §Integrations Phase 5 — routed through the AI seam (simulation by default). */
+      const data = await getFeatureAi().discoveryLookup({
+        query: lookupQuery.trim(),
+        countryHint: lookupCountryHint.trim(),
       });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error ||'Failed to look up brand and distributor.');
-      }
-      setLookupResult(data as DiscoveryLookupResult);
+      setLookupResult(data as unknown as DiscoveryLookupResult);
     } catch (err) {
       setLookupError(err instanceof Error ? err.message : 'AI lookup request failed.');
     } finally {

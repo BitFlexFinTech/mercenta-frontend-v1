@@ -3077,8 +3077,18 @@ async function startServer() {
       rateLimitNote: OPENROUTER_RATE_LIMIT_NOTE,
       modelOptions: OPENROUTER_MODEL_OPTIONS,
       hasServerMasterFallback: Boolean((process.env.OPENROUTER_MASTER_API_KEY || '').trim()),
+      /* §Integrations Phase 5 — the AI MODE (simulation | live). */
+      aiMode: platformState.aiMode,
       features: platformState.listAiFeaturesMasked(),
     });
+  });
+
+  /* §Integrations Phase 5 — set the AI MODE. Super-Admin only; audited. Registered BEFORE the
+     `:featureId` route so `/ai-keys/mode` is never mistaken for a feature id. */
+  app.post('/api/super-admin/ai-keys/mode', requireAuth, requireSuperAdmin, (req: AuthedRequest, res: Response) => {
+    const mode = req.body?.aiMode === 'live' ? 'live' : 'simulation';
+    const aiMode = platformState.setAiMode(mode, req.mercentaSession!.sub);
+    res.json({ ok: true, aiMode });
   });
 
   app.post('/api/super-admin/ai-keys/:featureId', requireAuth, requireSuperAdmin, (req: AuthedRequest, res: Response) => {

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { getFeatureAi } from '@/lib/ai/featureAi';
 import {
   CheckCircle2,
   Cpu,
@@ -425,9 +426,10 @@ export const SettingsView: React.FC<{
   } | null>(null);
 
   useEffect(() => {
-    fetch('/api/ai/status')
-      .then((r) => r.json())
-      .then((data) => setServerStatus(data))
+    /* §Integrations Phase 5 — routed through the AI seam (simulation by default). */
+    getFeatureAi()
+      .aiStatus()
+      .then((data) => setServerStatus(data as Parameters<typeof setServerStatus>[0]))
       .catch(() => setServerStatus(null));
   }, []);
 

@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { getFeatureAi } from '@/lib/ai/featureAi';
 import {
   AlertTriangle,
   BookmarkPlus,
@@ -169,22 +170,15 @@ export const CampaignStudioView: React.FC<{
     setAiLoading(true);
     setAiError(null);
     try {
-      const res = await fetch('/api/campaigns/generate', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          brand,
-          skus: brandSkus,
-          format: activeFormat,
-          channel: activeChannel,
-          objective,
-          toneNote,
-        }),
+      /* §Integrations Phase 5 — routed through the AI seam (simulation by default). */
+      const data = await getFeatureAi().generateCampaign({
+        brand,
+        skus: brandSkus,
+        format: activeFormat,
+        channel: activeChannel,
+        objective,
+        toneNote,
       });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error ||'Failed to generate campaign.');
-      }
       if (data.headline) setHeadline(String(data.headline).slice(0, activeFormat.maxHeadlineChars));
       if (data.subheadline) setSubheadline(String(data.subheadline));
       if (data.bodyCopy) setBodyCopy(String(data.bodyCopy).slice(0, activeFormat.maxBodyChars));

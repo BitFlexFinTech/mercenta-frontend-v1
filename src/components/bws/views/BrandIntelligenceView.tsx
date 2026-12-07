@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { getFeatureAi } from '@/lib/ai/featureAi';
 import { ArrowRight, ChevronDown, ChevronUp, ExternalLink, LineChart, Mail, Sparkles } from 'lucide-react';
 import {
   AMAZON_UK_LISTINGS,
@@ -121,18 +122,13 @@ export const BrandIntelligenceView: React.FC<{
     setBriefLoading(true);
     setBriefError(null);
     try {
-      const res = await fetch('/api/research/brief', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          brand,
-          briefType: 'vendor-central',
-          selectedModelId: aiRouting?.research,
-        }),
+      /* §Integrations Phase 5 — routed through the AI seam (simulation by default). */
+      const data = await getFeatureAi().researchBrief({
+        brand,
+        briefType: 'vendor-central',
+        selectedModelId: aiRouting?.research,
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ||'Unable to generate AI research brief.');
-      setAiBrief(data as AiBriefPayload);
+      setAiBrief(data as unknown as AiBriefPayload);
     } catch (err) {
       setBriefError(err instanceof Error ? err.message : 'Research AI call failed.');
     } finally {
