@@ -247,7 +247,7 @@ homepage's `1. Mercenta/.env` (`NAMECHEAP_FTP_*`). **Never put a credential on a
 
 ## REQUIRED NUMBERED REMAINING ROADMAP
 
-1. **Stage 0 — Supabase as the single back-end (no VPS). IN PROGRESS — 0.1 + 0.2 DONE; 0.3 NEXT.**
+1. **Stage 0 — Supabase as the single back-end (no VPS). IN PROGRESS — 0.1, 0.2, ALL of 0.3 (a–v), the 0.4 admin writes and security sweep, and 0.4n–0.4y are DONE. REMAINING: the 17 unported `/api/*` paths (measured) + Stage 0.4/0.5 (deploy + live verification).** *Corrected 2026-12-07: this line previously read "0.1 + 0.2 DONE; 0.3 NEXT", which had been stale since 0.3 completed — the resume block above is the authoritative current state.*
 2. Stage 1 — un-gate Explore UK Market Fit + Request Partner Access.
 3. Stage 2 — store and show both submissions in Admin / Super Admin.
 4. Stage 3 — platform runtime errors (Logistics Hub, Talent Agency Admin).
