@@ -33,7 +33,7 @@
  * keeps operating deterministically and nothing is claimed to be persisted.
  */
 import { supabase, isSupabaseConfigured } from'@/lib/supabase';
-import { readDomainTable } from'@/data/api';
+import { readDomainTable, writeDomainTable } from'@/data/api';
 import type {
   AcquisitionEvent,
   BrandOnboarding,
@@ -402,9 +402,20 @@ export class SupabaseDomainRepository implements DomainRepository {
         error:'SUPABASE_UNAVAILABLE',
       };
     }
-    const { error } = await supabase.from(table).upsert(row, { onConflict:'id' });
-    if (error) {
-      return { ok: false, backend:'supabase', durable: false, table, id, error: error.message };
+    /* §STAGE 5 (2026-12-08) — NO browser writes a platform table directly (the write half of the
+       Stage 3 owner decision, which covered reads). This used to be
+       `supabase.from(table).upsert(row, { onConflict: 'id' })`, and it could NEVER work: these tables
+       are RLS-protected, so the browser's publishable key is refused and EVERY domain write silently
+       failed without telling anyone. The write now goes through `platform-domain`, which holds the
+       service key, verifies the session, enforces tenancy and refuses a table that is not declared
+       writable. The upsert semantics are unchanged — the function merges on the same canonical `id`,
+       so a replayed domain operation still updates in place rather than duplicating. */
+    const written = await writeDomainTable(table, row);
+    if (!written.ok) {
+      return {
+        ok: false, backend:'supabase', durable: false, table, id,
+        error: written.error || 'DOMAIN_WRITE_FAILED',
+      };
     }
     return { ok: true, backend:'supabase', durable: true, table, id };
   }

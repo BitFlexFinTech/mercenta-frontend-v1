@@ -341,6 +341,44 @@ export async function readDomainTable<T>(table: string, select = '*'): Promise<T
   }
 }
 
+/**
+ * §STAGE 5 (2026-12-08) — WRITE A PLATFORM TABLE THROUGH THE FUNCTION.
+ *
+ * The WRITE half of `readDomainTable` above, and the removal of the LAST browser-direct platform-table
+ * access. `domainRepository.upsert` used `supabase.from(table).upsert(...)`, which could never work for
+ * exactly the reason the reads could not: the tables are RLS-protected, so the browser's publishable
+ * key is refused and EVERY domain write silently failed. `platform-domain` now upserts on the
+ * caller's behalf — it holds the service key, verifies the session, enforces tenancy and refuses a
+ * table that is not declared writable.
+ *
+ * Returns an EXPLICIT failure (`{ ok: false, error }`) and never a silent success, so the persistence
+ * mirror can report `state: 'failed'` honestly instead of claiming a durability it does not have.
+ *
+ * The shape follows this file's own convention (`PersistOk` / `PersistFail`): the success member carries
+ * `error?: never`, so `.error` is readable on the union WITHOUT a narrowing that this project's
+ * `tsconfig.json` (no `strict`) does not perform.
+ */
+export type DomainWriteResult = { ok: true; error?: never } | { ok: false; error: string };
+
+export async function writeDomainTable(
+  table: string,
+  row: Record<string, unknown>
+): Promise<DomainWriteResult> {
+  const functions = supabaseFunctionsBase();
+  if (!functions) return { ok: false, error: 'DOMAIN_WRITE_UNAVAILABLE' };
+  try {
+    const body = await apiRequest<{ ok?: boolean; error?: string }>(
+      `${functions}/platform-domain?table=${encodeURIComponent(table)}`,
+      { method: 'POST', body: JSON.stringify({ row }) }
+    );
+    return body?.ok ? { ok: true } : { ok: false, error: body?.error || 'DOMAIN_WRITE_FAILED' };
+  } catch (err) {
+    /* `apiRequest` throws the function's own `error` string on a non-2xx reply (e.g.
+       `DOMAIN_TENANT_FORBIDDEN`), which is exactly what the caller needs to report. */
+    return { ok: false, error: err instanceof Error ? err.message : 'DOMAIN_WRITE_FAILED' };
+  }
+}
+
 async function queryOrSeed<T>(
   table: string,
   seed: T[],

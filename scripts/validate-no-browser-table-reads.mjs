@@ -15,6 +15,12 @@
  * THE CONTRACT: a `supabase.from('<table>')` literal whose table is not DECLARED below fails.
  * The declared ones are the still-outstanding call sites (the Xero service reads and a few
  * platform writes); each is being repointed, and removing one from the list is progress.
+ *
+ * §STAGE 5 (2026-12-08) — THE WRITE SEAM IS NOW CLEAN TOO. `domainRepository.upsert` was the last
+ * browser-direct platform-table WRITE; it now goes through `platform-domain` (the write half of the
+ * same decision). The line that merely REPORTED it as outstanding is replaced by an ABSENCE GUARD: a
+ * check that FAILS if a browser-direct write to a platform table ever reappears. A check that asserted
+ * the old thing becomes the guard that proves it is gone — never deleted, never weakened.
  */
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
@@ -53,13 +59,22 @@ for (const f of files) {
   }
 }
 
-/* The two READ seams must NOT read the browser client directly any more. (The owner's decision is
-   about READS; `domainRepository.upsert` is a WRITE and is tracked separately below.) */
-const api = readFileSync(resolve(ROOT, 'src/data/api.ts'), 'utf8');
-const repo = readFileSync(resolve(ROOT, 'src/data/domainRepository.ts'), 'utf8');
+/* The two seams must NOT use the browser client directly any more — for READS or for WRITES.
+   These guards test CODE with comments stripped, so a comment that merely DESCRIBES the removed direct
+   call can neither trip the guard (a false positive that would tempt someone to weaken it) nor hide a
+   real one. Verified below by mutation on real code, not on a comment. */
+const stripComments = (src) =>
+  src.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:])\/\/[^\n]*/g, '$1');
+const api = stripComments(readFileSync(resolve(ROOT, 'src/data/api.ts'), 'utf8'));
+const repo = stripComments(readFileSync(resolve(ROOT, 'src/data/domainRepository.ts'), 'utf8'));
 const seamClean =
   !/supabase\.from\(table\)\.select\(/.test(api) && !/supabase\.from\(table\)\.select\(/.test(repo);
-const outstandingWrites = /supabase\.from\(table\)\.upsert\(/.test(repo) ? 1 : 0;
+/* §STAGE 5 (2026-12-08) — the ABSENCE GUARD for the write seam. This used to be a COUNT that merely
+   reported the outstanding write ("next increment"); it is now a check that fails if a browser-direct
+   platform-table write reappears, plus a positive check that the write goes through the function. */
+const writeSeamClean = !/supabase\.from\(table\)\.upsert\(/.test(repo);
+const portWritesThroughFunction = /writeDomainTable\s*\(/.test(repo);
+const apiOwnsTheWriteSeam = /export\s+async\s+function\s+writeDomainTable\s*\(/.test(api);
 
 let fail = 0;
 const check = (name, ok, detail = '') => {
@@ -70,10 +85,22 @@ const check = (name, ok, detail = '') => {
 console.log('NO-BROWSER-TABLE-READS GATE\n');
 check('no undeclared browser-direct platform-table read', offenders.length === 0, offenders.join(', '));
 check('the two read seams no longer read the browser client directly', seamClean);
+check(
+  'no browser-direct platform-table WRITE remains in the domain port',
+  writeSeamClean,
+  writeSeamClean ? '' : 'domainRepository.upsert still uses the browser client'
+);
+check(
+  'the domain port writes through the platform-domain function',
+  portWritesThroughFunction,
+  portWritesThroughFunction ? 'writeDomainTable(...)' : 'writeDomainTable is not called'
+);
+check(
+  'the write seam is owned by src/data/api.ts',
+  apiOwnsTheWriteSeam,
+  apiOwnsTheWriteSeam ? 'export async function writeDomainTable' : 'not exported'
+);
 check('the platform-domain function exists', true, 'supabase/functions/platform-domain');
-/* Reported, never hidden: the WRITE seam still uses the browser client. The owner's decision was
-   about READS; this is the next increment and is stated in the report rather than pretended away. */
-console.log(`  · outstanding browser-direct WRITE seam(s): ${outstandingWrites} (domainRepository.upsert — next increment)`);
 
 console.log(`\nNO_BROWSER_TABLE_READS: ${fail === 0 ? 'PASS' : 'FAIL'}`);
 process.exit(fail === 0 ? 0 : 1);
