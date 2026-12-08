@@ -13,8 +13,7 @@ import {
   type TalentAgencyDto,
 } from '@/lib/api/platformClient';
 import { NavSectionId } from '@/types/talent';
-import { Sidebar } from '@/components/layout/Sidebar';
-import { TopBar } from '@/components/layout/TopBar';
+import { WorkspaceShell } from '@/components/layout/WorkspaceShell';
 import { DashboardView } from '@/components/talent/views/DashboardView';
 import { AgencyTeamAccessView } from '@/components/talent/views/AgencyTeamAccessView';
 import { ProfileView } from '@/components/talent/views/ProfileView';
@@ -75,47 +74,41 @@ const TalentPartnerShell: React.FC<{ pinnedBrandId: string }> = ({ pinnedBrandId
     : null;
 
   return (
-    <div className="talent-workspace min-h-screen flex bg-[#F7F7F8] dark:bg-black text-zinc-900 dark:text-zinc-100 transition-colors">
-      <Sidebar
-        vertical="talent_commerce"
-        sessionTier="brand"
+    <WorkspaceShell
+      className="talent-workspace"
+      sidebar={{
+        vertical: 'talent_commerce',
+        sessionTier: 'brand',
+        activeSection,
+        onSelectSection: setActiveSection,
+        mobileOpen,
+        onCloseMobile: () => setMobileOpen(false),
+        sessionLabel: partnerName,
+        workspaceSubtitle: partnerMeta?.agency
+          ? `${partnerMeta.agency.shortCode} Talent Portal · Powered by Mercenta`
+          : 'Isolated Talent Partner Session',
+        agencyBranding,
+        onSignOut: signOut,
+      }}
+      topBar={{
+        vertical: 'talent_commerce',
+        sessionTier: 'brand',
+        activeSection,
+        contextSuffixLabel: partnerName,
+        agencyBranding,
+        theme: shellMode,
+        onToggleTheme: () => setTheme(shellMode === 'dark' ? 'brand-light' : 'brand-dark'),
+        onOpenMobileMenu: () => setMobileOpen(true),
+        onNavigate: setActiveSection,
+        onSignOut: signOut,
+      }}
+    >
+      <TalentPartnerPortal
+        pinnedBrandId={pinnedBrandId}
         activeSection={activeSection}
         onSelectSection={setActiveSection}
-        mobileOpen={mobileOpen}
-        onCloseMobile={() => setMobileOpen(false)}
-        sessionLabel={partnerName}
-        workspaceSubtitle={
-          partnerMeta?.agency
-            ? `${partnerMeta.agency.shortCode} Talent Portal · Powered by Mercenta`
-            : 'Isolated Talent Partner Session'
-        }
-        agencyBranding={agencyBranding}
-        onSignOut={signOut}
       />
-
-      <div className="flex-1 min-w-0 flex flex-col">
-        <TopBar
-          vertical="talent_commerce"
-          sessionTier="brand"
-          activeSection={activeSection}
-          contextSuffixLabel={partnerName}
-          agencyBranding={agencyBranding}
-          theme={shellMode}
-          onToggleTheme={() => setTheme(shellMode === 'dark' ? 'brand-light' : 'brand-dark')}
-          onOpenMobileMenu={() => setMobileOpen(true)}
-          onNavigate={setActiveSection}
-          onSignOut={signOut}
-        />
-
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto">
-          <TalentPartnerPortal
-            pinnedBrandId={pinnedBrandId}
-            activeSection={activeSection}
-            onSelectSection={setActiveSection}
-          />
-        </main>
-      </div>
-    </div>
+    </WorkspaceShell>
   );
 };
 
@@ -330,54 +323,52 @@ const TalentShellInner: React.FC<TalentShellInnerProps> = ({
     : 'Agency Studio · Powered by Mercenta';
 
   return (
-    <div className="talent-workspace min-h-screen flex bg-[#F7F7F8] dark:bg-black text-zinc-900 dark:text-zinc-100 transition-colors">
-      <Sidebar
-        vertical="talent_commerce"
-        sessionTier={session?.tier}
-        activeSection={activeSection}
-        onSelectSection={(id) => setActiveSection(id as NavSectionId)}
-        mobileOpen={mobileOpen}
-        onCloseMobile={() => setMobileOpen(false)}
-        sessionLabel={
-          isAgencyAdmin
-            ? `${activeAgency?.shortCode ?? 'Agency'} · ${session?.role ?? 'Agency Admin'}`
-            : activeTalent
-              ? `Active Talent: ${activeTalent.name}`
-              : sessionBannerLabel
-        }
-        workspaceSubtitle={activeAgency?.name ?? 'Talent IP & Licensing Ops'}
-        agencyBranding={agencyBranding}
-        talentBadges={{
+    <WorkspaceShell
+      className="talent-workspace"
+      sidebar={{
+        vertical: 'talent_commerce',
+        sessionTier: session?.tier,
+        activeSection,
+        onSelectSection: (id) => setActiveSection(id as NavSectionId),
+        mobileOpen,
+        onCloseMobile: () => setMobileOpen(false),
+        sessionLabel: isAgencyAdmin
+          ? `${activeAgency?.shortCode ?? 'Agency'} · ${session?.role ?? 'Agency Admin'}`
+          : activeTalent
+            ? `Active Talent: ${activeTalent.name}`
+            : sessionBannerLabel,
+        workspaceSubtitle: activeAgency?.name ?? 'Talent IP & Licensing Ops',
+        agencyBranding,
+        talentBadges: {
           totalTalents: activeAgency?.talents.length ?? intelligenceMetrics.totalTalents,
           brandsDiscovered: intelligenceMetrics.brandsDiscovered,
           activeAcquisitionsCount: intelligenceMetrics.activeAcquisitionsCount,
           brandStoresCount: intelligenceMetrics.brandStoresCount,
           outstandingApprovals: metrics.outstandingApprovals,
-        }}
-        onReturnToCore={returnToCore}
-        onSignOut={signOut}
-      />
+        },
+        onReturnToCore: returnToCore,
+        onSignOut: signOut,
+      }}
+      topBar={{
+        vertical: 'talent_commerce',
+        sessionTier: session?.tier,
+        activeSection,
+        contextSuffixLabel: activeAgency ? `${activeAgency.shortCode} Studio` : activeTalent?.name ?? null,
+        agencyBranding,
+        theme: shellMode,
+        onToggleTheme: () => setTheme(shellMode === 'dark' ? 'brand-light' : 'brand-dark'),
+        onOpenMobileMenu: () => setMobileOpen(true),
+        onNavigate: (id) => setActiveSection(id as NavSectionId),
+        primaryCtaLabel: quickAction.label,
+        onPrimaryCta: quickAction.handler,
+        secondaryCtaLabel: 'Revisions & Approvals',
+        secondaryCtaTarget: 'approvals',
+        onReturnToCore: returnToCore,
+        onSignOut: signOut,
+      }}
 
-      <div className="flex-1 min-w-0 flex flex-col">
-        <TopBar
-          vertical="talent_commerce"
-          sessionTier={session?.tier}
-          activeSection={activeSection}
-          contextSuffixLabel={activeAgency ? `${activeAgency.shortCode} Studio` : activeTalent?.name ?? null}
-          agencyBranding={agencyBranding}
-          theme={shellMode}
-          onToggleTheme={() => setTheme(shellMode === 'dark' ? 'brand-light' : 'brand-dark')}
-          onOpenMobileMenu={() => setMobileOpen(true)}
-          onNavigate={(id) => setActiveSection(id as NavSectionId)}
-          primaryCtaLabel={quickAction.label}
-          onPrimaryCta={quickAction.handler}
-          secondaryCtaLabel="Revisions & Approvals"
-          secondaryCtaTarget="approvals"
-          onReturnToCore={returnToCore}
-          onSignOut={signOut}
-        />
-
-        {settings.showWatermarkNotice && !isAgencyAdmin && (
+      banner={
+        settings.showWatermarkNotice && !isAgencyAdmin ? (
           <div className="bg-zinc-900 dark:bg-zinc-950 text-zinc-200 px-4 sm:px-6 lg:px-8 py-2 text-xs flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800">
             <div className="flex flex-wrap items-center gap-2.5">
               <strong className="text-white font-semibold">
@@ -393,15 +384,10 @@ const TalentShellInner: React.FC<TalentShellInnerProps> = ({
               <span>{activeAgency?.headquarters ?? 'London · Amazon UK'}</span>
             </span>
           </div>
-        )}
-
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto">
-          {renderSection()}
-        </main>
-      </div>
-
-      {/* Agency Selection & Switching Modal */}
-      {showAgencyModal && (
+        ) : null
+      }
+      overlay={
+        showAgencyModal ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
           <div className="bg-white dark:bg-[#0B0B0D] rounded-xl border border-zinc-200 dark:border-zinc-800 max-w-5xl w-full p-6 sm:p-8 shadow-2xl space-y-6 max-h-[90vh] flex flex-col">
             <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 pb-4">
@@ -563,8 +549,11 @@ const TalentShellInner: React.FC<TalentShellInnerProps> = ({
             </div>
           </div>
         </div>
-      )}
-    </div>
+        ) : null
+      }
+    >
+      {renderSection()}
+    </WorkspaceShell>
   );
 };
 

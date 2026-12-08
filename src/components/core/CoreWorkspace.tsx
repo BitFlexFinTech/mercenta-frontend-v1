@@ -11,8 +11,8 @@ import {
   recordLinkQuery,
 } from '@/lib/runtime/productRoutes';
 import { EmptyStateBlock, LoadingRows } from '@/next/components/ConsolePrimitives';
-import { Sidebar, getNavItemsForVertical } from '@/components/layout/Sidebar';
-import { TopBar } from '@/components/layout/TopBar';
+import { getNavItemsForVertical } from '@/components/layout/Sidebar';
+import { WorkspaceShell } from '@/components/layout/WorkspaceShell';
 import { DhlHubView } from '@/next/screens/dhl/DhlHubView';
 import { AmazonGrowthHub } from '@/components/shared/AmazonGrowthHub';
 import '@/next/next.css';
@@ -517,52 +517,48 @@ export const CoreWorkspace: React.FC = () => {
 
   return (
     <IntegrationsProvider>
-      <div className="mercenta-next min-h-screen flex bg-[#F7F7F8] dark:bg-black text-zinc-900 dark:text-zinc-100 transition-colors">
-        <Sidebar
-          vertical="core"
-          sessionTier={session?.tier ?? (isBrandSession ? 'brand' : 'admin_staff')}
-          activeSection={resolvedViewId}
-          onSelectSection={selectView}
-          mobileOpen={mobileMenuOpen}
-          onCloseMobile={() => setMobileMenuOpen(false)}
-          sessionLabel={
-            isBrandSession
-              ? brandDisplayName ||'Brand Partner Portal'
-              : session?.role ||'Mercenta Operations'
-          }
-          workspaceSubtitle={
-            isBrandSession
-              ? 'Isolated Core Brand Session'
-              :`${coreData.brands.length} Core Brands · UK Wholesale Ops`
-          }
-          onSignOut={signOut}
-        />
+      <WorkspaceShell
+        className="mercenta-next"
+        sidebar={{
+          vertical: 'core',
+          sessionTier: session?.tier ?? (isBrandSession ? 'brand' : 'admin_staff'),
+          activeSection: resolvedViewId,
+          onSelectSection: selectView,
+          mobileOpen: mobileMenuOpen,
+          onCloseMobile: () => setMobileMenuOpen(false),
+          sessionLabel: isBrandSession
+            ? brandDisplayName || 'Brand Partner Portal'
+            : session?.role || 'Mercenta Operations',
+          workspaceSubtitle: isBrandSession
+            ? 'Isolated Core Brand Session'
+            : `${coreData.brands.length} Core Brands · UK Wholesale Ops`,
+          onSignOut: signOut,
+        }}
 
-        <div className="flex-1 min-w-0 flex flex-col">
-          <TopBar
-            vertical="core"
-            sessionTier={session?.tier ?? (isBrandSession ? 'brand' : 'admin_staff')}
-            activeSection={resolvedViewId}
-            contextSuffixLabel={isBrandSession ? brandDisplayName : session?.role ?? null}
-            brandBranding={
-              isBrandSession && brandDisplayName
-                ? {
-                    id: session?.tenantId || brandDisplayName,
-                    name: brandDisplayName,
-                    country: brandCountry,
-                  }
-                : null
-            }
-            theme={shellMode}
-            onToggleTheme={() => setTheme(shellMode === 'dark' ? 'brand-light' : 'brand-dark')}
-            onOpenMobileMenu={() => setMobileMenuOpen(true)}
-            onNavigate={selectView}
-            secondaryCtaLabel={isBrandSession ? 'UK Compliance' : 'Brand CRM'}
-            secondaryCtaTarget={isBrandSession ? 'compliance' : 'crm'}
-            onSignOut={signOut}
-          />
+        topBar={{
+          vertical: 'core',
+          sessionTier: session?.tier ?? (isBrandSession ? 'brand' : 'admin_staff'),
+          activeSection: resolvedViewId,
+          contextSuffixLabel: isBrandSession ? brandDisplayName : session?.role ?? null,
+          brandBranding:
+            isBrandSession && brandDisplayName
+              ? {
+                  id: session?.tenantId || brandDisplayName,
+                  name: brandDisplayName,
+                  country: brandCountry,
+                }
+              : null,
+          theme: shellMode,
+          onToggleTheme: () => setTheme(shellMode === 'dark' ? 'brand-light' : 'brand-dark'),
+          onOpenMobileMenu: () => setMobileMenuOpen(true),
+          onNavigate: selectView,
+          secondaryCtaLabel: isBrandSession ? 'UK Compliance' : 'Brand CRM',
+          secondaryCtaTarget: isBrandSession ? 'compliance' : 'crm',
+          onSignOut: signOut,
+        }}
 
-          {!isBrandSession && staff.length > 0 && (
+        banner={
+          !isBrandSession && staff.length > 0 ? (
             <div className="border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0B0B0D] px-4 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-3 text-xs">
               <div className="flex items-center gap-2 text-zinc-600 dark:text-zinc-400">
                 <span className="font-sans uppercase tracking-wider text-[#FF6A00] font-semibold">
@@ -593,15 +589,13 @@ export const CoreWorkspace: React.FC = () => {
                 )}
               </label>
             </div>
-          )}
-
-          <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto">
-            <Suspense fallback={<LoadingRows rows={6} />}>
-              {isBrandSession ? renderCoreBrandScreen() : renderCoreAdminScreen()}
-            </Suspense>
-          </main>
-        </div>
-      </div>
+          ) : null
+        }
+      >
+        <Suspense fallback={<LoadingRows rows={6} />}>
+          {isBrandSession ? renderCoreBrandScreen() : renderCoreAdminScreen()}
+        </Suspense>
+      </WorkspaceShell>
     </IntegrationsProvider>
   );
 };

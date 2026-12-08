@@ -1,5 +1,25 @@
 # Mercenta Partners — Redesign Notes & Phase 1–3 Parity Audit
 
+> ## §REPOINTED 2026-12-08 — THIS DOCUMENT IS A HISTORICAL RECORD OF THE `src/next/` REDESIGN BRANCH
+>
+> **It is NOT a description of the running application.** Read it as history, not as current state.
+>
+> **What changed on 2026-12-08 (Stage 4):**
+> - **`src/next/shell/NextShell.tsx` WAS REMOVED as dead code.** It was never mounted: `src/App.tsx`
+>   renders `HomeShell` (public site), `Login`, and one of three workspaces chosen by
+>   `operatingVertical` — `CoreWorkspace`, `BwsWorkspace`, `TalentWorkspace`. No import of
+>   `NextShell` existed anywhere in `src/`, `e2e/` or `server/`.
+> - **Every operating channel now renders ONE shared shell:
+>   `src/components/layout/WorkspaceShell.tsx`** (Stage 4, Option 4). It replaced six duplicated
+>   copies of the same layout wiring. No view, menu, role or route changed.
+> - The statements below that described `NextShell` as mounted, as *the* shell, or as the wiring for
+>   the navigation routes were **false and have been corrected inline**.
+> - `src/next/navConfig.ts` is now referenced by nothing (its only consumer was `NextShell.tsx`) and is
+>   reported as a **found, not-yet-removed** dead file — see `PROJECT_STATUS.md`.
+>
+> The capability-parity tables in §2 and the audit in §6 remain a true record of what the
+> `src/next/` redesign branch contained; they were never the running app.
+
 Scope of this handoff: **Phases 1, 2, and 3 only**. Phases 4–6 are intentionally not yet implemented pending review of this shell, the first three rebuilt workflows, and the capability parity tables below.
 
 ---
@@ -10,7 +30,7 @@ Every screen in `src/next/` strictly separates pure presentation (`*View.tsx`) f
 
 - `src/next/next.css`: Tailwind CSS v4 tokens (`11 / 12 / 14 / 16 / 20 / 24 px` type scale, `#FAFAFA` canvas, `#FFFFFF` cards, `#E4E4E7` 1 px hairlines, `#09090B` ink, `#C2410C` single AA 5.18:1 accent, `.tabular-nums`) plus `.mercenta-next` semantic token compatibility aliases so canonical Mercenta child panels (`PoDocumentQueuePanel`, `PoDocumentPackPanel`, `BrandCommPanel`, `CarrierProviderConfigurationPanel`, `CommerceSimulationPanel`) render inside the new shell without modifying `src/index.css` or `src/components/**`.
 - `src/next/navConfig.ts`: Canonical nav definitions + RBAC filtering (`visibleNavItemsForSurface`) covering all 4 operating surfaces (`core_brand`, `core_admin`, `bws`, `talent_commerce`).
-- `src/next/shell/NextShell.tsx`: Responsive shell (fixed 256 px sidebar on desktop `lg:`, slide-over drawer `<1024px`, 3-zone top bar, Super-Admin portfolio filter strip, Phase 4–6 placeholder fallback, and switch to Legacy UI / Preview Harness).
+- `src/next/shell/NextShell.tsx`: **REMOVED 2026-12-08 (dead code).** It was a responsive shell (fixed 256 px sidebar on desktop `lg:`, slide-over drawer `<1024px`, 3-zone top bar, Super-Admin portfolio filter strip, Phase 4–6 placeholder fallback, and switch to Legacy UI / Preview Harness) that **no entry point ever imported**. The live equivalent today is `src/components/layout/WorkspaceShell.tsx`.
 - `src/next/components/ConsolePrimitives.tsx`: Shared `PageHeader`, `LoadingRows`, `ErrorStateBlock`, `EmptyStateBlock`, `MetricStrip`, `InlineStatus`, `ConsoleTable` (desktop table + `<768px` responsive cards + 25-row pagination), and `SlideOverDrawer` (`Escape` close, backdrop dismiss).
 - `src/next/adsConfig.ts`: Policy + vertical terminology registry (`resolveAdsSurfacePolicy`).
 - `src/next/__preview__/PreviewHarness.tsx`: Offline pure-View preview harness with Populated / Loading / Error / Empty states and round fixture numbers (`£10,000`, `£2,500`, `500` units).
@@ -125,11 +145,11 @@ Routes served by the single unified implementation:
 
 ## 4. Documented Gaps, Omitted Controls & Needed Backend Records
 
-In strict accordance with the truth & zero-fabrication rules, the following features inspired by `Dash-1` (BWS) and `CAA-TalAg` (Talent Commerce) are **omitted or explicitly disclosed** in `AdsManagerView` and `NextShell`:
+In strict accordance with the truth & zero-fabrication rules, the following features inspired by `Dash-1` (BWS) and `CAA-TalAg` (Talent Commerce) are **omitted or explicitly disclosed** in `AdsManagerView` and the (now removed) `NextShell`:
 
 1. **Super-Admin Vertical Filter (`Brand.vertical` Blocker)**:
    - `DemoBrandRow` (`src/data/demoData.ts`) and `BrandProfile` (`src/types.ts`) currently expose `id`, `category`, `track`, `contractStatus`, `profile`, and `nation`, **not `vertical`**.
-   - Choosing `Core`, `BWS`, or `Talent Commerce` in `NextShell`'s Super-Admin filter bar intentionally yields 0 records with an explicit warning notice rather than inferring `vertical` from product category strings.
+   - Choosing `Core`, `BWS`, or `Talent Commerce` in the (now removed) `NextShell` Super-Admin filter bar intentionally yielded 0 records with an explicit warning notice rather than inferring `vertical` from product category strings.
    - **Needed backend record**: Add `vertical?: 'core' | 'bws' | 'talent_commerce'` on the `brands` table, `DemoBrandRow`, and `fetchBrands()` mapper.
 2. **Campaign Creation / Pause / Resume / Targeting Edits**:
    - `src/data/api.ts` only exposes `setAdSpendBudget` and `reviewAdSpendRecommendation`. No campaign mutation endpoint (`createAdCampaign`, `updateAdCampaignStatus`, `updateCampaignTargetAcos`) exists yet, so campaign create/pause/resume buttons are **omitted** rather than faked with local React state.
@@ -156,19 +176,19 @@ Only required project build/entry configuration files outside `src/next/` were u
 - `package.json`: Added `@tanstack/react-query`, `@supabase/supabase-js`, `@sentry/react`, `recharts` dependencies.
 - `tsconfig.json` & `vite.config.ts`: Configured Vite React + Tailwind CSS v4 + `@/*` alias matching Mercenta.
 - `src/main.tsx`: Wrapped root `<App />` in `QueryClientProvider`, `ThemeProvider`, `src/index.css`, and `src/theme-alpha-shims.css`.
-- `src/App.tsx`: Mounted `AppProvider`, `IntegrationsProvider`, `RouteMetadata`, `useCanonicalQuerySync()`, `NextShell`, `PreviewHarness`, and a clean toggle back to the unmodified Legacy Shells (`HomeShell` / `BrandShell` / `AdminShell`).
+- `src/App.tsx`: **CORRECTED 2026-12-08 — this statement was FALSE.** `src/App.tsx` never mounted `NextShell` or `PreviewHarness`. It mounts `AppProvider`, `AppearanceProvider`, `RouteMetadata`, and renders `HomeShell` (public site), `Login`, or one of three workspaces chosen by `operatingVertical` (`CoreWorkspace` / `BwsWorkspace` / `TalentWorkspace`). The `PreviewHarness` is an offline dev harness that was never wired in.
 
 No existing file under `src/data/**`, `src/types.ts`, `src/config/**`, `src/lib/**`, `src/integrations/**`, `src/services/**`, `src/components/**`, or `src/index.css` was modified.
 
 ### Verification Status (`npm run build` & `npx tsc --noEmit`)
 - `npm run build` (`vite build`): **Pass**.
-- `npx tsc --noEmit`: **0 errors** across all files in `src/next/**`, `src/main.tsx`, and `src/App.tsx`. One pre-existing React 18 → React 19 `@types/react` `RefObject<HTMLButtonElement | null>` variance mismatch exists in unmodified `src/components/layout/AppShell.tsx:225`.
+- `npx tsc --noEmit`: **0 errors** across all files in `src/next/**`, `src/main.tsx`, and `src/App.tsx`. **CORRECTED 2026-12-08:** the previously noted "pre-existing React 18 → React 19 `@types/react` `RefObject<HTMLButtonElement | null>` variance mismatch in `src/components/layout/AppShell.tsx:225`" **no longer exists** — `npm run typecheck` (`tsc --noEmit`, which does compile `AppShell.tsx`) reports 0 errors.
 
 ---
 
 ## 6. Phases 3–6 Completion Audit (`core_brand` 21/21 · `core_admin` 28/28 · `bws` 22/22 · `talent_commerce` 18/18)
 
-All 89 navigation routes across all four operating surfaces are wired via `React.lazy` + `<Suspense fallback={<LoadingRows rows={6} />}>` inside `src/next/shell/NextShell.tsx`, with `implemented: true` across every item in `src/next/navConfig.ts`:
+**CORRECTED 2026-12-08:** all 89 navigation routes across all four operating surfaces were wired via `React.lazy` + `<Suspense fallback={<LoadingRows rows={6} />}>` inside `src/next/shell/NextShell.tsx`, with `implemented: true` across every item in `src/next/navConfig.ts`. **That file was never mounted in the running application and has since been removed as dead code** — so these 89 routes were never reachable in the app. The tables below are a record of the `src/next/` redesign branch, not of shipped behaviour:
 
 - **Core Brand (`core_brand`, 21/21)**: `overview` (`BrandOverviewScreen`), `purchase_orders`, `logistics`, `returns`, `work` & `calendar` (`WorkWorkspaceScreen` `scope="brand"`), `catalog`, `inventory`, `commercial_readiness`, `lift_off`, `onboarding`, `compliance`, `contracts`, `analytics`, `ads_management` (`AdsManagerScreen` `scope="brand"`), `market`, `reports`, `documents`, `cases`, `team`, `settings`.
 - **Core Admin (`core_admin`, 28/28)**: `overview`, `control_centre` (Super Admin), `work` & `calendar` (`WorkWorkspaceScreen` `scope="admin"`), `purchase_orders_admin`, `logistics`, `returns_tracking`, `crm`, `onboarding_pipeline`, `marketing`, `ads_management` & `amazon_ads` (`AdsManagerScreen` receiving `scope={session?.tier === 'super_admin' ? 'super_admin' : 'admin'}`), `brand_intelligence` (Super Admin), `catalog`, `fulfillment_track`, `retail_pipeline`, `billing`, `contracts_admin`, `compliance`, `messages`, `helpdesk`, `monitoring`, `super_admin` (`SuperAdminScreen`, Super Admin), `audit_log` (Super Admin), `usertour`, `integrations` (Super Admin), `founder_centre` (Super Admin), `partnerships` (Super Admin).

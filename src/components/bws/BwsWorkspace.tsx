@@ -15,8 +15,7 @@ import type {
 } from '@/types/bws';
 import { useApp } from '@/context/GlobalStateContext';
 import { useTheme } from '@/context/ThemeContext';
-import { Sidebar } from '@/components/layout/Sidebar';
-import { TopBar } from '@/components/layout/TopBar';
+import { WorkspaceShell } from '@/components/layout/WorkspaceShell';
 import { OverviewView } from '@/components/bws/views/OverviewView';
 import { CountryDiscoveryView } from '@/components/bws/views/CountryDiscoveryView';
 import { BrandDiscoveryView } from '@/components/bws/views/BrandDiscoveryView';
@@ -81,46 +80,41 @@ const BwsPartnerShell: React.FC<{ pinnedBrandId: string }> = ({ pinnedBrandId })
   const partnerSeedBrand = BWS_SEED.BRANDS.find((b) => b.id === pinnedBrandId);
 
   return (
-    <div className="min-h-screen flex bg-[#F7F7F8] dark:bg-black text-zinc-900 dark:text-zinc-100 transition-colors">
-      <Sidebar
-        vertical="bws"
-        sessionTier="brand"
+    <WorkspaceShell
+      sidebar={{
+        vertical: 'bws',
+        sessionTier: 'brand',
+        activeSection: partnerSection,
+        onSelectSection: setPartnerSection,
+        mobileOpen: mobileMenuOpen,
+        onCloseMobile: () => setMobileMenuOpen(false),
+        sessionLabel: partnerName,
+        workspaceSubtitle: 'Isolated BWS Partner Session',
+        onSignOut: signOut,
+      }}
+      topBar={{
+        vertical: 'bws',
+        sessionTier: 'brand',
+        activeSection: partnerSection,
+        contextSuffixLabel: partnerName,
+        brandBranding: {
+          id: pinnedBrandId,
+          name: partnerName,
+          country: partnerSeedBrand?.countryName ?? 'United Kingdom',
+        },
+        theme: shellMode,
+        onToggleTheme: () => setTheme(shellMode === 'dark' ? 'brand-light' : 'brand-dark'),
+        onOpenMobileMenu: () => setMobileMenuOpen(true),
+        onNavigate: setPartnerSection,
+        onSignOut: signOut,
+      }}
+    >
+      <BwsPartnerPortal
+        pinnedBrandId={pinnedBrandId}
         activeSection={partnerSection}
         onSelectSection={setPartnerSection}
-        mobileOpen={mobileMenuOpen}
-        onCloseMobile={() => setMobileMenuOpen(false)}
-        sessionLabel={partnerName}
-        workspaceSubtitle="Isolated BWS Partner Session"
-        onSignOut={signOut}
       />
-
-      <div className="flex-1 min-w-0 flex flex-col">
-        <TopBar
-          vertical="bws"
-          sessionTier="brand"
-          activeSection={partnerSection}
-          contextSuffixLabel={partnerName}
-          brandBranding={{
-            id: pinnedBrandId,
-            name: partnerName,
-            country: partnerSeedBrand?.countryName ?? 'United Kingdom',
-          }}
-          theme={shellMode}
-          onToggleTheme={() => setTheme(shellMode === 'dark' ? 'brand-light' : 'brand-dark')}
-          onOpenMobileMenu={() => setMobileMenuOpen(true)}
-          onNavigate={setPartnerSection}
-          onSignOut={signOut}
-        />
-
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto">
-          <BwsPartnerPortal
-            pinnedBrandId={pinnedBrandId}
-            activeSection={partnerSection}
-            onSelectSection={setPartnerSection}
-          />
-        </main>
-      </div>
-    </div>
+    </WorkspaceShell>
   );
 };
 
@@ -495,48 +489,41 @@ const BwsOpsWorkspaceInner: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex bg-[#F7F7F8] dark:bg-black text-zinc-900 dark:text-zinc-100 transition-colors">
-      <Sidebar
-        vertical="bws"
-        sessionTier={session?.tier}
-        activeSection={activeSection}
-        onSelectSection={handleNavigate}
-        mobileOpen={mobileMenuOpen}
-        onCloseMobile={() => setMobileMenuOpen(false)}
-        sessionLabel="Amazon Vendor Central UK (1P)"
-        workspaceSubtitle="UK BWS Wholesale & WePrep Ops"
-        onReturnToCore={returnToCore}
-        onSignOut={signOut}
-      />
-
-      <div className="flex-1 min-w-0 flex flex-col">
-        <TopBar
-          vertical="bws"
-          sessionTier={session?.tier}
-          activeSection={activeSection}
-          selectedCountryName={selectedCountry?.name}
-          selectedBrandName={selectedBrand?.name}
-          brandBranding={
-            selectedBrand
-              ? {
-                  id: selectedBrand.id,
-                  name: selectedBrand.name,
-                  country: selectedBrand.countryName,
-                }
-              : null
-          }
-          theme={shellMode}
-          onToggleTheme={() => setTheme(shellMode === 'dark' ? 'brand-light' : 'brand-dark')}
-          onOpenMobileMenu={() => setMobileMenuOpen(true)}
-          onNavigate={handleNavigate}
-          onReturnToCore={returnToCore}
-          onSignOut={signOut}
-        />
-
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto">
-          {renderSection()}
-        </main>
-      </div>
-    </div>
+    <WorkspaceShell
+      sidebar={{
+        vertical: 'bws',
+        sessionTier: session?.tier,
+        activeSection,
+        onSelectSection: handleNavigate,
+        mobileOpen: mobileMenuOpen,
+        onCloseMobile: () => setMobileMenuOpen(false),
+        sessionLabel: 'Amazon Vendor Central UK (1P)',
+        workspaceSubtitle: 'UK BWS Wholesale & WePrep Ops',
+        onReturnToCore: returnToCore,
+        onSignOut: signOut,
+      }}
+      topBar={{
+        vertical: 'bws',
+        sessionTier: session?.tier,
+        activeSection,
+        selectedCountryName: selectedCountry?.name,
+        selectedBrandName: selectedBrand?.name,
+        brandBranding: selectedBrand
+          ? {
+              id: selectedBrand.id,
+              name: selectedBrand.name,
+              country: selectedBrand.countryName,
+            }
+          : null,
+        theme: shellMode,
+        onToggleTheme: () => setTheme(shellMode === 'dark' ? 'brand-light' : 'brand-dark'),
+        onOpenMobileMenu: () => setMobileMenuOpen(true),
+        onNavigate: handleNavigate,
+        onReturnToCore: returnToCore,
+        onSignOut: signOut,
+      }}
+    >
+      {renderSection()}
+    </WorkspaceShell>
   );
 };
