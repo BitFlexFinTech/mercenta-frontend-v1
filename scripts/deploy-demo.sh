@@ -26,6 +26,27 @@ DEMO_FTP_PORT="$(read_env DEMO_FTP_PORT)"
 echo "Building the platform..."
 npm run build
 
+# §Stage 9 (2026-12-08) — THE GUARD FOR THE OUTAGE THIS SCRIPT'S OWN AUTHOR CAUSED.
+#
+# Two deploys were run at the same time — the homepage's and this one — and BOTH mirror with
+# `mirror -R --delete`. Each therefore deleted the files the other had just uploaded, and the demo
+# went BLANK: the audit afterwards found 3 of 684 files served correctly. The rule "never run two
+# deploys against the demo host concurrently" was written into PROJECT_STATUS.md, but a rule with no
+# mechanism is a hope, so the check lives here.
+#
+# This refuses to start while ANY deploy or lftp transfer is already in flight. It is deliberately
+# broad: it matches this script, the homepage's script, and a bare `lftp` — the exact three things
+# that were running during the outage.
+RUNNING="$(pgrep -fl 'deploy-demo\.sh|repair-deployed-files|audit-deployed-files|lftp' | grep -v "$$" || true)"
+if [ -n "$RUNNING" ]; then
+  echo "REFUSING TO DEPLOY — another deploy or FTP transfer is already running:"
+  echo "$RUNNING" | sed 's/^/  /'
+  echo ""
+  echo "Two concurrent deploys both use 'mirror -R --delete' and will DELETE EACH OTHER'S FILES."
+  echo "That is what blanked demo.mercenta.co.uk on 2026-12-08. Wait for it to finish, then re-run."
+  exit 1
+fi
+
 echo "Deploying the platform build to demo.mercenta.co.uk ..."
 # The FTP password goes into a mode-600 lftp SCRIPT, never onto a command line (the process table is
 # world-readable, and the homepage's own script was fixed for exactly this).
