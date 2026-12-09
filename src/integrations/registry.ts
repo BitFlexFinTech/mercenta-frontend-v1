@@ -310,6 +310,18 @@ export const INTEGRATION_REGISTRY: Record<IntegrationId, IntegrationDefinition> 
     fields: [{ key:'api_key', label:'Sentry Auth Token', placeholder:'Paste the Sentry API auth token', secret: true }],
     testCallDescription:'List the organisations the token can read',
   },
+  /* §Stage 9 (2026-12-08) — EASYPOST. Field sets match the homepage registry
+     exactly, so the parity gate cannot find a difference. See the homepage registry
+     for the full PROBED note: a bad EasyPost key answers 403 APIKEY.INACTIVE, not
+     401, so only a 2xx counts as verified. */
+  easypost: {
+    id:'easypost',
+    name:'EasyPost',
+    description:'Shipping rates, labels and tracking. This card holds the EasyPost API key; a test key and a production key are both accepted, and nothing ships until a key is entered.',
+    authMethod:'api_key',
+    fields: [{ key:'api_key', label:'EasyPost API Key', placeholder:'Paste the EasyPost API key (test or production)', secret: true }],
+    testCallDescription:'Read the account record (buys no label, ships nothing)',
+  },
   palletline: {
     id:'palletline',
     name:'Palletline',
@@ -446,6 +458,8 @@ export const INTEGRATION_ORDER: IntegrationId[] = [
   // order as the homepage registry so the two cannot drift.
   'printful',
   'sentry',
+  // §Stage 9 (2026-12-08) — EasyPost, in the SAME position in both registries.
+  'easypost',
   'rakazo',
   // §Priority-1 — provider control-plane coverage: logistics + compliance +
   // finance providers with authoritative simulation defaults.
@@ -503,6 +517,10 @@ export const INTEGRATION_META: Record<IntegrationId, IntegrationMeta> = {
   gemini: { category:'ai', defaultMode:'available', serverSecretName:'GEMINI_API_KEY' },
   /* §Stage Integrations-2 (2026-12-07) — the five cards this phase adds. */
   printful: { category:'commerce', defaultMode:'simulation', serverSecretName:'PRINTFUL_API_TOKEN' },
+  /* §Stage 9 (2026-12-08) — EasyPost. `available`, not `simulation`: this repo has no
+     EasyPost mock or adapter, so a simulated shipping path would be a lie. Pinned
+     EQUAL to the server allowlist by `validate-no-browser-secrets`. */
+  easypost: { category:'logistics', defaultMode:'available', serverSecretName:'EASYPOST_API_KEY' },
   sentry: { category:'infrastructure', defaultMode:'available', serverSecretName:'SENTRY_AUTH_TOKEN' },
   palletline: { category:'logistics', defaultMode:'simulation', serverSecretName:'PALLETLINE_API_KEY' },
   delta_fulfillment: { category:'logistics', defaultMode:'simulation', serverSecretName:'DELTA_FULFILLMENT_API_KEY' },

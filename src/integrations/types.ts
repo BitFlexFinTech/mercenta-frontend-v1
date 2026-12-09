@@ -64,6 +64,8 @@ export type IntegrationId =
    */
   |'printful'
   |'sentry'
+  // §Stage 9 (2026-12-08) — EasyPost. Must be declared in BOTH registries' union.
+  |'easypost'
   |'palletline'
   |'delta_fulfillment'
   |'rakazo';
@@ -238,6 +240,8 @@ export const INITIAL_INTEGRATIONS: IntegrationsMap = {
   /* §Stage Integrations-2 (2026-12-07) — the five cards this phase adds. */
   printful: { status:'disconnected', sandbox: false },
   sentry: { status:'disconnected', sandbox: false },
+  // §Stage 9 (2026-12-08) — EasyPost starts disconnected, like every card.
+  easypost: { status:'disconnected', sandbox: false },
   palletline: { status:'disconnected', sandbox: false },
   delta_fulfillment: { status:'disconnected', sandbox: false },
   rakazo: { status:'disconnected', sandbox: false },
