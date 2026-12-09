@@ -320,7 +320,7 @@ export const INTEGRATION_REGISTRY: Record<IntegrationId, IntegrationDefinition> 
     description:'Shipping rates, labels and tracking. This card holds the EasyPost API key; a test key and a production key are both accepted, and nothing ships until a key is entered.',
     authMethod:'api_key',
     fields: [{ key:'api_key', label:'EasyPost API Key', placeholder:'Paste the EasyPost API key (test or production)', secret: true }],
-    testCallDescription:'Read the account record (buys no label, ships nothing)',
+    testCallDescription:"List the account's addresses (buys no label, ships nothing)",
   },
   palletline: {
     id:'palletline',
