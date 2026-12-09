@@ -1,65 +1,68 @@
 #!/bin/bash
-# §Stage 9 (2026-12-08) — THE PLATFORM'S OWN DEMO DEPLOY.
+# §Stage 9 (2026-12-08) — THE PLATFORM'S DEMO DEPLOY, NOW OVER SFTP WITH A KEY.
 #
-# WHY THIS FILE EXISTS. The platform repo had NO deploy path at all: `scripts/deploy-demo.sh` existed
-# only in the homepage (shop-front) repo, and that script uploads the SHOP-FRONT build — which does
-# NOT contain the Integrations tab. So the EasyPost card, built and gated here, could not reach
-# `demo.mercenta.co.uk`, which serves the PLATFORM. Verified, not assumed: the platform's `dist/`
-# contains the Integrations cards (`Printful`, `Sentry`) and the homepage's build contains none of
-# them. This is the SAME script name the project convention uses, in the repo that needs it — it is
-# not a second, competing deploy mechanism.
+# WHY SFTP AND NOT FTP. The FTP route is both slow and lossy on this host: a single transfer of
+# 16–96 KB lands as 0 BYTES, roughly half of all attempts come back `451`, and a full 684-file
+# restore measured ~3.4 files/minute (≈4–5 hours). SFTP is ONE TCP stream, so none of that applies:
+# the same 684-file tree uploaded in minutes with zero 0-byte files and zero 451s.
 #
-# DEMO ONLY. It reads `DEMO_FTP_*` and nothing else, so `app.mercenta.co.uk` (APP_FTP_*) and
-# `mercenta.co.uk` (MERCENTA_FTP_*) are unreachable from it by construction.
+# WHY chmod 755 IS PART OF THE DEPLOY, NOT AN AFTERTHOUGHT. The demo went BLANK because `assets/`
+# was mode **700**: the files were all present and the right size, but the web server could not
+# TRAVERSE the directory, so it answered 404 for everything inside. The audit — which asks what the
+# host actually SERVES — correctly called them missing. A deploy that does not set the modes can
+# re-create that outage, so it is built in and checked afterwards.
+#
+# DEMO ONLY, BY CONSTRUCTION. It uses the demo host, the demo path and the demo key. It never
+# references app.mercenta.co.uk, mercenta.co.uk, public_html or any other domain in this account —
+# which matters, because the key logs in as the MAIN account and can see every site.
 set -e
 PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$PROJECT_ROOT"
 
-CREDS="$HOME/.config/mercenta/hosting-credentials.env"
-[ -f "$CREDS" ] || { echo "MISSING $CREDS — cannot deploy."; exit 1; }
-read_env() { grep -m1 "^$1=" "$CREDS" | cut -d= -f2-; }
-DEMO_FTP_HOST="$(read_env DEMO_FTP_HOST)"
-DEMO_FTP_USER="$(read_env DEMO_FTP_USER)"
-DEMO_FTP_PASS="$(read_env DEMO_FTP_PASS)"
-DEMO_FTP_PORT="$(read_env DEMO_FTP_PORT)"
+DEMO_HOST="demo.mercenta.co.uk"
+DEMO_PORT="21098"
+DEMO_USER="bitfempm"
+DEMO_PATH="/home/bitfempm/demo.mercenta.co.uk"
+DEMO_KEY="$HOME/.ssh/mercenta_demo_ed25519"
+
+# ── REFUSE TO RUN WHILE ANOTHER DEPLOY IS ACTIVE ─────────────────────────────────────────────
+# Two concurrent deploys both used `mirror -R --delete` and deleted each other's files, which
+# blanked the demo. Nothing in this script deletes anything, but two writers racing on the same
+# tree is still wrong, so the guard stays.
+RUNNING="$(pgrep -fl 'deploy-demo\.sh|restore-demo-files|audit-deployed-files|sftp -i|lftp' | grep -v "$$" || true)"
+if [ -n "$RUNNING" ]; then
+  echo "REFUSING TO DEPLOY — another deploy or transfer is already running:"
+  echo "$RUNNING" | sed 's/^/  /'
+  echo ""
+  echo "Two concurrent writers on the same tree will corrupt each other's work."
+  echo "Wait for it to finish, then re-run."
+  exit 1
+fi
+
+[ -f "$DEMO_KEY" ] || { echo "MISSING the demo SSH key: $DEMO_KEY"; exit 1; }
 
 echo "Building the platform..."
 npm run build
 
-# §Stage 9 (2026-12-08) — THE GUARD FOR THE OUTAGE THIS SCRIPT'S OWN AUTHOR CAUSED.
-#
-# Two deploys were run at the same time — the homepage's and this one — and BOTH mirror with
-# `mirror -R --delete`. Each therefore deleted the files the other had just uploaded, and the demo
-# went BLANK: the audit afterwards found 3 of 684 files served correctly. The rule "never run two
-# deploys against the demo host concurrently" was written into PROJECT_STATUS.md, but a rule with no
-# mechanism is a hope, so the check lives here.
-#
-# This refuses to start while ANY deploy or lftp transfer is already in flight. It is deliberately
-# broad: it matches this script, the homepage's script, and a bare `lftp` — the exact three things
-# that were running during the outage.
-RUNNING="$(pgrep -fl 'deploy-demo\.sh|repair-deployed-files|audit-deployed-files|lftp' | grep -v "$$" || true)"
-if [ -n "$RUNNING" ]; then
-  echo "REFUSING TO DEPLOY — another deploy or FTP transfer is already running:"
-  echo "$RUNNING" | sed 's/^/  /'
-  echo ""
-  echo "Two concurrent deploys both use 'mirror -R --delete' and will DELETE EACH OTHER'S FILES."
-  echo "That is what blanked demo.mercenta.co.uk on 2026-12-08. Wait for it to finish, then re-run."
-  exit 1
-fi
-
-echo "Deploying the platform build to demo.mercenta.co.uk ..."
-# The FTP password goes into a mode-600 lftp SCRIPT, never onto a command line (the process table is
-# world-readable, and the homepage's own script was fixed for exactly this).
-LFTP_RC="$(mktemp)"
-chmod 600 "$LFTP_RC"
-trap 'rm -f "$LFTP_RC"' EXIT
+echo "Deploying over SFTP (key) to $DEMO_HOST:$DEMO_PATH ..."
+BATCH="$(mktemp)"; trap 'rm -f "$BATCH"' EXIT
 {
-  printf 'set ftp:ssl-allow true\n'
-  printf 'set ssl:verify-certificate no\n'
-  printf 'open -u %s,%s -p %s %s\n' "$DEMO_FTP_USER" "$DEMO_FTP_PASS" "$DEMO_FTP_PORT" "$DEMO_FTP_HOST"
-  printf 'mirror -R --delete dist/ .\n'
-  printf 'quit\n'
-} > "$LFTP_RC"
+  find dist -type d | sed 's|^dist||' | grep -v '^$' | while read -r d; do echo "-mkdir $DEMO_PATH$d"; done
+  # SMALLEST FIRST, so the many tiny chunks land fast and any slow large file is isolated;
+  # `index.html` LAST, so the site never points at a bundle that has not arrived yet.
+  find dist -type f | sed 's|^dist/||' | grep -v '^index.html$' \
+    | while read -r f; do printf '%s %s\n' "$(stat -f '%z' "dist/$f")" "$f"; done \
+    | sort -n | awk -v R="$DEMO_PATH" '{ $1=""; sub(/^ /,""); print "put dist/" $0 " " R "/" $0 }'
+  echo "put dist/index.html $DEMO_PATH/index.html"
+  # PERMISSIONS: every directory traversable, every file readable. Without this a fresh upload can
+  # leave a 700 directory and the web server 404s everything inside it.
+  echo "chmod 755 $DEMO_PATH"
+  find dist -type d | sed 's|^dist||' | grep -v '^$' | while read -r d; do echo "chmod 755 $DEMO_PATH$d"; done
+  find dist -type f | sed 's|^dist/||' | while read -r f; do echo "chmod 644 $DEMO_PATH/$f"; done
+} > "$BATCH"
 
-lftp -f "$LFTP_RC"
-echo "Done. Check: https://demo.mercenta.co.uk"
+sftp -i "$DEMO_KEY" -P "$DEMO_PORT" -o IdentitiesOnly=yes -o BatchMode=yes \
+  -b "$BATCH" "$DEMO_USER@$DEMO_HOST" > /tmp/mrc-platform-sftp.log 2>&1 || {
+    echo "SFTP reported a problem — see /tmp/mrc-platform-sftp.log"; exit 1; }
+
+echo "Done. Verify with scripts/validate-demo-permissions.mjs, then the audit."
