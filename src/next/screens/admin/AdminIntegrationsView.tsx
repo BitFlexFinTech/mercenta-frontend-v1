@@ -15,6 +15,11 @@ import {
   type SemanticTone,
 } from '@/next/components/ConsolePrimitives';
 import { NoticeBanner, SectionCard } from '@/next/components/ConsoleCharts';
+/* §Stage 9 (2026-12-09) — the Xero one-click sign-in: `buildAuthorizationUrl` already requests
+   `offline_access`, and `exchangeCodeForTokens` attaches the PLATFORM SESSION bearer, which
+   `xero-token` verifies itself before it calls Xero or writes anything. */
+import { buildAuthorizationUrl, exchangeCodeForTokens } from '@/services/xero/tokenManager';
+import { useApp } from '@/context/GlobalStateContext';
 
 export type IntegrationsFilter = 'all' | IntegrationMode | 'attention';
 
@@ -138,6 +143,10 @@ export function AdminIntegrationsView({
   onTestApiKey,
   onCompleteOAuthExchange,
 }: AdminIntegrationsViewProps) {
+  /* §Stage 9 (2026-12-09) — the active brand. `xero_connections.partner_id` is a FOREIGN KEY to
+     `brands`, so a Xero connection must belong to a real brand; read defensively, and `connectXero`
+     refuses with a clear message when none is open rather than writing a row that cannot exist. */
+  const app = useApp();
   const [healthBusyId, setHealthBusyId] = useState<string | null>(null);
   const [wizardProvider, setWizardProvider] = useState('');
   const [wizardFields, setWizardFields] = useState<Record<string, string>>({});
@@ -145,6 +154,72 @@ export function AdminIntegrationsView({
   const [oauthCode, setOauthCode] = useState('');
   const [wizardError, setWizardError] = useState<string | null>(null);
   const [wizardBusy, setWizardBusy] = useState(false);
+
+  /*
+   * §Stage 9 (2026-12-09) — THE XERO ONE-CLICK SIGN-IN, IN THE LIVE SCREEN.
+   *
+   * WHY IT LIVES HERE AND NOT IN `components/admin/integrations/IntegrationsPanel`: that file is
+   * imported by NOTHING and is therefore not in the built bundle at all — the exact defect this
+   * project recorded on 2026-12-07. A control added there is invisible to every user.
+   *
+   * SAFETY, the same three properties the gate pins:
+   *   1. `state` is generated here, stored in localStorage, and VERIFIED by the callback page before
+   *      it hands the code back — a mismatch REFUSES the code (CSRF), and it is cleared after use.
+   *   2. The callback is a courier: it exchanges nothing and holds no credential (it cannot — the
+   *      platform session bearer is memory-only by design).
+   *   3. The exchange goes to `xero-token`, which VERIFIES THE PLATFORM SESSION SIGNATURE ITSELF
+   *      before calling Xero or writing, and stores the tokens ENCRYPTED in the Vault.
+   */
+  async function connectXero() {
+    setWizardError(null);
+    const clientId = (wizardFields.api_key ?? '').trim();
+    if (!clientId) {
+      setWizardError('The Xero Client ID is required before connecting — paste it above, then try again.');
+      return;
+    }
+    const partnerId = String(
+      (app as { activeBrandId?: string } | undefined)?.activeBrandId ?? ''
+    ).trim();
+    if (!partnerId) {
+      setWizardError(
+        'No brand is open. A Xero connection is stored against a brand, so open a brand first, then connect.'
+      );
+      return;
+    }
+    const redirectUri = `${window.location.origin}/api/accounting/xero/callback`;
+    const state = `xero:${partnerId}:${Date.now()}:${Math.random().toString(36).slice(2)}`;
+    try {
+      window.localStorage.setItem('mercenta_xero_oauth_state', state);
+    } catch {
+      setWizardError('This browser blocked local storage, so the security check cannot run.');
+      return;
+    }
+    const popup = window.open(buildAuthorizationUrl(clientId, redirectUri, state), 'mercenta-xero-oauth', 'width=560,height=760');
+    if (!popup) {
+      setWizardError('Popup blocked — allow popups for this site and try again.');
+      return;
+    }
+    setWizardBusy(true);
+    const onMessage = async (ev: MessageEvent) => {
+      if (ev.origin !== window.location.origin) return;
+      if (ev.data?.source !== 'mercenta-oauth' || ev.data?.provider !== 'xero') return;
+      window.removeEventListener('message', onMessage);
+      if (ev.data.error || !ev.data.code) {
+        setWizardError(String(ev.data.error ?? 'No authorization code received from Xero.'));
+        setWizardBusy(false);
+        return;
+      }
+      const result = await exchangeCodeForTokens(String(ev.data.code), clientId, redirectUri, partnerId);
+      if (result.error) {
+        setWizardError(result.error);
+        setWizardBusy(false);
+        return;
+      }
+      onOpenWizard(null);
+      setWizardBusy(false);
+    };
+    window.addEventListener('message', onMessage);
+  }
 
   function handleOpenWizard(item: IntegrationCardItem) {
     setWizardProvider(item.def.providerOptions?.[0]?.id ?? '');
@@ -454,6 +529,21 @@ export function AdminIntegrationsView({
         footer={
           wizardItem ? (
             <div className="flex flex-wrap items-center justify-between gap-2">
+              {/* §Stage 9 (2026-12-09) — THE XERO ONE-CLICK SIGN-IN, shown ONLY on the Xero card.
+                  "Simulate Connect" exercises the mock adapter; this runs the REAL authorization-code
+                  flow with `offline_access` so Mercenta can read Xero without a human re-authenticating
+                  every 30 minutes. It needs a BRAND open first, because the connection is stored
+                  against one. */}
+              {wizardItem.id === 'xero' && (
+                <button
+                  type="button"
+                  disabled={wizardBusy}
+                  onClick={() => void connectXero()}
+                  className="px-3 py-1.5 border border-emerald-600 bg-emerald-50 text-[12px] font-medium text-emerald-800 hover:bg-emerald-100"
+                >
+                  {wizardBusy ? 'Waiting for Xero…' : 'Connect Xero'}
+                </button>
+              )}
               <button
                 type="button"
                 disabled={wizardBusy}

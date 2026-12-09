@@ -151,7 +151,12 @@ export function AdminIntegrationsScreen({
           def,
           state,
           mode,
-          modeLabel: INTEGRATION_MODE_LABELS[mode],
+          /* §Stage 9 (2026-12-09) — A PROVIDER'S TEST ENVIRONMENT IS NAMED BY THE PROVIDER.
+             `test_environment` means a REAL credential against a provider's SANDBOX: "Live" would
+             overstate it and "Simulation" would understate it. THIS file is the one the deployed app
+             renders — the label was first added to `components/admin/integrations/IntegrationsPanel`,
+             which is imported by NOTHING and is therefore not in the built bundle at all. */
+          modeLabel: id === 'dhl' ? 'DHL test environment' : INTEGRATION_MODE_LABELS[mode],
           categoryLabel: INTEGRATION_CATEGORY_LABELS[cat],
           serverSecretPresent: serverSecrets[id] === true,
           serverSecretName: serverSecretNameFor(id) ?? null,
