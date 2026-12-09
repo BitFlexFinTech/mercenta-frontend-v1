@@ -533,7 +533,8 @@ export const INTEGRATION_META: Record<IntegrationId, IntegrationMeta> = {
   // §Phase 4 — scenario-required providers. Docs-verified simulation state:
   // DHL waiting/simulation, Xero demo/simulation. Registered so every scenario
   // provider resolves authoritatively (never falls to UNKNOWN).
-  dhl: { category:'logistics', defaultMode:'simulation', serverSecretName:'DHL_API_KEY' },
+  /* §Stage 9 (2026-12-08) — DHL holds a REAL sandbox credential: not `simulation`, not `live`. */
+  dhl: { category:'logistics', defaultMode:'test_environment', serverSecretName:'DHL_API_KEY' },
   xero: { category:'finance', defaultMode:'simulation', serverSecretName:'XERO_CLIENT_SECRET' },
   // §Priority-1 — compliance providers. No live credentials held today;
   // simulation is the authoritative documented state.
