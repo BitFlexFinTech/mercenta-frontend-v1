@@ -7,7 +7,7 @@
  * simulation architecture.
  *
  * SAFETY (defense in depth):
- *   1. Access: AdminShell already mounts SuperAdminPanel only for the
+ *   1. Access: WorkspaceShell already mounts SuperAdminPanel only for the
  *      super_admin tier. This component additionally enforces the SAME tier
  *      at its own boundary (existing RBAC model — no parallel permission
  *      system).

@@ -17,6 +17,21 @@
 > - `src/next/navConfig.ts` is now referenced by nothing (its only consumer was `NextShell.tsx`) and is
 >   reported as a **found, not-yet-removed** dead file — see `PROJECT_STATUS.md`.
 >
+> **§REPOINTED AGAIN 2026-12-09 — THE DEAD FILES ARE NOW GONE (owner-approved removal).** Every file
+> this document describes as "not yet removed" **has been removed**, together with the rest of the
+> dead chain. The statements below that describe them as present are history, not current state:
+> - **`src/next/navConfig.ts` — REMOVED.**
+> - **`src/components/layout/AdminShell.tsx`, `BrandShell.tsx`, `AppShell.tsx` — REMOVED**, along with
+>   **`LegacySidebar.tsx`** and **`Header.tsx`**, which only the dead chain imported.
+> - **The evidence that made it safe:** the ONLY imports between these modules were EACH OTHER
+>   (`AdminShell → AppShell`, `BrandShell → AppShell`), `<AdminShell`/`<BrandShell`/`<AppShell`/
+>   `<LegacySidebar` had **zero** JSX usages anywhere, and `npm run typecheck` passed cleanly with all
+>   six deleted.
+> - **Pinned by `scripts/validate-dead-code-absent.mjs`** (wired into `validate:all`), which fails if
+>   any of the six returns or if anything imports or renders one — **proved able to fail**.
+> - **`AdminShell` is no longer named anywhere in `src/`**: the comments that described it were
+>   corrected to the LIVE shell, `src/components/layout/WorkspaceShell.tsx`.
+>
 > The capability-parity tables in §2 and the audit in §6 remain a true record of what the
 > `src/next/` redesign branch contained; they were never the running app.
 

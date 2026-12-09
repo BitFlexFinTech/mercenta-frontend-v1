@@ -129,7 +129,7 @@ export interface CommandAction {
   detail: string;
   /** The exact next action, e.g. "Approve outreach". */
   cta: string;
-  /** AdminShell view id the CTA navigates to. */
+  /** WorkspaceShell view id the CTA navigates to. */
   navView: string;
   /** Super Admin tab id when the destination is inside Super Admin. */
   navTab?: string;

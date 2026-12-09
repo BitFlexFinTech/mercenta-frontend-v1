@@ -3,7 +3,7 @@
  *
  * PRIVATE founder tooling: the pitches, the business model, investor talking
  * points, the difficult questions, meeting practice, and generated artefacts
- * (brief + deck). Nothing here is brand-facing, and the AdminShell renders it
+ * (brief + deck). Nothing here is brand-facing, and the WorkspaceShell renders it
  * only for the Super Admin tier.
  *
  * Every figure on this screen is read from the SAME canonical modules the product

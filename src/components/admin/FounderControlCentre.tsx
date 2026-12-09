@@ -20,7 +20,7 @@
  * duplicates (PO acknowledgements, shipment exceptions) have exactly one owner,
  * and the founder's systems-status signal is kept here as a control/status panel.
  *
- * RBAC: rendered ONLY behind the AdminShell's Super-Admin guard. Nothing here is
+ * RBAC: rendered ONLY behind the WorkspaceShell's Super-Admin guard. Nothing here is
  * reachable from a brand session.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';

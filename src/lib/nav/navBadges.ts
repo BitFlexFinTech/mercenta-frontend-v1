@@ -8,7 +8,7 @@
  * disagree with the queue behind it.
  *
  * TENANT ISOLATION (mandatory check): the admin hook is only ever mounted by
- * AdminShell (environment === 'admin'), where full-portfolio access is the
+ * WorkspaceShell (environment === 'admin'), where full-portfolio access is the
  * documented design. The brand hook narrows EVERY row through
  * `assertBrandScope` + the session's own `tenantId`, so a brand can never
  * receive another tenant's count.

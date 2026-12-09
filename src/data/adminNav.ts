@@ -16,7 +16,7 @@
  */
 
 export interface AdminNavRequest {
-  /** An existing AdminShell view id (e.g. 'super_admin', 'brand_intelligence'). */
+  /** An existing WorkspaceShell view id (e.g. 'super_admin', 'brand_intelligence'). */
   view: string;
   /** An existing Super Admin tab id (e.g. 'company', 'google', 'costs'). */
   tab?: string;

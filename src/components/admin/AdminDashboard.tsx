@@ -39,10 +39,10 @@
  * Control Centre and the Messages destination. No replacement table was added.
  *
  * Tenant/RBAC: this is the ADMIN overview — it aggregates the whole portfolio
- * (admin tier has full access). All drill-downs use existing AdminShell view
+ * (admin tier has full access). All drill-downs use existing WorkspaceShell view
  * ids; the Phase 6 shell keeps enforcing nav visibility + render guards.
  *
- * `department` is retained for AdminShell call-site compatibility (the old
+ * `department` is retained for WorkspaceShell call-site compatibility (the old
  * department-tab silo was removed in this redesign; the prop is unused).
  */
 import { useCallback, useMemo, useState } from 'react';
@@ -121,7 +121,7 @@ export function AdminDashboard({
   onNavigate,
   department,
 }: {
-  /** @deprecated kept for AdminShell call-site compatibility — unused by the new overview. */
+  /** @deprecated kept for WorkspaceShell call-site compatibility — unused by the new overview. */
   department?: AdminDepartment;
   onNavigate?: (view: string) => void;
 }) {

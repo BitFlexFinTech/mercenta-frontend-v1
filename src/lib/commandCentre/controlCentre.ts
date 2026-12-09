@@ -16,7 +16,7 @@
  * - This module NEVER invents a second engine: work comes from the work layer,
  *   automation from the automation registry, acquisition from the acquisition
  *   engine, intelligence from the BI findings layer, AI state from the AI seam.
- * - Super Admin only. It is rendered behind the AdminShell's Super-Admin guard;
+ * - Super Admin only. It is rendered behind the WorkspaceShell's Super-Admin guard;
  *   nothing here is reachable from a brand session.
  */
 import type { PaletteDomain } from'@/config/themes';
