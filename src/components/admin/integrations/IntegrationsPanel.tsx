@@ -2,6 +2,11 @@ import { useState } from 'react';
 import { useIntegrations } from '@/integrations/IntegrationsContext';
 import { hasLiveTestEndpoint } from '@/lib/integrations/testCalls';
 import { connectProvider, exchangeSpapiCode, rotateIntegrationCredential, rotateAllIntegrationCredentials } from '@/lib/integrations/connectClient';
+/* §Stage 9 (2026-12-09) — the Xero one-click sign-in. `buildAuthorizationUrl` already requests
+   `offline_access` (so Xero issues a refresh token) and `exchangeCodeForTokens` attaches the
+   PLATFORM SESSION bearer, which `xero-token` verifies itself before it calls Xero or writes. */
+import { buildAuthorizationUrl, exchangeCodeForTokens } from '@/services/xero/tokenManager';
+import { useApp } from '@/context/GlobalStateContext';
 import { runHealthCheck } from '@/lib/integrations/health';
 import { INTEGRATION_CATEGORY_LABELS, INTEGRATION_MODE_LABELS } from '@/integrations/types';
 import {
@@ -358,6 +363,10 @@ interface WizardProps {
  * successful completion is an explicitly-labelled SANDBOX connection.
  */
 function ConnectWizard({ id, onClose }: WizardProps) {
+  /* §Stage 9 (2026-12-09) — the active brand, so a Xero connection is stored against a REAL brand
+     (`xero_connections.partner_id` is a foreign key). Read defensively: if the app exposes no active
+     brand, `connectXero` refuses and says so rather than writing a row that cannot exist. */
+  const app = useApp();
   const def = INTEGRATION_REGISTRY[id];
   const {
     startConnect,
@@ -531,6 +540,83 @@ function ConnectWizard({ id, onClose }: WizardProps) {
     window.addEventListener('message', onMessage);
   }
 
+  /*
+   * §Stage 9 (2026-12-09) — THE "CONNECT XERO" ONE-CLICK SIGN-IN.
+   *
+   * WHY A SEPARATE BUTTON. The Xero card's `authMethod` is `api_key`, so its normal action tests the
+   * APP credentials (client id + secret) against Xero identity. That proves the app is registered —
+   * it does NOT connect an organisation and it issues no refresh token. This runs the real
+   * authorization-code flow, so Mercenta can READ Xero without a human re-authenticating every 30
+   * minutes (`buildAuthorizationUrl` requests `offline_access`).
+   *
+   * THE THREE THINGS THAT MAKE IT SAFE:
+   *   1. `state` is generated HERE, stored in localStorage, and VERIFIED by the callback page before
+   *      it hands the code back. A mismatch REFUSES the code (CSRF).
+   *   2. The callback hands the code to THIS window via postMessage and never touches a credential.
+   *      It could not: the platform session bearer is MEMORY-ONLY by design.
+   *   3. The exchange goes to `xero-token`, which VERIFIES THE PLATFORM SESSION SIGNATURE ITSELF
+   *      before it calls Xero or writes anything, and stores the tokens ENCRYPTED in the Vault.
+   */
+  async function connectXero() {
+    setStepError(null);
+    const clientId = (fieldValues.api_key ?? '').trim();
+    if (!clientId) {
+      setStepError('The Xero Client ID is required before connecting — paste it above, then try again.');
+      return;
+    }
+    /* `xero_connections.partner_id` is a FOREIGN KEY to `brands`, so a connection must belong to a
+       brand. Rather than write a row that cannot exist, the button refuses and says why. */
+    const partnerId = String((app as { activeBrandId?: string }).activeBrandId ?? '').trim();
+    if (!partnerId) {
+      setStepError(
+        'No brand is active. A Xero connection is stored against a brand, so open a brand first, then connect.'
+      );
+      return;
+    }
+    const redirectUri = `${window.location.origin}/api/accounting/xero/callback`;
+    const state = `xero:${partnerId}:${Date.now()}:${Math.random().toString(36).slice(2)}`;
+    try {
+      window.localStorage.setItem('mercenta_xero_oauth_state', state);
+    } catch {
+      setStepError('This browser blocked local storage, so the security check cannot run.');
+      return;
+    }
+    const url = buildAuthorizationUrl(clientId, redirectUri, state);
+    const popup = window.open(url, 'mercenta-xero-oauth', 'width=560,height=760');
+    if (!popup) {
+      setStepError('Popup blocked — allow popups for this site and try again.');
+      return;
+    }
+    setBusy(true);
+    const onMessage = async (ev: MessageEvent) => {
+      if (ev.origin !== window.location.origin) return;
+      if (ev.data?.source !== 'mercenta-oauth' || ev.data?.provider !== 'xero') return;
+      window.removeEventListener('message', onMessage);
+      if (ev.data.error || !ev.data.code) {
+        const msg = String(ev.data.error ?? 'No authorization code received from Xero.');
+        setStepError(msg);
+        failConnect(id, msg);
+        setBusy(false);
+        return;
+      }
+      const result = await exchangeCodeForTokens(
+        String(ev.data.code),
+        clientId,
+        redirectUri,
+        partnerId
+      );
+      if (result.error) {
+        setStepError(result.error);
+        failConnect(id, result.error);
+        setBusy(false);
+        return;
+      }
+      completeSandboxConnect(id, { partnerId, environment: 'xero-oauth' });
+      setBusy(false);
+    };
+    window.addEventListener('message', onMessage);
+  }
+
   return (
     <div className="fixed inset-0 z-[60] bg-surface-hover backdrop-blur-sm flex items-center justify-center p-4">
       <Card className="w-full max-w-lg bg-surface-raised border-hairline">
@@ -655,6 +741,22 @@ function ConnectWizard({ id, onClose }: WizardProps) {
                   </>
                 ) : (
                   'Test Connection & Save'
+                )}
+              </Button>
+            )}
+            {/* §Stage 9 (2026-12-09) — THE XERO ONE-CLICK SIGN-IN.
+                "Test Connection & Save" proves the APP credentials are registered; it connects no
+                organisation and issues no refresh token. This button runs the real authorization-code
+                flow with `offline_access`, so Mercenta can read Xero without a human re-authenticating.
+                Shown only on the Xero card. */}
+            {id === 'xero' && (
+              <Button onClick={() => void connectXero()} disabled={busy}>
+                {busy ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin mr-1.5" /> Waiting for Xero…
+                  </>
+                ) : (
+                  'Connect Xero'
                 )}
               </Button>
             )}

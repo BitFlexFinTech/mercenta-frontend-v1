@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>Xero connection — Mercenta</title>
+    <style>
+      body { font: 15px/1.5 system-ui, sans-serif; margin: 0; display: grid; place-items: center;
+             min-height: 100vh; background: #12100e; color: #f5f1ea; }
+      .card { max-width: 32rem; padding: 2rem; border: 1px solid #3a332c; border-radius: 12px;
+              background: #1b1815; }
+      h1 { font-size: 1.1rem; margin: 0 0 .75rem; }
+      p { margin: 0 0 .5rem; color: #cfc7bb; }
+      code { background: #262119; padding: .1rem .35rem; border-radius: 4px; }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1 id="title">Completing the Xero connection…</h1>
+      <p id="status">Please wait.</p>
+    </div>
+
+    <script>
+      /*
+       * §STAGE 9 (2026-12-09) — THE XERO OAUTH CALLBACK.
+       *
+       * WHY THIS FILE EXISTS. The Xero app's registered redirect URI is
+       * `https://demo.mercenta.co.uk/api/accounting/xero/callback`, which is an EXTENSIONLESS path.
+       * A static host cannot serve an extensionless file, so this is a DIRECTORY with an `index.html`
+       * inside it — that resolves at the registered URI on any static host, with no rewrite rule.
+       *
+       * WHAT IT DOES, AND WHAT IT DELIBERATELY DOES NOT DO.
+       *   1. Reads `code` and `state` from the redirect.
+       *   2. VERIFIES `state` against the value the app stored before opening the consent screen.
+       *      A mismatch is a possible CSRF and is REFUSED — no code is handed on.
+       *   3. Hands the code back to the app via `postMessage`, the SAME pattern the project already
+       *      uses for Amazon SP-API (`public/oauth/callback.html`).
+       *   4. It performs NO token exchange and holds NO credential. The exchange happens in the
+       *      `xero-token` Edge Function, which verifies the PLATFORM SESSION SIGNATURE itself before
+       *      it calls Xero or writes anything — so the security of the exchange never depends on
+       *      this page. This page is a courier, not an authority.
+       */
+      (function () {
+        var STATE_KEY = 'mercenta_xero_oauth_state';
+        var params = new URLSearchParams(window.location.search);
+        var code = params.get('code') || '';
+        var state = params.get('state') || '';
+        var error = params.get('error') || '';
+
+        var title = document.getElementById('title');
+        var status = document.getElementById('status');
+
+        function fail(message) {
+          title.textContent = 'The Xero connection was not completed';
+          status.textContent = message;
+          if (window.opener) {
+            window.opener.postMessage(
+              { source: 'mercenta-oauth', provider: 'xero', error: message },
+              window.location.origin
+            );
+          }
+        }
+
+        if (error) {
+          fail('Xero returned: ' + error + '. Nothing was connected.');
+          return;
+        }
+        if (!code) {
+          fail('No authorization code was found in the redirect. Nothing was connected.');
+          return;
+        }
+
+        /* ── STATE VERIFICATION (CSRF) ──────────────────────────────────────────────────────────
+           The app wrote the state before it opened the consent screen. If it does not match, this
+           redirect did not come from a flow we started, and the code is REFUSED. */
+        var expected = '';
+        try {
+          expected = window.localStorage.getItem(STATE_KEY) || '';
+        } catch (e) {
+          expected = '';
+        }
+        if (!expected || state !== expected) {
+          fail(
+            'The security check failed: the returned state did not match the one this browser ' +
+              'started with, so the authorization code was REFUSED and nothing was connected. ' +
+              'Start the connection again from the Integrations tab.'
+          );
+          return;
+        }
+        /* Single use — clear it so a replay of this URL cannot pass the check again. */
+        try {
+          window.localStorage.removeItem(STATE_KEY);
+        } catch (e) {
+          /* not fatal */
+        }
+
+        if (window.opener) {
+          window.opener.postMessage(
+            { source: 'mercenta-oauth', provider: 'xero', code: code, state: state },
+            window.location.origin
+          );
+          title.textContent = 'Xero authorised';
+          status.textContent = 'You can close this window — Mercenta is finishing the connection.';
+        } else {
+          /* Opened without an opener (a direct visit or a same-tab redirect): say so plainly rather
+             than pretending something happened. */
+          title.textContent = 'Xero authorised';
+          status.textContent =
+            'This window was not opened by the Mercenta console, so the code cannot be handed back ' +
+            'automatically. Start the connection again from the Integrations tab.';
+        }
+      })();
+    </script>
+  </body>
+</html>
