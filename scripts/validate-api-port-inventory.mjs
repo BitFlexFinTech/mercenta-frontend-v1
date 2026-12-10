@@ -134,6 +134,13 @@ const PORTED_PATHS = new Set([
   '/api/campaigns/generate',
   '/api/research/brief',
   '/api/outreach/generate',
+  /* §Stage 0.4z Batch 2 (2026-12-10) — the two DISCOVERY paths join `platform-ai-features`, and the
+     two PRINTFUL catalogue paths are served MOCK-FIRST by `platform-catalog-feed`. Asserted by
+     `scripts/validate-ai-features-port.mjs` and `scripts/validate-catalog-feed-port.mjs`. */
+  '/api/discovery/scout',
+  '/api/discovery/lookup',
+  '/api/catalog-feed',
+  '/api/catalog-feed/:id',
 ]);
 
 /**

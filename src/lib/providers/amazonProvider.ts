@@ -15,7 +15,7 @@
  * implementation → ONE factory that picks. This is FAIL-CLOSED: only `live` is live.
  */
 import { defaultIntegrationMode } from '@/integrations/registry';
-import { apiRequest } from '@/lib/api/platformClient';
+import { apiRequest, supabaseFunctionsBase } from '@/lib/api/platformClient';
 import type {
   APlusDocumentDto,
   MarketingPackageDto,
@@ -327,12 +327,22 @@ export class RealAmazonProvider implements AmazonProvider {
   }
 
   async catalogFeed(): Promise<{ result: RawCatalogProduct[] }> {
-    const res = await fetch('/api/catalog-feed');
+    /* §Stage 0.4z Batch 2 (2026-12-10) — PORTED. On the deployed address the `/api` path has no
+       server, so it is routed to `platform-catalog-feed` (mock-first: the function serves the
+       platform's own simulated catalogue and makes NO Printful call). The literal is kept as the
+       dev fallback. */
+    const functions = supabaseFunctionsBase();
+    const res = await fetch(functions ? `${functions}/platform-catalog-feed` : '/api/catalog-feed');
     return (await res.json()) as { result: RawCatalogProduct[] };
   }
 
   async catalogVariants(productId: string): Promise<{ result: { variants: RawCatalogVariant[] } }> {
-    const res = await fetch(`/api/catalog-feed/${encodeURIComponent(productId)}`);
+    const functions = supabaseFunctionsBase();
+    const res = await fetch(
+      functions
+        ? `${functions}/platform-catalog-feed?productId=${encodeURIComponent(productId)}`
+        : `/api/catalog-feed/${encodeURIComponent(productId)}`
+    );
     return (await res.json()) as { result: { variants: RawCatalogVariant[] } };
   }
 }

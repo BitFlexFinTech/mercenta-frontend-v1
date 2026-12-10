@@ -382,7 +382,7 @@ export class RealFeatureAi implements FeatureAi {
   async discoveryScout(
     payload: DiscoveryScoutPayload
   ): Promise<{ engineUsed: string; candidates: unknown[] }> {
-    const res = await fetch('/api/discovery/scout', {
+    const res = await fetch(aiFeaturesUrl('discovery-scout', '/api/discovery/scout'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
@@ -396,7 +396,7 @@ export class RealFeatureAi implements FeatureAi {
   }
 
   async discoveryLookup(payload: { query: string; countryHint?: string }): Promise<Record<string, unknown>> {
-    const res = await fetch('/api/discovery/lookup', {
+    const res = await fetch(aiFeaturesUrl('discovery-lookup', '/api/discovery/lookup'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
