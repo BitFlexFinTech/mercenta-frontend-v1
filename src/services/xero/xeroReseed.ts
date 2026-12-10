@@ -25,11 +25,11 @@ async function upsertXeroSyncStatusLocal(
 /** Count custom Xero contacts — if 0, the demo company was reset. */
 export async function detectReset(partnerId: string): Promise<boolean> {
   if (!isXeroDemoMode()) return false;
-  const tokenResult = await ensureFreshToken(partnerId);
+  const tokenResult = await ensureFreshToken();
   if (tokenResult.error || !tokenResult.accessToken) return false;
   if (!supabase) return false;
   const { data: conn } = await supabase.from('xero_connections')
-    .select('xero_tenant_id').eq('partner_id', partnerId).maybeSingle();
+    .select('xero_tenant_id').is('partner_id', null).maybeSingle();
   if (!conn) return false;
   const client = createXeroClient(partnerId, tokenResult.accessToken, conn.xero_tenant_id);
   const contacts = await client.getContacts();
@@ -38,7 +38,7 @@ export async function detectReset(partnerId: string): Promise<boolean> {
 
 /** Full reseed: pull ALL data from Supabase, push to Xero. Idempotent. */
 export async function fullReseed(partnerId: string): Promise<XeroReseedResult> {
-  const tokenResult = await ensureFreshToken(partnerId);
+  const tokenResult = await ensureFreshToken();
   if (tokenResult.error || !tokenResult.accessToken) {
     return { ok: false, contactsSynced: 0, invoicesSynced: 0, billsSynced: 0, paymentsSynced: 0, message: 'No token', error: tokenResult.error };
   }
@@ -47,7 +47,7 @@ export async function fullReseed(partnerId: string): Promise<XeroReseedResult> {
   }
 
   const { data: conn } = await supabase.from('xero_connections')
-    .select('*').eq('partner_id', partnerId).maybeSingle();
+    .select('*').is('partner_id', null).maybeSingle();
   if (!conn || conn.status !== 'active') {
     return { ok: false, contactsSynced: 0, invoicesSynced: 0, billsSynced: 0, paymentsSynced: 0, message: 'No active Xero connection', error: 'No active connection' };
   }

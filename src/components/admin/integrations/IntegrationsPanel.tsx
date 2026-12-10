@@ -564,17 +564,10 @@ function ConnectWizard({ id, onClose }: WizardProps) {
       setStepError('The Xero Client ID is required before connecting — paste it above, then try again.');
       return;
     }
-    /* `xero_connections.partner_id` is a FOREIGN KEY to `brands`, so a connection must belong to a
-       brand. Rather than write a row that cannot exist, the button refuses and says why. */
-    const partnerId = String((app as { activeBrandId?: string }).activeBrandId ?? '').trim();
-    if (!partnerId) {
-      setStepError(
-        'No brand is active. A Xero connection is stored against a brand, so open a brand first, then connect.'
-      );
-      return;
-    }
+    /* §Stage 0.4x (2026-12-10) — platform-level: no brand is required (this panel is DEAD CODE, kept
+       consistent so it cannot mislead a future reader). */
     const redirectUri = `${window.location.origin}/api/accounting/xero/callback`;
-    const state = `xero:${partnerId}:${Date.now()}:${Math.random().toString(36).slice(2)}`;
+    const state = `xero:${Date.now()}:${Math.random().toString(36).slice(2)}`;
     try {
       window.localStorage.setItem('mercenta_xero_oauth_state', state);
     } catch {
@@ -602,8 +595,7 @@ function ConnectWizard({ id, onClose }: WizardProps) {
       const result = await exchangeCodeForTokens(
         String(ev.data.code),
         clientId,
-        redirectUri,
-        partnerId
+        redirectUri
       );
       if (result.error) {
         setStepError(result.error);
@@ -611,7 +603,7 @@ function ConnectWizard({ id, onClose }: WizardProps) {
         setBusy(false);
         return;
       }
-      completeSandboxConnect(id, { partnerId, environment: 'xero-oauth' });
+      completeSandboxConnect(id, { environment: 'xero-oauth' });
       setBusy(false);
     };
     window.addEventListener('message', onMessage);

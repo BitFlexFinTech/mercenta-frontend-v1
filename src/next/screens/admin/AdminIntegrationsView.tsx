@@ -177,17 +177,12 @@ export function AdminIntegrationsView({
       setWizardError('The Xero Client ID is required before connecting — paste it above, then try again.');
       return;
     }
-    const partnerId = String(
-      (app as { activeBrandId?: string } | undefined)?.activeBrandId ?? ''
-    ).trim();
-    if (!partnerId) {
-      setWizardError(
-        'No brand is open. A Xero connection is stored against a brand, so open a brand first, then connect.'
-      );
-      return;
-    }
+    /* §Stage 0.4x (2026-12-10) — NO BRAND IS REQUIRED. Xero is Mercenta's OWN company accounting
+       connection: it is set up ONCE, at platform level, by the Super Admin. The old "No brand is
+       open … open a brand first" refusal is REMOVED, and `partner_id` is no longer part of the
+       state, because the connection is not per brand any more (migration 043). */
     const redirectUri = `${window.location.origin}/api/accounting/xero/callback`;
-    const state = `xero:${partnerId}:${Date.now()}:${Math.random().toString(36).slice(2)}`;
+    const state = `xero:${Date.now()}:${Math.random().toString(36).slice(2)}`;
     try {
       window.localStorage.setItem('mercenta_xero_oauth_state', state);
     } catch {
@@ -209,7 +204,7 @@ export function AdminIntegrationsView({
         setWizardBusy(false);
         return;
       }
-      const result = await exchangeCodeForTokens(String(ev.data.code), clientId, redirectUri, partnerId);
+      const result = await exchangeCodeForTokens(String(ev.data.code), clientId, redirectUri);
       if (result.error) {
         setWizardError(result.error);
         setWizardBusy(false);

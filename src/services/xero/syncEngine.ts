@@ -10,7 +10,7 @@ import { findMockContact } from './demoData';
 const TWENTY_EIGHT_DAYS_MS = 28 * 24 * 60 * 60 * 1000;
 
 export async function logSync(
-  partnerId: string,
+  partnerId: string | null,
   operation: 'invoice_push' | 'contact_sync' | 'full_resync' | 'token_refresh',
   recordsAffected: number, success: boolean, errorMessage: string | null, apiCallsUsed: number,
 ): Promise<void> {
@@ -20,10 +20,10 @@ export async function logSync(
 
 async function checkAndRun28DayReset(partnerId: string): Promise<void> {
   if (!supabase) return;
-  const { data } = await supabase.from('xero_connections').select('last_reset_at').eq('partner_id', partnerId).single();
+  const { data } = await supabase.from('xero_connections').select('last_reset_at').is('partner_id', null).single();
   const lastReset = data?.last_reset_at ? new Date(data.last_reset_at).getTime() : 0;
   if (Date.now() - lastReset >= TWENTY_EIGHT_DAYS_MS) {
-    const { accessToken, error } = await ensureFreshToken(partnerId);
+    const { accessToken, error } = await ensureFreshToken();
     if (error || !accessToken) return;
     const conn = await getConnectionMeta(partnerId);
     if (!conn) return;
@@ -33,14 +33,14 @@ async function checkAndRun28DayReset(partnerId: string): Promise<void> {
 
 async function getConnectionMeta(partnerId: string): Promise<{ xero_tenant_id: string } | null> {
   if (!supabase) return null;
-  const { data } = await supabase.from('xero_connections').select('xero_tenant_id, status').eq('partner_id', partnerId).single();
+  const { data } = await supabase.from('xero_connections').select('xero_tenant_id, status').is('partner_id', null).single();
   if (!data || data.status !== 'active') return null;
   return { xero_tenant_id: data.xero_tenant_id };
 }
 
 export async function pushInvoice(partnerId: string, poData: PoDataForInvoice): Promise<{ invoiceID: string | null; ok: boolean; error?: string }> {
   await checkAndRun28DayReset(partnerId);
-  const tokenResult = await ensureFreshToken(partnerId);
+  const tokenResult = await ensureFreshToken();
   if (tokenResult.error) return { invoiceID: null, ok: false, error: tokenResult.error };
   const conn = await getConnectionMeta(partnerId);
   if (!conn) return { invoiceID: null, ok: false, error: 'No active Xero connection' };
@@ -62,7 +62,7 @@ export async function pushInvoice(partnerId: string, poData: PoDataForInvoice): 
 }
 export async function syncContacts(partnerId: string): Promise<{ ok: boolean; contactsSynced: number; error?: string }> {
   await checkAndRun28DayReset(partnerId);
-  const tokenResult = await ensureFreshToken(partnerId);
+  const tokenResult = await ensureFreshToken();
   if (tokenResult.error) return { ok: false, contactsSynced: 0, error: tokenResult.error };
   const conn = await getConnectionMeta(partnerId);
   if (!conn) return { ok: false, contactsSynced: 0, error: 'No active Xero connection' };
@@ -78,7 +78,7 @@ export async function syncContacts(partnerId: string): Promise<{ ok: boolean; co
 }
 
 export async function fullResync(partnerId: string): Promise<{ ok: boolean; invoicesSynced: number; contactsSynced: number; error?: string }> {
-  const tokenResult = await ensureFreshToken(partnerId);
+  const tokenResult = await ensureFreshToken();
   if (tokenResult.error) return { ok: false, invoicesSynced: 0, contactsSynced: 0, error: tokenResult.error };
   const conn = await getConnectionMeta(partnerId);
   if (!conn) return { ok: false, invoicesSynced: 0, contactsSynced: 0, error: 'No active Xero connection' };
@@ -93,7 +93,7 @@ async function fullResyncCore(partnerId: string, accessToken: string, tenantId: 
     const contacts = await getContacts(partnerId, accessToken, tenantId);
     totalApiCalls++;
     if (supabase) {
-      await supabase.from('xero_connections').update({ last_reset_at: new Date().toISOString() }).eq('partner_id', partnerId);
+      await supabase.from('xero_connections').update({ last_reset_at: new Date().toISOString() }).is('partner_id', null);
     }
     await logSync(partnerId, 'full_resync', invoices.length + contacts.length, true, null, totalApiCalls);
     return { ok: true, invoicesSynced: invoices.length, contactsSynced: contacts.length };

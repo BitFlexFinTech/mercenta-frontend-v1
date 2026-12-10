@@ -14,13 +14,13 @@ export async function syncAmazonRemittance(
   remittanceData: RemittanceSyncData,
 ): Promise<{ ok: boolean; synced: number; error?: string }> {
   await autoReseedIfReset(partnerId);
-  const tokenResult = await ensureFreshToken(partnerId);
+  const tokenResult = await ensureFreshToken();
   if (tokenResult.error || !tokenResult.accessToken) {
     return { ok: false, synced: 0, error: tokenResult.error ?? 'No token' };
   }
   if (!supabase) return { ok: false, synced: 0, error: 'No Supabase client' };
   const { data: conn } = await supabase.from('xero_connections')
-    .select('xero_tenant_id').eq('partner_id', partnerId).maybeSingle();
+    .select('xero_tenant_id').is('partner_id', null).maybeSingle();
   const tenantId = conn?.xero_tenant_id ?? '';
   const client = createXeroClient(partnerId, tokenResult.accessToken, tenantId);
   if (client.mode === 'demo') {
@@ -41,13 +41,13 @@ export async function syncBrandPayout(
   payoutData: BrandPayoutData,
 ): Promise<{ ok: boolean; error?: string }> {
   await autoReseedIfReset(partnerId);
-  const tokenResult = await ensureFreshToken(partnerId);
+  const tokenResult = await ensureFreshToken();
   if (tokenResult.error || !tokenResult.accessToken) {
     return { ok: false, error: tokenResult.error ?? 'No token' };
   }
   if (!supabase) return { ok: false, error: 'No Supabase client' };
   const { data: conn } = await supabase.from('xero_connections')
-    .select('xero_tenant_id').eq('partner_id', partnerId).maybeSingle();
+    .select('xero_tenant_id').is('partner_id', null).maybeSingle();
   const tenantId = conn?.xero_tenant_id ?? '';
   const client = createXeroClient(partnerId, tokenResult.accessToken, tenantId);
   if (client.mode === 'demo') {
@@ -71,13 +71,13 @@ export async function syncInfraCosts(
   pennyReport: PennyReportData,
 ): Promise<{ ok: boolean; error?: string }> {
   await autoReseedIfReset(partnerId);
-  const tokenResult = await ensureFreshToken(partnerId);
+  const tokenResult = await ensureFreshToken();
   if (tokenResult.error || !tokenResult.accessToken) {
     return { ok: false, error: tokenResult.error ?? 'No token' };
   }
   if (!supabase) return { ok: false, error: 'No Supabase client' };
   const { data: conn } = await supabase.from('xero_connections')
-    .select('xero_tenant_id').eq('partner_id', partnerId).maybeSingle();
+    .select('xero_tenant_id').is('partner_id', null).maybeSingle();
   const tenantId = conn?.xero_tenant_id ?? '';
   const client = createXeroClient(partnerId, tokenResult.accessToken, tenantId);
   if (client.mode === 'demo') {
@@ -92,13 +92,13 @@ export async function getFinancialSummary(
   partnerId: string,
   period: string,
 ): Promise<{ data?: FinancialSummary; error?: string }> {
-  const tokenResult = await ensureFreshToken(partnerId);
+  const tokenResult = await ensureFreshToken();
   if (tokenResult.error || !tokenResult.accessToken) {
     return { error: tokenResult.error ?? 'No token' };
   }
   if (!supabase) return { error: 'No Supabase client' };
   const { data: conn } = await supabase.from('xero_connections')
-    .select('xero_tenant_id').eq('partner_id', partnerId).maybeSingle();
+    .select('xero_tenant_id').is('partner_id', null).maybeSingle();
   if (!conn) {
     return {
       data: {
@@ -122,7 +122,7 @@ export async function getXeroSyncStatus(partnerId: string): Promise<XeroSyncStat
   if (!supabase) return null;
   const { data } = await supabase.from('xero_sync_status')
     .select('last_reseed_at, last_reset_detected_at, reseed_count')
-    .eq('partner_id', partnerId)
+    .is('partner_id', null)
     .maybeSingle();
   return data as XeroSyncStatus | null;
 }

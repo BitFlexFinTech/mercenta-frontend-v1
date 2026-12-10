@@ -52,11 +52,13 @@ export function buildAuthorizationUrl(clientId: string, redirectUri: string, sta
 }
 
 export async function exchangeCodeForTokens(
-  code: string, clientId: string, redirectUri: string, partnerId: string,
+  code: string, clientId: string, redirectUri: string,
 ): Promise<{ accessToken: string; refreshToken: string; expiresAt: number; error?: string }> {
+  /* §Stage 0.4x (2026-12-10) — PLATFORM-LEVEL: no partnerId is sent. Xero is Mercenta's own company
+     connection (set up once by the Super Admin), so the function writes the PLATFORM row. */
   if (isXeroDemoMode()) {
-    const t = getOrCreateDemoToken(partnerId);
-    await logSync(partnerId, 'token_refresh', 0, true, null, 1);
+    const t = getOrCreateDemoToken(PLATFORM_XERO_KEY);
+    await logSync(null, 'token_refresh', 0, true, null, 1);
     return { accessToken: t.accessToken, refreshToken: t.refreshToken + '-rotated', expiresAt: t.expiresAt };
   }
   const baseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://jcjevaepsweoeiawfurr.supabase.co';
@@ -65,7 +67,7 @@ export async function exchangeCodeForTokens(
     const res = await fetch(edgeUrl, {
       method: 'POST',
       headers: await authHeaders(),
-      body: JSON.stringify({ partnerId, code, redirectUri, grantType: 'authorization_code' }),
+      body: JSON.stringify({ code, redirectUri, grantType: 'authorization_code' }),
     });
     if (!res.ok) { const text = await res.text(); return { accessToken: '', refreshToken: '', expiresAt: 0, error: text }; }
     const data = await res.json() as { accessToken: string; refreshToken: string; expiresIn: number };
@@ -76,72 +78,53 @@ export async function exchangeCodeForTokens(
     return { accessToken: '', refreshToken: '', expiresAt: 0, error: msg };
   }
 }
-export async function ensureFreshToken(partnerId: string): Promise<{
+/** §Stage 0.4x — the one key the PLATFORM-scope demo token is cached under (no brand involved). */
+const PLATFORM_XERO_KEY = 'platform';
+
+/**
+ * §Stage 0.4x (2026-12-10) — AUTO-REFRESH IS NOW SERVER-SIDE, AND IT NEEDS NO BRAND.
+ *
+ * THE DEFECT THIS FIXES. This used to read `access_token` / `refresh_token` from the plaintext
+ * columns — which migration 041 EMPTIED, so the refresh was handed an empty string and could only
+ * ever fail. The tokens now live in Vault, which a browser must never read, so the browser asks the
+ * FUNCTION to refresh: no token is supplied and `xero-token` reads the stored one from Vault itself.
+ */
+export async function ensureFreshToken(): Promise<{
   accessToken: string; refreshToken: string; error?: string; needsReauth?: boolean;
 }> {
   if (isXeroDemoMode()) {
-    const t = getOrCreateDemoToken(partnerId);
+    const t = getOrCreateDemoToken(PLATFORM_XERO_KEY);
     if (Date.now() >= t.expiresAt - 5 * 60 * 1000) t.expiresAt = Date.now() + 30 * 60 * 1000;
     return { accessToken: t.accessToken, refreshToken: t.refreshToken };
   }
-  const existing = refreshLocks.get(partnerId);
-  if (existing) {
-    await existing;
-    const r = await readTokensFromDb(partnerId);
-    return { accessToken: r.accessToken, refreshToken: r.refreshToken, error: r.error };
-  }
-  const { accessToken, refreshToken, expiresAt, error: readError } = await readTokensFromDb(partnerId);
-  if (readError) return { accessToken: '', refreshToken: '', error: readError };
-  if (!expiresAt || Date.now() < expiresAt - 5 * 60 * 1000) return { accessToken, refreshToken };
-  const p = performTokenRefresh(partnerId, refreshToken);
-  refreshLocks.set(partnerId, p);
-  try { return await p; } finally { refreshLocks.delete(partnerId); }
+  const existing = refreshLocks.get(PLATFORM_XERO_KEY);
+  if (existing) return await existing;
+  const p = performTokenRefresh();
+  refreshLocks.set(PLATFORM_XERO_KEY, p);
+  try { return await p; } finally { refreshLocks.delete(PLATFORM_XERO_KEY); }
 }
 
-async function readTokensFromDb(partnerId: string): Promise<{ accessToken: string; refreshToken: string; expiresAt: number | null; error?: string }> {
-  if (!supabase) return { accessToken: '', refreshToken: '', expiresAt: null, error: 'No Supabase client' };
-  const { data, error } = await supabase.from('xero_connections').select('access_token, refresh_token, token_expires_at').eq('partner_id', partnerId).single();
-  if (error || !data) return { accessToken: '', refreshToken: '', expiresAt: null, error: error?.message ?? 'No connection found' };
-  return { accessToken: data.access_token, refreshToken: data.refresh_token, expiresAt: data.token_expires_at ? new Date(data.token_expires_at).getTime() : null };
-}
-
-async function performTokenRefresh(partnerId: string, refreshToken: string): Promise<{
+async function performTokenRefresh(): Promise<{
   accessToken: string; refreshToken: string; error?: string; needsReauth?: boolean;
 }> {
   const baseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://jcjevaepsweoeiawfurr.supabase.co';
   const edgeUrl = `${baseUrl}/functions/v1/xero-token`;
 
   let lastError = '';
-  for (let attempt = 0; attempt < 2; attempt++) {
-    try {
-      const res = await fetch(edgeUrl, {
-        method: 'POST',
-        headers: await authHeaders(),
-        body: JSON.stringify({
-          partnerId,
-          refreshToken,
-          grantType: 'refresh_token',
-        }),
-      });
-      if (res.ok) {
-        const data = await res.json() as { accessToken: string; refreshToken: string; expiresIn: number };
-        // Edge Function already updated xero_connections; sync_log handled server-side
-        return { accessToken: data.accessToken, refreshToken: data.refreshToken };
-      }
-      const errBody = await res.json().catch(() => ({ error: `HTTP ${res.status}` }));
-      lastError = errBody.error ?? `HTTP ${res.status}`;
-      if (res.status === 400) break; // don't retry client errors
-    } catch (err) { lastError = err instanceof Error ? err.message : 'Unknown'; }
-  }
-  // If Edge Function unavailable, fall back to Supabase update for needs_reauth
-  if (supabase) {
-    try {
-      await supabase.from('xero_connections').update({ status: 'needs_reauth' }).eq('partner_id', partnerId);
-      await supabase.from('xero_sync_log').insert({
-        partner_id: partnerId, operation: 'token_refresh', records_affected: 0,
-        success: false, error_message: lastError, api_calls_used: 2,
-      });
-    } catch { /* silent */ }
-  }
+  try {
+    const res = await fetch(edgeUrl, {
+      method: 'POST',
+      headers: await authHeaders(),
+      /* NO refreshToken: the function reads the stored one from Vault. */
+      body: JSON.stringify({ grantType: 'refresh_token' }),
+    });
+    if (res.ok) {
+      const data = await res.json() as { accessToken: string; refreshToken: string; expiresIn: number };
+      // Edge Function already updated the platform row; sync_log handled server-side
+      return { accessToken: data.accessToken, refreshToken: data.refreshToken };
+    }
+    const errBody = await res.json().catch(() => ({ error: `HTTP ${res.status}` }));
+    lastError = errBody.error ?? `HTTP ${res.status}`;
+  } catch (err) { lastError = err instanceof Error ? err.message : 'Unknown'; }
   return { accessToken: '', refreshToken: '', error: lastError, needsReauth: true };
 }

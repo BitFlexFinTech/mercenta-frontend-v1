@@ -299,7 +299,7 @@ export function SuperAdminScreen({ onNavigateView }: { onNavigateView?: (viewId:
     const { data: conn } = await supabase
       .from('xero_connections')
       .select('*')
-      .eq('partner_id', PARTNER_ID)
+      .is('partner_id', null)
       .maybeSingle();
     if (!conn || conn.status !== 'active') {
       setXeroConnected(false);
