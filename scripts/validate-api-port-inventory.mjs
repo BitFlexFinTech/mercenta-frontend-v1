@@ -44,7 +44,7 @@ const PORTED_PATHS = new Set([
   '/api/admin/overview', '/api/admin/marketing-studio', '/api/admin/platform-config',
   '/api/admin/spapi/governance', '/api/appearance', '/api/auth/session',
   '/api/dhl/book-po', '/api/dhl/book-storage', '/api/dhl/calculate-po',
-  '/api/dhl/collection-addresses', '/api/dhl/commission', '/api/dhl/documents/:id/:id',
+  '/api/dhl/collection-addresses', '/api/dhl/commission', '/api/dhl/config', '/api/dhl/documents/:id/:id',
   '/api/dhl/pickup', '/api/dhl/shipments', '/api/dhl/track/:id', '/api/partner/summary',
   '/api/public/footer-badges',
   /* §Stage 0.3u–0.3x (2026-12-06) — the footer-badge ADMIN path is now FULLY ported: its list,
