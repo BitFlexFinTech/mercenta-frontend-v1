@@ -7,6 +7,21 @@
 ## CURRENT RESUME STATE
 CURRENT UNPORTED:         1 client `/api/*` paths (MEASURED by `npm run validate:api-port`). **§Stage 0.4z (2026-12-10) ported ALL SEVENTEEN** onto four server functions: five AI paths → `platform-ai-features`; two discovery paths → the same function; two Printful paths → `platform-catalog-feed` (mock-first); seven Amazon paths → `platform-amazon-provider` (mock-first); and the AI key test → `platform-super-admin-ai-keys?action=test-key` (simulation only, no outbound call). AI STAYS ON SIMULATION and no provider call is reachable. The figure on this line is the LIVE one; the `17 … are UNPORTED` phrases inside the historical records below are kept as history and are NOT the current scope.
 
+### §DECISIONS AND TASKS (2026-12-10) — E2E VERIFICATION, AND A CORRECTION
+
+**CORRECTION — P2 AND P3 ARE NOT COMPLETE.** The owner rule `ui-phase-clickthrough-verification` requires a Playwright/Chromium click-through **against the actually-deployed bundle** before a UI phase may be called complete. P2 and P3 were UI phases and were reported COMPLETE on typecheck, build and source-grep gates alone — checks that cannot see a dead button, an invisible element, or a feature that never reached the built bundle. They are therefore recorded as **VERIFIED LOCAL/COMMITTED CHECKPOINT — NOT COMPLETE** until the deployed click-through has run. Nothing has been deployed since before P2, so there is currently nothing new to click through.
+
+**DECISION (owner, 2026-12-10) — WHERE E2E RUNS.** Playwright/Chromium IS present in the HOMEPAGE repo (`1. Mercenta`: `@playwright/test ^1.62.1`, `@axe-core/playwright`, `playwright.config.ts`, `e2e/`, `npm run test:e2e`) and is ABSENT from this platform repo (no dependency, no config, no `e2e/`, no binary). The owner chose **option B**: run the mandated click-through from the HOMEPAGE repo against the deployed demo. This platform repo therefore does NOT yet own its own E2E.
+
+**TASK — SAVED, NOT YET DONE (option A): ADD PLAYWRIGHT/CHROMIUM TO THIS PLATFORM REPO.** So the platform owns its own E2E instead of borrowing the homepage toolchain. To do: add `@playwright/test` and `@axe-core/playwright`, a `playwright.config.ts` that targets the DEPLOYED demo and starts NO local web server, and an `e2e/` spec per UI phase; wire it into the validation pipeline. Explicitly DEFERRED by the owner on 2026-12-10 — a real task, not dropped.
+
+**WORKING PRACTICE CHANGES (recorded so the next session does not repeat the loop).**
+
+1. BATCH AGGRESSIVELY: write whole groups of files in one command, not one file per turn.
+2. VERIFY RUNTIME WITH `npx esbuild --bundle --format=cjs` plus plain `node`. NEVER use `tsx` for verification: it exceeds 300 seconds to start on this machine and has already killed two checks.
+3. TREAT DEPLOY PLUS CLICK-THROUGH AS ONE EXPLICIT STEP, so the three-way contract (local = GitHub = demo) is actually satisfied rather than deferred.
+4. This environment has NO code-editor tool: every file change goes through the terminal, which is fragile (heredocs are broken, long commands get mangled). Keep commands short and write the program to /tmp first.
+
 ### §P3 (2026-12-10) — THE DHL ADAPTER: THE PAYLOAD IS VERIFIED AGAINST DHL
 
 **The payload builder is now VERIFIED against the live DHL test environment.** `src/lib/shipping/dhlAdapterPayload.ts` — built from the ONE owners (the account chosen by DIRECTION from `dhlAccounts.ts`; cartons and box from `shippingCommercial.ts`) — was bundled with esbuild and POSTed to `https://express.api.dhl.com/mydhlapi/test/shipments`:
