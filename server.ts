@@ -989,6 +989,52 @@ async function startServer() {
     res.json({ ok: true, calculation });
   });
 
+  /**
+   * §P4 (2026-12-10) — THE SHIPPING PORTAL QUOTE ENDPOINT.
+   *
+   * JSON ALWAYS: this route answers JSON on every path, so it can never fall
+   * through to the SPA shell — which is what produced the
+   * "Unexpected token (less-than) doctype" banner, because the static host runs
+   * no server and an unhandled /api path returns the site HTML.
+   *
+   * PO-GATED: a quote requires a real purchase order, and the money comes from
+   * the ONE commercial owner — nothing is retyped in this route.
+   */
+  app.post("/api/shipping/quote", requireAuth, (req: AuthedRequest, res: Response) => {
+    const session = req.mercentaSession!;
+    const poNumber = typeof req.body?.poNumber === "string" ? req.body.poNumber.trim() : "";
+    if (!poNumber) {
+      res.status(400).json({ error: "PO_REQUIRED — a shipping quote requires a valid purchase order." });
+      return;
+    }
+    const po = platformState.purchaseOrders.find((p) => p.poNumber === poNumber);
+    if (!po) {
+      res.status(404).json({ error: "PURCHASE_ORDER_NOT_FOUND — no such purchase order." });
+      return;
+    }
+    if (session.tier === "brand" && po.brandId !== session.tenantId) {
+      res.status(403).json({ error: "CROSS_TENANT_PO_BLOCKED" });
+      return;
+    }
+    const tenant = platformState.tenants.find((t) => t.id === po.brandId);
+    const calculation = dhlProxy.calculateRatesAndLandedCost({
+      poNumber: po.poNumber,
+      brandId: po.brandId,
+      brandName: po.brandName,
+      asin: po.asin,
+      unitsRequested: po.unitsRequested,
+      declaredValueGbp: po.partnerPayoutValueGbp,
+      amazonFcCode: po.amazonFcCode,
+      destinationType: "amazon_fc",
+      originCountryCode: req.body?.originCountryCode || tenant?.collectionAddresses[0]?.countryCode || "GB",
+      serviceCode: req.body?.serviceCode,
+      includeInsurance: req.body?.includeInsurance,
+      packageSpec: req.body?.packageSpec,
+      viewerTier: session.tier,
+    });
+    res.json({ ok: true, quote: calculation });
+  });
+
   app.post('/api/dhl/quote', requireAuth, (req: AuthedRequest, res: Response) => {
     const session = req.mercentaSession!;
     const poNumber = typeof req.body?.poNumber === 'string' ? req.body.poNumber.trim() : '';
