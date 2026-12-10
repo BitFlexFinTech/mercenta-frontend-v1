@@ -58,6 +58,14 @@ MISMATCHES.** The permissions gate **PASSES**. **DEPLOYED CLICK-THROUGH: 9 PASSE
 **THE XERO CLICK PATH (measured live):** Super Admin → **Integration Settings** → the **Xero** card →
 **Connect** → paste the **Client ID** → **"Connect Xero"** → approve in the Xero window. No brand needs
 to be open.
+**§XERO SERVER CREDENTIALS — PLACED (2026-12-10).** The one-click flow needs the Xero app's client id
+and secret as SUPABASE FUNCTION secrets (a repo `.env` is not read by an Edge Function). They are now
+set on project `jcjevaepsweoeiawfurr` as `XERO_CLIENT_ID` and `XERO_CLIENT_SECRET` — **key NAMES only
+are recorded here; the values were never printed, never put on a command line (a mode-600 temp file
+outside the repo was used and deleted), and are never committed.** **VERIFIED AFTERWARDS:** with a
+valid session and nothing connected yet, `xero-token` answers **400 "Missing required parameters for
+grant type"** — i.e. the credentials ARE configured and the function REFUSES TRUTHFULLY rather than
+inventing a token; without a session or with a forged token it answers **403**.
 **ONE HONEST LIMIT (unchanged by design):** the live AI path stays OFF — AI Mode is Simulation, so no
 provider call can be made until the owner sets AI Mode to Live.
 
