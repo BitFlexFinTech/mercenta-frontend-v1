@@ -1098,6 +1098,33 @@ async function startServer() {
     res.json({ ok: true, ledger });
   });
 
+  /**
+   * §P4 (2026-12-10) — THE WAYBILL PROXY.
+   *
+   * A brand downloads the waybill from OUR domain, never from a carrier storage
+   * URL, so no carrier storage address can ever reach a brand network payload.
+   * JSON-always, and a cross-tenant reference is refused.
+   */
+  app.get("/api/shipping/waybill/:shipmentId", requireAuth, (req: AuthedRequest, res: Response) => {
+    const session = req.mercentaSession!;
+    const id = String(req.params.shipmentId || "").trim();
+    if (!id) {
+      res.status(400).json({ error: "SHIPMENT_ID_REQUIRED" });
+      return;
+    }
+    const found = dhlProxy.bookedShipments.find((s) => s.waybillNumber === id);
+    if (!found) {
+      res.status(404).json({ error: "SHIPMENT_NOT_FOUND — no booked shipment matches that reference." });
+      return;
+    }
+    if (session.tier === "brand" && found.brandId !== session.tenantId) {
+      res.status(403).json({ error: "CROSS_TENANT_WAYBILL_BLOCKED" });
+      return;
+    }
+    const doc = dhlProxy.renderDocumentHtml(found.waybillNumber, "label", session.tier);
+    res.json({ ok: true, shipmentRef: found.waybillNumber, ...doc });
+  });
+
   app.post('/api/dhl/quote', requireAuth, (req: AuthedRequest, res: Response) => {
     const session = req.mercentaSession!;
     const poNumber = typeof req.body?.poNumber === 'string' ? req.body.poNumber.trim() : '';
