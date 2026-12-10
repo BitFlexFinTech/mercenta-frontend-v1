@@ -37,7 +37,7 @@ export const PoDhlFulfillmentModal: React.FC<PoDhlFulfillmentModalProps> = ({
   const isAdminStaff = session?.tier === 'admin_staff' || isSuperAdmin;
   const [addresses, setAddresses] = useState<CollectionAddressDto[]>([]);
   const [liveQuote, setLiveQuote] = useState<DhlQuoteData>({
-    serviceName: 'DHL Express Worldwide (Priority)',
+    serviceName: 'Mercenta Express Network Worldwide (Priority)',
     totalGbp: 420.0,
     deliveryDateStr: po.deliveryWindowEnd || '2026-12-06',
     deliveryTimeStr: 'by 18:00',
@@ -82,7 +82,7 @@ export const PoDhlFulfillmentModal: React.FC<PoDhlFulfillmentModalProps> = ({
         <div className="px-5 py-3.5 bg-white dark:bg-[#0B0B0D] border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-black dark:bg-white text-white dark:text-black font-black flex items-center justify-center font-display text-xs">
-              DHL
+              Mercenta
             </div>
             <div>
               <div className="font-display font-bold text-sm text-black dark:text-white flex items-center gap-2">

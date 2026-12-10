@@ -483,10 +483,10 @@ export const DhlShipmentWizard: React.FC<DhlShipmentWizardProps> = ({
       onQuoteUpdateRef.current({
         serviceName:
           selectedServiceCode === 'K'
-            ? 'DHL Express 9:00'
+            ? 'Mercenta Express Network 9:00'
             : selectedServiceCode === 'Y'
-              ? 'DHL Express 12:00'
-              : 'DHL Express Worldwide',
+              ? 'Mercenta Express Network 12:00'
+              : 'Mercenta Express Network Worldwide',
         totalGbp: Number((baseEstimate + fuelEstimate + insEstimate + dutyEstimate + vatEstimate).toFixed(2)),
         deliveryDateStr: initialPo?.deliveryWindowEnd || 'Next Business Day',
         deliveryTimeStr:
@@ -647,7 +647,7 @@ export const DhlShipmentWizard: React.FC<DhlShipmentWizardProps> = ({
   const serviceOptions = serverCalc?.quoteServices ?? [
     {
       productCode: 'P' as const,
-      productName: 'DHL Express Worldwide',
+      productName: 'Mercenta Express Network Worldwide',
       transitDays: shipperCountry === 'GB' ? 1 : 3,
       estimatedDeliveryDate: initialPo?.deliveryWindowEnd || 'Next Business Day',
       totalShippingGbp: Number(((38 + chargeableWeightKg * 2.05) * 1.145).toFixed(2)),
@@ -655,7 +655,7 @@ export const DhlShipmentWizard: React.FC<DhlShipmentWizardProps> = ({
     },
     {
       productCode: 'Y' as const,
-      productName: 'DHL Express 12:00',
+      productName: 'Mercenta Express Network 12:00',
       transitDays: shipperCountry === 'GB' ? 1 : 2,
       estimatedDeliveryDate: initialPo?.deliveryWindowEnd || 'Next Business Day',
       totalShippingGbp: Number(((38 + chargeableWeightKg * 2.05) * 1.2 * 1.145).toFixed(2)),
@@ -663,7 +663,7 @@ export const DhlShipmentWizard: React.FC<DhlShipmentWizardProps> = ({
     },
     {
       productCode: 'K' as const,
-      productName: 'DHL Express 9:00',
+      productName: 'Mercenta Express Network 9:00',
       transitDays: shipperCountry === 'GB' ? 1 : 2,
       estimatedDeliveryDate: initialPo?.deliveryWindowEnd || 'Next Business Day',
       totalShippingGbp: Number(((38 + chargeableWeightKg * 2.05) * 1.45 * 1.145).toFixed(2)),
@@ -727,7 +727,7 @@ export const DhlShipmentWizard: React.FC<DhlShipmentWizardProps> = ({
                 STEP 1 OF 6 · TENANT COLLECTION ADDRESS
               </div>
               <h2 className="font-display text-lg font-bold text-black dark:text-white mt-0.5">
-                Where is DHL collecting from?
+                Where is the carrier collecting from?
               </h2>
               <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
                 Select a pre-saved collection facility for {effectiveBrandName} or add a new verified origin warehouse.
@@ -1319,10 +1319,10 @@ export const DhlShipmentWizard: React.FC<DhlShipmentWizardProps> = ({
               <label htmlFor="plt-toggle" className="text-xs text-black dark:text-white cursor-pointer">
                 <span className="font-bold flex items-center gap-1.5">
                   <FileCheck className="w-4 h-4 text-emerald-600" />
-                  <span>Transmit Commercial Invoice via DHL Paperless Trade (PLT)</span>
+                  <span>Transmit Commercial Invoice via Mercenta Paperless Trade (PLT)</span>
                 </span>
                 <span className="block text-zinc-500 text-[11px] mt-0.5">
-                  Transmits customs paperwork electronically to DHL Express clearance hubs.
+                  Transmits customs paperwork electronically to Mercenta Express Network clearance hubs.
                 </span>
               </label>
             </div>
@@ -1355,7 +1355,7 @@ export const DhlShipmentWizard: React.FC<DhlShipmentWizardProps> = ({
                 STEP 5 OF 6 · SERVICE SELECTION &amp; DISPATCH
               </div>
               <h2 className="font-display text-lg font-bold text-black dark:text-white mt-0.5">
-                Select DHL Express transit option
+                Select Mercenta Express Network transit option
               </h2>
               <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">
                 Review shipping costs, pickup date, and confirm to automatically generate your Waybill &amp; Amazon ASN pack.
@@ -1371,7 +1371,7 @@ export const DhlShipmentWizard: React.FC<DhlShipmentWizardProps> = ({
 
             <div className="space-y-3">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-bold text-black dark:text-white">Available DHL Express Services</span>
+                <span className="font-bold text-black dark:text-white">Available Mercenta Express Network Services</span>
                 {calcLoading && <span className="font-sans text-zinc-500">Recalculating rates…</span>}
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -1439,7 +1439,7 @@ export const DhlShipmentWizard: React.FC<DhlShipmentWizardProps> = ({
                     className="accent-[#FF6A00]"
                   />
                   <label htmlFor="gogreen" className="text-zinc-700 dark:text-zinc-300 cursor-pointer">
-                    Include <strong>DHL GoGreen Plus Carbon Neutral Shipping</strong>
+                    Include <strong>Mercenta GoGreen Plus Carbon Neutral Shipping</strong>
                   </label>
                 </div>
                 <div className="flex items-center gap-2">
@@ -1490,7 +1490,7 @@ export const DhlShipmentWizard: React.FC<DhlShipmentWizardProps> = ({
             <div className="rounded-xl p-5 border border-emerald-500 bg-emerald-50/60 dark:bg-emerald-950/20 space-y-2">
               <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-300 font-bold text-sm">
                 <CheckCircle2 className="w-5 h-5 text-emerald-600" />
-                <span>Shipment Successfully Booked with DHL Express</span>
+                <span>Shipment Successfully Booked with Mercenta Express Network</span>
               </div>
               <p className="text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed">
                 Your consignment has been assigned an official Air Waybill and queued with{' '}
@@ -1502,7 +1502,7 @@ export const DhlShipmentWizard: React.FC<DhlShipmentWizardProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs font-sans tabular-nums">
               <div className="rounded-xl p-4 border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/60">
-                <div className="text-[10px] text-zinc-500 uppercase">DHL Air Waybill (AWB)</div>
+                <div className="text-[10px] text-zinc-500 uppercase">Mercenta Air Waybill (AWB)</div>
                 <div className="text-base font-bold text-[#FF6A00] mt-1">{bookedResult.waybillNumber}</div>
                 <div className="text-[11px] text-zinc-500 mt-0.5">Live tracking enabled</div>
               </div>

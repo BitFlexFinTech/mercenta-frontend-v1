@@ -28,6 +28,10 @@ const BRAND_FACING = [
   "src/components/auth/",
   "src/lib/onboarding/",
   "src/data/bws/",
+  /* §P3 (2026-12-10) — ADDED: this folder is MOUNTED BY A BRAND SCREEN
+     (BrandLogisticsScreen renders DhlMyDhlPortal), so its carrier copy is
+     brand-reachable and must be covered. It was a FALSE GREEN before. */
+  "src/next/screens/dhl/",
   "server/platformState.ts",
 ];
 

@@ -109,13 +109,13 @@ export const DhlMyDhlPortal: React.FC<DhlMyDhlPortalProps> = ({
   const [pickupBusy, setPickupBusy] = useState(false);
 
   // Track Tab State
-  const [trackQuery, setTrackQuery] = useState('DHL-884910293');
+  const [trackQuery, setTrackQuery] = useState('Mercenta-884910293');
   const [trackedShipment, setTrackedShipment] = useState<DhlBookedShipmentDto | null>(null);
   const [trackBusy, setTrackBusy] = useState(false);
 
   // Live Drawer State
   const [liveQuote, setLiveQuote] = useState<DhlQuoteData>({
-    serviceName: 'DHL Express Worldwide',
+    serviceName: 'Mercenta Express Network Worldwide',
     totalGbp: 420.0,
     deliveryDateStr: 'Next Business Day',
     deliveryTimeStr: 'by 18:00',
@@ -321,7 +321,7 @@ export const DhlMyDhlPortal: React.FC<DhlMyDhlPortalProps> = ({
       });
       setPickups((prev) => [res.pickup, ...prev]);
       setPortalNotice(
-        `DHL Express collection scheduled — Confirmation ${res.pickup.confirmationNumber} for ${res.pickup.pickupDate}.`
+        `Mercenta Express Network collection scheduled — Confirmation ${res.pickup.confirmationNumber} for ${res.pickup.pickupDate}.`
       );
       setPickupInstructions('');
     } catch (err) {
@@ -358,16 +358,16 @@ export const DhlMyDhlPortal: React.FC<DhlMyDhlPortalProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Top MyDHL+ Brand Bar (Zero sensitive corporate plan/account labels) */}
+      {/* Top Mercenta Brand Bar (Zero sensitive corporate plan/account labels) */}
       <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0B0B0D] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-lg bg-black dark:bg-white text-white dark:text-black font-black flex items-center justify-center font-display text-sm tracking-tighter shrink-0">
-            DHL
+            Mercenta
           </div>
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-display font-bold text-lg text-black dark:text-white">
-                DHL Express Dispatch Portal
+                Shipping Portal
               </span>
               <span className="font-sans text-[10px] px-2 py-0.5 rounded-md bg-[#FF6A00] text-white font-bold uppercase tracking-wide">
                 {fulfillmentTrack === 'local_storage_weprep' ? 'WePrep Storage Track' : 'Direct Shipment Track'}
@@ -623,7 +623,7 @@ export const DhlMyDhlPortal: React.FC<DhlMyDhlPortalProps> = ({
             onShipmentBooked={(booking) => {
               setShipments((prev) => [booking, ...prev]);
               setPortalNotice(
-                `Booked DHL Waybill ${booking.waybillNumber} (${booking.asnDocumentRef}).`
+                `Booked Mercenta waybill ${booking.waybillNumber} (${booking.asnDocumentRef}).`
               );
               if (effectiveSuperAdmin) {
                 fetchDhlCommission()
@@ -807,7 +807,7 @@ export const DhlMyDhlPortal: React.FC<DhlMyDhlPortalProps> = ({
           >
             <div>
               <h2 className="font-display text-lg font-bold text-black dark:text-white">
-                Schedule DHL Courier Collection
+                Schedule Mercenta courier collection
               </h2>
               <p className="text-zinc-500 mt-1">
                 Book a courier pickup from any saved collection address for {activeTenantName}.
@@ -963,7 +963,7 @@ export const DhlMyDhlPortal: React.FC<DhlMyDhlPortalProps> = ({
           <div className="flex gap-2">
             <input
               type="text"
-              placeholder="Enter DHL Waybill (e.g. DHL-884910293)"
+              placeholder="Enter Mercenta waybill (e.g. Mercenta-884910293)"
               value={trackQuery}
               onChange={(e) => setTrackQuery(e.target.value)}
               className="flex-1 rounded-lg px-3 py-2 bg-white dark:bg-[#0B0B0D] border border-zinc-300 dark:border-zinc-700 text-black dark:text-white font-sans tabular-nums"

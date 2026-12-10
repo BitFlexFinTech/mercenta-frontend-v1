@@ -57,7 +57,7 @@ export const DhlLiveQuoteDrawer: React.FC<DhlLiveQuoteDrawerProps> = ({
             </h3>
           </div>
           <span className="text-[11px] font-sans px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
-            DHL Express
+            Mercenta Express Network
           </span>
         </div>
 
