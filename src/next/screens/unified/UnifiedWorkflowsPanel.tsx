@@ -90,7 +90,7 @@ const MODE_TITLES: Record<UnifiedWorkflowMode, { title: string; subtitle: string
   operations: {
     title: 'Unified Purchase Orders & Financial Spread Ledger',
     subtitle:
-      'Track Amazon UK (1P) POs alongside internal commercial spreads and 1-click DHL shipment dispatch.',
+      'Track Amazon UK (1P) POs alongside internal commercial spreads and 1-click Mercenta shipment dispatch.',
   },
 };
 
@@ -1044,10 +1044,10 @@ export const UnifiedWorkflowsPanel: React.FC<{ mode: UnifiedWorkflowMode }> = ({
                             })
                           }
                           className="px-2 py-1 bg-black dark:bg-white text-white dark:text-black hover:bg-[#FF6A00] dark:hover:bg-[#FF6A00] hover:text-white text-xs font-semibold cursor-pointer flex items-center gap-1 shrink-0"
-                          title="Fulfill via DHL Express Portal"
+                          title="Fulfill via Mercenta Express Network Portal"
                         >
                           <Truck className="w-3.5 h-3.5 text-[#FF6A00]" />
-                          <span>DHL</span>
+                          <span>Mercenta</span>
                         </button>
                         <select
                           aria-label={`PO status for ${po.poNumber}`}
@@ -1122,7 +1122,7 @@ export const UnifiedWorkflowsPanel: React.FC<{ mode: UnifiedWorkflowMode }> = ({
         </div>
       )}
 
-      {/* ── 1-CLICK DHL PO FULFILLMENT MODAL ── */}
+      {/* ── 1-CLICK Mercenta PO FULFILLMENT MODAL ── */}
       {fulfillingPo && (
         <PoDhlFulfillmentModal
           po={fulfillingPo}
@@ -1130,7 +1130,7 @@ export const UnifiedWorkflowsPanel: React.FC<{ mode: UnifiedWorkflowMode }> = ({
           onSuccess={(booking) => {
             setFulfillingPo(null);
             setNotice(
-              `Shipment booked via DHL Express! Waybill: ${booking.waybillNumber} · ASN: ${booking.asnDocumentRef || booking.asnRef}`
+              `Shipment booked via Mercenta Express Network! Waybill: ${booking.waybillNumber} · ASN: ${booking.asnDocumentRef || booking.asnRef}`
             );
             void load();
           }}

@@ -264,11 +264,11 @@ export function buildFullOpportunityExpansion(
               :'Existing"Sold by Amazon" 1P benchmark tracked in category.',
           },
           {
-            criterion:'5. DHL / Wet-Bond / WePrep Readiness',
+            criterion:'5. Mercenta / Wet-Bond / WePrep Readiness',
             score: logisticsScore,
             evidenceNote: isDomestic
               ?'Domestic UK HMRC duty-paid delivery direct to WePrep Ipswich.'
-              :'Supported via Mercenta DHL Credit Direct-Ship or EHD London / Seabrook wet bond.',
+              :'Supported via Mercenta Express Network Direct-Ship or EHD London / Seabrook wet bond.',
           },
           {
             criterion:'6. Wholesale Margin & Cost Spread',

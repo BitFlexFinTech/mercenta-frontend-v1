@@ -474,7 +474,7 @@ export interface WholesaleOrderRecord {
   casesCount: number;
   illustrativeValueGbp: number;
   warehouse: string;
-  fulfilmentStatus: 'Dispatched' | 'WePrep ASN & SSCC Prep' | 'Direct-Ship DHL Booked' | 'Delivered';
+  fulfilmentStatus: 'Dispatched' | 'WePrep ASN & SSCC Prep' | 'Direct-Ship Mercenta Booked' | 'Delivered';
   deliveryTracking: string;
   date: string;
 }
@@ -511,7 +511,7 @@ export interface VendorCentralPoRecord {
   amazonWindowEnd: string;
   selectedPathway: FulfilmentPathway;
   dispatchLeadTimeDays: number;
-  status: 'Awaiting Brand Confirmation' | 'DHL Waybill Scheduled' | 'WePrep 1P ASN Queued' | 'Delivered to Amazon FC';
+  status: 'Awaiting Brand Confirmation' | 'Mercenta waybill Scheduled' | 'WePrep 1P ASN Queued' | 'Delivered to Amazon FC';
 }
 
 export interface PartnerBrandAccount {
@@ -576,7 +576,7 @@ export type ChecklistStatus = 'Not Started' | 'In Progress' | 'Sorted';
 
 export interface AdminChecklistItem {
   id: string;
-  pillar: 'HMRC & Entity' | 'WePrep & Wet-Bond' | 'Finance & Insurance' | 'DHL & Amazon 1P';
+  pillar: 'HMRC & Entity' | 'WePrep & Wet-Bond' | 'Finance & Insurance' | 'Mercenta & Amazon 1P';
   title: string;
   description: string;
   whereToDoItLabel: string;

@@ -115,7 +115,7 @@ import { useRecordDeepLink } from '@/lib/runtime/recordDeepLink';
 import { MERCENTA_CARRIER_LABELS } from '@/config/shipping';
 /**
  * §P4 — the canonical routing RULE is read here for the preview's read-only
- * "carrier route" field (international → DHL, UK domestic → Palletline). The
+ * "carrier route" field (international → Mercenta, UK domestic → Palletline). The
  * brand no longer selects a carrier: it is Mercenta's routing decision.
  */
 import { selectCarrierForShipment } from '@/lib/shipping/carrierRouting';

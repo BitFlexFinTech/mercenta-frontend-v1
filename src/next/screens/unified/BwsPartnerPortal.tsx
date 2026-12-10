@@ -314,10 +314,10 @@ export const BwsPartnerPortal: React.FC<{
                           })
                         }
                         className="px-2.5 py-1.5 rounded-lg bg-black dark:bg-white text-white dark:text-black hover:bg-[#FF6A00] dark:hover:bg-[#FF6A00] hover:text-white text-[11px] font-semibold cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
-                        title="1-Click Fulfill with official DHL Express REST API"
+                        title="1-Click Fulfill with official Mercenta Express Network REST API"
                       >
                         <Truck className="w-3.5 h-3.5 text-[#FF6A00]" />
-                        <span>Fulfill with DHL</span>
+                        <span>Fulfill with Mercenta</span>
                       </button>
                       {po.status === 'awaiting_confirmation' ? (
                         <button
@@ -341,7 +341,7 @@ export const BwsPartnerPortal: React.FC<{
         </div>
       )}
 
-      {/* ── DHL EXPRESS MYDHL+ PORTAL ── */}
+      {/* ── Mercenta EXPRESS MYMercenta+ PORTAL ── */}
       {activeSection === 'dhl-hub' && (
         <DhlMyDhlPortal isSuperAdmin={false} />
       )}
@@ -360,13 +360,13 @@ export const BwsPartnerPortal: React.FC<{
               className="px-3.5 py-1.5 rounded-lg bg-[#FF6A00] hover:bg-[#E55F00] text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
             >
               <Truck className="w-3.5 h-3.5" />
-              <span>Open MyDHL+ Express Tool</span>
+              <span>Open Mercenta Express Tool</span>
             </button>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
             {[
               { id: 'weprep_duty_paid', title: 'WePrep UK (Ipswich)', desc: 'Duty-paid Amazon 1P carton prep, SSCC pallets & FC booking.' },
-              { id: 'direct_ship_dhl', title: 'Direct-Ship DHL Credit', desc: 'Mercenta Account #MER-DHL-UK-8841 with GB EORI customs clearance.' },
+              { id: 'direct_ship_dhl', title: 'Direct-Ship Mercenta Express Network', desc: 'Mercenta Account #Mercenta billing reference with GB EORI customs clearance.' },
               { id: 'third_party_wet_bond', title: '3P Wet-Bond Reserve', desc: 'EHD London No. 1 / Seabrook excise-suspended bonded storage.' },
             ].map((opt) => (
               <button
@@ -680,7 +680,7 @@ export const BwsPartnerPortal: React.FC<{
         </div>
       )}
 
-      {/* ── 1-CLICK DHL PO FULFILLMENT MODAL ── */}
+      {/* ── 1-CLICK Mercenta PO FULFILLMENT MODAL ── */}
       {fulfillingPo && (
         <PoDhlFulfillmentModal
           po={fulfillingPo}
@@ -688,7 +688,7 @@ export const BwsPartnerPortal: React.FC<{
           onSuccess={(booking) => {
             setFulfillingPo(null);
             setNotice(
-              `Shipment booked via DHL Express! Waybill: ${booking.waybillNumber} · ASN: ${booking.asnRef}`
+              `Shipment booked via Mercenta Express Network! Waybill: ${booking.waybillNumber} · ASN: ${booking.asnRef}`
             );
             void load();
           }}

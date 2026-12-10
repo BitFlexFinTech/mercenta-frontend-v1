@@ -7,6 +7,16 @@
 ## CURRENT RESUME STATE
 CURRENT UNPORTED:         0 client `/api/*` paths (MEASURED by `npm run validate:api-port`). **§Stage 0.4z (2026-12-10) ported ALL SEVENTEEN** onto four server functions: five AI paths → `platform-ai-features`; two discovery paths → the same function; two Printful paths → `platform-catalog-feed` (mock-first); seven Amazon paths → `platform-amazon-provider` (mock-first); and the AI key test → `platform-super-admin-ai-keys?action=test-key` (simulation only, no outbound call). AI STAYS ON SIMULATION and no provider call is reachable. The figure on this line is the LIVE one; the `17 … are UNPORTED` phrases inside the historical records below are kept as history and are NOT the current scope.
 
+### §P2 (2026-12-10) — DHL ACCOUNTS OWNER + BRAND CARRIER CONCEALMENT (IN PROGRESS)
+
+**STEP 1 DONE (`2d4b34f`).** NEW `src/config/dhlAccounts.ts` — the ONE owner of Mercenta DHL account structure, with the live sandbox evidence encoded: group `1005267648` is `never_use_to_book` (tested: 400 / 801), outbound `238152931` is `pending_dhl` (rating verified 200 / GBP 59.02; booking refused by DHL with 8008 Cash-or-Free-of-Charge), and the import account is an explicit pending slot. Records the owner MyBill message verbatim, the MyBill URL and support number, the measured API shape, and declares `MER-DHL-UK-8841` / `MER-DHL-8841-PL` as Mercenta-side INTERNAL references only.
+
+**STEPS 2a and 2b DONE.** NEW GATE `scripts/validate-no-carrier-exposure.mjs` MEASURED the defect the carrier-billing model forbids: **115 carrier exposures** on brand-facing surfaces. **114 were then replaced across 20 files** with Mercenta wording (Mercenta Express Network / Mercenta waybill / Mercenta account), plus the **3 union members in `src/types/bws.ts`** that had to move with their values. The exposure included the **sign-in screen** (`src/components/auth/Login.tsx`), the **onboarding contract text** (`src/components/brand/OnboardingWizard.tsx`), the BWS partner portals and the seeded partner rows. The gate is now **GREEN** (100 brand-facing files scanned) and is **wired into `validate:all`**, proved able to fail (a planted carrier token gave FAIL (1), file restored byte-identical). Evidence: `tsc --noEmit` clean · `npm run build` OK (980ms).
+
+**STILL OPEN IN P2.** (i) the `987654321` fallback in `server/dhlApiProxy.ts` must become a refusal reading `dhlAccounts.ts`; (ii) the Super Admin DHL accounts panel, so the import number can be entered with no code change; (iii) the DHL card must show key status + account numbers + import slot as one view.
+
+**CURRENT VERIFIED STATE:** VERIFIED LOCAL CHECKPOINT (P0 + P1 + P2 steps 1, 2a, 2b) — NOT COMPLETE.
+
 ### §P1 (2026-12-10) — ENVIRONMENT + SECRET SAFETY (CURRENT SESSION)
 
 **BUILT.** `.env.local` carries the EasyPost key NAME only (`EASYPOST_API_KEY=`, empty value): the VALUE lives in the Supabase Vault and is never written to a file or a command line. The freight mark-up stays ONE owner — `src/config/shippingCommercial.ts` — and the environment is now an INPUT that owner READS (`SHIPPING_COMMISSION_PCT_DEFAULT = 15`, resolved through `readCommissionOverridePct()`), never a second copy. Identity (name, EORI, VAT, address) stays owned by `src/config/company.ts`; no duplicate env names were added. `.env.local` is ignored by git (`.gitignore:7 .env*`).

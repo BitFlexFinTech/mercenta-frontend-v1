@@ -565,7 +565,7 @@ export function BrandOnboardingView({
                 <span className="text-zinc-600 font-medium">MOQ, Case Pack &amp; UK Palletisation</span>
                 <InfoPopover
                   heading="Why we ask"
-                  text="Amazon UK Vendor Central orders are built from case packs. MOQ, carton dimensions/weight and the Ti × Hi pallet pattern (on a standard 120 × 100 cm UK pallet) let Mercenta quote DHL freight and build your ASN carton labels correctly."
+                  text="Amazon UK Vendor Central orders are built from case packs. MOQ, carton dimensions/weight and the Ti × Hi pallet pattern (on a standard 120 × 100 cm UK pallet) let Mercenta quote Mercenta freight and build your ASN carton labels correctly."
                 />
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -938,7 +938,7 @@ export function BrandOnboardingView({
                   <div className="text-zinc-600 mt-1">{FULFILLMENT_TRACK_HINTS[track]}</div>
                   <div className="text-[11px] font-mono text-zinc-500 mt-2">
                     {track === 'direct_fulfillment'
-                      ? 'PO Decisions: Managed by Brand · Shipping: DHL Express direct to Amazon UK FC'
+                      ? 'PO Decisions: Managed by Brand · Shipping: Mercenta Express Network direct to Amazon UK FC'
                       : 'PO Decisions: Managed by Mercenta · Inbound Shipping: Brand sends stock to WePrep Ipswich Hub'}
                   </div>
                 </button>

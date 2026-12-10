@@ -412,10 +412,10 @@ export function BrandPurchaseOrdersView({
                   })
                 }
                 className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 bg-black dark:bg-white text-white dark:text-black hover:bg-[#FF6A00] dark:hover:bg-[#FF6A00] hover:text-white text-[12px] font-semibold whitespace-nowrap cursor-pointer"
-                title="1-Click DHL Express Booking & Amazon UK ASN"
+                title="1-Click Mercenta Express Network Booking & Amazon UK ASN"
               >
                 <Truck className="w-3.5 h-3.5 text-[#FF6A00]" aria-hidden="true" />
-                <span>DHL ASN</span>
+                <span>Mercenta ASN</span>
               </button>
             )}
             {(po.status === 'accepted' || po.status === 'ready_to_fulfil') && (
@@ -577,8 +577,8 @@ export function BrandPurchaseOrdersView({
             : 'Direct Shipment Track: '}
         </span>
         {isFinancedBrand
-          ? 'Mercenta manages Purchase Orders and Amazon Fulfilment Centre deliveries on your behalf. Use the DHL Express Portal to dispatch replenishment stock to WePrep Storage (Ipswich IP3 9SJ).'
-          : 'You review, accept, amend, or reject Purchase Orders and dispatch confirmed orders directly to Amazon UK Fulfilment Centres via DHL Express.'}
+          ? 'Mercenta manages Purchase Orders and Amazon Fulfilment Centre deliveries on your behalf. Use the Mercenta Express Network Portal to dispatch replenishment stock to WePrep Storage (Ipswich IP3 9SJ).'
+          : 'You review, accept, amend, or reject Purchase Orders and dispatch confirmed orders directly to Amazon UK Fulfilment Centres via Mercenta Express Network.'}
       </div>
 
       <MetricStrip items={metrics} loading={isLoading} columns={4} />
@@ -1196,7 +1196,7 @@ export function BrandPurchaseOrdersView({
           onClose={() => setDhlFulfillPo(null)}
           onSuccess={(booking) => {
             setNotice(
-              `Booked DHL Express waybill ${booking.waybillNumber} and queued ASN ${booking.asnDocumentRef || booking.asnRef} for PO ${dhlFulfillPo.poNumber}.`
+              `Booked Mercenta Express Network waybill ${booking.waybillNumber} and queued ASN ${booking.asnDocumentRef || booking.asnRef} for PO ${dhlFulfillPo.poNumber}.`
             );
           }}
         />

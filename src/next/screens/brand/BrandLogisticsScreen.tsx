@@ -216,7 +216,7 @@ export function BrandLogisticsScreen() {
             }`}
           >
             <Truck className="w-4 h-4" />
-            <span>DHL Express Dispatch</span>
+            <span>Mercenta Express Network Dispatch</span>
           </button>
           <button
             type="button"
@@ -232,7 +232,7 @@ export function BrandLogisticsScreen() {
           </button>
         </div>
         <div className="text-[11px] font-medium text-zinc-500 pr-2 hidden sm:block">
-          DHL Express · Verified PO &amp; Warehouse Dispatch
+          Mercenta Express Network · Verified PO &amp; Warehouse Dispatch
         </div>
       </div>
 

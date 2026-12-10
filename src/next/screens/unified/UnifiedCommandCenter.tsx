@@ -117,7 +117,7 @@ export const UnifiedCommandCenter: React.FC<{
             className="inline-flex items-center gap-1.5 px-3.5 py-2 border border-[#FF6A00] bg-[#FF6A00] text-xs font-semibold text-white hover:bg-[#E55F00] cursor-pointer"
           >
             <Truck className="w-4 h-4 text-white" />
-            <span>DHL Express Hub</span>
+            <span>Mercenta Express Network Hub</span>
           </button>
           <button
             type="button"

@@ -1080,8 +1080,8 @@ export const OutreachPitchDrawer: React.FC<{
             >
               <option value="First Commercial Outreach">First Cold Intro (Vendor Central 1P + UK Audit)</option>
               <option value="Follow-Up After Initial Intro">Polite 5-Day Follow-Up</option>
-              <option value="Vendor Central 1P + DHL Credit Terms Pitch">
-                Vendor Central 1P + DHL Credit Direct-Ship Proposal
+              <option value="Vendor Central 1P + Mercenta Express Network terms Pitch">
+                Vendor Central 1P + Mercenta Express Network Direct-Ship Proposal
               </option>
             </select>
           </div>
@@ -1609,7 +1609,7 @@ export const AcquisitionPipelineView: React.FC<{
       <SectionHeader
         kicker="Partner Evaluation & Outreach CRM"
         title="Brand Acquisition Pipeline & Discussion Tracker"
-        description="Track every brand contacted, discussion stage, next follow-up date, and draft tailored Amazon Vendor Central UK (1P) + Mercenta DHL Credit pitches using your configured low-cost AI outreach engine."
+        description="Track every brand contacted, discussion stage, next follow-up date, and draft tailored Amazon Vendor Central UK (1P) + Mercenta Express Network pitches using your configured low-cost AI outreach engine."
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <select
@@ -1691,7 +1691,7 @@ export const AcquisitionPipelineView: React.FC<{
           {
             label: 'Target Amazon Model',
             value: 'Vendor Central 1P',
-            detail: 'DHL Credit + WePrep / Wet-Bond',
+            detail: 'Mercenta Express Network + WePrep / Wet-Bond',
             highlight: true,
           },
         ]}

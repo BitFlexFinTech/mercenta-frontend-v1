@@ -96,7 +96,7 @@ const BWS_DEMO_PARTNERS = [
     nation: 'Poland',
     category: 'Vodka',
     vendorCode: 'AP4KM',
-    pathway: 'Direct-Ship DHL Credit + EHD Bond',
+    pathway: 'Direct-Ship Mercenta Express Network + EHD Bond',
   },
   {
     id: 'kanonkop',

@@ -63,7 +63,7 @@ import { PoDocumentPackPanel } from '@/components/shared/logistics/PoDocumentPac
 /**
  * §P1-fix (owner decision D3 = print AND download) — the ONE browser file-export
  * helper the platform already exposes. The carrier-label and waybill dialogues use
- * it to download their OWN rendered artefact, so the brand can DOWNLOAD a DHL /
+ * it to download their OWN rendered artefact, so the brand can DOWNLOAD a Mercenta /
  * Palletline label as well as print it.
  */
 import { downloadHtml } from '@/lib/founder/documentExport';
@@ -132,7 +132,7 @@ const MILESTONES: {
 
 /** Brand-facing carrier labels. The lane rule decides which is applicable. */
 const CARRIER_LABELS: Record<string, string> = {
-  dhl: 'DHL Express',
+  dhl: 'Mercenta Express Network',
   palletline: 'Palletline',
   /* §P9 (programme decision 1) — `fedex: 'FedEx'` and `bak: 'BAK Logistics'` are
      REMOVED: neither is a Mercenta account. An id with no label falls through to
@@ -385,7 +385,7 @@ function LabelsModal({
           Close
         </Button>
         {/* §P1-fix — DOWNLOAD beside Print (owner decision D3: the brand may DOWNLOAD
-            a DHL/Palletline carrier label as well as print it). */}
+            a Mercenta/Palletline carrier label as well as print it). */}
         <Button
           variant="secondary"
           data-testid="logistics-labels-download"
@@ -811,7 +811,7 @@ export function LogisticsHub() {
    *
    * Derived from the freight term, the lane, the declared lane capability of each
    * Mercenta account and the AUTHORITATIVE provider state — never from a
-   * hardcoded "DHL for international, Palletline for UK". A provider that is not
+   * hardcoded "Mercenta for international, Palletline for UK". A provider that is not
    * positively operational is refused, with its actual state named.
    */
   const eligibility: CarrierEligibility = useMemo(() => {
@@ -1510,7 +1510,7 @@ export function LogisticsHub() {
                 <div>
                   <FreightTermChip term="prepaid" />
                   <p className="mt-1 text-ds-micro leading-relaxed text-muted">
-                    Mercenta arranges carriage. International → DHL, UK domestic → Palletline. No single
+                    Mercenta arranges carriage. International → Mercenta, UK domestic → Palletline. No single
                     carrier is universal; an admin override is attributed and audited.
                   </p>
                 </div>

@@ -66,10 +66,10 @@ const PATHWAY_OPTIONS: {
 }[] = [
   {
     id: 'direct_ship_dhl',
-    title: 'Direct-Ship via Mercenta DHL Credit Account',
-    subtitle: 'Mercenta Account #MER-DHL-UK-8841 · 3–14 Day Lead Time',
+    title: 'Direct-Ship via Mercenta Express Network',
+    subtitle: 'Mercenta Account #Mercenta billing reference · 3–14 Day Lead Time',
     detail:
-      'Dispatch directly from your distillery/winery to Amazon UK FC or WePrep using Mercenta’s prepaid DHL credit waybill & GB EORI customs clearance.',
+      'Dispatch directly from your distillery/winery to Amazon UK FC or WePrep using Mercenta’s prepaid Mercenta credit waybill & GB EORI customs clearance.',
   },
   {
     id: 'weprep_duty_paid',
@@ -408,7 +408,7 @@ export const PartnerPortalView: React.FC<{
     portalEmail:`partner-uk@${brandProfile.website}`,
     mercentaAccountManager: 'Oliver Bennett',
     accountManagerEmail: 'oliver.bennett@mercenta.co.uk',
-    dhlAccountNumber: 'MER-DHL-UK-8841 (Net-30 Credit Terms)',
+    dhlAccountNumber: 'Mercenta billing reference (issued per shipment)',
     mercentaEori: 'GB 419 8820 11 000',
     mercentaAwrsUrn: 'XMAW00000109482 (Applied / Illustrative)',
     defaultPathway: 'direct_ship_dhl' as FulfilmentPathway,
@@ -607,7 +607,7 @@ export const PartnerPortalView: React.FC<{
       <SectionHeader
         kicker="Partner Portal · Amazon Vendor Central UK (1P)"
         title="Brand Partner Portal & Amazon 1P Performance"
-        description="Brand-facing workspace combining live Amazon Vendor Central UK (1P) sales, ACOS, TACoS, ROAS & Buy Box analytics with 1P PO fulfilment routing (DHL Credit / WePrep / Wet-Bond) and synced bottle specs."
+        description="Brand-facing workspace combining live Amazon Vendor Central UK (1P) sales, ACOS, TACoS, ROAS & Buy Box analytics with 1P PO fulfilment routing (Mercenta Express Network / WePrep / Wet-Bond) and synced bottle specs."
         actions={
           <div className="flex flex-wrap items-center gap-2.5">
             <UnifiedBrandLogo brandId={brandProfile.id} brandName={brandProfile.name} size="sm" />
@@ -1116,7 +1116,7 @@ export const PartnerPortalView: React.FC<{
        * =================================================================== */}
       {activeTab === 'pos' && (
         <div className="space-y-6">
-          <PrototypeBannerNote text="Amazon Vendor Central UK (1P) PO routing: select Direct-Ship via Mercenta DHL Credit Account (#MER-DHL-UK-8841), WePrep Duty-Paid Prep (Ipswich), or 3P Wet-Bond release with live 3–14 day SLA cutoff checking." />
+          <PrototypeBannerNote text="Amazon Vendor Central UK (1P) PO routing: select Direct-Ship via Mercenta Express Network (#Mercenta billing reference), WePrep Duty-Paid Prep (Ipswich), or 3P Wet-Bond release with live 3–14 day SLA cutoff checking." />
 
           <MetricStrip
             items={[
@@ -1127,8 +1127,8 @@ export const PartnerPortalView: React.FC<{
                 highlight: true,
               },
               {
-                label: 'Mercenta DHL Credit Account',
-                value: 'MER-DHL-UK-8841',
+                label: 'Mercenta Express Network',
+                value: 'Mercenta billing reference',
                 detail: 'Prepaid partner direct-ship waybills',
               },
               {
@@ -1140,7 +1140,7 @@ export const PartnerPortalView: React.FC<{
                 label: 'Default Fulfilment Route',
                 value:
                   account.defaultPathway === 'direct_ship_dhl'
-                    ? 'Direct-Ship DHL'
+                    ? 'Direct-Ship Mercenta'
                     : account.defaultPathway === 'weprep_duty_paid'
                     ? 'WePrep 1P Prep'
                     : '3P Wet-Bond → WePrep',
@@ -1170,11 +1170,11 @@ export const PartnerPortalView: React.FC<{
             <div className="border border-zinc-200 dark:border-zinc-800 rounded-xl bg-white dark:bg-[#0B0B0D] p-5 space-y-2.5">
               <div className="flex items-center gap-2 text-xs font-semibold text-black dark:text-white">
                 <Truck className="w-4 h-4 text-[#FF6A00]" />
-                <span>Mercenta DHL Business Credit & Customs</span>
+                <span>Mercenta Express Network & Customs</span>
               </div>
               <div className="text-xs text-zinc-600 dark:text-zinc-300 space-y-1">
                 <div>
-                  DHL Account: <span className="font-sans tabular-nums font-medium text-black dark:text-white">{account.dhlAccountNumber}</span>
+                  Mercenta account: <span className="font-sans tabular-nums font-medium text-black dark:text-white">{account.dhlAccountNumber}</span>
                 </div>
                 <div>
                   Importer GB EORI: <span className="font-sans tabular-nums font-medium text-black dark:text-white">{account.mercentaEori}</span>
@@ -1205,7 +1205,7 @@ export const PartnerPortalView: React.FC<{
                   Active Amazon Vendor Central UK (1P) Purchase Orders
                 </h2>
                 <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-                  Select your fulfilment pathway and dispatch lead time (3–14 days) to calculate exact DHL pickup & 1P FC delivery cutoffs.
+                  Select your fulfilment pathway and dispatch lead time (3–14 days) to calculate exact Mercenta pickup & 1P FC delivery cutoffs.
                 </p>
               </div>
               <span className="text-xs font-sans font-medium text-[#FF6A00]">Strictly 1P Wholesale · Zero FBA</span>
@@ -1217,7 +1217,7 @@ export const PartnerPortalView: React.FC<{
                   No active Amazon Vendor Central UK POs currently queued for {brandProfile.name}.
                 </p>
                 <p>
-                  Once onboarded into Vendor Central 1P, incoming Amazon FC purchase orders appear here with live DHL Credit (#MER-DHL-UK-8841) and WePrep / Wet-Bond routing.
+                  Once onboarded into Vendor Central 1P, incoming Amazon FC purchase orders appear here with live Mercenta Express Network (#Mercenta billing reference) and WePrep / Wet-Bond routing.
                 </p>
               </div>
             ) : (
@@ -1258,7 +1258,7 @@ export const PartnerPortalView: React.FC<{
                                 ...po,
                                 status:
                                   po.selectedPathway === 'direct_ship_dhl'
-                                    ? 'DHL Waybill Scheduled'
+                                    ? 'Mercenta waybill Scheduled'
                                     : 'WePrep 1P ASN Queued',
                               })
                             }
@@ -1343,7 +1343,7 @@ export const PartnerPortalView: React.FC<{
                           <div>
                             <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
                               {po.selectedPathway === 'direct_ship_dhl'
-                                ? 'DHL Credit Cutoff SLA'
+                                ? 'Mercenta Express Network Cutoff SLA'
                                 : 'WePrep Intake Cutoff'}
                             </div>
                             <div className="font-sans tabular-nums font-semibold text-black dark:text-white mt-0.5">

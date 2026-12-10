@@ -157,7 +157,7 @@ export const FinancialsView: React.FC<{
         description="Wholesale revenue, post-excise gross margin profile, product unit spread, and weighted commercial pipeline across Amazon Vendor Central UK (1P) and UK trade."
       />
 
-      <PrototypeBannerNote text="Financial figures model 1P Vendor Central PO margins after UK excise duty, 3P wet-bond rent, and WePrep/DHL fulfilment costs." />
+      <PrototypeBannerNote text="Financial figures model 1P Vendor Central PO margins after UK excise duty, 3P wet-bond rent, and WePrep/Mercenta fulfilment costs." />
 
       <MetricStrip
         items={[
@@ -181,7 +181,7 @@ export const FinancialsView: React.FC<{
           {
             label: 'Average 1P Vendor Central PO Value',
             value: '£18,750',
-            detail: 'WePrep 1P & DHL Credit direct-ship POs',
+            detail: 'WePrep 1P & Mercenta Express Network direct-ship POs',
           },
         ]}
       />
@@ -527,7 +527,7 @@ export const SettingsView: React.FC<{
                   <option value="HMRC & Entity">HMRC & Entity</option>
                   <option value="WePrep & Wet-Bond">WePrep & Wet-Bond</option>
                   <option value="Finance & Insurance">Finance & Insurance</option>
-                  <option value="DHL & Amazon 1P">DHL & Amazon 1P</option>
+                  <option value="Mercenta & Amazon 1P">Mercenta & Amazon 1P</option>
                 </select>
                 <button
                   type="button"

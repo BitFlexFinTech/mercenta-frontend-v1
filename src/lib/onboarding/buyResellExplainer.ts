@@ -20,7 +20,7 @@ export const BUY_RESELL_EXPLAINER = {
     'Mercenta operates like Rosetta Brands UK — a Vendor-as-a-Service principal. ' +
     'Mercenta purchases your stock at an agreed wholesale cost, acts as the ' +
     'Amazon UK 1P Vendor of Record and HMRC Importer of Record, and absorbs ' +
-    'DHL freight, customs clearance, Amazon compliance and operational overhead ' +
+    'Mercenta freight, customs clearance, Amazon compliance and operational overhead ' +
     'within its wholesale spread.',
   rows: [
     {
@@ -65,7 +65,7 @@ export const BUY_RESELL_VS_COMMISSION = [
     bullets: [
       'Mercenta buys stock at agreed wholesale cost (Ex-Works).',
       'Mercenta is Amazon UK 1P Vendor of Record + HMRC Importer of Record.',
-      'DHL freight, customs and Amazon compliance absorbed in the spread.',
+      'Mercenta freight, customs and Amazon compliance absorbed in the spread.',
       'Predictable PO-based settlement for the brand.',
     ],
   },

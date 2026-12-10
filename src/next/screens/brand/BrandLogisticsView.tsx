@@ -139,7 +139,7 @@ export interface BrandLogisticsViewProps {
 }
 
 const CARRIER_LABELS: Record<string, string> = {
-  dhl: 'DHL Express',
+  dhl: 'Mercenta Express Network',
   palletline: 'Palletline',
   amazon_partner: 'Channel-arranged carrier',
 };
@@ -837,7 +837,7 @@ export function BrandLogisticsView({
                 Freight Prepaid — Mercenta-arranged
               </div>
               <p className="text-[12px] text-zinc-600">
-                International uses DHL Express; UK domestic uses Palletline. Admin overrides are audited.
+                International uses Mercenta Express Network; UK domestic uses Palletline. Admin overrides are audited.
               </p>
             </div>
 

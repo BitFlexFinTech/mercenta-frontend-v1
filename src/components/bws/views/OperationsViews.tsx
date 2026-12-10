@@ -94,7 +94,7 @@ export const ComplianceRegulatoryView: React.FC = () => {
           {
             label: 'Age-Restricted Protocol',
             value: '18+ Active',
-            detail: 'Challenge-25 Amazon 1P & DHL delivery',
+            detail: 'Challenge-25 Amazon 1P & Mercenta delivery',
           },
         ]}
       />
@@ -246,7 +246,7 @@ export const ImportExciseView: React.FC = () => {
             <span>WePrep UK (Non-Bonded Duty-Paid Entry)</span>
           </div>
           <p className="text-zinc-600 dark:text-zinc-400 leading-relaxed">
-            <strong className="text-black dark:text-white">WePrep (Ipswich)</strong> has no HMRC excise bond. Stock enters WePrep only after duty is settled (either via UK distiller, DHL Credit customs clearance, or call-off from your 3P Wet-Bond).
+            <strong className="text-black dark:text-white">WePrep (Ipswich)</strong> has no HMRC excise bond. Stock enters WePrep only after duty is settled (either via UK distiller, Mercenta Express Network customs clearance, or call-off from your 3P Wet-Bond).
           </p>
         </div>
       </div>
@@ -366,7 +366,7 @@ export const ImportExciseView: React.FC = () => {
 };
 
 /* ============================================================================
- * 18. WHOLESALE DISTRIBUTION (VENDOR CENTRAL 1P & DHL DIRECT-SHIP)
+ * 18. WHOLESALE DISTRIBUTION (VENDOR CENTRAL 1P & Mercenta DIRECT-SHIP)
  * ========================================================================== */
 export const WholesaleDistributionView: React.FC = () => {
   const [orderType, setOrderType] = useState('All');
@@ -378,7 +378,7 @@ export const WholesaleDistributionView: React.FC = () => {
       <SectionHeader
         kicker="Trade & Vendor Central 1P Operations"
         title="Wholesale Distribution & Amazon 1P PO Dispatches"
-        description="Operational view of Amazon Vendor Central UK (1P) purchase orders, WePrep 1P ASN & SSCC pallet prep, Mercenta DHL Credit direct-ship dispatches, and inbound producer shipments."
+        description="Operational view of Amazon Vendor Central UK (1P) purchase orders, WePrep 1P ASN & SSCC pallet prep, Mercenta Express Network direct-ship dispatches, and inbound producer shipments."
         actions={
           <select
             value={orderType}
@@ -416,7 +416,7 @@ export const WholesaleDistributionView: React.FC = () => {
           {
             label: 'Active UK Hubs',
             value: 'WePrep + 3P Bond',
-            detail: 'Ipswich WePrep, EHD, Seabrook & DHL Credit',
+            detail: 'Ipswich WePrep, EHD, Seabrook & Mercenta Express Network',
           },
         ]}
       />
@@ -510,7 +510,7 @@ export const InventoryFulfilmentView: React.FC = () => {
           {
             label: 'Incoming Inbound Cases',
             value: String(incomingTotal),
-            detail: 'Scheduled DHL & container arrivals',
+            detail: 'Scheduled Mercenta & container arrivals',
           },
           {
             label: 'Low Stock / Call-Off Alerts',

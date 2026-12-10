@@ -42,7 +42,7 @@ const STEPS = [
 // carrier relationships are admin-managed (Super Admin).
 // §P9 (programme decision 4) — the "3PL Carrier Terminal" it referenced is itself
 // REMOVED: a carrier never logs into Mercenta. Brands never configure
-// DHL/Palletline connections themselves.
+// Mercenta/Palletline connections themselves.
 // §Batch-15 — step 5 added for required MOQ/pricing/packaging/PO-rejection guidance.
 
 const REGIONS: { value: BrandRegion; label: string }[] = [
@@ -669,7 +669,7 @@ export function OnboardingWizard({ initialStep = 1 }: { initialStep?: number }) 
                   <p className="mb-3">
                     The Supplier explicitly acknowledges that all logistical executions under
                     this Agreement must strictly align with retail-channel vendor core metrics.
-                    The Platform dictates the exclusive utilization of DHL Express / DHL Cargo
+                    The Platform dictates the exclusive utilization of Mercenta Express Network / Mercenta Cargo
                     via integrated API label generation.
                   </p>
                   <p className="mb-3">
@@ -704,7 +704,7 @@ export function OnboardingWizard({ initialStep = 1 }: { initialStep?: number }) 
                   <p className="mb-3">
                     In the event that the retail channel issues an operational chargeback,
                     cost-deduction, or logistical penalty resulting from Supplier
-                    negligence—including but not limited to: late handovers to DHL, missing
+                    negligence—including but not limited to: late handovers to Mercenta, missing
                     Advanced Shipping Notices (ASNs), barcode non-compliance, or structural
                     packaging defects—the Platform reserves the absolute right to automatically
                     trace, attribute, and deduct 100% of the financial penalty directly from the

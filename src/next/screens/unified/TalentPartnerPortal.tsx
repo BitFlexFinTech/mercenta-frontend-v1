@@ -926,7 +926,7 @@ export const TalentPartnerPortal: React.FC<{
                         className="px-2.5 py-1.5 bg-black dark:bg-white text-white dark:text-black hover:bg-[#FF6A00] dark:hover:bg-[#FF6A00] hover:text-white text-[11px] font-semibold cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
                       >
                         <Truck className="w-3.5 h-3.5 text-[#FF6A00]" />
-                        <span>Fulfill with DHL</span>
+                        <span>Fulfill with Mercenta</span>
                       </button>
                       {po.status === 'awaiting_confirmation' ? (
                         <button
@@ -950,7 +950,7 @@ export const TalentPartnerPortal: React.FC<{
         </div>
       )}
 
-      {/* ── DHL EXPRESS MYDHL+ PORTAL ── */}
+      {/* ── Mercenta EXPRESS MYMercenta+ PORTAL ── */}
       {activeSection === 'dhl-hub' && (
         <DhlMyDhlPortal isSuperAdmin={false} />
       )}
@@ -1177,7 +1177,7 @@ export const TalentPartnerPortal: React.FC<{
         </div>
       )}
 
-      {/* ── 1-CLICK DHL PO FULFILLMENT MODAL ── */}
+      {/* ── 1-CLICK Mercenta PO FULFILLMENT MODAL ── */}
       {fulfillingPo && (
         <PoDhlFulfillmentModal
           po={fulfillingPo}
@@ -1185,7 +1185,7 @@ export const TalentPartnerPortal: React.FC<{
           onSuccess={(booking) => {
             setFulfillingPo(null);
             setNotice(
-              `Shipment booked via DHL Express! Waybill: ${booking.waybillNumber} · ASN: ${booking.asnRef}`
+              `Shipment booked via Mercenta Express Network! Waybill: ${booking.waybillNumber} · ASN: ${booking.asnRef}`
             );
             void load();
           }}
