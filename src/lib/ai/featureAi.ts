@@ -33,6 +33,22 @@ export const AI_MODE_STORAGE_KEY = 'mercenta.aiMode.v1';
 /** The one label every simulated answer carries, so it can never be mistaken for a live one. */
 export const SIMULATION_LABEL = 'Simulated — AI Mode: Simulation (no OpenRouter call was made)';
 
+/**
+ * §Stage 0.4z (2026-12-10) — THE PORTED AI PATHS.
+ *
+ * On the DEPLOYED address there is no Node server, so an `/api/*` request answers the site's own
+ * HTML and the caller reads HTML as JSON (the crash Stage 0 exists to remove). These five paths are
+ * therefore routed to the `platform-ai-features` Supabase function when a functions base is
+ * configured, and keep the original `/api/*` path for a local dev run. The literal is deliberately
+ * kept in the source so `validate-ai-simulation-mode` can still pin each path.
+ */
+const AI_FEATURES_FUNCTION = 'platform-ai-features';
+
+function aiFeaturesUrl(op: string, devPath: string): string {
+  const functions = supabaseFunctionsBase();
+  return functions ? `${functions}/${AI_FEATURES_FUNCTION}?op=${op}` : devPath;
+}
+
 /* ── The mode: read, set, hydrate ───────────────────────────────────────────── */
 
 function readStored(): AiMode | null {
@@ -395,7 +411,7 @@ export class RealFeatureAi implements FeatureAi {
     briefType: string;
     selectedModelId?: string;
   }): Promise<Record<string, unknown>> {
-    const res = await fetch('/api/research/brief', {
+    const res = await fetch(aiFeaturesUrl('research-brief', '/api/research/brief'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
@@ -406,7 +422,7 @@ export class RealFeatureAi implements FeatureAi {
   }
 
   async generateCampaign(payload: Record<string, unknown>): Promise<Record<string, unknown>> {
-    const res = await fetch('/api/campaigns/generate', {
+    const res = await fetch(aiFeaturesUrl('campaign', '/api/campaigns/generate'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
@@ -417,12 +433,12 @@ export class RealFeatureAi implements FeatureAi {
   }
 
   async aiStatus(): Promise<Record<string, unknown>> {
-    const res = await fetch('/api/ai/status');
+    const res = await fetch(aiFeaturesUrl('status', '/api/ai/status'));
     return (await res.json()) as Record<string, unknown>;
   }
 
   async generateOutreach(payload: Record<string, unknown>): Promise<Record<string, unknown>> {
-    const res = await fetch('/api/outreach/generate', {
+    const res = await fetch(aiFeaturesUrl('outreach', '/api/outreach/generate'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
@@ -437,7 +453,7 @@ export class RealFeatureAi implements FeatureAi {
     prompt: string;
     systemPrompt?: string;
   }): Promise<{ ok: boolean; model: string; keySource: string; text: string }> {
-    return apiRequest('/api/ai/proxy', { method: 'POST', body: JSON.stringify(payload) });
+    return apiRequest(aiFeaturesUrl('proxy', '/api/ai/proxy'), { method: 'POST', body: JSON.stringify(payload) });
   }
 
   async testKey(

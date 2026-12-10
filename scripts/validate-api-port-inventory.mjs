@@ -125,6 +125,15 @@ const PORTED_PATHS = new Set([
   /* §Integrations Phase 5 (2026-12-07) — the AI MODE write. The same `platform-super-admin-ai-keys`
      function serves it (`?action=set-mode`); the local server route is the dev fallback. */
   '/api/super-admin/ai-keys/mode',
+  /* §Stage 0.4z (2026-12-10) — the FIRST FIVE OF THE LAST AI PATHS are now served by the
+     `platform-ai-features` function (client wiring in `src/lib/ai/featureAi.ts`). The function makes
+     NO OpenRouter call: `status` is a real read, and every generation op fails closed. Asserted by
+     `scripts/validate-ai-features-port.mjs`. */
+  '/api/ai/status',
+  '/api/ai/proxy',
+  '/api/campaigns/generate',
+  '/api/research/brief',
+  '/api/outreach/generate',
 ]);
 
 /**
@@ -164,17 +173,23 @@ console.log(`  platform-… functions live: ${deployed.length} (routed in the cl
 console.log(`  UNPORTED                 : ${unported.length}\n`);
 
 /* ── 3. the recorded figure must MATCH the measurement ─────────────────────────────────── */
+/* §Stage 0.4z (2026-12-10) — REPOINTED, NOT WEAKENED. This block used to match the FIRST
+   `N are UNPORTED` anywhere in the file. That text lives inside the resume block's HISTORICAL
+   records ("kept for the record"), so the gate was comparing the measurement against an OLD
+   session's figure and would have forced a historical record to be rewritten — i.e. it would have
+   demanded the falsification of history. It now reads an EXPLICIT current marker, and FAILS LOUDLY
+   when that marker is absent (a check that cannot find its source is a failure, not a pass). */
 const status = readFileSync('PROJECT_STATUS.md', 'utf8');
-const m = status.match(/(\d+)\s+are\s+UNPORTED/i);
+const m = status.match(/CURRENT UNPORTED:\s*(\d+)/);
 let fail = 0;
 if (!m) {
   fail += 1;
-  console.log(`  ✗ PROJECT_STATUS.md does not record a "N are UNPORTED" figure — the scope must be stated`);
+  console.log(`  ✗ PROJECT_STATUS.md records no "CURRENT UNPORTED: <n>" figure — the current scope must be stated explicitly`);
 } else if (Number(m[1]) !== unported.length) {
   fail += 1;
   console.log(`  ✗ RECORDED ${m[1]} but MEASURED ${unported.length} — re-measure and correct PROJECT_STATUS.md`);
 } else {
-  console.log(`  ✓ the recorded unported count (${m[1]}) matches the measurement (${unported.length})`);
+  console.log(`  ✓ the recorded current unported count (${m[1]}) matches the measurement (${unported.length})`);
 }
 
 console.log('');
