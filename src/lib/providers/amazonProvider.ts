@@ -30,6 +30,21 @@ function providerLive(providerId: 'amazon_sp_api' | 'printful'): boolean {
 /** The label every simulated Amazon/Printful answer carries. */
 export const AMAZON_SIMULATION_LABEL = 'Simulated — no live Amazon/Printful call was made';
 
+/**
+ * §Stage 0.4z Batch 3 (2026-12-10) — THE PORTED AMAZON PATHS (MOCK-FIRST).
+ *
+ * On the DEPLOYED address there is no Node server, so an `/api/*` request answers the site's own
+ * HTML page. When a functions base is configured these paths go to `platform-amazon-provider`, which
+ * serves the platform's own SIMULATION and makes no Amazon call at all; a local dev run keeps the
+ * original path. The literals are kept so the simulation gate can still pin every one of them.
+ */
+export const AMAZON_PROVIDER_FUNCTION = 'platform-amazon-provider';
+
+function amazonProviderUrl(op: string, devPath: string): string {
+  const functions = supabaseFunctionsBase();
+  return functions ? `${functions}/${AMAZON_PROVIDER_FUNCTION}?op=${op}` : devPath;
+}
+
 /* ── The raw catalog shapes (mirrors `src/data/talent/catalogData.ts`) ──────────────────────── */
 export interface RawCatalogProduct {
   id: number;
@@ -280,7 +295,7 @@ export class RealAmazonProvider implements AmazonProvider {
   readonly simulated = false;
 
   async rdtCheck(): Promise<{ ok: boolean; rdtPolicy: string; simulated: boolean }> {
-    return apiRequest('/api/spapi/rdt-check', { method: 'POST', body: JSON.stringify({}) });
+    return apiRequest(amazonProviderUrl('rdt-check', '/api/spapi/rdt-check'), { method: 'POST', body: JSON.stringify({}) });
   }
 
   async aplusStatus(): Promise<{
@@ -291,24 +306,28 @@ export class RealAmazonProvider implements AmazonProvider {
     httpStatus: number | null;
     marketplaceId: string;
   }> {
-    return apiRequest('/api/admin/spapi/aplus-status', { method: 'GET' });
+    return apiRequest(amazonProviderUrl('aplus-status', '/api/admin/spapi/aplus-status'), { method: 'GET' });
   }
 
   async vineValidate(
     payload: Record<string, unknown>
   ): Promise<{ ok: boolean; check: { eligible: boolean; blockingReasons: string[] } }> {
-    return apiRequest('/api/amazon/vine/validate', { method: 'POST', body: JSON.stringify(payload) });
+    return apiRequest(amazonProviderUrl('vine-validate', '/api/amazon/vine/validate'), { method: 'POST', body: JSON.stringify(payload) });
   }
 
   async vineNominate(payload: Record<string, unknown>): Promise<{ ok: boolean; nomination: VineNominationDto }> {
-    return apiRequest('/api/amazon/vine/nominate', { method: 'POST', body: JSON.stringify(payload) });
+    return apiRequest(amazonProviderUrl('vine-nominate', '/api/amazon/vine/nominate'), { method: 'POST', body: JSON.stringify(payload) });
   }
 
   async vineEnroll(
     nominationId: string,
     vendorCentralRefId?: string
   ): Promise<{ ok: boolean; nomination: VineNominationDto }> {
-    return apiRequest(`/api/amazon/vine/${encodeURIComponent(nominationId)}/enroll`, {
+    const functions = supabaseFunctionsBase();
+    const url = functions
+      ? `${functions}/${AMAZON_PROVIDER_FUNCTION}?op=vine-enroll&nominationId=${encodeURIComponent(nominationId)}`
+      : `/api/amazon/vine/${encodeURIComponent(nominationId)}/enroll`;
+    return apiRequest(url, {
       method: 'PATCH',
       body: JSON.stringify({ vendorCentralRefId }),
     });
@@ -319,11 +338,11 @@ export class RealAmazonProvider implements AmazonProvider {
     doc: APlusDocumentDto;
     audit: { passed: boolean; violations: string[]; warnings: string[] };
   }> {
-    return apiRequest('/api/amazon/aplus', { method: 'POST', body: JSON.stringify(payload) });
+    return apiRequest(amazonProviderUrl('aplus', '/api/amazon/aplus'), { method: 'POST', body: JSON.stringify(payload) });
   }
 
   async createMarketingPackage(payload: Record<string, unknown>): Promise<{ ok: boolean; pkg: MarketingPackageDto }> {
-    return apiRequest('/api/amazon/marketing-packages', { method: 'POST', body: JSON.stringify(payload) });
+    return apiRequest(amazonProviderUrl('marketing-packages', '/api/amazon/marketing-packages'), { method: 'POST', body: JSON.stringify(payload) });
   }
 
   async catalogFeed(): Promise<{ result: RawCatalogProduct[] }> {

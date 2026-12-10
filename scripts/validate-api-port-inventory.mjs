@@ -141,6 +141,16 @@ const PORTED_PATHS = new Set([
   '/api/discovery/lookup',
   '/api/catalog-feed',
   '/api/catalog-feed/:id',
+  /* §Stage 0.4z Batch 3 (2026-12-10) — the seven AMAZON paths, served MOCK-FIRST by
+     `platform-amazon-provider`. The function holds NO Amazon host and performs NO `fetch(` at all, so
+     an SP-API call is impossible from it. Asserted by `scripts/validate-amazon-provider-port.mjs`. */
+  '/api/spapi/rdt-check',
+  '/api/admin/spapi/aplus-status',
+  '/api/amazon/vine/validate',
+  '/api/amazon/vine/nominate',
+  '/api/amazon/vine/:id/enroll',
+  '/api/amazon/aplus',
+  '/api/amazon/marketing-packages',
 ]);
 
 /**
