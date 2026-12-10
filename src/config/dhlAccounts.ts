@@ -129,3 +129,26 @@ export function dhlAccountForDirection(direction: "domestic" | "import"): {
       "awaiting DHL import account - the import account has not been issued, so import quoting and booking are disabled. The outbound account must NEVER be used for an import.",
   };
 }
+
+/**
+ * §P2 (2026-12-10) — THE ONE COMPOSER of the DHL accounts summary shown to an
+ * OPERATOR (Super Admin). Built from the entries ABOVE, so no card can disagree
+ * with the owner. Nothing here is brand-facing: the brand deals only with
+ * Mercenta.
+ */
+export function dhlAccountsSummary(): string {
+  const part = (purpose: DhlAccountPurpose): string => {
+    const a = DHL_ACCOUNTS.find((x) => x.purpose === purpose);
+    if (!a) return purpose + ": unknown";
+    return a.label + ": " + (a.number ?? "not issued") + " (" + a.bookable + ")";
+  };
+  return (
+    "Accounts - " +
+    part("outbound_domestic") +
+    "; " +
+    part("billing_group") +
+    "; " +
+    part("import") +
+    "."
+  );
+}

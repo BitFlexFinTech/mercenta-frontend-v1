@@ -84,6 +84,12 @@ const FACTS = [
     allowlist: [],
   },
   {
+    id: "DHL account numbers (outbound / billing group)",
+    owner: "src/config/dhlAccounts.ts",
+    definition: /(238152931|1005267648)/,
+    allowlist: [],
+  },
+  {
     id: "company identity (name / number / EORI / VAT / registered office)",
     owner: "src/config/company.ts",
     definition: /(GB532445309|17457777|128 City Road|MERCENTA PARTNERS LTD)/,

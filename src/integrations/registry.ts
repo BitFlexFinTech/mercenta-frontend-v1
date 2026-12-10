@@ -7,6 +7,8 @@ import {
   type IntegrationMode,
   type ProviderResolutionMode,
 } from'./types';
+/** §P2 (2026-12-10) — the DHL card reads the ONE account owner, never a copy. */
+import { dhlAccountsSummary } from '@/config/dhlAccounts';
 
 /**
  * Registry of every §14 integration card. Order = display order.
@@ -258,7 +260,9 @@ export const INTEGRATION_REGISTRY: Record<IntegrationId, IntegrationDefinition> 
   dhl: {
     id:'dhl',
     name:'DHL UK',
-    description:'Express parcel & palletized freight API via MyDHL+. Supports direct PO-to-FC fulfilment and WePrep storage replenishment.',
+    description:
+      "Express parcel and palletised freight on the Mercenta DHL account. Rates, transit, booking, labels and tracking are read from the ONE DHL adapter. " +
+      dhlAccountsSummary(),
     authMethod:'api_key',
     fields: [
       { key:'api_key', label:'DHL API Key', placeholder:'MyDHL API key', secret: true },
