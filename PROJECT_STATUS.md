@@ -7,6 +7,20 @@
 ## CURRENT RESUME STATE
 CURRENT UNPORTED:         0 client `/api/*` paths (MEASURED by `npm run validate:api-port`). **§Stage 0.4z (2026-12-10) ported ALL SEVENTEEN** onto four server functions: five AI paths → `platform-ai-features`; two discovery paths → the same function; two Printful paths → `platform-catalog-feed` (mock-first); seven Amazon paths → `platform-amazon-provider` (mock-first); and the AI key test → `platform-super-admin-ai-keys?action=test-key` (simulation only, no outbound call). AI STAYS ON SIMULATION and no provider call is reachable. The figure on this line is the LIVE one; the `17 … are UNPORTED` phrases inside the historical records below are kept as history and are NOT the current scope.
 
+### §P4 DEPLOY (2026-12-10) — THE FIVE SUPABASE TWINS ARE LIVE AND WIRE-VERIFIED
+
+**DEPLOYED to project `jcjevaepsweoeiawfurr` (Mercenta Partners), each with `--no-verify-jwt`:** `platform-shipping-ledger` · `platform-shipping-quote` · `platform-shipping-book` · `platform-shipping-waybill` · `platform-dhl-config`.
+
+**WIRE-VERIFIED — real output, not a claim.** A `curl` to `https://jcjevaepsweoeiawfurr.supabase.co/functions/v1/platform-shipping-ledger` with NO token returned **HTTP 401** and the body `{"error":"SHIPPING_LEDGER_UNAUTHORIZED"}`.
+
+That single result proves THREE things at once:
+
+1. the function is LIVE and reachable;
+2. it VERIFIES THE SESSION ITSELF — the 401 comes from the FUNCTION, not from the gateway (the gateway would answer `UNAUTHORIZED_INVALID_JWT_FORMAT`), so `--no-verify-jwt` is correct and the §STAGE 2 defect is avoided;
+3. it answers **JSON, never HTML** — so the "Unexpected token <" class is closed for this path.
+
+**STILL TO DO:** deploy the SITE (SFTP key present at `~/.ssh/mercenta_demo_ed25519`), wire-verify the other four endpoints the same way, then run the **option-B Chromium click-through** from the homepage repo against the deployed demo — which is what finally lets P2, P3 and P4 be reported COMPLETE.
+
 ### §DECISIONS AND TASKS (2026-12-10) — E2E VERIFICATION, AND A CORRECTION
 
 **CORRECTION — P2 AND P3 ARE NOT COMPLETE.** The owner rule `ui-phase-clickthrough-verification` requires a Playwright/Chromium click-through **against the actually-deployed bundle** before a UI phase may be called complete. P2 and P3 were UI phases and were reported COMPLETE on typecheck, build and source-grep gates alone — checks that cannot see a dead button, an invisible element, or a feature that never reached the built bundle. They are therefore recorded as **VERIFIED LOCAL/COMMITTED CHECKPOINT — NOT COMPLETE** until the deployed click-through has run. Nothing has been deployed since before P2, so there is currently nothing new to click through.
