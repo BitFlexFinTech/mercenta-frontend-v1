@@ -84,13 +84,19 @@ export interface StaffMember {
 }
 
 /**
- * §P9 (programme decision 1) — carriers are DHL + Palletline ONLY. `fedex` and
- * `bak` are no longer carrier identities: they appear nowhere in the type, the
- * labels, the lane-capability table or the UI. Their REFUSAL is still proven —
- * see `src/config/shipping.ts → RETIRED_CARRIER_IDS`. REPOINTED from the old
- * contract `'dhl' | 'fedex' | 'bak' | 'palletline'`.
+ * §P0 (2026-12-10) — REPOINTED: `fedex` IS a carrier identity again.
+ *
+ * The owner instruction of 2026-12-10 SUPERSEDES the §P9 (2026-12-08) decision
+ * that retired FedEx: FedEx is wired now and stays GREYED OUT and DISABLED until
+ * a FedEx key is entered in Super Admin, then it activates by itself with no
+ * code change. `src/config/carrierPolicy.ts` is the ONE owner of carrier state
+ * (active / dormant / pending); this type is its carrier vocabulary.
+ *
+ * `bak` remains RETIRED — it never appears in this union, and its refusal is
+ * still proven through `src/config/shipping.ts → RETIRED_CARRIER_IDS`.
+ * REPOINTED from `'dhl' | 'palletline'`.
  */
-export type CarrierId = 'dhl' | 'palletline';
+export type CarrierId = 'dhl' | 'fedex' | 'palletline';
 
 /**
  * §P5 — THE MERCENTA HUB IS REMOVED AS A SHIPMENT STAGE.

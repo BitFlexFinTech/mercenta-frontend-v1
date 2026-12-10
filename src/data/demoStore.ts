@@ -7,6 +7,12 @@
  * only; consumers never change. Mutations (e.g. PO accept/reject) mutate
  * these arrays so all views see changes immediately (single source of truth).
  */
+/**
+ * §P0 (2026-12-10) — the demo mark-up seed READS the ONE owner. Imported from
+ * `@/config/shippingCommercial` (which itself imports no `@/` alias) rather than
+ * `@/config/shipping`, so no dependency cycle is introduced.
+ */
+import { SHIPPING_COMMISSION_FRACTION } from '@/config/shippingCommercial';
 import type {
   BrandPayoutDestination,
   CommissionPayout,
@@ -2316,17 +2322,20 @@ export function updateProductCost(sku: string, exWorksPrice: number): boolean {
 /* ── §Batch-14 — Admin-configurable carrier markup ────────────── */
 
 /**
- * Default per-carrier markup rates. Admin can change these via Super Admin Panel.
+ * Per-carrier markup rates — an OPERATOR OVERRIDE, editable in Super Admin.
  *
- * §P9 (programme decision 1) — REPOINTED: the old seed also carried
- * `markup-fedex` ('FedEx International') and `markup-bak` ('BAK Logistics (sea
- * freight)'). Neither is a Mercenta account, so neither may appear as a
- * configurable carrier markup.
+ * §P0 (2026-12-10) — REPOINTED: every value is now seeded from the ONE declared
+ * mark-up (`SHIPPING_COMMISSION_FRACTION`, `src/config/shippingCommercial.ts`),
+ * so this list can never disagree with the server quote or the ledger. It holds
+ * no independent number any more. `markup-bak` stays absent (BAK is not a
+ * Mercenta account); `markup-fedex` is present but INERT until FedEx activates;
+ * `markup-palletline` is present but INACTIVE (dormant).
  */
 export const demoCarrierMarkup: CarrierMarkupConfig[] = [
-  { id:'markup-global', carrier:'global', markupType:'percentage', markupValue: 0.07, active: true, label:'Default (all carriers)' },
-  { id:'markup-dhl', carrier:'dhl', markupType:'percentage', markupValue: 0.07, active: true, label:'DHL Express' },
-  { id:'markup-palletline', carrier:'palletline', markupType:'percentage', markupValue: 0.08, active: true, label:'Palletline (palletised)' },
+  { id:'markup-global', carrier:'global', markupType:'percentage', markupValue: SHIPPING_COMMISSION_FRACTION, active: true, label:'Default (all carriers)' },
+  { id:'markup-dhl', carrier:'dhl', markupType:'percentage', markupValue: SHIPPING_COMMISSION_FRACTION, active: true, label:'DHL Express' },
+  { id:'markup-fedex', carrier:'fedex', markupType:'percentage', markupValue: SHIPPING_COMMISSION_FRACTION, active: true, label:'FedEx (activates with its key)' },
+  { id:'markup-palletline', carrier:'palletline', markupType:'percentage', markupValue: SHIPPING_COMMISSION_FRACTION, active: false, label:'Palletline (dormant)' },
 ];
 
 /** Update a carrier markup config. Returns true if found and updated. */

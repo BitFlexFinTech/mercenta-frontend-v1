@@ -1,5 +1,19 @@
 import 'dotenv/config';
 import { spapiVault } from './spapiVault.ts';
+/**
+ * §P0 (2026-12-10) — REPOINTED: the server no longer keeps its own copy of the
+ * freight mark-up. `src/config/shippingCommercial.ts` imports no `@/` alias, so
+ * a plain-node server can read the SAME numbers the browser reads — which is
+ * what makes exactly one owner possible.
+ */
+import {
+  SHIPPING_COMMISSION_PCT,
+  SHIPPING_COMMERCIAL_TERMS,
+  IMPORT_DUTY_RATE_PCT_PLACEHOLDER,
+  IMPORT_DUTY_BASIS_UNCLASSIFIED,
+  cartonsForUnits,
+  DEFAULT_CARTON_DIMENSIONS_CM,
+} from '../src/config/shippingCommercial.ts';
 
 export type DhlServiceCode = 'P' | 'Y' | 'K';
 export type DhlDestinationType = 'amazon_fc' | 'weprep_storage';
@@ -220,7 +234,9 @@ class DhlApiProxyService {
   commissionConfig: DhlCommissionConfig = {
     enabled: true,
     mode: 'percentage',
-    ratePct: 12.5,
+    /** §P0 (2026-12-10) — read from the ONE owner. This was a hardcoded 12.5 that
+     * disagreed with the 50% in `config/shipping.ts` and the 7% in the calculator. */
+    ratePct: SHIPPING_COMMISSION_PCT,
     flatFeeGbp: 8.5,
     totalCommissionRevenueGbp: 412.8,
     shipmentsCommissioned: 2,
@@ -504,11 +520,13 @@ class DhlApiProxyService {
     const serviceCode: DhlServiceCode = params.serviceCode ?? 'P';
     const service = SERVICE_META[serviceCode] ?? SERVICE_META.P;
 
-    const cartons = Math.max(1, params.packageSpec?.cartons ?? Math.ceil(params.unitsRequested / 6));
+    /* §P0 (2026-12-10) — the carton rule has ONE owner now; this server no longer
+       retypes the units-per-carton calculation. */
+    const cartons = Math.max(1, params.packageSpec?.cartons ?? cartonsForUnits(params.unitsRequested));
     const weightPerCarton = Math.max(0.5, params.packageSpec?.weightPerCartonKg ?? Number(((params.unitsRequested * 1.4) / cartons).toFixed(2)));
-    const lengthCm = Math.max(10, params.packageSpec?.lengthCm ?? 40);
-    const widthCm = Math.max(10, params.packageSpec?.widthCm ?? 30);
-    const heightCm = Math.max(10, params.packageSpec?.heightCm ?? 25);
+    const lengthCm = Math.max(10, params.packageSpec?.lengthCm ?? DEFAULT_CARTON_DIMENSIONS_CM.length);
+    const widthCm = Math.max(10, params.packageSpec?.widthCm ?? DEFAULT_CARTON_DIMENSIONS_CM.width);
+    const heightCm = Math.max(10, params.packageSpec?.heightCm ?? DEFAULT_CARTON_DIMENSIONS_CM.height);
 
     const actualWeightKg = Number((cartons * weightPerCarton).toFixed(1));
     const volumetricWeightKg = Number((((lengthCm * widthCm * heightCm) / 5000) * cartons).toFixed(1));
@@ -529,8 +547,20 @@ class DhlApiProxyService {
     const transitCoverGbp = params.includeInsurance === false ? 0 : Number((params.declaredValueGbp * 0.0035).toFixed(2));
     const totalShippingGbp = Number((shippingAndHandlingGbp + fuelSurchargeGbp + transitCoverGbp).toFixed(2));
 
-    const estimatedDutyGbp = isCrossBorder ? Number((params.declaredValueGbp * 0.045).toFixed(2)) : 0;
-    const estimatedVatGbp = isCrossBorder ? Number(((params.declaredValueGbp + estimatedDutyGbp) * 0.2).toFixed(2)) : 0;
+    /* §P0 (2026-12-10) — REPOINTED. The duty rate was an UNDOCUMENTED invention
+       (a flat 4.5% with no HS code and no basis). It now reads the ONE declared
+       placeholder and the response carries `dutyBasis`, so no surface can present
+       it as a classified tariff result. §P5 replaces the placeholder with the UK
+       Global Tariff lookup by HS code. The VAT rate reads the VAT owner. */
+    const estimatedDutyGbp = isCrossBorder
+      ? Number((params.declaredValueGbp * (IMPORT_DUTY_RATE_PCT_PLACEHOLDER / 100)).toFixed(2))
+      : 0;
+    const dutyBasis = isCrossBorder
+      ? IMPORT_DUTY_BASIS_UNCLASSIFIED
+      : 'No import duty — this consignment is not cross-border.';
+    const estimatedVatGbp = isCrossBorder
+      ? Number(((params.declaredValueGbp + estimatedDutyGbp) * SHIPPING_COMMERCIAL_TERMS.vatRate).toFixed(2))
+      : 0;
     const totalLandedCostGbp = Number((totalShippingGbp + estimatedDutyGbp + estimatedVatGbp).toFixed(2));
 
     const destinationLabel =
@@ -565,6 +595,7 @@ class DhlApiProxyService {
         transitCoverGbp,
         totalShippingGbp,
         estimatedDutyGbp,
+        dutyBasis,
         estimatedVatGbp,
         totalLandedCostGbp,
       },

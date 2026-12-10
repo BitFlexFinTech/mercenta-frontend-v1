@@ -23,9 +23,30 @@ import type { CarrierId, ShippingLane } from'@/types';
 import { ASN_BEFORE_RECEIPT_STATES, type AsnBeforeReceiptState } from'@/types';
 /** The UK marketplace id's ONE canonical home (§P12 reads it, never retypes it). */
 import { UK_MARKETPLACE_ID } from'@/lib/spapi/transform';
+/**
+ * §P0 (2026-12-10) — REPOINTED: carrier STATE and the shipping COMMERCIAL
+ * NUMBERS each have their own ONE owner now, so this module READS them instead
+ * of holding a second copy. `carrierPolicy.ts` and `shippingCommercial.ts`
+ * import no `@/` alias, so the plain-node Express server can read the SAME
+ * numbers — which is how `server/dhlApiProxy.ts` stops hardcoding its own 12.5%
+ * and its own 0.2 VAT rate.
+ */
+import { ACTIVE_CARRIER_IDS } from './carrierPolicy';
+export {
+  SHIPPING_COMMISSION_PCT,
+  SHIPPING_COMMISSION_FRACTION,
+  SHIPPING_COMMERCIAL_TERMS,
+  SHIPPING_INCOTERM,
+  IMPORT_DUTY_RATE_PCT_PLACEHOLDER,
+  IMPORT_DUTY_BASIS_UNCLASSIFIED,
+  UNITS_PER_CARTON,
+  cartonsForUnits,
+  DEFAULT_CARTON_DIMENSIONS_CM,
+  type ShippingCommercialTerms,
+} from './shippingCommercial';
 
-/** Canonical Mercenta carrier accounts — the ONLY carriers Mercenta can select. */
-export const MERCENTA_CARRIER_ACCOUNTS: readonly CarrierId[] = ['dhl','palletline'] as const;
+/** Canonical Mercenta carrier accounts — the carriers Mercenta may SELECT (§P0). */
+export const MERCENTA_CARRIER_ACCOUNTS: readonly CarrierId[] = ACTIVE_CARRIER_IDS;
 
 /** The partnered-carrier pseudo-id used when Amazon arranges freight (collect). */
 export const AMAZON_PARTNERED_CARRIER ='amazon_partner';
@@ -45,30 +66,30 @@ export const SHIPPING_LANE_LABELS: Record<ShippingLane, string> = {
 /**
  * Mercenta carrier-account labels — one declaration, reused by every UI.
  *
- * §P9 (programme decision 1) — REPOINTED: the old contract also carried
- * `fedex: 'FedEx'` and `bak: 'BAK Logistics'`. Carriers are DHL + Palletline
- * ONLY, so no retired carrier is presentable as a carrier any more.
+ * §P0 (2026-12-10) — REPOINTED: `fedex` is a carrier identity again (wired and
+ * DISABLED until its credential exists — fenced by `src/config/carrierPolicy.ts`,
+ * the ONE owner of carrier state). `bak` never appears here. A label makes an id
+ * presentable; whether it is SELECTABLE is the policy answer, never a label.
  */
 export const MERCENTA_CARRIER_LABELS: Record<CarrierId, string> = {
   dhl:'DHL Express (Mercenta account)',
-  palletline:'Palletline (Mercenta account)',
+  fedex:'FedEx (Mercenta account — pending activation)',
+  palletline:'Palletline (Mercenta account — dormant)',
 };
 
 /**
- * §P9 (programme decision 1) — RETIRED CARRIER IDS (recorded once, for REFUSAL).
+ * RETIRED CARRIER IDS (recorded once, for REFUSAL).
  *
- * `fedex` and `bak` are no longer `CarrierId`s, no longer labelled, no longer
- * capability-declared and no longer reachable from any UI. The business model
- * still requires that a carrier which is NOT a Mercenta account is REFUSED, and
- * that the refusal names the reason — so the two retired ids are declared here,
- * in the same single source of truth, purely so
- * `carrierEligibility`/`carrierRouting` can refuse them explicitly instead of
- * falling back to a generic "unknown carrier".
- *
- * They confer nothing: they are never selectable, never capable and never
- * operational.
+ * §P0 (2026-12-10) — REPOINTED: `fedex` was REMOVED from this register, because
+ * the 2026-12-10 owner instruction made it a carrier identity again. It is now
+ * merely DISABLED until a key exists — the carrier policy concern, not a
+ * retirement. `bak` remains retired: never a `CarrierId`, never labelled, never
+ * capability-declared, never reachable from any UI. The business model still
+ * requires that a carrier which is NOT a Mercenta account is REFUSED and that
+ * the refusal names the reason, so the retired id stays declared here in the
+ * same single source of truth. A retired id confers nothing.
  */
-export const RETIRED_CARRIER_IDS: readonly string[] = ['fedex','bak'] as const;
+export const RETIRED_CARRIER_IDS: readonly string[] = ['bak'] as const;
 
 /** Is this a carrier id Mercenta has RETIRED (never an account, never usable)? */
 export function isRetiredCarrier(carrier: string | null | undefined): boolean {
@@ -91,38 +112,14 @@ export const UK_DOMESTIC_NATION_ALIASES: readonly string[] = [
 ] as const;
 
 /**
- * §12 — shipping commercial model. All values are configurable placeholders.
+ * §P0 (2026-12-10) — THE SHIPPING COMMERCIAL MODEL MOVED TO ITS OWN OWNER.
  *
- * DHL negotiated discount = 40% (illustrative); the carrier list cost is
- * discounted to the ACTUAL carrier invoice cost. Mercenta charges the brand a
- * mark-up on the discounted cost and keeps the margin. Carrier cost and the
- * brand charge are BOTH recorded — never overwritten into each other.
+ * `SHIPPING_COMMERCIAL_TERMS` — the freight mark-up, the negotiated discount,
+ * the fees and the VAT rate — now lives in `src/config/shippingCommercial.ts`
+ * and is RE-EXPORTED at the top of this file, so every existing reader of
+ * `@/config/shipping` keeps working while there is exactly ONE declaration.
+ * The mark-up is derived from the single `SHIPPING_COMMISSION_PCT` (D2: 15%).
  */
-export const SHIPPING_COMMERCIAL_TERMS = {
-  /** Placeholder flag — true until finance signs the real terms off. */
-  placeholder: true,
-  /** Negotiated discount off the carrier list cost, by carrier (fraction). */
-  negotiatedDiscountPct: {
-    dhl: 0.4, // illustrative — NOT the customer mark-up
-    palletline: 0.25,
-  } as Record<CarrierId, number>,
-  /** Mercenta mark-up applied to the discounted carrier cost (fraction). */
-  markUpPct: {
-    dhl: 0.5,
-    palletline: 0.5,
-  } as Record<CarrierId, number>,
-  /** Fixed handling fee per shipment (GBP). Placeholder. */
-  handlingFeeGbp: 0,
-  /** Fuel/surcharge fraction of the discounted cost. Placeholder. */
-  surchargePct: 0,
-  /**
-   * VAT treatment for shipping. Placeholder — the accounting treatment is NOT
-   * finalised, so this is configurable rather than silently assumed.
-   */
-  vatTreatment:'standard' as'standard' |'zero_rated' |'exempt' |'not_applicable',
-  /** Standard UK VAT rate (fraction). Placeholder. */
-  vatRate: 0.2,
-} as const;
 
 /**
  * §WAVE 3 — DECLARED LANE CAPABILITY PER MERCENTA CARRIER ACCOUNT.
@@ -147,19 +144,22 @@ export const MERCENTA_CARRIER_LANE_CAPABILITY: Record<
     services: ['parcel'],
     label:'International parcel / general freight (Mercenta DHL UK account)',
   },
+  /* §P0 (2026-12-10) — `fedex` is DECLARED again (D1: capability tables).
+     Declaring a capability is NOT the same as being selectable: only carriers
+     whose `carrierPolicy` state is `active` are ever offered, and FedEx is
+     `pending` (greyed out) until its credential exists. */
+  fedex: {
+    lanes: ['international'],
+    services: ['parcel'],
+    label:'International parcel / general freight (Mercenta FedEx account — pending activation)',
+  },
   palletline: {
     lanes: ['uk_domestic'],
     services: ['palletised'],
-    label:'UK domestic palletised freight (Mercenta Palletline account)',
+    label:'UK domestic palletised freight (Mercenta Palletline account — dormant)',
   },
-  /* §P9 (programme decision 1) — REPOINTED: the `fedex` and `bak` entries
-     ('Retired carrier — no Mercenta account, never eligible') are REMOVED from
-     the capability table. Retired carriers are refused through the declared
-     `RETIRED_CARRIER_IDS`refusal path instead, so the table describes ONLY the
-     accounts Mercenta actually holds. */
 };
 
-export type ShippingCommercialTerms = typeof SHIPPING_COMMERCIAL_TERMS;
 
 /**
  * §P12 — CHANNEL-GENERATED SHIPMENT LABELS: THE REGION RULE (declared once).

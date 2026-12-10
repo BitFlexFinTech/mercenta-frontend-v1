@@ -1,0 +1,100 @@
+/**
+ * §P0 (2026-12-10) — THE ONE OWNER OF THE SHIPPING COMMERCIAL NUMBERS.
+ *
+ * WHY THIS MODULE EXISTS. The freight mark-up was declared FOUR times and they
+ * disagreed: 50% in `src/config/shipping.ts`, 7% in
+ * `src/lib/shipping/shippingCalculator.ts`, a third set (7% / 7% / 8%) seeded
+ * in `src/data/demoStore.ts`, and 12.5% hardcoded in `server/dhlApiProxy.ts`.
+ * A brand could therefore be charged one mark-up while the server quote and
+ * the ledger assumed another.
+ *
+ * WHY IT IMPORTS NOTHING FROM THE `@/` ALIAS. The plain-node Express server
+ * (`server/dhlApiProxy.ts`, run by `tsx server.ts`) cannot resolve the `@/`
+ * alias, so a server-side copy of these numbers was unavoidable — until they
+ * moved here. Both the browser code and the server now import THIS one module,
+ * which is what makes exactly one owner possible.
+ *
+ * OWNER INSTRUCTION (2026-12-10) — D2: "default 15%, relabelled Freight Rate,
+ * one owner for the number."
+ */
+
+import type { PolicyCarrierId } from "./carrierPolicy";
+import { UK_STANDARD_VAT_RATE_PCT } from "./vat";
+
+/**
+ * THE MERCENTA FREIGHT MARK-UP (percentage) — relabelled "Freight Rate" on every
+ * brand-facing surface. This is the ONE number; no second copy exists anywhere.
+ */
+export const SHIPPING_COMMISSION_PCT = 15;
+
+/** The same value as a fraction, so no caller ever divides it again. */
+export const SHIPPING_COMMISSION_FRACTION = SHIPPING_COMMISSION_PCT / 100;
+
+/**
+ * §D3 — THE PRODUCTION INCOTERM for a Mercenta-carried consignment. Mercenta
+ * Partners Ltd is the Importer of Record under DDP, so duty is paid at the
+ * border by Mercenta and recovered from the brand.
+ */
+export const SHIPPING_INCOTERM = "DDP";
+
+/**
+ * §D3 / §P5 — the duty figure is produced by the UK Landed Cost engine from the
+ * UK Global Tariff by HS code. Until that engine is wired (P5) this placeholder
+ * is DELIBERATELY labelled, and every response that uses it carries a basis
+ * string, so a surface can never present it as a classified tariff result.
+ */
+export const IMPORT_DUTY_RATE_PCT_PLACEHOLDER = 4.5;
+export const IMPORT_DUTY_BASIS_UNCLASSIFIED =
+  "Unclassified placeholder — the UK Global Tariff lookup by HS code is not yet wired (P5). This is NOT a classified duty rate.";
+
+export const SHIPPING_COMMERCIAL_TERMS = {
+  /** Placeholder flag — true until finance signs the real terms off. */
+  placeholder: true,
+  /** Negotiated discount off the carrier list cost, by carrier (fraction). */
+  negotiatedDiscountPct: {
+    dhl: 0.4,
+    fedex: 0.4,
+    palletline: 0.25,
+  } as Record<PolicyCarrierId, number>,
+  /** Mercenta freight mark-up — DERIVED from the ONE number above. */
+  markUpPct: {
+    dhl: SHIPPING_COMMISSION_FRACTION,
+    fedex: SHIPPING_COMMISSION_FRACTION,
+    palletline: SHIPPING_COMMISSION_FRACTION,
+  } as Record<PolicyCarrierId, number>,
+  /** Fixed handling fee per shipment (GBP). Placeholder. */
+  handlingFeeGbp: 0,
+  /** Fuel/surcharge fraction of the discounted cost. Placeholder. */
+  surchargePct: 0,
+  /** VAT treatment for shipping. */
+  vatTreatment: "standard" as "standard" | "zero_rated" | "exempt" | "not_applicable",
+  /** Standard UK VAT rate (fraction) — DERIVED from the VAT owner (./vat). */
+  vatRate: UK_STANDARD_VAT_RATE_PCT / 100,
+} as const;
+
+export type ShippingCommercialTerms = typeof SHIPPING_COMMERCIAL_TERMS;
+
+/**
+ * §P0 (2026-12-10) — THE ONE CARTON PROFILE.
+ *
+ * How many units Mercenta packs in one carton, and the default carton box.
+ * Declared ONCE because the wizard, the PO fulfilment modal and the server quote
+ * EACH computed `Math.ceil(units / 6)` and their own 40x30x25 box, so a change
+ * in one place silently disagreed with the others. It lives in this
+ * dependency-free module so the plain-node server reads the SAME rule.
+ */
+export const UNITS_PER_CARTON = 6;
+
+/** Cartons required for a number of units — the ONE implementation of the rule. */
+export function cartonsForUnits(units: number): number {
+  return Math.max(1, Math.ceil(units / UNITS_PER_CARTON));
+}
+
+/**
+ * Default carton box (cm) used when a consignment declares no dimensions.
+ *
+ * §P0 (2026-12-10) — the server fallback used height 25 while the wizard default
+ * used 28: they DISAGREED. The wizard visible default (28) is kept so no
+ * brand-visible default changes; the server now reads this same constant.
+ */
+export const DEFAULT_CARTON_DIMENSIONS_CM = { length: 40, width: 30, height: 28 } as const;

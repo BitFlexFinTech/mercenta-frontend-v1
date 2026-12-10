@@ -7,6 +7,7 @@ import {
   type CollectionAddressDto,
 } from '@/lib/api/platformClient';
 import { DhlShipmentWizard, type PoPresetData } from './DhlShipmentWizard';
+import { cartonsForUnits } from '@/config/shipping';
 import { DhlLiveQuoteDrawer, type DhlQuoteData } from './DhlLiveQuoteDrawer';
 
 export interface PoDhlFulfillmentModalProps {
@@ -43,7 +44,7 @@ export const PoDhlFulfillmentModal: React.FC<PoDhlFulfillmentModalProps> = ({
     originSummary: 'Loading verified collection address…',
     destinationSummary: `Amazon UK ${po.amazonFcCode}`,
     chargeableWeightKg: Math.round(po.unitsRequested * 1.4),
-    cartonCount: Math.ceil(po.unitsRequested / 6),
+    cartonCount: cartonsForUnits(po.unitsRequested),
     volumetricCbm: 1.8,
     breakdown: {
       baseFreightGbp: 340.0,

@@ -29,6 +29,16 @@ import {
 import type { DhlQuoteData } from './DhlLiveQuoteDrawer';
 import { useApp } from '@/context/GlobalStateContext';
 import { resolveHsCode } from '@/lib/onboarding/hsClassifier';
+/**
+ * §P0 (2026-12-10) — the wizard READS the shipping commercial owners instead of
+ * doing its own maths. It previously invented a 4.5% duty and a bare 0.2 VAT.
+ */
+import {
+  SHIPPING_COMMERCIAL_TERMS,
+  IMPORT_DUTY_RATE_PCT_PLACEHOLDER,
+  cartonsForUnits,
+  DEFAULT_CARTON_DIMENSIONS_CM,
+} from '@/config/shipping';
 
 export interface PoPresetData {
   poNumber: string;
@@ -292,11 +302,11 @@ export const DhlShipmentWizard: React.FC<DhlShipmentWizardProps> = ({
     destinationType === 'amazon_fc' && initialPo ? initialPo.unitsRequested : storageUnits;
   const [packageType, setPackageType] = useState<'cartons' | 'pallet'>('cartons');
   const [cartonCount, setCartonCount] = useState<number>(() =>
-    Math.max(1, Math.ceil((initialPo?.unitsRequested ?? 120) / 6))
+    cartonsForUnits(initialPo?.unitsRequested ?? 120)
   );
-  const [lengthCm, setLengthCm] = useState<number>(40);
-  const [widthCm, setWidthCm] = useState<number>(30);
-  const [heightCm, setHeightCm] = useState<number>(28);
+  const [lengthCm, setLengthCm] = useState<number>(DEFAULT_CARTON_DIMENSIONS_CM.length);
+  const [widthCm, setWidthCm] = useState<number>(DEFAULT_CARTON_DIMENSIONS_CM.width);
+  const [heightCm, setHeightCm] = useState<number>(DEFAULT_CARTON_DIMENSIONS_CM.height);
   const [weightKg, setWeightKg] = useState<number>(() =>
     Math.max(1, Math.round((initialPo?.unitsRequested ?? 120) * 1.4))
   );
@@ -460,9 +470,15 @@ export const DhlShipmentWizard: React.FC<DhlShipmentWizardProps> = ({
       const fuelEstimate = Number((baseEstimate * 0.145).toFixed(2));
       const insEstimate = extendedInsurance ? Number((declaredValueGbp * 0.0035).toFixed(2)) : 0;
       const isCrossBorder = shipperCountry !== 'GB';
-      const dutyEstimate = isCrossBorder ? Number((declaredValueGbp * 0.045).toFixed(2)) : 0;
+      /* §P0 (2026-12-10) — REPOINTED: this fallback invented a 4.5% duty and a
+         bare 0.2 VAT. It now reads the ONE duty placeholder and the VAT owner,
+         so the drawer and the server can never disagree. §P5 replaces the duty
+         placeholder with the UK Global Tariff lookup by HS code. */
+      const dutyEstimate = isCrossBorder
+        ? Number((declaredValueGbp * (IMPORT_DUTY_RATE_PCT_PLACEHOLDER / 100)).toFixed(2))
+        : 0;
       const vatEstimate = isCrossBorder
-        ? Number(((declaredValueGbp + dutyEstimate) * 0.2).toFixed(2))
+        ? Number(((declaredValueGbp + dutyEstimate) * SHIPPING_COMMERCIAL_TERMS.vatRate).toFixed(2))
         : 0;
       onQuoteUpdateRef.current({
         serviceName:

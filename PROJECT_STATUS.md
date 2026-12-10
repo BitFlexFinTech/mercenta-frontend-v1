@@ -6,6 +6,56 @@
 
 ## CURRENT RESUME STATE
 CURRENT UNPORTED:         0 client `/api/*` paths (MEASURED by `npm run validate:api-port`). **§Stage 0.4z (2026-12-10) ported ALL SEVENTEEN** onto four server functions: five AI paths → `platform-ai-features`; two discovery paths → the same function; two Printful paths → `platform-catalog-feed` (mock-first); seven Amazon paths → `platform-amazon-provider` (mock-first); and the AI key test → `platform-super-admin-ai-keys?action=test-key` (simulation only, no outbound call). AI STAYS ON SIMULATION and no provider call is reachable. The figure on this line is the LIVE one; the `17 … are UNPORTED` phrases inside the historical records below are kept as history and are NOT the current scope.
+
+
+### §P0 (2026-12-10) — SINGLE SOURCE OF TRUTH + CARRIER POLICY (CURRENT SESSION)
+
+**THIS SECTION SUPERSEDES every older block below wherever they disagree.**
+
+**OWNER INSTRUCTIONS RECORDED THIS SESSION (2026-12-10).**
+
+- **D1 — carriers.** "DHL stays live. Add FedEx wiring now (adapter, card, label, capability tables, carrier filter entry), shown greyed out and disabled until a FedEx key is entered in Super Admin, then it activates automatically. Update every place that retired FedEx ... in the same change and record that this supersedes the earlier decision. Remove Palletline from the active carrier list and carrier filter for now because the carrier has not responded. Do not delete its code or card; keep it dormant."
+  **=> THIS SUPERSEDES the §P9 (2026-12-08) decision that RETIRED FedEx, AND SUPERSEDES the 2026-12-06 directive that required Palletline to stay on the active list.**
+- **D2 — commission.** Default **15 percent**, relabelled **Freight Rate**, ONE owner: `src/config/shippingCommercial.ts → SHIPPING_COMMISSION_PCT`.
+- **D3 — importer and tax.** Mercenta Partners Ltd is **Importer of Record under DDP**, with duty recovered from the brand. The accounting engine is the system of record; every figure carries its **basis** (HS code, duty rate, customs value, origin or preference claim) and its **source**. It must choose the lowest LAWFUL amount and must FLAG an uncertain classification or value for review rather than silently choosing. **Production filing to HMRC stays GATED OFF until switched on.**
+- **D4 — EasyPost.** Mock-first, test key from the Vault, TEST environment only, never exposed to the browser.
+- **STANDING RULE — one source of truth in every workspace** (Core, BWS, Talent, Super Admin). No UI does its own maths; screens display values from the owner.
+
+**§P0 BUILT.** Evidence: `npx tsc --noEmit` clean; `npm run build` OK; `validate:customs-ssot`, `validate:api-port`, `validate:onboarding-8step` and `validate:single-source-of-truth` all PASS.
+
+- NEW `src/config/carrierPolicy.ts` — the ONE owner of carrier STATE: **active / dormant / pending**. DHL is `active`; FedEx is `pending` (greyed out, activates by itself when its key exists); Palletline is `dormant` (code and card KEPT, not selectable, not deleted).
+- NEW `src/config/shippingCommercial.ts` — the ONE owner of the shipping commercial numbers. It imports NO `@/` alias, so the plain-node Express server reads the SAME numbers as the browser.
+- `src/types.ts` — the carrier union is now dhl, fedex and palletline (FedEx re-admitted; bak still retired). `RETIRED_CARRIER_IDS` now lists bak only.
+- **The duplicate numbers are GONE**: the mark-up was declared FOUR times (50 percent / 7 percent / 7-7-8 percent / 12.5 percent), the VAT rate 20 percent FOUR times, and the import duty was an undocumented invented 4.5 percent. Each is now ONE owner; the server (`server/dhlApiProxy.ts`) and the UI (`DhlShipmentWizard.tsx`) READ the owner.
+- **The carton rule had THREE implementations** (`Math.ceil(units / 6)` in the wizard, the PO modal and the server) plus a BOX DISAGREEMENT (the server fallback used 25cm, the wizard default 28cm). Now ONE owner: `UNITS_PER_CARTON`, `cartonsForUnits`, `DEFAULT_CARTON_DIMENSIONS_CM`. The wizard visible 28cm default was KEPT so no brand-visible default changed.
+- NEW GATE `scripts/validate-single-source-of-truth.mjs`, added to `validate:all`. **Proved able to fail**: a planted `ratePct: 12.5` produced **FAIL (1)** and the file was restored byte-identical (sha256 f4063afc337b8061a49314c211b3aada218007adc624c216bbaca2abeba48c5a before AND after).
+
+**BEHAVIOUR CHANGE TO KNOW ABOUT (D1 consequence, fail-closed).** With Palletline DORMANT, `MERCENTA_CARRIER_ACCOUNTS` is now the ACTIVE list (dhl only), so UK-domestic routing still NAMES Palletline but no carrier is eligible for that lane. A UK-domestic consignment therefore FAILS CLOSED until Palletline is reactivated or DHL is assigned to that lane. FedEx is still refused (it is `pending`), so the existing carrier-refusal expectation holds. **This is a consequence of the owner instruction, not a regression** — reversible by entering the carrier credential or changing the policy state.
+
+**DUPLICATES STILL OPEN — each scheduled as its OWN phase (owner-approved, never dropped).**
+
+- (a) **PO totals** — TWO stores (server `server/platformState.ts → purchaseOrders[].partnerPayoutValueGbp` and client `src/data/demoStore.ts → demoPurchaseOrders[].poValue`) and THREE field names in `src/types.ts` (`poValueGbp` plus `poValue` twice).
+- (b) **Company identity literals in 13 files** — `server/footerBadgesSeed.ts`, `src/components/admin/FooterBadgesManager.tsx`, `src/components/auth/Login.tsx`, `src/components/layout/Sidebar.tsx`, `src/config/publicPages.ts`, `src/data/brandDossiers.ts`, `src/lib/api/platformClient.ts`, `src/lib/onboarding/buyResellExplainer.ts`, `src/lib/onboarding/loa.ts`, `src/lib/onboarding/vaasAgreement.ts`, `src/next/screens/brand/BrandOnboardingView.tsx`, `src/next/screens/unified/SpapiDppGovernanceScreen.tsx`, `src/next/screens/unified/UnifiedCommandCenter.tsx`. Two of them seed the SAME footer badges twice (`src/lib/api/platformClient.ts` vs `server/footerBadgesSeed.ts`).
+- (c) **Money postings** — four destinations (`accountingSeam`, `financialReconciliation`, the `demoStore` audit, `dhlApiProxy.commissionConfig.totalCommissionRevenueGbp`).
+- (d) **VAT posture gates** — three (`hmrcAccountingLink`, `config/commercial.ts`, `config/vat.ts`).
+- (e) **`validate:all` is a hand-written list** — convert it to DISCOVER its gates (rule 09 §4).
+- (f) **Liftoff audit only** — `COMMISSION_RATE_PLACEHOLDER = 12` (a DIFFERENT fact from the freight mark-up) and the unused server `flatFeeGbp`.
+
+### OWNERS MAP (fact → owner → readers)
+
+| Fact | OWNER | Readers |
+|---|---|---|
+| Carrier policy and state | `src/config/carrierPolicy.ts` | `src/config/shipping.ts` (accounts, labels, capability), `src/lib/shipping/carrierEligibility.ts`, the UI carrier filter |
+| Freight mark-up (Freight Rate) | `src/config/shippingCommercial.ts → SHIPPING_COMMISSION_PCT` | `shipping.ts` (re-export), `shippingCalculator.getMarkupRate`, `demoStore.demoCarrierMarkup`, `server/dhlApiProxy.ts` |
+| Shipping commercial terms | `src/config/shippingCommercial.ts → SHIPPING_COMMERCIAL_TERMS` | `shippingCalculator.computeShippingCommercials`, `src/lib/finance/commercialModel.ts`, `src/lib/simulation/investorDemo.ts` |
+| UK VAT rate (20 percent) | `src/config/vat.ts → UK_STANDARD_VAT_RATE_PCT` | `src/config/commercial.ts` (re-export), `shippingCommercial.vatRate`, `DhlShipmentWizard.tsx`, `server/dhlApiProxy.ts` |
+| Import duty rate | `src/config/shippingCommercial.ts → IMPORT_DUTY_RATE_PCT_PLACEHOLDER` (P5 replaces it with the UK Global Tariff lookup by HS code) | `server/dhlApiProxy.ts`, `DhlShipmentWizard.tsx` |
+| Units per carton and carton box | `src/config/shippingCommercial.ts → UNITS_PER_CARTON`, `cartonsForUnits`, `DEFAULT_CARTON_DIMENSIONS_CM` | `DhlShipmentWizard.tsx`, `PoDhlFulfillmentModal.tsx`, `server/dhlApiProxy.ts` |
+| Company identity (name, number, EORI, VAT, address) | `src/config/company.ts` | `src/config/customs.ts` (derives — the ONE correct reader); 13 files still duplicate it (phase b) |
+| Shipping margin record | `src/data/demoStore.ts → demoShippingMargins` and `recordShippingMargin` | `shippingCalculator.buildShippingMargin`, the accounting views |
+| Accounting representation | `src/lib/finance/accountingSeam.ts` | `src/lib/finance/financialReconciliation.ts` (phase c makes the shipping bridge read it) |
+| VAT posture | `src/lib/finance/hmrcAccountingLink.ts` | the admin accounting tab (phase d removes the other two gates) |
+| PO value | server `server/platformState.ts → purchaseOrders[].partnerPayoutValueGbp` (the shipping path) / client `src/data/demoStore.ts → demoPurchaseOrders[].poValue` | PO screens and the accounting panel (phase a merges them) |
 ### §STAGE 0.4z — CURRENT SESSION RESULT (2026-12-10 · ALL FOUR ORDERED STEPS DONE) — read this before the older fields below
 
 **THIS BLOCK SUPERSEDES the older resume fields below wherever they disagree.** Every claim here has

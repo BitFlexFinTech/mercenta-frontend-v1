@@ -6,6 +6,16 @@
  * end-to-end. Replace with agreed terms (or wire to a settings table) before
  * anything customer-facing or legally binding is produced from them.
  */
+import { UK_STANDARD_VAT_RATE_PCT } from './vat';
+
+/**
+ * §P0 (2026-12-10) — THE BRAND COMMISSION RATE ON PO VALUE.
+ *
+ * A DIFFERENT fact from the shipping freight mark-up (`SHIPPING_COMMISSION_PCT`):
+ * this is Mercenta commission on the PO value; that one is the mark-up on the
+ * carrier freight cost. They are deliberately NOT merged, and each has its own
+ * single owner.
+ */
 export const COMMISSION_RATE_PLACEHOLDER = 12; // % of net PO value
 export const MONTHLY_FEE_PLACEHOLDER_GBP = 250; // flat GBP
 
@@ -39,5 +49,10 @@ export type ConfiguredVatTreatment =
 export const VAT_TREATMENT: ConfiguredVatTreatment ='configuration_required';
 export const VAT_TREATMENT_CONFIGURED = false;
 /** Only meaningful once a treatment is configured and it is a rated one. */
-export const VAT_RATE_PCT_PLACEHOLDER = 20;
+/**
+ * §P0 (2026-12-10) — REPOINTED: the 20% literal is GONE. The rate is READ from
+ * the VAT owner (`src/config/vat.ts → UK_STANDARD_VAT_RATE_PCT`), so this file
+ * can never disagree with the VAT layer.
+ */
+export const VAT_RATE_PCT_PLACEHOLDER = UK_STANDARD_VAT_RATE_PCT;
 
