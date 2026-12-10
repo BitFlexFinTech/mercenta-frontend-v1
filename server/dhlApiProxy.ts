@@ -15,6 +15,8 @@ import {
   DEFAULT_CARTON_DIMENSIONS_CM,
 } from '../src/config/shippingCommercial.ts';
 import { DHL_OUTBOUND_ACCOUNT } from '../src/config/dhlAccounts.ts';
+/** §P3 — the adapter is the ONLY place the DHL request shape is built. */
+import { buildDhlShipmentPayload } from '../src/lib/shipping/dhlAdapterPayload.ts';
 
 export type DhlServiceCode = 'P' | 'Y' | 'K';
 export type DhlDestinationType = 'amazon_fc' | 'weprep_storage';
@@ -404,6 +406,24 @@ class DhlApiProxyService {
       status: 'collected',
     },
   ];
+
+  /**
+   * §P3 (2026-12-10) — THE ADAPTER BUILDS THE PAYLOAD, AND NOTHING ELSE DOES.
+   * The booking path uses this, so the DHL request shape lives in exactly ONE
+   * place (the payload builder), composed from the ONE owners.
+   */
+  buildLivePayload(input: Parameters<typeof buildDhlShipmentPayload>[0]) {
+    return buildDhlShipmentPayload(input);
+  }
+
+  /**
+   * §P3 — the sandbox is labelled DHL TEST ENVIRONMENT, never live and never demo.
+   */
+  environmentLabel(): string {
+    if (this.config.environment === 'sandbox') return 'DHL test environment';
+    if (this.config.environment === 'production') return 'DHL production';
+    return 'DHL mock';
+  }
 
   getBaseUrl(): string {
     switch (this.config.environment) {
