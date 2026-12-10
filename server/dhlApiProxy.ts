@@ -446,6 +446,14 @@ class DhlApiProxyService {
 
   updateConfig(payload: Partial<DhlAccountConfig>): DhlAccountConfig {
     if (payload.accountNumber !== undefined) this.config.accountNumber = payload.accountNumber.trim();
+    /* §P2 (2026-12-10) — the IMPORT account is settable at runtime (a Super Admin
+       enters it when DHL issues it) and is validated by the ONE validator, so an
+       import can never be pointed at the outbound account. */
+    if (payload.importAccountNumber !== undefined) {
+      const check = validateImportAccountNumber(String(payload.importAccountNumber), this.config.accountNumber);
+      if (!check.ok) throw new Error(check.error);
+      this.config.importAccountNumber = check.value;
+    }
     if (payload.apiKey !== undefined) this.config.apiKey = payload.apiKey.trim();
     if (payload.apiSecret !== undefined) this.config.apiSecret = payload.apiSecret.trim();
     if (payload.environment !== undefined) this.config.environment = payload.environment;

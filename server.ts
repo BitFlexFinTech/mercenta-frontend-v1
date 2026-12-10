@@ -760,7 +760,14 @@ async function startServer() {
   });
 
   app.post('/api/dhl/config', requireAuth, requireAdmin, (req: AuthedRequest, res: Response) => {
-    const updated = dhlProxy.updateConfig(req.body ?? {});
+    let updated = dhlProxy.config;
+    try {
+      updated = dhlProxy.updateConfig(req.body ?? {});
+    } catch (err) {
+      /* §P2 — a REJECTED DHL config is refused with its reason, never silently applied. */
+      res.status(400).json({ error: err instanceof Error ? err.message : "DHL_CONFIG_REJECTED" });
+      return;
+    }
     platformState.appendAudit({
       actorId: req.mercentaSession!.sub,
       actorTier: req.mercentaSession!.tier,
