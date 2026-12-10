@@ -1035,6 +1035,69 @@ async function startServer() {
     res.json({ ok: true, quote: calculation });
   });
 
+  /** §P4 — BOOK. PO-gated, JSON-always, and the shipment carries poId + poNumber. */
+  app.post("/api/shipping/book", requireAuth, (req: AuthedRequest, res: Response) => {
+    const session = req.mercentaSession!;
+    const poNumber = typeof req.body?.poNumber === "string" ? req.body.poNumber.trim() : "";
+    if (!poNumber) {
+      res.status(400).json({ error: "PO_REQUIRED — a shipment cannot be booked without a valid purchase order." });
+      return;
+    }
+    const po = platformState.purchaseOrders.find((p) => p.poNumber === poNumber);
+    if (!po) {
+      res.status(404).json({ error: "PURCHASE_ORDER_NOT_FOUND — no such purchase order." });
+      return;
+    }
+    if (session.tier === "brand" && po.brandId !== session.tenantId) {
+      res.status(403).json({ error: "CROSS_TENANT_PO_BLOCKED" });
+      return;
+    }
+    const tenant = platformState.tenants.find((t) => t.id === po.brandId);
+    const selectedAddr = tenant?.collectionAddresses.find((a) => a.isDefault) ?? tenant?.collectionAddresses[0];
+    const booking = dhlProxy.bookShipment({
+      poNumber: po.poNumber,
+      brandId: po.brandId,
+      brandName: po.brandName,
+      asin: po.asin,
+      unitsRequested: po.unitsRequested,
+      declaredValueGbp: po.partnerPayoutValueGbp,
+      amazonFcCode: po.amazonFcCode,
+      destinationType: "amazon_fc",
+      originAddress: selectedAddr
+        ? { label: selectedAddr.label, company: selectedAddr.company, contactName: selectedAddr.contactName, contactPhone: selectedAddr.contactPhone, email: selectedAddr.contactEmail, line1: selectedAddr.addressLine1, line2: selectedAddr.addressLine2, city: selectedAddr.city, postcode: selectedAddr.postcode, countryCode: selectedAddr.countryCode }
+        : { company: po.brandName, line1: "Verified Brand Dispatch Facility", city: "London", postcode: "EC1V 2NX", countryCode: "GB" },
+      serviceCode: req.body?.serviceCode,
+      includeInsurance: req.body?.includeInsurance,
+      packageSpec: req.body?.packageSpec,
+      pickupDate: req.body?.pickupDate,
+      viewerTier: session.tier,
+    });
+    po.status = "asn_queued";
+    platformState.appendAudit({ actorId: session.sub, actorTier: session.tier, vertical: po.vertical, brandId: po.brandId, action: "SHIPPING_PORTAL_BOOKED_FROM_PO", entityId: booking.waybillNumber, reason: "Booked " + booking.waybillNumber + " for PO " + po.poNumber });
+    res.json({ ok: true, booking });
+  });
+
+  /** §P4 — THE SUPER ADMIN SHIPPING LEDGER. Super Admin only, JSON-always. */
+  app.get("/api/admin/shipping-ledger", requireAuth, requireAdmin, (req: AuthedRequest, res: Response) => {
+    if (req.mercentaSession!.tier !== "super_admin") {
+      res.status(403).json({ error: "SUPER_ADMIN_REQUIRED — the shipping ledger is restricted to Super Admin." });
+      return;
+    }
+    const ledger = dhlProxy.bookedShipments.map((s) => ({
+      poNumber: s.poNumber,
+      brandId: s.brandId,
+      brandName: s.brandName,
+      carrierCostGbp: s.carrierBaseFreightGbp,
+      mercentaMarginGbp: Number(s.mercentaCommissionGbp.toFixed(2)),
+      brandBilledGbp: s.totalCustomerShippingGbp,
+      brandSettlementStatus: "Pending Payment to Mercenta",
+      carrierPaymentStatus: "Unpaid Carrier Bill",
+      accountingJournalRef: "PENDING_ACCOUNTING_BRIDGE",
+      waybillNumber: s.waybillNumber,
+    }));
+    res.json({ ok: true, ledger });
+  });
+
   app.post('/api/dhl/quote', requireAuth, (req: AuthedRequest, res: Response) => {
     const session = req.mercentaSession!;
     const poNumber = typeof req.body?.poNumber === 'string' ? req.body.poNumber.trim() : '';
