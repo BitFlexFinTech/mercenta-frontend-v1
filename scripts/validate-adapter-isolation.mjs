@@ -61,5 +61,17 @@ for (const prov of ADAPTERS) {
   else { fail(prov.id + ": " + hits.length + " call(s) OUTSIDE the adapter"); for (const h of hits) console.log("      " + h); }
 }
 
+/* §P3 — DEMO MODE NEVER CALLS THE ADAPTER: the browser DHL client must keep
+   its demo refusal. If this assertion fails, the guard was removed. */
+{
+  const clientPath = "src/lib/dhl/client.ts";
+  const text = readFileSync(join(ROOT, clientPath), "utf8");
+  if (text.includes("DEMO_MODE_NO_CARRIER_CALL") && text.includes("isDemoEnvironment")) {
+    pass("demo mode refuses to call the DHL adapter (guard present in " + clientPath + ")");
+  } else {
+    fail("the DEMO-mode carrier refusal is MISSING from " + clientPath);
+  }
+}
+
 console.log("\nADAPTER_ISOLATION: " + (failures === 0 ? "PASS" : "FAIL (" + failures + ")"));
 process.exit(failures === 0 ? 0 : 1);

@@ -74,7 +74,16 @@ export type FetchLike = (
 ) => Promise<{ ok: boolean; status: number; json: () => Promise<unknown> }>;
 
 /** Default transport: POSTs through the server-side Edge Function proxy. */
+/** §P3 (2026-12-10) — DEMO MODE NEVER CALLS THE ADAPTER (owner rule). */
+import { isDemoEnvironment } from '@/config/environment';
+
 const defaultFetch: FetchLike = async (url, init) => {
+  /* §P3 — the demo half of the platform makes ZERO carrier calls. This is the
+     belt-and-braces guard behind the mock-first factory: even if the real
+     client is reached, it refuses rather than calling a carrier in demo. */
+  if (isDemoEnvironment()) {
+    throw new Error('DEMO_MODE_NO_CARRIER_CALL — the DHL adapter is never called in demo mode.');
+  }
   const res = await fetch(url, {
     method: init?.method ??'GET',
     headers: {'Content-Type':'application/json', ...(init?.headers ?? {}) },
