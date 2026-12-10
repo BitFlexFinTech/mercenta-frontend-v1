@@ -86,10 +86,9 @@ export const DHL_MYBILL_MESSAGE =
 
 /** The API request shape the DHL test environment ENFORCES (measured). */
 export const DHL_API_SHAPE = {
-  baseUrl: {
-    sandbox: "https://express.api.dhl.com/mydhlapi/test",
-    production: "https://express.api.dhl.com/mydhlapi",
-  },
+  /* The API HOST is deliberately NOT declared here: the ADAPTER owns the
+     endpoint (server/dhlApiProxy.ts getBaseUrl), and repeating the host in a
+     config file is exactly what the adapter-isolation gate refuses. */
   auth: "HTTP Basic (apiKey:apiSecret)",
   shipperAccountTypeCode: "shipper",
   invalidAccountTypeCode: "billing",
