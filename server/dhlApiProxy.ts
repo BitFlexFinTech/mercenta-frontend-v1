@@ -22,6 +22,11 @@ export type DhlViewerTier = 'brand' | 'agency_admin' | 'admin_staff' | 'super_ad
 
 export interface DhlAccountConfig {
   accountNumber: string;
+  /**
+   * §P2 (2026-12-10) — the IMPORT account, entered by a Super Admin when DHL
+   * issues it. EMPTY until then. It must NEVER equal the outbound account.
+   */
+  importAccountNumber: string;
   apiKey: string;
   apiSecret: string;
   environment: 'mock' | 'sandbox' | 'production';
@@ -230,6 +235,10 @@ class DhlApiProxyService {
        NO invented fallback — the account is read from the ONE owner
        (src/config/dhlAccounts.ts), and never from a guessed number. */
     accountNumber: (process.env.DHL_ACCOUNT_NUMBER || DHL_OUTBOUND_ACCOUNT || '').trim(),
+    importAccountNumber: validateImportAccountNumber(
+      process.env.DHL_IMPORT_ACCOUNT || '',
+      (process.env.DHL_ACCOUNT_NUMBER || DHL_OUTBOUND_ACCOUNT || '').trim()
+    ).value,
     apiKey: process.env.DHL_API_KEY || '',
     apiSecret: process.env.DHL_API_SECRET || '',
     environment: (process.env.DHL_ENV as 'mock' | 'sandbox' | 'production') || 'mock',
@@ -946,3 +955,25 @@ class DhlApiProxyService {
 }
 
 export const dhlProxy = new DhlApiProxyService();
+
+/**
+ * §P2 (2026-12-10) — THE IMPORT-ACCOUNT RULE (owner instruction).
+ *
+ * An import must NEVER use the outbound account, and the import account is not
+ * issued yet. This is the ONE validator, so the rule cannot drift from the UI
+ * that writes the number. An EMPTY candidate is allowed and means not issued.
+ */
+export function validateImportAccountNumber(
+  candidate: string,
+  outbound: string
+): { ok: boolean; value: string; error?: string } {
+  const value = String(candidate || '').trim();
+  if (!value) return { ok: true, value: '' };
+  if (!/^[0-9]{4,12}$/.test(value)) {
+    return { ok: false, value: '', error: 'IMPORT_ACCOUNT_INVALID - a DHL account number is digits only.' };
+  }
+  if (value === outbound) {
+    return { ok: false, value: '', error: 'IMPORT_ACCOUNT_MUST_DIFFER - the import account must never be the outbound account.' };
+  }
+  return { ok: true, value };
+}
