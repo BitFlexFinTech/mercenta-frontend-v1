@@ -5,57 +5,61 @@
 > Read: this block → "THE PLAN" → the starting point it names. Do not ask the owner to re-explain.
 
 ## CURRENT RESUME STATE
-CURRENT UNPORTED:         0 client `/api/*` paths (MEASURED by `npm run validate:api-port`) — §Stage 0.4z (2026-12-10) ported ALL of the last seventeen (`/api/ai/status`, `/api/ai/proxy`, `/api/campaigns/generate`, `/api/research/brief`, `/api/outreach/generate`) onto the new `platform-ai-features` function. AI STAYS ON SIMULATION: that function makes NO OpenRouter call (it contains no provider host and performs no fetch at all) — `status` is a real read and every generation op fails closed. The figure on this line is the LIVE one; the `17 … are UNPORTED` phrases inside the historical records below are kept as history and are NOT the current scope.
-### §STAGE 0.4z — CURRENT SESSION RESULT (2026-12-10) — read this before the older fields below
+CURRENT UNPORTED:         0 client `/api/*` paths (MEASURED by `npm run validate:api-port`). **§Stage 0.4z (2026-12-10) ported ALL SEVENTEEN** onto four server functions: five AI paths → `platform-ai-features`; two discovery paths → the same function; two Printful paths → `platform-catalog-feed` (mock-first); seven Amazon paths → `platform-amazon-provider` (mock-first); and the AI key test → `platform-super-admin-ai-keys?action=test-key` (simulation only, no outbound call). AI STAYS ON SIMULATION and no provider call is reachable. The figure on this line is the LIVE one; the `17 … are UNPORTED` phrases inside the historical records below are kept as history and are NOT the current scope.
+### §STAGE 0.4z — CURRENT SESSION RESULT (2026-12-10 · ALL FOUR ORDERED STEPS DONE) — read this before the older fields below
 
-**THIS BLOCK SUPERSEDES the older resume fields below wherever they disagree** (they are kept as history).
-The fields that CHANGED this session are named explicitly, so nothing stale has to be guessed at.
+**THIS BLOCK SUPERSEDES the older resume fields below wherever they disagree.** Every claim here has
+same-session evidence.
 
-- **CURRENT VERIFIED STATE:** **COMPLETE — LOCAL/GITHUB/DEMO SYNCHRONIZED** for this session's work (the
-  ported AI/Printful client wiring + the corrected deployed click-through spec). The demo was DEPLOYED and
-  VERIFIED: it serves the new bundle **`assets/index-CWZoCCyA.js` (HTTP 200, 2,768,822 B)**, and that LIVE
-  bundle contains the new `platform-ai-features` wiring.
-- **SUPERSEDES `DEMO DEPLOYMENT`:** **DEPLOYED AND AUDITED (2026-12-10).** Deploy = the platform's
-  `scripts/deploy-demo.sh` (SFTP with key, demo only, alone, no concurrent build). **AUDIT RESULT:
-  685 files in the build · 685 SERVED CORRECTLY · 0 WRONG OR MISSING · 109.3 MB → 0 MISMATCHES** (the audit
-  asks the host what it SERVES, per file).
-- **SUPERSEDES `LIVE VERIFICATION`:** **VERIFIED — the deployed Playwright/Chromium click-through is
-  9 PASSED / 0 FAILED (2.4m)** against the new bundle, and it includes the CORRECTED Logistics Hub test.
-- **SUPERSEDES `LAST VERIFIED COMMIT`:** homepage `4ad182c` (Batch 2 function) and `ca49cec` (the
-  click-through fix); platform `d52c749` (Batch 2 wiring + gates + state).
-- **§THE CLICK-THROUGH DEFECT — FIXED AT SOURCE, AND THE RECORDED CAUSE WAS WRONG.** The recorded claim was
-  "the spec asserts a nav button named 'Logistics Hub' that doesn't exist in the deployed shell". **MEASURED
-  against the live site (Playwright probe): the sidebar DOES contain a button whose accessible name is
-  exactly "Logistics Hub", and clicking it reaches `/admin/logistics`.** The real defects were (1) an
-  UN-SCOPED locator and (2) a sign-in helper that continued SILENTLY when the demo picker was not found, so a
-  wrong-build deploy was misreported as a missing nav item. Both are fixed: the locator is now scoped to the
-  real landmark `nav[aria-label="Primary Sidebar Navigation"]`, sign-in ASSERTS the console opened, and the
-  click must reach the route. **Proved able to fail TWICE** (nav-name mutation → FAIL; route mutation → FAIL),
-  file restored byte-identical `7930358f26ea8df3adaaffd0a8444938d04336abb1d8713de5788aa55372e422`.
-- **§STAGE 0.4z PORTS — 9 OF THE LAST 17 DONE, 8 REMAIN (two batches, each committed).**
-  **Batch 1 (5):** `/api/ai/status`, `/api/ai/proxy`, `/api/campaigns/generate`, `/api/research/brief`,
-  `/api/outreach/generate` → NEW function **`platform-ai-features`**. **Batch 2 (4):**
-  `/api/discovery/scout`, `/api/discovery/lookup` (same function); `/api/catalog-feed`,
-  `/api/catalog-feed/:id` → NEW function **`platform-catalog-feed`** (mock-first). **AI STAYS ON SIMULATION
-  AND THIS SESSION MADE ZERO OpenRouter CALLS** — proved by code, not promise: `platform-ai-features`
-  contains NO provider host and performs NO `fetch(` at all, and every generation op fails closed
-  (`501 AI_LIVE_NOT_ENABLED`). **Amazon and Printful stay mock-first.** TWO NEW GATES, each proved able to
-  fail (reintroduce the forbidden call → FAIL → restore byte-identical): `validate:ai-features-port`
-  (function file `0bd41c8d…`) and `validate:catalog-feed-port` (function file `f791a881…`, and the ONE-OWNER
-  pin: server catalogue ids `[1, 19, 71]` === client mock ids `[1, 19, 71]`). **REMAINING 8 (Batch 3/4, not
-  started):** `/api/admin/spapi/aplus-status`, `/api/amazon/aplus`, `/api/amazon/marketing-packages`,
-  `/api/amazon/vine/{validate,nominate,:id/enroll}`, `/api/spapi/rdt-check`,
-  `/api/super-admin/ai-keys/:id/test` — **honest status: NOT working through Supabase yet; they still fall
-  back to `/api/*` and must NOT be reported as ported.**
-- **§ONE GATE FLAW FIXED (rule 07).** `validate:api-port` used to match the FIRST `N are UNPORTED` anywhere
-  in this file — which lives inside HISTORICAL records, so it would have forced history to be rewritten. It is
-  REPOINTED to an explicit `CURRENT UNPORTED: <n>` marker and FAILS LOUDLY when that marker is absent.
-- **NEXT TASK:** **Batch 3 = the 7 AMAZON paths** (mock-first, `platform-amazon-provider`), then **Batch 4 =
-  `/api/super-admin/ai-keys/:id/test`**. Then deploy + audit + click-through again.
-- **EXACT NEXT STARTING POINT:** `src/lib/providers/amazonProvider.ts` (`RealAmazonProvider`, lines ~283–327)
-  and `scripts/validate-api-port-inventory.mjs` (`PORTED_PATHS`); model the function on
-  `supabase/functions/platform-catalog-feed/index.ts`.
+**1. XERO IS PLATFORM-LEVEL, NOT PER BRAND — DONE.** Migration `043_xero_platform_connection.sql` makes
+`xero_connections.partner_id` and `xero_sync_log.partner_id` **NULLABLE** (`DROP NOT NULL`, **never**
+`DROP COLUMN` — no data destroyed) and adds a partial unique index so **at most ONE** platform row can
+exist. NEW one-owner module `_shared/xeroConnection.ts` (`PLATFORM_XERO_SCOPE`). `xero-token` writes the
+platform row and **refreshes from Vault server-side**. The **Connect Xero button requires NO BRAND** and
+sends no `partnerId`; every reader (`tokenManager`, `syncEngine`, `xeroSync`, `xeroReseed`,
+`AccountingPanel`, `SuperAdminScreen`) targets the platform row, which also removed two hardcoded
+demo-brand readers. Vault encryption, state verification, session-signature check and auto-refresh are
+KEPT. **A second real defect fixed while there:** auto-refresh was reading the plaintext columns
+migration 041 emptied, so it could only ever fail — it is now server-side. **PROVEN LIVE on the demo:**
+with NO brand open the Connect Xero button is visible, the page does **NOT** say "No brand is open", and
+it asks for the Client ID. Gate `validate-xero-oauth-flow` **33 assertions PASS**, **repointed** from
+"refuses without a brand" to "REQUIRES NO BRAND", **proved able to fail**.
 
+**2. THE NEW EDGE FUNCTIONS — DEPLOYED AND VERIFIED LIVE.** `platform-ai-features`,
+`platform-catalog-feed`, `platform-amazon-provider` and the changed `platform-super-admin-ai-keys` are
+all declared in `supabase/functions/DEPLOY.md` (the deploy gate NAMES an undeclared `platform-*`
+function, and PASSES). Each verifies the session signature itself, so each was deployed with
+`--no-verify-jwt`. **LIVE, all four: no token 401 · forged unsigned token 401 · valid session 200.**
+
+**3. ALL 83 CLIENT `/api/*` PATHS ARE NOW SERVED BY A SUPABASE FUNCTION — `validate:api-port` measures
+0 UNPORTED** (was 17 at this stage's start). Batches: 5 AI → `platform-ai-features`; 4 (discovery ×2 +
+Printful ×2) → `platform-ai-features` + `platform-catalog-feed`; **7 Amazon, mock-first** →
+`platform-amazon-provider`; **the last path `/api/super-admin/ai-keys/:id/test`** → the existing
+`platform-super-admin-ai-keys` with a new `action=test-key` branch.
+
+**4. THE AI RULE HOLDS — AND IT CAUGHT A REAL DEFECT.** **FIXED AT SOURCE:** the OpenRouter card's
+**Test button made a real outbound request, with the key, while AI Mode was Simulation.**
+`pingOpenRouter` now returns a truthful simulated result and sends the key **nowhere** unless AI Mode
+is Live. NEW gate `validate:ai-no-provider-while-simulation` (**20 assertions**) proves the safe default
+is `simulation`; the Mock names no provider host and makes no network call; the factory returns the Mock
+unless `isAiLive()`; every provider-naming client is a gated real client; the AI functions make no
+network call; and the **`action=test-key` branch names no provider host and makes no outbound call**.
+**Proved able to fail three ways**, every file restored byte-identical. **NO OpenRouter or other
+AI-provider call was made in this or the previous session.**
+
+**5. DEMO DEPLOY + AUDIT + CLICK-THROUGH — DONE.** Deployed the verified platform build (SFTP with key,
+demo only, alone, no concurrent build). **LIVE: `assets/index-BDVRkLNO.js` HTTP 200 (2,767,879 B)**, and
+the live `amazonProvider-*.js` chunk is **byte-identical** to the build (sha `46e5f807…`, 6,317 B).
+**AUDIT: 685 files in the build · 685 SERVED CORRECTLY · 0 WRONG OR MISSING · 109.3 MB → 0
+MISMATCHES.** The permissions gate **PASSES**. **DEPLOYED CLICK-THROUGH: 9 PASSED / 0 FAILED (2.7m).**
+**`app.mercenta.co.uk` was NOT touched and `mercenta.co.uk` was NOT deployed.**
+
+**CURRENT VERIFIED STATE:** **COMPLETE — LOCAL/GITHUB/DEMO SYNCHRONIZED** for this session's work.
+**THE XERO CLICK PATH (measured live):** Super Admin → **Integration Settings** → the **Xero** card →
+**Connect** → paste the **Client ID** → **"Connect Xero"** → approve in the Xero window. No brand needs
+to be open.
+**ONE HONEST LIMIT (unchanged by design):** the live AI path stays OFF — AI Mode is Simulation, so no
+provider call can be made until the owner sets AI Mode to Live.
 
 LAST COMPLETED TASK:      **THE PLAN'S STAGE 8 — THE DEPLOYED-FILE REPAIR, ON demo.mercenta.co.uk ONLY (2026-12-08), homepage repo `bf0ba76`.** The owner's scope: **demo only — `app.mercenta.co.uk` and `mercenta.co.uk` were NOT touched**, by construction (the committed repair reads only `DEMO_FTP_*`). **THE REAL DEFECT FOUND FIRST:** the existing `/tmp` audit iterated the REMOTE FTP listing, so it printed **"mismatches: 0"** for the demo host while a complete audit of the SAME host found the build's files **MISSING or the wrong size in bulk** (many 0-byte — the documented throttle). A check that cannot see an ABSENT file certifies the wrong state. **THE HOST'S BEHAVIOUR, MEASURED (not assumed):** a single transfer of **16–96KB lands as 0 BYTES**; **192KB–1MB lands EXACTLY**; **≤12KB lands EXACTLY**; and a 60KB piece is LOST **even on a reused connection** — so every piece must be **≤12KB or ≥192KB**, never in the band; reusing ONE FTP connection is ~2.5x faster (~2.8s vs ~7s per append). **THE REPAIR:** **115 files rebuilt by appending (72 large, then 43 small), 0 FAILURES**, largest-first. **THE RESULT, measured over HTTP (what a visitor receives): 684 files in the build · 681 SERVED CORRECTLY (109.3 MB) · 3 not served.** The 3 are `imagery/CREDITS*.md` — the host answers **HTTP 403** for `.md` files **by its own security rule**, so no repair can make them servable; they are licence notes, not app assets. **So: 0 mismatches among every file the host can serve.** **TOOLS NOW COMMITTED** (they lived only in `/tmp` and were lost on reboot — the weakness this file's own section recorded): `scripts/audit-deployed-files.sh demo <build>`, which asks the host what it **SERVES** because the FTP-listing version was ITSELF wrong (FTP folder listings TRUNCATE, so present files were reported missing); and `scripts/repair-deployed-files.sh`, **demo host only** (the old `/tmp` repair looped `demo` AND `app`). Both **DECLARED** in `scripts/validate-e6-brand-surfaces.mjs` (`STAGE8_DEPLOY_AUDIT_SCOPE`, all three guards F5/F5b/F6) — F6 had refused them correctly, and the guard was re-proved still to refuse an undeclared file.
 CURRENT VERIFIED STATE:   **PLATFORM: COMPLETE — LOCAL/GITHUB/DEMO SYNCHRONIZED (Stage 3 write seam), AND THE DEMO LEG IS NOW FULLY VERIFIED (Stage 8).** The demo host was repaired to match the verified build: **681 of 684 files served correctly (109.3 MB)**, the only 3 exceptions being `imagery/CREDITS*.md`, which **the host refuses with HTTP 403 by its own rule** — so **0 mismatches among every file the host can serve**. **HOMEPAGE, STAGES 5 (pictures) and 6 (the removal): VERIFIED LOCAL/COMMITTED CHECKPOINT — NOT COMPLETE** — their live deploys stay BLOCKED by the `GO_LIVE.md` rule. **EVIDENCE THIS SESSION:** the HTTP audit above · **115 files rebuilt, 0 failures** · the E6 scope guard **PASS** · corpus **223 PASS / 0 FAIL**.
