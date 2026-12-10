@@ -61,6 +61,26 @@ export const OPENROUTER_MODEL_OPTIONS: OpenRouterModelOption[] = [
 
 export const ALLOWED_OPENROUTER_MODEL_IDS = new Set(OPENROUTER_MODEL_OPTIONS.map((m) => m.id));
 
+/**
+ * §AI (2026-12-10) — THE DEMO ALLOWLIST. OWNER RULE, STRICT:
+ * in DEMO the platform may request FREE models ONLY.
+ *
+ * Every id below therefore ends in :free, or is the free auto-router. The paid
+ * ids in OPENROUTER_MODEL_OPTIONS stay reachable in LIVE with the owner key, and
+ * are deliberately EXCLUDED here.
+ */
+export const OPENROUTER_DEMO_MODEL_IDS = new Set(
+  [...ALLOWED_OPENROUTER_MODEL_IDS].filter((id) => id.endsWith(':free') || id === 'openrouter/free')
+);
+
+/**
+ * THE IDS THAT MUST NEVER BE REQUESTED IN DEMO - named explicitly so a gate can
+ * PROVE they are excluded rather than trust the filter above.
+ */
+export const OPENROUTER_NON_FREE_MODEL_IDS = [...ALLOWED_OPENROUTER_MODEL_IDS].filter(
+  (id) => !id.endsWith(':free') && id !== 'openrouter/free'
+);
+
 export interface AiFeatureDefinition {
   id: AiFeatureId;
   name: string;
