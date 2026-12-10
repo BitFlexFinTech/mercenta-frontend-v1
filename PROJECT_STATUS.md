@@ -6,6 +6,56 @@
 
 ## CURRENT RESUME STATE
 CURRENT UNPORTED:         8 client `/api/*` paths (MEASURED by `npm run validate:api-port`) — §Stage 0.4z (2026-12-10) ported nine of the last seventeen (`/api/ai/status`, `/api/ai/proxy`, `/api/campaigns/generate`, `/api/research/brief`, `/api/outreach/generate`) onto the new `platform-ai-features` function. AI STAYS ON SIMULATION: that function makes NO OpenRouter call (it contains no provider host and performs no fetch at all) — `status` is a real read and every generation op fails closed. The figure on this line is the LIVE one; the `17 … are UNPORTED` phrases inside the historical records below are kept as history and are NOT the current scope.
+### §STAGE 0.4z — CURRENT SESSION RESULT (2026-12-10) — read this before the older fields below
+
+**THIS BLOCK SUPERSEDES the older resume fields below wherever they disagree** (they are kept as history).
+The fields that CHANGED this session are named explicitly, so nothing stale has to be guessed at.
+
+- **CURRENT VERIFIED STATE:** **COMPLETE — LOCAL/GITHUB/DEMO SYNCHRONIZED** for this session's work (the
+  ported AI/Printful client wiring + the corrected deployed click-through spec). The demo was DEPLOYED and
+  VERIFIED: it serves the new bundle **`assets/index-CWZoCCyA.js` (HTTP 200, 2,768,822 B)**, and that LIVE
+  bundle contains the new `platform-ai-features` wiring.
+- **SUPERSEDES `DEMO DEPLOYMENT`:** **DEPLOYED AND AUDITED (2026-12-10).** Deploy = the platform's
+  `scripts/deploy-demo.sh` (SFTP with key, demo only, alone, no concurrent build). **AUDIT RESULT:
+  685 files in the build · 685 SERVED CORRECTLY · 0 WRONG OR MISSING · 109.3 MB → 0 MISMATCHES** (the audit
+  asks the host what it SERVES, per file).
+- **SUPERSEDES `LIVE VERIFICATION`:** **VERIFIED — the deployed Playwright/Chromium click-through is
+  9 PASSED / 0 FAILED (2.4m)** against the new bundle, and it includes the CORRECTED Logistics Hub test.
+- **SUPERSEDES `LAST VERIFIED COMMIT`:** homepage `4ad182c` (Batch 2 function) and `ca49cec` (the
+  click-through fix); platform `d52c749` (Batch 2 wiring + gates + state).
+- **§THE CLICK-THROUGH DEFECT — FIXED AT SOURCE, AND THE RECORDED CAUSE WAS WRONG.** The recorded claim was
+  "the spec asserts a nav button named 'Logistics Hub' that doesn't exist in the deployed shell". **MEASURED
+  against the live site (Playwright probe): the sidebar DOES contain a button whose accessible name is
+  exactly "Logistics Hub", and clicking it reaches `/admin/logistics`.** The real defects were (1) an
+  UN-SCOPED locator and (2) a sign-in helper that continued SILENTLY when the demo picker was not found, so a
+  wrong-build deploy was misreported as a missing nav item. Both are fixed: the locator is now scoped to the
+  real landmark `nav[aria-label="Primary Sidebar Navigation"]`, sign-in ASSERTS the console opened, and the
+  click must reach the route. **Proved able to fail TWICE** (nav-name mutation → FAIL; route mutation → FAIL),
+  file restored byte-identical `7930358f26ea8df3adaaffd0a8444938d04336abb1d8713de5788aa55372e422`.
+- **§STAGE 0.4z PORTS — 9 OF THE LAST 17 DONE, 8 REMAIN (two batches, each committed).**
+  **Batch 1 (5):** `/api/ai/status`, `/api/ai/proxy`, `/api/campaigns/generate`, `/api/research/brief`,
+  `/api/outreach/generate` → NEW function **`platform-ai-features`**. **Batch 2 (4):**
+  `/api/discovery/scout`, `/api/discovery/lookup` (same function); `/api/catalog-feed`,
+  `/api/catalog-feed/:id` → NEW function **`platform-catalog-feed`** (mock-first). **AI STAYS ON SIMULATION
+  AND THIS SESSION MADE ZERO OpenRouter CALLS** — proved by code, not promise: `platform-ai-features`
+  contains NO provider host and performs NO `fetch(` at all, and every generation op fails closed
+  (`501 AI_LIVE_NOT_ENABLED`). **Amazon and Printful stay mock-first.** TWO NEW GATES, each proved able to
+  fail (reintroduce the forbidden call → FAIL → restore byte-identical): `validate:ai-features-port`
+  (function file `0bd41c8d…`) and `validate:catalog-feed-port` (function file `f791a881…`, and the ONE-OWNER
+  pin: server catalogue ids `[1, 19, 71]` === client mock ids `[1, 19, 71]`). **REMAINING 8 (Batch 3/4, not
+  started):** `/api/admin/spapi/aplus-status`, `/api/amazon/aplus`, `/api/amazon/marketing-packages`,
+  `/api/amazon/vine/{validate,nominate,:id/enroll}`, `/api/spapi/rdt-check`,
+  `/api/super-admin/ai-keys/:id/test` — **honest status: NOT working through Supabase yet; they still fall
+  back to `/api/*` and must NOT be reported as ported.**
+- **§ONE GATE FLAW FIXED (rule 07).** `validate:api-port` used to match the FIRST `N are UNPORTED` anywhere
+  in this file — which lives inside HISTORICAL records, so it would have forced history to be rewritten. It is
+  REPOINTED to an explicit `CURRENT UNPORTED: <n>` marker and FAILS LOUDLY when that marker is absent.
+- **NEXT TASK:** **Batch 3 = the 7 AMAZON paths** (mock-first, `platform-amazon-provider`), then **Batch 4 =
+  `/api/super-admin/ai-keys/:id/test`**. Then deploy + audit + click-through again.
+- **EXACT NEXT STARTING POINT:** `src/lib/providers/amazonProvider.ts` (`RealAmazonProvider`, lines ~283–327)
+  and `scripts/validate-api-port-inventory.mjs` (`PORTED_PATHS`); model the function on
+  `supabase/functions/platform-catalog-feed/index.ts`.
+
 
 LAST COMPLETED TASK:      **THE PLAN'S STAGE 8 — THE DEPLOYED-FILE REPAIR, ON demo.mercenta.co.uk ONLY (2026-12-08), homepage repo `bf0ba76`.** The owner's scope: **demo only — `app.mercenta.co.uk` and `mercenta.co.uk` were NOT touched**, by construction (the committed repair reads only `DEMO_FTP_*`). **THE REAL DEFECT FOUND FIRST:** the existing `/tmp` audit iterated the REMOTE FTP listing, so it printed **"mismatches: 0"** for the demo host while a complete audit of the SAME host found the build's files **MISSING or the wrong size in bulk** (many 0-byte — the documented throttle). A check that cannot see an ABSENT file certifies the wrong state. **THE HOST'S BEHAVIOUR, MEASURED (not assumed):** a single transfer of **16–96KB lands as 0 BYTES**; **192KB–1MB lands EXACTLY**; **≤12KB lands EXACTLY**; and a 60KB piece is LOST **even on a reused connection** — so every piece must be **≤12KB or ≥192KB**, never in the band; reusing ONE FTP connection is ~2.5x faster (~2.8s vs ~7s per append). **THE REPAIR:** **115 files rebuilt by appending (72 large, then 43 small), 0 FAILURES**, largest-first. **THE RESULT, measured over HTTP (what a visitor receives): 684 files in the build · 681 SERVED CORRECTLY (109.3 MB) · 3 not served.** The 3 are `imagery/CREDITS*.md` — the host answers **HTTP 403** for `.md` files **by its own security rule**, so no repair can make them servable; they are licence notes, not app assets. **So: 0 mismatches among every file the host can serve.** **TOOLS NOW COMMITTED** (they lived only in `/tmp` and were lost on reboot — the weakness this file's own section recorded): `scripts/audit-deployed-files.sh demo <build>`, which asks the host what it **SERVES** because the FTP-listing version was ITSELF wrong (FTP folder listings TRUNCATE, so present files were reported missing); and `scripts/repair-deployed-files.sh`, **demo host only** (the old `/tmp` repair looped `demo` AND `app`). Both **DECLARED** in `scripts/validate-e6-brand-surfaces.mjs` (`STAGE8_DEPLOY_AUDIT_SCOPE`, all three guards F5/F5b/F6) — F6 had refused them correctly, and the guard was re-proved still to refuse an undeclared file.
 CURRENT VERIFIED STATE:   **PLATFORM: COMPLETE — LOCAL/GITHUB/DEMO SYNCHRONIZED (Stage 3 write seam), AND THE DEMO LEG IS NOW FULLY VERIFIED (Stage 8).** The demo host was repaired to match the verified build: **681 of 684 files served correctly (109.3 MB)**, the only 3 exceptions being `imagery/CREDITS*.md`, which **the host refuses with HTTP 403 by its own rule** — so **0 mismatches among every file the host can serve**. **HOMEPAGE, STAGES 5 (pictures) and 6 (the removal): VERIFIED LOCAL/COMMITTED CHECKPOINT — NOT COMPLETE** — their live deploys stay BLOCKED by the `GO_LIVE.md` rule. **EVIDENCE THIS SESSION:** the HTTP audit above · **115 files rebuilt, 0 failures** · the E6 scope guard **PASS** · corpus **223 PASS / 0 FAIL**.
