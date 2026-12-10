@@ -460,7 +460,15 @@ export class RealFeatureAi implements FeatureAi {
     featureId: string,
     apiKey?: string
   ): Promise<{ ok: boolean; error?: string; verification?: { message: string } }> {
-    return apiRequest(`/api/super-admin/ai-keys/${encodeURIComponent(featureId)}/test`, {
+    /* §Stage 0.4z Batch 4 (2026-12-10) — PORTED. On the deployed address there is no Node server, so
+       the `/api` path answered the site's own HTML. It now routes to `platform-super-admin-ai-keys`,
+       whose `action=test-key` makes NO provider request at all (AI stays on Simulation), and keeps
+       the original literal for a local dev run. */
+    const functions = supabaseFunctionsBase();
+    const url = functions
+      ? `${functions}/platform-super-admin-ai-keys?action=test-key&featureId=${encodeURIComponent(featureId)}`
+      : `/api/super-admin/ai-keys/${encodeURIComponent(featureId)}/test`;
+    return apiRequest(url, {
       method: 'POST',
       body: JSON.stringify(apiKey ? { apiKey } : {}),
     });

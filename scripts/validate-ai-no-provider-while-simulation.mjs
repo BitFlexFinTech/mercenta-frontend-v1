@@ -73,5 +73,25 @@ for (const fn of ['platform-ai-features', 'platform-amazon-provider']) {
 test('the AI-key test path is simulation-only (no provider host in the client key test)',
   !PROVIDER_HOST.test(seam.slice(seam.indexOf('async testKey'))));
 
+/* §Stage 0.4z Batch 4 (2026-12-10) — the AI KEY TEST op on the SERVER. Its branch is read out of the
+   function and asserted to hold no provider address and no outbound call at all, so a later edit
+   cannot quietly make the Test button send a key while AI Mode is Simulation. */
+const AI_KEYS_FN = join(FN_DIR, 'platform-super-admin-ai-keys', 'index.ts');
+if (!existsSync(AI_KEYS_FN)) {
+  test('the ai-keys function exists (its absence is a FAILURE, not a pass)', false, AI_KEYS_FN);
+} else {
+  const keysSrc = readFileSync(AI_KEYS_FN, 'utf8');
+  const start = keysSrc.indexOf("params.get('action') === 'test-key'");
+  const branch = start === -1 ? '' : keysSrc.slice(start, start + 1200);
+  test('the server declares the action=test-key branch', start !== -1);
+  test('the test-key branch names NO provider host', branch.length > 0 && !PROVIDER_HOST.test(branch));
+  test('the test-key branch performs NO outbound call', branch.length > 0 && !/\bfetch\s*\(/.test(branch));
+  test('the test-key branch reports a SIMULATED verification', /simulated:\s*true/.test(branch));
+}
+test('the client routes the key test through the function when functions are configured',
+  /platform-super-admin-ai-keys\?action=test-key/.test(seam));
+test('the key-test dev fallback literal is kept',
+  seam.includes('/api/super-admin/ai-keys/${encodeURIComponent(featureId)}/test'));
+
 console.log(`\nAI_NO_PROVIDER_WHILE_SIMULATION: ${fail === 0 ? 'PASS' : 'FAIL'}`);
 process.exit(fail === 0 ? 0 : 1);

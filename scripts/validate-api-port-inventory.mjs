@@ -151,6 +151,10 @@ const PORTED_PATHS = new Set([
   '/api/amazon/vine/:id/enroll',
   '/api/amazon/aplus',
   '/api/amazon/marketing-packages',
+  /* §Stage 0.4z Batch 4 (2026-12-10) — THE LAST PATH: the AI KEY TEST, served by the EXISTING
+     `platform-super-admin-ai-keys` function (`?action=test-key`). SIMULATION ONLY: that branch makes
+     no provider request at all. Asserted by `scripts/validate-ai-no-provider-while-simulation.mjs`. */
+  '/api/super-admin/ai-keys/:id/test',
 ]);
 
 /**
