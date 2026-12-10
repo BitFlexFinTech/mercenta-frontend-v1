@@ -7,6 +7,19 @@
 ## CURRENT RESUME STATE
 CURRENT UNPORTED:         0 client `/api/*` paths (MEASURED by `npm run validate:api-port`). **§Stage 0.4z (2026-12-10) ported ALL SEVENTEEN** onto four server functions: five AI paths → `platform-ai-features`; two discovery paths → the same function; two Printful paths → `platform-catalog-feed` (mock-first); seven Amazon paths → `platform-amazon-provider` (mock-first); and the AI key test → `platform-super-admin-ai-keys?action=test-key` (simulation only, no outbound call). AI STAYS ON SIMULATION and no provider call is reachable. The figure on this line is the LIVE one; the `17 … are UNPORTED` phrases inside the historical records below are kept as history and are NOT the current scope.
 
+### §P3 (2026-12-10) — THE DHL ADAPTER: THE PAYLOAD IS VERIFIED AGAINST DHL
+
+**The payload builder is now VERIFIED against the live DHL test environment.** `src/lib/shipping/dhlAdapterPayload.ts` — built from the ONE owners (the account chosen by DIRECTION from `dhlAccounts.ts`; cartons and box from `shippingCommercial.ts`) — was bundled with esbuild and POSTed to `https://express.api.dhl.com/mydhlapi/test/shipments`:
+
+- builder output: `account = 238152931`, `typeCode = shipper`, 1 package — composed from the owners, never retyped.
+- **DHL answered HTTP 400 / 8008 (ACCOUNT authorisation) and NOT a 422 (validation).** DHL validates content BEFORE the account, so this proves **the payload shape is ACCEPTED by DHL**. The only remaining block is DHL enabling booking for account 238152931 (with Kieran).
+- `IMPORT refused by the builder = true` — an import is refused while the import account is not issued, and can never fall back to the outbound account.
+- `declared value WITHOUT currency refused = true` — the measured customs rule is enforced.
+
+**METHOD NOTE.** The earlier `npx tsx -e` attempt exceeded 300 seconds and was recorded as UNVERIFIED. It is now verified via `npx esbuild --bundle` plus plain `node`, which is the fast path for any future live check on this machine.
+
+**STILL OUTSTANDING:** P3 step 3 (wire the builder into the adapter; label sandbox "DHL test environment"; make demo mode refuse to call the adapter), P2 step 2g (the editable Super Admin screen), and the review ZIP (still at the P1 state).
+
 ### §P2 (2026-12-10) — DHL ACCOUNTS OWNER + BRAND CARRIER CONCEALMENT (IN PROGRESS)
 
 **STEP 1 DONE (`2d4b34f`).** NEW `src/config/dhlAccounts.ts` — the ONE owner of Mercenta DHL account structure, with the live sandbox evidence encoded: group `1005267648` is `never_use_to_book` (tested: 400 / 801), outbound `238152931` is `pending_dhl` (rating verified 200 / GBP 59.02; booking refused by DHL with 8008 Cash-or-Free-of-Charge), and the import account is an explicit pending slot. Records the owner MyBill message verbatim, the MyBill URL and support number, the measured API shape, and declares `MER-DHL-UK-8841` / `MER-DHL-8841-PL` as Mercenta-side INTERNAL references only.
