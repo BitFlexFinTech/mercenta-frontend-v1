@@ -372,14 +372,24 @@ export const INTEGRATION_REGISTRY: Record<IntegrationId, IntegrationDefinition> 
       'HMRC — VAT registration status and VAT/CT return filing for the compliance workflow. Simulated until real MTD OAuth credentials are configured. Requires an HMRC developer account + fraud-prevention headers.',
     authMethod:'api_key',
     fields: [
+      /* §Stage 9 (2026-12-09) — the CLIENT ID and SECRET HMRC's VAT API authenticates with.
+         `api_key` IS the client id (the connect flow requires a credential; a second field holding
+         the same value would drift). Must stay identical to the homepage registry — the parity gate
+         compares field KEYS. */
       {
         key:'api_key',
-        label:'OAuth access token (via Edge Function)',
-        placeholder:'Paste the MTD access token',
+        label:'HMRC Client ID',
+        placeholder:'HMRC developer app client id',
+        secret: false,
+      },
+      {
+        key:'client_secret',
+        label:'HMRC Client Secret',
+        placeholder:'HMRC developer app client secret',
         secret: true,
       },
     ],
-    testCallDescription:'Read VAT registration status for the connected VRN',
+    testCallDescription:'Mint a read:vat token on the HMRC sandbox (files no return)',
   },
   // §Canonical model §6 / T-1 — payout rails. Mercenta pays the BRAND through
   // Payoneer (the canonical PRIMARY/default business + retail-channel payment
