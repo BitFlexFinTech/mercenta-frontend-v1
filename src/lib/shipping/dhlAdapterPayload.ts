@@ -16,6 +16,7 @@
  */
 import { DHL_ACCOUNTS, DHL_OUTBOUND_ACCOUNT } from "../../config/dhlAccounts";
 import { cartonsForUnits, DEFAULT_CARTON_DIMENSIONS_CM } from "../../config/shippingCommercial";
+import { isDhlProductAllowed, dhlProductsForDirection } from "./dhlProducts";
 
 export interface DhlContact {
   fullName: string;
@@ -65,6 +66,28 @@ export function buildDhlShipmentPayload(input: DhlShipmentInput): DhlShipmentPay
       ok: false,
       error:
         "awaiting DHL import account — import quoting and booking are disabled, and the outbound account must never be used for an import.",
+    };
+  }
+  if (!isDhlProductAllowed(input.direction, input.productCode)) {
+    return {
+      ok: false,
+      error:
+        "PRODUCT_CODE_NOT_OFFERED_ON_THIS_LANE — DHL offers " +
+        dhlProductsForDirection(input.direction).join("/") +
+        " on a " + input.direction + " lane; refusing productCode " + input.productCode + ".",
+    };
+  }
+  const plannedMs = Date.parse(input.plannedShippingDateAndTime);
+  if (!Number.isFinite(plannedMs)) {
+    return { ok: false, error: "PLANNED_DATE_INVALID — plannedShippingDateAndTime must be a DHL-parseable date/time." };
+  }
+  const daysAhead = (plannedMs - Date.now()) / 86400000;
+  if (daysAhead < -1 || daysAhead > 10) {
+    return {
+      ok: false,
+      error:
+        "PLANNED_DATE_OUT_OF_WINDOW — measured live: DHL rejects a shipment date in the past or more than 10 days ahead (" +
+        daysAhead.toFixed(1) + " days given). Refusing to send a date DHL will reject.",
     };
   }
   const isCustomsDeclarable = input.declaredValue !== undefined;
