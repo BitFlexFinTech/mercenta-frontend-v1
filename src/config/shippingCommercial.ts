@@ -25,7 +25,31 @@ import { UK_STANDARD_VAT_RATE_PCT } from "./vat";
  * THE MERCENTA FREIGHT MARK-UP (percentage) — relabelled "Freight Rate" on every
  * brand-facing surface. This is the ONE number; no second copy exists anywhere.
  */
-export const SHIPPING_COMMISSION_PCT = 15;
+/**
+ * §P1 (2026-12-10) — THE OPTIONAL ENVIRONMENT OVERRIDE (owner instruction).
+ *
+ * The mark-up must be changeable by environment while staying ONE fact, so the
+ * environment is an INPUT to this owner and never a second copy: nothing else
+ * reads the variable, and the value resolved here is the only value any
+ * calculation uses. The browser can only see VITE_-prefixed names; the plain
+ * node server sees the unprefixed name. Both are read HERE and nowhere else.
+ */
+function readCommissionOverridePct(): number | null {
+  const metaEnv = (import.meta as unknown as { env?: Record<string, string | undefined> }).env;
+  const procEnv = (globalThis as unknown as { process?: { env?: Record<string, string | undefined> } }).process?.env;
+  const raw = String(
+    metaEnv?.VITE_MERCENTA_SHIPPING_COMMISSION_PCT ?? procEnv?.MERCENTA_SHIPPING_COMMISSION_PCT ?? ""
+  ).trim();
+  if (!raw) return null;
+  const n = Number(raw);
+  return Number.isFinite(n) && n >= 0 && n <= 100 ? n : null;
+}
+
+/** The declared default. The SSOT gate pins the number HERE, and only here. */
+export const SHIPPING_COMMISSION_PCT_DEFAULT = 15;
+
+/** The resolved freight mark-up: the override when one is set, else the default. */
+export const SHIPPING_COMMISSION_PCT = readCommissionOverridePct() ?? SHIPPING_COMMISSION_PCT_DEFAULT;
 
 /** The same value as a fraction, so no caller ever divides it again. */
 export const SHIPPING_COMMISSION_FRACTION = SHIPPING_COMMISSION_PCT / 100;

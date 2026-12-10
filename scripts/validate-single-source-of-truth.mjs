@@ -61,7 +61,7 @@ const FACTS = [
   {
     id: "freight mark-up / commission percentage",
     owner: "src/config/shippingCommercial.ts",
-    definition: /(SHIPPING_COMMISSION_PCT\s*=\s*[\d.]+|markupValue:\s*[\d.]+|ratePct:\s*[1-9][\d.]*|DEFAULT_MARKUP_PERCENTAGE\s*=)/,
+    definition: /(SHIPPING_COMMISSION_PCT(?:_DEFAULT)?\s*=\s*[\d.]+|markupValue:\s*[\d.]+|ratePct:\s*[1-9][\d.]*|DEFAULT_MARKUP_PERCENTAGE\s*=)/,
     allowlist: [],
   },
   {

@@ -7,6 +7,22 @@
 ## CURRENT RESUME STATE
 CURRENT UNPORTED:         0 client `/api/*` paths (MEASURED by `npm run validate:api-port`). **§Stage 0.4z (2026-12-10) ported ALL SEVENTEEN** onto four server functions: five AI paths → `platform-ai-features`; two discovery paths → the same function; two Printful paths → `platform-catalog-feed` (mock-first); seven Amazon paths → `platform-amazon-provider` (mock-first); and the AI key test → `platform-super-admin-ai-keys?action=test-key` (simulation only, no outbound call). AI STAYS ON SIMULATION and no provider call is reachable. The figure on this line is the LIVE one; the `17 … are UNPORTED` phrases inside the historical records below are kept as history and are NOT the current scope.
 
+### §P1 (2026-12-10) — ENVIRONMENT + SECRET SAFETY (CURRENT SESSION)
+
+**BUILT.** `.env.local` carries the EasyPost key NAME only (`EASYPOST_API_KEY=`, empty value): the VALUE lives in the Supabase Vault and is never written to a file or a command line. The freight mark-up stays ONE owner — `src/config/shippingCommercial.ts` — and the environment is now an INPUT that owner READS (`SHIPPING_COMMISSION_PCT_DEFAULT = 15`, resolved through `readCommissionOverridePct()`), never a second copy. Identity (name, EORI, VAT, address) stays owned by `src/config/company.ts`; no duplicate env names were added. `.env.local` is ignored by git (`.gitignore:7 .env*`).
+
+NEW GATE `scripts/validate-no-browser-secrets.mjs`, wired into `validate:all`. It fails on: (1) a secret NAME read from the browser environment; (2) a `VITE_`-prefixed secret-looking name in CODE (comments are skipped, because a repoint comment legitimately names the removed defect); (3) an environment file tracked by git; (4) `.env.local` not being ignored. **Proved able to fail**: a planted `VITE_PROBE_API_KEY` produced **FAIL (1)** and the file was restored byte-identical (sha256 f4063afc337b8061a49314c211b3aada218007adc624c216bbaca2abeba48c5a before AND after). This script is also the file a comment in `src/integrations/registry.ts` already claimed existed — a stale describer now made true.
+
+**TESTED.** `npx tsc --noEmit` clean · `npm run build` OK (945ms) · `validate:single-source-of-truth` PASS · `validate:no-browser-secrets` PASS · `validate:customs-ssot` PASS · `validate:api-port` PASS.
+
+**OWNER DECISIONS RECORDED THIS PHASE.** EasyPost key: option A (name only in `.env.local`, value in the Vault). Commission: the config file stays the single owner, with an optional environment override the owner reads. Palletline is dormant and **DHL covers the UK-domestic lane on outbound account 238152931**.
+
+**CARRIER BILLING MODEL (owner instruction, 2026-12-10) — THE BRAND NEVER SEES A CARRIER.** The carrier bills Mercenta. Mercenta adds its commission (the single owner) and issues its own bill to the brand, who sees only the Mercenta Freight Rate under Mercenta wording and a Mercenta-generated reference. No carrier name, account number, billing group, carrier invoice or carrier credit term may appear on any brand-facing screen, document, PDF, waybill or API response. `MER-DHL-UK-8841`, `MER-DHL-8841-PL` and the Net-30 text become Mercenta-side internal references in `dhlAccounts.ts` (Super Admin only, labelled "Mercenta internal reference, definition unconfirmed"); the `987654321` fallback becomes a refusal. Implemented in P2.
+
+**SEARCH RESULT (mandated pre-change search, run before changing any of those values).** No definition of `MER-DHL-UK-8841` as a real account exists anywhere, and no document records Net-30 as an agreed term; "freight deduction" has ZERO occurrences. The recorded rule SUPPORTS the model above (`docs/AMAZON_VENDOR_DISCREPANCY_REGISTER_2026-09-20.md:112` — "brands cannot pick a carrier; Mercenta is the account holder"). No contradiction was found, so nothing was halted. The blast radius is larger than first listed: "DHL Credit" also appears in `src/components/auth/Login.tsx:99`, `src/components/bws/views/IntelligenceWorkspaces.tsx` (1083/1084/1612/1694), `OperationsViews.tsx` (249/381/419), `GrowthAnalyticsViews.tsx:184`, `PartnerPortalView.tsx` (69/72/610/1130/1346) and two seeded messages in `server/platformState.ts` (793/804). `src/types.ts:2791` mentions net-30/60/90 of an UNRELATED US trade-finance provider and is NOT part of this work.
+
+**CURRENT VERIFIED STATE:** VERIFIED LOCAL CHECKPOINT (P0 + P1) — NOT COMPLETE. Demo deploy and live click-through are P12.
+
 
 ### §P0 (2026-12-10) — SINGLE SOURCE OF TRUTH + CARRIER POLICY (CURRENT SESSION)
 
