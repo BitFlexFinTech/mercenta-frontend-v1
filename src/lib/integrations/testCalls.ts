@@ -6,7 +6,11 @@
  * key; anything else is reported verbatim as "Needs attention".
  *
  * `fetchImpl` is injectable for tests; production uses the browser fetch.
+ *
+ * §Stage 0.4z (2026-12-10) — THE AI RULE. While AI Mode is Simulation the OpenRouter ping makes NO
+ * outbound request at all (see `pingOpenRouter`), so pressing Test on an AI card cannot send a key.
  */
+import { isAiLive } from '@/lib/ai/featureAi';
 
 export interface PingResult {
   ok: boolean;
@@ -51,6 +55,23 @@ export async function pingOpenRouter(
   key: string,
   fetchImpl: PingFetch = fetch
 ): Promise<PingResult> {
+  /* §Stage 0.4z AI RULE (2026-12-10) — NO OUTBOUND AI REQUEST WHILE AI MODE IS SIMULATION.
+   *
+   * THE OWNER'S RULE (binding): "no AI key tests that make an outbound request". This function used
+   * to contact OpenRouter with the key unconditionally, so pressing Test on the OpenRouter card sent
+   * a real request (and the key) while AI Mode was Simulation. It now returns a TRUTHFUL simulated
+   * result and sends the key NOWHERE; it becomes a real ping only once the owner sets AI Mode to
+   * Live. Defence in depth: this guard is here AND in `pingForService`. */
+  if (!isAiLive()) {
+    return {
+      ok: true,
+      data: {
+        simulated: true,
+        label:
+          'Simulated — AI Mode is Simulation, so no OpenRouter request was made and the key was not sent anywhere.',
+      },
+    };
+  }
   try {
     const res = await fetchWithTimeout(
       fetchImpl,
@@ -208,6 +229,9 @@ export async function pingForService(
   const p = provider.toLowerCase();
   switch (integrationId) {
     case 'openrouter':
+      /* §Stage 0.4z AI RULE (2026-12-10) — NO OUTBOUND AI REQUEST IN SIMULATION. `pingOpenRouter`
+         refuses an outbound call itself while AI Mode is Simulation, so this dispatch is safe either
+         way; the guard lives in the ping so it cannot be bypassed by another caller. */
       return pingOpenRouter(key, fetchImpl);
     case 'hunter':
       return pingHunter(key, fetchImpl);
