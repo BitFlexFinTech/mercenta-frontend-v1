@@ -1156,6 +1156,29 @@ export interface DhlPickupDto {
   status: 'scheduled' | 'collected';
 }
 
+/**
+ * §P2 (2026-12-10) — THE DHL ACCOUNTS CONFIG SEAM (Super Admin only).
+ *
+ * The screen renders from the ONE owner and writes through the SAME server
+ * route that validates the number, so the rule that an import can never use
+ * the outbound account cannot be bypassed by the UI.
+ */
+export interface DhlAccountsConfigDto {
+  accountNumber: string;
+  importAccountNumber: string;
+}
+
+export function fetchDhlAccountsConfig(): Promise<{ ok: boolean } & DhlAccountsConfigDto> {
+  return apiRequest('/api/dhl/config');
+}
+
+export function updateDhlAccountsConfig(
+  payload: Partial<DhlAccountsConfigDto>
+): Promise<{ ok: boolean; config: DhlAccountsConfigDto }> {
+  const body = JSON.stringify(payload);
+  return apiRequest('/api/dhl/config', { method: 'POST', body });
+}
+
 export function fetchDhlCommission(): Promise<{ ok: boolean; commission: DhlCommissionDto }> {
   /* §Stage 0.3i — served by Supabase when configured; the function REQUIRES a Super-Admin session. */
   const functions = supabaseFunctionsBase();

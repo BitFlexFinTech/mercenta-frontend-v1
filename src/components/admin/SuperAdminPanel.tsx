@@ -80,6 +80,8 @@ import { BankFinancingSection } from './BankFinancingSection';
 import { BrandIntelligencePanel } from './BrandIntelligencePanel';
 import { ApplicationsPanel } from './ApplicationsPanel';
 import { AccountingPanel } from './AccountingPanel';
+/** §P2 (2026-12-10) — the DHL accounts panel (Super Admin only; never brand-facing). */
+import { DhlAccountsPanel } from './integrations/DhlAccountsPanel';
 import { RakazoPanel } from './RakazoPanel';
 import { SimulationControl } from './integrations/SimulationControl';
 import { CompliancePanel } from './CompliancePanel';
@@ -720,7 +722,10 @@ export function SuperAdminPanel() {
       )}
 
       {activeTab === 'accounting' && (
-        <AccountingPanel />
+        <>
+          <AccountingPanel />
+          <DhlAccountsPanel />
+        </>
       )}
 
       {activeTab === 'rakazo' && (
