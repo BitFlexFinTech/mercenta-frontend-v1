@@ -14,6 +14,7 @@ import {
   cartonsForUnits,
   DEFAULT_CARTON_DIMENSIONS_CM,
 } from '../src/config/shippingCommercial.ts';
+import { DHL_OUTBOUND_ACCOUNT } from '../src/config/dhlAccounts.ts';
 
 export type DhlServiceCode = 'P' | 'Y' | 'K';
 export type DhlDestinationType = 'amazon_fc' | 'weprep_storage';
@@ -223,11 +224,16 @@ function sanitizeDestinationForFc(amazonFcCode: string): DhlAddressPayload {
 
 class DhlApiProxyService {
   config: DhlAccountConfig = {
-    accountNumber: process.env.DHL_ACCOUNT_NUMBER || '987654321',
+    /* §P2 (2026-12-10) — REPOINTED. This used to fall back to the literal 987654321,
+       which is a DOCUMENTATION EXAMPLE and not an account: the server could
+       therefore report a made-up account number as if it were real. There is now
+       NO invented fallback — the account is read from the ONE owner
+       (src/config/dhlAccounts.ts), and never from a guessed number. */
+    accountNumber: (process.env.DHL_ACCOUNT_NUMBER || DHL_OUTBOUND_ACCOUNT || '').trim(),
     apiKey: process.env.DHL_API_KEY || '',
     apiSecret: process.env.DHL_API_SECRET || '',
     environment: (process.env.DHL_ENV as 'mock' | 'sandbox' | 'production') || 'mock',
-    configured: Boolean(process.env.DHL_API_KEY && process.env.DHL_ACCOUNT_NUMBER),
+    configured: Boolean(process.env.DHL_API_KEY && (process.env.DHL_ACCOUNT_NUMBER || DHL_OUTBOUND_ACCOUNT)),
     lastTestedAt: new Date().toISOString(),
   };
 
