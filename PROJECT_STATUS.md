@@ -121,7 +121,14 @@ store is a DIFFERENT shape from the canonical `PurchaseOrder` (it is a flattened
 read-model) and **must NOT be silently conflated with it** — "one store" for it is a product
 decision, recorded here rather than assumed. The no-data-loss migration belongs in the HOMEPAGE
 repo's `supabase/migrations/` (`purchase_orders`, migration 004, has NO total column ⇒
-`ADD COLUMN IF NOT EXISTS po_value_gbp NUMERIC` is ADDITIVE).
+`ADD COLUMN IF NOT EXISTS po_value NUMERIC` is ADDITIVE).
+**§P11(a) STEP 4 — THE COLUMN NAME IS CORRECTED HERE (2026-12-12).** This line previously read
+`po_value_gbp`, which is the snake_case of `poValueGbp` — a RETIRED alias — so using it would have
+given one quantity two names again, which is the defect step 4 exists to remove. The ONE field name
+is `poValue` (`src/config/purchaseOrderValue.ts → PO_VALUE_FIELD_NAME`), so the column is `po_value`.
+Written in the homepage repo as `supabase/migrations/047_add_purchase_order_value.sql`; the homepage
+gate `scripts/validate-po-value-migration.mjs` reads that owner and FAILS if the column is anything
+else, or if a retired alias is used as a column name.
 
 ### §P11(a) BATCH 2 (2026-12-12) — THE FINANCE/ACCOUNTING READERS USE THE CANONICAL NAME
 
@@ -257,8 +264,12 @@ no-data-loss migration, and the tree never broken between commits.**
 
 **THE NO-DATA-LOSS MIGRATION belongs in the HOMEPAGE repo** (`supabase/migrations/`):
 `purchase_orders` (migration 004) has **NO total column at all**, so the change is ADDITIVE —
-`ADD COLUMN IF NOT EXISTS po_value_gbp NUMERIC` plus a documented backfill source. Nothing is
+`ADD COLUMN IF NOT EXISTS po_value NUMERIC` plus a documented backfill source. Nothing is
 dropped and nothing is overwritten.
+**§P11(a) STEP 4 — CORRECTED (2026-12-12).** The column name here previously read `po_value_gbp`,
+the snake_case of the RETIRED alias `poValueGbp`. It is `po_value` — the snake_case of the ONE field
+name `poValue` — and the migration is now written in the homepage repo as
+`047_add_purchase_order_value.sql`, gated by `scripts/validate-po-value-migration.mjs`.
 
 **EXACT NEXT STARTING POINT:** read `src/types.ts` lines 940–955 and 1430–1445 and 1695–1710 (the
 three declarations), `server/platformState.ts` lines 170–185 and 925–1055 (the unified PO store and
@@ -449,7 +460,10 @@ scope below is MEASURED (counts from `grep` this session), so the next session s
   (`server/shippingRateMap.ts` is the precedent), so merging the two stores means moving the seed into a
   shared, alias-free module. **The no-data-loss migration** the owner asked for belongs in the HOMEPAGE repo
   (`supabase/migrations/`): `purchase_orders` (migration 004) has NO total column at all, so it is ADDITIVE
-  (`ADD COLUMN IF NOT EXISTS po_value_gbp NUMERIC`) plus a documented backfill source — nothing is dropped.
+  (`ADD COLUMN IF NOT EXISTS po_value NUMERIC`) plus a documented backfill source — nothing is dropped.
+  **§P11(a) STEP 4 — CORRECTED (2026-12-12):** this line previously read `po_value_gbp` (the snake_case of the
+  RETIRED alias `poValueGbp`); the column is `po_value`, and the migration is written in the homepage repo as
+  `047_add_purchase_order_value.sql`, gated by `scripts/validate-po-value-migration.mjs`.
 - **(b) Company identity literals — 13 files, and A REAL DEFECT FOUND THIS SESSION in the two footer-badge
   seeds.** Measured literals: `17457777` (company number) in `server/footerBadgesSeed.ts:197,199` and
   `src/lib/api/platformClient.ts:2089,2091`; `GB532445309` (VAT) at `footerBadgesSeed.ts:210` /
