@@ -175,6 +175,14 @@ export interface UnifiedPoItem {
   productTitle: string;
   amazonFcCode: string;
   unitsRequested: number;
+  /**
+   * §P11(a) (2026-12-12, owner decision) — THE PO'S NET VALUE: what the goods are
+   * worth. A DIFFERENT quantity from `partnerPayoutValueGbp` below (what the brand
+   * is PAID = the PO's value LESS deductions such as freight, fees and retention).
+   * Both are kept, named separately, and must never be conflated. BOTH are DEMO
+   * FIXTURES (this is the demo read-model — no live channel data exists).
+   */
+  poValue: number;
   partnerPayoutValueGbp: number;
   internalResaleValueGbp?: number;
   deliveryWindowEnd: string;
@@ -939,6 +947,7 @@ class PlatformStateStore {
       productTitle: 'Astonish Mould & Mildew Blaster (Case of 12)',
       amazonFcCode: 'BHX4 (Coventry UK)',
       unitsRequested: 480,
+      poValue: 11200,
       partnerPayoutValueGbp: 9840,
       internalResaleValueGbp: 12200,
       deliveryWindowEnd: '2026-12-06',
@@ -957,6 +966,7 @@ class PlatformStateStore {
       productTitle: 'The GlenAllachie 12YO Speyside Single Malt (6 × 700ml)',
       amazonFcCode: 'BHX4 (Coventry UK)',
       unitsRequested: 140,
+      poValue: 26250,
       partnerPayoutValueGbp: 23100,
       internalResaleValueGbp: 27150,
       deliveryWindowEnd: '2026-12-06',
@@ -975,6 +985,7 @@ class PlatformStateStore {
       productTitle: 'Chopin Potato Luxury Polish Vodka (6 × 700ml)',
       amazonFcCode: 'LTN4 (Dunstable UK)',
       unitsRequested: 80,
+      poValue: 12400,
       partnerPayoutValueGbp: 10944,
       internalResaleValueGbp: 13850,
       deliveryWindowEnd: '2026-12-08',
@@ -993,6 +1004,7 @@ class PlatformStateStore {
       productTitle: 'Kanonkop Estate Pinotage Stellenbosch 2021 (6 × 750ml)',
       amazonFcCode: 'BRS1 (Bristol UK)',
       unitsRequested: 60,
+      poValue: 10000,
       partnerPayoutValueGbp: 8820,
       internalResaleValueGbp: 10310,
       deliveryWindowEnd: '2026-12-10',
@@ -1011,6 +1023,7 @@ class PlatformStateStore {
       productTitle: 'iShowSpeed Heavyweight UK Matchday Hoodie',
       amazonFcCode: 'LCY2 (Tilbury UK)',
       unitsRequested: 500,
+      poValue: 21000,
       partnerPayoutValueGbp: 18500,
       internalResaleValueGbp: 21500,
       deliveryWindowEnd: '2026-12-09',
@@ -1029,6 +1042,7 @@ class PlatformStateStore {
       productTitle: 'The Outset Gentle Micellar Antioxidant Cleanser (150ml)',
       amazonFcCode: 'MAN1 (Manchester UK)',
       unitsRequested: 320,
+      poValue: 16400,
       partnerPayoutValueGbp: 14400,
       internalResaleValueGbp: 17560,
       deliveryWindowEnd: '2026-12-11',
@@ -1047,6 +1061,7 @@ class PlatformStateStore {
       productTitle: 'Draper James Magnolia Canvas Weekender Tote',
       amazonFcCode: 'EDI4 (Dunfermline UK)',
       unitsRequested: 180,
+      poValue: 13300,
       partnerPayoutValueGbp: 11700,
       internalResaleValueGbp: 13750,
       deliveryWindowEnd: '2026-12-14',
@@ -1561,6 +1576,9 @@ class PlatformStateStore {
       productTitle: po.productTitle,
       amazonFcCode: po.amazonFcCode,
       unitsRequested: po.unitsRequested,
+      /* §P11(a) — BOTH quantities travel: the PO's net value AND the brand's payout.
+         They are different numbers and are named separately. */
+      poValue: po.poValue,
       partnerPayoutValueGbp: po.partnerPayoutValueGbp,
       deliveryWindowEnd: po.deliveryWindowEnd,
       fulfilmentPathway: po.fulfilmentPathway,

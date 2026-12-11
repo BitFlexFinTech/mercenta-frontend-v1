@@ -142,6 +142,8 @@ export interface UnifiedPoDto {
   productTitle: string;
   amazonFcCode: string;
   unitsRequested: number;
+  /** §P11(a) — the PO's net value (what the goods are worth). NOT a payout. */
+  poValue: number;
   partnerPayoutValueGbp: number;
   internalResaleValueGbp?: number;
   deliveryWindowEnd: string;
