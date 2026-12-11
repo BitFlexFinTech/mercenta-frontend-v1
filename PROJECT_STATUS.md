@@ -62,8 +62,57 @@ so the money a user sees is still documented. **NO ENTRY REMAINS UNEXPLAINED.**
 **RUNTIME:** `npm run typecheck` clean · `npm run validate:all` → **40 of 40 gates PASS** (was 39 —
 the new gate is DISCOVERED) · build OK.
 
-**NOT YET DONE IN THIS STEP:** the HOMEPAGE repo carries its own copy of these files and must be
-mirrored (next), and P11 step 4 (PO totals) is not started.
+**NOT YET DONE IN THIS STEP:** the HOMEPAGE repo's copy could not take it — MEASURED: that copy
+does not contain `shippingAccountingBridge.ts`, `carrierPolicy.ts` or `dhlAccounts.ts`, so there is
+no bridge there to post through. Its one real defect (a live retired 7% freight default) WAS fixed
+and its PROJECT_STATUS records the gap. Homepage commit `dc0a7dd`.
+### §P11 STEP 4 — PO TOTALS: MEASURED SCOPE AND THE EXACT RESUME POINT (recorded 2026-12-12)
+
+**NOT STARTED — MEASURED SO THE NEXT SESSION STARTS AT ONCE. Nothing was changed for step 4; the
+tree is clean.** It was not started because it is a ~338-reference change and it must not be
+attempted without room to verify each group fully.
+
+**MEASURED (grep counts from this session, not estimates):**
+
+| What | Count | Where |
+|---|---|---|
+| `demoPurchaseOrders` references | **96** | `src/` + `server/` + `scripts/` |
+| `poValue` references | **190** | `src/next/screens` + `src/components` + the stores |
+| `poValueGbp` references | **28** | the fact shape + its readers |
+| `partnerPayoutValueGbp` references | **24** | `src/lib/api/platformClient.ts`, `server/platformState.ts`, seven screens |
+
+**THE TWO STORES.**
+- `server/platformState.ts → purchaseOrders: UnifiedPoItem[]` — **8** seeded rows (lines 929–1050),
+  each carrying `partnerPayoutValueGbp` (declared on `UnifiedPoItem` at line 178). Line 1564 maps
+  `po.partnerPayoutValueGbp` when a client PO becomes a unified one.
+- `src/data/demoStore.ts → demoPurchaseOrders` (`PurchaseOrder[]`), seeded from
+  `src/data/demoData.ts` (`DEMO_PURCHASE_ORDERS` = the workflow block + the lifecycle block).
+
+**THE THREE FIELD NAMES** (`src/types.ts`): `poValueGbp` (line **948**, inside a `fact`),
+`poValue` (line **1437**, `Commission`) and `poValue` (line **1703**, `PurchaseOrder` — "net GBP").
+
+**WHY IT IS HARD, STATED PLAINLY.** The server is a plain-node Express process that deliberately
+reads modules with **no `@/` alias** (the precedent is `server/shippingRateMap.ts` and
+`src/config/shippingCommercial.ts`). So "one store" means moving the seed into a shared,
+alias-free module that BOTH runtimes read — the same pattern §P11(c) used for the shipping
+arithmetic. A FIELD RENAME IS TYPE-SAFE (`npm run typecheck` flags every stale reference), which is
+what makes the migration verifiable group by group.
+
+**THE OWNER'S ORDER FOR THIS STEP: adapter first, then readers a group at a time, with a
+no-data-loss migration, and the tree never broken between commits.**
+
+**THE NO-DATA-LOSS MIGRATION belongs in the HOMEPAGE repo** (`supabase/migrations/`):
+`purchase_orders` (migration 004) has **NO total column at all**, so the change is ADDITIVE —
+`ADD COLUMN IF NOT EXISTS po_value_gbp NUMERIC` plus a documented backfill source. Nothing is
+dropped and nothing is overwritten.
+
+**EXACT NEXT STARTING POINT:** read `src/types.ts` lines 940–955 and 1430–1445 and 1695–1710 (the
+three declarations), `server/platformState.ts` lines 170–185 and 925–1055 (the unified PO store and
+its 8 seeded rows) and `src/data/demoData.ts` `DEMO_PURCHASE_ORDERS`, then build the **adapter
+first** — ONE alias-free module that owns the PO total and the PO store — and add its gate BEFORE
+migrating any reader. Standard command: `npm run validate:all` (**40 gates**) and `npm run typecheck`.
+
+
 
 
 
@@ -281,7 +330,7 @@ This table is the honest state; the step blocks below it carry the evidence.
 | (b) company identity literals into `company.ts` | 1 | **DONE** — see §P11(b) below |
 | (d) one VAT posture gate in place of three | 2 | **DONE** — see §P11(d) below |
 | (c) money postings into the shipping accounting bridge | 3 | **DONE (2026-12-12)** — see §P11(c) STEP 3 above. Platform only so far; the homepage copy still needs mirroring. |
-| (a) PO totals — one store, one field name, with a no-data-loss migration | 4 | NOT STARTED |
+| (a) PO totals — one store, one field name, with a no-data-loss migration | 4 | **NOT STARTED — MEASURED, see §P11 STEP 4 above** |
 
 **§P11(c) — THE MEASURED SCOPE OF STEP 3 (measured 2026-12-12, so the next session starts at once).**
 The ONE bridge `src/lib/finance/shippingAccountingBridge.ts` (§P8) already produces the three postings
@@ -307,12 +356,11 @@ seed, the cost summary, the investor demo and the server) and it must not be att
 verify it fully. Starting it and stopping mid-way would leave the money figures in an unverified state,
 which the rules forbid. **NOTHING was changed for step 3 — the tree is clean.**
 
-**EXACT NEXT STARTING POINT:** §P11 step 3 — the money postings. Read
-`src/lib/finance/shippingAccountingBridge.ts` (the ONE bridge, §P8, already the owner of the three
-postings) and its FOUR current destinations — `src/lib/finance/accountingSeam.ts`,
-`src/lib/finance/financialReconciliation.ts`, the `demoStore` audit, and
-`server/dhlApiProxy.commissionConfig.totalCommissionRevenueGbp` — then route every one of them through the
-bridge. Standard command: `npm run validate:all` (**38 gates**) and `npm run typecheck`.
+**EXACT NEXT STARTING POINT (UPDATED 2026-12-12 — STEP 3 IS DONE):** §P11 **step 4** — the PO
+totals. See the §P11 STEP 4 block near the top of this file for the measured scope, the two
+stores, the three field names and the exact files to open. The owner's order for it is: **adapter
+first, then readers a group at a time, with a no-data-loss migration, and the tree never broken
+between commits.** Standard command: `npm run validate:all` (**40 gates**) and `npm run typecheck`.
 
 
 
