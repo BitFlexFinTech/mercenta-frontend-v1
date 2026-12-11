@@ -7,6 +7,31 @@
 ## CURRENT RESUME STATE
 CURRENT UNPORTED:         0 client `/api/*` paths (MEASURED by `npm run validate:api-port`). **§Stage 0.4z (2026-12-10) ported ALL SEVENTEEN** onto four server functions: five AI paths → `platform-ai-features`; two discovery paths → the same function; two Printful paths → `platform-catalog-feed` (mock-first); seven Amazon paths → `platform-amazon-provider` (mock-first); and the AI key test → `platform-super-admin-ai-keys?action=test-key` (simulation only, no outbound call). AI STAYS ON SIMULATION and no provider call is reachable. The figure on this line is the LIVE one; the `17 … are UNPORTED` phrases inside the historical records below are kept as history and are NOT the current scope.
 
+### §DHL BOOKING — BLOCKED ON DHL (2026-12-10) — RECORDED, NOT OPEN
+
+**THE BLOCKER.** `POST https://express.api.dhl.com/mydhlapi/test/shipments` on account **238152931** returns **HTTP 400 / error 8008**: *"Source of the request is not authorized to request Shipper Account of type C (Cash) or Q (Free of Charge)."* Quotes (`GET /rates`) and pickups (`POST /pickups`, **HTTP 201**, dispatch confirmation `PRG261214000180`) BOTH WORK on the same account — so the account is valid and usable, and the refusal is specific to shipment creation.
+
+**THE PAYMENT TYPES TRIED (measured, not assumed).**
+
+| `accounts[].typeCode` | Result |
+|---|---|
+| `shipper` | 400 / **8008** (Cash or Free of Charge) |
+| `duties-taxes` | 400 / **8006** (missing `PayNtwAccNo, ShprNtwAccNo`) |
+| `cash` | **422** — not a valid enum value |
+| `billing` | **422** — not a valid enum value |
+
+**ALSO RULED OUT.** DHL's OWN sample payload from Kieran's Postman collection, with only the account and the date changed (their sample is dated 2021 and is rejected as being in the past), still returns 8008 — so the payload shape is not the cause. Products `P`, `C`, `N`, `1` and `localProductCode C` all return 8008. A deliberately invalid account number returns **801 not found**, so ours is recognised.
+
+**EVIDENCE THAT THE ACCOUNT IS A BILLING ACCOUNT.** DHL MyBill's own message, verbatim (held in `src/config/dhlAccounts.ts`): *"You have been granted Accounts Receivable Manager permissions for Accounts Receivable Group: 1005267648 … The billing accounts in this Accounts Receivable Group are: 238152931, 1005267648."*
+
+**QUESTIONS SENT TO KIERAN (Customer Facing IT, DHL International UK), 2026-12-10.** (1) Is 238152931 correct for booking, and how is it classified for `POST /shipments` — Cash, Free of Charge, invoiced or card? (2) Is there a payment method we have not tried, and how is card expressed in the request? (3) What are `PayNtwAccNo` and `ShprNtwAccNo` in error 8006? (4) Which product codes are we permitted to book on? (5) The import account number when issued.
+
+**TREATED AS A SWITCH, NOT A DEPENDENCY (owner instruction, 2026-12-10).** The whole booking path is built to work in demo mode and against the EasyPost test environment. The DHL real-booking call stays DISABLED behind the adapter and is labelled **"awaiting DHL booking enablement"**. Turning it on must need NO code change beyond entering or confirming the account setting. Quotes keep working on the DHL sandbox.
+
+**HELD BLOCKED ON DHL — and nothing else is blocked:** real DHL booking · extra product codes · the import account · DHL production mode.
+
+**NORTHERN IRELAND RULE — MEASURED FROM DHL'S OWN COLLECTION, NOW IN THE ADAPTER'S RULES.** `src/lib/shipping/dhlLaneRules.ts`: productCode **3**, `valueAddedServices` serviceCode **WY**, receiver registration typeCode **IMS**, receiver typeCode **direct_consumer**, detected by a GB **BT** postcode. The receiver's IMS number is supplied by the caller and is NEVER invented. Gated by `scripts/validate-dhl-lane-rules.mjs` (12 assertions, proved able to fail).
+
 ### §P4 DEPLOY (2026-12-10) — THE FIVE SUPABASE TWINS ARE LIVE AND WIRE-VERIFIED
 
 **DEPLOYED to project `jcjevaepsweoeiawfurr` (Mercenta Partners), each with `--no-verify-jwt`:** `platform-shipping-ledger` · `platform-shipping-quote` · `platform-shipping-book` · `platform-shipping-waybill` · `platform-dhl-config`.
@@ -466,7 +491,7 @@ refresh the review zip, and record the next starting point.
 | Xero | **PRESENT** | `mercenta-frontend-v1/.env.local` (`XERO_CLIENT_ID`, `XERO_CLIENT_SECRET` + redirect URLs); tenant/token also in the homepage store |
 | Amazon SP-API | **PRESENT** | `~/.config/mercenta/amazon-sp-api.env` (`AMAZON_SP_API_CLIENT_ID`, `AMAZON_SP_API_CLIENT_SECRET`, `AMAZON_SP_API_REFRESH_TOKEN`) |
 | Company identity | PRESENT | `mercenta-frontend-v1/.env.local` (company name/number, EORI, VAT number) |
-| **DHL** | **MISSING** | nothing anywhere on this machine — the owner will supply it |
+| **DHL** (MyDHL API, **TEST** environment) | **PRESENT** | `mercenta-frontend-v1/.env.local` (`DHL_API_KEY`, `DHL_API_SECRET`, `DHL_ACCOUNT_NUMBER`, `DHL_ENV`) — the sandbox credentials DHL issued on 2026-12-09. Quotes and pickups verified live; **booking is blocked on DHL (error 8008)** — see §DHL BOOKING above. Production mode is NOT enabled. |
 | Palletline | not used yet / account may be set up this week | stays as-is in the code and the rules |
 | Supabase | PRESENT | URL + keys already configured |
 

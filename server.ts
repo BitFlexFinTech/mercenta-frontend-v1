@@ -755,11 +755,23 @@ async function startServer() {
 
   /* ── DHL EXPRESS MyDHL+ REST API (v3.4.1) & COMMISSION ENDPOINTS ──────── */
 
-  app.get('/api/dhl/config', requireAuth, requireAdmin, (_req: AuthedRequest, res: Response) => {
+  app.get('/api/dhl/config', requireAuth, requireAdmin, (req: AuthedRequest, res: Response) => {
+    /* §P2 STEP 2g — SUPER ADMIN ONLY, ENFORCED SERVER-SIDE.
+     * The panel renders carrier ACCOUNT NUMBERS. requireAdmin alone would let a
+     * plain admin read and rewrite them, so the tier is checked here as well as in
+     * the UI — the UI label "Super Admin only" must be true of the server too. */
+    if (req.mercentaSession!.tier !== 'super_admin') {
+      res.status(403).json({ error: 'SUPER_ADMIN_REQUIRED — DHL account configuration is restricted to Super Admin.' });
+      return;
+    }
     res.json(dhlProxy.config);
   });
 
   app.post('/api/dhl/config', requireAuth, requireAdmin, (req: AuthedRequest, res: Response) => {
+    if (req.mercentaSession!.tier !== 'super_admin') {
+      res.status(403).json({ error: 'SUPER_ADMIN_REQUIRED — DHL account configuration is restricted to Super Admin.' });
+      return;
+    }
     let updated = dhlProxy.config;
     try {
       updated = dhlProxy.updateConfig(req.body ?? {});

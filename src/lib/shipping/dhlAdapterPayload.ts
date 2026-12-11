@@ -18,6 +18,7 @@ import { DHL_ACCOUNTS, DHL_OUTBOUND_ACCOUNT } from "../../config/dhlAccounts";
 import { cartonsForUnits, DEFAULT_CARTON_DIMENSIONS_CM } from "../../config/shippingCommercial";
 import { COMPANY_TAX_REGISTRATION } from "../../config/company";
 import { isDhlProductAllowed, dhlProductsForDirection } from "./dhlProducts";
+import { northernIrelandOverrides } from "./dhlLaneRules";
 
 /**
  * §REGISTRATION NUMBERS — THE SINGLE COMPANY OWNER, NEVER A PLACEHOLDER (2026-12-10).
@@ -73,6 +74,9 @@ export interface DhlShipmentInput {
   declaredValue?: number;
   declaredValueCurrency?: string;
   description?: string;
+  /** The RECEIVER's own IMS registration number, required on a Northern Ireland lane.
+   *  Supplied by the caller; never invented here. */
+  receiverImsNumber?: string;
 }
 
 export interface DhlShipmentPayloadResult {
@@ -98,13 +102,19 @@ export function buildDhlShipmentPayload(input: DhlShipmentInput): DhlShipmentPay
         "awaiting DHL import account — import quoting and booking are disabled, and the outbound account must never be used for an import.",
     };
   }
-  if (!isDhlProductAllowed(input.direction, input.productCode)) {
+  /* §NI LANE (measured from DHL's own NI collection). A GB -> BT consignment is NOT
+   * plain domestic: it needs product 3, service WY, a receiver IMS registration and
+   * receiver typeCode direct_consumer. The override is applied here, so the plain
+   * domestic product check does not reject the NI code. */
+  const ni = northernIrelandOverrides(input.receiver.address);
+  const productCode = ni ? ni.productCode : input.productCode;
+  if (!ni && !isDhlProductAllowed(input.direction, productCode)) {
     return {
       ok: false,
       error:
         "PRODUCT_CODE_NOT_OFFERED_ON_THIS_LANE — DHL offers " +
         dhlProductsForDirection(input.direction).join("/") +
-        " on a " + input.direction + " lane; refusing productCode " + input.productCode + ".",
+        " on a " + input.direction + " lane; refusing productCode " + productCode + ".",
     };
   }
   const plannedMs = Date.parse(input.plannedShippingDateAndTime);
@@ -138,8 +148,9 @@ export function buildDhlShipmentPayload(input: DhlShipmentInput): DhlShipmentPay
   const payload = {
     plannedShippingDateAndTime: input.plannedShippingDateAndTime,
     pickup: { isRequested: false },
-    productCode: input.productCode,
+    productCode,
     accounts: [{ typeCode: "shipper", number: account }],
+    ...(ni ? { valueAddedServices: ni.valueAddedServices } : {}),
     customerDetails: {
       shipperDetails: Object.assign(
         {
@@ -148,10 +159,27 @@ export function buildDhlShipmentPayload(input: DhlShipmentInput): DhlShipmentPay
         },
         shipperRegs.length ? { registrationNumbers: shipperRegs } : {}
       ),
-      receiverDetails: {
-        postalAddress: { ...input.receiver.address },
-        contactInformation: { ...input.receiver.contact },
-      },
+      receiverDetails: Object.assign(
+        {
+          postalAddress: { ...input.receiver.address },
+          contactInformation: { ...input.receiver.contact },
+        },
+        ni ? { typeCode: ni.receiverTypeCode } : {},
+        /* The IMS number belongs to the RECEIVER and is never invented: it is sent
+         * only when the caller supplies it. An NI booking without it is incomplete,
+         * which is the honest state — not a fabricated registration. */
+        ni && input.receiverImsNumber
+          ? {
+              registrationNumbers: [
+                {
+                  number: input.receiverImsNumber,
+                  issuerCountryCode: input.receiver.address.countryCode,
+                  typeCode: ni.receiverRegistrationTypeCode,
+                },
+              ],
+            }
+          : {}
+      ),
     },
     content: Object.assign(
       {
