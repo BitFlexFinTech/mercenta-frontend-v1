@@ -7,16 +7,17 @@
 ## CURRENT RESUME STATE
 CURRENT UNPORTED:         0 client `/api/*` paths (MEASURED by `npm run validate:api-port`). **§Stage 0.4z (2026-12-10) ported ALL SEVENTEEN** onto four server functions: five AI paths → `platform-ai-features`; two discovery paths → the same function; two Printful paths → `platform-catalog-feed` (mock-first); seven Amazon paths → `platform-amazon-provider` (mock-first); and the AI key test → `platform-super-admin-ai-keys?action=test-key` (simulation only, no outbound call). AI STAYS ON SIMULATION and no provider call is reachable. The figure on this line is the LIVE one; the `17 … are UNPORTED` phrases inside the historical records below are kept as history and are NOT the current scope.
 
-### LAST COMPLETED TASK — §CORRECTION (2026-12-12), steps 1–5
-**A BRAND NOW SEES THE CARRIER; IT NEVER SEES THE BACK END.** The owner corrected the
-concealment rule and all five steps are done: the brand-exposure gate rewritten to ban only the
-back end (2 severities, self-testing, proved to fail on a real surface), the over-correction
-reverted on the surfaces (carrier + service on every rate, carrier filter re-allowed for brands,
-portal names the carrier, "Shipping Portal" kept as the multi-carrier title), migrations 045 and
-046 written + APPLIED to the demo database + read back, the footer badges unified under one owner
-with one date stamp, and this file updated. Commits: platform `c871ec1` → `b3560b7` → `2390506`
-and this one; homepage `57ef3f9` and `7b935db`. **See the §CORRECTION block below the §P0 record —
-read it before touching any carrier surface.**
+### LAST COMPLETED TASK — §P11 steps 1 and 2 of 4 (2026-12-12), in BOTH repos
+**TWO DUPLICATE FACTS NOW HAVE ONE AUTHOR EACH.** Step 1 (§P11(b)): every company-identity
+literal (company number, VAT, EORI, registered office, upper-case lockup, legal name, public
+telephone and public emails) now DERIVES from `src/config/company.ts` / `brand.ts` /
+`positioning.ts`, the eleven-file duplicate allowlist is EMPTY, and two new pinned facts close
+the mixed-case-name and contact-detail classes the gate could not see. Step 2 (§P11(d)): the VAT
+posture has ONE owner, `src/config/vat.ts` — it had FOUR authors and they had already drifted
+(`'standard'` versus `'standard_20'`), and the accounting rule was FAIL-OPEN. Both steps were
+also applied to the HOMEPAGE repo, which carries its own copy of the app. Commits: platform
+`7030b5e` and `17554cc`; homepage `bfe2240`. **Steps 3 (money postings) and 4 (PO totals) are
+NOT started — see the §P11 PROGRESS block for the MEASURED scope of step 3.**
 
 **CURRENT VERIFIED STATE:** VERIFIED LOCAL/COMMITTED CHECKPOINT — **NOT COMPLETE**. The demo
 deploy and the deployed click-through have NOT been done; that is P12.
@@ -90,8 +91,32 @@ This table is the honest state; the step blocks below it carry the evidence.
 |---|---|---|
 | (b) company identity literals into `company.ts` | 1 | **DONE** — see §P11(b) below |
 | (d) one VAT posture gate in place of three | 2 | **DONE** — see §P11(d) below |
-| (c) money postings into the shipping accounting bridge | 3 | NOT STARTED |
+| (c) money postings into the shipping accounting bridge | 3 | **NOT STARTED — MEASURED, see below** |
 | (a) PO totals — one store, one field name, with a no-data-loss migration | 4 | NOT STARTED |
+
+**§P11(c) — THE MEASURED SCOPE OF STEP 3 (measured 2026-12-12, so the next session starts at once).**
+The ONE bridge `src/lib/finance/shippingAccountingBridge.ts` (§P8) already produces the three postings
+(carrier payable / brand receivable / Mercenta revenue) and is wired into `server.ts` (the DHL shipping
+ledger route, `server.ts:1126`) and the Supabase twin. The money postings that do NOT go through it are
+the work:
+- `src/data/demoStore.ts` — `demoShippingMargins` + `recordShippingMargin()` **plus a SEED LOOP that
+  computes its own margin arithmetic** (`s.value * 0.055` carrier cost, `s.value * 0.07` brand billed —
+  two hardcoded placeholder rates). The shipping arithmetic's ONE owner is
+  `src/lib/shipping/shippingCalculator.ts → computeShippingCommercials` / `buildShippingMargin`, so this
+  seed loop is a second author for a money figure.
+- `src/lib/costs/costSummary.ts:96` — computes the shipping margin again as
+  `brandBilledPrice - carrierCostPrice`.
+- `src/lib/simulation/investorDemo.ts:1353` — `recordShippingMargin(calc.buildShippingMargin(...))`: the
+  one place that DOES use the owner, but it writes to the demoStore ledger rather than through the bridge.
+- `server/dhlApiProxy.ts:311` — `commissionConfig.totalCommissionRevenueGbp: 412.8`, a hardcoded revenue
+  figure with no owner at all.
+- `src/lib/finance/accountingSeam.ts` — carries `vatTreatment: VatTreatment` but currently has **NO**
+  shipping reference at all (measured), so "route the postings through the bridge" means giving the seam
+  the bridge's three postings rather than a fourth figure.
+**WHY IT WAS NOT STARTED:** it is the widest of the four steps (a money-figure change across the demo
+seed, the cost summary, the investor demo and the server) and it must not be attempted without room to
+verify it fully. Starting it and stopping mid-way would leave the money figures in an unverified state,
+which the rules forbid. **NOTHING was changed for step 3 — the tree is clean.**
 
 **EXACT NEXT STARTING POINT:** §P11 step 3 — the money postings. Read
 `src/lib/finance/shippingAccountingBridge.ts` (the ONE bridge, §P8, already the owner of the three
@@ -157,6 +182,40 @@ naming what changed, so it is a record, not a live claim.
 **RESULT.** **VERIFIED LOCAL/COMMITTED CHECKPOINT — NOT COMPLETE** (P12 owns the demo deploy and the click-through).
 
 **NEXT.** §P11 step 3 — the money postings, into the shipping accounting bridge.
+
+### §P11 — THE HOMEPAGE REPO CARRIES ITS OWN COPY OF THE APP (found 2026-12-12)
+
+**MEASURED, NOT ASSUMED.** `/Users/tadii/Desktop/1. Mercenta` is not only the public site: it holds its own
+**472-file `src/` tree** which is a copy of this app (its `src/config/vat.ts` was byte-comparable to this
+repo's before this session, and its `src/lib/finance/`, `src/components/admin/` and `src/config/` trees are all
+present). Its `App.tsx` lazily loads only `HomeShell`, so the marketing site's entry graph is the public site —
+but the whole tree is TYPE-CHECKED (four `tsc` projects) and validated (229 validators).
+
+**CONSEQUENCE, AND WHAT WAS DONE.** Every fact fixed in this repo had a SECOND copy there, with its own
+validators asserting it. So BOTH halves of §P11 steps 1–2 were applied there too, in homepage commit `bfe2240`:
+`src/config/vat.ts` (the ONE VAT-posture owner), `src/config/commercial.ts`, `src/types.ts`,
+`src/lib/finance/financialReconciliation.ts`, the new `scripts/validate-vat-posture-ssot.mjs` (auto-run by
+`scripts/validate-all.sh`, which discovers its validators), `scripts/validate-commercial-models.mjs` (repointed
+to the owner, 36/36 PASS), the RULE FILE `.clinerules/mercenta-business-model.md` (rule 13) and six describers
+(`GO_LIVE.md`, `PRODUCTION_READINESS.md`, `docs/MERCENTA_BUSINESS_MODEL.md` ×2, the feature matrix, both Amazon
+registers). Homepage `npm run typecheck` clean (4 projects); the new gate PASSES and was proved able to fail
+twice, both files restored byte-identical.
+
+**HOMEPAGE VALIDATOR CORPUS AFTER THE CHANGE:** `225 PASS / 4 FAIL (of 229)` — `validate-data-preservation`,
+`validate-e5-admin-surfaces`, `validate-e6-brand-surfaces`, `validate-rate-limiting`. **All four are the
+PRE-EXISTING failures the owner has already scheduled for P12** (the stale data-preservation baseline; the E5/E6
+migration count; the two functions without a rate-limit bucket), so this step did not break a passing gate. The
+data-preservation gate diffs protected paths against a FIXED baseline COMMIT and its own header says the baseline
+moves only when a workstream that legitimately changes protected paths is closed and REVIEWED — never to make the
+gate pass. Step 2 legitimately changed three of the 22 paths it now lists (`src/config/vat.ts`,
+`src/lib/commercial/economics.ts`, `src/lib/finance/financialReconciliation.ts`); the other 19 are from earlier
+workstreams. **Moving that baseline is P12's item and requires reviewing all 22 paths — it was NOT moved here, and
+the gate was NOT weakened.**
+
+**OPEN FINDING FOR THE OWNER (recorded, not fixed — it is a product decision):** the homepage repo holds a
+duplicate copy of the app, so every change to shared app code must be made twice and the two copies can drift.
+Whether that copy should be reduced to the public-site modules it actually uses, or kept whole, is the owner's
+call. It is recorded here so it cannot be discovered twice.
 
 ### §P11(b) (2026-12-12) — THE COMPANY'S OWN IDENTITY HAS ONE AUTHOR (STEP 1 OF 4)
 

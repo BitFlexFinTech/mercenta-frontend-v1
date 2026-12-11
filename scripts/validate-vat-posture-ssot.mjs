@@ -130,8 +130,9 @@ console.log('');
 /* ---------- B. THE VOCABULARY, THE FLAG AND THE RATE ARE DECLARED ONCE ---------- */
 console.log('B. ONE DECLARATION (discovered across the whole tree, comments stripped)');
 const files = [...walk(join(ROOT, 'src')), ...walk(join(ROOT, 'server'))];
-if (files.length < 500) {
-  fail('only ' + files.length + ' source files were discovered — a check that finds (almost) nothing is a FAILURE, not a pass');
+if (files.length < 200 || !files.includes('src/config/vat.ts')) {
+  fail('only ' + files.length + ' source files were discovered (the VAT owner among them: ' +
+    files.includes('src/config/vat.ts') + ') — a check that finds (almost) nothing is a FAILURE, not a pass');
 }
 const sources = new Map(files.map((f) => [f, stripComments(read(f))]));
 
