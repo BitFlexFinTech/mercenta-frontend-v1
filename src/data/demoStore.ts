@@ -2594,7 +2594,7 @@ function buildSeededReconciliation(
     reconciledAt: commission.createdAt,
     reconciledBy:'seeded-demo-remittance',
     fact: {
-      poValueGbp: commission.poValue,
+      poValue: commission.poValue,
       commissionRatePct: commission.commissionRate,
       commissionAmountGbp: commission.commissionAmount,
       deductionsAppliedGbp: 0,

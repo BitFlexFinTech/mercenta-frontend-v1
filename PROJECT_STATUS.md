@@ -5,10 +5,10 @@
 > Read: this block → "THE PLAN" → the starting point it names. Do not ask the owner to re-explain.
 
 ## CURRENT RESUME STATE
-**CURRENT TASK — §P11 step 4, BATCH 2 (2026-12-12):** the PO-total **ADAPTER is built** (batch 1 —
-see the §P11(a) BATCH 1 block below); the **readers are NOT yet migrated** and the **server store is
-untouched**. Next: migrate the readers onto the ONE owner a group at a time. Standard command:
-`npm run validate:all` (**41 gates**) + `npm run typecheck`.
+**CURRENT TASK — §P11 step 4, BATCH 3 (2026-12-12):** batches 1–2 are DONE (the adapter, and the
+finance/accounting readers renamed to the canonical `poValue`). Next: migrate the **SCREEN
+view-models** that carry their own `poValueGbp` display field. The **server store is untouched** (a
+product decision). Standard command: `npm run validate:all` (**41 gates**) + `npm run typecheck`.
 CURRENT UNPORTED:         0 client `/api/*` paths (MEASURED by `npm run validate:api-port`). **§Stage 0.4z (2026-12-10) ported ALL SEVENTEEN** onto four server functions: five AI paths → `platform-ai-features`; two discovery paths → the same function; two Printful paths → `platform-catalog-feed` (mock-first); seven Amazon paths → `platform-amazon-provider` (mock-first); and the AI key test → `platform-super-admin-ai-keys?action=test-key` (simulation only, no outbound call). AI STAYS ON SIMULATION and no provider call is reachable. The figure on this line is the LIVE one; the `17 … are UNPORTED` phrases inside the historical records below are kept as history and are NOT the current scope.
 ### §P11(c) STEP 3 — THE SHIPPING MONEY HAS ONE AUTHOR AND ONE BRIDGE (2026-12-12)
 
@@ -121,6 +121,47 @@ read-model) and **must NOT be silently conflated with it** — "one store" for i
 decision, recorded here rather than assumed. The no-data-loss migration belongs in the HOMEPAGE
 repo's `supabase/migrations/` (`purchase_orders`, migration 004, has NO total column ⇒
 `ADD COLUMN IF NOT EXISTS po_value_gbp NUMERIC` is ADDITIVE).
+
+### §P11(a) BATCH 2 (2026-12-12) — THE FINANCE/ACCOUNTING READERS USE THE CANONICAL NAME
+
+**WHAT THIS BATCH IS.** The owner ordered "readers a group at a time". This is the FIRST reader
+group: the four files that DECLARED or READ the second name for the PO's value (`poValueGbp`) at
+type level. The screen view-models are a LATER group; the server store is untouched.
+
+**BUILT — the alias `poValueGbp` is REPLACED by the canonical `poValue`:**
+
+| File | Was | Now |
+|---|---|---|
+| `src/types.ts` | `PaymentReconciliation.fact.poValueGbp` | `fact.poValue` — the name `PurchaseOrder` and `Commission` already use |
+| `src/lib/finance/accountingSeam.ts` | `AccountingPostingInput.poValueGbp` + `grossValue: input.poValueGbp` | `poValue` + `grossValue: input.poValue` |
+| `src/lib/finance/financialReconciliation.ts` | two `poValueGbp:` writers (the accounting posting and the reconciliation fact) | two `poValue:` writers |
+| `src/data/demoStore.ts` | the seeded reconciliation's `poValueGbp: commission.poValue` | `poValue: commission.poValue` |
+
+The old contract is recorded inline as a `§P11(a) — REPOINTED` note at each declaration, and the ONE
+owner (`src/config/purchaseOrderValue.ts`) is now the ONLY place the retired name appears.
+
+**THE GATE GAINED SECTION C — an ABSENCE GUARD for the group** (`scripts/validate-po-total-ssot.mjs`):
+the retired alias is GONE from each of the four files, AND two POSITIVE assertions prove the
+reconciler WRITES the canonical name and the accounting seam POSTS it — so a silent no-op rename
+cannot pass. **PROVED ABLE TO FAIL:** the alias was planted back into
+`financialReconciliation.ts` → **FAIL (2)** (both the absence guard and the positive assertion);
+restored **byte-identical** (sha256
+`7b44067b641613bb1144e8823019a32108566f8fba91e837518c1ab7eeb049f6` before and after) → PASS.
+
+**A PROCESS NOTE (caught by running the checks).** A first `npm run typecheck` reported a
+`poValueGbp` error at `financialReconciliation.ts:262` — because the mutation command and the
+typecheck ran CONCURRENTLY, so typecheck read the MUTATED file. Re-run SEQUENTIALLY on the restored
+file: **clean, exit 0**. Recorded because a concurrently-read error is exactly the kind of false
+finding this project must never act on.
+
+**RUNTIME:** `npm run typecheck` clean · `npm run validate:all` → **41 of 41 gates PASS** · build OK.
+
+**WHAT REMAINS THIS STEP:** the SCREEN view-models that carry their own `poValueGbp` display field
+(`BwsPortfolioOpsView`, `BwsPortfolioOpsScreen`, `TalentWorkspaceView`, `TalentWorkspaceScreen`,
+`TalentApprovalsView`, `TalentApprovalsScreen` — each already computed FROM `po.poValue`), and the
+SECOND STORE (`server/platformState.ts → purchaseOrders: UnifiedPoItem[]`, 7 rows), whose field is
+`partnerPayoutValueGbp` — a DIFFERENT quantity ("partner payout value" ≠ the PO's net value), so it
+remains a product decision, NOT a rename.
 
 ### §P11 STEP 4 — PO TOTALS: MEASURED SCOPE AND THE EXACT RESUME POINT (recorded 2026-12-12)
 
@@ -395,7 +436,7 @@ This table is the honest state; the step blocks below it carry the evidence.
 | (b) company identity literals into `company.ts` | 1 | **DONE** — see §P11(b) below |
 | (d) one VAT posture gate in place of three | 2 | **DONE** — see §P11(d) below |
 | (c) money postings into the shipping accounting bridge | 3 | **DONE (2026-12-12)** — see §P11(c) STEP 3 above. Platform only so far; the homepage copy still needs mirroring. |
-| (a) PO totals — one store, one field name, with a no-data-loss migration | 4 | **IN PROGRESS (2026-12-12)** — **batch 1 (the adapter) DONE**: the ONE owner `src/config/purchaseOrderValue.ts` + the seed repointed + the mutation-proved gate `validate-po-total-ssot`. Readers and the second store NOT yet migrated — see the §P11(a) BATCH 1 block |
+| (a) PO totals — one store, one field name, with a no-data-loss migration | 4 | **IN PROGRESS (2026-12-12)** — **batch 1 (adapter) DONE** (the ONE owner + seed + gate) · **batch 2 DONE** (the finance/accounting readers renamed to `poValue`; gate section C is an absence guard). REMAINING: the SCREEN view-models and the SECOND STORE (a product decision) — see the §P11(a) BATCH 1 and BATCH 2 blocks |
 
 **§P11(c) — THE MEASURED SCOPE OF STEP 3 (measured 2026-12-12, so the next session starts at once).**
 The ONE bridge `src/lib/finance/shippingAccountingBridge.ts` (§P8) already produces the three postings
@@ -421,12 +462,12 @@ seed, the cost summary, the investor demo and the server) and it must not be att
 verify it fully. Starting it and stopping mid-way would leave the money figures in an unverified state,
 which the rules forbid. **NOTHING was changed for step 3 — the tree is clean.**
 
-**EXACT NEXT STARTING POINT (UPDATED 2026-12-12 — STEP 4 BATCH 1 IS DONE):** §P11 **step 4, BATCH
-2** — migrate the READERS onto the ONE owner, a group at a time. Start from the §P11(a) BATCH 1
-block near the top of this file, then list the readers of the retired aliases with
-`grep -rn 'partnerPayoutValueGbp\|poValueGbp' src server`. The owner's order is unchanged: **adapter
-first (DONE), then readers a group at a time, with a no-data-loss migration, and the tree never
-broken between commits.** Standard command: `npm run validate:all` (**41 gates**) and `npm run typecheck`.
+**EXACT NEXT STARTING POINT (UPDATED 2026-12-12 — STEP 4 BATCH 2 IS DONE):** §P11 **step 4, BATCH
+3** — migrate the SCREEN view-models onto the canonical name, a group at a time. Start from the
+§P11(a) BATCH 2 block near the top of this file, then list the remaining readers with
+`grep -rn 'poValueGbp' src/next`. The owner's order is unchanged: **adapter first (DONE), then
+readers a group at a time, with a no-data-loss migration, and the tree never broken between
+commits.** Standard command: `npm run validate:all` (**41 gates**) and `npm run typecheck`.
 
 
 

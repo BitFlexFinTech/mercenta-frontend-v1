@@ -33,7 +33,13 @@ export interface AccountingPostingInput {
   paymentId: string;
   currency:'GBP';
   amountGbp: number;
-  poValueGbp: number;
+  /**
+   * §P11(a) (2026-12-12) — the PO's value, under its CANONICAL name (`poValue`,
+   * the name `PurchaseOrder` and `Commission` already use). REPOINTED: this was
+   * `poValueGbp` — the second name for the same money. Owner:
+   * `src/config/purchaseOrderValue.ts`.
+   */
+  poValue: number;
   commissionAmountGbp: number;
   deductionsAppliedGbp: number;
   netToBrandGbp: number;
@@ -106,7 +112,7 @@ export class XeroAccountingClient implements AccountingClient {
       lines: [
         {
           poNumber: input.purchaseOrderNumber,
-          grossValue: input.poValueGbp,
+          grossValue: input.poValue,
           commission: input.commissionAmountGbp,
           deductions: input.deductionsAppliedGbp
             ? [{ type:'applied_deductions', amountGbp: input.deductionsAppliedGbp }]

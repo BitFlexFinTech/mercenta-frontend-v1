@@ -945,7 +945,16 @@ export interface PaymentReconciliation {
    * from a UI display value.
    */
   fact: {
-    poValueGbp: number;
+    /**
+     * §P11(a) (2026-12-12) — REPOINTED to the CANONICAL name.
+     *
+     * REPOINTED (the old contract, recorded): this field was named `poValueGbp` —
+     * a SECOND name for the PO's value, which `PurchaseOrder` and `Commission`
+     * already call `poValue`. One money figure had three names; it now has one. The
+     * ONE owner of the name and the derivation is `src/config/purchaseOrderValue.ts`
+     * (`PO_VALUE_FIELD_NAME`).
+     */
+    poValue: number;
     commissionRatePct: number;
     commissionAmountGbp: number;
     /** Deductions borne by the brand (accepted/resolved). */

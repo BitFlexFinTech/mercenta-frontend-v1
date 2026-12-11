@@ -147,6 +147,36 @@ const pairs = [
 for (const [what, okv] of pairs) { if (okv) pass(what); else fail(what); }
 if (inlineHits.length) console.log('      still inline in: ' + inlineHits.join(', '));
 
+/* ---------- C. THE FINANCE/ACCOUNTING GROUP USES THE CANONICAL NAME ---------- */
+console.log('C. THE FINANCE/ACCOUNTING GROUP READS THE CANONICAL FIELD NAME');
+/* This is a NAMED group (not a tree-wide scan) because later batches migrate the
+   remaining readers — the screen view-models — one group at a time. Every file that
+   DECLARED or READ the alias `poValueGbp` for the PO's value must now use the
+   canonical `poValue`; the ONE owner is the only place the retired name may appear. */
+const FINANCE_GROUP = [
+  'src/types.ts',
+  'src/lib/finance/accountingSeam.ts',
+  'src/lib/finance/financialReconciliation.ts',
+  'src/data/demoStore.ts',
+];
+const groupPairs = [];
+for (const f of FINANCE_GROUP) {
+  const s = sources.get(f);
+  if (s === undefined) { fail(f + ': could not be read — a check that finds nothing is a FAILURE'); continue; }
+  groupPairs.push(['the retired alias `poValueGbp` is gone from ' + f, !/poValueGbp/.test(s)]);
+}
+/* POSITIVE, so the rename cannot be a silent no-op: the reconcilers now WRITE the
+   canonical name, and the accounting seam READS it. */
+groupPairs.push([
+  'the reconciler writes the canonical `poValue`',
+  /poValue: po\?\.poValue \?\? payment\.amountGbp/.test(sources.get('src/lib/finance/financialReconciliation.ts') ?? ''),
+]);
+groupPairs.push([
+  'the accounting seam posts the canonical `poValue`',
+  /grossValue: input\.poValue\b/.test(sources.get('src/lib/finance/accountingSeam.ts') ?? ''),
+]);
+for (const [what, okv] of groupPairs) { if (okv) pass(what); else fail(what); }
+
 console.log('');
 console.log('PO_TOTAL_SSOT: ' + (failures === 0 ? 'PASS' : 'FAIL (' + failures + ')'));
 if (failures > 0) process.exit(1);

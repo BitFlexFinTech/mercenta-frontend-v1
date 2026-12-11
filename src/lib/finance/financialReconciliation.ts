@@ -259,7 +259,7 @@ export async function reconcilePayment(
     paymentId: payment.id,
     currency:'GBP',
     amountGbp: payment.amountGbp,
-    poValueGbp: po?.poValue ?? payment.amountGbp,
+    poValue: po?.poValue ?? payment.amountGbp,
     commissionAmountGbp: po?.commissionAmount ?? 0,
     deductionsAppliedGbp: appliedGbp,
     netToBrandGbp: netToBrand,
@@ -285,7 +285,7 @@ export async function reconcilePayment(
     reconciledBy: actor.staffId,
     ...(exceptionReason ? { exceptionReason } : {}),
     fact: {
-      poValueGbp: po?.poValue ?? 0,
+      poValue: po?.poValue ?? 0,
       commissionRatePct: ratePct,
       commissionAmountGbp: po?.commissionAmount ?? 0,
       deductionsAppliedGbp: appliedGbp,
