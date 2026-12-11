@@ -43,6 +43,8 @@ import {
 /** §P7 (2026-12-11) — the ONE owner of the duty + landed cost (looked up, never invented). */
 import { computeLandedCost } from '@/lib/shipping/landedCost';
 import { UK_STANDARD_VAT_RATE_PCT } from '@/config/vat';
+/** §P9 (2026-12-11) — the carrier filter, read from the ONE owner of carrier policy. */
+import { CARRIER_FILTER_OPTIONS, DORMANT_CARRIER_IDS, carrierPolicyFor } from '@/config/carrierPolicy';
 
 export interface PoPresetData {
   poNumber: string;
@@ -1377,6 +1379,48 @@ export const DhlShipmentWizard: React.FC<DhlShipmentWizardProps> = ({
               <div className="rounded-lg p-3 border border-red-300 bg-red-50 text-red-900 text-xs flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{bookingError}</span>
+              </div>
+            )}
+
+            {/* §P9 (2026-12-11) — THE CARRIER FILTER, RENDERED AT LAST.
+                `CARRIER_FILTER_OPTIONS` was DECLARED in the carrier-policy owner and
+                rendered NOWHERE, so the policy the owner decided — DHL selectable,
+                FedEx greyed and disabled until a key is entered, Palletline dormant —
+                was invisible to the operator who has to act on it.
+                IT IS MERCENTA STAFF ONLY. A brand never sees a carrier, so the
+                brand-facing rate list below stays white-labelled and this strip is not
+                rendered in a brand session. The labels come from the owner, never
+                retyped here. */}
+            {isSuperAdmin && (
+              <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 p-3">
+                <div className="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold mb-2">
+                  Carrier filter (Mercenta staff)
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {CARRIER_FILTER_OPTIONS.map((c) => (
+                    <span
+                      key={c.id}
+                      aria-disabled={c.disabled}
+                      title={carrierPolicyFor(c.id)?.reason ?? ''}
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium border ${
+                        c.disabled
+                          ? 'border-zinc-200 dark:border-zinc-800 text-zinc-400 cursor-not-allowed'
+                          : 'border-[#FF6A00] text-black dark:text-white'
+                      }`}
+                    >
+                      {c.label}
+                      <span className="text-zinc-500 font-normal">
+                        {c.state === 'active' ? 'live' : c.state === 'pending' ? 'greyed — awaiting a key' : c.state}
+                      </span>
+                    </span>
+                  ))}
+                </div>
+                {DORMANT_CARRIER_IDS.length > 0 && (
+                  <p className="text-[11px] text-zinc-500 mt-2">
+                    Dormant — code and card kept, not selectable:{' '}
+                    {DORMANT_CARRIER_IDS.map((id) => carrierPolicyFor(id)?.label ?? id).join(', ')}.
+                  </p>
+                )}
               </div>
             )}
 

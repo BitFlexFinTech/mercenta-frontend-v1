@@ -98,7 +98,7 @@ export const NAV_ITEMS: NavItemConfig[] = [
   { id: 'import-excise', label: 'Import & Excise', group: 'Operations & Compliance', icon: Ship },
   { id: 'wholesale-distribution', label: 'Wholesale Distribution', group: 'Operations & Compliance', icon: Truck },
   { id: 'inventory-fulfilment', label: 'Inventory & Fulfilment', group: 'Operations & Compliance', icon: Boxes },
-  { id: 'dhl-hub', label: 'DHL Express Hub (MyDHL+)', group: 'Operations & Compliance', icon: Truck, prominent: true },
+  { id: 'dhl-hub', label: 'Shipping Portal', group: 'Operations & Compliance', icon: Truck, prominent: true },
 
   { id: 'campaign-studio', label: 'Campaign Studio', group: 'Growth & Platform', icon: Megaphone },
   { id: 'brand-growth', label: 'Brand Growth', group: 'Growth & Platform', icon: TrendingUp },
@@ -120,7 +120,7 @@ const BWS_GROUPS: NavItemConfig['group'][] = [
 const BWS_PARTNER_NAV_ITEMS: UnifiedNavItem[] = [
   { id: 'overview', label: 'Dashboard', group: 'Overview', icon: LayoutDashboard, prominent: true },
   { id: 'purchase-orders', label: 'Purchase Orders', group: 'Operations', icon: ClipboardList, prominent: true },
-  { id: 'dhl-hub', label: 'DHL Express MyDHL+', group: 'Operations', icon: Truck, prominent: true },
+  { id: 'dhl-hub', label: 'Shipping Portal', group: 'Operations', icon: Truck, prominent: true },
   { id: 'logistics-bond', label: 'Logistics & Bond', group: 'Operations', icon: Truck },
   { id: 'catalogue', label: 'Catalogue & ASINs', group: 'Catalogue & Policy', icon: Package },
   { id: 'compliance', label: 'Excise & Compliance', group: 'Catalogue & Policy', icon: ShieldCheck },
@@ -142,7 +142,7 @@ const TALENT_PARTNER_NAV_ITEMS: UnifiedNavItem[] = [
   { id: 'collections', label: 'Collections', group: 'Portfolio & UK Intel', icon: Layers },
   { id: 'campaigns', label: 'Amazon UK Growth', group: 'Portfolio & UK Intel', icon: Store },
   { id: 'purchase-orders', label: 'Purchase Orders', group: 'Supply & Royalties', icon: ClipboardList },
-  { id: 'dhl-hub', label: 'DHL Express MyDHL+', group: 'Supply & Royalties', icon: Truck },
+  { id: 'dhl-hub', label: 'Shipping Portal', group: 'Supply & Royalties', icon: Truck },
   { id: 'inventory', label: 'Logistics & Inventory', group: 'Supply & Royalties', icon: Boxes },
   { id: 'royalties', label: 'Royalties & Payouts', group: 'Supply & Royalties', icon: PoundSterling, prominent: true },
   { id: 'cases', label: 'Support & Cases', group: 'Support', icon: HelpCircle },
@@ -229,7 +229,7 @@ export function buildTalentNavItems(badges?: {
 const CORE_BRAND_NAV_ITEMS: UnifiedNavItem[] = [
   { id: 'overview', label: 'Dashboard', group: 'Overview', icon: LayoutDashboard, prominent: true },
   { id: 'purchase_orders', label: 'Purchase Orders', group: 'Operations', icon: ClipboardList, prominent: true },
-  { id: 'dhl_hub', label: 'DHL Express MyDHL+', group: 'Operations', icon: Truck, prominent: true },
+  { id: 'dhl_hub', label: 'Shipping Portal', group: 'Operations', icon: Truck, prominent: true },
   { id: 'logistics', label: 'Logistics Hub', group: 'Operations', icon: Truck },
   { id: 'returns', label: 'Returns', group: 'Operations', icon: RotateCcw },
   { id: 'work', label: 'Tasks & Deadlines', group: 'Operations', icon: CheckSquare },
@@ -253,7 +253,7 @@ const CORE_BRAND_NAV_ITEMS: UnifiedNavItem[] = [
 
 const CORE_ADMIN_NAV_ITEMS: UnifiedNavItem[] = [
   { id: 'unified_control_centre', label: 'Unified Control Centre', group: 'Unified Platform', icon: Crown, superAdminOnly: true, prominent: true },
-  { id: 'dhl_hub', label: 'DHL Express MyDHL+', group: 'Unified Platform', icon: Truck, prominent: true },
+  { id: 'dhl_hub', label: 'Shipping Portal', group: 'Unified Platform', icon: Truck, prominent: true },
   { id: 'unified_onboarding', label: 'Unified Onboarding', group: 'Unified Platform', icon: GitBranch, superAdminOnly: true },
   { id: 'unified_operations', label: 'Unified POs & Payouts', group: 'Unified Platform', icon: PoundSterling, superAdminOnly: true },
   { id: 'unified_helpdesk', label: 'Unified Helpdesk', group: 'Unified Platform', icon: HelpCircle, superAdminOnly: true },

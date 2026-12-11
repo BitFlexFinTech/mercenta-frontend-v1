@@ -31,7 +31,7 @@ export const INITIAL_SHIPMENTS: Shipment[] = [
     origin:'Harare, Zimbabwe',
     destination:'London, UK',
     date:'Feb 2',
-    trackingNumber:'DHL-7741-ZW',
+    trackingNumber:'MER-7741-ZW',
   },
   {
     id:'shp-002',
@@ -46,7 +46,7 @@ export const INITIAL_SHIPMENTS: Shipment[] = [
     origin:'Durban, South Africa',
     destination:'Felixstowe, UK',
     date:'Jan 31',
-    trackingNumber:'DHL-8820-SA',
+    trackingNumber:'MER-8820-SA',
   },
   {
     id:'shp-003',
@@ -61,7 +61,7 @@ export const INITIAL_SHIPMENTS: Shipment[] = [
     origin:'Nairobi, Kenya',
     destination:'London, UK',
     date:'Jan 29',
-    trackingNumber:'DHL-5512-KE',
+    trackingNumber:'MER-5512-KE',
   },
   {
     id:'shp-004',
@@ -76,7 +76,7 @@ export const INITIAL_SHIPMENTS: Shipment[] = [
     origin:'Lagos, Nigeria',
     destination:'Heathrow, UK',
     date:'Feb 5',
-    trackingNumber:'DHL-3390-NG',
+    trackingNumber:'MER-3390-NG',
   },
   {
     id:'shp-005',
@@ -91,7 +91,7 @@ export const INITIAL_SHIPMENTS: Shipment[] = [
     origin:'Harare, Zimbabwe',
     destination:'London, UK',
     date:'Feb 6',
-    trackingNumber:'DHL-1102-ZW',
+    trackingNumber:'MER-1102-ZW',
   },
   {
     id:'shp-006',
@@ -106,7 +106,7 @@ export const INITIAL_SHIPMENTS: Shipment[] = [
     origin:'Lagos, Nigeria',
     destination:'Coventry, UK',
     date:'Jan 20',
-    trackingNumber:'DHL-9931-NG',
+    trackingNumber:'MER-9931-NG',
   },
   {
     id:'shp-007',
@@ -129,7 +129,7 @@ export const INITIAL_SHIPMENTS: Shipment[] = [
     origin:'Cape Town, South Africa',
     destination: declaredDestinationLabel(0),
     date:'Jan 18',
-    trackingNumber:'DHL-2245-SA',
+    trackingNumber:'MER-2245-SA',
   },
   {
     id:'shp-008',
@@ -144,7 +144,7 @@ export const INITIAL_SHIPMENTS: Shipment[] = [
     origin:'Nairobi, Kenya',
     destination:'Felixstowe, UK',
     date:'Feb 4',
-    trackingNumber:'DHL-6677-KE',
+    trackingNumber:'MER-6677-KE',
   },
   {
     id:'shp-009',
@@ -159,7 +159,7 @@ export const INITIAL_SHIPMENTS: Shipment[] = [
     origin:'Austin, Texas, USA',
     destination:'Heathrow, UK',
     date:'Feb 7',
-    trackingNumber:'DHL-7745-US',
+    trackingNumber:'MER-7745-US',
   },
   {
     id:'shp-010',
@@ -174,7 +174,7 @@ export const INITIAL_SHIPMENTS: Shipment[] = [
     origin:'Munich, Germany',
     destination:'London, UK',
     date:'Feb 8',
-    trackingNumber:'DHL-2208-DE',
+    trackingNumber:'MER-2208-DE',
   },
 ];
 
@@ -484,7 +484,7 @@ export const INITIAL_API_LOGS: ApiLogEntry[] = [
     timestamp:'14:25:09',
     method:'POST',
     endpoint:'/v1/webhooks/dhl',
-    payload: { tracking:'DHL-3390-NG', event:'in_transit' },
+    payload: { tracking:'MER-3390-NG', event:'in_transit' },
     status: 200,
   },
   {

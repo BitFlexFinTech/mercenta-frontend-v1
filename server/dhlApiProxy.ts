@@ -316,7 +316,7 @@ class DhlApiProxyService {
 
   bookedShipments: BookedDhlShipment[] = [
     {
-      waybillNumber: 'DHL-884102941',
+      waybillNumber: 'MER-884102941',
       bookingMode: 'simulated',
       asnDocumentRef: 'ASN-VC-UK-PO-AMZ-UK-749102-4410',
       poNumber: 'PO-AMZ-UK-749102',
@@ -392,7 +392,7 @@ class DhlApiProxyService {
       ],
     },
     {
-      waybillNumber: 'DHL-741905312',
+      waybillNumber: 'MER-741905312',
       bookingMode: 'simulated',
       asnDocumentRef: 'ASN-VC-UK-PO-TAL-OUT-301-8820',
       poNumber: 'PO-TAL-OUT-301',
@@ -466,7 +466,7 @@ class DhlApiProxyService {
   pickups: ScheduledDhlPickup[] = [
     {
       confirmationNumber: 'CBG-2611-4410',
-      waybillNumber: 'DHL-884102941',
+      waybillNumber: 'MER-884102941',
       brandId: 'the-glenallachie',
       brandName: 'The GlenAllachie',
       collectionAddress: {
