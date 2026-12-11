@@ -11,6 +11,7 @@ import {
   checkCommercialModelSelection,
 } from '@/config/commercialModel';
 import { fulfillmentTrackLabel, FULFILLMENT_TRACK_HINTS } from '@/config/fulfillmentTrack';
+import { MERCENTA_EORI, MERCENTA_VAT } from '@/config/customs';
 import { APPROVED_CATEGORIES, type BrandProfile, type BrandRegion } from '@/types';
 import { InfoPopover } from '@/components/shared/InfoPopover';
 import { validateEan13 } from '@/lib/onboarding/ean13';
@@ -742,7 +743,7 @@ export function BrandOnboardingView({
                 </div>
               ) : null}
               <div className="border border-zinc-200 bg-zinc-50 p-3 text-zinc-600">
-                Mercenta clears UK customs (HMRC CDS) and accounts for postponed import VAT under EORI GB532445309000 · VAT GB532445309.
+                Mercenta clears UK customs (HMRC CDS) and accounts for postponed import VAT under EORI {MERCENTA_EORI} · VAT {MERCENTA_VAT}.
               </div>
             </>
           )}
@@ -1163,7 +1164,7 @@ export function BrandOnboardingView({
                   </div>
                   <div className="flex items-center justify-between px-3 py-2">
                     <span className="text-zinc-700">Mercenta EORI / VAT</span>
-                    <span className="font-mono text-[11px] text-zinc-500">GB532445309000 / GB532445309</span>
+                    <span className="font-mono text-[11px] text-zinc-500">{MERCENTA_EORI} / {MERCENTA_VAT}</span>
                   </div>
                   <div className="flex items-center justify-between px-3 py-2">
                     <span className="text-zinc-700">LOA digest</span>

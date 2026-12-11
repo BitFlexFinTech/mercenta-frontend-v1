@@ -14,6 +14,7 @@ import { DEMO_PRODUCTS, DEMO_SHIPMENTS, CLEARED_BRAND_IDS, PORTAL_BRAND_IDS } fr
 import type { DemoBrand, DemoShipment } from'./demoData';
 import type { BrandProfile, RegionalComplianceDoc, RegionalDossier, Shipment, FinancialRecord, CarrierTokens, FinancialCurrency, DemoRegion } from'@/types';
 import { BANKS_BY_COUNTRY } from'./banksByCountry';
+import { COMPANY_TAX_REGISTRATION } from '@/config/company';
 
 const CURRENCY_BY_REGION: Record<DemoBrand['region'], FinancialCurrency> = {
   north_america:'USD',
@@ -230,7 +231,7 @@ export function buildBrandDossier(brand: DemoBrand): RegionalDossier {
       type:'payout',
       date: new Date().toLocaleDateString('en-GB', { month:'short', year:'numeric' }),
       note:'Net of commission per distribution agreement',
-      taxRef:'VAT GB532445309',
+      taxRef:`VAT ${COMPANY_TAX_REGISTRATION.vatNumber}`,
     },
     {
       id:`${slug}-f2`,
@@ -240,7 +241,7 @@ export function buildBrandDossier(brand: DemoBrand): RegionalDossier {
       type:'receivable',
       date: new Date().toLocaleDateString('en-GB', { month:'short', year:'numeric' }),
       note:'Payable on delivery confirmation',
-      taxRef:'EORI GB532445309000',
+      taxRef:`EORI ${COMPANY_TAX_REGISTRATION.eoriNumber}`,
     },
   ];
 

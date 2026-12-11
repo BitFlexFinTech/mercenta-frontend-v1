@@ -1,4 +1,6 @@
 import { useState } from 'react';
+/* §P11(b) — the public telephone is OWNED by src/config/company.ts (§COMPANY_PUBLIC_CONTACT). */
+import { COMPANY_PUBLIC_CONTACT } from '@/config/company';
 import {
   CheckCircle2,
   ClipboardList,
@@ -712,7 +714,7 @@ export function BrandCrmView({
                               label: addrLabel.trim() || `${addrCity} Warehouse`,
                               company: selectedBrand.businessName,
                               contactName: selectedBrand.accountOwnerName,
-                              contactPhone: '+44 20 8058 1441',
+                              contactPhone: COMPANY_PUBLIC_CONTACT.telephone,
                               contactEmail: selectedBrand.portalEmail,
                               addressLine1: addrLine1.trim(),
                               city: addrCity.trim() || 'London',

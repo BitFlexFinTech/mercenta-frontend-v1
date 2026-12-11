@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   PUBLIC_COOKIE_SETTINGS_LABEL,
   PUBLIC_PROMISE,
+  PUBLIC_COMPANY_NAME,
   PUBLIC_FOOTER_COLUMNS,
   PUBLIC_COMPANY_NUMBER,
   PUBLIC_REGISTERED_OFFICE,
@@ -233,7 +234,7 @@ export function PublicFooter({ onNavigate, onOpenPortal }: PublicFooterProps) {
             Global Brands. UK Distribution. Smarter Growth.
           </p>
           <p className="font-mono text-ds-micro text-[var(--mr-text-muted)]">
-            &copy; {new Date().getFullYear()} Mercenta Partners Ltd. All rights reserved.
+            &copy; {new Date().getFullYear()} {PUBLIC_COMPANY_NAME}. All rights reserved.
           </p>
         </div>
       </div>

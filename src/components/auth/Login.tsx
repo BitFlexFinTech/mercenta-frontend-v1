@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useApp } from '@/context/GlobalStateContext';
 import { useTheme } from '@/context/ThemeContext';
 import { BRAND_NAME } from '@/config/brand';
+import { COMPANY_LEGAL_NAME_UPPER } from '@/config/company';
 import { ALL_DEMO_BRANDS, DEMO_LOGIN_BRAND_IDS } from '@/data/demoData';
 import { approvedApplicationBrands } from '@/data/applicationStore';
 import type { Environment, SessionRole } from '@/types';
@@ -398,7 +399,7 @@ export function Login() {
         <div className="border-b border-zinc-200 dark:border-zinc-800 pb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
             <div className="text-[11px] font-mono uppercase tracking-wider text-[#FF6A00] font-semibold mb-1.5">
-              MERCENTA PARTNERS LTD · AMAZON UK 1P PLATFORM
+              {COMPANY_LEGAL_NAME_UPPER} · AMAZON UK 1P PLATFORM
             </div>
             <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-black dark:text-white">
               Unified Platform, Agency Studios &amp; Partner Portals

@@ -1,4 +1,5 @@
 import { ShieldCheck, Scale, Package, Tag, Layers } from "lucide-react";
+import { PUBLIC_COMPANY_NAME } from '@/config/positioning';
 
 /**
  * §CORPORATE SITE (2026-12-03) — the 1P vs 3P comparison matrix.
@@ -93,7 +94,7 @@ export function OnePvsThreeP() {
         </div>
 
         <p className="mt-6 max-w-4xl text-ds-micro leading-relaxed text-[var(--mr-text-muted)]">
-          Mercenta Partners Ltd is an independent company and is not Amazon, nor
+          {PUBLIC_COMPANY_NAME} is an independent company and is not Amazon, nor
           an Amazon subsidiary. Retail outcomes shown here are potential, not
           guaranteed: no listing is ever promised a Buy Box share, and no deal or
           merchandising approval is ever guaranteed.

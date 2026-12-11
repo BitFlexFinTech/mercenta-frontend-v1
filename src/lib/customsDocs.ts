@@ -15,6 +15,8 @@ import {
   MERCENTA_REGISTERED_ADDRESS,
   DEFAULT_INCOTERMS,
 } from'@/config/customs';
+/* §P11(b) — the company's legal name is OWNED by src/config/company.ts. */
+import { COMPANY_REGISTRATION } from'@/config/company';
 import type { Product, PurchaseOrder } from'@/types';
 
 export type CustomsDocType ='commercial_invoice' |'packing_list' |'ukca_declaration';
@@ -44,7 +46,7 @@ interface DocContext {
 
 function headerRows(ctx: DocContext) {
   return [
-    ['Exporter / Importer of Record','Mercenta Partners Ltd'],
+    ['Exporter / Importer of Record', COMPANY_REGISTRATION.legalName],
     ['EORI', MERCENTA_EORI],
     ['VAT', MERCENTA_VAT],
     ['Registered Address', MERCENTA_REGISTERED_ADDRESS],
@@ -99,7 +101,7 @@ export function generateCommercialInvoice(ctx: DocContext): CustomsDocumentBundl
     <p>Commercial invoice for goods supplied under purchase order ${ctx.po.poNumber}.</p>
     ${lineItemTable(ctx)}
     <p style="font-size:12px">All goods manufactured by ${ctx.brandName} and imported into the
-    United Kingdom by Mercenta Partners Ltd acting as Importer of Record.</p>`;
+    United Kingdom by ${COMPANY_REGISTRATION.legalName} acting as Importer of Record.</p>`;
   return {
     type:'commercial_invoice',
     title:'Commercial Invoice',
@@ -161,7 +163,7 @@ export function generateUkcaDeclaration(ctx: DocContext): CustomsDocumentBundle 
     the manufacturer. The following products are declared conformant with the
     applicable UK legislation for placement on the UK market:</p>
     <p><strong>${productNames}</strong></p>
-    <p>Authorised representative within the UK: Mercenta Partners Ltd (Importer of
+    <p>Authorised representative within the UK: ${COMPANY_REGISTRATION.legalName} (Importer of
     Record), EORI ${MERCENTA_EORI}, VAT ${MERCENTA_VAT}, ${MERCENTA_REGISTERED_ADDRESS}.</p>
     <p>Signed for and on behalf of: ${ctx.brandName}</p>`;
   return {
@@ -171,7 +173,7 @@ export function generateUkcaDeclaration(ctx: DocContext): CustomsDocumentBundle 
     brandName: ctx.brandName,
     html: docShell('UKCA Declaration of Conformity', ctx, body),
     preFilled: [
-      { label:'UK Representative', value:'Mercenta Partners Ltd (IOR)' },
+      { label:'UK Representative', value:`${COMPANY_REGISTRATION.legalName} (IOR)` },
       { label:'Products Declared', value: String(ctx.po.lineItems.length) },
     ],
   };

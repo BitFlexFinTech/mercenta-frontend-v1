@@ -19,7 +19,7 @@
  *   • No credentials are stored here. Account/credential state belongs to the
  *     secure integration architecture, never to this config.
  */
-import { BRAND_NAME } from'./brand';
+import { BRAND_NAME, BRAND_LEGAL_NAME } from'./brand';
 
 export type SubmissionChannel ='form' |'email' |'account' |'manual_review';
 
@@ -263,5 +263,5 @@ export const DEFAULT_LAUNCH_PROFILE: LaunchProfile = {
   categories: ['B2B software','Logistics','Ecommerce operations','Supply chain'],
   website:'https://mercenta.co.uk',
   founderProfile:
-    'Solo founder-led UK company (Mercenta Partners Ltd). The team remains deliberately small: the platform does the operational work.',
+    'Solo founder-led UK company (' + BRAND_LEGAL_NAME + '). The team remains deliberately small: the platform does the operational work.',
 };

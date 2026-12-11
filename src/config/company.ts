@@ -72,6 +72,27 @@ export const COMPANY_REGISTRATION: CompanyRegistration = {
 };
 
 /**
+ * §P11(b) (2026-12-12) — THE DERIVED SPELLINGS OF THE STATUTORY IDENTITY.
+ *
+ * WHY THESE EXIST. The legal name in an UPPER-CASE lockup ('MERCENTA PARTNERS
+ * LTD'), the company number, the VAT number, the EORI and the registered office
+ * were RETYPED in twelve files. A retyped fact has two authors: a rename or a
+ * corrected address would leave the public pages, the console banners, the
+ * letters of authorisation and the customs documents disagreeing with the
+ * register. Each spelling below is DERIVED from COMPANY_REGISTRATION /
+ * COMPANY_TAX_REGISTRATION above — the ONE owner — and
+ * `scripts/validate-single-source-of-truth.mjs` FAILS if a literal returns.
+ *
+ * The EORI spelling is deliberately NOT re-exported as a public string: the
+ * EORI is internal-only (`eoriPublicationAllowed: false`), so it is read from
+ * COMPANY_TAX_REGISTRATION by the internal documents that need it.
+ */
+export const COMPANY_LEGAL_NAME_UPPER = COMPANY_REGISTRATION.legalName.toUpperCase();
+
+/** The registered office as the public pages publish it. The EORI is NEVER published. */
+export const COMPANY_REGISTERED_OFFICE = COMPANY_REGISTRATION.registrar.registeredOfficeAddress ?? '';
+
+/**
  * §22–§25 — the confirmation-statement workflow. Detect → Prepare → Notify →
  * Review → Approve → File → Verify. Every stage is a real state transition in
  * `companyStore`; the APPROVE gate is the founder's explicit approval and
@@ -187,7 +208,7 @@ export const COMPANY_PUBLIC_CONTACT = {
 export const HMRC_READINESS = {
   state:'ready_not_connected' as const,
   reason:
-    'Mercenta Partners Ltd is VAT-registered. The HMRC API connection and Making Tax Digital credentials have not yet been set up, so nothing is filed automatically.',
+    `${COMPANY_REGISTRATION.legalName} is VAT-registered. The HMRC API connection and Making Tax Digital credentials have not yet been set up, so nothing is filed automatically.`,
   blocker:'The HMRC API connection must be set up before HMRC can be connected.',
   providerId:'hmrc' as const,
 };

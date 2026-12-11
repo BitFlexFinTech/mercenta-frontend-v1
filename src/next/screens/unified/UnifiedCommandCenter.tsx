@@ -14,6 +14,7 @@ import {
   Wine,
 } from 'lucide-react';
 import { useApp } from '@/context/GlobalStateContext';
+import { COMPANY_LEGAL_NAME_UPPER } from '@/config/company';
 import type { OperatingVertical } from '@/data/verticalData';
 import {
   fetchAdminOverview,
@@ -100,7 +101,7 @@ export const UnifiedCommandCenter: React.FC<{
         <div>
           <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-[#FF6A00] font-semibold mb-1.5">
             <Crown className="w-3.5 h-3.5" />
-            <span>MERCENTA PARTNERS LTD · UNIFIED SUPER ADMIN CONSOLE</span>
+            <span>{COMPANY_LEGAL_NAME_UPPER} · UNIFIED SUPER ADMIN CONSOLE</span>
           </div>
           <h1 className="font-display text-2xl font-bold tracking-tight text-black dark:text-white">
             Unified Platform Control Centre

@@ -7,7 +7,7 @@
  * inputs always produce the same digest. Used by onboarding Step 7 and synced
  * to Documents & E-Sign.
  */
-import { COMPANY_REGISTRATION, COMPANY_TAX_REGISTRATION } from '@/config/company';
+import { COMPANY_REGISTRATION, COMPANY_TAX_REGISTRATION, COMPANY_LEGAL_NAME_UPPER, COMPANY_PUBLIC_CONTACT } from '@/config/company';
 
 export interface LoaInput {
   brandName: string;
@@ -50,7 +50,7 @@ const MERCENTA_BLOCK = {
   registeredOffice: COMPANY_REGISTRATION.registrar.registeredOfficeAddress ?? '',
   vatNumber: COMPANY_TAX_REGISTRATION.vatNumber,
   eoriNumber: COMPANY_TAX_REGISTRATION.eoriNumber,
-  email: 'admin@mercenta.co.uk',
+  email: COMPANY_PUBLIC_CONTACT.adminEmail,
 };
 
 /** Amazon EU S.à r.l. — the addressee for Amazon UK Vendor Central. */
@@ -117,7 +117,7 @@ export async function buildAmazonUkLoa(input: LoaInput): Promise<LoaDocument> {
       ? `<img src="${input.brandLogoDataUrl}" alt="${esc(input.brandName)} corporate logo" style="max-height:80px;max-width:220px;margin:0 0 20px;display:block" />`
       : '',
     '<div style="border-top:4px solid #FF6A00;padding-top:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">',
-    '<div><div style="font-size:11px;letter-spacing:0.12em;color:#FF6A00;font-weight:700;text-transform:uppercase">MERCENTA PARTNERS LTD</div>',
+    `<div><div style="font-size:11px;letter-spacing:0.12em;color:#FF6A00;font-weight:700;text-transform:uppercase">${COMPANY_LEGAL_NAME_UPPER}</div>`,
     `<div style="font-size:11px;color:#71717a;margin-top:2px">${esc(MERCENTA_BLOCK.registeredOffice)} &middot; ${esc(MERCENTA_BLOCK.email)}</div></div>`,
     '</div>',
     `<h1 style="font-size:20px;margin:18px 0 6px;color:#000">Letter of Authorisation &mdash; Amazon UK Vendor Central (1P) &amp; Brand Registry</h1>`,

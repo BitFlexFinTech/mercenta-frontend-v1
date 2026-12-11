@@ -482,7 +482,7 @@ export function companyComplianceTasks(now = new Date()): CompanyComplianceTask[
   if (!snapshot.readAt) {
     tasks.push({
       id:'company-read-register',
-      title:'Read the Companies House register for Mercenta Partners Ltd',
+      title:`Read the Companies House register for ${COMPANY_REGISTRATION.legalName}`,
       detail:'No registrar read has been made yet, so the compliance position is unknown.',
       priority:'high',
       dueDate: null,

@@ -26,6 +26,20 @@
  * answers a real question a brand asks before it talks to us.
  */
 
+/* §P11(b) (2026-12-12) — THE COMPANY'S OWN IDENTITY IS NOT RETYPED HERE.
+   The legal name, the company number, the VAT number, the registered office, the
+   public telephone and the public email are OWNED by `src/config/company.ts`
+   (§COMPANY_REGISTRATION / §COMPANY_TAX_REGISTRATION / §COMPANY_PUBLIC_CONTACT).
+   This file used to spell them out, which is a second author for a fact the
+   register owns. `scripts/validate-single-source-of-truth.mjs` FAILS if a
+   literal returns to any of these pages. */
+import {
+  COMPANY_REGISTRATION,
+  COMPANY_TAX_REGISTRATION,
+  COMPANY_PUBLIC_CONTACT,
+  COMPANY_REGISTERED_OFFICE,
+} from './company';
+
 export type PublicContentPageId =
   |'order-automation'
   |'client-portal'
@@ -491,7 +505,7 @@ export const PUBLIC_COMMERCIAL_PAGES: readonly PublicContentPage[] = [
     navGroup:'Commercial',
     navLabel:'Contact',
     title:'Contact',
-    description:'How to reach Mercenta Partners Ltd, and what happens after you do.',
+    description:`How to reach ${COMPANY_REGISTRATION.legalName}, and what happens after you do.`,
     eyebrow:'Contact',
     heading:'Talk to a person.',
     lede:
@@ -1108,11 +1122,11 @@ const PAGE_EXCISE_DUE_DILIGENCE: PublicContentPage = {
   navLabel: "Excise Due Diligence Policy",
   title: "Excise Due Diligence & Record-Keeping Policy",
   description:
-    "The due diligence and record-keeping framework Mercenta Partners Ltd applies to the supply and movement of alcohol, aligned with HMRC Excise Notice 2002.",
+    `The due diligence and record-keeping framework ${COMPANY_REGISTRATION.legalName} applies to the supply and movement of alcohol, aligned with HMRC Excise Notice 2002.`,
   eyebrow: "Legal · Compliance",
   heading: "Excise due diligence and record-keeping policy",
   lede:
-    "Mercenta Partners Ltd (Company No. 17457777, UK VAT: GB532445309) carries a compliance responsibility for every alcoholic product it trades. This policy sets out the six controls we operate — from board oversight to six-year digital records — in line with HMRC Excise Notice 2002.",
+    `${COMPANY_REGISTRATION.legalName} (Company No. ${COMPANY_REGISTRATION.companyNumber}, UK VAT: ${COMPANY_TAX_REGISTRATION.vatNumber}) carries a compliance responsibility for every alcoholic product it trades. This policy sets out the six controls we operate — from board oversight to six-year digital records — in line with HMRC Excise Notice 2002.`,
   blocks: [
     {
       heading: "1. Executive governance and remote director oversight",
@@ -1159,7 +1173,7 @@ const PAGE_EXCISE_DUE_DILIGENCE: PublicContentPage = {
     {
       heading: "Contracted storage and contact",
       body: [
-        "Alcoholic products held for supply are stored at our contracted UK 3PL facility in Stowmarket (IP14 5AT) under this policy. Questions about this policy: admin@mercenta.co.uk, telephone +44 20 8058 1441, Mercenta Partners Ltd, 128 City Road, London, EC1V 2NX.",
+        `Alcoholic products held for supply are stored at our contracted UK 3PL facility in Stowmarket (IP14 5AT) under this policy. Questions about this policy: ${COMPANY_PUBLIC_CONTACT.adminEmail}, telephone ${COMPANY_PUBLIC_CONTACT.telephone}, ${COMPANY_REGISTRATION.legalName}, ${COMPANY_REGISTERED_OFFICE}.`,
       ],
     },
   ],
@@ -1174,11 +1188,11 @@ const PAGE_SUPPLY_CHAIN_STANDARDS: PublicContentPage = {
   navLabel: "Supplier & Supply Chain Standards",
   title: "Supplier & Supply Chain Standards",
   description:
-    "The seven-pillar ethical supply chain framework Mercenta Partners Ltd requires of its suppliers, aligned with the UN Guiding Principles and ILO Core Conventions.",
+    `The seven-pillar ethical supply chain framework ${COMPANY_REGISTRATION.legalName} requires of its suppliers, aligned with the UN Guiding Principles and ILO Core Conventions.`,
   eyebrow: "Legal · Compliance",
   heading: "Supplier and supply chain standards",
   lede:
-    "Every supplier to Mercenta Partners Ltd must meet this seven-pillar framework. It is aligned with the UN Guiding Principles on Business and Human Rights, the ILO Core Conventions, and the expectations of leading UK retail supply chains, and it is written into our supplier agreements.",
+    `Every supplier to ${COMPANY_REGISTRATION.legalName} must meet this seven-pillar framework. It is aligned with the UN Guiding Principles on Business and Human Rights, the ILO Core Conventions, and the expectations of leading UK retail supply chains, and it is written into our supplier agreements.`,
   blocks: [
     {
       heading: "1. Labour rights",

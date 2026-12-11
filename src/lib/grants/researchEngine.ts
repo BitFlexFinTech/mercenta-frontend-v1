@@ -11,6 +11,8 @@
  */
 import type { GrantOpportunity, InvestorOpportunity, GrantApplicationDraft, InvestorOutreachDraft, GrantsInvestorsReport } from'@/types';
 import { createGrantsDataSource } from'./dataSources';
+/* §P11(b) — the legal name is OWNED by src/config/brand.ts, never retyped here. */
+import { BRAND_LEGAL_NAME } from '@/config/brand';
 import { notifyCanonicalStoreChange } from'@/lib/domain/canonicalSignal';
 
 export interface GrantsResearchOptions {
@@ -40,11 +42,11 @@ export function draftGrantApplication(grant: GrantOpportunity): GrantApplication
   const content = [
     '# Grant Application:' + grant.title,
     '',
-    '## Applicant: Mercenta Partners Ltd',
+    '## Applicant: ' + BRAND_LEGAL_NAME,
     '## Grant Provider:' + grant.provider,
     '',
     '### Executive Summary',
-    'Mercenta Partners Ltd is a UK-based wholesale distribution platform connecting international brands to the UK\'s national retail network. We are seeking' + grant.amountRange +' in funding to scale our operations, enhance our technology platform, and expand our supplier network across Africa.',
+    BRAND_LEGAL_NAME + ' is a UK-based wholesale distribution platform connecting international brands to the UK\'s national retail network. We are seeking' + grant.amountRange +' in funding to scale our operations, enhance our technology platform, and expand our supplier network across Africa.',
     '',
     '### Problem Statement',
     'International brands face significant barriers to entering the UK retail market: complex compliance requirements, logistics coordination, and the need for a trusted UK-based partner. Mercenta solves this by providing end-to-end distribution services.',
@@ -71,7 +73,7 @@ export function draftGrantApplication(grant: GrantOpportunity): GrantApplication
     '- Month 10-12: Full operational scale',
     '',
     '### Contact',
-    'Mercenta Partners Ltd',
+    BRAND_LEGAL_NAME,
     'tadii@mercenta.co.uk',
     '---',
     'This is an AI-generated draft staged for review. It has NOT been submitted.',
@@ -100,7 +102,7 @@ export function draftInvestorOutreach(investor: InvestorOpportunity): InvestorOu
     '',
     'Best regards,',
     'Tadii',
-    'Mercenta Partners Ltd',
+    BRAND_LEGAL_NAME,
     'tadii@mercenta.co.uk',
     '---',
     'This is an AI-generated outreach draft staged for review. It has NOT been sent.',

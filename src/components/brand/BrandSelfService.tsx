@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { BRAND_LEGAL_NAME } from '@/config/brand';
 import { useContracts, usePurchaseOrders, useDeductions } from '@/data/queries';
 import { generateRemittanceStatement } from '@/lib/billing/remittance';
 import { requestProfileChange, demoProfileChangeRequests } from '@/data/api';
@@ -30,7 +31,7 @@ function download(name: string, content: string, mime ='text/html') {
 
 /** Minimal standalone HTML wrapper for a stored contract document URL/text. */
 function buildAgreementHtml(documentUrl: string): string {
-  return`<!doctype html><html><head><meta charset="utf-8"><title>Distribution Agreement — Mercenta Partners</title></head><body style="font-family:Helvetica,Arial,sans-serif;padding:32px"><h1>Distribution Agreement</h1><p>Document reference: ${documentUrl ||'n/a'}</p><p>Issued by Mercenta Partners Ltd.</p></body></html>`;
+  return`<!doctype html><html><head><meta charset="utf-8"><title>Distribution Agreement — Mercenta Partners</title></head><body style="font-family:Helvetica,Arial,sans-serif;padding:32px"><h1>Distribution Agreement</h1><p>Document reference: ${documentUrl ||'n/a'}</p><p>Issued by ${BRAND_LEGAL_NAME}.</p></body></html>`;
 }
 
 function RemittanceRow({ statement }: { statement: ReturnType<typeof generateRemittanceStatement> | null }) {

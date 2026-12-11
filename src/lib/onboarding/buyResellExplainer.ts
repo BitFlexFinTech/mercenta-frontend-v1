@@ -8,6 +8,8 @@
  * all read the same breakdown. Legacy `commission_agent` records remain
  * readable for historical accounts — nothing is deleted.
  */
+import { MERCENTA_EORI } from '@/config/customs';
+
 export interface BuyResellComparisonRow {
   dimension: string;
   buyResell: string;
@@ -33,7 +35,7 @@ export const BUY_RESELL_EXPLAINER = {
     {
       dimension: 'Ownership of channel',
       buyResell:
-        'Mercenta owns the Vendor Central 1P relationship, is the Importer of Record (EORI GB532445309000) and absorbs customs/freight.',
+        `Mercenta owns the Vendor Central 1P relationship, is the Importer of Record (EORI ${MERCENTA_EORI}) and absorbs customs/freight.`,
       commission:
         'Mercenta remains the Vendor of Record, but the brand carries the commercial economics of each retail PO.',
     },

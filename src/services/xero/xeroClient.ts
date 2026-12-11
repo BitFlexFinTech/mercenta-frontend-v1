@@ -10,6 +10,8 @@ import type {
 } from './types';
 import { DEMO_XERO_CONTACTS, DEMO_XERO_INVOICES, findMockContact, mockInvoiceIdForPo } from './demoData';
 import { logSync } from './syncEngine';
+/* §P11(b) — the legal name is OWNED by src/config/brand.ts, never retyped here. */
+import { BRAND_LEGAL_NAME } from '@/config/brand';
 
 const MAX_CONCURRENT = 5;
 const MAX_PER_MINUTE = 60;
@@ -367,7 +369,7 @@ export class RealXeroClient implements IXeroClient {
       return {
         organisationID: 'x-org-mock-001',
         name: 'Mercenta Partners (Demo)',
-        legalName: 'Mercenta Partners Ltd',
+        legalName: BRAND_LEGAL_NAME,
         shortCode: 'MERC',
         country: 'GB',
         currency: 'GBP',

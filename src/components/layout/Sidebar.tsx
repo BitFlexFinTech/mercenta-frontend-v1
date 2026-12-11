@@ -1,4 +1,5 @@
 import React from 'react';
+import { COMPANY_LEGAL_NAME_UPPER } from '@/config/company';
 import {
   Activity,
   Award,
@@ -419,7 +420,7 @@ export const Sidebar: React.FC<{
       ? 'UK BWS Wholesale & WePrep Ops'
       : vertical === 'talent_commerce'
         ? `${agencyBranding?.shortCode ?? 'Agency'} Studio · Powered by Mercenta`
-        : 'MERCENTA PARTNERS LTD · 1P UK';
+        : `${COMPANY_LEGAL_NAME_UPPER} · 1P UK`;
 
   const renderNavContent = () => (
     <div className="flex flex-col h-full bg-white dark:bg-[#050506] border-r border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100">

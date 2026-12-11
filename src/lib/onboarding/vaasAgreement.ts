@@ -9,7 +9,7 @@
  * The retainer and success-fee % (numbers the Founder has not yet named) are
  * explicit "[To be confirmed]" placeholders - nothing is fabricated.
  */
-import { COMPANY_REGISTRATION } from '@/config/company';
+import { COMPANY_REGISTRATION, COMPANY_LEGAL_NAME_UPPER, COMPANY_PUBLIC_CONTACT } from '@/config/company';
 
 export type MonthlyAdBudgetTier = 'launch_1000' | 'growth_2500' | 'scale_5000';
 
@@ -34,7 +34,7 @@ const MERCENTA = {
   legalName: COMPANY_REGISTRATION.legalName,
   companyNumber: COMPANY_REGISTRATION.companyNumber,
   registeredOffice: COMPANY_REGISTRATION.registrar.registeredOfficeAddress ?? '',
-  email: 'admin@mercenta.co.uk',
+  email: COMPANY_PUBLIC_CONTACT.adminEmail,
 };
 
 export function buildVaaSAgreementText(input: VaaSAgreementInput): string {
@@ -83,7 +83,7 @@ export function buildVaaSAgreementHtml(input: VaaSAgreementInput): string {
   const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   return [
     '<div style="max-width:800px;margin:0 auto;background:#ffffff;color:#18181b;font-family:Arial,Helvetica,sans-serif;padding:40px;border:1px solid #e4e4e7">',
-    '<div style="border-top:4px solid #FF6A00;padding-top:16px"><div style="font-size:11px;letter-spacing:0.12em;color:#FF6A00;font-weight:700;text-transform:uppercase">MERCENTA PARTNERS LTD</div>',
+    `<div style="border-top:4px solid #FF6A00;padding-top:16px"><div style="font-size:11px;letter-spacing:0.12em;color:#FF6A00;font-weight:700;text-transform:uppercase">${COMPANY_LEGAL_NAME_UPPER}</div>`,
     `<div style="font-size:11px;color:#71717a;margin-top:2px">${esc(MERCENTA.registeredOffice)} &middot; ${esc(MERCENTA.email)}</div></div>`,
     '<h1 style="font-size:20px;margin:18px 0 6px;color:#000">Mercenta Partners VaaS &amp; Onboarding Agreement</h1>',
     '<div style="margin-top:16px;font-size:12px;line-height:1.65;white-space:pre-wrap">',

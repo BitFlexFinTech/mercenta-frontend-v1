@@ -15,6 +15,7 @@
  * so the pricing inputs are marked `requiresFounderApproval`.
  */
 import type { IntegrationId } from'@/integrations/types';
+import { COMPANY_REGISTRATION } from'@/config/company';
 
 export type CostSourceLabel ='MANUAL' |'ESTIMATED' |'SIMULATED' |'NOT CONNECTED' |'LIVE';
 
@@ -178,7 +179,7 @@ export const OPERATING_COST_LINES: OperatingCostLine[] = [
     fixedMonthlyGbp: 0,
     usageBudgetGbp: 0,
     source:'NOT CONNECTED',
-    note:'READY / NOT CONNECTED until the HMRC API connection and MTD credentials exist. Mercenta Partners Ltd is VAT-registered (see src/config/company.ts §VAT REGISTRATION).',
+    note:`READY / NOT CONNECTED until the HMRC API connection and MTD credentials exist. ${COMPANY_REGISTRATION.legalName} is VAT-registered (see src/config/company.ts §VAT REGISTRATION).`,
   },
 ];
 

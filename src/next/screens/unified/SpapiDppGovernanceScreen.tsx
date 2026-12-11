@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { COMPANY_LEGAL_NAME_UPPER } from '@/config/company';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -183,7 +184,7 @@ export const SpapiDppGovernanceScreen: React.FC = () => {
             SP-API Security, PII Custody &amp; Compliance Controls
           </h1>
           <p className="text-sm text-zinc-600 dark:text-zinc-400 mt-1 max-w-3xl">
-            Technical and operational controls enforcing MERCENTA PARTNERS LTD Section 1 &amp; Section 2 DPP obligations: server-side ASIN isolation, AES-256-GCM secret custody, 30-day PII auto-purge, 24h incident &amp; access revocation SLAs, and immutable audit logging.
+            Technical and operational controls enforcing {COMPANY_LEGAL_NAME_UPPER} Section 1 &amp; Section 2 DPP obligations: server-side ASIN isolation, AES-256-GCM secret custody, 30-day PII auto-purge, 24h incident &amp; access revocation SLAs, and immutable audit logging.
           </p>
         </div>
 

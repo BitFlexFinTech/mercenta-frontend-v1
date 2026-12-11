@@ -14,6 +14,7 @@ import {
   Truck,
 } from 'lucide-react';
 import { getBwsData } from '@/data/verticalData';
+import { BRAND_LEGAL_NAME } from '@/config/brand';
 import {
   ackPartnerPo,
   approvePartnerCampaign,
@@ -436,7 +437,7 @@ export const BwsPartnerPortal: React.FC<{
               ))
             ) : (
               <div className="py-3 text-zinc-600 dark:text-zinc-400">
-                HMRC AWRS URN verified under Mercenta Partners Ltd umbrella; UK 18+ ABV &amp; Allergen strip labels active.
+                HMRC AWRS URN verified under {BRAND_LEGAL_NAME} umbrella; UK 18+ ABV &amp; Allergen strip labels active.
               </div>
             )}
           </div>

@@ -12,6 +12,8 @@ import {
   Upload,
 } from 'lucide-react';
 import { NoticeBanner, SectionCard } from '@/next/components/ConsoleCharts';
+/* §P11(b) — the example company number in the placeholder is DERIVED from the owner. */
+import { COMPANY_REGISTRATION } from '@/config/company';
 import { InlineStatus, LoadingRows, SlideOverDrawer } from '@/next/components/ConsolePrimitives';
 import { FooterBadgeArtwork, FooterTrustStrip } from '@/components/shared/FooterTrustStrip';
 import {
@@ -591,7 +593,7 @@ export function FooterBadgesManager({ canMutate = true }: { canMutate?: boolean 
               type="text"
               value={draft.detail}
               onChange={(e) => setDraft((prev) => ({ ...prev, detail: e.target.value }))}
-              placeholder="e.g. Enterprise Nation Member or Company No. 17457777"
+              placeholder={`e.g. Enterprise Nation Member or Company No. ${COMPANY_REGISTRATION.companyNumber}`}
               className="w-full px-2.5 py-1.5 border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900"
             />
           </label>

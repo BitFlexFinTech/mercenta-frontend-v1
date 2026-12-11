@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { BRAND_LEGAL_NAME } from '@/config/brand';
 import { useApp } from '@/context/GlobalStateContext';
 import { useContracts, useDeductions, usePurchaseOrders } from '@/data/queries';
 import { demoProfileChangeRequests, requestProfileChange } from '@/data/api';
@@ -79,7 +80,7 @@ export function BrandDocumentsScreen() {
   }, [brandId, tick]);
 
   function handleDownloadAgreement(c: Contract) {
-    const html = `<!doctype html><html><head><meta charset="utf-8"><title>Distribution Agreement — Mercenta Partners</title></head><body style="font-family:Helvetica,Arial,sans-serif;padding:32px"><h1>Distribution Agreement</h1><p>Document reference: ${c.documentUrl || c.id}</p><p>Issued by Mercenta Partners Ltd.</p></body></html>`;
+    const html = `<!doctype html><html><head><meta charset="utf-8"><title>Distribution Agreement — Mercenta Partners</title></head><body style="font-family:Helvetica,Arial,sans-serif;padding:32px"><h1>Distribution Agreement</h1><p>Document reference: ${c.documentUrl || c.id}</p><p>Issued by ${BRAND_LEGAL_NAME}.</p></body></html>`;
     downloadText(`mercenta-agreement-v${c.version}.html`, html);
   }
 

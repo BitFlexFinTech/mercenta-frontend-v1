@@ -35,23 +35,16 @@ function walk(dir, out = []) {
 const ALL_FILES = [...walk(join(ROOT, "src")), ...walk(join(ROOT, "server"))];
 
 /**
- * The company-identity duplicates that STILL EXIST. Each is scheduled as its own
- * phase (b: identity literals into company.ts). This list must SHRINK; a file
- * that stops matching FAILS the gate, so the list can never go stale.
+ * §P11(b) (2026-12-12) — THE IDENTITY DUPLICATE LIST IS NOW EMPTY, AND MUST STAY EMPTY.
+ *
+ * It held ELEVEN files that retyped the company number, the VAT number, the EORI, the
+ * registered office or the upper-case legal name while phase (b) was open. Phase (b)
+ * closed every one of them: each now DERIVES from `src/config/company.ts` (or from the
+ * public readers `positioning.ts` / `customs.ts`, which derive from it). A file that
+ * starts matching the identity pattern again FAILS this gate, so the over-correction
+ * cannot return and a new duplicate cannot be introduced unnoticed.
  */
-const KNOWN_IDENTITY_DUPLICATES = [
-  "src/components/admin/FooterBadgesManager.tsx",
-  "src/components/auth/Login.tsx",
-  "src/components/layout/Sidebar.tsx",
-  "src/config/publicPages.ts",
-  "src/data/brandDossiers.ts",
-  "src/lib/onboarding/buyResellExplainer.ts",
-  "src/lib/onboarding/loa.ts",
-  "src/lib/onboarding/vaasAgreement.ts",
-  "src/next/screens/brand/BrandOnboardingView.tsx",
-  "src/next/screens/unified/SpapiDppGovernanceScreen.tsx",
-  "src/next/screens/unified/UnifiedCommandCenter.tsx",
-];
+const KNOWN_IDENTITY_DUPLICATES = [];
 
 const SHIPPING_SCOPE = ["src/config/", "src/lib/shipping/", "src/next/screens/dhl/", "server/"];
 
@@ -98,6 +91,32 @@ const FACTS = [
     owner: "src/config/company.ts",
     definition: /(GB532445309|17457777|128 City Road|MERCENTA PARTNERS LTD)/,
     allowlist: KNOWN_IDENTITY_DUPLICATES,
+  },
+  {
+    /* §P11(b) (2026-12-12) — THE LEGAL NAME HAS ONE AUTHOR: `src/config/brand.ts`.
+       The mixed-case spelling was retyped in fifteen files (the public pages, the console
+       banners, the customs documents, the Xero mock organisation, the grant drafts and the
+       agreement downloads), so a rename would have left the public site, the generated
+       documents and the accounting records disagreeing about the company's own name.
+       Comments are stripped before this runs, so a `§Phase … — REPOINTED` record that
+       QUOTES the old literal is not counted as a live definition. */
+    id: "the company's legal name, spelled as a literal",
+    owner: "src/config/brand.ts",
+    definition: /Mercenta Partners Ltd/,
+    allowlist: [],
+  },
+  {
+    /* §P11(b) (2026-12-12) — THE PUBLIC CONTACT DETAILS HAVE ONE AUTHOR: `company.ts`
+       (§COMPANY_PUBLIC_CONTACT, which its own header declares to be "The ONLY place the
+       public telephone and the public email addresses live"). They were retyped in the
+       public pages, the LOA / VaaS documents and the CRM collection address, so the public
+       site could publish a different number from the one the footer and the documents show.
+       `positioning.ts` DERIVES them (PUBLIC_CONTACT_EMAIL builds 'hello@' + BRAND_DOMAIN),
+       so it does not match this literal pattern and is correctly not flagged. */
+    id: "public contact details (telephone / public email addresses)",
+    owner: "src/config/company.ts",
+    definition: /(\+44 20 8058 1441|admin@mercenta\.co\.uk|hello@mercenta\.co\.uk)/,
+    allowlist: [],
   },
 ];
 

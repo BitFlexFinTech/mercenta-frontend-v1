@@ -81,15 +81,77 @@ scope below is MEASURED (counts from `grep` this session), so the next session s
   `src/config/commercial.ts` — `VAT_TREATMENT` + `VAT_TREATMENT_CONFIGURED = false`;
   `src/config/vat.ts` — `UK_STANDARD_VAT_RATE_PCT` + the labelled `DEMO_VAT_ILLUSTRATION`), to ONE owner, with
   the "no production tax figure is computed while the treatment is unconfigured" guarantee kept provable.
-**EXACT NEXT STARTING POINT:** read this block, then `src/types.ts` lines 930-945 / 1420-1432 / 1686-1698 and
-`server/platformState.ts` lines 920-1010 for (a); decide the badge question above for (b). Standard command:
-`npm run validate:all` (36 gates) and `npm run typecheck`.
+### §P11 — PROGRESS (2026-12-12 · recorded as each step closes)
+
+**The owner ordered P11 as FOUR separately verified steps, each committed and pushed on its own.**
+This table is the honest state; the step blocks below it carry the evidence.
+
+| Step | Order | State |
+|---|---|---|
+| (b) company identity literals into `company.ts` | 1 | **DONE** — see §P11(b) below |
+| (d) one VAT posture gate in place of three | 2 | NOT STARTED |
+| (c) money postings into the shipping accounting bridge | 3 | NOT STARTED |
+| (a) PO totals — one store, one field name, with a no-data-loss migration | 4 | NOT STARTED |
+
+**EXACT NEXT STARTING POINT:** §P11 step 2 — the VAT posture. Read `src/lib/finance/hmrcAccountingLink.ts`
+(the accounting read/rule), `src/config/commercial.ts` (`VAT_TREATMENT` + `VAT_TREATMENT_CONFIGURED = false`) and
+`src/config/vat.ts` (`UK_STANDARD_VAT_RATE_PCT` + the labelled `DEMO_VAT_ILLUSTRATION`), pick ONE owner, keep the
+"no production tax figure is computed while the treatment is unconfigured" guarantee PROVABLE, and add/extend a gate
+that fails if a second posture returns. Standard command: `npm run validate:all` (**37 gates**) and `npm run typecheck`.
 
 
 
 **STILL BLOCKED ON DHL (Kieran), and NOTHING else:** real DHL booking · extra product codes · the import
 account · DHL production mode. Everything else proceeds on DHL sandbox quotes, the EasyPost test key and demo
 data (see the §DHL BOOKING block).
+
+### §P11(b) (2026-12-12) — THE COMPANY'S OWN IDENTITY HAS ONE AUTHOR (STEP 1 OF 4)
+
+**BUILT.** Every retyped company-identity literal is GONE from `src/` and `server/`; each now DERIVES from the one
+owner.
+
+- `src/config/company.ts` gains TWO derived constants — `COMPANY_LEGAL_NAME_UPPER`
+  (`COMPANY_REGISTRATION.legalName.toUpperCase()`) and `COMPANY_REGISTERED_OFFICE`. The owner's OWN HMRC-readiness
+  sentence now derives too, instead of spelling the name out.
+- **The eleven files the gate listed are all repointed:** `components/admin/FooterBadgesManager.tsx` (the example
+  company number in the placeholder), `components/auth/Login.tsx`, `components/layout/Sidebar.tsx`,
+  `next/screens/unified/UnifiedCommandCenter.tsx` and `next/screens/unified/SpapiDppGovernanceScreen.tsx` (the
+  upper-case lockups), `config/publicPages.ts` (company number, VAT, registered office, public telephone, public email
+  and the legal name across four pages), `data/brandDossiers.ts` (VAT + EORI on the demo financial records),
+  `lib/onboarding/buyResellExplainer.ts` (the EORI), `lib/onboarding/loa.ts` and `lib/onboarding/vaasAgreement.ts`
+  (the document seal + the contact email) and `next/screens/brand/BrandOnboardingView.tsx` (the EORI/VAT line and the
+  customs note).
+- **A WIDER CLASS, FOUND BY MEASURING RATHER THAN ASSUMED:** the MIXED-CASE legal name was retyped in TEN further
+  files the old gate could not see, because its pattern only matched the UPPER-CASE form — `lib/customsDocs.ts`,
+  `lib/grants/researchEngine.ts`, `services/xero/xeroClient.ts`, `components/marketing/PublicFooter.tsx`,
+  `components/marketing/OnePvsThreeP.tsx`, `config/launchPlatforms.ts`, `config/operatingCosts.ts`,
+  `next/screens/unified/BwsPartnerPortal.tsx`, `components/brand/BrandSelfService.tsx`,
+  `next/screens/brand/BrandDocumentsScreen.tsx` — plus `data/companyStore.ts`. All now read `BRAND_LEGAL_NAME`
+  (owner: `src/config/brand.ts`) or the public reader `PUBLIC_COMPANY_NAME` (`config/positioning.ts`, which derives
+  from the same owner).
+- **The PUBLIC CONTACT DETAILS** (the telephone, `admin@` and `hello@`) were retyped in `config/publicPages.ts`,
+  `lib/onboarding/loa.ts`, `lib/onboarding/vaasAgreement.ts` and `next/screens/admin/BrandCrmView.tsx`; all four now
+  read `COMPANY_PUBLIC_CONTACT`, whose own header declares itself the only place those values live.
+
+**THE GATE — WIDENED TO THE CLASS, NOT THE INSTANCE.** In `scripts/validate-single-source-of-truth.mjs` the
+`KNOWN_IDENTITY_DUPLICATES` allowlist is now **EMPTY** (it held eleven files), and TWO new pinned facts close the class
+it could not see: **"the company's legal name, spelled as a literal"** (owner `src/config/brand.ts`) and **"public
+contact details (telephone / public email addresses)"** (owner `src/config/company.ts`). A comment is not a
+definition — comments are stripped before the patterns run, so the `§Phase … — REPOINTED` records that QUOTE the old
+literals are not counted as live definitions.
+
+**TESTED — PROVED ABLE TO FAIL THREE TIMES (rule 07), file restored byte-identical.** Each literal was planted back
+into `src/data/brandDossiers.ts` as a live declaration: `'VAT GB532445309'` → **FAIL (SECOND DEFINITION)** ·
+`"Mercenta Partners Ltd"` → **FAIL** · `"admin@mercenta.co.uk"` → **FAIL**. The file was then restored and its
+sha256 re-read: `f545a4cc8c8bb7b7c6b71c26f33267f5a44a548497a55fccfc34f390bc92434b` **before and after** —
+**RESTORED BYTE-IDENTICAL** — and the gate returned **PASS**.
+
+**RUNTIME:** `npm run typecheck` clean · `npm run build` OK · **`validate:all` 37 of 37 gates PASS, EXIT=0**
+(`VALIDATE_ALL: PASS`).
+
+**RESULT.** **VERIFIED LOCAL/COMMITTED CHECKPOINT — NOT COMPLETE** (P12 owns the demo deploy and the click-through).
+
+**NEXT.** §P11 step 2 — the VAT posture: three gates to ONE.
 
 ### §P10 (2026-12-11) — DEMO AND LIVE CAN NEVER MIX: PROVED BY EXECUTION AND GATED
 
