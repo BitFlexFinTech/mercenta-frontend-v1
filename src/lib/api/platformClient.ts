@@ -1373,6 +1373,71 @@ export function fetchDhlShipments(): Promise<{
     : apiRequest('/api/dhl/shipments');
 }
 
+/* §P8 (2026-12-11) — THE SHIPPING LEDGER, BACKED BY THE ACCOUNTING BRIDGE.
+   The THREE postings (carrier payable, brand receivable, Mercenta revenue) and their
+   reconciliation. Served by Supabase when configured — which is also what finally
+   makes the P4 twin `platform-shipping-ledger` reachable — and by the local server
+   otherwise. Super-Admin only at BOTH ends. */
+export interface ShippingPostingDto {
+  kind: 'carrier_payable' | 'brand_receivable' | 'mercenta_revenue';
+  label: string;
+  amountGbp: number;
+  counterparty: 'carrier' | 'brand' | 'mercenta_revenue';
+  settlementRef: string;
+  reference: string;
+  basis: string;
+  source: string;
+}
+
+export interface ShippingLedgerRowDto {
+  poNumber: string | null;
+  brandId: string | null;
+  brandName: string | null;
+  carrierCostGbp: number;
+  mercentaMarginGbp: number;
+  brandBilledGbp: number;
+  brandSettlementStatus: string;
+  carrierPaymentStatus: string;
+  accountingJournalRef: string;
+  waybillNumber: string | null;
+  bridge?: {
+    bridgeRef: string;
+    state: 'balanced' | 'out_of_balance' | 'blocked';
+    blockedReason: string | null;
+    postings: {
+      carrierPayable: ShippingPostingDto;
+      brandReceivable: ShippingPostingDto;
+      mercentaRevenue: ShippingPostingDto;
+    } | null;
+    reconciliation: {
+      carrierCostGbp: number;
+      marginGbp: number;
+      carrierPlusMarginGbp: number;
+      brandChargeGbp: number;
+      differenceGbp: number;
+      balanced: boolean;
+      toleranceGbp: number;
+      basis: string;
+    } | null;
+    brandView: {
+      reference: string;
+      amountGbp: number;
+      vatGbp: number;
+      totalGbp: number;
+      basis: string;
+    } | null;
+    requiresReview: boolean;
+    reviewReasons: readonly string[];
+  };
+}
+
+export function fetchShippingLedger(): Promise<{ ok: boolean; ledger: ShippingLedgerRowDto[] }> {
+  const functions = supabaseFunctionsBase();
+  return functions
+    ? apiRequest(`${functions}/platform-shipping-ledger`)
+    : apiRequest('/api/admin/shipping-ledger');
+}
+
 export function trackDhlWaybill(waybill: string): Promise<{ ok: boolean; shipment: DhlBookedShipmentDto }> {
   /* §Stage 0.3k — served by Supabase when configured; the function verifies the session and
      returns ONLY the caller's own shipment (sanitised). */

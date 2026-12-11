@@ -7,9 +7,9 @@
 ## CURRENT RESUME STATE
 CURRENT UNPORTED:         0 client `/api/*` paths (MEASURED by `npm run validate:api-port`). **§Stage 0.4z (2026-12-10) ported ALL SEVENTEEN** onto four server functions: five AI paths → `platform-ai-features`; two discovery paths → the same function; two Printful paths → `platform-catalog-feed` (mock-first); seven Amazon paths → `platform-amazon-provider` (mock-first); and the AI key test → `platform-super-admin-ai-keys?action=test-key` (simulation only, no outbound call). AI STAYS ON SIMULATION and no provider call is reachable. The figure on this line is the LIVE one; the `17 … are UNPORTED` phrases inside the historical records below are kept as history and are NOT the current scope.
 
-### NEXT TASK — §P8 (2026-12-11)
+### NEXT TASK — §P9 (2026-12-11)
 
-**P0–P7 ARE DONE AND RECORDED.** P7 (the duty engine, the landed cost with postponed VAT, the twin fix) is the newest block below. **The next task is P8: the accounting bridge and the Super Admin Shipping Ledger** — the carrier payable against billing group `1005267648`, the brand receivable at the Freight Rate under a Mercenta reference, margin to revenue, and reconciliation. **Read the §P7 block, then start P8.** The three failing HOMEPAGE validators (`validate-data-preservation`, `validate-e5-admin-surfaces`, `validate-rate-limiting`) are P12's, by owner instruction — do not "fix" them early.
+**P0–P8 ARE DONE AND RECORDED.** P8 (the accounting bridge + the Super Admin Shipping Ledger) is the newest block below. **The next task is P9: the Shipping Portal rebrand and the carrier filter** — DHL quotes live, FedEx greyed out and disabled until a key is entered, Palletline dormant but kept — **including the `DHL-` waybill prefix in the seeded demo bookings.** **Read the §P8 block, then start P9.** The three failing HOMEPAGE validators (`validate-data-preservation`, `validate-e5-admin-surfaces`, `validate-rate-limiting`) are P12's, by owner instruction — do not "fix" them early.
 
 ### §DHL BOOKING — BLOCKED ON DHL (2026-12-10) — RECORDED, NOT OPEN
 
@@ -75,6 +75,31 @@ That single result proves THREE things at once:
 **RESULT.** **VERIFIED LOCAL/COMMITTED CHECKPOINT — NOT COMPLETE.** Platform `e3bab02` (pushed to `origin/feat/ai-studio-suite`); homepage `25f36a2` (pushed to `origin/main`). The demo deploy + live click-through are P12.
 
 **NEXT (P7).** The duty engine (UK Global Tariff by HS code) and landed cost with Postponed VAT — every figure with its basis and source, an uncertain classification flagged.
+
+### §P8 (2026-12-11) — THE ACCOUNTING BRIDGE AND THE SUPER ADMIN SHIPPING LEDGER
+
+**THE DEFECT.** The shipping ledger returned a hardcoded `accountingJournalRef: "PENDING_ACCOUNTING_BRIDGE"` — a placeholder naming a bridge **nobody had built**. Nothing said which counterparty owed what, and nothing reconciled. It also had **no reachable surface at all**: no client called the path, so the P4 Supabase twin `platform-shipping-ledger` served a screen that did not exist.
+
+**BUILT.**
+1. **NEW `src/lib/finance/shippingAccountingBridge.ts` — THE ONE bridge.** It turns ONE shipment's **already-computed** commercial facts into the **three postings**, each with its counterparty, the account or reference it settles against, its basis and its source:
+   - **carrier payable** → Mercenta owes the CARRIER, settled against the carrier's own billing group **read from `src/config/dhlAccounts.ts`** (the bridge retypes no account number — gated);
+   - **brand receivable** → the BRAND owes Mercenta at the Freight Rate under a **Mercenta reference** (`MER-FR-<po>-<shipment>`);
+   - **Mercenta revenue** → the margin, posted to revenue under `MER-ACC-<shipment>`.
+   It does **NOT do the arithmetic**: `computeShippingCommercials` remains the ONE owner of the shipping numbers, and the bridge takes its output as input — so a second implementation of the margin cannot exist. It imports **no `@/` alias**, so the plain-node Express server reads the SAME module the browser does.
+   **FAIL-CLOSED:** a missing reference, a missing brand, an unwired carrier, a non-finite or negative amount, or an unusable VAT figure returns `state: 'blocked'` with the reason and **NO postings** — never an invented amount, never a partial posting.
+   **A BRAND NEVER SEES A CARRIER:** the bridge returns a separate `brandView` carrying the Mercenta reference and the amount billed, and **no carrier, no billing group and no carrier cost** (gated by execution).
+2. **WIRED AT BOTH ENDS.** `server.ts → /api/admin/shipping-ledger` and the deployed twin `platform-shipping-ledger` now both compose through the bridge. The ledger row carries the whole bridge result, so a surface can render the postings and the reconciliation.
+3. **NEW `src/next/screens/admin/ShippingLedgerPanel.tsx` — THE SUPER ADMIN SHIPPING LEDGER.** It shows the carrier payable, the brand receivable and the margin per consignment, with the account each settles against, the journal reference, the reconciliation (carrier + margin against the brand receivable, with the difference and the tolerance), and the brand-facing reference. Honest **loading / error-with-retry / empty** states — an empty ledger says it is empty, never a ledger of zero-value entries. It does no arithmetic of its own.
+4. **REACHABLE ON THE REAL SURFACE.** A **Shipping Ledger (accounting)** tab in `AdminLogisticsScreen`'s ledger mode, shown **only to a Super Admin** (both endpoints refuse any other tier), beside the existing consignment view.
+5. **NEW `fetchShippingLedger()`** in `platformClient.ts` — Supabase when configured, local server otherwise, which is also what finally makes the P4 twin reachable.
+
+**TESTED.** NEW GATE `scripts/validate-shipping-accounting-bridge.mjs`, auto-discovered, **five sections (A–E)**: the owners; an **ABSENCE GUARD** for the placeholder; the wiring (including the Super-Admin gate); **the twin's reference formats and settlement account against the owner (no drift)**; and **TWO PROBES EXECUTED with esbuild + node** — a balanced consignment produced all three postings (carrier 60 + margin 30 = brand 90) with the billing group on the carrier payable and a `MER-FR-` reference on the brand receivable; the brand view carried **no billing group, no carrier name and no carrier cost**; an out-of-balance consignment reported the **difference** and required review; and **six** missing/negative/unusable facts each **blocked** with a reason and no postings. **MUTATION-PROVED TWICE**: (1) the brand guard removed from the bridge → **FAIL (1)** with six PROBE FAILs, restored byte-identical `b4262779…`; (2) the twin's brand reference changed to `MER-BILL-` → **FAIL (1) THE TWIN DRIFTED**, restored byte-identical `db78178f…`.
+**A SECOND DEFECT FOUND AND FIXED AT SOURCE — in a gate, by mutation.** Adding the new client path made `validate-api-port-inventory.mjs` FAIL with *"RECORDED 0 but MEASURED 1"*: its list of ported paths was **hand-written**, so a new port is invisible until somebody remembers to add a line — the same defect class `validate-all.mjs` removed from the gate list (rule 09 §4). It now **DISCOVERS** the ported paths by reading the client's own porting ternary. The first version of that discovery **passed for the wrong reason** (a plain ±400-character window reached the NEXT function's `platform-` name, and a §P8 comment naming the function counted as a route); the mutation test caught it, so the check is now **directional and comment-stripped** — the `platform-` name must precede the `/api/…` literal inside the same fallback call. Proved: routing the path locally → **UNPORTED 1 → FAIL** naming `/api/admin/shipping-ledger`; restored byte-identical `cede5739…` → **PASS**.
+**RUNTIME:** `npm run typecheck` clean · **`validate:all` 34 of 34 gates pass** (was 33) · homepage `npm run typecheck` clean across all four projects.
+
+**RESULT.** **VERIFIED LOCAL/COMMITTED CHECKPOINT — NOT COMPLETE.** The demo deploy + live click-through are P12.
+
+**NEXT (P9).** The Shipping Portal rebrand and carrier filter (DHL quotes, FedEx greyed, Palletline dormant), including the DHL- waybill prefix in the seeded demo bookings.
 
 ### §P7 (2026-12-11) — THE DUTY IS LOOKED UP, NEVER INVENTED: THE UK GLOBAL TARIFF ENGINE + LANDED COST WITH POSTPONED VAT
 

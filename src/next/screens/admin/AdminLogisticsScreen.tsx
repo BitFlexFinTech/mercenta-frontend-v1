@@ -36,6 +36,8 @@ import {
   type AdminShipmentRow,
 } from './AdminLogisticsView';
 import { DhlMyDhlPortal } from '../dhl/DhlMyDhlPortal';
+/** §P8 (2026-12-11) — the Super Admin Shipping Ledger (the accounting bridge view). */
+import { ShippingLedgerPanel } from './ShippingLedgerPanel';
 
 const CARRIER_MILESTONES: ShipmentStatus[] = [
   'factory_intake',
@@ -69,6 +71,11 @@ export function AdminLogisticsScreen({ onOpenIntegrations }: { onOpenIntegration
   const { addApiLog, apiLogs, products, session } = useApp();
 
   const [hubMode, setHubMode] = useState<'dhl' | 'ledger'>('dhl');
+  /* §P8 — inside the ledger, a Super Admin gets the ACCOUNTING view as well as the
+     consignment view. The shipping ledger is Super-Admin only (both endpoints refuse
+     any other tier), so the tab is offered only to a Super Admin. */
+  const [ledgerTab, setLedgerTab] = useState<'consignments' | 'accounting'>('consignments');
+  const isSuperAdminViewer = session?.tier === 'super_admin';
   const [focus, setFocus] = useState<'all' | 'in_transit' | 'delayed' | 'exceptions'>('all');
   const [selectedShipmentId, setSelectedShipmentId] = useState<string | null>(null);
   const [routeConsignmentId, setRouteConsignmentId] = useState<string>('');
@@ -386,6 +393,27 @@ export function AdminLogisticsScreen({ onOpenIntegrations }: { onOpenIntegration
             <Package className="w-4 h-4" />
             <span>Consignment Ledger &amp; Routes</span>
           </button>
+          {/* §P8 — the Super Admin Shipping Ledger: the accounting bridge view. Shown only
+              inside the ledger, and only to a Super Admin, because both endpoints refuse
+              any other tier. */}
+          {hubMode === 'ledger' && isSuperAdminViewer && (
+            <div className="flex items-center gap-1 ml-2 pl-2 border-l border-zinc-200 dark:border-zinc-800">
+              {(['consignments', 'accounting'] as const).map((tab) => (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => setLedgerTab(tab)}
+                  className={`px-2.5 py-1.5 text-[11px] font-medium rounded-md transition-colors ${
+                    ledgerTab === tab
+                      ? 'bg-black dark:bg-white text-white dark:text-black'
+                      : 'text-zinc-600 dark:text-zinc-400 hover:text-black dark:hover:text-white'
+                  }`}
+                >
+                  {tab === 'consignments' ? 'Consignments' : 'Shipping Ledger (accounting)'}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
         <div className="text-[11px] font-medium text-zinc-500 pr-2 hidden sm:block">
           DHL Express · Verified PO &amp; Warehouse Dispatch
@@ -394,6 +422,8 @@ export function AdminLogisticsScreen({ onOpenIntegrations }: { onOpenIntegration
 
       {hubMode === 'dhl' ? (
         <DhlMyDhlPortal isSuperAdmin={session?.tier === 'super_admin'} />
+      ) : isSuperAdminViewer && ledgerTab === 'accounting' ? (
+        <ShippingLedgerPanel />
       ) : (
         <AdminLogisticsView
           loading={shipmentsQuery.isPending && shipments.length === 0}

@@ -33,7 +33,15 @@ for (const line of grepOut.split('\n')) {
 /* ── 2. measure what a Supabase function now serves ────────────────────────────────────── */
 // A path counts as PORTED when its client literal (or a param-suffixed form) is routed in
 // `src/lib/api/platformClient.ts` to a `${functions}/platform-…` URL.
-const client = readFileSync('src/lib/api/platformClient.ts', 'utf8');
+/* §P8 (2026-12-11) — A COMMENT IS NOT CODE. The discovery below must read the client's
+   STRUCTURE, not its prose: a §P8 comment legitimately NAMES the function it describes
+   (`platform-shipping-ledger`), and counting that as a route made the first version of
+   this check PASS FOR THE WRONG REASON — proved by mutation, which is why comments are
+   stripped first. The same rule already applies in `validate-single-source-of-truth.mjs`
+   and `validate-no-browser-secrets.mjs`. */
+const stripComments = (s) =>
+  s.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:])\/\/[^\n]*/g, '$1 ');
+const client = stripComments(readFileSync('src/lib/api/platformClient.ts', 'utf8'));
 const FUNCTIONS_DIR = '/Users/tadii/Desktop/1. Mercenta/supabase/functions';
 const deployed = readdirSync(FUNCTIONS_DIR).filter((d) => d.startsWith('platform-'));
 const routed = new Set(
@@ -183,7 +191,51 @@ const PORTED_PREFIXES = [
   '/api/dhl/track/:id',
   '/api/dhl/collection-addresses',
 ];
-const isPorted = (p) => PORTED_PATHS.has(p) || PORTED_PREFIXES.some((pre) => p.startsWith(pre));
+
+/**
+ * §P8 (2026-12-11) — DISCOVERY, NOT A HAND LIST.
+ *
+ * WHY. `isPorted` was a HAND-WRITTEN set plus a short prefix list. Adding the P8
+ * shipping-ledger client call (`/api/admin/shipping-ledger`, routed to
+ * `platform-shipping-ledger`) made this gate FAIL with "RECORDED 0 but MEASURED 1" —
+ * because nobody had remembered to add a line to the list. That is the SAME defect
+ * class `validate-all.mjs` removed from the gate list itself (rule 09 §4: the standard
+ * command must DISCOVER its gates), and the same class rule 03 forbids: a second,
+ * hand-maintained representation of a fact that the code already states.
+ *
+ * WHAT REPLACES IT. The client's ONE established porting pattern is:
+ *
+ *     const functions = supabaseFunctionsBase();
+ *     return functions ? apiRequest(`${functions}/platform-…`) : apiRequest('/api/…');
+ *
+ * so the gate now READS that structure: a path counts as PORTED when its literal
+ * appears in the client within a short window of a `platform-…` function name. A new
+ * port is therefore discovered the moment it is written — no list to forget. The
+ * explicit sets above are KEPT as an additional source (some paths are routed in other
+ * files, e.g. `src/lib/ai/featureAi.ts`), so nothing that was ported stops counting.
+ */
+const ROUTE_WINDOW = 400;
+function isRoutedToAFunction(path) {
+  /* `:id` is the gate's normalisation of a `${…}` interpolation, so match it as one. */
+  const pattern = path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/:id/g, '[^"\'`]*');
+  /*
+   * THE TERNARY, ENCODED. The project's porting pattern is:
+   *     return functions
+   *       ? apiRequest(`${functions}/platform-…`)
+   *       : apiRequest('/api/…');
+   * so the check requires the `platform-…` name to come FIRST and the `/api/…` literal to
+   * come AFTER it inside the SAME fallback call. A plain "is a platform- name nearby"
+   * window was the first attempt and it PASSED FOR THE WRONG REASON — proved by mutation,
+   * where the path picked up the NEXT function's `platform-` name. The bounds are tight
+   * and directional, so a neighbouring function can no longer satisfy the check.
+   */
+  const ternary = new RegExp(
+    'platform-[a-z0-9-]+[\\s\\S]{0,200}?:[\\s\\S]{0,120}?apiRequest\\(\\s*["\'`]' + pattern + '["\'`]'
+  );
+  return ternary.test(client);
+}
+const isPorted = (p) =>
+  PORTED_PATHS.has(p) || PORTED_PREFIXES.some((pre) => p.startsWith(pre)) || isRoutedToAFunction(p);
 
 const unported = [...paths].filter((p) => !isPorted(p)).sort();
 

@@ -23,6 +23,10 @@ import {
 } from './server/footerBadgesSeed.ts';
 import { sanitizeForLogs, spapiVault } from './server/spapiVault.ts';
 import { dhlProxy } from './server/dhlApiProxy.ts';
+/* §P8 (2026-12-11) — the ONE shipping accounting bridge and the ONE owner of the
+   shipping commercial terms (the VAT rate used on the brand receivable). */
+import { buildShippingAccountingBridge } from './src/lib/finance/shippingAccountingBridge.ts';
+import { SHIPPING_COMMERCIAL_TERMS } from './src/config/shippingCommercial.ts';
 import { sendTransactionalEmail } from './server/mailSend.ts';
 import { renderBrandProductMockupSvg } from './server/storefrontMockupSvg.ts';
 import {
@@ -1094,23 +1098,58 @@ async function startServer() {
   });
 
   /** §P4 — THE SUPER ADMIN SHIPPING LEDGER. Super Admin only, JSON-always. */
+  /**
+   * §P8 (2026-12-11) — THE SHIPPING LEDGER, BACKED BY THE ACCOUNTING BRIDGE.
+   *
+   * This route used to return a hardcoded `accountingJournalRef:
+   * "PENDING_ACCOUNTING_BRIDGE"` — a placeholder naming a bridge nobody had built,
+   * with nothing reconciling and nothing saying which counterparty owed what. It
+   * now composes the THREE postings through the ONE bridge
+   * (`src/lib/finance/shippingAccountingBridge.ts`): the carrier payable against the
+   * carrier's own billing account, the brand receivable at the Freight Rate under a
+   * MERCENTA reference, and the margin to revenue — each with its basis and source,
+   * plus a reconciliation.
+   *
+   * A BRAND NEVER SEES A CARRIER: this route is Super-Admin gated, and the bridge
+   * additionally returns a separate `brandView` carrying no carrier, no billing group
+   * and no carrier cost.
+   */
   app.get("/api/admin/shipping-ledger", requireAuth, requireAdmin, (req: AuthedRequest, res: Response) => {
     if (req.mercentaSession!.tier !== "super_admin") {
       res.status(403).json({ error: "SUPER_ADMIN_REQUIRED — the shipping ledger is restricted to Super Admin." });
       return;
     }
-    const ledger = dhlProxy.bookedShipments.map((s) => ({
-      poNumber: s.poNumber,
-      brandId: s.brandId,
-      brandName: s.brandName,
-      carrierCostGbp: s.carrierBaseFreightGbp,
-      mercentaMarginGbp: Number(s.mercentaCommissionGbp.toFixed(2)),
-      brandBilledGbp: s.totalCustomerShippingGbp,
-      brandSettlementStatus: "Pending Payment to Mercenta",
-      carrierPaymentStatus: "Unpaid Carrier Bill",
-      accountingJournalRef: "PENDING_ACCOUNTING_BRIDGE",
-      waybillNumber: s.waybillNumber,
-    }));
+    const ledger = dhlProxy.bookedShipments.map((s) => {
+      const brandChargeGbp = Number(s.totalCustomerShippingGbp.toFixed(2));
+      const carrierCostGbp = Number(s.carrierBaseFreightGbp.toFixed(2));
+      const marginGbp = Number((brandChargeGbp - carrierCostGbp).toFixed(2));
+      const bridge = buildShippingAccountingBridge({
+        shipmentRef: s.waybillNumber,
+        poNumber: s.poNumber,
+        brandId: s.brandId,
+        brandName: s.brandName,
+        carrierId: "dhl",
+        carrierCostGbp,
+        brandChargeGbp,
+        brandChargeVatGbp: Number((brandChargeGbp * SHIPPING_COMMERCIAL_TERMS.vatRate).toFixed(2)),
+        marginGbp,
+        revenueNote:
+          "The margin includes the labelled fuel surcharge and transit cover charged to the brand, not only the freight mark-up.",
+      });
+      return {
+        poNumber: s.poNumber,
+        brandId: s.brandId,
+        brandName: s.brandName,
+        carrierCostGbp,
+        mercentaMarginGbp: marginGbp,
+        brandBilledGbp: brandChargeGbp,
+        brandSettlementStatus: "Pending Payment to Mercenta",
+        carrierPaymentStatus: "Unpaid Carrier Bill",
+        accountingJournalRef: bridge.bridgeRef,
+        bridge,
+        waybillNumber: s.waybillNumber,
+      };
+    });
     res.json({ ok: true, ledger });
   });
 
