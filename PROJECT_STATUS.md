@@ -94,6 +94,10 @@ owner's approval rather than silently made editable**.
 file. A business number outside them is not yet checked — that boundary is written into the
 register itself rather than hidden, and adding a surface is a deliberate act.
 
+**VERIFIED COMMITS FOR THIS WORK (pushed).** Platform: **`e4f892b`** on `feat/ai-studio-suite`
+(pushed to `origin`). Homepage: **`b2e1795`** on `main` (pushed to `origin`). Both trees are clean
+(`git status --porcelain` prints nothing) and both review ZIPs were refreshed.
+
 ### §FREIGHT RATE EDITABLE (2026-12-12) — VALIDATION LIMITS, AN AUDIT LOG, AND ONE READER
 
 **BUILT.** The brand-facing **Freight Rate** (the freight mark-up, declared default **15%** by the
