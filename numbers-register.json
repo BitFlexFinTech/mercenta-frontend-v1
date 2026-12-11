@@ -601,9 +601,10 @@
   ],
   "ignoredNumbers": {
     "src/config/shippingCommercial.ts": [
-      { "value": 100, "reason": "The percent-to-fraction divisor and the 0-100 percent bounds of the environment override." },
-      { "value": 1, "reason": "The minimum carton count (Math.max(1, ...)) - a floor, not a business rate." },
-      { "value": 0, "reason": "The lower bound of the environment override's permitted range." }
+      { "value": 100, "reason": "The percent-to-fraction divisor, the 0-100 percent bounds of the environment override, and the percent conversion of the Freight Rate's permitted range (FREIGHT_RATE_LIMITS)." },
+      { "value": 1, "reason": "The minimum carton count (Math.max(1, ...)) - a floor, not a business rate - AND the Freight Rate's upper bound expressed as a fraction (1.0 = 100%)." },
+      { "value": 0, "reason": "The lower bound of the environment override's permitted range, AND the Freight Rate's lower bound (0%)." },
+      { "value": 0.01, "reason": "The step a Super Admin may enter on the Freight Rate, in percent - a validation detail, not a rate. It is the step the register's shipping.freightRatePct entry declares and the LIVE Super-Admin surface offers." }
     ],
     "src/config/vat.ts": [
       { "value": 100, "reason": "The percent-to-fraction divisor used by round2 and the rate arithmetic." },

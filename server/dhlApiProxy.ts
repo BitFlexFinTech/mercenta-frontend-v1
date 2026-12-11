@@ -11,6 +11,8 @@ import {
   SHIPPING_COMMERCIAL_TERMS,
   cartonsForUnits,
   DEFAULT_CARTON_DIMENSIONS_CM,
+  FREIGHT_RATE_MIN_PCT,
+  FREIGHT_RATE_MAX_PCT,
 } from '../src/config/shippingCommercial.ts';
 /* §P7 (2026-12-11) — the ONE owner of the VAT rate, and the ONE owner of the
    landed cost. The duty is no longer a number in this file: it is resolved from
@@ -586,7 +588,19 @@ class DhlApiProxyService {
       this.commissionConfig.mode = payload.mode;
     }
     if (typeof payload.ratePct === 'number' && Number.isFinite(payload.ratePct)) {
-      this.commissionConfig.ratePct = Math.max(0, Math.min(45, Number(payload.ratePct.toFixed(2))));
+      /**
+       * §FREIGHT RATE EDITABLE (2026-12-12) — THE LIMITS ARE THE ONE OWNER'S, NOT A LOCAL 45.
+       *
+       * REPOINTED (the old contract, recorded): this read `Math.min(45, …)` — an undocumented
+       * ceiling on the SAME declared rate the client editor permits up to 100%. One rate, two
+       * owners, two limits, and the 45 registered nowhere and explained nowhere. Both paths now
+       * read `src/config/shippingCommercial.ts → FREIGHT_RATE_LIMITS` (via the two percent
+       * constants), so the register's declared range is the only range.
+       */
+      this.commissionConfig.ratePct = Math.max(
+        FREIGHT_RATE_MIN_PCT,
+        Math.min(FREIGHT_RATE_MAX_PCT, Number(payload.ratePct.toFixed(2)))
+      );
     }
     if (typeof payload.flatFeeGbp === 'number' && Number.isFinite(payload.flatFeeGbp)) {
       this.commissionConfig.flatFeeGbp = Math.max(0, Math.min(500, Number(payload.flatFeeGbp.toFixed(2))));

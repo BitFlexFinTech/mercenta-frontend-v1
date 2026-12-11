@@ -55,6 +55,34 @@ export const SHIPPING_COMMISSION_PCT = readCommissionOverridePct() ?? SHIPPING_C
 export const SHIPPING_COMMISSION_FRACTION = SHIPPING_COMMISSION_PCT / 100;
 
 /**
+ * §FREIGHT RATE EDITABLE — THE PERMITTED RANGE, DECLARED ONCE (2026-12-12).
+ *
+ * WHY HERE, AND WHY THIS IS A FIX. The Freight Rate is editable by a Super Admin, and the
+ * range it may be set to was owned by `src/data/demoStore.ts` (a browser demo module) while
+ * `server/dhlApiProxy.ts → updateCommissionConfig` clamped the SAME declared rate to a
+ * DIFFERENT ceiling — `0–45` — which was registered nowhere and explained nowhere. So one
+ * rate had two owners and two limits, and the undocumented 45 governed a Super Admin's
+ * action. Both runtimes read THIS module (it imports nothing from `@/`), so the range now
+ * has ONE owner and BOTH edit paths use it.
+ *
+ * The register declares the range as **0–100 percent, step 0.01**
+ * (`numbers-register.json → shipping.freightRatePct → editable.validation`).
+ */
+export const FREIGHT_RATE_LIMITS = {
+  /** The smallest permitted mark-up, as a FRACTION (0 = 0%). */
+  minFraction: 0,
+  /** The largest permitted mark-up, as a FRACTION (1 = 100%). */
+  maxFraction: 1,
+  /** The step an operator may enter, in PERCENT — the register's declared step. */
+  stepPercent: 0.01,
+} as const;
+
+/** The same range in PERCENT, so no caller multiplies by 100 twice. */
+export const FREIGHT_RATE_MIN_PCT = FREIGHT_RATE_LIMITS.minFraction * 100;
+/** The largest permitted mark-up in PERCENT. */
+export const FREIGHT_RATE_MAX_PCT = FREIGHT_RATE_LIMITS.maxFraction * 100;
+
+/**
  * §D3 — THE PRODUCTION INCOTERM for a Mercenta-carried consignment. Mercenta
  * Partners Ltd is the Importer of Record under DDP, so duty is paid at the
  * border by Mercenta and recovered from the brand.

@@ -5,17 +5,23 @@
 > Read: this block → "THE PLAN" → the starting point it names. Do not ask the owner to re-explain.
 
 ## CURRENT RESUME STATE
-**CURRENT TASK — §P11 step 4 batches 1 / 2 / 2b / 3 are DONE (2026-12-12)** (the adapter; the
-finance readers; the payout-vs-PO-value decision + register/Glossary; the six screens — `poValueGbp`
-is retired tree-wide); **the two owed documents are DONE (STEP B1)**; and the **homepage's no-data-loss
-migration is WRITTEN and GATED (STEP B2, homepage commit `8a9b3d7`)** —
-`supabase/migrations/047_add_purchase_order_value.sql`, ADDITIVE ONLY, the column `po_value` (NOT the
-retired `po_value_gbp`; this file's three stale statements are corrected in the same change). The
-migration is **NOT applied to the database** — the apply route (`supabase db push`) would also apply
-041–043, which the owner has not authorised. Next: the rest of P11 (the SECOND STORE —
-`server/platformState.ts → purchaseOrders: UnifiedPoItem[]`) and the homepage application-copy port,
-then P12 close-out, Batch 5 and Batch 6. Standard command: `npm run validate:all`
-(**41 gates**) + `npm run typecheck`.
+**CURRENT TASK — STEP B3 (the owner's editable rates) IS VERIFIED COMPLETE AND WAS REPAIRED (2026-12-12).**
+The platform built it on 2026-12-12 (`e4f892b`, `§FREIGHT RATE EDITABLE`) but it had **NO GATE**, and
+adding one exposed three real defects, all FIXED AT SOURCE: (1) the LIVE console surface
+(`src/next/screens/admin/SuperAdminView.tsx`) offered `step="0.5"` while the register declares **0.01**,
+so 15.25% could not be typed; (2) the permitted range had **two owners and two limits** — `demoStore`
+said 0–1 while the server clamped the same declared rate to an undocumented `0–45`; it now lives ONCE in
+`src/config/shippingCommercial.ts → FREIGHT_RATE_LIMITS`, which BOTH runtimes read, and the 45 is GONE;
+(3) nothing proved the edit was real. NEW gate `scripts/validate-editable-rates.mjs` (discovered;
+**42 gates now**), proved able to fail three ways.
+**STEP B2** (the homepage's no-data-loss migration, `8a9b3d7`) and **STEP B1** (the two owed documents)
+are DONE. The migration is **NOT applied to the database** — the apply route (`supabase db push`) would
+also apply 041–043, which the owner has not authorised.
+**NEXT — the owner's STEP B4:** the P12 close-out (the deploy and the deployed click-through) plus the
+failing homepage validators. **Remaining P11 work, NOT forgotten:** the SECOND STORE
+(`server/platformState.ts → purchaseOrders: UnifiedPoItem[]`) and the homepage application-copy port.
+Standard command: `npm run validate:all`
+(**42 gates**) + `npm run typecheck`.
 CURRENT UNPORTED:         0 client `/api/*` paths (MEASURED by `npm run validate:api-port`). **§Stage 0.4z (2026-12-10) ported ALL SEVENTEEN** onto four server functions: five AI paths → `platform-ai-features`; two discovery paths → the same function; two Printful paths → `platform-catalog-feed` (mock-first); seven Amazon paths → `platform-amazon-provider` (mock-first); and the AI key test → `platform-super-admin-ai-keys?action=test-key` (simulation only, no outbound call). AI STAYS ON SIMULATION and no provider call is reachable. The figure on this line is the LIVE one; the `17 … are UNPORTED` phrases inside the historical records below are kept as history and are NOT the current scope.
 ### §P11(c) STEP 3 — THE SHIPPING MONEY HAS ONE AUTHOR AND ONE BRIDGE (2026-12-12)
 
@@ -387,13 +393,43 @@ owner asked for.
 | Requirement | How it is met |
 |---|---|
 | **Editable in Super Admin** | `src/components/admin/SuperAdminPanel.tsx` — the card is now titled **"Freight Rate (shipping markup)"** and carries a **required reason** field, the outcome of every change, and the audit trail. `src/next/screens/admin/SuperAdminView.tsx` (+ `SuperAdminScreen.tsx`) carries the same reason field and outcome on the newer screen. |
-| **Validation limits** | `src/data/demoStore.ts → CARRIER_MARKUP_LIMITS` (`minFraction: 0`, `maxFraction: 1`). The operator types a percent (0–100%); the value is stored as a fraction. An out-of-range value is **REFUSED**, not clamped. |
+| **Validation limits** | `src/config/shippingCommercial.ts → FREIGHT_RATE_LIMITS` (`minFraction: 0`, `maxFraction: 1`, `stepPercent: 0.01`) — **REPOINTED 2026-12-12**: the range was declared in `src/data/demoStore.ts` as `CARRIER_MARKUP_LIMITS` while the server clamped the same rate to a different, unregistered ceiling (`0–45`). One rate, two owners, two limits. It now lives in the alias-free config BOTH runtimes read, and `CARRIER_MARKUP_LIMITS` is REMOVED. The operator types a percent (0–100%); the value is stored as a fraction. An out-of-range value is **REFUSED**, not clamped. |
 | **An audit log (who, when, old value, new value)** | Every accepted change appends ONE record to the platform audit log: `entityType: 'carrier_markup'`, `action: 'carrier_markup_changed'`, the `actorId`, the `reason`, and `metadata` carrying `beforePercent`, `afterPercent`, `beforeActive`, `afterActive` and the carrier label. `carrierMarkupAuditTrail()` reads it back; the panel renders the newest five. |
 | **The single owner reading it** | The declared default is `src/config/shippingCommercial.ts → SHIPPING_COMMISSION_PCT_DEFAULT` (15%), seeded into `demoCarrierMarkup`; the ONE reader of the effective value is `src/lib/shipping/shippingCalculator.ts → getMarkupRate` (per-carrier override, then the global override, then the declared owner). No component re-derives it. |
 
 **FAILS CLOSED.** `updateCarrierMarkup` REFUSES, writing nothing, when: the entry is unknown · the
 actor is missing · the **reason is missing** · the value is not a number · the value is outside
 0–100% · or the change is a no-op. A refusal is RETURNED and shown in the panel — never swallowed.
+
+### §FREIGHT RATE EDITABLE — THREE DEFECTS FIXED, AND A GATE ADDED (2026-12-12, homepage STEP B3)
+
+**THE FEATURE HAD NO GATE AT ALL** — `grep` for `updateCarrierMarkup`, `carrierMarkupAuditTrail` and
+`CARRIER_MARKUP_LIMITS` across `scripts/validate-*.mjs` returned **ZERO hits**, so the refusals and the
+audit record could have been deleted and every gate would still have passed. Adding the gate exposed
+three real defects, all now FIXED AT SOURCE:
+
+| # | Defect (measured) | Fix |
+|---|---|---|
+| 1 | **The LIVE console's step disagreed with the declared validation.** The register declares step **0.01** percent; `src/next/screens/admin/SuperAdminView.tsx` — the surface `SuperAdminScreen.tsx` actually renders — offered `step="0.5"`, so 15.25% could not be typed. The older panel used 0.01, so the two surfaces DISAGREED and only one is live. | The live surface now offers `step="0.01"`, `min="0"`, `max="100"` — the declared limits. |
+| 2 | **One declared rate had TWO owners and TWO limits.** The range lived in `src/data/demoStore.ts` (a browser demo module) as 0–1, while `server/dhlApiProxy.ts → updateCommissionConfig` clamped the SAME rate to `0–45` — a number registered nowhere and explained nowhere, governing a Super Admin's action. | ONE owner: `src/config/shippingCommercial.ts → FREIGHT_RATE_LIMITS` (alias-free, so BOTH runtimes read it). `CARRIER_MARKUP_LIMITS` is REMOVED (a re-export would be a second NAME for one fact) and the undocumented 45 is GONE — the server clamps to the declared range. |
+| 3 | **Nothing proved the edit was real.** | NEW gate `scripts/validate-editable-rates.mjs` (discovered by `validate:all`). |
+
+**THE NEW GATE — `scripts/validate-editable-rates.mjs`.** **A. EXECUTED** (esbuild + node — the real
+`demoStore` is bundled and RUN): a valid change is accepted and writes **exactly ONE** audit record
+carrying the actor, the reason and before/after in percent; `carrierMarkupAuditTrail()` reads it back;
+and an unknown entry, a missing actor, a whitespace-only reason, a non-number, a value below 0%, a
+value above 100% and a no-op are **EACH refused**, each refusal explains itself, and **NO refusal
+writes anything**; 0% and 100% are accepted and 100.01% is refused. **B. DISCOVERED:** the limits have
+one owner; `CARRIER_MARKUP_LIMITS` and `Math.min(45,` appear nowhere live; the LIVE surface's
+step/min/max and its required-reason field match the register's declaration; both surfaces agree.
+**C. DISCOVERED:** the server's commission route is `requireAuth, requireAdmin` + a Super-Admin check
+(403), clamps the flat fee to the register's declared 0–500, and appends a canonical audit record.
+
+**PROVED ABLE TO FAIL THREE WAYS, every file restored byte-identical:** the live surface's step put
+back to 0.5 → **FAIL (1)**, restored to `84403f12…` · the whitespace-reason refusal removed → the
+EXECUTED probe **FAILED with 7 PROBE FAIL lines** (`REFUSED: a missing reason`, `NO refusal wrote an
+audit record`), restored to `fdf16bbd…` · the undocumented `Math.min(45,` put back → **FAIL (1)**,
+restored to `8b652575…`.
 
 **A note on the type, recorded because it cost a real fix.** The result type is a discriminated
 union whose **both** variants carry **every** field (`null` where a field does not apply), because
