@@ -165,7 +165,15 @@ export interface SuperAdminViewProps {
   onUpdateStaffTier: (id: string, tier: StaffMember['permissionTier']) => void;
   euMarketEnabled: boolean;
   carrierMarkups: CarrierMarkupConfig[];
-  onUpdateCarrierMarkup: (id: string, patch: { markupValue?: number; active?: boolean }) => void;
+  /**
+   * §FREIGHT RATE EDITABLE (2026-12-12, owner's item 3) — the callback RETURNS the outcome
+   * so a refusal can be shown instead of swallowed. `reason` is required by the domain rule
+   * (`updateCarrierMarkup`) and is written to the audit trail with the before/after values.
+   */
+  onUpdateCarrierMarkup: (
+    id: string,
+    patch: { markupValue?: number; active?: boolean; reason: string }
+  ) => { ok: boolean; message: string };
   oversightBrands: SuperAdminOversightBrand[];
   oversightWork: SuperAdminOversightWork[];
   oversightCounts: { open: number; overdue: number; critical: number };
@@ -508,6 +516,13 @@ export function SuperAdminView(props: SuperAdminViewProps) {
   } = props;
 
   const [oversightMode, setOversightMode] = useState<'none' | 'brands' | 'work' | 'overdue'>('none');
+  /**
+   * §FREIGHT RATE EDITABLE (2026-12-12, owner's item 3) — this surface's editor state.
+   * A reason is REQUIRED before any change is accepted, and the outcome (including a
+   * refusal) is SHOWN rather than swallowed.
+   */
+  const [markupReason, setMarkupReason] = useState('');
+  const [markupMsg, setMarkupMsg] = useState<{ ok: boolean; message: string } | null>(null);
   const [showAddStaff, setShowAddStaff] = useState(false);
   const [newName, setNewName] = useState('');
   const [newEmail, setNewEmail] = useState('');
@@ -942,9 +957,36 @@ export function SuperAdminView(props: SuperAdminViewProps) {
               </SectionCard>
 
               <SectionCard
-                title="Carrier Shipping Markup Configuration"
-                description="Markup percentage applied per carrier. Shown on brand shipping cost estimates and tracked in the shipping margin ledger."
+                title="Freight Rate (shipping markup)"
+                description="The mark-up Mercenta applies to the carrier's cost for a consignment. The brand sees the marked-up price as its Freight Rate — never the carrier cost and never the mark-up. Permitted range 0–100%."
               >
+                <div className="mb-3">
+                  <label
+                    htmlFor="markup-reason-screen"
+                    className="block text-[11px] text-zinc-500 mb-1"
+                  >
+                    Reason for this change (required — recorded in the audit trail)
+                  </label>
+                  <input
+                    id="markup-reason-screen"
+                    value={markupReason}
+                    onChange={(e) => setMarkupReason(e.target.value)}
+                    placeholder="e.g. Agreed with finance on 2026-12-12"
+                    className="w-full rounded-lg px-2.5 py-1.5 border border-zinc-300 bg-white text-[12px]"
+                  />
+                </div>
+                {markupMsg && (
+                  <div
+                    data-testid="markup-change-message"
+                    className={`mb-3 rounded-lg border px-3 py-2 text-[12px] ${
+                      markupMsg.ok
+                        ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
+                        : 'border-amber-300 bg-amber-50 text-amber-900'
+                    }`}
+                  >
+                    {markupMsg.message}
+                  </div>
+                )}
                 <div className="space-y-2.5">
                   {carrierMarkups.map((cfg) => (
                     <div
@@ -967,9 +1009,12 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                           aria-label={`Markup percentage for ${cfg.label}`}
                           value={Math.round(cfg.markupValue * 10000) / 100}
                           onChange={(e) =>
-                            onUpdateCarrierMarkup(cfg.id, {
-                              markupValue: Math.max(0, Number(e.target.value)) / 100,
-                            })
+                            setMarkupMsg(
+                              onUpdateCarrierMarkup(cfg.id, {
+                                markupValue: Math.max(0, Number(e.target.value)) / 100,
+                                reason: markupReason,
+                              })
+                            )
                           }
                           className="w-20 rounded-lg px-2 py-1 border border-zinc-300 bg-white text-right font-mono text-[12px]"
                         />
@@ -977,7 +1022,14 @@ export function SuperAdminView(props: SuperAdminViewProps) {
                         <button
                           type="button"
                           disabled={!canMutate}
-                          onClick={() => onUpdateCarrierMarkup(cfg.id, { active: !cfg.active })}
+                          onClick={() =>
+                            setMarkupMsg(
+                              onUpdateCarrierMarkup(cfg.id, {
+                                active: !cfg.active,
+                                reason: markupReason,
+                              })
+                            )
+                          }
                           className={`rounded-lg px-2.5 py-1 border text-[11px] font-medium ${
                             cfg.active
                               ? 'border-emerald-300 bg-emerald-50 text-emerald-900'

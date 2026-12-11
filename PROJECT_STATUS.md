@@ -7,6 +7,131 @@
 ## CURRENT RESUME STATE
 CURRENT UNPORTED:         0 client `/api/*` paths (MEASURED by `npm run validate:api-port`). **§Stage 0.4z (2026-12-10) ported ALL SEVENTEEN** onto four server functions: five AI paths → `platform-ai-features`; two discovery paths → the same function; two Printful paths → `platform-catalog-feed` (mock-first); seven Amazon paths → `platform-amazon-provider` (mock-first); and the AI key test → `platform-super-admin-ai-keys?action=test-key` (simulation only, no outbound call). AI STAYS ON SIMULATION and no provider call is reachable. The figure on this line is the LIVE one; the `17 … are UNPORTED` phrases inside the historical records below are kept as history and are NOT the current scope.
 
+### §NUMBERS REGISTER (2026-12-12) — THE PRIORITY INTERRUPT, DONE FIRST, IN BOTH REPOS
+
+**THE OWNER'S INSTRUCTION WAS: "no unexplained numbers, anywhere, ever. A business cannot run on
+numbers nobody can explain. Never guess what a number is for. If the project's records do not
+explain it, say so."** This block is the honest record of what was built and what could not be
+explained.
+
+**1. THE REGISTER — ONE OWNER FILE, ONE GENERATED DOCUMENT, ONE GATE PER REPO.**
+
+| Piece | Where | What it is |
+|---|---|---|
+| **The owner file** | `numbers-register.json` (platform repo root) | The ONE register. **39 entries.** Each states value, unit, plain-English meaning, why it exists, who decided it and when, the owner file, the owner symbol, every reader, where it is displayed, whether it is editable and by whom, its status, and which repos carry it. |
+| **The generated document** | `docs/NUMBERS_REGISTER.md` (both repos) | Rendered from the owner file by `scripts/generate-numbers-register.mjs`. Hand-editing it is a defect; the gate fails if it is stale. |
+| **The gate** | `scripts/validate-numbers-register.mjs` (platform) | 7 sections: structure · no-guessing · owner truth · coverage · exported symbols · floor · doc current. |
+| **The mirror gate** | `scripts/validate-numbers-register.mjs` (homepage) | Compares every registered number against THIS repo's own copy of the app. |
+
+**2. WHAT THE REGISTER FOUND.** 39 entries: **27 EXPLAINED**, **6 DEMO_DATA (labelled)**, and
+**6 UNEXPLAINED**. The UNEXPLAINED six are written up for the owner in
+`docs/UNEXPLAINED_NUMBERS_2026-12-12.md`, grouped with a recommendation each, and **no reason was
+invented for any of them**:
+- **Group A — hardcoded money in the server's commission configuration** (`server/dhlApiProxy.ts`):
+  `totalCommissionRevenueGbp: 412.8`, `flatFeeGbp: 8.5`, `shipmentsCommissioned: 2`.
+  Recommendation: **replace by an engine calculation** (count and sum the real ledger).
+- **Group B — hand-typed rates producing fake money in the demo ledger** (`src/data/demoStore.ts`
+  seed loop): `0.055` (5.5%) and `0.07` (7%). **The 7% contradicts the owner's own decision D2
+  (15%).** Recommendation: **remove and replace by an engine calculation** — this is P11 step 3.
+- **Group C — a money figure re-derived in a second place** (`src/lib/costs/costSummary.ts`).
+  Recommendation: **replace by an engine calculation** — also P11 step 3.
+
+**3. A REAL DEFECT FOUND AND FIXED IN THE HOMEPAGE COPY.** This repo's sibling
+(`/Users/tadii/Desktop/1. Mercenta`) carries its own copy of the app, and that copy had DRIFTED:
+its `src/config/shipping.ts` still declared **`markUpPct: { dhl: 0.5, palletline: 0.5 }` — a 50%
+freight mark-up — while the owner's decision D2 (2026-12-10) had set the ONE owner to 15%.** The
+same money had two authors and the copy held the wrong one. It also retyped the VAT rate as the
+literal `0.2`.
+**FIXED AT SOURCE:** the homepage copy now declares the shipping commercial terms in
+`src/config/shippingCommercial.ts` — the SAME owner file the platform uses — and
+`src/config/shipping.ts` re-exports them; the 50% and the retyped `0.2` are gone. The homepage
+typecheck is clean (4 projects) and its mirror gate checks **33 registered numbers** against its
+own copy.
+
+**4. THE FREIGHT RATE IS NOW EDITABLE IN SUPER ADMIN, WITH AN AUDIT LOG (owner's item 3).**
+See the **§FREIGHT RATE EDITABLE** block below for the validation limits, the audit record, and
+the single owner that reads it — and for the OTHER business rates audited and **listed for the
+owner's approval rather than silently made editable**.
+
+**5. DOCUMENTATION FOR EXTERNAL REVIEWERS (owner's item 6) — PART DONE, PART NOT.**
+- **DONE:** `docs/NUMBERS_REGISTER.md` (the Business Rules and Numbers Register, in plain English,
+  generated) and `docs/UNEXPLAINED_NUMBERS_2026-12-12.md`.
+- **NOT DONE — still owed:** the Platform Overview (what each workspace does, how money flows
+  between brand, Mercenta, carrier and HMRC, who sees what), the Decisions Log (every decision the
+  owner gave, dated, with its reason and what it superseded), and the Glossary (PVA, DDP, EORI,
+  ASN, 1P, …). These are recorded as the next documentation work and are **NOT** claimed as done.
+
+**6. THE REPORT STANDARD AND THE RULE (owner's items 7 and 8).**
+- `.clinerules/business-numbers-register.md` — every business number must be registered and
+  explained; an unknown reason is reported as UNEXPLAINED and never guessed; documentation is part
+  of done; no fake money from hand-typed rates.
+- `.clinerules/report-standard.md` — write for an outside reviewer with no context: lead with a
+  plain-English summary, define every term on first use, state what changed and why and the
+  evidence and **what is NOT done**, no unexplained numbers, no references to prior chat. It carries
+  the report template.
+- Both files are installed **byte-identical in BOTH repos** (sha256
+  `3a45dfa94e3b3a2588f054416ca3e4f433ca508c158b5cbfdb7bccf83c8d52dc` for the numbers rule,
+  `367d2d582692ff303185ab656c41cafba4c4cda10032db94ebfc3e1ca7116568` for the report standard).
+- The homepage repo also gains the short `PROJECT_STATUS.md` the owner asked for, pointing at this
+  file as the master record and recording the duplicate-copy decision.
+
+**EVIDENCE.**
+- `node scripts/validate-numbers-register.mjs` → **`NUMBERS_REGISTER: 3 checks PASS, 0 FAIL (39
+  entries, 12 surfaces, 148 literals scanned)`**.
+- **PROVED ABLE TO FAIL (platform):** an unregistered business number planted into
+  `src/config/commercial.ts` → **FAIL (3)** (the number, the exported symbol, the stale doc); file
+  restored **byte-identical** (sha256
+  `1032621efb262af46cdf29712a341af2d4c5b9754fbd5291a827cd1521d60b1c` before and after) → PASS.
+- **PROVED ABLE TO FAIL (homepage mirror):** the 50% mark-up planted back into
+  `src/config/shippingCommercial.ts` → **FAIL (1)**, naming the drifted number; file restored
+  **byte-identical** (sha256
+  `d6a4f7e1d784dc9ce49b9e3a884741da851b5bbd7a1b7058ab957a1299c555a9` before and after) → PASS.
+- **RUNTIME:** platform `npm run typecheck` clean · `validate:all` → **`VALIDATE_ALL: 39 of 39
+  gate(s) passed`** (was 38 — the new gate is DISCOVERED, not listed). Homepage `npm run typecheck`
+  clean (4 projects) · mirror gate PASS.
+
+**THE GATE'S HONEST LIMIT, STATED.** The gate covers the **12 declared surfaces** in the owner
+file. A business number outside them is not yet checked — that boundary is written into the
+register itself rather than hidden, and adding a surface is a deliberate act.
+
+### §FREIGHT RATE EDITABLE (2026-12-12) — VALIDATION LIMITS, AN AUDIT LOG, AND ONE READER
+
+**BUILT.** The brand-facing **Freight Rate** (the freight mark-up, declared default **15%** by the
+owner's decision D2 of 2026-12-10) is now editable by a Super Admin, with the three things the
+owner asked for.
+
+| Requirement | How it is met |
+|---|---|
+| **Editable in Super Admin** | `src/components/admin/SuperAdminPanel.tsx` — the card is now titled **"Freight Rate (shipping markup)"** and carries a **required reason** field, the outcome of every change, and the audit trail. `src/next/screens/admin/SuperAdminView.tsx` (+ `SuperAdminScreen.tsx`) carries the same reason field and outcome on the newer screen. |
+| **Validation limits** | `src/data/demoStore.ts → CARRIER_MARKUP_LIMITS` (`minFraction: 0`, `maxFraction: 1`). The operator types a percent (0–100%); the value is stored as a fraction. An out-of-range value is **REFUSED**, not clamped. |
+| **An audit log (who, when, old value, new value)** | Every accepted change appends ONE record to the platform audit log: `entityType: 'carrier_markup'`, `action: 'carrier_markup_changed'`, the `actorId`, the `reason`, and `metadata` carrying `beforePercent`, `afterPercent`, `beforeActive`, `afterActive` and the carrier label. `carrierMarkupAuditTrail()` reads it back; the panel renders the newest five. |
+| **The single owner reading it** | The declared default is `src/config/shippingCommercial.ts → SHIPPING_COMMISSION_PCT_DEFAULT` (15%), seeded into `demoCarrierMarkup`; the ONE reader of the effective value is `src/lib/shipping/shippingCalculator.ts → getMarkupRate` (per-carrier override, then the global override, then the declared owner). No component re-derives it. |
+
+**FAILS CLOSED.** `updateCarrierMarkup` REFUSES, writing nothing, when: the entry is unknown · the
+actor is missing · the **reason is missing** · the value is not a number · the value is outside
+0–100% · or the change is a no-op. A refusal is RETURNED and shown in the panel — never swallowed.
+
+**A note on the type, recorded because it cost a real fix.** The result type is a discriminated
+union whose **both** variants carry **every** field (`null` where a field does not apply), because
+reading a refusal must not depend on a narrowing step inside a JSX handler. A caller that cannot
+read the refusal would silently swallow it, which is the defect class this whole increment exists
+to remove.
+
+**OTHER BUSINESS RATES AUDITED — LISTED FOR THE OWNER'S APPROVAL, NOT SILENTLY MADE EDITABLE.**
+The owner asked for exactly this: audit them and ask. Each is registered in `numbers-register.json`
+with its current value and status; **none of them has been made editable.**
+
+| Rate | Now | Recommendation for the owner to approve or reject |
+|---|---|---|
+| `commercial.brandCommissionRatePct` (**12%**, placeholder) | a placeholder constant | **Make it editable PER BRAND** (it is a term of the brand's commercial relationship, like the Model A/B choice), audited with actor + reason. |
+| `commercial.monthlyFeeGbp` (**£250**, placeholder) | a placeholder constant | **Editable by Super Admin**, audited. It is a price. |
+| `commercial.commissionAutoApproveThresholdGbp` (**£10,000**, placeholder) | a placeholder constant | **Editable by Super Admin**, audited. It decides when money needs a human check. |
+| `shipping.negotiatedDiscountPct` (DHL **40%**, Palletline **25%**, placeholders) | placeholders in the owner file | **Editable by Super Admin**, audited — **and replaced by the signed carrier contract values when supplied.** These drive the brand's price. |
+| `shipping.handlingFeeGbp` (**0**) and `shipping.surchargePct` (**0**) | placeholders in the owner file | **Editable by Super Admin**, audited, once the owner decides whether either is charged. |
+| `ai.spendCeilings` (**£2/day**, **£25/month**, 80% warning) | constants in `src/config/operatingCosts.ts` | **Editable by Super Admin**, audited — they are cost controls the business may want to change without a code change. |
+| The simulated carrier rate cards (DHL 12.50 + 1.85/kg; Palletline 38/pallet + 0.12/kg above 500 kg + 15 booking fee) | simulation | **NOT editable.** They must be REPLACED by the real rate cards when the owner supplies them. |
+| The channel acknowledgement windows (24h / 48h / 2h / 30min) and the deduction windows (14 days / 30 days) | documented windows | **NOT editable** — the channel's own windows, and Mercenta's own labelled service standards. |
+
 ### LAST COMPLETED TASK — §P11 steps 1 and 2 of 4 (2026-12-12), in BOTH repos
 **TWO DUPLICATE FACTS NOW HAVE ONE AUTHOR EACH.** Step 1 (§P11(b)): every company-identity
 literal (company number, VAT, EORI, registered office, upper-case lockup, legal name, public

@@ -4,7 +4,7 @@ import { consumeAdminNavRequest } from '@/data/adminNav';
 import { Card, Badge, Button, DataTable, Input, Select } from '@/components/ui';
 import { cn } from '@/utils/cn';
 import type { StaffMember, StaffRole, CarrierMarkupConfig } from '@/types';
-import { demoCarrierMarkup, updateCarrierMarkup } from '@/data/demoStore';
+import { demoCarrierMarkup, updateCarrierMarkup, carrierMarkupAuditTrail } from '@/data/demoStore';
 import {
   ShieldCheck,
   UserPlus,
@@ -142,6 +142,13 @@ export function SuperAdminPanel() {
   const [newRole, setNewRole] = useState<StaffRole>('Business Development');
   const [newChannel, setNewChannel] = useState('Global Operations');
   const [markupVersion, setMarkupVersion] = useState(0);
+  /**
+   * §FREIGHT RATE EDITABLE (2026-12-12, owner's item 3) — the editor's own state.
+   * `markupReason` is REQUIRED before any change is accepted, and `markupMessage` shows the
+   * outcome (including a refusal) instead of swallowing it.
+   */
+  const [markupReason, setMarkupReason] = useState('');
+  const [markupMessage, setMarkupMessage] = useState<{ ok: boolean; text: string } | null>(null);
 
   /**
    * §32 (M13 Phase 11) — consume a pending command-centre navigation intent so a
@@ -411,19 +418,50 @@ export function SuperAdminPanel() {
         </div>
       </Card>
 
-      {/* §Batch-14 — Shipping Markup Config */}
+      {/* §Batch-14 — Shipping Markup Config.
+          §FREIGHT RATE EDITABLE (2026-12-12, owner's item 3): the brand-facing Freight Rate
+          is editable here with VALIDATION LIMITS (0–100%), a REQUIRED reason, and an AUDIT
+          RECORD (who, when, old value, new value). `updateCarrierMarkup` FAILS CLOSED — a
+          missing reason or an out-of-range value is REFUSED and the refusal is shown. */}
       <Card className="p-4">
         <div className="flex items-center gap-2 mb-3">
           <DollarSign className="w-4 h-4 text-accent-400" />
-          <span className="text-xs font-semibold text-strong">Shipping Markup Configuration</span>
+          <span className="text-xs font-semibold text-strong">Freight Rate (shipping markup)</span>
           <Badge className="text-ds-micro bg-state-warning/10 text-state-warning border-state-warning/20 ml-auto">
             Integrated Logistics Revenue
           </Badge>
         </div>
         <p className="text-ds-label text-muted mb-3">
-          Set the markup percentage applied per carrier. The brand sees the marked-up price
-          in the shipping cost estimate. Markup revenue is tracked in the shipping margin ledger.
+          The mark-up Mercenta applies to the carrier&rsquo;s cost for a consignment. The brand sees
+          the marked-up price as its <span className="font-medium text-strong">Freight Rate</span> —
+          the carrier cost and the mark-up are never shown to it. Permitted range 0&ndash;100%.
+          Every change requires a reason and is recorded in the audit trail below.
         </p>
+        <div className="mb-3">
+          <label htmlFor="markup-reason" className="block text-ds-micro text-muted mb-1">
+            Reason for this change (required — recorded in the audit trail)
+          </label>
+          <Input
+            id="markup-reason"
+            value={markupReason}
+            onChange={(e) => setMarkupReason(e.target.value)}
+            placeholder="e.g. Agreed with finance on 2026-12-12"
+            className="w-full"
+          />
+        </div>
+        {markupMessage && (
+          <div
+            data-testid="markup-change-message"
+            className={cn(
+              'mb-3 text-ds-label border px-2.5 py-2',
+              markupMessage.ok
+                ? 'bg-state-success/10 text-state-success border-emerald-500/30'
+                : 'bg-state-warning/10 text-state-warning border-state-warning/20'
+            )}
+          >
+            {markupMessage.text}
+          </div>
+        )}
         <div className="space-y-2">
           {demoCarrierMarkup.map((cfg) => (
             <div key={cfg.id} className="flex items-center gap-3 bg-surface p-2.5">
@@ -441,10 +479,23 @@ export function SuperAdminPanel() {
                   min="0"
                   max="1"
                   value={cfg.markupValue * 100}
-                  aria-label={`Markup percentage for ${cfg.label}`}
+                  aria-label={`Freight Rate percentage for ${cfg.label}`}
                   onChange={(e) => {
                     const val = Number(e.target.value) / 100;
-                    updateCarrierMarkup(cfg.id, { markupValue: val });
+                    const res = updateCarrierMarkup({
+                      id: cfg.id,
+                      markupValue: val,
+                      actorId: actingStaffId,
+                      reason: markupReason,
+                    });
+                    if (res.ok) {
+                      setMarkupMessage({
+                        ok: true,
+                        text: `${cfg.label}: Freight Rate ${Math.round(res.before.markupValue * 10000) / 100}% → ${Math.round(res.after.markupValue * 10000) / 100}% — recorded (audit ${res.auditId}).`,
+                      });
+                    } else {
+                      setMarkupMessage({ ok: false, text: res.error });
+                    }
                     // Force re-render
                     setMarkupVersion((v) => v + 1);
                   }}
@@ -453,7 +504,20 @@ export function SuperAdminPanel() {
                 <span className="text-ds-micro text-muted w-4">%</span>
                 <button
                   onClick={() => {
-                    updateCarrierMarkup(cfg.id, { active: !cfg.active });
+                    const res = updateCarrierMarkup({
+                      id: cfg.id,
+                      active: !cfg.active,
+                      actorId: actingStaffId,
+                      reason: markupReason,
+                    });
+                    if (res.ok) {
+                      setMarkupMessage({
+                        ok: true,
+                        text: `${cfg.label}: ${res.before.active ? 'ON' : 'OFF'} → ${res.after.active ? 'ON' : 'OFF'} — recorded (audit ${res.auditId}).`,
+                      });
+                    } else {
+                      setMarkupMessage({ ok: false, text: res.error });
+                    }
                     setMarkupVersion((v) => v + 1);
                   }}
                   className={cn(
@@ -469,6 +533,26 @@ export function SuperAdminPanel() {
               </div>
             </div>
           ))}
+        </div>
+        <div className="mt-3 border-t border-hairline pt-3" data-testid="markup-audit-trail">
+          <div className="text-ds-micro text-muted mb-1">
+            Audit trail — who changed the Freight Rate, when, and from what to what (newest first)
+          </div>
+          {carrierMarkupAuditTrail().length === 0 ? (
+            <div className="text-ds-micro text-faint">No changes recorded yet.</div>
+          ) : (
+            <ul className="space-y-1">
+              {carrierMarkupAuditTrail()
+                .slice(0, 5)
+                .map((a) => (
+                  <li key={a.id} className="text-ds-micro text-muted">
+                    {new Date(a.createdAt).toLocaleString('en-GB')} · {a.actorId} ·{' '}
+                    {String(a.metadata?.beforePercent)}% → {String(a.metadata?.afterPercent)}% ·{' '}
+                    {a.reason}
+                  </li>
+                ))}
+            </ul>
+          )}
         </div>
       </Card>
 

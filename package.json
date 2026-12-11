@@ -41,7 +41,9 @@
     "validate:no-invented-dhl-account": "node scripts/validate-no-invented-dhl-account.mjs",
     "validate:adapter-isolation": "node scripts/validate-adapter-isolation.mjs",
     "validate:demo-free-models": "node scripts/validate-demo-free-models.mjs",
-    "validate:vat-posture-ssot": "node scripts/validate-vat-posture-ssot.mjs"
+    "validate:vat-posture-ssot": "node scripts/validate-vat-posture-ssot.mjs",
+    "validate:numbers-register": "node scripts/validate-numbers-register.mjs",
+    "generate:numbers-register": "node scripts/generate-numbers-register.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

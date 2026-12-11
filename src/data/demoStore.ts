@@ -2338,12 +2338,129 @@ export const demoCarrierMarkup: CarrierMarkupConfig[] = [
   { id:'markup-palletline', carrier:'palletline', markupType:'percentage', markupValue: SHIPPING_COMMISSION_FRACTION, active: false, label:'Palletline (dormant)' },
 ];
 
-/** Update a carrier markup config. Returns true if found and updated. */
-export function updateCarrierMarkup(id: string, updates: Partial<Pick<CarrierMarkupConfig,'markupValue' |'active'>>): boolean {
-  const entry = demoCarrierMarkup.find((m) => m.id === id);
-  if (!entry) return false;
-  Object.assign(entry, updates);
-  return true;
+/**
+ * §FREIGHT RATE EDITABLE (2026-12-12, owner's item 3) — the VALIDATION LIMITS.
+ *
+ * The Freight Rate is stored as a FRACTION (0.15 = 15%); the operator types a PERCENT.
+ * These bounds are the only permitted range, and they are declared once here so the
+ * editor, the domain and the gate all read the same limits.
+ */
+export const CARRIER_MARKUP_LIMITS = {
+  /** The smallest permitted mark-up (a fraction). */
+  minFraction: 0,
+  /** The largest permitted mark-up (a fraction) — 1.0, i.e. 100%. */
+  maxFraction: 1,
+} as const;
+
+/** What a caller must supply to change the Freight Rate. */
+export interface CarrierMarkupUpdateInput {
+  /** Which entry to change (`markup-global`, `markup-dhl`, …). */
+  id: string;
+  /** The new mark-up as a FRACTION (0.15 = 15%). Omit to change only `active`. */
+  markupValue?: number;
+  /** Turn the entry on or off. Omit to change only `markupValue`. */
+  active?: boolean;
+  /** The acting staff member. REQUIRED — the change is audited. */
+  actorId: string;
+  /** Why the change was made. REQUIRED — the change is audited. */
+  reason: string;
+}
+
+/**
+ * The outcome of a change. A refusal is a VALUE, never an exception.
+ *
+ * BOTH variants carry EVERY field (with `null` where the field does not apply) so a caller
+ * can read `res.error` or `res.auditId` without a narrowing step — TypeScript does not
+ * narrow a discriminated union inside a JSX handler, and a caller that cannot read the
+ * refusal would silently swallow it.
+ */
+export type CarrierMarkupUpdateResult =
+  | {
+      ok: true;
+      auditId: string;
+      error: null;
+      before: { markupValue: number; active: boolean };
+      after: { markupValue: number; active: boolean };
+    }
+  | {
+      ok: false;
+      auditId: null;
+      error: string;
+      before: null;
+      after: null;
+    };
+
+/** Build a refusal. Declared once so every refusal carries the same shape. */
+function refuseMarkupUpdate(error: string): CarrierMarkupUpdateResult {
+  return { ok: false, auditId: null, error, before: null, after: null };
+}
+
+/**
+ * Change a carrier mark-up entry (the brand-facing "Freight Rate"), with validation and
+ * an AUDIT RECORD. FAILS CLOSED: an unknown entry, a missing actor, a missing reason, a
+ * value outside the permitted range, or a no-op change is REFUSED and nothing is written.
+ *
+ * Every accepted change appends one record to the platform audit log carrying the actor,
+ * the reason, and the BEFORE and AFTER values, so "who changed the Freight Rate, when, from
+ * what to what, and why" is answerable from the audit trail alone.
+ */
+export function updateCarrierMarkup(input: CarrierMarkupUpdateInput): CarrierMarkupUpdateResult {
+  const entry = demoCarrierMarkup.find((m) => m.id === input.id);
+  if (!entry) return refuseMarkupUpdate(`Unknown mark-up entry "${input.id}".`);
+  if (!input.actorId || !input.actorId.trim()) {
+    return refuseMarkupUpdate('A change to the Freight Rate requires an actor (audited).');
+  }
+  if (!input.reason || !input.reason.trim()) {
+    return refuseMarkupUpdate('A change to the Freight Rate requires a reason (audited).');
+  }
+  if (input.markupValue !== undefined) {
+    if (!Number.isFinite(input.markupValue)) {
+      return refuseMarkupUpdate('The Freight Rate must be a number.');
+    }
+    if (input.markupValue < CARRIER_MARKUP_LIMITS.minFraction || input.markupValue > CARRIER_MARKUP_LIMITS.maxFraction) {
+      return refuseMarkupUpdate(
+        `The Freight Rate must be between ${CARRIER_MARKUP_LIMITS.minFraction * 100}% and ${CARRIER_MARKUP_LIMITS.maxFraction * 100}%.`
+      );
+    }
+  }
+
+  const before = { markupValue: entry.markupValue, active: entry.active };
+  const nextValue = input.markupValue ?? entry.markupValue;
+  const nextActive = input.active ?? entry.active;
+  if (nextValue === before.markupValue && nextActive === before.active) {
+    return refuseMarkupUpdate('Nothing changed — no update was written.');
+  }
+
+  entry.markupValue = nextValue;
+  entry.active = nextActive;
+  const after = { markupValue: entry.markupValue, active: entry.active };
+
+  const auditId = `audit-carrier-markup-${demoAuditLog.length + 1}-${entry.id}`;
+  demoAuditLog.push({
+    id: auditId,
+    createdAt: new Date().toISOString(),
+    actorId: input.actorId,
+    action: 'carrier_markup_changed',
+    entityType: 'carrier_markup',
+    entityId: entry.id,
+    brandId: null,
+    reason: input.reason,
+    metadata: {
+      label: entry.label,
+      carrier: entry.carrier,
+      /** Percent as the operator sees it, so the audit record reads in plain numbers. */
+      beforePercent: Math.round(before.markupValue * 10000) / 100,
+      afterPercent: Math.round(after.markupValue * 10000) / 100,
+      beforeActive: before.active,
+      afterActive: after.active,
+    },
+  });
+  return { ok: true, auditId, error: null, before, after };
+}
+
+/** The audit trail for the Freight Rate, newest first — read by the Super Admin panel. */
+export function carrierMarkupAuditTrail(): AuditLogEntry[] {
+  return demoAuditLog.filter((e) => e.entityType === 'carrier_markup').slice().reverse();
 }
 
 /* ── §M6 — canonical money-flow stores (reconciliation / payouts / destinations)

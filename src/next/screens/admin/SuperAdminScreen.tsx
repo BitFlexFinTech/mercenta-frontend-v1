@@ -513,8 +513,16 @@ export function SuperAdminScreen({ onNavigateView }: { onNavigateView?: (viewId:
       euMarketEnabled={EU_MARKET_ENABLED}
       carrierMarkups={demoCarrierMarkup}
       onUpdateCarrierMarkup={(id, patch) => {
-        updateCarrierMarkup(id, patch);
+        /**
+         * §FREIGHT RATE EDITABLE (2026-12-12, owner's item 3) — the DOMAIN rule validates the
+         * value, REQUIRES a reason, and writes the audit record (actor, reason, before/after).
+         * A refusal is RETURNED to the view so it can be shown; nothing is swallowed.
+         */
+        const res = updateCarrierMarkup({ id, ...patch, actorId: actingStaffId });
         bump();
+        return res.ok
+          ? { ok: true, message: `Recorded — audit ${res.auditId}.` }
+          : { ok: false, message: res.error };
       }}
       oversightBrands={brands.map((b) => ({
         id: b.id,
