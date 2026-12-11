@@ -1,31 +1,28 @@
-export type FooterBadgeCategory = 'partner_logo' | 'uk_compliance';
+/**
+ * §CORRECTION (2026-12-12) — THE TYPES AND THE LIST NOW COME FROM ONE OWNER.
+ *
+ * This module used to DECLARE the badge types and the eight seed rows itself. So did
+ * `src/lib/api/platformClient.ts`, and the two had already drifted (8 rows here vs 7 in the
+ * browser fallback, and two different `updatedAt` stamps). Both runtimes now read
+ * `src/config/footerBadges.ts`, and `scripts/validate-footer-badges-ssot.mjs` fails if a
+ * second copy reappears.
+ *
+ * The import is RELATIVE and carries the `.ts` extension on purpose: the plain-node Express
+ * server reads this file with no `@/` alias, exactly like `shippingCommercial.ts`.
+ */
+import {
+  type FooterBadgeCategory,
+  type FooterBadgeArtworkVariant,
+  type FooterBadgeRecord,
+  FOOTER_BADGES_UPDATED_AT,
+  createInitialFooterBadges as createBadgesFromOwner,
+} from '../src/config/footerBadges.ts';
 
-export type FooterBadgeArtworkVariant =
-  | 'enterprise_nation'
-  | 'btn'
-  | 'sme_climate'
-  | 'race_to_zero'
-  | 'dhl_express'
-  | 'companies_house'
-  | 'hmrc_vat'
-  | 'hmrc_awrs'
-  | 'custom';
+export type { FooterBadgeCategory, FooterBadgeArtworkVariant, FooterBadgeRecord };
 
-export interface FooterBadgeRecord {
-  id: string;
-  slug: string;
-  category: FooterBadgeCategory;
-  artworkVariant: FooterBadgeArtworkVariant;
-  title: string;
-  detail: string;
-  subLabel?: string;
-  statusPill?: string;
-  linkUrl?: string;
-  customArtworkUrl?: string;
-  enabled: boolean;
-  sortOrder: number;
-  updatedAt: string;
-}
+/* Kept as a local binding so the sanitizers below can name the stamp without importing it
+   twice; the VALUE is the owner's, never a literal in this file. */
+export const FOOTER_BADGE_SEED_STAMP = FOOTER_BADGES_UPDATED_AT;
 
 export function sanitizeBadgeLinkUrl(raw: unknown): { ok: true; value?: string; error?: never } | { ok: false; error: string; value?: never } {
   if (raw === undefined || raw === null) return { ok: true, value: undefined };
@@ -118,112 +115,10 @@ export function sanitizeBadgeArtwork(raw: unknown): { ok: true; value?: string; 
 }
 
 export function createInitialFooterBadges(): FooterBadgeRecord[] {
-  const now = '2026-11-29T00:00:00Z';
-  return [
-    // Group A — Official Partner & Membership Logos
-    {
-      id: 'badge-enterprise-nation',
-      slug: 'enterprise-nation',
-      category: 'partner_logo',
-      artworkVariant: 'enterprise_nation',
-      title: 'Enterprise Nation',
-      detail: 'Enterprise Nation Member',
-      subLabel: 'UK Small Business Network',
-      linkUrl: 'https://www.enterprisenation.com/',
-      enabled: true,
-      sortOrder: 1,
-      updatedAt: now,
-    },
-    {
-      id: 'badge-btn',
-      slug: 'beverage-trade-network',
-      category: 'partner_logo',
-      artworkVariant: 'btn',
-      title: 'Beverage Trade Network',
-      detail: 'Beverage Trade Network Member',
-      subLabel: 'Global Drinks Distribution',
-      linkUrl: 'https://www.beveragetradenetwork.com/',
-      enabled: true,
-      sortOrder: 2,
-      updatedAt: now,
-    },
-    {
-      id: 'badge-sme-climate-hub',
-      slug: 'sme-climate-hub',
-      category: 'partner_logo',
-      artworkVariant: 'sme_climate',
-      title: 'SME Climate Hub',
-      detail: 'SME Climate Hub Committed',
-      subLabel: 'Operational Net-Zero Pledge',
-      linkUrl: 'https://smeclimatehub.org/',
-      enabled: true,
-      sortOrder: 3,
-      updatedAt: now,
-    },
-    {
-      id: 'badge-race-to-zero',
-      slug: 'un-race-to-zero',
-      category: 'partner_logo',
-      artworkVariant: 'race_to_zero',
-      title: 'UN Race to Zero',
-      detail: 'UN Race to Zero Partner',
-      subLabel: 'Global Climate Campaign',
-      linkUrl: 'https://racetozero.unfccc.int/',
-      enabled: true,
-      sortOrder: 4,
-      updatedAt: now,
-    },
-    {
-      id: 'badge-dhl-express',
-      slug: 'dhl-express',
-      category: 'partner_logo',
-      artworkVariant: 'dhl_express',
-      title: 'DHL Express',
-      detail: 'DHL Express Logistics Carrier',
-      subLabel: 'Cross-Border Carrier Integration',
-      linkUrl: 'https://www.dhl.com/gb-en/home/express.html',
-      enabled: false,
-      sortOrder: 5,
-      updatedAt: now,
-    },
-
-    // Group B — UK Corporate & Regulatory Compliance Badges
-    {
-      id: 'badge-companies-house',
-      slug: 'companies-house-registered',
-      category: 'uk_compliance',
-      artworkVariant: 'companies_house',
-      title: 'COMPANIES HOUSE REGISTERED',
-      detail: 'Company No. 17457777',
-      subLabel: 'Registered in England & Wales',
-      linkUrl: 'https://find-and-update.company-information.service.gov.uk/company/17457777',
-      enabled: true,
-      sortOrder: 6,
-      updatedAt: now,
-    },
-    {
-      id: 'badge-hmrc-vat',
-      slug: 'hmrc-uk-vat-registered',
-      category: 'uk_compliance',
-      artworkVariant: 'hmrc_vat',
-      title: 'HMRC UK VAT REGISTERED',
-      detail: 'VAT No. GB532445309',
-      subLabel: 'United Kingdom VAT Record',
-      enabled: true,
-      sortOrder: 7,
-      updatedAt: now,
-    },
-    {
-      id: 'badge-hmrc-awrs',
-      slug: 'hmrc-awrs-compliance',
-      category: 'uk_compliance',
-      artworkVariant: 'hmrc_awrs',
-      title: 'HMRC AWRS COMPLIANCE',
-      detail: 'Alcohol Wholesaler Registration Scheme',
-      statusPill: 'Application Pending / Reserved',
-      enabled: true,
-      sortOrder: 8,
-      updatedAt: now,
-    },
-  ];
+  /* §CORRECTION (2026-12-12) — ONE OWNER.
+     The eight badges and their date stamp live in `src/config/footerBadges.ts`. This
+     function is only the SERVER's reader of that owner; it must not hold a second copy,
+     which is what had drifted (8 rows here vs 7 in the browser fallback, and two different
+     `updatedAt` stamps). `scripts/validate-footer-badges-ssot.mjs` fails if a copy returns. */
+  return createBadgesFromOwner();
 }

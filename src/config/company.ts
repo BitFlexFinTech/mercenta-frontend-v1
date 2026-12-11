@@ -15,7 +15,11 @@
  * `src/data/companyStore.ts`). No credential belongs in source, Git, docs,
  * prompts, Sheets or the review ZIP.
  */
-import { BRAND_LEGAL_NAME } from'./brand';
+/* §CORRECTION (2026-12-12) — the extension is EXPLICIT so plain `node` can load this module
+   (the production `npm start` is `node server.ts`, which does not resolve extensionless
+   specifiers). That is what lets `src/config/footerBadges.ts` read the COMPANY NUMBER and the
+   VAT NUMBER from here instead of hardcoding them a third time. `brand.ts` is a leaf module. */
+import { BRAND_LEGAL_NAME } from'./brand.ts';
 
 /** Provenance labels — the same claim discipline the opportunity engine uses. */
 export type ComplianceValueSource =

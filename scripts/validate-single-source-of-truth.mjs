@@ -40,13 +40,11 @@ const ALL_FILES = [...walk(join(ROOT, "src")), ...walk(join(ROOT, "server"))];
  * that stops matching FAILS the gate, so the list can never go stale.
  */
 const KNOWN_IDENTITY_DUPLICATES = [
-  "server/footerBadgesSeed.ts",
   "src/components/admin/FooterBadgesManager.tsx",
   "src/components/auth/Login.tsx",
   "src/components/layout/Sidebar.tsx",
   "src/config/publicPages.ts",
   "src/data/brandDossiers.ts",
-  "src/lib/api/platformClient.ts",
   "src/lib/onboarding/buyResellExplainer.ts",
   "src/lib/onboarding/loa.ts",
   "src/lib/onboarding/vaasAgreement.ts",

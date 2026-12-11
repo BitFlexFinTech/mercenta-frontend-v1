@@ -2002,128 +2002,30 @@ export async function createAmazonMarketingPackage(payload: {
 
 /* ── FOOTER BADGES & UK COMPLIANCE TRUST STRIP ────────────────────────────── */
 
-export type FooterBadgeCategory = 'partner_logo' | 'uk_compliance';
+/* §CORRECTION (2026-12-12) — ONE OWNER FOR THE BADGE TYPES AND THE LIST.
+   These were declared TWICE (here and in `server/footerBadgesSeed.ts`). Both runtimes now
+   read `src/config/footerBadges.ts`. `FooterBadgeDto` is kept as the name the whole app
+   already uses, aliased to the owner's record so nothing downstream changes. */
+import {
+  type FooterBadgeCategory,
+  type FooterBadgeArtworkVariant,
+  type FooterBadgeRecord,
+  PUBLIC_FOOTER_BADGES,
+  FOOTER_BADGES_UPDATED_AT,
+} from '@/config/footerBadges';
 
-export type FooterBadgeArtworkVariant =
-  | 'enterprise_nation'
-  | 'btn'
-  | 'sme_climate'
-  | 'race_to_zero'
-  | 'dhl_express'
-  | 'companies_house'
-  | 'hmrc_vat'
-  | 'hmrc_awrs'
-  | 'custom';
-
-export interface FooterBadgeDto {
-  id: string;
-  slug: string;
-  category: FooterBadgeCategory;
-  artworkVariant: FooterBadgeArtworkVariant;
-  title: string;
-  detail: string;
-  subLabel?: string;
-  statusPill?: string;
-  linkUrl?: string;
-  customArtworkUrl?: string;
-  enabled: boolean;
-  sortOrder: number;
-  updatedAt: string;
-}
+export type { FooterBadgeCategory, FooterBadgeArtworkVariant };
+export type FooterBadgeDto = FooterBadgeRecord;
+export { FOOTER_BADGES_UPDATED_AT };
 
 export const FOOTER_BADGES_UPDATED_EVENT = 'mercenta:footer-badges-updated';
 
-export const DEFAULT_PUBLIC_FOOTER_BADGES: FooterBadgeDto[] = [
-  {
-    id: 'badge-enterprise-nation',
-    slug: 'enterprise-nation',
-    category: 'partner_logo',
-    artworkVariant: 'enterprise_nation',
-    title: 'Enterprise Nation',
-    detail: 'Enterprise Nation Member',
-    subLabel: 'UK Small Business Network',
-    linkUrl: 'https://www.enterprisenation.com/',
-    enabled: true,
-    sortOrder: 1,
-    updatedAt: '2026-11-29T00:00:00Z',
-  },
-  {
-    id: 'badge-btn',
-    slug: 'beverage-trade-network',
-    category: 'partner_logo',
-    artworkVariant: 'btn',
-    title: 'Beverage Trade Network',
-    detail: 'Beverage Trade Network Member',
-    subLabel: 'Global Drinks Distribution',
-    linkUrl: 'https://www.beveragetradenetwork.com/',
-    enabled: true,
-    sortOrder: 2,
-    updatedAt: '2026-11-29T00:00:00Z',
-  },
-  {
-    id: 'badge-sme-climate-hub',
-    slug: 'sme-climate-hub',
-    category: 'partner_logo',
-    artworkVariant: 'sme_climate',
-    title: 'SME Climate Hub',
-    detail: 'SME Climate Hub Committed',
-    subLabel: 'Operational Net-Zero Pledge',
-    linkUrl: 'https://smeclimatehub.org/',
-    enabled: true,
-    sortOrder: 3,
-    updatedAt: '2026-11-29T00:00:00Z',
-  },
-  {
-    id: 'badge-race-to-zero',
-    slug: 'un-race-to-zero',
-    category: 'partner_logo',
-    artworkVariant: 'race_to_zero',
-    title: 'UN Race to Zero',
-    detail: 'UN Race to Zero Partner',
-    subLabel: 'Global Climate Campaign',
-    linkUrl: 'https://racetozero.unfccc.int/',
-    enabled: true,
-    sortOrder: 4,
-    updatedAt: '2026-11-29T00:00:00Z',
-  },
-  {
-    id: 'badge-companies-house',
-    slug: 'companies-house-registered',
-    category: 'uk_compliance',
-    artworkVariant: 'companies_house',
-    title: 'COMPANIES HOUSE REGISTERED',
-    detail: 'Company No. 17457777',
-    subLabel: 'Registered in England & Wales',
-    linkUrl: 'https://find-and-update.company-information.service.gov.uk/company/17457777',
-    enabled: true,
-    sortOrder: 6,
-    updatedAt: '2026-11-29T00:00:00Z',
-  },
-  {
-    id: 'badge-hmrc-vat',
-    slug: 'hmrc-uk-vat-registered',
-    category: 'uk_compliance',
-    artworkVariant: 'hmrc_vat',
-    title: 'HMRC UK VAT REGISTERED',
-    detail: 'VAT No. GB532445309',
-    subLabel: 'United Kingdom VAT Record',
-    enabled: true,
-    sortOrder: 7,
-    updatedAt: '2026-11-29T00:00:00Z',
-  },
-  {
-    id: 'badge-hmrc-awrs',
-    slug: 'hmrc-awrs-compliance',
-    category: 'uk_compliance',
-    artworkVariant: 'hmrc_awrs',
-    title: 'HMRC AWRS COMPLIANCE',
-    detail: 'Alcohol Wholesaler Registration Scheme',
-    statusPill: 'Application Pending / Reserved',
-    enabled: true,
-    sortOrder: 8,
-    updatedAt: '2026-11-29T00:00:00Z',
-  },
-];
+/* §CORRECTION (2026-12-12) — ONE OWNER: the badge list and its date stamp live in
+   `src/config/footerBadges.ts`. The browser fallback used to hold SEVEN rows and the server
+   EIGHT (the carrier partner badge was missing here), with two different `updatedAt`
+   stamps — so an unavailable badge API rendered a different footer from the seeded one.
+   `scripts/validate-footer-badges-ssot.mjs` fails if a second copy returns. */
+export const DEFAULT_PUBLIC_FOOTER_BADGES: FooterBadgeDto[] = PUBLIC_FOOTER_BADGES.map((b) => ({ ...b }));
 
 function notifyFooterBadgesUpdated(): void {
   if (typeof window !== 'undefined') {
