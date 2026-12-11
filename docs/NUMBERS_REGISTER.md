@@ -23,8 +23,8 @@ THE ONE REGISTER OF EVERY BUSINESS NUMBER IN THE PLATFORM. A business number aff
 
 ## Summary
 
-- Total registered numbers: **39**
-- EXPLAINED: **21**
+- Total registered numbers: **40**
+- EXPLAINED: **22**
 - DEMO DATA (labelled): **17**
 - UNEXPLAINED (owner decision required): **1**
 - Declared surfaces checked by the gate: **14**
@@ -72,6 +72,7 @@ THE ONE REGISTER OF EVERY BUSINESS NUMBER IN THE PLATFORM. A business number aff
 | 37 | `operatingCosts.toolUsageBudgets` | 15, 10, 40 | GBP per month | DEMO_DATA | `src/config/operatingCosts.ts` | none |
 | 38 | `operatingCosts.costModelInputs` | 35, 120, 0.02 | percent / GBP / GBP | DEMO_DATA | `src/config/operatingCosts.ts` | none |
 | 39 | `amazonFreight.creditApproachFraction` | 0.8 | fraction | UNEXPLAINED | `src/config/amazonFreight.ts` | none |
+| 40 | `amazonFreight.creditLimitGbp` | 2000 | GBP | EXPLAINED | `src/config/amazonFreight.ts` | none |
 
 ## Every number, explained
 
@@ -614,7 +615,7 @@ THE ONE REGISTER OF EVERY BUSINESS NUMBER IN THE PLATFORM. A business number aff
 
 - **Value:** 0.8 (fraction)
 - **Status:** UNEXPLAINED
-- **What it means:** The fraction of the approved Amazon Freight credit limit at which committed bookings raise a warning to a Super Admin. The limit itself is NOT known yet and is recorded under pendingNumbers.
+- **What it means:** The fraction of the approved Amazon Freight credit limit (£2,000.00, registered as amazonFreight.creditLimitGbp) at which committed bookings raise a warning to a Super Admin.
 - **Why it exists:** UNEXPLAINED. The owner asked (2026-12-12) for 'a warning when committed bookings approach it' but did not state the percentage, and no project record states one either. 0.8 is a deliberate placeholder chosen only so the mechanism is complete and testable. It is NEVER presented as an agreed term.
 - **Who decided it, and when:** UNEXPLAINED — the owner must confirm the percentage. Until then the value is a placeholder and the warning states that it is.
 - **Owner file:** `src/config/amazonFreight.ts`
@@ -622,6 +623,20 @@ THE ONE REGISTER OF EVERY BUSINESS NUMBER IN THE PLATFORM. A business number aff
 - **Read by:** src/config/amazonFreight.ts (amazonFreightCreditPosition)
 - **Displayed at:** Super Admin - the Amazon Freight credit position (internal only, never brand-facing)
 - **Editable:** by `none` — Not editable in the UI. It is a declared placeholder awaiting the owner's figure; changing it is a code change with a review.
+- **Repos:** platform
+
+### 40. amazonFreight.creditLimitGbp
+
+- **Value:** 2000 (GBP)
+- **Status:** EXPLAINED
+- **What it means:** The approved Amazon Freight credit limit — a Mercenta INTERNAL figure, Super Admin only, which must NEVER appear on any public or brand-facing surface. It is the ceiling on what Mercenta may owe Amazon Freight at one time before settling.
+- **Why it exists:** Amazon Freight approved the Mercenta account for credit on 2026-12-11, and the approval e-mail (addressed to MERCENTA PARTNERS LTD) states an approved limit of GBP 2,000.00. No project record held the figure until the owner supplied it from that approval on 2026-12-12 — it was deliberately left unknown rather than guessed, because an invented limit would be indistinguishable from a real one and would gate a real business action.
+- **Who decided it, and when:** Amazon Freight (the credit approval of 2026-12-11); supplied to the platform by the owner on 2026-12-12 from that approval e-mail.
+- **Owner file:** `src/config/amazonFreight.ts`
+- **Owner symbol:** `AMAZON_FREIGHT_CREDIT_LIMIT_GBP`
+- **Read by:** src/config/amazonFreight.ts (amazonFreightCreditPosition)
+- **Displayed at:** Super Admin - the Amazon Freight credit position (internal only, never brand-facing)
+- **Editable:** by `none` — Not editable in the UI. It is the approved figure from the carrier: changing it is a code change with a review, and the safety gate re-checks that the new value appears on no public or brand-facing surface.
 - **Repos:** platform
 
 ## Relationships between numbers — and the one place two quantities must not be confused
@@ -715,19 +730,10 @@ as pending, rather than invented: a guessed figure would be indistinguishable fr
 one. Until one is supplied, the code reports that it is unknown and NEVER reports the
 comfortable answer.
 
-### amazonFreight.creditLimitGbp
-
-- **Unit:** GBP
-- **What it means:** The approved Amazon Freight credit limit — a Mercenta INTERNAL figure, Super Admin only, which must NEVER appear on any public or brand-facing surface.
-- **Why it is not known:** Amazon Freight granted credit approval on 2026-12-11, but the approved LIMIT appears in NO project record — searched 2026-12-12 across the code, .clinerules, PROJECT_STATUS.md, docs/, the decisions log and this register. It is NOT guessed: an invented limit would be indistinguishable from a real one and would gate a real business action.
-- **Who supplies it:** The owner — the figure from the Amazon Freight credit approval.
-- **Owner file:** `src/config/amazonFreight.ts` → `AMAZON_FREIGHT_CREDIT_LIMIT_GBP`
-- **State until it is supplied:** The platform reports the committed figure and says the limit is NOT recorded, so it CANNOT say how much headroom is left. It NEVER reports 'within limit' while the limit is unknown.
-
 ## The declared surfaces the gate checks
 
 - `src/config/shippingCommercial.ts` (whole) — The one owner of the shipping commercial numbers.
-- `src/config/amazonFreight.ts` (whole) — The one owner of Mercenta's Amazon Freight structure: the credit-approach threshold, the service-type rules and the access state. The approved credit limit is NOT known yet and is recorded under pendingNumbers, never guessed.
+- `src/config/amazonFreight.ts` (whole) — The single owner of the Amazon Freight structure: the approved credit limit, the credit-approach threshold, the service-type rules and the access state.
 - `src/config/vat.ts` (whole) — The one owner of the VAT rate and posture.
 - `src/config/commercial.ts` (whole) — The brand commission rate, monthly fee and auto-approval threshold.
 - `src/config/commercialModel.ts` (whole) — The demo Model A commission rate and Model B acquisition share.

@@ -72,12 +72,20 @@ ok(cfg.amazonFreightServiceAllowed('LTL', 'any') === false, 'LTL to a NON-FC des
 ok(cfg.amazonFreightServiceAllowed('ftl', 'any') === false, 'an unknown service type is REFUSED');
 ok(cfg.amazonFreightServiceAllowed('FTL', 'somewhere_else') === false, 'an unknown destination is REFUSED');
 
-/* 2. THE CREDIT POSITION FAILS CLOSED: no limit set -> limit_not_set, NEVER "within". */
-const pos = cfg.amazonFreightCreditPosition(5000);
-ok(pos.state === 'limit_not_set', 'with no limit recorded the state is limit_not_set (got ' + pos.state + ')');
-ok(pos.state !== 'within_limit', 'the platform NEVER says "within limit" when the limit is unknown');
-ok(pos.limitGbp === null, 'the limit is reported as null, not as a number');
-ok(typeof pos.message === 'string' && /NOT recorded/i.test(pos.message), 'the message says the limit is not recorded');
+/* 2. THE CREDIT POSITION IS COMPUTED AGAINST THE SUPPLIED LIMIT. The FAILS-CLOSED branch (an
+   unknown limit is reported as limit_not_set and never as within_limit) still exists in the owner
+   and is asserted from the source in section C below: it is unreachable at runtime now that the
+   limit is known, so a runtime assertion for it would be a check that cannot run. */
+const LIMIT = cfg.AMAZON_FREIGHT_CREDIT_LIMIT_GBP;
+ok(typeof LIMIT === "number" && LIMIT > 0, "the approved limit is a positive number (got " + LIMIT + ")");
+const posUnder = cfg.amazonFreightCreditPosition(LIMIT * 0.5);
+ok(posUnder.state === "within_limit", "well under the limit the state is within_limit (got " + posUnder.state + ")");
+ok(posUnder.limitGbp === LIMIT, "the position reports the limit");
+ok(posUnder.usedFraction !== null && Math.abs(posUnder.usedFraction - 0.5) < 1e-9, "the used fraction is committed divided by the limit");
+const posNear = cfg.amazonFreightCreditPosition(LIMIT * cfg.AMAZON_FREIGHT_CREDIT_APPROACH_FRACTION);
+ok(posNear.state === "approaching_limit", "at the approach fraction the state is approaching_limit (got " + posNear.state + ")");
+const posOver = cfg.amazonFreightCreditPosition(LIMIT + 1);
+ok(posOver.state === "over_limit", "over the limit the state is over_limit (got " + posOver.state + ")");
 
 /* 3. NOTHING REAL IS CALLED: access is pending, so the factory gives the SIMULATION. */
 ok(cfg.amazonFreightApiAccessible() === false, 'API access is NOT accessible while pending');
@@ -195,7 +203,7 @@ for (const rule of FORBIDDEN_ON_PUBLIC) {
 
 /* WHEN THE APPROVED FIGURE IS SUPPLIED, ITS FORMATTED VALUE IS CHECKED TOO. */
 const ownerSrc = read(OWNER);
-const limitMatch = ownerSrc.match(/AMAZON_FREIGHT_CREDIT_LIMIT_GBP:\s*number\s*\|\s*null\s*=\s*([^;]+);/);
+const limitMatch = stripComments(ownerSrc).match(/AMAZON_FREIGHT_CREDIT_LIMIT_GBP:\s*number\s*\|\s*null\s*=\s*([^;]+);/);
 const limitLiteral = limitMatch ? limitMatch[1].trim() : '';
 if (limitLiteral === 'null') {
   pass('the approved credit limit is still NOT KNOWN (null) — recorded under pendingNumbers, never guessed');
@@ -237,6 +245,7 @@ if (missingFiles.length) {
        INTERNATIONAL lane. The lane now lives beside the carrier policy and this pins it. */
     ['Amazon Freight operates the UK-DOMESTIC lane (not international)', /amazon_freight:\s*"uk_domestic"/.test(policySrc)],
     ['the lane mapping is declared ONCE, beside the carrier policy', /CARRIER_LANES/.test(policySrc)],
+    ["the fails-closed branch SURVIVES: an unknown limit still reports limit_not_set, never within_limit", /AMAZON_FREIGHT_CREDIT_LIMIT_GBP === null/.test(ownerSrc) && /state: *"limit_not_set"/.test(ownerSrc)],
   ];
   for (const [what, okv] of pairs) { if (okv) pass(what); else fail(what); }
 }

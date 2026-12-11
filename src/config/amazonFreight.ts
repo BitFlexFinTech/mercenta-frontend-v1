@@ -108,23 +108,25 @@ export function amazonFreightServiceAllowed(
 /* ── THE CREDIT POSITION — A MERCENTA-INTERNAL FIGURE, NEVER GUESSED, NEVER SHOWN TO A BRAND ───── */
 
 /**
- * THE APPROVED CREDIT LIMIT (GBP). **PENDING — and it is `null` on purpose.**
+ * THE APPROVED CREDIT LIMIT (GBP). **SUPPLIED by the owner on 2026-12-12 — a MERCENTA-INTERNAL figure:
+ * Super Admin only, NEVER a public or brand-facing surface.**
  *
- * The owner's 2026-12-12 instruction is to "register the approved credit limit in the Numbers Register
- * as a Mercenta internal figure, Super Admin only". The approval is recorded (credit approval,
- * 2026-12-11) but **the figure itself appears in NO project record** — not in the code, the rules, the
- * status documents, the decisions log or the numbers register (searched this session). A guessed limit
- * would be indistinguishable from a real one, and it would gate a real business action, so it is NOT
- * invented: it is `null`, and every reader must handle "we do not know it yet".
+ * The 2026-12-12 owner instruction was to "register the approved credit limit in the Numbers Register
+ * as a Mercenta internal figure, Super Admin only". NO project record held the figure at the time
+ * (searched 2026-12-12), so it was left `null` and recorded under the register `pendingNumbers` list
+ * rather than GUESSED. **The owner has since supplied it from the Amazon Freight approval e-mail**, and
+ * it is now REGISTERED in `numbers-register.json` with its source named.
  *
- * SUPPLY IT ONCE (a one-line change here, plus the register entry) and the warning below starts working
- * with no other change.
+ * THE TYPE STAYS `number | null` ON PURPOSE. `scripts/validate-amazon-freight.mjs` reads this value
+ * through a pattern matching this declaration (the constant name, its type, then its value), and
+ * `amazonFreightCreditPosition` still handles the null branch defensively. Narrowing the type would
+ * BLIND the safety gate that keeps this figure off every public and brand-facing surface.
  */
-export const AMAZON_FREIGHT_CREDIT_LIMIT_GBP: number | null = null;
+export const AMAZON_FREIGHT_CREDIT_LIMIT_GBP: number | null = 2000;
 
-/** Why the limit is null — declared once. */
+/** Where the limit comes from — declared once, so no surface invents its own source. */
 export const AMAZON_FREIGHT_CREDIT_LIMIT_BASIS =
-  "Amazon Freight granted credit approval on 2026-12-11, but the approved LIMIT is recorded nowhere in this project (searched 2026-12-12: the code, .clinerules, PROJECT_STATUS.md, docs/ and numbers-register.json). It is NOT guessed. The owner must supply the figure from the approval.";
+  "Amazon Freight approved the Mercenta account for credit on 2026-12-11, and the approval e-mail addressed to the company (its legal name is owned by src/config/company.ts) states an approved limit of GBP 2,000.00. The owner supplied that figure on 2026-12-12. It is registered in numbers-register.json as a Mercenta-INTERNAL figure: Super Admin only, and NEVER shown on a public or brand-facing surface.";
 
 /**
  * THE APPROACH THRESHOLD — the fraction of the limit at which committed bookings raise a warning.

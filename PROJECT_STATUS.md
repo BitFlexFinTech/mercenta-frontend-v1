@@ -5,17 +5,16 @@
 > Read: this block → "THE PLAN" → the starting point it names. Do not ask the owner to re-explain.
 
 ## CURRENT RESUME STATE
-**CURRENT TASK — THE AMAZON FREIGHT SHELL IS BUILT (2026-12-12, owner's STEP B item 1).** One config
-owner (`src/config/amazonFreight.ts`: identifiers only, the account number and the CREDIT LIMIT both
-`null` and recorded under `pendingNumbers` rather than guessed), one mock-first adapter
+**CURRENT TASK — THE AMAZON FREIGHT SHELL IS BUILT AND THE APPROVED CREDIT LIMIT IS NOW RECORDED (2026-12-12, the owner's Amazon Freight instruction — NOT one of the numbered STEP B items).** One config
+owner (`src/config/amazonFreight.ts`: identifiers only; the ACCOUNT NUMBER is still `null` — PENDING, and the owner has confirmed it is NOT shown in the Amazon Freight dashboard either — while the APPROVED CREDIT LIMIT is now SUPPLIED by the owner (GBP 2,000.00, from the 2026-12-11 approval e-mail) and REGISTERED in `numbers-register.json`, whose `pendingNumbers` list is now EMPTY), one mock-first adapter
 (`src/lib/amazonFreight/` — **no `fetch` anywhere**; quotes are SIMULATED and labelled, booking REFUSES,
 and the real client refuses everything while access is `pending`), the carrier added to the policy as
 **`pending`** (greyed out in the filter) with **FTL** and **LTL — LTL inbound to Amazon fulfilment
 centres ONLY**, and a NEW gate (`scripts/validate-amazon-freight.mjs`) that FAILS if the credit limit,
 our account number or our raw cost reaches any public or brand-facing surface in EITHER repo.
-**NOT YET BUILT, and named so it cannot be forgotten:** the manual-booking record into the Super Admin
-Shipping Ledger through the accounting bridge, and the Super-Admin surface that SHOWS the credit
-position (the logic exists; nothing renders it yet).
+**NOT YET BUILT — NOW ROADMAP ITEMS AF-1 AND AF-2 (see the REQUIRED NUMBERED REMAINING ROADMAP):**
+**AF-1** the manual-booking record into the Super Admin Shipping Ledger through the accounting bridge;
+**AF-2** the Super-Admin surface that SHOWS the credit position (the logic exists; nothing renders it).
 **STEP B3** (the editable rates) is VERIFIED and repaired; **STEP B2** (the homepage migration) is
 DONE **and APPLIED**; **STEP B1** (the two owed documents) is DONE.
 **NEXT — the owner's STEP B4:** the P12 close-out (the deploy and the deployed click-through) plus the
@@ -1523,6 +1522,14 @@ homepage's `1. Mercenta/.env` (`NAMECHEAP_FTP_*`). **Never put a credential on a
 11. Stage 10 — records, handover, commit/push, review zip.
 12. Owed rule text — **DONE (2026-12-06, homepage `c3dedfc`)**: §13 "RULE MAINTENANCE" + decisions 1–5
     are recorded in the homepage `.clinerules/operating-model.md`.
+13. **Amazon Freight — AF-1 and AF-2 (added 2026-12-12).** Named as NOT YET BUILT when the shell was
+    built, and tracked here so they cannot be forgotten. **AF-1 — record a hand-made booking:** while
+    Amazon Freight API access is `pending`, a real booking is made by hand in the Amazon portal, so the
+    platform needs ONE way to enter it — posting into the Super Admin Shipping Ledger through the SAME
+    accounting bridge every other shipment uses, so Amazon Freight money is never outside the accounts.
+    **AF-2 — the Super-Admin credit-position screen:** the logic exists (`amazonFreightCreditPosition` —
+    within / approaching / over the limit); nothing renders it. AF-2 is also where the approach warning
+    (the UNEXPLAINED 0.8 placeholder) would appear.
 
 
 · **⚠⚠ 0.4g SECURITY SWEEP:** four endpoints were serving ADMIN data to ANYONE (verified live, no

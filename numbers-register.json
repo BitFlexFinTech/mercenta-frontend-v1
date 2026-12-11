@@ -13,7 +13,7 @@
   },
   "surfaces": [
     { "file": "src/config/shippingCommercial.ts", "mode": "whole", "why": "The one owner of the shipping commercial numbers." },
-    { "file": "src/config/amazonFreight.ts", "mode": "whole", "why": "The one owner of Mercenta's Amazon Freight structure: the credit-approach threshold, the service-type rules and the access state. The approved credit limit is NOT known yet and is recorded under pendingNumbers, never guessed." },
+    { "file": "src/config/amazonFreight.ts", "mode": "whole", "why": "The single owner of the Amazon Freight structure: the approved credit limit, the credit-approach threshold, the service-type rules and the access state." },
     { "file": "src/config/vat.ts", "mode": "whole", "why": "The one owner of the VAT rate and posture." },
     { "file": "src/config/commercial.ts", "mode": "whole", "why": "The brand commission rate, monthly fee and auto-approval threshold." },
     { "file": "src/config/commercialModel.ts", "mode": "whole", "why": "The demo Model A commission rate and Model B acquisition share." },
@@ -606,7 +606,7 @@
       "id": "amazonFreight.creditApproachFraction",
       "value": 0.8,
       "unit": "fraction",
-      "meaning": "The fraction of the approved Amazon Freight credit limit at which committed bookings raise a warning to a Super Admin. The limit itself is NOT known yet and is recorded under pendingNumbers.",
+      "meaning": "The fraction of the approved Amazon Freight credit limit (£2,000.00, registered as amazonFreight.creditLimitGbp) at which committed bookings raise a warning to a Super Admin.",
       "why": "UNEXPLAINED. The owner asked (2026-12-12) for 'a warning when committed bookings approach it' but did not state the percentage, and no project record states one either. 0.8 is a deliberate placeholder chosen only so the mechanism is complete and testable. It is NEVER presented as an agreed term.",
       "decidedBy": "UNEXPLAINED — the owner must confirm the percentage. Until then the value is a placeholder and the warning states that it is.",
       "ownerFile": "src/config/amazonFreight.ts",
@@ -622,6 +622,21 @@
         "validation": "Not editable in the UI. It is a declared placeholder awaiting the owner's figure; changing it is a code change with a review."
       },
       "status": "UNEXPLAINED",
+      "repos": ["platform"]
+    },
+    {
+      "id": "amazonFreight.creditLimitGbp",
+      "value": 2000,
+      "unit": "GBP",
+      "meaning": "The approved Amazon Freight credit limit — a Mercenta INTERNAL figure, Super Admin only, which must NEVER appear on any public or brand-facing surface. It is the ceiling on what Mercenta may owe Amazon Freight at one time before settling.",
+      "why": "Amazon Freight approved the Mercenta account for credit on 2026-12-11, and the approval e-mail (addressed to MERCENTA PARTNERS LTD) states an approved limit of GBP 2,000.00. No project record held the figure until the owner supplied it from that approval on 2026-12-12 — it was deliberately left unknown rather than guessed, because an invented limit would be indistinguishable from a real one and would gate a real business action.",
+      "decidedBy": "Amazon Freight (the credit approval of 2026-12-11); supplied to the platform by the owner on 2026-12-12 from that approval e-mail.",
+      "ownerFile": "src/config/amazonFreight.ts",
+      "ownerSymbol": "AMAZON_FREIGHT_CREDIT_LIMIT_GBP",
+      "readers": ["src/config/amazonFreight.ts (amazonFreightCreditPosition)"],
+      "displayedAt": ["Super Admin - the Amazon Freight credit position (internal only, never brand-facing)"],
+      "editable": { "by": "none", "validation": "Not editable in the UI. It is the approved figure from the carrier: changing it is a code change with a review, and the safety gate re-checks that the new value appears on no public or brand-facing surface." },
+      "status": "EXPLAINED",
       "repos": ["platform"]
     }
   ],
@@ -693,16 +708,5 @@
       { "value": 100, "reason": "The round-to-pence multiplier." }
     ]
   },
-  "pendingNumbers": [
-    {
-      "id": "amazonFreight.creditLimitGbp",
-      "unit": "GBP",
-      "meaning": "The approved Amazon Freight credit limit — a Mercenta INTERNAL figure, Super Admin only, which must NEVER appear on any public or brand-facing surface.",
-      "whyNotKnown": "Amazon Freight granted credit approval on 2026-12-11, but the approved LIMIT appears in NO project record — searched 2026-12-12 across the code, .clinerules, PROJECT_STATUS.md, docs/, the decisions log and this register. It is NOT guessed: an invented limit would be indistinguishable from a real one and would gate a real business action.",
-      "whoSupplies": "The owner — the figure from the Amazon Freight credit approval.",
-      "ownerFile": "src/config/amazonFreight.ts",
-      "ownerSymbol": "AMAZON_FREIGHT_CREDIT_LIMIT_GBP",
-      "stateUntilSupplied": "The platform reports the committed figure and says the limit is NOT recorded, so it CANNOT say how much headroom is left. It NEVER reports 'within limit' while the limit is unknown."
-    }
-  ]
+  "pendingNumbers": []
 }
