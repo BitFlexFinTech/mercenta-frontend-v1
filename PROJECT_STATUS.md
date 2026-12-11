@@ -6,6 +6,66 @@
 
 ## CURRENT RESUME STATE
 CURRENT UNPORTED:         0 client `/api/*` paths (MEASURED by `npm run validate:api-port`). **§Stage 0.4z (2026-12-10) ported ALL SEVENTEEN** onto four server functions: five AI paths → `platform-ai-features`; two discovery paths → the same function; two Printful paths → `platform-catalog-feed` (mock-first); seven Amazon paths → `platform-amazon-provider` (mock-first); and the AI key test → `platform-super-admin-ai-keys?action=test-key` (simulation only, no outbound call). AI STAYS ON SIMULATION and no provider call is reachable. The figure on this line is the LIVE one; the `17 … are UNPORTED` phrases inside the historical records below are kept as history and are NOT the current scope.
+### §P11(c) STEP 3 — THE SHIPPING MONEY HAS ONE AUTHOR AND ONE BRIDGE (2026-12-12)
+
+**THE OWNER'S UNEXPLAINED-NUMBER DECISIONS ARE NOW IMPLEMENTED, AND NOTHING IN THE REGISTER IS
+UNEXPLAINED.** All six UNEXPLAINED entries are resolved; `docs/UNEXPLAINED_NUMBERS_2026-12-12.md`
+is rewritten as the decision record. The search for a record that the £8.50 flat fee was a real
+fee was run and found NOTHING, so the removal went ahead (there was nothing to stop for).
+
+**BUILT — four money authors became one.**
+
+| Was | Now |
+|---|---|
+| `src/data/demoStore.ts` seed loop: `value * 0.055` carrier cost, `value * 0.07` brand billed | **REMOVED.** The ledger is GENERATED: each seeded consignment is priced by the ONE owner (`shippingCommercials.carrierListCost` → `computeShippingCommercials`, at the declared 15% Freight Rate) from its PO's own declared goods, and the row is built from the ONE bridge's three postings. |
+| `src/lib/costs/costSummary.ts`: `brandBilledPrice − carrierCostPrice` | **REPOINTED.** It reads `mercentaMarginGbp`, copied from the bridge's revenue posting. |
+| `server/dhlApiProxy.ts`: `totalCommissionRevenueGbp: 412.8`, `shipmentsCommissioned: 2` | **REMOVED.** Both are DERIVED in `getCommissionConfig()` as the sum and count of the booked-shipments ledger (138.21 and 2 with the seeded ledger). Booking no longer mutates them. |
+| `server/dhlApiProxy.ts`: `flatFeeGbp: 8.5` | **REMOVED → 0.** No flat fee approved; the field stays editable (0–500). |
+
+**WHY A NEW MODULE WAS NEEDED (`src/lib/shipping/shippingCommercials.ts`).** The ONE owner of the
+shipping arithmetic lived in `shippingCalculator.ts`, which imports `demoCarrierMarkup` from
+`demoStore.ts` — so a seed loop in `demoStore.ts` calling it would have created an IMPORT CYCLE
+(`demoStore → shippingCalculator → demoStore`) whose behaviour depends on module load order. The
+pure arithmetic (rate cards, `carrierListCost`, `computeShippingCommercials`, `laneForCarrier` and
+the bridge-backed `shippingMarginFromCarrierListCost`) now lives in a module that imports NO demo
+data. `shippingCalculator.ts` keeps `getMarkupRate` + `computeShippingEstimate` and RE-EXPORTS the
+moved functions, so every existing reader is unchanged. `buildShippingMargin` is REMOVED (it built
+a row from two caller-supplied figures); the old contract is recorded inline as a REPOINTED note.
+
+**`ShippingMargin` gained `mercentaMarginGbp`** — the margin as posted to revenue by the bridge,
+so no reader re-derives it.
+
+**NEW GATE `scripts/validate-shipping-money-ssot.mjs`** (DISCOVERED by `validate:all`; `npm run
+validate:shipping-money-ssot`): **A. EXECUTED** (esbuild + node — the real owner, the real demo
+store and the real server module are bundled and RUN): a consignment becomes a ledger row through
+the bridge and reconciles; the margin is the DECLARED Freight Rate's arithmetic and NOT 7%/5.5% of
+a value; a non-wired carrier and a reference-less consignment are REFUSED; EVERY demo ledger row is
+REPRODUCED by the ONE owner; and the server's total and count equal the ledger's sum and count and
+are stable across reads. **B. DISCOVERED:** `412.8`, `flatFeeGbp: 8.5`, the 5.5%/7% seed rates, the
+removed builder and the seeded count literal appear nowhere live. **C. DISCOVERED:** the seed writes
+the ONE builder's row, the summary reads the bridge margin, and the server never assigns or
+accumulates a commission total.
+
+**TESTED — PROVED ABLE TO FAIL TWICE, every file restored byte-identical:**
+1. the 7% rate planted back into the demo seed loop → **FAIL (1)**; restored to sha256
+   `378e6fcc41d811379f28052140173c703ff91c7006c9d9c544db26ed6295e832`.
+2. the seeded total planted back into `getCommissionConfig()` → **FAIL (2)** — the executed probe
+   reported *"got 412.8, want 138.21"*; restored to sha256
+   `bf4d248fc295c239ed24d1961624feb1593e418cf15a360401156c9a77fa48dd`.
+
+**REGISTER UPDATED IN THE SAME CHANGE.** 37 entries, 13 surfaces (was 39/12). Removed: the two
+seeded commission literals and the two hand-typed seed rates. Changed: the flat fee (8.5 → 0,
+EXPLAINED), the cost-summary derivation (UNEXPLAINED → EXPLAINED), and the four rate-card entries
+repointed to their new owner file. Added: two EXPLAINED entries recording the two DERIVED figures
+so the money a user sees is still documented. **NO ENTRY REMAINS UNEXPLAINED.**
+
+**RUNTIME:** `npm run typecheck` clean · `npm run validate:all` → **40 of 40 gates PASS** (was 39 —
+the new gate is DISCOVERED) · build OK.
+
+**NOT YET DONE IN THIS STEP:** the HOMEPAGE repo carries its own copy of these files and must be
+mirrored (next), and P11 step 4 (PO totals) is not started.
+
+
 
 ### §NUMBERS REGISTER (2026-12-12) — THE PRIORITY INTERRUPT, DONE FIRST, IN BOTH REPOS
 
@@ -220,7 +280,7 @@ This table is the honest state; the step blocks below it carry the evidence.
 |---|---|---|
 | (b) company identity literals into `company.ts` | 1 | **DONE** — see §P11(b) below |
 | (d) one VAT posture gate in place of three | 2 | **DONE** — see §P11(d) below |
-| (c) money postings into the shipping accounting bridge | 3 | **NOT STARTED — MEASURED, see below** |
+| (c) money postings into the shipping accounting bridge | 3 | **DONE (2026-12-12)** — see §P11(c) STEP 3 above. Platform only so far; the homepage copy still needs mirroring. |
 | (a) PO totals — one store, one field name, with a no-data-loss migration | 4 | NOT STARTED |
 
 **§P11(c) — THE MEASURED SCOPE OF STEP 3 (measured 2026-12-12, so the next session starts at once).**

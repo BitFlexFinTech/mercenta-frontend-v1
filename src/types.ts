@@ -2530,6 +2530,15 @@ export interface ShippingMargin {
   carrierCostPrice: number; // GBP
   /** The marked-up label price collected from the brand upfront. */
   brandBilledPrice: number; // GBP
+  /**
+   * §P11(c) (2026-12-12) — THE MARGIN AS POSTED TO REVENUE BY THE ACCOUNTING
+   * BRIDGE (`src/lib/finance/shippingAccountingBridge.ts`), never re-derived by a
+   * reader. Before this field existed, the revenue-by-stream summary computed
+   * `brandBilledPrice − carrierCostPrice` for itself, so the same money figure had
+   * two authors. Only `shippingMarginFromCarrierListCost(...)` writes a row, and
+   * it copies this value from the bridge's own revenue posting.
+   */
+  mercentaMarginGbp: number; // GBP
   createdAt: string;
 }
 /* ── §Batch-14 — UK Fulfilment Centres (MERCENTA-MAINTAINED convenience data) ── */

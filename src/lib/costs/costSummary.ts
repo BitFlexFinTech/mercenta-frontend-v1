@@ -92,9 +92,17 @@ export function providerCostRows(ai: AiUsageSummary): ProviderCostRow[] {
 
 export function revenueByStream(): { id: RevenueStreamId; label: string; gbp: number; source: string }[] {
   const commission = round2(demoPurchaseOrders.reduce((s, po) => s + (po.commissionAmount ?? 0), 0));
-  const shipping = round2(
-    demoShippingMargins.reduce((s, m) => s + (m.brandBilledPrice - m.carrierCostPrice), 0)
-  );
+  /**
+   * §P11(c) (2026-12-12) — THE SHIPPING MARGIN IS READ FROM THE ACCOUNTING
+   * BRIDGE, NOT RE-DERIVED HERE.
+   *
+   * REPOINTED (the old contract, recorded): this computed
+   * `m.brandBilledPrice - m.carrierCostPrice` for itself. The arithmetic is the
+   * shipping owner's job and the postings are the bridge's, so re-deriving the
+   * figure here gave one money figure two authors. `mercentaMarginGbp` is copied
+   * from the bridge's own revenue posting when the ledger row is written.
+   */
+  const shipping = round2(demoShippingMargins.reduce((s, m) => s + m.mercentaMarginGbp, 0));
   return [
     { id:'subscription', label: REVENUE_STREAM_LABELS.subscription, gbp: 0, source:'not priced — founder approval required' },
     { id:'distribution_commission', label: REVENUE_STREAM_LABELS.distribution_commission, gbp: commission, source:'canonical PO store (demo data)' },

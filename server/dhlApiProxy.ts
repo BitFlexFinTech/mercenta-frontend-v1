@@ -44,15 +44,35 @@ export interface DhlAccountConfig {
   lastTestedAt?: string;
 }
 
-export interface DhlCommissionConfig {
+/**
+ * §P11(c) (2026-12-12) — THE STORED COMMISSION SETTINGS.
+ *
+ * REPOINTED (the old contract, recorded): this type used to carry
+ * `totalCommissionRevenueGbp: 412.8`, `shipmentsCommissioned: 2` and
+ * `flatFeeGbp: 8.5` as SEEDED LITERALS. Nothing in the repository, the status
+ * file, the rules, `docs/` or the commit history explained any of the three, so
+ * all three were registered UNEXPLAINED and put to the owner. The owner's decision
+ * (2026-12-12) was: replace the totals by an ENGINE CALCULATION, and remove the
+ * £8.50 flat fee (no record of a real fee exists anywhere).
+ *
+ *   · the two totals are now DERIVED from the booked-shipments ledger in
+ *     `getCommissionConfig()` — they are OUTPUTS, never inputs; and
+ *   · the flat fee is 0: no flat fee has been approved, so none is charged. The
+ *     field stays editable (0–500) for the day the owner agrees one.
+ */
+export interface DhlCommissionSettings {
   enabled: boolean;
   mode: 'percentage' | 'flat_gbp' | 'percentage_plus_flat';
   ratePct: number;
   flatFeeGbp: number;
-  totalCommissionRevenueGbp: number;
-  shipmentsCommissioned: number;
   updatedAt: string;
   updatedBy: string;
+}
+
+/** The settings plus the two figures DERIVED from the booked-shipments ledger. */
+export interface DhlCommissionConfig extends DhlCommissionSettings {
+  totalCommissionRevenueGbp: number;
+  shipmentsCommissioned: number;
 }
 
 export interface DhlAddressPayload {
@@ -301,15 +321,18 @@ class DhlApiProxyService {
     lastTestedAt: new Date().toISOString(),
   };
 
-  commissionConfig: DhlCommissionConfig = {
+  commissionConfig: DhlCommissionSettings = {
     enabled: true,
     mode: 'percentage',
     /** §P0 (2026-12-10) — read from the ONE owner. This was a hardcoded 12.5 that
      * disagreed with the 50% in `config/shipping.ts` and the 7% in the calculator. */
     ratePct: SHIPPING_COMMISSION_PCT,
-    flatFeeGbp: 8.5,
-    totalCommissionRevenueGbp: 412.8,
-    shipmentsCommissioned: 2,
+    /**
+     * §P11(c) (2026-12-12) — 0, NOT 8.5. The £8.50 flat fee had NO recorded basis
+     * anywhere in the project, so the owner removed it. The field stays editable
+     * (0–500) so a Super Admin can set a real fee the day one is agreed.
+     */
+    flatFeeGbp: 0,
     updatedAt: new Date().toISOString(),
     updatedBy: 'super_admin',
   };
@@ -528,12 +551,30 @@ class DhlApiProxyService {
     }
   }
 
+  /**
+   * §P11(c) (2026-12-12) — THE TWO COMMISSION TOTALS ARE COMPUTED, NOT SEEDED.
+   *
+   * REPOINTED (the old contract, recorded): `totalCommissionRevenueGbp` was the
+   * literal 412.8 and `shipmentsCommissioned` was the literal 2, and booking a
+   * shipment incremented them. Neither corresponded to a measured count and nothing
+   * in the project explained either value, so both were registered UNEXPLAINED and
+   * put to the owner. They are now the SUM and the COUNT of the real booked-shipments
+   * ledger — OUTPUTS of the ledger, so they cannot drift from it, and there is
+   * nothing left to decide.
+   */
   getCommissionConfig(): DhlCommissionConfig {
-    return { ...this.commissionConfig };
+    const commissioned = this.bookedShipments.filter((s) => s.mercentaCommissionGbp > 0);
+    return {
+      ...this.commissionConfig,
+      totalCommissionRevenueGbp: Number(
+        commissioned.reduce((sum, s) => sum + s.mercentaCommissionGbp, 0).toFixed(2)
+      ),
+      shipmentsCommissioned: commissioned.length,
+    };
   }
 
   updateCommissionConfig(
-    payload: Partial<Pick<DhlCommissionConfig, 'enabled' | 'mode' | 'ratePct' | 'flatFeeGbp'>>,
+    payload: Partial<Pick<DhlCommissionSettings, 'enabled' | 'mode' | 'ratePct' | 'flatFeeGbp'>>,
     updatedBy: string
   ): DhlCommissionConfig {
     if (typeof payload.enabled === 'boolean') this.commissionConfig.enabled = payload.enabled;
@@ -1039,10 +1080,12 @@ class DhlApiProxyService {
     };
 
     this.bookedShipments.unshift(record);
-    this.commissionConfig.totalCommissionRevenueGbp = Number(
-      (this.commissionConfig.totalCommissionRevenueGbp + internal.mercentaCommissionGbp).toFixed(2)
-    );
-    this.commissionConfig.shipmentsCommissioned += 1;
+    /* §P11(c) (2026-12-12) — NO COUNTERS ARE MUTATED HERE ANY MORE.
+       The commission totals are DERIVED from `bookedShipments` in
+       `getCommissionConfig()`, so the ledger IS the total and the two can never
+       drift. REPOINTED (the old contract, recorded): this used to add
+       `internal.mercentaCommissionGbp` to a stored total and increment a stored
+       count, both of which were seeded literals with no recorded basis. */
 
     // Also record scheduled collection
     this.pickups.unshift({
