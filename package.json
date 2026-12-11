@@ -40,7 +40,8 @@
     "validate:no-carrier-exposure": "node scripts/validate-no-carrier-exposure.mjs",
     "validate:no-invented-dhl-account": "node scripts/validate-no-invented-dhl-account.mjs",
     "validate:adapter-isolation": "node scripts/validate-adapter-isolation.mjs",
-    "validate:demo-free-models": "node scripts/validate-demo-free-models.mjs"
+    "validate:demo-free-models": "node scripts/validate-demo-free-models.mjs",
+    "validate:vat-posture-ssot": "node scripts/validate-vat-posture-ssot.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

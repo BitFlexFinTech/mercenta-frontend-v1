@@ -26,6 +26,8 @@
  */
 
 import { COMPANY_TAX_REGISTRATION } from '@/config/company';
+/* §P11(d) (2026-12-12) — the accounting rule DELEGATES to the ONE VAT-posture owner. */
+import { outputVatPermitted } from '@/config/vat';
 import { defaultIntegrationMode } from '@/integrations/registry';
 import { isProviderSimulationSafe, type ProviderResolutionMode } from '@/integrations/types';
 import {
@@ -138,16 +140,21 @@ export async function readHmrcVatPosture(
 
 /**
  * The accounting rule. A rated (output) VAT figure may ONLY be considered when
- * the posture is positively `vat_registered`; every other state FAILS CLOSED
- * (no rated VAT is presented).
+ * the posture is positively `vat_registered` AND a rated production treatment has
+ * actually been decided; every other state FAILS CLOSED (no rated VAT is presented).
+ *
+ * §P11(d) (2026-12-12) — THE RULE HAS ONE OWNER. This used to permit output VAT on
+ * REGISTRATION ALONE, so a rated VAT figure could have been presented while the
+ * production treatment was still undecided — it disagreed with
+ * `src/config/vat.ts → computeVat()`, which computes no tax figure in that state. It now
+ * DELEGATES to the ONE rule (`outputVatPermitted`), so registration AND a decided, rated
+ * treatment are both required and the two can never disagree again.
  */
 export function vatPostureForAccounting(
   posture: HmrcAccountingPosture
 ): { outputVatApplies: boolean; failClosed: boolean } {
-  if (posture === 'vat_registered') {
-    return { outputVatApplies: true, failClosed: false };
-  }
-  return { outputVatApplies: false, failClosed: true };
+  const permission = outputVatPermitted({ entityVatRegistered: posture === 'vat_registered' });
+  return { outputVatApplies: permission.permitted, failClosed: permission.failClosed };
 }
 
 /** Pinned invariants the gate asserts. */

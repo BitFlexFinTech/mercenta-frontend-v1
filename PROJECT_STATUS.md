@@ -89,21 +89,74 @@ This table is the honest state; the step blocks below it carry the evidence.
 | Step | Order | State |
 |---|---|---|
 | (b) company identity literals into `company.ts` | 1 | **DONE** — see §P11(b) below |
-| (d) one VAT posture gate in place of three | 2 | NOT STARTED |
+| (d) one VAT posture gate in place of three | 2 | **DONE** — see §P11(d) below |
 | (c) money postings into the shipping accounting bridge | 3 | NOT STARTED |
 | (a) PO totals — one store, one field name, with a no-data-loss migration | 4 | NOT STARTED |
 
-**EXACT NEXT STARTING POINT:** §P11 step 2 — the VAT posture. Read `src/lib/finance/hmrcAccountingLink.ts`
-(the accounting read/rule), `src/config/commercial.ts` (`VAT_TREATMENT` + `VAT_TREATMENT_CONFIGURED = false`) and
-`src/config/vat.ts` (`UK_STANDARD_VAT_RATE_PCT` + the labelled `DEMO_VAT_ILLUSTRATION`), pick ONE owner, keep the
-"no production tax figure is computed while the treatment is unconfigured" guarantee PROVABLE, and add/extend a gate
-that fails if a second posture returns. Standard command: `npm run validate:all` (**37 gates**) and `npm run typecheck`.
+**EXACT NEXT STARTING POINT:** §P11 step 3 — the money postings. Read
+`src/lib/finance/shippingAccountingBridge.ts` (the ONE bridge, §P8, already the owner of the three
+postings) and its FOUR current destinations — `src/lib/finance/accountingSeam.ts`,
+`src/lib/finance/financialReconciliation.ts`, the `demoStore` audit, and
+`server/dhlApiProxy.commissionConfig.totalCommissionRevenueGbp` — then route every one of them through the
+bridge. Standard command: `npm run validate:all` (**38 gates**) and `npm run typecheck`.
 
 
 
 **STILL BLOCKED ON DHL (Kieran), and NOTHING else:** real DHL booking · extra product codes · the import
 account · DHL production mode. Everything else proceeds on DHL sandbox quotes, the EasyPost test key and demo
 data (see the §DHL BOOKING block).
+
+### §P11(d) (2026-12-12) — THE VAT POSTURE HAS ONE OWNER (STEP 2 OF 4)
+
+**BUILT.** The VAT posture was declared by FOUR modules and they DISAGREED — the drift was invisible because
+nothing stored the wrong spelling:
+
+| Was | Now |
+|---|---|
+| `src/config/vat.ts` — the rate + the vocabulary `'standard'` | **THE ONE OWNER.** Rate, vocabulary, `PRODUCTION_VAT_TREATMENT`, `PRODUCTION_VAT_TREATMENT_CONFIGURED`, `resolveVatPosture()`, `productionVatAmountFor()`, `outputVatPermitted()` |
+| `src/config/commercial.ts` — a SECOND vocabulary (`ConfiguredVatTreatment`, rated treatment spelled `'standard_20'`), a SECOND configured flag (`VAT_TREATMENT_CONFIGURED`) and a SECOND name for the rate (`VAT_RATE_PCT_PLACEHOLDER`) | **REMOVED.** The file now declares no VAT posture at all and points at the owner |
+| `src/types.ts` — a THIRD copy of the same `'standard_20'` union | **RE-EXPORTED** from the owner (`import type { VatTreatment } from '@/config/vat'`), so `@/types` and `@/config/vat` can never disagree |
+| `src/lib/finance/financialReconciliation.ts` — re-derived the posture from commercial.ts's pair and compared against `'standard_20'` | **DELEGATES** to `resolveVatPosture()` / `productionVatAmountFor()` |
+| `src/lib/finance/hmrcAccountingLink.ts` — a REGISTRATION-ONLY rule that would have permitted an output VAT figure while no production treatment had been decided | **DELEGATES** to the owner's ONE rule `outputVatPermitted()` |
+
+**A REAL DEFECT FIXED, NOT JUST A TIDY-UP.** (1) The vocabulary said `'standard_20'` in two places and `'standard'`
+in the owner — a treatment name that bakes a RATE into a vocabulary, so it becomes a false statement the moment the
+rate changes. (2) `resolveVatTreatment()` compared against `'standard_20'`, which the owner never produces, so its
+rated branch was DEAD and would have mis-fired the day the treatment was configured. (3) The accounting rule was
+FAIL-OPEN: registered ⇒ output VAT permitted, even with the treatment undecided, which contradicts
+`computeVat()` computing no tax figure in that state.
+
+**NEW GATE `scripts/validate-vat-posture-ssot.mjs`** (auto-discovered by `validate:all`; `npm run validate:vat-posture-ssot`), three sections:
+- **A. EXECUTED** (esbuild + node — the REAL owner module is bundled and RUN): the undecided posture is
+  `configuration_required` with no rate; `productionVatAmountFor(1000)` is `undefined` and explicitly NOT 0; output
+  VAT is REFUSED for every input INCLUDING when the entity is positively registered; and the rule is proved NOT to be
+  a permanent false (registered + rated ⇒ permitted; registered + zero-rated ⇒ refused).
+- **B. DISCOVERED** (comments stripped, whole tree): the vocabulary and the rate are declared exactly ONCE, in the
+  owner; `ConfiguredVatTreatment`, the unqualified `VAT_TREATMENT_CONFIGURED`, `VAT_RATE_PCT_PLACEHOLDER` and
+  `standard_20` appear NOWHERE outside a comment. A scan that discovers fewer than 500 source files FAILS rather
+  than reporting a comfortable green.
+- **C. DISCOVERED:** both former consumers DELEGATE (they call the owner's functions), and the accounting link no
+  longer decides on registration alone.
+
+**TESTED — PROVED ABLE TO FAIL THREE TIMES (rule 07), every file restored byte-identical:**
+1. the removed vocabulary planted back into `src/config/commercial.ts` → **FAIL (3)** (two "LIVE again" hits plus the
+   rate-baked name); restored to sha256 `1032621e…`.
+2. the guarantee broken (`return undefined` → `return 0` in the owner) → **FAIL (3)**, the executed probe naming
+   "got 0, want undefined"; restored to `fa60a480…`.
+3. the fail-open registration-only rule put back into the accounting link → **FAIL (1)**; restored to `2e2df400…`.
+
+**DESCRIBERS REPOINTED IN THE SAME CHANGE** (rule 10 — no claim outlives its subject): `docs/MERCENTA_BUSINESS_MODEL.md`
+(two places), `docs/MERCENTA_MASTER_FEATURE_FUNCTION_MATRIX.md` (row `D11-09`), `docs/AMAZON_VENDOR_DISCREPANCY_REGISTER_2026-09-20.md`
+(row AV-038), `src/config/financing.ts` and `src/lib/commercial/economics.ts` (comments), plus `src/lib/finance/financialReconciliation.ts`.
+`docs/archive/MASTER_CHATGPT_HANDOFF.md` keeps its old wording **by design** — it carries an explicit HISTORICAL banner
+naming what changed, so it is a record, not a live claim.
+
+**RUNTIME:** `npm run typecheck` clean · `npm run build` OK · **`validate:all` 38 of 38 gates PASS, EXIT=0**
+(`VALIDATE_ALL: PASS`; `MILESTONE_A_HMRC_LINK: PASS` still, so the HMRC link was repointed and not weakened).
+
+**RESULT.** **VERIFIED LOCAL/COMMITTED CHECKPOINT — NOT COMPLETE** (P12 owns the demo deploy and the click-through).
+
+**NEXT.** §P11 step 3 — the money postings, into the shipping accounting bridge.
 
 ### §P11(b) (2026-12-12) — THE COMPANY'S OWN IDENTITY HAS ONE AUTHOR (STEP 1 OF 4)
 
