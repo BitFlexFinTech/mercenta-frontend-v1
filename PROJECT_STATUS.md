@@ -7,9 +7,72 @@
 ## CURRENT RESUME STATE
 CURRENT UNPORTED:         0 client `/api/*` paths (MEASURED by `npm run validate:api-port`). **§Stage 0.4z (2026-12-10) ported ALL SEVENTEEN** onto four server functions: five AI paths → `platform-ai-features`; two discovery paths → the same function; two Printful paths → `platform-catalog-feed` (mock-first); seven Amazon paths → `platform-amazon-provider` (mock-first); and the AI key test → `platform-super-admin-ai-keys?action=test-key` (simulation only, no outbound call). AI STAYS ON SIMULATION and no provider call is reachable. The figure on this line is the LIVE one; the `17 … are UNPORTED` phrases inside the historical records below are kept as history and are NOT the current scope.
 
-### NEXT TASK — §P10 (2026-12-11)
+### NEXT TASK — §P11 (2026-12-11)
 
-**P0–P9 ARE DONE AND RECORDED.** P9 (the Shipping Portal rebrand, the carrier filter, the seeded demo prefix) is the newest block below. **The next task is P10: prove and gate demo/live separation using `src/config/environment.ts`.** **ONE ITEM IS BLOCKED ON THE FOUNDER** (recorded in full in the §P9 block): the DEPLOYED demo's seeded bookings still carry a carrier waybill prefix and a carrier service name in `supabase/migrations/033_seed_dhl_admin_state.sql`, which is a PROTECTED path — it needs the Founder's authorisation to add a new correcting migration. The three failing HOMEPAGE validators (`validate-data-preservation`, `validate-e5-admin-surfaces`, `validate-rate-limiting`) are P12's, by owner instruction — do not "fix" them early.
+**P0–P10 ARE DONE AND RECORDED.** P10 (demo/live separation, proved and gated) is the newest block below.
+**The next task is P11 — the duplicate fixes**, each named in the §P0 block's "DUPLICATES STILL OPEN" list
+(owner-approved as its own phase): **(a)** PO totals — two stores and three field names, to ONE store and ONE
+field name, with a no-data-loss migration; **(b)** company identity literals in 13 files and the two
+footer-badge seeds; **(c)** money postings — four destinations, into the shipping accounting bridge;
+**(d)** the three VAT posture gates, to ONE. **THEN P12 (close-out):** the demo deploy + deployed
+click-through, the four end-to-end verifications (EasyPost test), the three failing HOMEPAGE validators
+(`validate-data-preservation`, `validate-e5-admin-surfaces`, `validate-rate-limiting`) and this file.
+
+**THE ONE-TIME FOUNDER AUTHORISATION USED THIS SESSION (§P9-UNBLOCK).** The DEPLOYED demo's seeded bookings
+carried a carrier waybill prefix and a carrier service name. The Founder authorised ONE new correcting
+migration (never editing an applied one), demo seed rows only. It is written, APPLIED to the demo project
+`jcjevaepsweoeiawfurr`, verified by reading the rows back, and gated — see the §P9-UNBLOCK block.
+
+**STILL BLOCKED ON DHL (Kieran), and NOTHING else:** real DHL booking · extra product codes · the import
+account · DHL production mode. Everything else proceeds on DHL sandbox quotes, the EasyPost test key and demo
+data (see the §DHL BOOKING block).
+
+### §P10 (2026-12-11) — DEMO AND LIVE CAN NEVER MIX: PROVED BY EXECUTION AND GATED
+
+**WHY.** The owner's rule is that `demo.mercenta.co.uk` shows the platform's own sample data and
+`app.mercenta.co.uk` shows LIVE data only — an empty platform being the CORRECT live state. The mechanism
+(`src/config/environment.ts`, the ONE switch, consuming the address rule in `activeHost.ts`) existed but was
+asserted by `validate-active-host.mjs` **as SOURCE TEXT only**. A source check cannot see whether a seed is
+actually served in live, so the rules were EXECUTED instead.
+
+**BUILT.** NEW gate `scripts/validate-demo-live-separation.mjs`, auto-discovered by `validate:all`, in three
+sections:
+1. **EXECUTED (esbuild + node, FOUR states).** The real module is bundled and run four times with different
+   stubs, so the switch's own behaviour is measured, not described:
+   - **default (no override, no address):** the build default is `demo`; a repository seed fallback returns
+     the seed **as a COPY**; an unconfigured provider stays `simulation`; an operator MAY switch to live; and
+     after that switch `seedFallback` returns **NOTHING** and an unconfigured provider resolves to
+     **`available`** — never silently simulated.
+   - **remembered-live:** `live` is honoured where no address fixes the mode; `configured` /
+     `test_environment` / `live` provider defaults are untouched.
+   - **host-app (`app.mercenta.co.uk` with a remembered value of `demo`):** the mode is **LIVE anyway**;
+     `setEnvironmentMode('demo')` is **REFUSED**; a reset cannot escape it; no seeded row is served.
+   - **host-demo (`demo.mercenta.co.uk` with a remembered value of `live`):** the mode is **DEMO anyway**.
+   - In every state exactly one of `isDemoEnvironment()` / `isLiveEnvironment()` is true.
+2. **DISCOVERED (the class, not the instance):** every SEED-returning read in the data layer must pass
+   through `seedFallback`. Measured: **4 inline seed returns all guarded**, **6 seed returns block-guarded**,
+   and **ONE** permitted non-read exception (a mutation result shaped `{ ok: … }`, which returns no data and
+   is asserted to be exactly that shape). A new fallback that forgets the guard fails.
+3. **DISCOVERED:** `src/config/environment.ts` is the ONLY module that reads the build environment
+   (**706 source files scanned**), and **no module declares its own `DEMO_MODE`** — the stale second source of
+   truth removed in §Batch-0 cannot return.
+
+**TESTED — THE GATE WAS PROVED ABLE TO FAIL FOUR TIMES (rule 07), each restored byte-identical:**
+- the seed fallback made to ignore the mode → **FAIL**, naming all three live states (`default`,
+  `remembered-live`, `host-app`); `src/config/environment.ts` restored to sha256 `085adca6…`.
+- the address guard removed from the switch → **FAIL** on `host-app` ("SET IS REFUSED … got demo, want
+  live") and `host-demo` (2 PROBE FAILs); restored to `085adca6…`.
+- an inline seed return made to bypass `seedFallback` → **FAIL** in section B, naming the offender;
+  `src/data/api.ts` restored to `e885cc84…`.
+- a second `DEMO_MODE` planted → **FAIL** in section C, naming the file; `src/config/demo.ts` restored to
+  `c74a70b1…` (via `git checkout`, hash re-verified).
+**RUNTIME:** `npm run typecheck` clean · `npm run build` OK · **`validate:all` 36 of 36 gates pass** (was 35).
+Registered as `npm run validate:demo-live-separation`.
+
+**RESULT.** **VERIFIED LOCAL/COMMITTED CHECKPOINT — NOT COMPLETE.** The demo deploy + live click-through are
+P12.
+
+**NEXT (P11).** The duplicate fixes (a)–(d).
 
 ### §DHL BOOKING — BLOCKED ON DHL (2026-12-10) — RECORDED, NOT OPEN
 
@@ -35,6 +98,59 @@ CURRENT UNPORTED:         0 client `/api/*` paths (MEASURED by `npm run validate
 **HELD BLOCKED ON DHL — and nothing else is blocked:** real DHL booking · extra product codes · the import account · DHL production mode.
 
 **NORTHERN IRELAND RULE — MEASURED FROM DHL'S OWN COLLECTION, NOW IN THE ADAPTER'S RULES.** `src/lib/shipping/dhlLaneRules.ts`: productCode **3**, `valueAddedServices` serviceCode **WY**, receiver registration typeCode **IMS**, receiver typeCode **direct_consumer**, detected by a GB **BT** postcode. The receiver's IMS number is supplied by the caller and is NEVER invented. Gated by `scripts/validate-dhl-lane-rules.mjs` (12 assertions, proved able to fail).
+
+### §P9-UNBLOCK (2026-12-11) — THE SEEDED DEMO SHIPPING ROWS CARRY A MERCENTA IDENTITY (FOUNDER-AUTHORISED)
+
+**THE DEFECT (recorded as BLOCKED in §P9, now UNBLOCKED by the Founder's authorisation).** The DEPLOYED
+demo's seeded shipping rows still carried the carrier's own waybill prefix and product name, and they are
+BRAND-VISIBLE: `supabase/functions/platform-dhl-shipments/index.ts` reads `platform_admin_state` and returns
+the stored **`payload` verbatim** to a brand session, filtered to that brand's rows. Measured BEFORE the fix:
+`waybillNumber 'DHL-884102941'` / `'DHL-741905312'`, `serviceCode 'P'` / `'Y'`, `serviceName
+'DHL Express Worldwide (Priority)'` / `'DHL Express 12:00 (Timed Noon)'`, a pickup carrying the same waybill,
+and seven seeded `shipments` rows whose tracking read `DHL-PO-9007` / `FDX-PO-9008` / `BAK-PO-9009` /
+`PAL-PO-9010` / `AMZ-PO-9011` / `DHL-PO-9012` / `FDX-PO-9021`.
+
+**BUILT — ONE new migration, demo seed rows only (homepage repo).**
+`supabase/migrations/044_seed_mercenta_shipping_identity.sql`. **033 and 016 are APPLIED history and were
+never edited.** It updates the three `platform_admin_state` shipping rows and the seven `shipments` rows to
+the **Mercenta** identity, copied from the platform's ONE brand-facing owner
+`src/config/shippingChannels.ts` (`MER-EXPRESS-NETWORK[-NOON]`, "Mercenta Express Network — Priority / — Timed
+Noon"), and removes the carrier courier name from a seeded tracking-event description. Every statement is
+**guarded on the old value**, so a re-run is a NO-OP and no other row can be touched; no table, column, policy
+or function is created, altered or removed; the row `id` is deliberately NOT renamed (every reader selects
+`payload`, so an id is never returned to a viewer).
+
+**APPLIED AND VERIFIED ON THE DEMO PROJECT `jcjevaepsweoeiawfurr`.** Applied with `psql` against the pooler,
+in ONE transaction, then read back: **10 rows updated** — the two bookings now report `MER-884102941` /
+`MER-EXPRESS-NETWORK` / "Mercenta Express Network — Priority" and `MER-741905312` / `MER-EXPRESS-NETWORK-NOON`
+/ "Mercenta Express Network — Timed Noon"; the pickup reports `MER-884102941`; the seven shipments rows report
+**0 carrier-prefixed tracking values** and **7 Mercenta ones**; and **0 payloads contain any `DHL` token**.
+Recorded in the demo's own `supabase_migrations.schema_migrations` history as version `044`. **HONEST NOTE:**
+`supabase db push` was NOT used, because it would also have applied the three migrations (041–043) that are
+local-only on that project — outside this authorisation. The file is idempotent, so a later `db push`
+replaying it is harmless.
+
+**GATED.** NEW `scripts/validate-seeded-demo-rows.mjs` (homepage repo, auto-discovered by `validate-all.sh`).
+It is **not** a text grep: a migration file is a HISTORICAL record, so 033 legitimately still CONTAINS the old
+carrier value. The gate evaluates the seed statements **in filename order** and keeps, per seeded row, the
+values written by the **LAST** migration that mentions it ("last writer wins" — what the database actually
+does), then fails if any row still carries a carrier prefix, word, code or product name. It also fails if the
+Mercenta identity is missing, if the correction is not the newest writer, and — per rule 10 §5 — if it finds
+nothing (it asserts ≥3 shipping rows, ≥7 shipment rows and ≥14 identity values). The row `id` is excluded, with
+the reason stated in the file.
+**MUTATION-PROVED TWICE:** the carrier waybill planted back into the correction → **FAIL (2)**; the last
+`shipments` correction deleted so 016 becomes the last writer → **FAIL (2)** naming
+`shipments:d0000000-…-0006 (last written by 016_seed_demo_data.sql) → DHL-PO-9012`. Both restored
+byte-identical (sha256 `92d22ed6…`). The first version of the gate keyed a row by the value it WRITES — the
+run caught that defect, and it is fixed at source with the reason recorded inline.
+
+**SCOPE DECLARED, NOT WIDENED.** `supabase/` is a protected prefix, so the surface is declared in
+`scripts/validate-e6-brand-surfaces.mjs` (`SHIPPING_SEED_WHITELABEL_SCOPE`, read by F4/F5/F5b/F6) — the
+documented, reviewable act the project's own defect-remediation rule requires. **F4, F5, F5b and F6 each
+PASS**, an undeclared protected path is still refused, and the whole E6 guard was re-run green.
+
+**RESULT (homepage repo).** **VERIFIED LOCAL/COMMITTED CHECKPOINT — NOT COMPLETE** (the homepage corpus is
+P12's; this increment changes demo data, not application runtime).
 
 ### §P4 DEPLOY (2026-12-10) — THE FIVE SUPABASE TWINS ARE LIVE AND WIRE-VERIFIED
 

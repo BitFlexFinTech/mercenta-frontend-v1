@@ -15,6 +15,7 @@
     "validate:customs-ssot": "node scripts/validate-customs-ssot.mjs",
     "validate:onboarding-8step": "node scripts/validate-onboarding-8step.mjs",
     "validate:active-host": "node scripts/validate-active-host.mjs",
+    "validate:demo-live-separation": "node scripts/validate-demo-live-separation.mjs",
     "validate:vendor-category-ssot": "node scripts/validate-vendor-category-ssot.mjs",
     "validate:loa-vaas": "node scripts/validate-loa-vaas.mjs",
     "validate:doors-notice-absent": "node scripts/validate-doors-notice-absent.mjs",
