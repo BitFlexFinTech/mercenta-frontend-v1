@@ -16,6 +16,7 @@
  * "Distribution Hub, Northampton") are gone everywhere.
  */
 import { COMPANY_REGISTRATION, COMPANY_TAX_REGISTRATION } from './company';
+import { SHIPPING_INCOTERM } from './shippingCommercial';
 
 /** Mercenta's UK EORI (Importer of Record) — derived from the statutory SSOT. */
 export const MERCENTA_EORI = COMPANY_TAX_REGISTRATION.eoriNumber;
@@ -26,8 +27,14 @@ export const MERCENTA_VAT = COMPANY_TAX_REGISTRATION.vatNumber;
 /** Registered UK address used on declarations — derived from the statutory SSOT. */
 export const MERCENTA_REGISTERED_ADDRESS = `${COMPANY_REGISTRATION.legalName}, ${COMPANY_REGISTRATION.registrar.registeredOfficeAddress ?? ''}`.replace(/, $/, '');
 
-/** Default Incoterms rule applied to shipments. */
-export const DEFAULT_INCOTERMS = 'DAP';
+/**
+ * §P6 (2026-12-11) — REPOINTED to the ONE owner. This used to hold its own copy
+ * ('DAP'), which DISAGREED with the recorded owner decision D3 and with
+ * `shippingCommercial.ts → SHIPPING_INCOTERM` ('DDP') — so the customs invoice
+ * (`src/lib/customsDocs.ts`) printed a different Incoterm from the one the business
+ * had decided. It now DERIVES from the single owner, so the two can never drift.
+ */
+export const DEFAULT_INCOTERMS = SHIPPING_INCOTERM;
 
 /**
  * §Stage-3 — EU Market feature flag.

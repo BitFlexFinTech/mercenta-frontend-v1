@@ -15,7 +15,9 @@ import {
   DEFAULT_CARTON_DIMENSIONS_CM,
 } from '../src/config/shippingCommercial.ts';
 import { DHL_OUTBOUND_ACCOUNT, dhlBookingStatus, isDhlRealBookingEnabled } from '../src/config/dhlAccounts.ts';
-import { COMPANY_PUBLIC_CONTACT } from '../src/config/company.ts';
+import { COMPANY_PUBLIC_CONTACT, COMPANY_REGISTRATION, COMPANY_TAX_REGISTRATION } from '../src/config/company.ts';
+/** §P6 (2026-12-11) — the ONE owner of the Incoterms rule (never retyped here). */
+import { DEFAULT_INCOTERMS } from '../src/config/customs.ts';
 /** §P5 (2026-12-11) — the SERVER-ONLY opaque-rate map (never bundled to a browser). */
 import { serviceCodeForRateId, channelsWithService } from './shippingRateMap.ts';
 /** §P3 — the adapter is the ONLY place the DHL request shape is built. */
@@ -78,10 +80,34 @@ export interface DhlTrackingEvent {
   description: string;
 }
 
+/**
+ * §P6 (2026-12-11) — THE CUSTOMS DECLARATION, PRE-FILLED FROM THE PO.
+ *
+ * WHY. A customs declaration is mandatory on every cross-border consignment, and
+ * the brand must never retype what the platform already holds. Every field here is
+ * DERIVED: the description from the PO's product title, the value from the PO's
+ * declared value, the origin from the collection address, the Incoterm from the ONE
+ * owner (`customs.ts → DEFAULT_INCOTERMS`) and the Importer of Record from the
+ * statutory company owner. `hsCode` is `null` when the goods are not yet classified
+ * — P7's duty engine flags an uncertain classification rather than guessing.
+ */
+export interface DhlCustomsDeclaration {
+  hsCode: string | null;
+  description: string;
+  declaredValueGbp: number;
+  originCountryCode: string;
+  incoterms: string;
+  importerOfRecord: { legalName: string; eori: string; vat: string };
+}
+
 export interface BookedDhlShipment {
   waybillNumber: string;
   asnDocumentRef: string;
+  /** §P6 — the PO's own id AND its number travel on EVERY booking (the PO gate). */
+  poId: string;
   poNumber: string;
+  /** §P6 — the customs declaration, PRE-FILLED from the PO and the customs owner. */
+  customs: DhlCustomsDeclaration;
   destinationType: DhlDestinationType;
   brandId: string;
   brandName: string;
@@ -277,6 +303,20 @@ class DhlApiProxyService {
       bookingMode: 'simulated',
       asnDocumentRef: 'ASN-VC-UK-PO-AMZ-UK-749102-4410',
       poNumber: 'PO-AMZ-UK-749102',
+      /* §P6 — the seed carries the PO's own id and a PRE-FILLED customs declaration. */
+      poId: 'upo-bws-1',
+      customs: {
+        hsCode: null,
+        description: 'The GlenAllachie 12 Year Old Single Malt Scotch Whisky (700ml)',
+        declaredValueGbp: 4370,
+        originCountryCode: 'GB',
+        incoterms: DEFAULT_INCOTERMS,
+        importerOfRecord: {
+          legalName: COMPANY_REGISTRATION.legalName,
+          eori: COMPANY_TAX_REGISTRATION.eoriNumber,
+          vat: COMPANY_TAX_REGISTRATION.vatNumber,
+        },
+      },
       destinationType: 'amazon_fc',
       brandId: 'the-glenallachie',
       brandName: 'The GlenAllachie',
@@ -339,6 +379,20 @@ class DhlApiProxyService {
       bookingMode: 'simulated',
       asnDocumentRef: 'ASN-VC-UK-PO-TAL-OUT-301-8820',
       poNumber: 'PO-TAL-OUT-301',
+      /* §P6 — the seed carries the PO's own id and a PRE-FILLED customs declaration. */
+      poId: 'upo-tal-2',
+      customs: {
+        hsCode: null,
+        description: 'The Outset Gentle Cleanser (150ml)',
+        declaredValueGbp: 8960,
+        originCountryCode: 'GB',
+        incoterms: DEFAULT_INCOTERMS,
+        importerOfRecord: {
+          legalName: COMPANY_REGISTRATION.legalName,
+          eori: COMPANY_TAX_REGISTRATION.eoriNumber,
+          vat: COMPANY_TAX_REGISTRATION.vatNumber,
+        },
+      },
       destinationType: 'amazon_fc',
       brandId: 'brd-the-outset',
       brandName: 'Scarlett Johansson · The Outset',
@@ -740,10 +794,16 @@ class DhlApiProxyService {
   }
 
   bookShipment(params: {
+    /** §P6 — the PO's own id, carried on the booking alongside its number. */
+    poId?: string;
     poNumber?: string;
     brandId: string;
     brandName: string;
     asin: string;
+    /** §P6 — the goods description, pre-filled from the PO's product title. */
+    productTitle?: string;
+    /** §P6 — the HS code, when the caller has one; null means "not yet classified". */
+    hsCode?: string;
     unitsRequested: number;
     declaredValueGbp: number;
     amazonFcCode?: string;
@@ -830,7 +890,8 @@ class DhlApiProxyService {
       receiver: toParty(builtDestination),
       units: params.unitsRequested,
       weightKgPerCarton: fullCalc.actualWeightKg,
-      description: 'Mercenta consignment',
+      /* §P6 — the customs description is the PO's product, not a generic label. */
+      description: params.productTitle || 'Mercenta consignment',
       ...(destType === 'weprep_storage'
         ? { declaredValue: params.declaredValueGbp, declaredValueCurrency: 'GBP' }
         : {}),
@@ -839,7 +900,22 @@ class DhlApiProxyService {
     const record: BookedDhlShipment = {
       waybillNumber,
       asnDocumentRef,
+      /* §P6 — THE PO GATE: a booking ALWAYS carries the PO's id and number. */
+      poId: params.poId ?? '',
       poNumber: fullCalc.poNumber,
+      /* §P6 — the customs declaration is PRE-FILLED, never retyped by the brand. */
+      customs: {
+        hsCode: params.hsCode ?? null,
+        description: params.productTitle || 'Mercenta consignment',
+        declaredValueGbp: params.declaredValueGbp,
+        originCountryCode: params.originAddress.countryCode,
+        incoterms: DEFAULT_INCOTERMS,
+        importerOfRecord: {
+          legalName: COMPANY_REGISTRATION.legalName,
+          eori: COMPANY_TAX_REGISTRATION.eoriNumber,
+          vat: COMPANY_TAX_REGISTRATION.vatNumber,
+        },
+      },
       destinationType: destType,
       brandId: params.brandId,
       brandName: params.brandName,
@@ -924,7 +1000,12 @@ class DhlApiProxyService {
     const clean = {
       waybillNumber: s.waybillNumber,
       asnDocumentRef: s.asnDocumentRef,
+      /* §P6 — the PO gate and the pre-filled customs declaration must REACH the viewer.
+         This whitelist STRIPPED them, so a booking arrived carrying neither — the same
+         class of defect P5 fixed on the rate payload. */
+      poId: s.poId,
       poNumber: s.poNumber,
+      customs: s.customs,
       destinationType: s.destinationType,
       brandId: s.brandId,
       brandName: s.brandName,

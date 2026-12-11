@@ -1109,7 +1109,18 @@ export interface DhlCalculationDto {
 export interface DhlBookedShipmentDto {
   waybillNumber: string;
   asnDocumentRef: string;
+  /** §P6 — the PO's own id AND its number travel on EVERY booking (the PO gate). */
+  poId: string;
   poNumber: string;
+  /** §P6 — the customs declaration, PRE-FILLED from the PO and the customs owner. */
+  customs: {
+    hsCode: string | null;
+    description: string;
+    declaredValueGbp: number;
+    originCountryCode: string;
+    incoterms: string;
+    importerOfRecord: { legalName: string; eori: string; vat: string };
+  };
   destinationType: 'amazon_fc' | 'weprep_storage';
   brandId: string;
   brandName: string;
