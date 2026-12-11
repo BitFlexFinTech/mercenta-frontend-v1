@@ -1054,8 +1054,20 @@ export interface DhlCalculationDto {
     countryCode: string;
   };
   isCrossBorder: boolean;
-  productCode: 'P' | 'Y' | 'K';
-  productName: string;
+  /** §P5 — the brand-facing rate list: white-labelled, cheapest first, one Best Rate. */
+  rates: Array<{
+    rateId: string;
+    channelCode: string;
+    channelName: string;
+    transitDays: number;
+    estimatedDeliveryDate: string;
+    totalShippingGbp: number;
+    cutoffTime: string;
+    bestRate: boolean;
+  }>;
+  /** §P5 — INTERNAL ONLY. Present for a Mercenta staff viewer, ABSENT for a brand. */
+  productCode?: 'P' | 'Y' | 'K';
+  productName?: string;
   transitDays: number;
   estimatedDeliveryDate: string;
   pieces: number;
@@ -1073,7 +1085,8 @@ export interface DhlCalculationDto {
     estimatedVatGbp: number;
     totalLandedCostGbp: number;
   };
-  quoteServices: Array<{
+  /** §P5 — INTERNAL ONLY. Present for a Mercenta staff viewer, ABSENT for a brand. */
+  quoteServices?: Array<{
     productCode: 'P' | 'Y' | 'K';
     productName: string;
     transitDays: number;
@@ -1264,6 +1277,8 @@ export function bookDhlPoShipment(payload: {
   collectionAddressId?: string;
   destinationType?: 'amazon_fc' | 'weprep_storage';
   serviceCode?: 'P' | 'Y' | 'K';
+  /** §P5 — the OPAQUE rate the brand selected (preferred over serviceCode). */
+  rateId?: string;
   includeInsurance?: boolean;
   pickupDate?: string;
   packageSpec?: { cartons: number; weightPerCartonKg: number; lengthCm: number; widthCm: number; heightCm: number };
@@ -1285,6 +1300,8 @@ export function bookDhlStorageShipment(payload: {
   declaredValueGbp?: number;
   collectionAddressId?: string;
   serviceCode?: 'P' | 'Y' | 'K';
+  /** §P5 — the OPAQUE rate the brand selected (preferred over serviceCode). */
+  rateId?: string;
   includeInsurance?: boolean;
   pickupDate?: string;
   packageSpec?: { cartons: number; weightPerCartonKg: number; lengthCm: number; widthCm: number; heightCm: number };

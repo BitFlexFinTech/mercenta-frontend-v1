@@ -768,18 +768,27 @@ export const DhlMyDhlPortal: React.FC<DhlMyDhlPortalProps> = ({
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {quoteResult.quoteServices.map((srv) => (
+                {quoteResult.rates.map((rate) => (
                   <div
-                    key={srv.productCode}
-                    className="rounded-lg p-3 border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-[#0B0B0D]"
+                    key={rate.rateId}
+                    className={`rounded-lg p-3 border bg-white dark:bg-[#0B0B0D] ${
+                      rate.bestRate ? 'border-[#FF6A00]' : 'border-zinc-200 dark:border-zinc-800'
+                    }`}
                   >
-                    <div className="font-sans tabular-nums text-[10px] text-zinc-500">
-                      SERVICE {srv.productCode} · CUTOFF {srv.cutoffTime}
+                    <div className="flex items-center justify-between">
+                      <div className="font-sans tabular-nums text-[10px] text-zinc-500">
+                        {rate.channelCode} · CUTOFF {rate.cutoffTime}
+                      </div>
+                      {rate.bestRate && (
+                        <span className="font-sans text-[10px] font-bold text-[#FF6A00] uppercase">
+                          Best Rate
+                        </span>
+                      )}
                     </div>
-                    <div className="font-bold text-black dark:text-white mt-0.5">{srv.productName}</div>
-                    <div className="text-zinc-500 mt-0.5">Est. {srv.estimatedDeliveryDate}</div>
+                    <div className="font-bold text-black dark:text-white mt-0.5">{rate.channelName}</div>
+                    <div className="text-zinc-500 mt-0.5">Est. {rate.estimatedDeliveryDate}</div>
                     <div className="font-sans font-bold text-[#FF6A00] mt-2 tabular-nums">
-                      &pound;{srv.totalShippingGbp.toFixed(2)}
+                      &pound;{rate.totalShippingGbp.toFixed(2)}
                     </div>
                   </div>
                 ))}

@@ -16,6 +16,8 @@ import {
 } from '../src/config/shippingCommercial.ts';
 import { DHL_OUTBOUND_ACCOUNT, dhlBookingStatus, isDhlRealBookingEnabled } from '../src/config/dhlAccounts.ts';
 import { COMPANY_PUBLIC_CONTACT } from '../src/config/company.ts';
+/** §P5 (2026-12-11) — the SERVER-ONLY opaque-rate map (never bundled to a browser). */
+import { serviceCodeForRateId, channelsWithService } from './shippingRateMap.ts';
 /** §P3 — the adapter is the ONLY place the DHL request shape is built. */
 import { buildDhlShipmentPayload } from '../src/lib/shipping/dhlAdapterPayload.ts';
 
@@ -629,6 +631,32 @@ class DhlApiProxyService {
         ? 'WePrep UK Storage Hub (Ipswich IP3 9SJ)'
         : params.amazonFcCode || 'BHX4 (Coventry UK)';
 
+    /* §P5 (2026-12-11) — THE BRAND-FACING RATES ARE WHITE-LABELLED.
+       Each rate is identified ONLY by a Mercenta `rateId` + `channelCode` +
+       `channelName`; the carrier's own product code and product name are NOT in
+       this payload. Sorted CHEAPEST FIRST, with the cheapest marked `bestRate`. */
+    const rates = channelsWithService().map((ch) => {
+      const svc = SERVICE_META[ch.serviceCode];
+      const cBase = Number((rawCarrierBase * svc.multiplier).toFixed(2));
+      const comm = this.computeCommission(cBase);
+      const shipHandling = Number((cBase + comm).toFixed(2));
+      const fuel = Number((cBase * 0.145).toFixed(2));
+      const totalSvc = Number((shipHandling + fuel + transitCoverGbp).toFixed(2));
+      const tDays = isCrossBorder ? svc.transitDaysIntl : svc.transitDaysDomestic;
+      return {
+        rateId: ch.rateId,
+        channelCode: ch.channelCode,
+        channelName: ch.channelName,
+        transitDays: tDays,
+        estimatedDeliveryDate: new Date(Date.now() + tDays * 86_400_000).toISOString().slice(0, 10),
+        totalShippingGbp: totalSvc,
+        cutoffTime:
+          ch.serviceCode === 'K' ? '14:30 GMT' : ch.serviceCode === 'Y' ? '16:00 GMT' : '17:30 GMT',
+      };
+    })
+      .sort((a, b) => a.totalShippingGbp - b.totalShippingGbp)
+      .map((r, i) => ({ ...r, bestRate: i === 0 }));
+
     const baseResponse = {
       poNumber: params.poNumber || 'STORAGE-INBOUND',
       brandId: params.brandId,
@@ -640,8 +668,6 @@ class DhlApiProxyService {
           ? WEPREP_STORAGE_DESTINATION
           : sanitizeDestinationForFc(params.amazonFcCode || 'BHX4'),
       isCrossBorder,
-      productCode: serviceCode,
-      productName: service.name,
       transitDays,
       estimatedDeliveryDate: new Date(Date.now() + transitDays * 86_400_000).toISOString().slice(0, 10),
       pieces: cartons,
@@ -660,36 +686,45 @@ class DhlApiProxyService {
         estimatedVatGbp,
         totalLandedCostGbp,
       },
-      quoteServices: (['P', 'Y', 'K'] as DhlServiceCode[]).map((code) => {
-        const svc = SERVICE_META[code];
-        const cBase = Number((rawCarrierBase * svc.multiplier).toFixed(2));
-        const comm = this.computeCommission(cBase);
-        const shipHandling = Number((cBase + comm).toFixed(2));
-        const fuel = Number((cBase * 0.145).toFixed(2));
-        const totalSvc = Number((shipHandling + fuel + transitCoverGbp).toFixed(2));
-        return {
-          productCode: code,
-          productName: svc.name,
-          transitDays: isCrossBorder ? svc.transitDaysIntl : svc.transitDaysDomestic,
-          estimatedDeliveryDate: new Date(
-            Date.now() + (isCrossBorder ? svc.transitDaysIntl : svc.transitDaysDomestic) * 86_400_000
-          )
-            .toISOString()
-            .slice(0, 10),
-          totalShippingGbp: totalSvc,
-          cutoffTime: code === 'K' ? '14:30 GMT' : code === 'Y' ? '16:00 GMT' : '17:30 GMT',
-        };
-      }),
-      previewWaybillRef: `DHL-${Math.floor(100000000 + Math.random() * 899999999)}`,
+      /** §P5 — the brand-facing rate list: white-labelled, cheapest first, one Best Rate. */
+      rates,
+      /* §P5 — the preview reference is MERCENTA-branded. It used to read "DHL-…", a
+         carrier token in a brand-facing payload the literal-token gate cannot see. */
+      previewWaybillRef: `MER-${Math.floor(100000000 + Math.random() * 899999999)}`,
       previewAsnRef:
         destType === 'weprep_storage'
           ? `WPREP-IN-${params.brandId.toUpperCase().slice(0, 6)}-${Math.floor(1000 + Math.random() * 8999)}`
           : `ASN-VC-UK-${params.poNumber || 'PO'}-${Math.floor(1000 + Math.random() * 8999)}`,
     };
 
+    /* A NON-BRAND viewer (Mercenta staff) ALSO gets the internal carrier detail, so
+       operations can see the real product code and the carrier base freight. A BRAND
+       never receives `productCode`, `productName`, `quoteServices` or `_internal`. */
     if (params.viewerTier !== 'brand') {
       return {
         ...baseResponse,
+        productCode: serviceCode,
+        productName: service.name,
+        quoteServices: (['P', 'Y', 'K'] as DhlServiceCode[]).map((code) => {
+          const svc = SERVICE_META[code];
+          const cBase = Number((rawCarrierBase * svc.multiplier).toFixed(2));
+          const comm = this.computeCommission(cBase);
+          const shipHandling = Number((cBase + comm).toFixed(2));
+          const fuel = Number((cBase * 0.145).toFixed(2));
+          const totalSvc = Number((shipHandling + fuel + transitCoverGbp).toFixed(2));
+          return {
+            productCode: code,
+            productName: svc.name,
+            transitDays: isCrossBorder ? svc.transitDaysIntl : svc.transitDaysDomestic,
+            estimatedDeliveryDate: new Date(
+              Date.now() + (isCrossBorder ? svc.transitDaysIntl : svc.transitDaysDomestic) * 86_400_000
+            )
+              .toISOString()
+              .slice(0, 10),
+            totalShippingGbp: totalSvc,
+            cutoffTime: code === 'K' ? '14:30 GMT' : code === 'Y' ? '16:00 GMT' : '17:30 GMT',
+          };
+        }),
         _internal: {
           carrierBaseFreightGbp,
           mercentaCommissionGbp: commissionGbp,
@@ -715,13 +750,19 @@ class DhlApiProxyService {
     destinationType?: DhlDestinationType;
     originAddress: DhlAddressPayload;
     serviceCode?: DhlServiceCode;
+    /** §P5 — the OPAQUE rate the brand selected. Resolved to the internal service code. */
+    rateId?: string;
     includeInsurance?: boolean;
     packageSpec?: Partial<DhlPackageSpec>;
     pickupDate?: string;
     viewerTier: DhlViewerTier;
   }) {
     const destType: DhlDestinationType = params.destinationType ?? 'amazon_fc';
-    const serviceCode: DhlServiceCode = params.serviceCode ?? 'P';
+    /* §P5 — a BRAND selects an opaque `rateId`; the internal service code is resolved
+       HERE and never travels to the brand. A Mercenta admin may still pass `serviceCode`. */
+    const serviceCode: DhlServiceCode = params.rateId
+      ? serviceCodeForRateId(params.rateId)
+      : (params.serviceCode ?? 'P');
     const service = SERVICE_META[serviceCode] ?? SERVICE_META.P;
 
     const fullCalc = this.calculateRatesAndLandedCost({

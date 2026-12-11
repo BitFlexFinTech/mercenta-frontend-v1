@@ -29,6 +29,8 @@ import {
 import type { DhlQuoteData } from './DhlLiveQuoteDrawer';
 import { useApp } from '@/context/GlobalStateContext';
 import { resolveHsCode } from '@/lib/onboarding/hsClassifier';
+/** §P5 (2026-12-11) — the PUBLIC white-label rate list (carries no carrier service code). */
+import { MERCENTA_CHANNELS } from '@/config/shippingChannels';
 /**
  * §P0 (2026-12-10) — the wizard READS the shipping commercial owners instead of
  * doing its own maths. It previously invented a 4.5% duty and a bare 0.2 VAT.
@@ -340,7 +342,8 @@ export const DhlShipmentWizard: React.FC<DhlShipmentWizardProps> = ({
   const [paperlessTrade, setPaperlessTrade] = useState(true);
 
   // Step 5: Service & Dispatch
-  const [selectedServiceCode, setSelectedServiceCode] = useState<'P' | 'Y' | 'K'>('P');
+  /* §P5 — the brand selects an OPAQUE rateId, never a carrier service code. */
+  const [selectedRateId, setSelectedRateId] = useState<string>(MERCENTA_CHANNELS[0].rateId);
   const [gogreenNeutral, setGogreenNeutral] = useState(true);
   const [extendedInsurance, setExtendedInsurance] = useState(true);
   const [pickupDate, setPickupDate] = useState(() => {
@@ -389,7 +392,6 @@ export const DhlShipmentWizard: React.FC<DhlShipmentWizardProps> = ({
                 destinationType: 'weprep_storage',
               }),
           originCountryCode: shipperCountry,
-          serviceCode: selectedServiceCode,
           includeInsurance: extendedInsurance,
           packageSpec: {
             cartons: cartonCount,
@@ -421,7 +423,6 @@ export const DhlShipmentWizard: React.FC<DhlShipmentWizardProps> = ({
     effectiveUnits,
     declaredValueGbp,
     shipperCountry,
-    selectedServiceCode,
     extendedInsurance,
     cartonCount,
     weightKg,
@@ -434,16 +435,17 @@ export const DhlShipmentWizard: React.FC<DhlShipmentWizardProps> = ({
   useEffect(() => {
     if (!onQuoteUpdateRef.current) return;
     if (serverCalc) {
+      /* §P5 — the drawer names the selected MERCENTA rate, never a carrier product. */
+      const selectedRate = serverCalc.rates.find((r) => r.rateId === selectedRateId) ?? serverCalc.rates[0];
       onQuoteUpdateRef.current({
-        serviceName: serverCalc.productName,
+        serviceName: selectedRate?.channelName ?? 'Mercenta Express Network',
         totalGbp: serverCalc.costBreakdown.totalLandedCostGbp,
-        deliveryDateStr: serverCalc.estimatedDeliveryDate,
-        deliveryTimeStr:
-          serverCalc.productCode === 'K'
-            ? 'by 09:00'
-            : serverCalc.productCode === 'Y'
-              ? 'by 12:00'
-              : 'by 18:00',
+        deliveryDateStr: selectedRate?.estimatedDeliveryDate ?? serverCalc.estimatedDeliveryDate,
+        deliveryTimeStr: selectedRate?.channelCode.endsWith('-EARLY')
+          ? 'by 09:00'
+          : selectedRate?.channelCode.endsWith('-NOON')
+            ? 'by 12:00'
+            : 'by 18:00',
         originSummary: `${shipperCity || 'Origin'}, ${shipperCountry} (${shipperPostcode || 'Saved'})`,
         destinationSummary: `${activeDestination.company} (${activeDestination.postcode})`,
         chargeableWeightKg: serverCalc.chargeableWeightKg,
@@ -480,21 +482,16 @@ export const DhlShipmentWizard: React.FC<DhlShipmentWizardProps> = ({
       const vatEstimate = isCrossBorder
         ? Number(((declaredValueGbp + dutyEstimate) * SHIPPING_COMMERCIAL_TERMS.vatRate).toFixed(2))
         : 0;
+      const fallbackRate = MERCENTA_CHANNELS.find((c) => c.rateId === selectedRateId) ?? MERCENTA_CHANNELS[0];
       onQuoteUpdateRef.current({
-        serviceName:
-          selectedServiceCode === 'K'
-            ? 'Mercenta Express Network 9:00'
-            : selectedServiceCode === 'Y'
-              ? 'Mercenta Express Network 12:00'
-              : 'Mercenta Express Network Worldwide',
+        serviceName: fallbackRate.channelName,
         totalGbp: Number((baseEstimate + fuelEstimate + insEstimate + dutyEstimate + vatEstimate).toFixed(2)),
         deliveryDateStr: initialPo?.deliveryWindowEnd || 'Next Business Day',
-        deliveryTimeStr:
-          selectedServiceCode === 'K'
-            ? 'by 09:00'
-            : selectedServiceCode === 'Y'
-              ? 'by 12:00'
-              : 'by 18:00',
+        deliveryTimeStr: fallbackRate.channelCode.endsWith('-EARLY')
+          ? 'by 09:00'
+          : fallbackRate.channelCode.endsWith('-NOON')
+            ? 'by 12:00'
+            : 'by 18:00',
         originSummary: `${shipperCity || 'Collection'}, ${shipperCountry} (${shipperPostcode || '—'})`,
         destinationSummary: `${activeDestination.company} (${activeDestination.postcode})`,
         chargeableWeightKg,
@@ -525,7 +522,7 @@ export const DhlShipmentWizard: React.FC<DhlShipmentWizardProps> = ({
     volumetricCbm,
     extendedInsurance,
     declaredValueGbp,
-    selectedServiceCode,
+    selectedRateId,
     initialPo,
   ]);
 
@@ -600,7 +597,7 @@ export const DhlShipmentWizard: React.FC<DhlShipmentWizardProps> = ({
               poNumber: initialPo.poNumber,
               collectionAddressId: selectedAddressId || undefined,
               destinationType: 'amazon_fc',
-              serviceCode: selectedServiceCode,
+              rateId: selectedRateId,
               includeInsurance: extendedInsurance,
               pickupDate,
               packageSpec,
@@ -612,7 +609,7 @@ export const DhlShipmentWizard: React.FC<DhlShipmentWizardProps> = ({
               unitsRequested: storageUnits,
               declaredValueGbp,
               collectionAddressId: selectedAddressId || undefined,
-              serviceCode: selectedServiceCode,
+              rateId: selectedRateId,
               includeInsurance: extendedInsurance,
               pickupDate,
               packageSpec,
@@ -644,32 +641,25 @@ export const DhlShipmentWizard: React.FC<DhlShipmentWizardProps> = ({
     }
   };
 
-  const serviceOptions = serverCalc?.quoteServices ?? [
-    {
-      productCode: 'P' as const,
-      productName: 'Mercenta Express Network Worldwide',
-      transitDays: shipperCountry === 'GB' ? 1 : 3,
-      estimatedDeliveryDate: initialPo?.deliveryWindowEnd || 'Next Business Day',
-      totalShippingGbp: Number(((38 + chargeableWeightKg * 2.05) * 1.145).toFixed(2)),
-      cutoffTime: '17:00 Local',
-    },
-    {
-      productCode: 'Y' as const,
-      productName: 'Mercenta Express Network 12:00',
-      transitDays: shipperCountry === 'GB' ? 1 : 2,
-      estimatedDeliveryDate: initialPo?.deliveryWindowEnd || 'Next Business Day',
-      totalShippingGbp: Number(((38 + chargeableWeightKg * 2.05) * 1.2 * 1.145).toFixed(2)),
-      cutoffTime: '16:30 Local',
-    },
-    {
-      productCode: 'K' as const,
-      productName: 'Mercenta Express Network 9:00',
-      transitDays: shipperCountry === 'GB' ? 1 : 2,
-      estimatedDeliveryDate: initialPo?.deliveryWindowEnd || 'Next Business Day',
-      totalShippingGbp: Number(((38 + chargeableWeightKg * 2.05) * 1.45 * 1.145).toFixed(2)),
-      cutoffTime: '15:30 Local',
-    },
-  ];
+  /* §P5 — the rate list is WHITE-LABELLED. The server's `rates` are used when present
+     (already cheapest-first with one Best Rate); otherwise a white-labelled fallback is
+     built from the PUBLIC channel list — never a carrier product code. */
+  const serviceOptions =
+    serverCalc?.rates ??
+    MERCENTA_CHANNELS.map((ch, i) => {
+      const mult = i === 0 ? 1 : i === 1 ? 1.2 : 1.45;
+      return {
+        rateId: ch.rateId,
+        channelCode: ch.channelCode,
+        channelName: ch.channelName,
+        transitDays: shipperCountry === 'GB' ? 1 : i === 0 ? 3 : 2,
+        estimatedDeliveryDate: initialPo?.deliveryWindowEnd || 'Next Business Day',
+        totalShippingGbp: Number(((38 + chargeableWeightKg * 2.05) * mult * 1.145).toFixed(2)),
+        cutoffTime: i === 0 ? '17:00 Local' : i === 1 ? '16:30 Local' : '15:30 Local',
+      };
+    })
+      .sort((a, b) => a.totalShippingGbp - b.totalShippingGbp)
+      .map((r, i) => ({ ...r, bestRate: i === 0 }));
 
   return (
     <div className="flex-1 min-w-0 space-y-6">
@@ -1375,31 +1365,33 @@ export const DhlShipmentWizard: React.FC<DhlShipmentWizardProps> = ({
                 {calcLoading && <span className="font-sans text-zinc-500">Recalculating rates…</span>}
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {serviceOptions.map((srv) => (
+                {serviceOptions.map((rate) => (
                   <button
-                    key={srv.productCode}
+                    key={rate.rateId}
                     type="button"
-                    onClick={() => setSelectedServiceCode(srv.productCode)}
+                    onClick={() => setSelectedRateId(rate.rateId)}
                     className={`rounded-xl p-4 border text-left cursor-pointer transition-colors ${
-                      selectedServiceCode === srv.productCode
+                      selectedRateId === rate.rateId
                         ? 'border-[#FF6A00] bg-orange-50 dark:bg-zinc-900'
                         : 'border-zinc-300 dark:border-zinc-700 bg-white dark:bg-[#0B0B0D]'
                     }`}
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-sans tabular-nums text-[10px] text-zinc-500 uppercase">
-                        Code {srv.productCode} · Cutoff {srv.cutoffTime}
+                        {rate.channelCode} · Cutoff {rate.cutoffTime}
                       </span>
-                      {selectedServiceCode === srv.productCode && (
+                      {rate.bestRate ? (
+                        <span className="font-sans text-[10px] font-bold text-[#FF6A00] uppercase">Best Rate</span>
+                      ) : selectedRateId === rate.rateId ? (
                         <Check className="w-4 h-4 text-[#FF6A00]" />
-                      )}
+                      ) : null}
                     </div>
-                    <div className="font-bold text-black dark:text-white text-xs mt-1">{srv.productName}</div>
+                    <div className="font-bold text-black dark:text-white text-xs mt-1">{rate.channelName}</div>
                     <div className="text-[11px] text-zinc-500 mt-0.5">
-                      Est. {srv.estimatedDeliveryDate} ({srv.transitDays}d transit)
+                      Est. {rate.estimatedDeliveryDate} ({rate.transitDays}d transit)
                     </div>
                     <div className="font-sans font-bold text-[#FF6A00] text-sm mt-3 tabular-nums">
-                      &pound;{srv.totalShippingGbp.toFixed(2)}
+                      &pound;{rate.totalShippingGbp.toFixed(2)}
                     </div>
                   </button>
                 ))}

@@ -1079,6 +1079,7 @@ async function startServer() {
         ? { label: selectedAddr.label, company: selectedAddr.company, contactName: selectedAddr.contactName, contactPhone: selectedAddr.contactPhone, email: selectedAddr.contactEmail, line1: selectedAddr.addressLine1, line2: selectedAddr.addressLine2, city: selectedAddr.city, postcode: selectedAddr.postcode, countryCode: selectedAddr.countryCode }
         : { company: po.brandName, line1: "Verified Brand Dispatch Facility", city: "London", postcode: "EC1V 2NX", countryCode: "GB" },
       serviceCode: req.body?.serviceCode,
+      rateId: req.body?.rateId,
       includeInsurance: req.body?.includeInsurance,
       packageSpec: req.body?.packageSpec,
       pickupDate: req.body?.pickupDate,
@@ -1273,6 +1274,7 @@ async function startServer() {
       destinationType: req.body?.destinationType === 'weprep_storage' ? 'weprep_storage' : 'amazon_fc',
       originAddress,
       serviceCode: req.body?.serviceCode,
+      rateId: req.body?.rateId,
       includeInsurance: req.body?.includeInsurance,
       packageSpec: req.body?.packageSpec,
       pickupDate: req.body?.pickupDate,
@@ -1352,6 +1354,7 @@ async function startServer() {
       destinationType: 'weprep_storage',
       originAddress,
       serviceCode: req.body?.serviceCode,
+      rateId: req.body?.rateId,
       includeInsurance: req.body?.includeInsurance,
       packageSpec: req.body?.packageSpec,
       pickupDate: req.body?.pickupDate,
