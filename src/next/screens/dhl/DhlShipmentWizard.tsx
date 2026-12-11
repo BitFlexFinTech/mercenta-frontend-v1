@@ -419,7 +419,19 @@ export const DhlShipmentWizard: React.FC<DhlShipmentWizardProps> = ({
           },
         });
         if (!cancelled) {
-          setServerCalc(res.calculation);
+          /* §STEP B4c (2026-12-12) — A STALE OR PARTIAL SERVER ANSWER MUST NOT BLANK THE SCREEN.
+             The deployed click-through found the Logistics Hub crashing with a TypeError — cannot
+             read properties of undefined, reading find — at the line that does
+             `serverCalc.rates.find(...)`. The DEPLOYED `platform-dhl-calculate-po` returned a
+             calculation with NO `rates` array (its SOURCE has one, so the deployed function was
+             STALE). A partial answer is now REFUSED here: the previous calculation is kept and the
+             wizard still renders, instead of the whole screen being taken down by one absent field.
+             The stale deployed function is a SEPARATE defect and must be redeployed — this guard
+             makes the screen robust meanwhile, it does not excuse the missing list. */
+          const calc = res?.calculation;
+          if (calc && Array.isArray(calc.rates) && calc.costBreakdown) {
+            setServerCalc(calc);
+          }
         }
       } catch {
         // Keep last calculation or client preview fallback without crashing
