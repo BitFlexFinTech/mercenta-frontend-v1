@@ -15,8 +15,13 @@ said 0–1 while the server clamped the same declared rate to an undocumented `0
 (3) nothing proved the edit was real. NEW gate `scripts/validate-editable-rates.mjs` (discovered;
 **42 gates now**), proved able to fail three ways.
 **STEP B2** (the homepage's no-data-loss migration, `8a9b3d7`) and **STEP B1** (the two owed documents)
-are DONE. The migration is **NOT applied to the database** — the apply route (`supabase db push`) would
-also apply 041–043, which the owner has not authorised.
+are DONE, and **the migration is now APPLIED to the database** — measured READ-ONLY first: **041 and 042
+were already live** (the `secret_ref` column and all four `integration_vault_*` functions existed), so
+they were recorded with `supabase migration repair --status applied 041 042` and never re-run; **043 and
+047 were genuinely missing** and both are safely repeatable, so they were applied **in ONE transaction**
+(`psql --single-transaction`, `ON_ERROR_STOP=1`, exit 0) and then recorded. READ BACK: every object
+present; `purchase_orders` still **22 rows** and `xero_connections` still **0 rows** — nothing destroyed;
+`supabase migration list` shows **all 47 aligned, none pending**.
 **NEXT — the owner's STEP B4:** the P12 close-out (the deploy and the deployed click-through) plus the
 failing homepage validators. **Remaining P11 work, NOT forgotten:** the SECOND STORE
 (`server/platformState.ts → purchaseOrders: UnifiedPoItem[]`) and the homepage application-copy port.
