@@ -5,6 +5,10 @@
 > Read: this block → "THE PLAN" → the starting point it names. Do not ask the owner to re-explain.
 
 ## CURRENT RESUME STATE
+**CURRENT TASK — §P11 step 4, BATCH 2 (2026-12-12):** the PO-total **ADAPTER is built** (batch 1 —
+see the §P11(a) BATCH 1 block below); the **readers are NOT yet migrated** and the **server store is
+untouched**. Next: migrate the readers onto the ONE owner a group at a time. Standard command:
+`npm run validate:all` (**41 gates**) + `npm run typecheck`.
 CURRENT UNPORTED:         0 client `/api/*` paths (MEASURED by `npm run validate:api-port`). **§Stage 0.4z (2026-12-10) ported ALL SEVENTEEN** onto four server functions: five AI paths → `platform-ai-features`; two discovery paths → the same function; two Printful paths → `platform-catalog-feed` (mock-first); seven Amazon paths → `platform-amazon-provider` (mock-first); and the AI key test → `platform-super-admin-ai-keys?action=test-key` (simulation only, no outbound call). AI STAYS ON SIMULATION and no provider call is reachable. The figure on this line is the LIVE one; the `17 … are UNPORTED` phrases inside the historical records below are kept as history and are NOT the current scope.
 ### §P11(c) STEP 3 — THE SHIPPING MONEY HAS ONE AUTHOR AND ONE BRIDGE (2026-12-12)
 
@@ -66,11 +70,69 @@ the new gate is DISCOVERED) · build OK.
 does not contain `shippingAccountingBridge.ts`, `carrierPolicy.ts` or `dhlAccounts.ts`, so there is
 no bridge there to post through. Its one real defect (a live retired 7% freight default) WAS fixed
 and its PROJECT_STATUS records the gap. Homepage commit `dc0a7dd`.
+### §P11(a) BATCH 1 (2026-12-12) — THE PO TOTAL HAS ONE OWNER (THE ADAPTER)
+
+**WHAT THE OWNER ORDERED:** *"adapter first, then readers a group at a time, with a no-data-loss
+migration, and the tree never broken between commits."* This batch is the **ADAPTER**. Readers are
+**NOT** yet migrated and the **server store is untouched**.
+
+**BUILT.**
+- **NEW `src/config/purchaseOrderValue.ts` — the ONE owner of a purchase order's value in GBP.**
+  Dependency-free (imports nothing from `@/` — the §P0 `shippingCommercial.ts` precedent) so BOTH
+  the browser and the plain-node server can import it. It declares: the canonical field name
+  (`PO_VALUE_FIELD_NAME = 'poValue'`), the RETIRED aliases (`poValueGbp`,
+  `partnerPayoutValueGbp`), the ONE derivation (`purchaseOrderValueGbp(lines)` =
+  `roundGbp2(Σ quantity × unitPrice)`), and the ONE reader (`readPurchaseOrderValueGbp(po)` — the
+  canonical name WINS; absent ⇒ `undefined`, never 0).
+- **`src/data/demoData.ts` — the two inline derivations are REPOINTED onto it.** Both seeded PO
+  blocks computed the total with their OWN
+  `Math.round(items.reduce((s, i) => s + i.quantity * i.unitPrice, 0) * 100) / 100`; both now call
+  `purchaseOrderValueGbp(items)`. ONE author for the total, where there were two.
+- **NEW GATE `scripts/validate-po-total-ssot.mjs`** (DISCOVERED by `validate:all`). **A. EXECUTED**
+  (esbuild + node — the REAL owner and the REAL seed are bundled and RUN): the derivation is checked
+  against an **INDEPENDENT ORACLE** (plain arithmetic the owner does not perform), so it is genuinely
+  falsifiable; EVERY seeded PO's stored total equals its line arithmetic; no total is missing or
+  non-finite; the ONE reader agrees; the canonical name WINS over a retired alias; an empty order
+  totals 0. **B. DISCOVERED** (comments stripped): the inline derivations are gone from `src/` and
+  `server/`, the seed imports the ONE owner, and the field name + retired aliases are declared in
+  exactly ONE place.
+
+**TESTED — PROVED ABLE TO FAIL (rule 07):** the owner's rounding was mutated
+(`return Math.round(n * 100) / 100;` → `return n + 1;`) → the gate **FAILED (4 probe failures)** on
+`PO-9000` (*"got 1281, want 1280"*) and on the golden case (*"got 36, want 35"*); the file was
+restored **byte-identical** (sha256
+`8906e56d4d90a88057e89dafe6bf0d1db1e76b8566ef81c9862070f9767f29ad` before and after) → PASS.
+
+**A SELF-CONSISTENT GATE WAS CAUGHT AND FIXED IN THE SAME SESSION (rule 07).** The first version of
+the gate compared the owner against a seed that itself calls the owner, so it **PASSED under the
+mutation — it could not fail**, which is exactly the "a test that cannot fail proves nothing"
+defect. It was fixed AT SOURCE by adding the independent oracle (a fixed golden case and a
+per-PO line-arithmetic recomputation), and re-proved able to fail.
+
+**RUNTIME:** `npm run typecheck` clean · `npm run validate:all` → **41 of 41 gates PASS** (was 40 —
+the new gate is DISCOVERED) · build OK.
+
+**WHAT IS STILL OPEN IN THIS STEP (the remaining batches — untouched):** the readers that still name
+the retired aliases (`poValueGbp` ×28, `partnerPayoutValueGbp` ×24, `poValue` ×190 — many of which
+are view-model field names, not type fields), and the **SECOND STORE**
+(`server/platformState.ts → purchaseOrders: UnifiedPoItem[]`, **7** hand-typed rows). The server
+store is a DIFFERENT shape from the canonical `PurchaseOrder` (it is a flattened admin/partner
+read-model) and **must NOT be silently conflated with it** — "one store" for it is a product
+decision, recorded here rather than assumed. The no-data-loss migration belongs in the HOMEPAGE
+repo's `supabase/migrations/` (`purchase_orders`, migration 004, has NO total column ⇒
+`ADD COLUMN IF NOT EXISTS po_value_gbp NUMERIC` is ADDITIVE).
+
 ### §P11 STEP 4 — PO TOTALS: MEASURED SCOPE AND THE EXACT RESUME POINT (recorded 2026-12-12)
 
-**NOT STARTED — MEASURED SO THE NEXT SESSION STARTS AT ONCE. Nothing was changed for step 4; the
-tree is clean.** It was not started because it is a ~338-reference change and it must not be
-attempted without room to verify each group fully.
+**STEP 4 IS NOW IN PROGRESS — BATCH 1 (THE ADAPTER) IS BUILT AND VERIFIED (2026-12-12).** The
+owner ordered: *"adapter first, then readers a group at a time, with a no-data-loss migration, and
+the tree never broken between commits."* Batch 1 (see the §P11(a) BATCH 1 block below) built the
+ONE owner of the PO total and moved the canonical seed onto it. **The READERS are NOT yet
+migrated** — the retired field-name aliases (`poValueGbp`, `partnerPayoutValueGbp`) are still read
+by the surfaces listed below — and the **server store is untouched**.
+
+**THE ORIGINAL SCOPE NOTE (kept, because it is why this is batched):** the whole step is a
+~338-reference change and must not be attempted in one unverified pass.
 
 **MEASURED (grep counts from this session, not estimates):**
 
@@ -82,8 +144,10 @@ attempted without room to verify each group fully.
 | `partnerPayoutValueGbp` references | **24** | `src/lib/api/platformClient.ts`, `server/platformState.ts`, seven screens |
 
 **THE TWO STORES.**
-- `server/platformState.ts → purchaseOrders: UnifiedPoItem[]` — **8** seeded rows (lines 929–1050),
-  each carrying `partnerPayoutValueGbp` (declared on `UnifiedPoItem` at line 178). Line 1564 maps
+- `server/platformState.ts → purchaseOrders: UnifiedPoItem[]` — **7** seeded rows — RE-MEASURED
+  2026-12-12 with `grep -c "id: 'upo-" server/platformState.ts` = **7** (the earlier "8" in this
+  file was WRONG and is corrected here), each carrying `partnerPayoutValueGbp` (declared on
+  `UnifiedPoItem` at line 178). Line 1564 maps
   `po.partnerPayoutValueGbp` when a client PO becomes a unified one.
 - `src/data/demoStore.ts → demoPurchaseOrders` (`PurchaseOrder[]`), seeded from
   `src/data/demoData.ts` (`DEMO_PURCHASE_ORDERS` = the workflow block + the lifecycle block).
@@ -283,7 +347,8 @@ NOT started in code this session: the room ran out while the P9-UNBLOCK + P10 ev
 produced, and each of the four duplicate fixes is a WIDE change that must not be attempted unverified. The
 scope below is MEASURED (counts from `grep` this session), so the next session starts immediately:
 - **(a) PO totals — two stores, three field names.** Stores: `server/platformState.ts → purchaseOrders[]`
-  (4 seeded rows carrying `partnerPayoutValueGbp`) and `src/data/demoStore.ts → demoPurchaseOrders`
+  (7 seeded rows carrying `partnerPayoutValueGbp` — re-measured 2026-12-12; the earlier "4" here was
+  wrong) and `src/data/demoStore.ts → demoPurchaseOrders`
   (`PurchaseOrder[]`, seeded from `src/data/demoData.ts`). Field names in `src/types.ts`: `poValueGbp`
   (line 937, inside a `fact`), `poValue` (line 1426, `Commission`) and `poValue` (line 1692, `PurchaseOrder`).
   Usage measured: **94** references to `demoPurchaseOrders`, **123** `poValue` references in
@@ -330,7 +395,7 @@ This table is the honest state; the step blocks below it carry the evidence.
 | (b) company identity literals into `company.ts` | 1 | **DONE** — see §P11(b) below |
 | (d) one VAT posture gate in place of three | 2 | **DONE** — see §P11(d) below |
 | (c) money postings into the shipping accounting bridge | 3 | **DONE (2026-12-12)** — see §P11(c) STEP 3 above. Platform only so far; the homepage copy still needs mirroring. |
-| (a) PO totals — one store, one field name, with a no-data-loss migration | 4 | **NOT STARTED — MEASURED, see §P11 STEP 4 above** |
+| (a) PO totals — one store, one field name, with a no-data-loss migration | 4 | **IN PROGRESS (2026-12-12)** — **batch 1 (the adapter) DONE**: the ONE owner `src/config/purchaseOrderValue.ts` + the seed repointed + the mutation-proved gate `validate-po-total-ssot`. Readers and the second store NOT yet migrated — see the §P11(a) BATCH 1 block |
 
 **§P11(c) — THE MEASURED SCOPE OF STEP 3 (measured 2026-12-12, so the next session starts at once).**
 The ONE bridge `src/lib/finance/shippingAccountingBridge.ts` (§P8) already produces the three postings
@@ -356,11 +421,12 @@ seed, the cost summary, the investor demo and the server) and it must not be att
 verify it fully. Starting it and stopping mid-way would leave the money figures in an unverified state,
 which the rules forbid. **NOTHING was changed for step 3 — the tree is clean.**
 
-**EXACT NEXT STARTING POINT (UPDATED 2026-12-12 — STEP 3 IS DONE):** §P11 **step 4** — the PO
-totals. See the §P11 STEP 4 block near the top of this file for the measured scope, the two
-stores, the three field names and the exact files to open. The owner's order for it is: **adapter
-first, then readers a group at a time, with a no-data-loss migration, and the tree never broken
-between commits.** Standard command: `npm run validate:all` (**40 gates**) and `npm run typecheck`.
+**EXACT NEXT STARTING POINT (UPDATED 2026-12-12 — STEP 4 BATCH 1 IS DONE):** §P11 **step 4, BATCH
+2** — migrate the READERS onto the ONE owner, a group at a time. Start from the §P11(a) BATCH 1
+block near the top of this file, then list the readers of the retired aliases with
+`grep -rn 'partnerPayoutValueGbp\|poValueGbp' src server`. The owner's order is unchanged: **adapter
+first (DONE), then readers a group at a time, with a no-data-loss migration, and the tree never
+broken between commits.** Standard command: `npm run validate:all` (**41 gates**) and `npm run typecheck`.
 
 
 

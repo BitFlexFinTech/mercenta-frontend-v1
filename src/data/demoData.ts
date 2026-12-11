@@ -43,6 +43,8 @@ import { AMAZON_PARTNERED_CARRIER } from'@/config/shipping';
 import { declaredShipToParty, destinationLabelForPo } from'@/config/destinationFc';
 import { resolveShippingLane, selectCarrierForLane } from'@/lib/shipping/carrierRouting';
 import type { CommercialModel } from'@/config/commercialModel';
+/* §P11(a) — the ONE owner of a purchase order's value in GBP. */
+import { purchaseOrderValueGbp } from'@/config/purchaseOrderValue';
 
 export interface DemoBrand {
   id: string;
@@ -348,8 +350,11 @@ export const DEMO_WORKFLOW_PURCHASE_ORDERS: PurchaseOrder[] = ALL_DEMO_BRANDS
          */
         isBackOrderAllowed: openForAcknowledgement && bi === 1,
       }));
-      const poValue =
-        Math.round(items.reduce((s, i) => s + i.quantity * i.unitPrice, 0) * 100) / 100;
+      /* §P11(a) (2026-12-12) — the ONE owner derives the total from the line items.
+         REPOINTED (the old contract, recorded): this was an inline
+         `Math.round(items.reduce((s, i) => s + i.quantity * i.unitPrice, 0) * 100) / 100`,
+         duplicated in the lifecycle block below — two authors for one money figure. */
+      const poValue = purchaseOrderValueGbp(items);
       /**
        * §P13 — A SEEDED OPEN PO CARRIES A REAL ACKNOWLEDGEMENT WINDOW.
        *
@@ -473,8 +478,9 @@ export const DEMO_LIFECYCLE_PURCHASE_ORDERS: PurchaseOrder[] = ALL_DEMO_BRANDS
         unitPrice: p.exWorksPrice,
         commodityCode: p.commodityCode,
       }));
-      const poValue =
-        Math.round(items.reduce((s, i) => s + i.quantity * i.unitPrice, 0) * 100) / 100;
+      /* §P11(a) — the SAME ONE owner as the workflow block above (was an identical
+         inline reduce — the second author for one money figure). */
+      const poValue = purchaseOrderValueGbp(items);
       const orderDate = new Date(Date.now() - (30 + li * 12) * 864e5)
         .toISOString()
         .slice(0, 10);
