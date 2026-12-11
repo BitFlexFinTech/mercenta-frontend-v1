@@ -7,13 +7,29 @@
 ## CURRENT RESUME STATE
 CURRENT UNPORTED:         0 client `/api/*` paths (MEASURED by `npm run validate:api-port`). **§Stage 0.4z (2026-12-10) ported ALL SEVENTEEN** onto four server functions: five AI paths → `platform-ai-features`; two discovery paths → the same function; two Printful paths → `platform-catalog-feed` (mock-first); seven Amazon paths → `platform-amazon-provider` (mock-first); and the AI key test → `platform-super-admin-ai-keys?action=test-key` (simulation only, no outbound call). AI STAYS ON SIMULATION and no provider call is reachable. The figure on this line is the LIVE one; the `17 … are UNPORTED` phrases inside the historical records below are kept as history and are NOT the current scope.
 
+### LAST COMPLETED TASK — §CORRECTION (2026-12-12), steps 1–5
+**A BRAND NOW SEES THE CARRIER; IT NEVER SEES THE BACK END.** The owner corrected the
+concealment rule and all five steps are done: the brand-exposure gate rewritten to ban only the
+back end (2 severities, self-testing, proved to fail on a real surface), the over-correction
+reverted on the surfaces (carrier + service on every rate, carrier filter re-allowed for brands,
+portal names the carrier, "Shipping Portal" kept as the multi-carrier title), migrations 045 and
+046 written + APPLIED to the demo database + read back, the footer badges unified under one owner
+with one date stamp, and this file updated. Commits: platform `c871ec1` → `b3560b7` → `2390506`
+and this one; homepage `57ef3f9` and `7b935db`. **See the §CORRECTION block below the §P0 record —
+read it before touching any carrier surface.**
+
+**CURRENT VERIFIED STATE:** VERIFIED LOCAL/COMMITTED CHECKPOINT — **NOT COMPLETE**. The demo
+deploy and the deployed click-through have NOT been done; that is P12.
+
 ### NEXT TASK — §P11 (2026-12-11)
 
-**P0–P10 ARE DONE AND RECORDED.** P10 (demo/live separation, proved and gated) is the newest block below.
+**P0–P10 ARE DONE AND RECORDED**, and so is the §CORRECTION above. P10 (demo/live separation,
+proved and gated) and the correction are the newest blocks.
 **The next task is P11 — the duplicate fixes**, each named in the §P0 block's "DUPLICATES STILL OPEN" list
 (owner-approved as its own phase): **(a)** PO totals — two stores and three field names, to ONE store and ONE
-field name, with a no-data-loss migration; **(b)** company identity literals in 13 files and the two
-footer-badge seeds; **(c)** money postings — four destinations, into the shipping accounting bridge;
+field name, with a no-data-loss migration; **(b)** company identity literals in the remaining 11
+files (the two footer-badge seeds are DONE — they derive from `company.ts` now); **(c)** money
+postings — four destinations, into the shipping accounting bridge;
 **(d)** the three VAT posture gates, to ONE. **THEN P12 (close-out):** the demo deploy + deployed
 click-through, the four end-to-end verifications (EasyPost test), the three failing HOMEPAGE validators
 (`validate-data-preservation`, `validate-e5-admin-surfaces`, `validate-rate-limiting`) and this file.
@@ -392,11 +408,85 @@ NEW GATE `scripts/validate-no-browser-secrets.mjs`, wired into `validate:all`. I
 **DUPLICATES STILL OPEN — each scheduled as its OWN phase (owner-approved, never dropped).**
 
 - (a) **PO totals** — TWO stores (server `server/platformState.ts → purchaseOrders[].partnerPayoutValueGbp` and client `src/data/demoStore.ts → demoPurchaseOrders[].poValue`) and THREE field names in `src/types.ts` (`poValueGbp` plus `poValue` twice).
-- (b) **Company identity literals in 13 files** — `server/footerBadgesSeed.ts`, `src/components/admin/FooterBadgesManager.tsx`, `src/components/auth/Login.tsx`, `src/components/layout/Sidebar.tsx`, `src/config/publicPages.ts`, `src/data/brandDossiers.ts`, `src/lib/api/platformClient.ts`, `src/lib/onboarding/buyResellExplainer.ts`, `src/lib/onboarding/loa.ts`, `src/lib/onboarding/vaasAgreement.ts`, `src/next/screens/brand/BrandOnboardingView.tsx`, `src/next/screens/unified/SpapiDppGovernanceScreen.tsx`, `src/next/screens/unified/UnifiedCommandCenter.tsx`. Two of them seed the SAME footer badges twice (`src/lib/api/platformClient.ts` vs `server/footerBadgesSeed.ts`).
+- (b) **Company identity literals — 13 → 11 files (§CORRECTION 2026-12-12 shrank it).** The two footer-badge seeds are DONE: both now read ONE owner (`src/config/footerBadges.ts`), which DERIVES the company number and the VAT number from `src/config/company.ts` instead of retyping them. Remaining: `src/components/admin/FooterBadgesManager.tsx`, `src/components/auth/Login.tsx`, `src/components/layout/Sidebar.tsx`, `src/config/publicPages.ts`, `src/data/brandDossiers.ts`, `src/lib/onboarding/buyResellExplainer.ts`, `src/lib/onboarding/loa.ts`, `src/lib/onboarding/vaasAgreement.ts`, `src/next/screens/brand/BrandOnboardingView.tsx`, `src/next/screens/unified/SpapiDppGovernanceScreen.tsx`, `src/next/screens/unified/UnifiedCommandCenter.tsx`.
 - (c) **Money postings** — four destinations (`accountingSeam`, `financialReconciliation`, the `demoStore` audit, `dhlApiProxy.commissionConfig.totalCommissionRevenueGbp`).
 - (d) **VAT posture gates** — three (`hmrcAccountingLink`, `config/commercial.ts`, `config/vat.ts`).
-- (e) **`validate:all` is a hand-written list** — convert it to DISCOVER its gates (rule 09 §4).
+- (e) ~~**`validate:all` is a hand-written list** — convert it to DISCOVER its gates (rule 09 §4).~~ **DONE 2026-12-10**: `scripts/validate-all.mjs` discovers every `scripts/validate-*.mjs` itself. Measured this session: **37 gates discovered and run**, and the two gates added by the §CORRECTION (2026-12-12) ran without any list being edited.
 - (f) **Liftoff audit only** — `COMMISSION_RATE_PLACEHOLDER = 12` (a DIFFERENT fact from the freight mark-up) and the unused server `flatFeeGbp`.
+
+### §CORRECTION (2026-12-12) — A BRAND SEES THE CARRIER; NEVER THE BACK END
+
+> **READ THIS BEFORE TOUCHING ANY CARRIER SURFACE.** It SUPERSEDES the §P2/§P5/§P9 "white-label"
+> interpretation, which banned the carrier NAME itself. That was an OVER-CORRECTION. A future
+> session must NOT revert to it.
+
+**THE OWNER'S CORRECTION — VERBATIM (2026-12-12).** "Brands SHOULD see which carrier is shipping
+their goods (carrier name, service name, tracking number, waybill). What brands must NEVER see is
+the commercial back end: Mercenta's carrier account numbers and billing group (238152931,
+1005267648), the raw carrier cost, negotiated rates, discounts, the commission percentage or
+margin, EasyPost and its IDs (ca_, shp_, rate_, label URLs), and carrier credit terms such as
+'DHL Express Credit Account' or Net-30. The brand sees Mercenta's final Freight Rate under a
+Mercenta billing reference."
+
+**THE CARRIER BILLING MODEL — its core is UNCHANGED.** The CARRIER BILLS MERCENTA and MERCENTA
+BILLS THE BRAND. The correction settles the PRESENTATION boundary, not the money:
+- the brand pays Mercenta's final **Freight Rate**, identified by an opaque `rateId`, carried
+  under a Mercenta billing reference (`previewWaybillRef` `MER-…`);
+- the brand IS told which carrier and which service move its goods, and gets the waybill and
+  tracking number — it is its own shipment and it needs them;
+- the brand is NEVER told what the carrier charged Mercenta, what Mercenta's negotiated rate or
+  discount is, what the Freight Rate mark-up or margin is, which EasyPost objects were used, or
+  what credit terms Mercenta's carrier account carries.
+
+**WHAT EACH SURFACE MUST NOW DO**
+
+| Surface | Required result |
+|---|---|
+| Brand rate cards (portal + wizard) | carrier name, service name, opaque `rateId`, **Freight Rate**, Best Rate badge |
+| Portal header / sidebar | "Shipping Portal" stays the MULTI-CARRIER title; the operating carrier is named beside it |
+| Carrier filter | shown to BRANDS as well as staff (it was staff-only) |
+| Rate payload | `carrierName` + `serviceName` PRESENT; `productCode`, `productName`, `quoteServices`, `_internal` ABSENT |
+| Raw carrier cost / shipping commission | staff only, behind an explicit staff guard — and REMOVED from the seeded demo payloads |
+| Seeded demo rows | carrier waybill prefix + carrier service name RESTORED (migration 045) |
+| `MER-` | Mercenta's BILLING reference only — never used as a carrier waybill |
+
+**THE FOUR GATES THAT HOLD IT** (all inside `npm run validate:all`, or the homepage equivalent)
+- `scripts/validate-no-carrier-exposure.mjs` — bans ONLY the back end, in two severities:
+  **ABSOLUTE** (carrier account numbers, billing group, EasyPost and its ids, label URLs, carrier
+  credit terms — no exception in any brand-facing file) and **GUARDED** (raw carrier cost,
+  negotiated terms, shipping commission — permitted only behind a staff guard). It REQUIRES that a
+  carrier name, service name, waybill, tracking number, `rateId` and Freight Rate are NOT flagged,
+  so the over-correction cannot return.
+- `scripts/validate-white-label-rates.mjs` — REQUIRES `carrierName` + `serviceName` on every rate
+  and still forbids `productCode` / `productName` / `quoteServices` / `_internal`, in the response
+  envelope AND inside each rate; drift-checks the Deno mirror's carrier name against the owner.
+- `scripts/validate-shipping-portal-and-carrier-filter.mjs` — "Shipping Portal" stays the title,
+  the exposure gate carries NO carrier-name ban list, the portal names the carrier, and the filter
+  is NOT staff-only.
+- `scripts/validate-seeded-demo-rows.mjs` (HOMEPAGE repo) — the seeded rows NAME the carrier and
+  carry NO back-end value.
+
+**MIGRATIONS (homepage repo; BOTH APPLIED to the demo project `jcjevaepsweoeiawfurr`)**
+- `045_restore_carrier_shipping_identity.sql` — restores the carrier waybill prefix and the carrier
+  service name in exactly the rows `044` changed (10 rows; verified by reading them back).
+- `046_strip_seeded_carrier_backend.sql` — REMOVES `carrierBaseFreightGbp` and
+  `mercentaCommissionGbp` from the seeded bookings. `platform-dhl-shipments` returns that payload
+  VERBATIM to a brand session, so those two keys were a REAL leak of the raw carrier cost and the
+  margin on it. Found by the widened seed gate, not assumed.
+
+**DECISIONS RECORDED — DO NOT RE-OPEN**
+1. A carrier name, a service name, a waybill and a tracking number ARE brand-facing facts.
+2. The carrier's internal product CODE ('P'/'Y'/'K'), the carrier account numbers, the billing
+   group, EasyPost and its ids, carrier credit terms, the raw carrier cost, the negotiated rate and
+   discount, and the shipping commission/margin are NEVER brand-facing.
+3. The brand's OWN commercial-model commission (Model A/B) is a DIFFERENT fact from the shipping
+   mark-up, and IS shown to the brand read-only in Settings → Commercial Relationship. Never
+   conflate the two: `commissionRatePct` is allowed on a brand surface, `SHIPPING_COMMISSION_PCT`
+   is not.
+4. The carrier filter is for brands, not staff only.
+5. The public footer badges have ONE owner, `src/config/footerBadges.ts`. The carrier partner badge
+   `badge-dhl-express` is KEPT as an item and is currently **DISABLED** (`enabled: false`);
+   `validate-footer-badges-ssot` prints that state on every run and fails if a second list returns.
 
 ### OWNERS MAP (fact → owner → readers)
 
@@ -408,7 +498,10 @@ NEW GATE `scripts/validate-no-browser-secrets.mjs`, wired into `validate:all`. I
 | UK VAT rate (20 percent) | `src/config/vat.ts → UK_STANDARD_VAT_RATE_PCT` | `src/config/commercial.ts` (re-export), `shippingCommercial.vatRate`, `DhlShipmentWizard.tsx`, `server/dhlApiProxy.ts` |
 | Import duty rate | `src/config/shippingCommercial.ts → IMPORT_DUTY_RATE_PCT_PLACEHOLDER` (P5 replaces it with the UK Global Tariff lookup by HS code) | `server/dhlApiProxy.ts`, `DhlShipmentWizard.tsx` |
 | Units per carton and carton box | `src/config/shippingCommercial.ts → UNITS_PER_CARTON`, `cartonsForUnits`, `DEFAULT_CARTON_DIMENSIONS_CM` | `DhlShipmentWizard.tsx`, `PoDhlFulfillmentModal.tsx`, `server/dhlApiProxy.ts` |
-| Company identity (name, number, EORI, VAT, address) | `src/config/company.ts` | `src/config/customs.ts` (derives — the ONE correct reader); 13 files still duplicate it (phase b) |
+| Company identity (name, number, EORI, VAT, address) | `src/config/company.ts` | `src/config/customs.ts` (derives — the ONE correct reader); `src/config/footerBadges.ts` (derives the Companies House and VAT badge text — §CORRECTION 2026-12-12); 11 files still duplicate it (phase b) |
+| **Brand-facing carrier identity (carrier name + service name)** | `src/config/carrierPolicy.ts` (the LABEL) + `server/shippingRateMap.ts → carrierNameForRateId` (which carrier a rate belongs to) | the rate payload, `DhlMyDhlPortal.tsx`, `DhlShipmentWizard.tsx`, the portal header |
+| **The carrier BACK-END boundary (what a brand may never see)** | `scripts/validate-no-carrier-exposure.mjs` (its ABSOLUTE and GUARDED lists) | every brand-facing surface; `validate-seeded-demo-rows` on the data side |
+| **Public footer badges (the list and the ONE date stamp)** | `src/config/footerBadges.ts` | `server/footerBadgesSeed.ts` (server seed) and `src/lib/api/platformClient.ts` (browser fallback) — both READ it, neither holds a copy |
 | Shipping margin record | `src/data/demoStore.ts → demoShippingMargins` and `recordShippingMargin` | `shippingCalculator.buildShippingMargin`, the accounting views |
 | Accounting representation | `src/lib/finance/accountingSeam.ts` | `src/lib/finance/financialReconciliation.ts` (phase c makes the shipping bridge read it) |
 | VAT posture | `src/lib/finance/hmrcAccountingLink.ts` | the admin accounting tab (phase d removes the other two gates) |
