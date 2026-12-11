@@ -23,6 +23,54 @@ carried a carrier waybill prefix and a carrier service name. The Founder authori
 migration (never editing an applied one), demo seed rows only. It is written, APPLIED to the demo project
 `jcjevaepsweoeiawfurr`, verified by reading the rows back, and gated — see the §P9-UNBLOCK block.
 
+**§P11 — MEASURED SCOPE AND THE EXACT RESUME POINT (recorded 2026-12-11, after P10 was closed).** P11 was
+NOT started in code this session: the room ran out while the P9-UNBLOCK + P10 evidence above was being
+produced, and each of the four duplicate fixes is a WIDE change that must not be attempted unverified. The
+scope below is MEASURED (counts from `grep` this session), so the next session starts immediately:
+- **(a) PO totals — two stores, three field names.** Stores: `server/platformState.ts → purchaseOrders[]`
+  (4 seeded rows carrying `partnerPayoutValueGbp`) and `src/data/demoStore.ts → demoPurchaseOrders`
+  (`PurchaseOrder[]`, seeded from `src/data/demoData.ts`). Field names in `src/types.ts`: `poValueGbp`
+  (line 937, inside a `fact`), `poValue` (line 1426, `Commission`) and `poValue` (line 1692, `PurchaseOrder`).
+  Usage measured: **94** references to `demoPurchaseOrders`, **123** `poValue` references in
+  `src/next/screens` + `src/components`, and `partnerPayoutValueGbp` in `src/lib/api/platformClient.ts`,
+  `server/platformState.ts` and seven screens. **A field rename is TYPE-SAFE here** — `npm run typecheck`
+  flags every stale reference — which is what makes it verifiable. **The "one store" half is NOT mechanical:**
+  the server is a plain-node Express process that deliberately reads modules with NO `@/` alias
+  (`server/shippingRateMap.ts` is the precedent), so merging the two stores means moving the seed into a
+  shared, alias-free module. **The no-data-loss migration** the owner asked for belongs in the HOMEPAGE repo
+  (`supabase/migrations/`): `purchase_orders` (migration 004) has NO total column at all, so it is ADDITIVE
+  (`ADD COLUMN IF NOT EXISTS po_value_gbp NUMERIC`) plus a documented backfill source — nothing is dropped.
+- **(b) Company identity literals — 13 files, and A REAL DEFECT FOUND THIS SESSION in the two footer-badge
+  seeds.** Measured literals: `17457777` (company number) in `server/footerBadgesSeed.ts:197,199` and
+  `src/lib/api/platformClient.ts:2089,2091`; `GB532445309` (VAT) at `footerBadgesSeed.ts:210` /
+  `platformClient.ts:2102`; `GB532445309000` (EORI) in `src/data/brandDossiers.ts:243` and
+  `src/lib/onboarding/buyResellExplainer.ts:36`; `Mercenta Partners Ltd` in `src/config/publicPages.ts`
+  (8 sites), `loa.ts`, `vaasAgreement.ts`, `Login.tsx`, `Sidebar.tsx`, `BrandOnboardingView.tsx`,
+  `SpapiDppGovernanceScreen.tsx` and `UnifiedCommandCenter.tsx`. **THE DEFECT (measured, not assumed): the two
+  badge seeds have DRIFTED.** `server/footerBadgesSeed.ts → createInitialFooterBadges()` holds **8** rows;
+  `src/lib/api/platformClient.ts → DEFAULT_PUBLIC_FOOTER_BADGES` holds **7** — the client fallback is MISSING
+  `badge-dhl-express` (`enabled: false`, sortOrder 5) — and the two stamp `updatedAt` DIFFERENTLY (a fixed
+  `'2026-11-29T00:00:00Z'` on the client, `now` on the server). So if the badge API is unavailable the public
+  footer renders a DIFFERENT badge set from the one the server seeds. **THE FIX IS ONE OWNER** (an alias-free
+  module both runtimes read, the `shippingCommercial.ts` pattern) **— but it needs ONE OWNER DECISION, which
+  is why it is NOT done unilaterally:** the missing row is a CARRIER partner badge (`artworkVariant:
+  'dhl_express'`, `title: 'DHL Express'`). Unifying means either the carrier name enters the shared seed (it is
+  `enabled:false`, so nothing renders, and `src/config/` is outside the carrier-exposure gate's scope) or the
+  row is RETIRED from the server seed — a product decision about a marketing badge, not a code detail.
+- **(c) Money postings — four destinations** (`src/lib/finance/accountingSeam.ts`,
+  `src/lib/finance/financialReconciliation.ts`, the `demoStore` audit, and
+  `server/dhlApiProxy.commissionConfig.totalCommissionRevenueGbp`) to route through the ONE bridge
+  `src/lib/finance/shippingAccountingBridge.ts` (§P8), which is already the owner of the three postings.
+- **(d) VAT posture — three gates** (`src/lib/finance/hmrcAccountingLink.ts` — the accounting read/rule;
+  `src/config/commercial.ts` — `VAT_TREATMENT` + `VAT_TREATMENT_CONFIGURED = false`;
+  `src/config/vat.ts` — `UK_STANDARD_VAT_RATE_PCT` + the labelled `DEMO_VAT_ILLUSTRATION`), to ONE owner, with
+  the "no production tax figure is computed while the treatment is unconfigured" guarantee kept provable.
+**EXACT NEXT STARTING POINT:** read this block, then `src/types.ts` lines 930-945 / 1420-1432 / 1686-1698 and
+`server/platformState.ts` lines 920-1010 for (a); decide the badge question above for (b). Standard command:
+`npm run validate:all` (36 gates) and `npm run typecheck`.
+
+
+
 **STILL BLOCKED ON DHL (Kieran), and NOTHING else:** real DHL booking · extra product codes · the import
 account · DHL production mode. Everything else proceeds on DHL sandbox quotes, the EasyPost test key and demo
 data (see the §DHL BOOKING block).
