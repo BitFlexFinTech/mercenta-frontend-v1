@@ -124,13 +124,23 @@ export const SHIPPING_COMMERCIAL_TERMS = {
     dhl: 0.4,
     fedex: 0.4,
     palletline: 0.25,
-  } as Record<PolicyCarrierId, number>,
+    /* §AMAZON FREIGHT (2026-12-12) — 0, and that is the HONEST value: no contract has been signed
+       with Amazon Freight yet, so no discount is agreed. It is registered as DEMO_DATA and MUST be
+       replaced by the signed contract value.
+       §DEFECT FIXED IN THE SAME CHANGE: this object (and `markUpPct`) used to end
+       `} as Record<PolicyCarrierId, number>`. The CAST silenced the compiler, so adding a carrier to
+       the policy left its key MISSING here and `negotiatedDiscountPct[carrier]` evaluated to
+       `undefined` — arithmetic on it yields NaN money. The casts are REMOVED, so the type is now
+       `Record<PolicyCarrierId, number>` honestly and the compiler REFUSES a carrier with no discount. */
+    amazon_freight: 0,
+  },
   /** Mercenta freight mark-up — DERIVED from the ONE number above. */
   markUpPct: {
     dhl: SHIPPING_COMMISSION_FRACTION,
     fedex: SHIPPING_COMMISSION_FRACTION,
     palletline: SHIPPING_COMMISSION_FRACTION,
-  } as Record<PolicyCarrierId, number>,
+    amazon_freight: SHIPPING_COMMISSION_FRACTION,
+  },
   /** Fixed handling fee per shipment (GBP). Placeholder. */
   handlingFeeGbp: 0,
   /** Fuel/surcharge fraction of the discounted cost. Placeholder. */

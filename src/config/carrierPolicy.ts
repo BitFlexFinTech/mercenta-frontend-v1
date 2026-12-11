@@ -32,7 +32,7 @@
  */
 
 /** The carriers this policy knows. Pinned equal to CarrierId (src/types.ts). */
-export type PolicyCarrierId = "dhl" | "fedex" | "palletline";
+export type PolicyCarrierId = "dhl" | "fedex" | "palletline" | "amazon_freight";
 
 export type CarrierPolicyState = "active" | "dormant" | "pending";
 
@@ -71,6 +71,18 @@ export const CARRIER_POLICY: readonly CarrierPolicyEntry[] = [
     credentialSecretNames: ["PALLETLINE_API_KEY"],
     reason:
       "Dormant: removed from the ACTIVE carrier list and the carrier filter because the carrier has not responded. The code and the card are KEPT — not deleted. §P0 (2026-12-10) owner instruction, which SUPERSEDES the 2026-12-06 directive that required Palletline to stay on the active list.",
+  },
+  {
+    id: "amazon_freight",
+    state: "pending",
+    label: "Amazon Freight",
+    credentialSecretNames: [
+      "AMAZON_FREIGHT_CLIENT_ID",
+      "AMAZON_FREIGHT_CLIENT_SECRET",
+      "AMAZON_FREIGHT_ACCOUNT_NUMBER",
+    ],
+    reason:
+      "PENDING, AWAITING API ACCESS AND ACCOUNT VERIFICATION. Amazon Freight approved Mercenta's account (credit approval, 2026-12-11), but API/EDI access is NOT confirmed and account verification is being arranged, so the carrier is shown GREYED OUT and DISABLED in the carrier filter and NOTHING is called. It activates when Amazon confirms access and the credential is entered in Super Admin — with NO code change. Owner instruction 2026-12-12.",
   },
 ] as const;
 
@@ -111,3 +123,27 @@ export interface CarrierFilterOption {
 export const CARRIER_FILTER_OPTIONS: readonly CarrierFilterOption[] = CARRIER_POLICY.filter(
   (c) => c.state !== "dormant"
 ).map((c) => ({ id: c.id, label: c.label, state: c.state, disabled: c.state !== "active" }));
+
+/**
+ * THE LANE EACH CARRIER OPERATES — declared ONCE, here, beside the carrier policy.
+ *
+ * REPOINTED (2026-12-12): `src/lib/shipping/shippingCommercials.ts → laneForCarrier` held a hardcoded
+ * `carrier === 'palletline' ? 'uk_domestic' : 'international'`, so adding Amazon Freight — UK ROAD
+ * FREIGHT — would have put it on the INTERNATIONAL lane and priced it against the wrong commercial
+ * terms. The mapping now lives beside the ONE owner of which carriers Mercenta operates, and that
+ * function delegates here. The type is `Record<PolicyCarrierId, …>`, so adding a carrier to the policy
+ * FORCES a lane to be declared for it: the compiler will not let the gap exist.
+ */
+export const CARRIER_LANES: Record<PolicyCarrierId, "international" | "uk_domestic"> = {
+  dhl: "international",
+  fedex: "international",
+  palletline: "uk_domestic",
+  /* UK road freight, FTL and LTL — the SAME lane as Palletline, which is why the old hardcoded
+     check would have got it wrong. */
+  amazon_freight: "uk_domestic",
+};
+
+/** The lane for a carrier id, or `undefined` for an id this policy does not know. */
+export function laneForCarrierId(id: string): "international" | "uk_domestic" | undefined {
+  return CARRIER_LANES[id as PolicyCarrierId];
+}

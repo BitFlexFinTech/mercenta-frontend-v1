@@ -5,28 +5,24 @@
 > Read: this block → "THE PLAN" → the starting point it names. Do not ask the owner to re-explain.
 
 ## CURRENT RESUME STATE
-**CURRENT TASK — STEP B3 (the owner's editable rates) IS VERIFIED COMPLETE AND WAS REPAIRED (2026-12-12).**
-The platform built it on 2026-12-12 (`e4f892b`, `§FREIGHT RATE EDITABLE`) but it had **NO GATE**, and
-adding one exposed three real defects, all FIXED AT SOURCE: (1) the LIVE console surface
-(`src/next/screens/admin/SuperAdminView.tsx`) offered `step="0.5"` while the register declares **0.01**,
-so 15.25% could not be typed; (2) the permitted range had **two owners and two limits** — `demoStore`
-said 0–1 while the server clamped the same declared rate to an undocumented `0–45`; it now lives ONCE in
-`src/config/shippingCommercial.ts → FREIGHT_RATE_LIMITS`, which BOTH runtimes read, and the 45 is GONE;
-(3) nothing proved the edit was real. NEW gate `scripts/validate-editable-rates.mjs` (discovered;
-**42 gates now**), proved able to fail three ways.
-**STEP B2** (the homepage's no-data-loss migration, `8a9b3d7`) and **STEP B1** (the two owed documents)
-are DONE, and **the migration is now APPLIED to the database** — measured READ-ONLY first: **041 and 042
-were already live** (the `secret_ref` column and all four `integration_vault_*` functions existed), so
-they were recorded with `supabase migration repair --status applied 041 042` and never re-run; **043 and
-047 were genuinely missing** and both are safely repeatable, so they were applied **in ONE transaction**
-(`psql --single-transaction`, `ON_ERROR_STOP=1`, exit 0) and then recorded. READ BACK: every object
-present; `purchase_orders` still **22 rows** and `xero_connections` still **0 rows** — nothing destroyed;
-`supabase migration list` shows **all 47 aligned, none pending**.
+**CURRENT TASK — THE AMAZON FREIGHT SHELL IS BUILT (2026-12-12, owner's STEP B item 1).** One config
+owner (`src/config/amazonFreight.ts`: identifiers only, the account number and the CREDIT LIMIT both
+`null` and recorded under `pendingNumbers` rather than guessed), one mock-first adapter
+(`src/lib/amazonFreight/` — **no `fetch` anywhere**; quotes are SIMULATED and labelled, booking REFUSES,
+and the real client refuses everything while access is `pending`), the carrier added to the policy as
+**`pending`** (greyed out in the filter) with **FTL** and **LTL — LTL inbound to Amazon fulfilment
+centres ONLY**, and a NEW gate (`scripts/validate-amazon-freight.mjs`) that FAILS if the credit limit,
+our account number or our raw cost reaches any public or brand-facing surface in EITHER repo.
+**NOT YET BUILT, and named so it cannot be forgotten:** the manual-booking record into the Super Admin
+Shipping Ledger through the accounting bridge, and the Super-Admin surface that SHOWS the credit
+position (the logic exists; nothing renders it yet).
+**STEP B3** (the editable rates) is VERIFIED and repaired; **STEP B2** (the homepage migration) is
+DONE **and APPLIED**; **STEP B1** (the two owed documents) is DONE.
 **NEXT — the owner's STEP B4:** the P12 close-out (the deploy and the deployed click-through) plus the
-failing homepage validators. **Remaining P11 work, NOT forgotten:** the SECOND STORE
+failing homepage validators. **Remaining P11, NOT forgotten:** the SECOND STORE
 (`server/platformState.ts → purchaseOrders: UnifiedPoItem[]`) and the homepage application-copy port.
 Standard command: `npm run validate:all`
-(**42 gates**) + `npm run typecheck`.
+(**43 gates**) + `npm run typecheck`.
 CURRENT UNPORTED:         0 client `/api/*` paths (MEASURED by `npm run validate:api-port`). **§Stage 0.4z (2026-12-10) ported ALL SEVENTEEN** onto four server functions: five AI paths → `platform-ai-features`; two discovery paths → the same function; two Printful paths → `platform-catalog-feed` (mock-first); seven Amazon paths → `platform-amazon-provider` (mock-first); and the AI key test → `platform-super-admin-ai-keys?action=test-key` (simulation only, no outbound call). AI STAYS ON SIMULATION and no provider call is reachable. The figure on this line is the LIVE one; the `17 … are UNPORTED` phrases inside the historical records below are kept as history and are NOT the current scope.
 ### §P11(c) STEP 3 — THE SHIPPING MONEY HAS ONE AUTHOR AND ONE BRIDGE (2026-12-12)
 

@@ -221,6 +221,29 @@ function main() {
   if (filesRead < FLOOR.filesRead) bad(`only ${filesRead} surface files could be read (floor ${FLOOR.filesRead}) — the scan is not seeing the code`);
   if (literalsScanned < FLOOR.literals) bad(`only ${literalsScanned} numeric literals were scanned (floor ${FLOOR.literals}) — a scan that finds nothing proves nothing`);
 
+  // ── F. PENDING NUMBERS ARE RECORDED, NEVER GUESSED ──────────────────────────
+  const pending = reg.pendingNumbers ?? [];
+  if (!Array.isArray(pending)) {
+    bad('pendingNumbers, when present, must be an array');
+  } else {
+    for (const p of pending) {
+      const label = p.id || '(pending entry with no id)';
+      for (const field of ['unit', 'meaning', 'whyNotKnown', 'whoSupplies', 'ownerFile', 'ownerSymbol', 'stateUntilSupplied']) {
+        if (!p[field] || String(p[field]).trim() === '') bad(`${label}: pending number is missing ${field}`);
+      }
+      if (p.value !== undefined) {
+        bad(`${label}: a PENDING number must NOT carry a value — that is how a guess gets in`);
+      }
+      if (seen.has(p.id)) {
+        bad(`${label}: a number cannot be BOTH registered and pending — one or the other`);
+      }
+      if (p.ownerFile && !existsSync(path.join(ROOT, p.ownerFile))) {
+        bad(`${label}: the owner file ${p.ownerFile} does not exist`);
+      }
+    }
+    ok();
+  }
+
   // ── G. DOC CURRENT ──────────────────────────────────────────────────────────
   if (!existsSync(DOC_PATH)) bad('docs/NUMBERS_REGISTER.md is missing — run node scripts/generate-numbers-register.mjs');
   else if (readFileSync(DOC_PATH, 'utf8') !== render(reg)) bad('docs/NUMBERS_REGISTER.md is STALE — re-run node scripts/generate-numbers-register.mjs');

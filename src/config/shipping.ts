@@ -73,6 +73,7 @@ export const MERCENTA_CARRIER_LABELS: Record<CarrierId, string> = {
   dhl:'DHL Express (Mercenta account)',
   fedex:'FedEx (Mercenta account — pending activation)',
   palletline:'Palletline (Mercenta account — dormant)',
+  amazon_freight:'Amazon Freight (Mercenta account — pending API access and account verification)',
 };
 
 /**
@@ -155,6 +156,17 @@ export const MERCENTA_CARRIER_LANE_CAPABILITY: Record<
     lanes: ['uk_domestic'],
     services: ['palletised'],
     label:'UK domestic palletised freight (Mercenta Palletline account — dormant)',
+  },
+  /* §AMAZON FREIGHT (2026-12-12) — DECLARED, NOT SELECTABLE. Amazon Freight is a UK ROAD-FREIGHT
+     carrier (FTL and LTL), so its lane is `uk_domestic` and its service is `palletised`. Declaring a
+     capability is NOT the same as being selectable: only a carrier whose `carrierPolicy` state is
+     `active` is ever offered, and Amazon Freight is `pending` — greyed out until Amazon confirms
+     API/EDI access and the credential is entered in Super Admin. The LTL-inbound-to-Amazon-FC-only
+     rule lives in `src/config/amazonFreight.ts`, its ONE owner. */
+  amazon_freight: {
+    lanes: ['uk_domestic'],
+    services: ['palletised'],
+    label:'UK domestic road freight, FTL and LTL (Mercenta Amazon Freight account — pending access)',
   },
 };
 

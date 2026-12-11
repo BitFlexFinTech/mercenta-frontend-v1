@@ -112,6 +112,24 @@ export function render(reg) {
     for (const ig of list) L.push(`- \`${ig.value}\` — ${ig.reason}`);
     L.push('');
   }
+  L.push('## Numbers we do NOT yet know — and who must supply them');
+  L.push('');
+  L.push('These are business numbers the platform needs but does not hold. They are recorded HERE,');
+  L.push('as pending, rather than invented: a guessed figure would be indistinguishable from a real');
+  L.push('one. Until one is supplied, the code reports that it is unknown and NEVER reports the');
+  L.push('comfortable answer.');
+  L.push('');
+  for (const p of reg.pendingNumbers ?? []) {
+    L.push(`### ${p.id}`);
+    L.push('');
+    L.push(`- **Unit:** ${p.unit}`);
+    L.push(`- **What it means:** ${p.meaning}`);
+    L.push(`- **Why it is not known:** ${p.whyNotKnown}`);
+    L.push(`- **Who supplies it:** ${p.whoSupplies}`);
+    L.push(`- **Owner file:** \`${p.ownerFile}\` → \`${p.ownerSymbol}\``);
+    L.push(`- **State until it is supplied:** ${p.stateUntilSupplied}`);
+    L.push('');
+  }
   L.push('## The declared surfaces the gate checks');
   L.push('');
   for (const s of reg.surfaces) L.push(`- \`${s.file}\` (${s.mode}) — ${s.why}`);

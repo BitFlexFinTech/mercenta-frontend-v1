@@ -37,6 +37,8 @@ import type {
   ShippingMargin,
 } from '@/types';
 import { SHIPPING_COMMERCIAL_TERMS } from '@/config/shipping';
+/** §REPOINTED (2026-12-12) — the lane mapping's ONE owner, beside the carrier policy. */
+import { laneForCarrierId } from '@/config/carrierPolicy';
 import {
   buildShippingAccountingBridge,
   type ShippingBridgeResult,
@@ -108,7 +110,13 @@ export function carrierListCost(input: CarrierListCostInput): number {
  * caller re-types the pairing.
  */
 export function laneForCarrier(carrier: CarrierId): ShippingLane {
-  return carrier === 'palletline' ? 'uk_domestic' : 'international';
+  /* §REPOINTED (2026-12-12): this held `carrier === 'palletline' ? 'uk_domestic' : 'international'`,
+     which would have sent Amazon Freight (UK ROAD FREIGHT) down the INTERNATIONAL lane. The mapping
+     now lives ONCE in `src/config/carrierPolicy.ts → CARRIER_LANES` — beside the owner of which
+     carriers Mercenta operates — and is `Record<PolicyCarrierId, …>` so a new carrier cannot be added
+     without a lane. `computeShippingCommercials` / `shippingMarginFromCarrierListCost` REFUSE a carrier
+     the platform is not wired for before this matters, so the fallback is unreachable for a real call. */
+  return laneForCarrierId(carrier) ?? 'international';
 }
 
 /* ── §12 Canonical shipping commercial model ──────────────────────────── */

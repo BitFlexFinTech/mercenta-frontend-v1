@@ -135,5 +135,29 @@ it is used.
 
 ---
 
+## 9. Freight, service types and the retail channel's paperwork
+
+- **FTL** — *Full Truck Load*: a whole trailer is dedicated to one consignment. Not
+  restricted to Amazon sites. (Owner instruction 2026-12-12; declared once in
+  `src/config/amazonFreight.ts`.)
+- **LTL** — *Less Than Truck Load*: a part load, sharing a trailer. **Inbound to
+  Amazon fulfilment centres ONLY** — that restriction is the reason the two service
+  types are not interchangeable, and it is enforced in code, not by convention.
+- **FC** — *Fulfilment Centre*: an Amazon warehouse that receives inbound stock. In
+  the platform's code an FC destination is `amazon_fulfilment_centre`; **LTL may
+  deliver there and nowhere else**, while **FTL** may go anywhere.
+- **ASN** — *Advance Shipping Notice*: the notice a supplier sends the retail channel
+  **before** goods arrive, telling it what is coming, on which consignment and in what
+  quantity. It is a **prerequisite** of a compliant inbound delivery, and it is the
+  document that needs the carrier's **account number** — which is why Amazon Freight's
+  account number is required before an Amazon Freight ASN can be produced. (See the
+  platform's ASN-before-receipt rule.)
+- **Freight Rate** — Mercenta's all-in price to a brand for carriage: the ONE price the
+  brand pays, with the carrier's cost and Mercenta's mark-up **never** shown to it. Its
+  owner is `src/config/shippingCommercial.ts` and it is editable by a Super Admin.
+
+---
+
 *If a term is missing, or a definition disagrees with the code, the code and its
 owner file win and this page is corrected — never the reverse.*
+

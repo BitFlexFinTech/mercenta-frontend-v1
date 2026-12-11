@@ -104,7 +104,7 @@ export interface StaffMember {
  * still proven through `src/config/shipping.ts → RETIRED_CARRIER_IDS`.
  * REPOINTED from `'dhl' | 'palletline'`.
  */
-export type CarrierId = 'dhl' | 'fedex' | 'palletline';
+export type CarrierId = 'dhl' | 'fedex' | 'palletline' | 'amazon_freight';
 
 /**
  * §P5 — THE MERCENTA HUB IS REMOVED AS A SHIPMENT STAGE.

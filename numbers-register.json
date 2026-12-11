@@ -13,6 +13,7 @@
   },
   "surfaces": [
     { "file": "src/config/shippingCommercial.ts", "mode": "whole", "why": "The one owner of the shipping commercial numbers." },
+    { "file": "src/config/amazonFreight.ts", "mode": "whole", "why": "The one owner of Mercenta's Amazon Freight structure: the credit-approach threshold, the service-type rules and the access state. The approved credit limit is NOT known yet and is recorded under pendingNumbers, never guessed." },
     { "file": "src/config/vat.ts", "mode": "whole", "why": "The one owner of the VAT rate and posture." },
     { "file": "src/config/commercial.ts", "mode": "whole", "why": "The brand commission rate, monthly fee and auto-approval threshold." },
     { "file": "src/config/commercialModel.ts", "mode": "whole", "why": "The demo Model A commission rate and Model B acquisition share." },
@@ -87,6 +88,21 @@
       "editable": { "by": "none", "validation": "Not editable. Replaced when the owner supplies the real contract value." },
       "status": "DEMO_DATA",
       "repos": ["platform", "homepage"]
+    },
+    {
+      "id": "shipping.negotiatedDiscountPct.amazon_freight",
+      "value": 0,
+      "unit": "fraction",
+      "meaning": "The discount off Amazon Freight's list rate. It is 0 because NO contract has been signed with Amazon Freight yet, so no discount is agreed — this is the honest value, not a placeholder standing in for a known figure.",
+      "why": "Amazon Freight approved Mercenta's account (credit approval, 2026-12-11) but no commercial contract exists, so no discount can be claimed. The key was MISSING entirely until 2026-12-12, and a cast on the terms object hid that: `negotiatedDiscountPct[carrier]` would have been `undefined` and any arithmetic on it NaN. The cast is removed and this entry records the honest zero.",
+      "decidedBy": "Owner instruction 2026-12-12 (add Amazon Freight to the carrier policy); the figure is 0 by ABSENCE of a contract, and must be replaced by the signed value.",
+      "ownerFile": "src/config/shippingCommercial.ts",
+      "ownerSymbol": "SHIPPING_COMMERCIAL_TERMS",
+      "readers": ["src/lib/shipping/shippingCommercials.ts (computeShippingCommercials)"],
+      "displayedAt": ["Staff/demo breakdown only - never brand-facing"],
+      "editable": { "by": "none", "validation": "Not editable. Replaced by the signed Amazon Freight contract value when it is supplied." },
+      "status": "DEMO_DATA",
+      "repos": ["platform"]
     },
     {
       "id": "shipping.handlingFeeGbp",
@@ -585,6 +601,28 @@
       "editable": { "by": "none", "validation": "Not editable. Each requires explicit founder approval before it may inform pricing." },
       "status": "DEMO_DATA",
       "repos": ["platform", "homepage"]
+    },
+    {
+      "id": "amazonFreight.creditApproachFraction",
+      "value": 0.8,
+      "unit": "fraction",
+      "meaning": "The fraction of the approved Amazon Freight credit limit at which committed bookings raise a warning to a Super Admin. The limit itself is NOT known yet and is recorded under pendingNumbers.",
+      "why": "UNEXPLAINED. The owner asked (2026-12-12) for 'a warning when committed bookings approach it' but did not state the percentage, and no project record states one either. 0.8 is a deliberate placeholder chosen only so the mechanism is complete and testable. It is NEVER presented as an agreed term.",
+      "decidedBy": "UNEXPLAINED — the owner must confirm the percentage. Until then the value is a placeholder and the warning states that it is.",
+      "ownerFile": "src/config/amazonFreight.ts",
+      "ownerSymbol": "AMAZON_FREIGHT_CREDIT_APPROACH_FRACTION",
+      "readers": [
+        "src/config/amazonFreight.ts (amazonFreightCreditPosition)"
+      ],
+      "displayedAt": [
+        "Super Admin - the Amazon Freight credit position (internal only, never brand-facing)"
+      ],
+      "editable": {
+        "by": "none",
+        "validation": "Not editable in the UI. It is a declared placeholder awaiting the owner's figure; changing it is a code change with a review."
+      },
+      "status": "UNEXPLAINED",
+      "repos": ["platform"]
     }
   ],
   "relationships": [
@@ -605,6 +643,10 @@
       { "value": 1, "reason": "The minimum carton count (Math.max(1, ...)) - a floor, not a business rate - AND the Freight Rate's upper bound expressed as a fraction (1.0 = 100%)." },
       { "value": 0, "reason": "The lower bound of the environment override's permitted range, AND the Freight Rate's lower bound (0%)." },
       { "value": 0.01, "reason": "The step a Super Admin may enter on the Freight Rate, in percent - a validation detail, not a rate. It is the step the register's shipping.freightRatePct entry declares and the LIVE Super-Admin surface offers." }
+    ],
+    "src/config/amazonFreight.ts": [
+      { "value": 0, "reason": "The lower bound of a committed-money guard (a negative or non-finite figure is treated as 0) - a validation floor, not a business rate." },
+      { "value": 1, "reason": "The used-fraction used when the limit is zero, so the division cannot produce Infinity - a guard, not a business rate." }
     ],
     "src/config/vat.ts": [
       { "value": 100, "reason": "The percent-to-fraction divisor used by round2 and the rate arithmetic." },
@@ -650,5 +692,17 @@
       { "value": 0, "reason": "Zero-valued revenue streams that are explicitly labelled 'not priced' / 'no spend recorded yet'." },
       { "value": 100, "reason": "The round-to-pence multiplier." }
     ]
-  }
+  },
+  "pendingNumbers": [
+    {
+      "id": "amazonFreight.creditLimitGbp",
+      "unit": "GBP",
+      "meaning": "The approved Amazon Freight credit limit — a Mercenta INTERNAL figure, Super Admin only, which must NEVER appear on any public or brand-facing surface.",
+      "whyNotKnown": "Amazon Freight granted credit approval on 2026-12-11, but the approved LIMIT appears in NO project record — searched 2026-12-12 across the code, .clinerules, PROJECT_STATUS.md, docs/, the decisions log and this register. It is NOT guessed: an invented limit would be indistinguishable from a real one and would gate a real business action.",
+      "whoSupplies": "The owner — the figure from the Amazon Freight credit approval.",
+      "ownerFile": "src/config/amazonFreight.ts",
+      "ownerSymbol": "AMAZON_FREIGHT_CREDIT_LIMIT_GBP",
+      "stateUntilSupplied": "The platform reports the committed figure and says the limit is NOT recorded, so it CANNOT say how much headroom is left. It NEVER reports 'within limit' while the limit is unknown."
+    }
+  ]
 }
