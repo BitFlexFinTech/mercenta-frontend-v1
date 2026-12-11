@@ -42,7 +42,12 @@ export interface TalentRightsHolderRow {
   contractStatus: string;
   contactPhone: string;
   skuCount: number;
-  poValueGbp: number;
+  /**
+   * §P11(a) (2026-12-12) — THE PO'S NET VALUE, under its canonical name.
+   * REPOINTED: this display field was `poValueGbp`. One money figure now has one
+   * name; the owner is `src/config/purchaseOrderValue.ts`. NOT a payout.
+   */
+  poValue: number;
 }
 
 export interface TalentProductReadinessRow {
@@ -63,7 +68,7 @@ export interface TalentCommissionRow {
   id: string;
   brandName: string;
   poNumber: string;
-  poValueGbp: number;
+  poValue: number;
   commissionRatePct: number;
   commissionAmountGbp: number;
   netBrandShareGbp: number;
@@ -295,7 +300,7 @@ export function TalentWorkspaceView({
       key: 'poVal',
       header: 'PO Value',
       align: 'right',
-      render: (r) => <span className="font-mono tabular-nums">{formatGbp(r.poValueGbp)}</span>,
+      render: (r) => <span className="font-mono tabular-nums">{formatGbp(r.poValue)}</span>,
     },
   ];
 
@@ -358,7 +363,7 @@ export function TalentWorkspaceView({
       key: 'poVal',
       header: 'PO Gross',
       align: 'right',
-      render: (r) => <span className="font-mono tabular-nums">{formatGbp(r.poValueGbp, 2)}</span>,
+      render: (r) => <span className="font-mono tabular-nums">{formatGbp(r.poValue, 2)}</span>,
     },
     {
       key: 'rate',

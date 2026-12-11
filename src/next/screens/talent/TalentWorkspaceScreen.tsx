@@ -147,7 +147,7 @@ export function TalentWorkspaceScreen({
         contractStatus: b.contractStatus,
         contactPhone: b.profile.phone || '—',
         skuCount: products.filter((p) => p.brandId === b.id).length,
-        poValueGbp: pos
+        poValue: pos
           .filter((p) => p.brandId === b.id)
           .reduce((s, p) => s + p.poValue, 0),
       })),
@@ -208,7 +208,7 @@ export function TalentWorkspaceScreen({
           id: c.id,
           brandName: brand?.profile.businessName ?? c.brandId,
           poNumber: c.purchaseOrderId,
-          poValueGbp: c.poValue,
+          poValue: c.poValue,
           commissionRatePct: rate,
           commissionAmountGbp: c.commissionAmount,
           netBrandShareGbp: net,
@@ -263,11 +263,11 @@ export function TalentWorkspaceScreen({
     () =>
       rightsHolders
         .slice()
-        .sort((a, b) => b.poValueGbp - a.poValueGbp)
+        .sort((a, b) => b.poValue - a.poValue)
         .slice(0, 6)
         .map((r) => ({
           label: r.businessName.split(' ')[0] ?? r.businessName,
-          value: Math.round(r.poValueGbp),
+          value: Math.round(r.poValue),
           hint: r.businessName,
         })),
     [rightsHolders]

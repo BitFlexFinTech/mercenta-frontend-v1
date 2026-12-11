@@ -69,7 +69,7 @@ export interface ApprovalPoRow {
   poNumber: string;
   statusLabel: string;
   statusTone: SemanticTone;
-  poValueGbp: number;
+  poValue: number;
   orderDate: string;
   hasDraft: boolean;
   draftId?: string;
@@ -287,7 +287,7 @@ export function TalentApprovalsView({
       key: 'value',
       header: 'PO Value',
       align: 'right',
-      render: (r) => <span className="font-mono tabular-nums">{formatGbp(r.poValueGbp)}</span>,
+      render: (r) => <span className="font-mono tabular-nums">{formatGbp(r.poValue)}</span>,
     },
     {
       key: 'action',

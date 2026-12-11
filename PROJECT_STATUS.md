@@ -5,10 +5,11 @@
 > Read: this block → "THE PLAN" → the starting point it names. Do not ask the owner to re-explain.
 
 ## CURRENT RESUME STATE
-**CURRENT TASK — §P11 step 4, BATCH 3 (2026-12-12):** batches 1–2 are DONE (the adapter, and the
-finance/accounting readers renamed to the canonical `poValue`). Next: migrate the **SCREEN
-view-models** that carry their own `poValueGbp` display field. The **server store is untouched** (a
-product decision). Standard command: `npm run validate:all` (**41 gates**) + `npm run typecheck`.
+**CURRENT TASK — §P11 step 4 batches 1 / 2 / 2b / 3 are DONE (2026-12-12)** (the adapter; the
+finance readers; the payout-vs-PO-value decision + register/Glossary; the six screens — `poValueGbp`
+is retired tree-wide). Next: the other two owed documents (Platform Overview, Decisions Log), then the
+rest of P11, P12 close-out, Batch 5 and Batch 6. Standard command: `npm run validate:all`
+(**41 gates**) + `npm run typecheck`.
 CURRENT UNPORTED:         0 client `/api/*` paths (MEASURED by `npm run validate:api-port`). **§Stage 0.4z (2026-12-10) ported ALL SEVENTEEN** onto four server functions: five AI paths → `platform-ai-features`; two discovery paths → the same function; two Printful paths → `platform-catalog-feed` (mock-first); seven Amazon paths → `platform-amazon-provider` (mock-first); and the AI key test → `platform-super-admin-ai-keys?action=test-key` (simulation only, no outbound call). AI STAYS ON SIMULATION and no provider call is reachable. The figure on this line is the LIVE one; the `17 … are UNPORTED` phrases inside the historical records below are kept as history and are NOT the current scope.
 ### §P11(c) STEP 3 — THE SHIPPING MONEY HAS ONE AUTHOR AND ONE BRIDGE (2026-12-12)
 
@@ -162,6 +163,54 @@ finding this project must never act on.
 SECOND STORE (`server/platformState.ts → purchaseOrders: UnifiedPoItem[]`, 7 rows), whose field is
 `partnerPayoutValueGbp` — a DIFFERENT quantity ("partner payout value" ≠ the PO's net value), so it
 remains a product decision, NOT a rename.
+
+### §P11(a) BATCH 2b + BATCH 3 (2026-12-12) — THE TWO QUANTITIES SEPARATED AND DOCUMENTED; `poValueGbp` RETIRED TREE-WIDE
+
+**BATCH 2b — THE OWNER'S DECISION, IMPLEMENTED.** The owner decided: `partnerPayoutValueGbp`
+(what the brand is paid) and `poValue` (the PO's net value) are **two DIFFERENT quantities**; keep
+them separate, name each clearly, document the relationship, and fix where the client equates them.
+
+**The equating, found and fixed at source (two places, not one):**
+- `src/next/screens/brand/BrandPurchaseOrdersView.tsx` fed `po.poValue` (the PO's net VALUE) into a field
+  NAMED `partnerPayoutValueGbp`. The DHL wizard's preset field is renamed **`poValue`** — which is what
+  the wizard actually wants: the consignment's declared GOODS value (`DhlShipmentWizard.tsx:343-345`
+  uses it as `declaredValueGbp` for the customs invoice).
+- `src/next/screens/dhl/DhlMyDhlPortal.tsx` fed the server's `partnerPayoutValueGbp` (the brand's
+  PAYOUT) into that same declared GOODS value. The field is now **OMITTED** there (the server
+  read-model carries no goods value), so the wizard estimates rather than stating a payout as a goods
+  value. Inventing a goods value would be worse than estimating.
+- `DhlShipmentWizard.tsx` / `PoDhlFulfillmentModal.tsx` — `partnerPayoutValueGbp` → `poValue?: number`
+  (optional), old contract recorded as a REPOINTED note.
+
+**Documented where the owner asked:** `numbers-register.json` gained a top-level **`relationships`**
+section recording `poValue.vs.partnerPayout` (statement, formula, why, the owner decision, where it is
+documented, and the two equatings fixed); `scripts/generate-numbers-register.mjs` renders it and
+`docs/NUMBERS_REGISTER.md` was regenerated. **NEW `docs/GLOSSARY.md`** defines the platform's terms
+in plain English, **including the payout relationship**: *brand payout = PO net value − (freight borne
+by the brand + payment fees + other agreed fees + agreed commission/retention +
+deductions/chargebacks)*, plus PVA, DDP, EORI, ASN, 1P, Vendor Central, the two commercial models, the
+payout rails and the report vocabulary. The Glossary is one of the three owed reviewer documents (the
+Platform Overview and the Decisions Log are still owed).
+
+**BATCH 3 — THE SIX SCREENS.** The local `poValueGbp` display field is renamed to the canonical
+`poValue` in `BwsPortfolioOpsView`, `BwsPortfolioOpsScreen`, `TalentWorkspaceView`,
+`TalentWorkspaceScreen`, `TalentApprovalsView`, `TalentApprovalsScreen`. Checked for collisions first:
+the pre-existing `poValue:` keys in those files are FUNCTION ARGUMENTS (`resolveCommissionRatePct`,
+`computeBrandNetShare`), which the rename does not touch. **`poValueGbp` is now GONE from the whole
+`src/` and `server/` tree** — the ONE owner (`src/config/purchaseOrderValue.ts`) is the only file that
+still contains it, and only to RECORD it.
+
+**THE GATE GAINED SECTION D — a TREE-WIDE ABSENCE GUARD:** no source file may name the retired alias,
+and the ONE owner must still record it (so the record cannot be deleted while the name survives).
+**PROVED ABLE TO FAIL:** the alias was planted back into `TalentApprovalsScreen.tsx` → **FAIL (1)**,
+naming the file; restored **byte-identical** (sha256
+`a1b405d5aeba5b9a523d26337c184db5a125a626b2daf957e17d6b42dcef0ff8` before and after) → PASS.
+
+**RUNTIME:** `npm run typecheck` clean · `npm run validate:all` → **41 of 41 gates PASS**
+(`NUMBERS_REGISTER` 3 checks PASS, `PO_TOTAL_SSOT` PASS) · build OK.
+
+**NOT DONE (next):** the Platform Overview and the Decisions Log (the other two owed documents); then
+the rest of P11, P12 close-out, Batch 5 and Batch 6.
 
 ### §P11 STEP 4 — PO TOTALS: MEASURED SCOPE AND THE EXACT RESUME POINT (recorded 2026-12-12)
 
@@ -436,7 +485,7 @@ This table is the honest state; the step blocks below it carry the evidence.
 | (b) company identity literals into `company.ts` | 1 | **DONE** — see §P11(b) below |
 | (d) one VAT posture gate in place of three | 2 | **DONE** — see §P11(d) below |
 | (c) money postings into the shipping accounting bridge | 3 | **DONE (2026-12-12)** — see §P11(c) STEP 3 above. Platform only so far; the homepage copy still needs mirroring. |
-| (a) PO totals — one store, one field name, with a no-data-loss migration | 4 | **IN PROGRESS (2026-12-12)** — **batch 1 (adapter) DONE** (the ONE owner + seed + gate) · **batch 2 DONE** (the finance/accounting readers renamed to `poValue`; gate section C is an absence guard). REMAINING: the SCREEN view-models and the SECOND STORE (a product decision) — see the §P11(a) BATCH 1 and BATCH 2 blocks |
+| (a) PO totals — one store, one field name, with a no-data-loss migration | 4 | **IN PROGRESS (2026-12-12)** — **batch 1 DONE** (the ONE owner + seed + gate) · **batch 2 DONE** (finance/accounting readers) · **batch 2b DONE** (the payout vs PO-value decision implemented, documented in the register + the new `docs/GLOSSARY.md`) · **batch 3 DONE** (`poValueGbp` retired tree-wide; gate section D is a tree-wide absence guard). REMAINING: the SECOND STORE (`UnifiedPoItem`) and the homepage no-data-loss migration — see the §P11(a) batch blocks |
 
 **§P11(c) — THE MEASURED SCOPE OF STEP 3 (measured 2026-12-12, so the next session starts at once).**
 The ONE bridge `src/lib/finance/shippingAccountingBridge.ts` (§P8) already produces the three postings

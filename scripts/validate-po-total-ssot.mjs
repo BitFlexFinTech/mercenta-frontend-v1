@@ -177,6 +177,26 @@ groupPairs.push([
 ]);
 for (const [what, okv] of groupPairs) { if (okv) pass(what); else fail(what); }
 
+/* ---------- D. THE RETIRED ALIAS IS GONE TREE-WIDE (one field name achieved) ---------- */
+console.log('D. THE RETIRED ALIAS `poValueGbp` IS GONE FROM THE WHOLE SOURCE TREE');
+/* The ONE owner RECORDS the retired name; it is the only file allowed to contain it.
+   Every other file in src/ and server/ must now use the canonical `poValue`. */
+const aliasHits = [...sources]
+  .filter(([f]) => f !== 'src/config/purchaseOrderValue.ts')
+  .filter(([, s]) => /\bpoValueGbp\b/.test(s))
+  .map(([f]) => f);
+if (aliasHits.length === 0) {
+  pass('no source file names the retired alias `poValueGbp` — the ONE owner is the only place it may appear');
+} else {
+  fail('the retired alias `poValueGbp` is still LIVE in: ' + aliasHits.join(', '));
+}
+if (/RETIRED_PO_VALUE_FIELD_NAMES/.test(ownerSrc)) {
+  pass('the ONE owner still RECORDS the retired alias (so the change stays reviewable)');
+} else {
+  fail('the ONE owner no longer records the retired alias — the record was deleted, not the name');
+}
+/* The screens' display fields are the same PO value, so they carry the canonical name. */
+
 console.log('');
 console.log('PO_TOTAL_SSOT: ' + (failures === 0 ? 'PASS' : 'FAIL (' + failures + ')'));
 if (failures > 0) process.exit(1);

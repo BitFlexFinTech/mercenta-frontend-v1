@@ -158,7 +158,7 @@ export function TalentApprovalsScreen({
           poNumber: po.poNumber,
           statusLabel: pres.label,
           statusTone: mapTone(pres.tone),
-          poValueGbp: po.poValue,
+          poValue: po.poValue,
           orderDate: po.orderDate.slice(0, 10),
           hasDraft: draft.available,
           draftId: draft.draftId,

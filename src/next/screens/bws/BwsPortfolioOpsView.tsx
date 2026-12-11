@@ -36,7 +36,14 @@ export interface BwsBrandPortfolioRow {
   contractStatus: string;
   skuCount: number;
   poCount: number;
-  poValueGbp: number;
+  /**
+   * §P11(a) (2026-12-12) — THE PO'S NET VALUE, under its canonical name.
+   * REPOINTED: this display field was `poValueGbp` — a second name for the same PO
+   * value. One money figure now has one name across the platform; the owner is
+   * `src/config/purchaseOrderValue.ts`. It is NOT a brand payout (that is a
+   * different quantity — see `partnerPayoutValueGbp` and docs/GLOSSARY.md).
+   */
+  poValue: number;
   approvedDocsCount: number;
   totalDocsCount: number;
 }
@@ -75,7 +82,7 @@ export interface BwsReportLineRow {
   poNumber: string;
   brandName: string;
   statusLabel: string;
-  poValueGbp: number;
+  poValue: number;
   commissionGbp: number;
   orderDate: string;
 }
@@ -96,7 +103,7 @@ export interface BwsPortfolioOpsViewProps {
     poNumber: string;
     statusLabel: string;
     statusTone: SemanticTone;
-    poValueGbp: number;
+    poValue: number;
     orderDate: string;
   }[];
   partnerShipments: BwsShipmentCustomsRow[];
@@ -236,7 +243,7 @@ export function BwsPortfolioOpsView({
       key: 'poVal',
       header: 'PO Value',
       align: 'right',
-      render: (r) => <span className="font-mono tabular-nums">{formatGbp(r.poValueGbp)}</span>,
+      render: (r) => <span className="font-mono tabular-nums">{formatGbp(r.poValue)}</span>,
     },
   ];
 
@@ -348,7 +355,7 @@ export function BwsPortfolioOpsView({
       key: 'value',
       header: 'PO Value',
       align: 'right',
-      render: (r) => <span className="font-mono tabular-nums">{formatGbp(r.poValueGbp)}</span>,
+      render: (r) => <span className="font-mono tabular-nums">{formatGbp(r.poValue)}</span>,
     },
     {
       key: 'comm',
@@ -452,7 +459,7 @@ export function BwsPortfolioOpsView({
                           </div>
                           <div className="text-right space-y-0.5">
                             <div className="font-mono tabular-nums font-medium">
-                              {formatGbp(po.poValueGbp)}
+                              {formatGbp(po.poValue)}
                             </div>
                             <InlineStatus label={po.statusLabel} tone={po.statusTone} />
                           </div>
@@ -636,7 +643,7 @@ export function BwsPortfolioOpsView({
               <div className="flex justify-between border-b border-zinc-100 pb-2">
                 <dt className="text-zinc-500">Purchase Orders</dt>
                 <dd className="font-mono tabular-nums">
-                  {drawerBrand.poCount} ({formatGbp(drawerBrand.poValueGbp)})
+                  {drawerBrand.poCount} ({formatGbp(drawerBrand.poValue)})
                 </dd>
               </div>
               <div className="flex justify-between">

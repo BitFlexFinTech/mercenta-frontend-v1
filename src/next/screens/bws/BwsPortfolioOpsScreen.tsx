@@ -81,7 +81,7 @@ export function BwsPortfolioOpsScreen({
           contractStatus: b.contractStatus,
           skuCount: products.filter((p) => p.brandId === b.id).length,
           poCount: bPos.length,
-          poValueGbp: bPos.reduce((s, p) => s + p.poValue, 0),
+          poValue: bPos.reduce((s, p) => s + p.poValue, 0),
           approvedDocsCount: bDocs.filter((d) => d.status === 'approved').length,
           totalDocsCount: bDocs.length,
         };
@@ -103,7 +103,7 @@ export function BwsPortfolioOpsScreen({
             poNumber: p.poNumber,
             statusLabel: pres.label,
             statusTone: mapTone(pres.tone),
-            poValueGbp: p.poValue,
+            poValue: p.poValue,
             orderDate: p.orderDate.slice(0, 10),
           };
         }),
@@ -227,7 +227,7 @@ export function BwsPortfolioOpsScreen({
         poNumber: p.poNumber,
         brandName: brandNameMap.get(p.brandId) ?? p.brandId,
         statusLabel: poStatusPresentation(p.status).label,
-        poValueGbp: p.poValue,
+        poValue: p.poValue,
         commissionGbp: p.commissionAmount,
         orderDate: p.orderDate.slice(0, 10),
       })),
@@ -355,7 +355,7 @@ export function BwsPortfolioOpsScreen({
               r.brandName,
               r.statusLabel,
               r.orderDate,
-              String(r.poValueGbp),
+              String(r.poValue),
             ])
           );
         } else {
