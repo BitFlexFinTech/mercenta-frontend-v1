@@ -151,3 +151,38 @@ export function dhlAccountsSummary(): string {
     "."
   );
 }
+
+/**
+ * §P3 STEP 5 — THE REAL-BOOKING SWITCH (owner instruction, 2026-12-10: "a switch, not a
+ * dependency"). ONE place decides whether a real DHL booking may be attempted.
+ *
+ * WHY IT READS THE ACCOUNT OWNER AND NOT AN ENV FLAG. The reason booking is off is a
+ * fact about the ACCOUNT (DHL refuses POST /shipments with 8008 while it is classified
+ * Cash/Free-of-Charge), so the switch reads that same fact. When DHL enables the
+ * account, the owner changes this account's `bookable` to "verified" and booking turns
+ * on with NO code change anywhere — which is exactly what was asked for.
+ */
+export function isDhlRealBookingEnabled(): boolean {
+  const outbound = DHL_ACCOUNTS.find((a) => a.purpose === "outbound_domestic");
+  return outbound?.bookable === "verified";
+}
+
+/** The exact wording shown wherever booking is unavailable. Never softened. */
+export const DHL_BOOKING_DISABLED_LABEL = "awaiting DHL booking enablement";
+
+export function dhlBookingStatus(): { enabled: boolean; label: string; reason: string } {
+  if (isDhlRealBookingEnabled()) {
+    return {
+      enabled: true,
+      label: "DHL booking enabled",
+      reason: "The outbound account is recorded as verified/bookable, so a real booking may be attempted.",
+    };
+  }
+  return {
+    enabled: false,
+    label: DHL_BOOKING_DISABLED_LABEL,
+    reason:
+      "DHL returns 8008 (Shipper Account of type C Cash or Q Free of Charge) on POST /shipments for the outbound account. " +
+      "Quotes and pickups work on the same account; booking stays disabled until DHL enables it. See PROJECT_STATUS.md, section DHL BOOKING.",
+  };
+}

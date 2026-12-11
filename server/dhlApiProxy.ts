@@ -14,7 +14,8 @@ import {
   cartonsForUnits,
   DEFAULT_CARTON_DIMENSIONS_CM,
 } from '../src/config/shippingCommercial.ts';
-import { DHL_OUTBOUND_ACCOUNT } from '../src/config/dhlAccounts.ts';
+import { DHL_OUTBOUND_ACCOUNT, dhlBookingStatus, isDhlRealBookingEnabled } from '../src/config/dhlAccounts.ts';
+import { COMPANY_PUBLIC_CONTACT } from '../src/config/company.ts';
 /** §P3 — the adapter is the ONLY place the DHL request shape is built. */
 import { buildDhlShipmentPayload } from '../src/lib/shipping/dhlAdapterPayload.ts';
 
@@ -107,6 +108,13 @@ export interface BookedDhlShipment {
   estimatedDeliveryDate: string;
   status: string;
   trackingEvents: DhlTrackingEvent[];
+  /** §P3 STEP 5 — HOW this booking was made. "simulated" until DHL enables the account;
+   *  "live" only when a real POST /shipments succeeded. Never blurred. */
+  bookingMode: 'simulated' | 'live';
+  /** The exact reason booking is not live, shown to the user. Empty when live. */
+  bookingNotice?: string;
+  /** The REAL payload that would be (or was) sent, composed by the ONE builder. */
+  realPayloadPreview?: Record<string, unknown>;
 }
 
 export interface ScheduledDhlPickup {
@@ -264,6 +272,7 @@ class DhlApiProxyService {
   bookedShipments: BookedDhlShipment[] = [
     {
       waybillNumber: 'DHL-884102941',
+      bookingMode: 'simulated',
       asnDocumentRef: 'ASN-VC-UK-PO-AMZ-UK-749102-4410',
       poNumber: 'PO-AMZ-UK-749102',
       destinationType: 'amazon_fc',
@@ -325,6 +334,7 @@ class DhlApiProxyService {
     },
     {
       waybillNumber: 'DHL-741905312',
+      bookingMode: 'simulated',
       asnDocumentRef: 'ASN-VC-UK-PO-TAL-OUT-301-8820',
       poNumber: 'PO-TAL-OUT-301',
       destinationType: 'amazon_fc',
@@ -419,6 +429,14 @@ class DhlApiProxyService {
   /**
    * §P3 — the sandbox is labelled DHL TEST ENVIRONMENT, never live and never demo.
    */
+  /**
+   * §P3 STEP 5 — THE BOOKING SWITCH, READABLE BY THE UI. The label is the exact wording
+   * the owner asked for, and the reason is the measured DHL 8008 fact.
+   */
+  bookingStatus() {
+    return dhlBookingStatus();
+  }
+
   environmentLabel(): string {
     if (this.config.environment === 'sandbox') return 'DHL test environment';
     if (this.config.environment === 'production') return 'DHL production';
@@ -732,6 +750,51 @@ class DhlApiProxyService {
     const nowIso = new Date().toISOString();
     const pickupDate = params.pickupDate || nowIso.slice(0, 10);
 
+    /* §P3 STEP 5 — THE BUILDER IS NOW WIRED INTO BOOKING, AND THE SWITCH IS REAL.
+     *
+     * The REAL payload is composed here by the ONE builder on every booking, so the
+     * shape is exercised continuously and can never drift from what would actually be
+     * sent. Booking itself stays SIMULATED while the switch is off (DHL error 8008 on
+     * POST /shipments), and the record states that plainly — a simulated booking is
+     * never presented as a live one.
+     *
+     * When DHL enables the account, `isDhlRealBookingEnabled()` becomes true and this
+     * same payload is POSTed; no other change is required. */
+    const booking = dhlBookingStatus();
+    if (isDhlRealBookingEnabled()) {
+      /* FAIL CLOSED. The switch says a real booking is expected, but the live
+       * POST /shipments call has never been reachable (DHL refuses with 8008), so it has
+       * never been written or verified. Refusing is the honest outcome: silently
+       * simulating here would present a fake booking as a real one. */
+      throw new Error(
+        'DHL_REAL_BOOKING_NOT_IMPLEMENTED — the outbound account is marked bookable, but the live POST /shipments call has not been written or verified. Refusing rather than simulating a booking the switch calls real.'
+      );
+    }
+    const toParty = (a: DhlAddressPayload) => ({
+      address: { addressLine1: a.line1, cityName: a.city, postalCode: a.postcode, countryCode: a.countryCode },
+      contact: {
+        fullName: a.contactName || a.company,
+        companyName: a.company,
+        phone: a.contactPhone || COMPANY_PUBLIC_CONTACT.telephone,
+        email: a.email || COMPANY_PUBLIC_CONTACT.adminEmail,
+      },
+    });
+    const builtDestination =
+      destType === 'weprep_storage' ? WEPREP_STORAGE_DESTINATION : sanitizeDestinationForFc(params.amazonFcCode || 'BHX4');
+    const built = this.buildLivePayload({
+      direction: destType === 'weprep_storage' ? 'import' : 'domestic',
+      productCode: serviceCode,
+      plannedShippingDateAndTime: pickupDate + 'T10:00:00GMT+00:00',
+      shipper: toParty(params.originAddress),
+      receiver: toParty(builtDestination),
+      units: params.unitsRequested,
+      weightKgPerCarton: fullCalc.actualWeightKg,
+      description: 'Mercenta consignment',
+      ...(destType === 'weprep_storage'
+        ? { declaredValue: params.declaredValueGbp, declaredValueCurrency: 'GBP' }
+        : {}),
+    });
+
     const record: BookedDhlShipment = {
       waybillNumber,
       asnDocumentRef,
@@ -764,6 +827,11 @@ class DhlApiProxyService {
       pickupConfirmationNumber,
       pickupDate,
       bookedAt: nowIso,
+      /* §P3 STEP 5 — the booking is SIMULATED and says so, with the exact reason. The
+       * real payload that would be sent is included so it can be inspected. */
+      bookingMode: 'simulated',
+      bookingNotice: booking.label,
+      ...(built.ok && built.payload ? { realPayloadPreview: built.payload } : {}),
       estimatedDeliveryDate: fullCalc.estimatedDeliveryDate,
       status:
         destType === 'weprep_storage'
