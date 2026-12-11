@@ -1,5 +1,7 @@
 import React from 'react';
 import { CheckCircle2, Clock, FileCheck, MapPin } from 'lucide-react';
+/** §P7 (2026-12-11) — the VAT rate is READ from its owner, never retyped in a label. */
+import { UK_STANDARD_VAT_RATE_PCT } from '@/config/vat';
 
 export interface DhlQuoteData {
   serviceName: string;
@@ -22,6 +24,14 @@ export interface DhlQuoteData {
   };
   paperlessTradeActive: boolean;
   activeStep: number;
+  /* §P7 (2026-12-11) — THE DUTY'S PROVENANCE. A duty figure is only meaningful
+     with the classification state, the basis and the source that produced it, so
+     the drawer can say "looked up from the UK Global Tariff" or "not calculated —
+     commodity code not classified" instead of showing a bare number. */
+  dutyState?: 'classified' | 'unclassified' | 'not_applicable';
+  dutyBasis?: string;
+  dutySource?: string;
+  dutyRequiresReview?: boolean;
 }
 
 export interface DhlLiveQuoteDrawerProps {
@@ -139,17 +149,44 @@ export const DhlLiveQuoteDrawer: React.FC<DhlLiveQuoteDrawerProps> = ({
               &pound;{quote.breakdown.insuranceGbp.toFixed(2)}
             </span>
           </div>
-          {quote.breakdown.estimatedDutyGbp > 0 && (
+          {/* §P7 (2026-12-11) — THE DUTY ROW NEVER SILENTLY VANISHES. It used to
+              render only when the figure was above zero, so an UNCLASSIFIED import
+              showed no duty line at all — the omission this phase exists to remove.
+              A classified figure is always shown (including £0.00, with its basis);
+              an unclassified one is shown as requiring classification; a domestic
+              consignment genuinely has no import duty, so no line is due. */}
+          {quote.dutyState === 'unclassified' ? (
+            <div className="py-1 border-b border-zinc-100 dark:border-zinc-900">
+              <div className="flex justify-between text-amber-600 dark:text-amber-500">
+                <span>Import duty — not calculated</span>
+                <span className="font-sans">Review required</span>
+              </div>
+              <p className="text-[11px] text-amber-700/80 dark:text-amber-400/80 pb-1">
+                {quote.dutyBasis ?? 'The goods’ commodity code is not classified, so no duty rate is stated.'}
+              </p>
+            </div>
+          ) : quote.dutyState === 'classified' ? (
+            <div className="py-1 border-b border-zinc-100 dark:border-zinc-900 text-zinc-600 dark:text-zinc-400">
+              <div className="flex justify-between">
+                <span>Import duty (UK Global Tariff)</span>
+                <span className="font-sans text-black dark:text-white tabular-nums">
+                  &pound;{quote.breakdown.estimatedDutyGbp.toFixed(2)}
+                </span>
+              </div>
+              <p className="text-[11px] text-zinc-500 pb-1">{quote.dutyBasis}</p>
+            </div>
+          ) : quote.breakdown.estimatedDutyGbp > 0 ? (
             <div className="flex justify-between py-1 border-b border-zinc-100 dark:border-zinc-900 text-zinc-600 dark:text-zinc-400">
               <span>Est. Import Duty</span>
               <span className="font-sans text-black dark:text-white tabular-nums">
                 &pound;{quote.breakdown.estimatedDutyGbp.toFixed(2)}
               </span>
             </div>
-          )}
+          ) : null}
           {quote.breakdown.estimatedVatGbp > 0 && (
             <div className="flex justify-between py-1 border-b border-zinc-100 dark:border-zinc-900 text-zinc-600 dark:text-zinc-400">
-              <span>Est. Import VAT (20%)</span>
+              {/* §P7 — the rate is READ from the VAT owner, never retyped in a label. */}
+              <span>Est. Import VAT ({UK_STANDARD_VAT_RATE_PCT}%)</span>
               <span className="font-sans text-black dark:text-white tabular-nums">
                 &pound;{quote.breakdown.estimatedVatGbp.toFixed(2)}
               </span>

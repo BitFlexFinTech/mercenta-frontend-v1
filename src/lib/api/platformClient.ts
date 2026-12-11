@@ -1084,6 +1084,19 @@ export interface DhlCalculationDto {
     estimatedDutyGbp: number;
     estimatedVatGbp: number;
     totalLandedCostGbp: number;
+    /* §P7 (2026-12-11) — the duty's provenance and the VAT's accounting method.
+       A duty figure without its classification state cannot be defended, so the
+       type carries both the state and the source, and the brand-facing drawer
+       renders them. */
+    dutyState?: 'classified' | 'unclassified' | 'not_applicable';
+    dutySource?: string;
+    dutyBasis?: string;
+    dutyUncertain?: boolean;
+    dutyRequiresReview?: boolean;
+    dutyReviewReasons?: readonly string[];
+    vatAccounting?: 'postponed' | 'paid_at_border';
+    importVatDueAtBorderGbp?: number;
+    importVatPostponedGbp?: number;
   };
   /** §P5 — INTERNAL ONLY. Present for a Mercenta staff viewer, ABSENT for a brand. */
   quoteServices?: Array<{

@@ -37,10 +37,12 @@ import { MERCENTA_CHANNELS } from '@/config/shippingChannels';
  */
 import {
   SHIPPING_COMMERCIAL_TERMS,
-  IMPORT_DUTY_RATE_PCT_PLACEHOLDER,
   cartonsForUnits,
   DEFAULT_CARTON_DIMENSIONS_CM,
 } from '@/config/shipping';
+/** §P7 (2026-12-11) — the ONE owner of the duty + landed cost (looked up, never invented). */
+import { computeLandedCost } from '@/lib/shipping/landedCost';
+import { UK_STANDARD_VAT_RATE_PCT } from '@/config/vat';
 
 export interface PoPresetData {
   poNumber: string;
@@ -464,6 +466,13 @@ export const DhlShipmentWizard: React.FC<DhlShipmentWizardProps> = ({
               }
             : {}),
         },
+        /* §P7 — the duty's provenance from the server travels to the drawer, so the
+           brand never sees a bare duty figure without knowing whether it was
+           classified and where the rate came from. */
+        dutyState: serverCalc.costBreakdown.dutyState,
+        dutyBasis: serverCalc.costBreakdown.dutyBasis,
+        dutySource: serverCalc.costBreakdown.dutySource,
+        dutyRequiresReview: serverCalc.costBreakdown.dutyRequiresReview,
         paperlessTradeActive: paperlessTrade,
         activeStep: currentStep,
       });
@@ -472,16 +481,22 @@ export const DhlShipmentWizard: React.FC<DhlShipmentWizardProps> = ({
       const fuelEstimate = Number((baseEstimate * 0.145).toFixed(2));
       const insEstimate = extendedInsurance ? Number((declaredValueGbp * 0.0035).toFixed(2)) : 0;
       const isCrossBorder = shipperCountry !== 'GB';
-      /* §P0 (2026-12-10) — REPOINTED: this fallback invented a 4.5% duty and a
-         bare 0.2 VAT. It now reads the ONE duty placeholder and the VAT owner,
-         so the drawer and the server can never disagree. §P5 replaces the duty
-         placeholder with the UK Global Tariff lookup by HS code. */
-      const dutyEstimate = isCrossBorder
-        ? Number((declaredValueGbp * (IMPORT_DUTY_RATE_PCT_PLACEHOLDER / 100)).toFixed(2))
-        : 0;
-      const vatEstimate = isCrossBorder
-        ? Number(((declaredValueGbp + dutyEstimate) * SHIPPING_COMMERCIAL_TERMS.vatRate).toFixed(2))
-        : 0;
+      /* §P7 (2026-12-11) — REPOINTED: this fallback invented a 4.5% duty and a
+         bare 0.2 VAT. It now composes the landed cost through the ONE engine, so
+         the drawer and the server can never disagree, the duty is LOOKED UP from
+         the UK Global Tariff by the goods' commodity code, and an unclassified
+         consignment is reported as unclassified rather than filled in. */
+      const landed = computeLandedCost({
+        goodsValueGbp: declaredValueGbp,
+        freightGbp: Number((baseEstimate + fuelEstimate + insEstimate).toFixed(2)),
+        hsCode: hsCode || null,
+        originCountryCode: shipperCountry || null,
+        vatTreatment: 'standard',
+        vatRatePct: UK_STANDARD_VAT_RATE_PCT,
+        vatAccounting: 'postponed',
+      });
+      const dutyEstimate = landed.dutyGbp ?? 0;
+      const vatEstimate = landed.importVatGbp ?? 0;
       const fallbackRate = MERCENTA_CHANNELS.find((c) => c.rateId === selectedRateId) ?? MERCENTA_CHANNELS[0];
       onQuoteUpdateRef.current({
         serviceName: fallbackRate.channelName,
@@ -504,6 +519,12 @@ export const DhlShipmentWizard: React.FC<DhlShipmentWizardProps> = ({
           estimatedDutyGbp: dutyEstimate,
           estimatedVatGbp: vatEstimate,
         },
+        /* §P7 — the provenance travels with the figure: a surface can say whether
+           the duty was classified and where the rate came from. */
+        dutyState: landed.duty.state,
+        dutyBasis: landed.duty.basis,
+        dutySource: landed.duty.source,
+        dutyRequiresReview: landed.requiresReview,
         paperlessTradeActive: paperlessTrade,
         activeStep: currentStep,
       });

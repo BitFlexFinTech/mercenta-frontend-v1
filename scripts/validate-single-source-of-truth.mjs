@@ -71,9 +71,15 @@ const FACTS = [
     allowlist: [],
   },
   {
-    id: "import duty rate",
-    owner: "src/config/shippingCommercial.ts",
-    definition: /(IMPORT_DUTY_RATE_PCT_PLACEHOLDER\s*=\s*[\d.]+|\*\s*0\.045\b)/,
+    id: "import duty rate (looked up from the UK Global Tariff, never invented)",
+    /* §P7 (2026-12-11) — REPOINTED, NOT WEAKENED. The old contract was "a single
+       number in src/config/shippingCommercial.ts" (a flat 4.5% with no HS code and
+       no source — an invention). The rate is now owned by the measured UK Global
+       Tariff table, cited to HMRC's own API. The definition ALSO matches the old
+       invented forms, so this gate now FAILS if either is ever reintroduced
+       anywhere in the shipping scope — a stronger check than the one it replaces. */
+    owner: "src/config/ukGlobalTariff.ts",
+    definition: /(thirdCountryDutyPct:\s*[\d.]+|IMPORT_DUTY_RATE_PCT_PLACEHOLDER\s*=\s*[\d.]+|\*\s*0\.045\b)/,
     only: SHIPPING_SCOPE,
     allowlist: [],
   },
@@ -103,9 +109,25 @@ const pass = (m) => console.log("  ✓ " + m);
 
 console.log("SINGLE SOURCE OF TRUTH (measured, never retyped)\n");
 
+/**
+ * §P7 (2026-12-11) — A COMMENT IS NOT A DEFINITION.
+ *
+ * This gate reads source text, so a `§Phase … — REPOINTED` comment that QUOTES a
+ * removed declaration (which the project's own rules require, so the change is
+ * reviewable) was being counted as a live second definition. That is a false
+ * positive: the defect is a definition in CODE, not the record of one removed.
+ * Comments are therefore stripped before the definition patterns run — exactly
+ * as `validate-no-browser-secrets.mjs` already does for the same reason.
+ */
+function stripComments(src) {
+  return src
+    .replace(/\/\*[\s\S]*?\*\//g, " ")
+    .replace(/(^|[^:])\/\/[^\n]*/g, "$1 ");
+}
+
 const cache = new Map();
 function srcOf(f) {
-  if (!cache.has(f)) cache.set(f, readFileSync(join(ROOT, f), "utf8"));
+  if (!cache.has(f)) cache.set(f, stripComments(readFileSync(join(ROOT, f), "utf8")));
   return cache.get(f);
 }
 

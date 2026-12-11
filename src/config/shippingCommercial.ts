@@ -62,14 +62,31 @@ export const SHIPPING_COMMISSION_FRACTION = SHIPPING_COMMISSION_PCT / 100;
 export const SHIPPING_INCOTERM = "DDP";
 
 /**
- * §D3 / §P5 — the duty figure is produced by the UK Landed Cost engine from the
- * UK Global Tariff by HS code. Until that engine is wired (P5) this placeholder
- * is DELIBERATELY labelled, and every response that uses it carries a basis
- * string, so a surface can never present it as a classified tariff result.
+ * §P7 (2026-12-11) — REPOINTED, AND THE INVENTED FIGURE REMOVED.
+ *
+ * This module USED to declare:
+ *
+ *     export const IMPORT_DUTY_RATE_PCT_PLACEHOLDER = 4.5;
+ *
+ * a flat 4.5% import duty with **no HS code, no commodity classification and no
+ * source** — an invention presented as a calculation, and the very defect the
+ * owner rule `data-must-be-real-sources` forbids. It has been REMOVED, not
+ * relabelled.
+ *
+ * The duty rate now has a real owner that produces it from the publisher:
+ *   · `src/config/ukGlobalTariff.ts`  — the measured UK Global Tariff rates, cited
+ *                                       to HMRC's own UK Trade Tariff API, with the
+ *                                       date they were read;
+ *   · `src/lib/shipping/dutyEngine.ts` — the ONE place a duty rate is resolved,
+ *                                       which REFUSES to answer when the goods are
+ *                                       not classified to a single rate;
+ *   · `src/lib/shipping/landedCost.ts` — the ONE place a landed cost is composed,
+ *                                       with postponed VAT accounting.
+ *
+ * The old contract (a number in this file) is recorded here so the change is
+ * reviewable, and `scripts/validate-single-source-of-truth.mjs` was REPOINTED —
+ * not weakened — to pin the duty rate in its NEW owner.
  */
-export const IMPORT_DUTY_RATE_PCT_PLACEHOLDER = 4.5;
-export const IMPORT_DUTY_BASIS_UNCLASSIFIED =
-  "Unclassified placeholder — the UK Global Tariff lookup by HS code is not yet wired (P5). This is NOT a classified duty rate.";
 
 export const SHIPPING_COMMERCIAL_TERMS = {
   /** Placeholder flag — true until finance signs the real terms off. */

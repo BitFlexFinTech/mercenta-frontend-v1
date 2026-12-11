@@ -9,11 +9,14 @@ import { spapiVault } from './spapiVault.ts';
 import {
   SHIPPING_COMMISSION_PCT,
   SHIPPING_COMMERCIAL_TERMS,
-  IMPORT_DUTY_RATE_PCT_PLACEHOLDER,
-  IMPORT_DUTY_BASIS_UNCLASSIFIED,
   cartonsForUnits,
   DEFAULT_CARTON_DIMENSIONS_CM,
 } from '../src/config/shippingCommercial.ts';
+/* §P7 (2026-12-11) — the ONE owner of the VAT rate, and the ONE owner of the
+   landed cost. The duty is no longer a number in this file: it is resolved from
+   the UK Global Tariff by commodity code, with its basis and source attached. */
+import { UK_STANDARD_VAT_RATE_PCT } from '../src/config/vat.ts';
+import { computeLandedCost, type LandedCostLine } from '../src/lib/shipping/landedCost.ts';
 import { DHL_OUTBOUND_ACCOUNT, dhlBookingStatus, isDhlRealBookingEnabled } from '../src/config/dhlAccounts.ts';
 import { COMPANY_PUBLIC_CONTACT, COMPANY_REGISTRATION, COMPANY_TAX_REGISTRATION } from '../src/config/company.ts';
 /** §P6 (2026-12-11) — the ONE owner of the Incoterms rule (never retyped here). */
@@ -130,6 +133,20 @@ export interface BookedDhlShipment {
   estimatedDutyGbp: number;
   estimatedVatGbp: number;
   totalLandedCostGbp: number;
+  /* §P7 (2026-12-11) — THE DUTY'S PROVENANCE TRAVELS WITH THE FIGURE. A surface
+     can now say WHERE the rate came from and WHETHER it was classified at all,
+     instead of showing a bare number that could not be defended. */
+  dutyState?: 'classified' | 'unclassified' | 'not_applicable';
+  dutySource?: string;
+  dutyUncertain?: boolean;
+  dutyRequiresReview?: boolean;
+  dutyReviewReasons?: readonly string[];
+  /** Postponed VAT accounting (Mercenta is Importer of Record under DDP). */
+  vatAccounting?: 'postponed' | 'paid_at_border';
+  importVatDueAtBorderGbp?: number;
+  importVatPostponedGbp?: number;
+  /** Every landed-cost line with its own basis and source. */
+  landedCostLines?: readonly LandedCostLine[];
   pickupConfirmationNumber?: string;
   pickupDate?: string;
   bookedAt: string;
@@ -631,6 +648,12 @@ class DhlApiProxyService {
     serviceCode?: DhlServiceCode;
     includeInsurance?: boolean;
     packageSpec?: Partial<DhlPackageSpec>;
+    /* §P7 (2026-12-11) — the goods' commodity code is an INPUT to the duty, not a
+       hidden constant. Without it the duty is honestly reported as unclassified
+       rather than filled in with a default. */
+    hsCode?: string | null;
+    /** A preferential scheme the caller believes it can claim, if any. */
+    preferenceClaimed?: string | null;
     viewerTier: DhlViewerTier;
   }) {
     const destType: DhlDestinationType = params.destinationType ?? 'amazon_fc';
@@ -664,21 +687,49 @@ class DhlApiProxyService {
     const transitCoverGbp = params.includeInsurance === false ? 0 : Number((params.declaredValueGbp * 0.0035).toFixed(2));
     const totalShippingGbp = Number((shippingAndHandlingGbp + fuelSurchargeGbp + transitCoverGbp).toFixed(2));
 
-    /* §P0 (2026-12-10) — REPOINTED. The duty rate was an UNDOCUMENTED invention
-       (a flat 4.5% with no HS code and no basis). It now reads the ONE declared
-       placeholder and the response carries `dutyBasis`, so no surface can present
-       it as a classified tariff result. §P5 replaces the placeholder with the UK
-       Global Tariff lookup by HS code. The VAT rate reads the VAT owner. */
-    const estimatedDutyGbp = isCrossBorder
-      ? Number((params.declaredValueGbp * (IMPORT_DUTY_RATE_PCT_PLACEHOLDER / 100)).toFixed(2))
-      : 0;
+    /* §P7 (2026-12-11) — REPOINTED: THE DUTY IS NOW LOOKED UP, NEVER INVENTED.
+       This block used to multiply the declared value by a flat 4.5% that had no
+       HS code, no classification and no source. It now composes the landed cost
+       through the ONE engine (`src/lib/shipping/landedCost.ts`), which resolves
+       the rate from the UK Global Tariff by commodity code and REFUSES to state a
+       duty when the goods are not classified to a single rate. Every figure now
+       carries its own basis and source, and the response carries `dutyState` so a
+       surface can never present an unclassified figure as a classified one.
+       Postponed VAT accounting: Mercenta is Importer of Record under DDP, so the
+       import VAT is a real cost line with NO cash due at the border. */
+    const landed = computeLandedCost({
+      goodsValueGbp: params.declaredValueGbp,
+      freightGbp: totalShippingGbp,
+      hsCode: params.hsCode ?? null,
+      originCountryCode: params.originCountryCode ?? null,
+      preferenceClaimed: params.preferenceClaimed ?? null,
+      /* The DEMO ILLUSTRATION is passed explicitly and labelled; production is
+         `configuration_required` and would compute no tax figure (D3). */
+      vatTreatment: 'standard',
+      vatRatePct: UK_STANDARD_VAT_RATE_PCT,
+      vatAccounting: 'postponed',
+    });
+    const estimatedDutyGbp = landed.dutyGbp ?? 0;
+    /* §P7 — A DOMESTIC CONSIGNMENT HAS NO IMPORT DUTY AT ALL, and saying so is a
+       different statement from "we could not classify the goods". The two must
+       never be collapsed, or a brand would see "review required" on a UK-to-UK
+       lane, and an unclassified IMPORT would look like a clean zero. */
+    const dutyState = isCrossBorder ? landed.duty.state : 'not_applicable';
     const dutyBasis = isCrossBorder
-      ? IMPORT_DUTY_BASIS_UNCLASSIFIED
-      : 'No import duty — this consignment is not cross-border.';
-    const estimatedVatGbp = isCrossBorder
-      ? Number(((params.declaredValueGbp + estimatedDutyGbp) * SHIPPING_COMMERCIAL_TERMS.vatRate).toFixed(2))
-      : 0;
-    const totalLandedCostGbp = Number((totalShippingGbp + estimatedDutyGbp + estimatedVatGbp).toFixed(2));
+      ? landed.duty.basis
+      : 'No import duty — this consignment is collected and delivered within the UK, so it is not an import.';
+    const dutySource = isCrossBorder ? landed.duty.source : 'Not applicable — no import into the UK.';
+    const estimatedVatGbp = landed.importVatGbp ?? 0;
+    const importVatDueAtBorderGbp = landed.importVatDueAtBorderGbp;
+    const importVatPostponedGbp = landed.importVatPostponedGbp;
+    const vatAccounting = landed.vatAccounting;
+    const totalLandedCostGbp = Number(
+      (totalShippingGbp + estimatedDutyGbp + estimatedVatGbp).toFixed(2)
+    );
+    const landedCostLines = landed.lines;
+    const dutyRequiresReview = landed.requiresReview;
+    const dutyReviewReasons = landed.reviewReasons;
+
 
     const destinationLabel =
       destType === 'weprep_storage'
@@ -737,6 +788,17 @@ class DhlApiProxyService {
         totalShippingGbp,
         estimatedDutyGbp,
         dutyBasis,
+        /* §P7 — the duty's provenance, so no surface shows a bare duty figure. */
+        dutyState,
+        dutySource,
+        dutyUncertain: landed.duty.uncertain,
+        dutyRequiresReview,
+        dutyReviewReasons,
+        /* §P7 — postponed VAT accounting: a real cost with no cash at the border. */
+        vatAccounting,
+        importVatDueAtBorderGbp,
+        importVatPostponedGbp,
+        landedCostLines,
         estimatedVatGbp,
         totalLandedCostGbp,
       },
