@@ -245,7 +245,13 @@ export const DhlMyDhlPortal: React.FC<DhlMyDhlPortalProps> = ({
       brandName: matched.brandName,
       asin: matched.asin,
       unitsRequested: matched.unitsRequested,
-      partnerPayoutValueGbp: matched.partnerPayoutValueGbp,
+      /* §P11(a) (2026-12-12, owner decision) — THE EQUATING IS REMOVED HERE.
+         REPOINTED (the old contract, recorded): this set `partnerPayoutValueGbp:
+         matched.partnerPayoutValueGbp`, feeding the brand's PAYOUT into the consignment's
+         declared GOODS value. They are different quantities (payout = PO value less
+         deductions). This server read-model carries no goods value, so the field is
+         OMITTED — never filled with the payout — and the wizard falls back to its own
+         estimate. Inventing a goods value here would be worse than estimating. */
       amazonFcCode: matched.amazonFcCode,
       sku: matched.sku,
       productTitle: matched.productTitle,

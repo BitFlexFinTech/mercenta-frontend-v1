@@ -17,7 +17,8 @@ export interface PoDhlFulfillmentModalProps {
     brandName: string;
     asin?: string;
     unitsRequested: number;
-    partnerPayoutValueGbp: number;
+    /** §P11(a) — the PO's declared GOODS value (its net value), NOT a payout. */
+    poValue: number;
     amazonFcCode: string;
     sku: string;
     productTitle: string;
@@ -69,7 +70,7 @@ export const PoDhlFulfillmentModal: React.FC<PoDhlFulfillmentModalProps> = ({
     brandName: po.brandName,
     asin: po.asin,
     unitsRequested: po.unitsRequested,
-    partnerPayoutValueGbp: po.partnerPayoutValueGbp,
+    poValue: po.poValue,
     amazonFcCode: po.amazonFcCode,
     sku: po.sku,
     productTitle: po.productTitle,

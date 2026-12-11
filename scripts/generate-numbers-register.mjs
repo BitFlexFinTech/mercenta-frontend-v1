@@ -83,6 +83,24 @@ export function render(reg) {
     if (e.homepageNote) L.push(`- **Homepage repo:** ${e.homepageNote}`);
     L.push('');
   });
+  if (Array.isArray(reg.relationships) && reg.relationships.length) {
+    L.push('## Relationships between numbers — and the one place two quantities must not be confused');
+    L.push('');
+    for (const r of reg.relationships) {
+      L.push(`### ${r.title}`);
+      L.push('');
+      L.push(r.statement);
+      L.push('');
+      L.push(`- **The relationship:** ${r.formula}`);
+      L.push(`- **Why it matters:** ${r.why}`);
+      L.push(`- **Who decided it, and when:** ${r.decidedBy}`);
+      L.push(`- **Documented in:** ${(r.whereDocumented ?? []).map((x) => '`' + x + '`').join(' · ')}`);
+      if (Array.isArray(r.defectsFixed) && r.defectsFixed.length) {
+        L.push(`- **Equatings fixed at source:** ${r.defectsFixed.join(' · ')}`);
+      }
+      L.push('');
+    }
+  }
   L.push('## Numbers deliberately NOT registered (with the reason)');
   L.push('');
   L.push('Each of these is a number in a declared surface that carries no business meaning.');

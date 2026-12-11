@@ -404,7 +404,7 @@ export function BrandPurchaseOrdersView({
                     asin: po.lineItems[0]?.sku,
                     unitsRequested:
                       po.lineItems.reduce((acc, li) => acc + (li.acknowledgedQty ?? li.quantity), 0) || 120,
-                    partnerPayoutValueGbp: po.poValue,
+                    poValue: po.poValue,
                     amazonFcCode: po.shipToParty?.partyId || 'BHX4',
                     sku: po.lineItems[0]?.sku || 'SKU-AMZ',
                     productTitle: po.lineItems[0]?.productName || `Consignment for ${po.poNumber}`,

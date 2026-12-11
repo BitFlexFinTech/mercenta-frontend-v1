@@ -52,7 +52,20 @@ export interface PoPresetData {
   brandName: string;
   asin?: string;
   unitsRequested: number;
-  partnerPayoutValueGbp: number;
+  /**
+   * §P11(a) (2026-12-12, owner decision) — THE PO'S DECLARED GOODS VALUE (its net
+   * value), under its CANONICAL name.
+   *
+   * REPOINTED (the old contract, recorded): this field was `partnerPayoutValueGbp` —
+   * which named the consignment's declared value as a PAYOUT. Those are two DIFFERENT
+   * quantities: the PO's net value is what the goods are worth; the brand's payout is
+   * that value LESS deductions (freight, fees, retention). A customs declaration states
+   * the GOODS value, so the field now says what it is.
+   *
+   * OPTIONAL ON PURPOSE: a caller that holds a payout but no goods value must OMIT it
+   * (never pass the payout here) and the wizard falls back to its own estimate.
+   */
+  poValue?: number;
   amazonFcCode: string;
   sku: string;
   productTitle: string;
@@ -341,7 +354,7 @@ export const DhlShipmentWizard: React.FC<DhlShipmentWizardProps> = ({
     if (suggestedHsCode && hsCode !== suggestedHsCode) setHsCode(suggestedHsCode);
   }, [suggestedHsCode, hsCode]);
   const [declaredValueGbp, setDeclaredValueGbp] = useState<number>(
-    initialPo?.partnerPayoutValueGbp ?? Math.round(storageUnits * 28)
+    initialPo?.poValue ?? Math.round(storageUnits * 28)
   );
   const [paperlessTrade, setPaperlessTrade] = useState(true);
 
