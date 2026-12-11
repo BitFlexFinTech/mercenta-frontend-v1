@@ -7,8 +7,14 @@
 ## CURRENT RESUME STATE
 **CURRENT TASK — §P11 step 4 batches 1 / 2 / 2b / 3 are DONE (2026-12-12)** (the adapter; the
 finance readers; the payout-vs-PO-value decision + register/Glossary; the six screens — `poValueGbp`
-is retired tree-wide). Next: the other two owed documents (Platform Overview, Decisions Log), then the
-rest of P11, P12 close-out, Batch 5 and Batch 6. Standard command: `npm run validate:all`
+is retired tree-wide); **the two owed documents are DONE (STEP B1)**; and the **homepage's no-data-loss
+migration is WRITTEN and GATED (STEP B2, homepage commit `8a9b3d7`)** —
+`supabase/migrations/047_add_purchase_order_value.sql`, ADDITIVE ONLY, the column `po_value` (NOT the
+retired `po_value_gbp`; this file's three stale statements are corrected in the same change). The
+migration is **NOT applied to the database** — the apply route (`supabase db push`) would also apply
+041–043, which the owner has not authorised. Next: the rest of P11 (the SECOND STORE —
+`server/platformState.ts → purchaseOrders: UnifiedPoItem[]`) and the homepage application-copy port,
+then P12 close-out, Batch 5 and Batch 6. Standard command: `npm run validate:all`
 (**41 gates**) + `npm run typecheck`.
 CURRENT UNPORTED:         0 client `/api/*` paths (MEASURED by `npm run validate:api-port`). **§Stage 0.4z (2026-12-10) ported ALL SEVENTEEN** onto four server functions: five AI paths → `platform-ai-features`; two discovery paths → the same function; two Printful paths → `platform-catalog-feed` (mock-first); seven Amazon paths → `platform-amazon-provider` (mock-first); and the AI key test → `platform-super-admin-ai-keys?action=test-key` (simulation only, no outbound call). AI STAYS ON SIMULATION and no provider call is reachable. The figure on this line is the LIVE one; the `17 … are UNPORTED` phrases inside the historical records below are kept as history and are NOT the current scope.
 ### §P11(c) STEP 3 — THE SHIPPING MONEY HAS ONE AUTHOR AND ONE BRIDGE (2026-12-12)
