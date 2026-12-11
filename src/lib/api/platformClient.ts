@@ -1054,11 +1054,17 @@ export interface DhlCalculationDto {
     countryCode: string;
   };
   isCrossBorder: boolean;
-  /** §P5 — the brand-facing rate list: white-labelled, cheapest first, one Best Rate. */
+  /** §CORRECTION (2026-12-12) — the brand-facing rate list. A brand DOES see which
+      carrier and which service ship its goods; the carrier's internal product code and
+      the whole commercial back end stay server-side. */
   rates: Array<{
     rateId: string;
     channelCode: string;
     channelName: string;
+    /** The carrier operating the rate (e.g. "DHL Express"). Read from the policy owner. */
+    carrierName: string;
+    /** The carrier's service name (e.g. "DHL Express Worldwide (Priority)"). */
+    serviceName: string;
     transitDays: number;
     estimatedDeliveryDate: string;
     totalShippingGbp: number;

@@ -44,7 +44,7 @@ import {
 import { computeLandedCost } from '@/lib/shipping/landedCost';
 import { UK_STANDARD_VAT_RATE_PCT } from '@/config/vat';
 /** §P9 (2026-12-11) — the carrier filter, read from the ONE owner of carrier policy. */
-import { CARRIER_FILTER_OPTIONS, DORMANT_CARRIER_IDS, carrierPolicyFor } from '@/config/carrierPolicy';
+import { CARRIER_FILTER_OPTIONS, DORMANT_CARRIER_IDS, ACTIVE_CARRIER_IDS, carrierPolicyFor } from '@/config/carrierPolicy';
 
 export interface PoPresetData {
   poNumber: string;
@@ -664,9 +664,13 @@ export const DhlShipmentWizard: React.FC<DhlShipmentWizardProps> = ({
     }
   };
 
-  /* §P5 — the rate list is WHITE-LABELLED. The server's `rates` are used when present
-     (already cheapest-first with one Best Rate); otherwise a white-labelled fallback is
-     built from the PUBLIC channel list — never a carrier product code. */
+  /* §P5 — the rate list is built from the server's `rates` when present (already
+     cheapest-first with one Best Rate); otherwise a LOCAL ESTIMATE is built from the
+     PUBLIC channel list — never a carrier product code.
+     §CORRECTION (2026-12-12) — a brand DOES see which carrier ships its goods, so both
+     branches name the carrier. The ESTIMATE does not invent a carrier product name: it
+     reuses the Mercenta channel name, which is exactly what it is. */
+  const fallbackCarrierName = carrierPolicyFor(ACTIVE_CARRIER_IDS[0])?.label ?? 'Mercenta';
   const serviceOptions =
     serverCalc?.rates ??
     MERCENTA_CHANNELS.map((ch, i) => {
@@ -675,6 +679,8 @@ export const DhlShipmentWizard: React.FC<DhlShipmentWizardProps> = ({
         rateId: ch.rateId,
         channelCode: ch.channelCode,
         channelName: ch.channelName,
+        carrierName: fallbackCarrierName,
+        serviceName: ch.channelName,
         transitDays: shipperCountry === 'GB' ? 1 : i === 0 ? 3 : 2,
         estimatedDeliveryDate: initialPo?.deliveryWindowEnd || 'Next Business Day',
         totalShippingGbp: Number(((38 + chargeableWeightKg * 2.05) * mult * 1.145).toFixed(2)),
@@ -1382,47 +1388,42 @@ export const DhlShipmentWizard: React.FC<DhlShipmentWizardProps> = ({
               </div>
             )}
 
-            {/* §P9 (2026-12-11) — THE CARRIER FILTER, RENDERED AT LAST.
-                `CARRIER_FILTER_OPTIONS` was DECLARED in the carrier-policy owner and
-                rendered NOWHERE, so the policy the owner decided — DHL selectable,
-                FedEx greyed and disabled until a key is entered, Palletline dormant —
-                was invisible to the operator who has to act on it.
-                IT IS MERCENTA STAFF ONLY. A brand never sees a carrier, so the
-                brand-facing rate list below stays white-labelled and this strip is not
-                rendered in a brand session. The labels come from the owner, never
-                retyped here. */}
-            {isSuperAdmin && (
-              <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 p-3">
-                <div className="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold mb-2">
-                  Carrier filter (Mercenta staff)
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {CARRIER_FILTER_OPTIONS.map((c) => (
-                    <span
-                      key={c.id}
-                      aria-disabled={c.disabled}
-                      title={carrierPolicyFor(c.id)?.reason ?? ''}
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium border ${
-                        c.disabled
-                          ? 'border-zinc-200 dark:border-zinc-800 text-zinc-400 cursor-not-allowed'
-                          : 'border-[#FF6A00] text-black dark:text-white'
-                      }`}
-                    >
-                      {c.label}
-                      <span className="text-zinc-500 font-normal">
-                        {c.state === 'active' ? 'live' : c.state === 'pending' ? 'greyed — awaiting a key' : c.state}
-                      </span>
-                    </span>
-                  ))}
-                </div>
-                {DORMANT_CARRIER_IDS.length > 0 && (
-                  <p className="text-[11px] text-zinc-500 mt-2">
-                    Dormant — code and card kept, not selectable:{' '}
-                    {DORMANT_CARRIER_IDS.map((id) => carrierPolicyFor(id)?.label ?? id).join(', ')}.
-                  </p>
-                )}
+            {/* §CORRECTION (2026-12-12) — THE CARRIER FILTER IS RE-ALLOWED FOR BRANDS.
+                §P9 rendered this for Mercenta staff only, because the rule of that time
+                said a brand must never see a carrier. The owner has corrected it: a brand
+                SHOULD see which carrier ships its goods, so the filter is shown to every
+                viewer, brand included. The labels and states still come from the ONE
+                owner (carrierPolicy.ts) and are never retyped here. */}
+            <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 p-3">
+              <div className="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold mb-2">
+                Carrier filter
               </div>
-            )}
+              <div className="flex flex-wrap gap-2">
+                {CARRIER_FILTER_OPTIONS.map((c) => (
+                  <span
+                    key={c.id}
+                    aria-disabled={c.disabled}
+                    title={carrierPolicyFor(c.id)?.reason ?? ''}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium border ${
+                      c.disabled
+                        ? 'border-zinc-200 dark:border-zinc-800 text-zinc-400 cursor-not-allowed'
+                        : 'border-[#FF6A00] text-black dark:text-white'
+                    }`}
+                  >
+                    {c.label}
+                    <span className="text-zinc-500 font-normal">
+                      {c.state === 'active' ? 'live' : c.state === 'pending' ? 'greyed — awaiting a key' : c.state}
+                    </span>
+                  </span>
+                ))}
+              </div>
+              {DORMANT_CARRIER_IDS.length > 0 && (
+                <p className="text-[11px] text-zinc-500 mt-2">
+                  Dormant — code and card kept, not selectable:{' '}
+                  {DORMANT_CARRIER_IDS.map((id) => carrierPolicyFor(id)?.label ?? id).join(', ')}.
+                </p>
+              )}
+            </div>
 
             <div className="space-y-3">
               <div className="flex items-center justify-between text-xs">
@@ -1443,7 +1444,7 @@ export const DhlShipmentWizard: React.FC<DhlShipmentWizardProps> = ({
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-sans tabular-nums text-[10px] text-zinc-500 uppercase">
-                        {rate.channelCode} · Cutoff {rate.cutoffTime}
+                        {rate.rateId} · Cutoff {rate.cutoffTime}
                       </span>
                       {rate.bestRate ? (
                         <span className="font-sans text-[10px] font-bold text-[#FF6A00] uppercase">Best Rate</span>
@@ -1451,12 +1452,18 @@ export const DhlShipmentWizard: React.FC<DhlShipmentWizardProps> = ({
                         <Check className="w-4 h-4 text-[#FF6A00]" />
                       ) : null}
                     </div>
-                    <div className="font-bold text-black dark:text-white text-xs mt-1">{rate.channelName}</div>
+                    {/* §CORRECTION (2026-12-12) — the real carrier and the real service
+                        name, as the owner corrected: a brand sees WHO ships its goods. */}
+                    <div className="font-bold text-black dark:text-white text-xs mt-1">{rate.carrierName}</div>
+                    <div className="text-[11px] text-zinc-500 mt-0.5">{rate.serviceName}</div>
                     <div className="text-[11px] text-zinc-500 mt-0.5">
                       Est. {rate.estimatedDeliveryDate} ({rate.transitDays}d transit)
                     </div>
-                    <div className="font-sans font-bold text-[#FF6A00] text-sm mt-3 tabular-nums">
-                      &pound;{rate.totalShippingGbp.toFixed(2)}
+                    <div className="flex items-baseline gap-1.5 mt-3">
+                      <span className="font-sans text-[10px] uppercase tracking-wide text-zinc-500">Freight Rate</span>
+                      <span className="font-sans font-bold text-[#FF6A00] text-sm tabular-nums">
+                        &pound;{rate.totalShippingGbp.toFixed(2)}
+                      </span>
                     </div>
                   </button>
                 ))}

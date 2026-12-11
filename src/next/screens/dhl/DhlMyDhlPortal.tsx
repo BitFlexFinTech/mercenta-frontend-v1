@@ -38,6 +38,7 @@ import {
 import { DhlShipmentWizard, type PoPresetData } from './DhlShipmentWizard';
 import { DhlLiveQuoteDrawer, type DhlQuoteData } from './DhlLiveQuoteDrawer';
 import { UnifiedBrandLogo } from '@/components/shared/UnifiedBrandLogo';
+import { ACTIVE_CARRIER_IDS, carrierPolicyFor } from '@/config/carrierPolicy';
 import { CountryFlag } from '@/components/shared/CountryFlag';
 
 export interface DhlMyDhlPortalProps {
@@ -372,6 +373,22 @@ export const DhlMyDhlPortal: React.FC<DhlMyDhlPortalProps> = ({
               <span className="font-sans text-[10px] px-2 py-0.5 rounded-md bg-[#FF6A00] text-white font-bold uppercase tracking-wide">
                 {fulfillmentTrack === 'local_storage_weprep' ? 'WePrep Storage Track' : 'Direct Shipment Track'}
               </span>
+              {/* §CORRECTION (2026-12-12) — "Shipping Portal" stays the multi-carrier
+                  TITLE; the carrier actually operating the lane is named beside it. The
+                  owner corrected the concealment rule: a brand SHOULD see which carrier
+                  ships its goods. The label comes from the ONE policy owner. */}
+              {ACTIVE_CARRIER_IDS.map((carrierId) => {
+                const label = carrierPolicyFor(carrierId)?.label;
+                if (!label) return null;
+                return (
+                  <span
+                    key={carrierId}
+                    className="font-sans text-[10px] px-2 py-0.5 rounded-md border border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 font-semibold"
+                  >
+                    {label}
+                  </span>
+                );
+              })}
             </div>
             <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500 font-sans mt-0.5">
               {selectedBrandId && (
@@ -777,7 +794,7 @@ export const DhlMyDhlPortal: React.FC<DhlMyDhlPortalProps> = ({
                   >
                     <div className="flex items-center justify-between">
                       <div className="font-sans tabular-nums text-[10px] text-zinc-500">
-                        {rate.channelCode} · CUTOFF {rate.cutoffTime}
+                        {rate.rateId} · CUTOFF {rate.cutoffTime}
                       </div>
                       {rate.bestRate && (
                         <span className="font-sans text-[10px] font-bold text-[#FF6A00] uppercase">
@@ -785,10 +802,18 @@ export const DhlMyDhlPortal: React.FC<DhlMyDhlPortalProps> = ({
                         </span>
                       )}
                     </div>
-                    <div className="font-bold text-black dark:text-white mt-0.5">{rate.channelName}</div>
+                    {/* §CORRECTION (2026-12-12) — a brand DOES see which carrier and
+                        which service ship its goods. The opaque rateId above is the
+                        identity the brand selects; the commercial back end (raw carrier
+                        cost, negotiated rate, shipping commission) is never here. */}
+                    <div className="font-bold text-black dark:text-white mt-0.5">{rate.carrierName}</div>
+                    <div className="text-zinc-500 mt-0.5">{rate.serviceName}</div>
                     <div className="text-zinc-500 mt-0.5">Est. {rate.estimatedDeliveryDate}</div>
-                    <div className="font-sans font-bold text-[#FF6A00] mt-2 tabular-nums">
-                      &pound;{rate.totalShippingGbp.toFixed(2)}
+                    <div className="flex items-baseline gap-1.5 mt-2">
+                      <span className="font-sans text-[10px] uppercase tracking-wide text-zinc-500">Freight Rate</span>
+                      <span className="font-sans font-bold text-[#FF6A00] tabular-nums">
+                        &pound;{rate.totalShippingGbp.toFixed(2)}
+                      </span>
                     </div>
                   </div>
                 ))}

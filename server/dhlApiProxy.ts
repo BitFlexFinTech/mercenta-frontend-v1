@@ -22,7 +22,7 @@ import { COMPANY_PUBLIC_CONTACT, COMPANY_REGISTRATION, COMPANY_TAX_REGISTRATION 
 /** §P6 (2026-12-11) — the ONE owner of the Incoterms rule (never retyped here). */
 import { DEFAULT_INCOTERMS } from '../src/config/customs.ts';
 /** §P5 (2026-12-11) — the SERVER-ONLY opaque-rate map (never bundled to a browser). */
-import { serviceCodeForRateId, channelsWithService } from './shippingRateMap.ts';
+import { serviceCodeForRateId, channelsWithService, carrierNameForRateId } from './shippingRateMap.ts';
 /** §P3 — the adapter is the ONLY place the DHL request shape is built. */
 import { buildDhlShipmentPayload } from '../src/lib/shipping/dhlAdapterPayload.ts';
 
@@ -752,6 +752,15 @@ class DhlApiProxyService {
         rateId: ch.rateId,
         channelCode: ch.channelCode,
         channelName: ch.channelName,
+        /* §CORRECTION (2026-12-12) — THE BRAND NOW SEES WHICH CARRIER SHIPS ITS GOODS.
+           The owner corrected the concealment rule: the carrier NAME and the SERVICE
+           NAME are legitimate brand-facing facts; only the commercial back end stays
+           hidden. The carrier's internal product CODE ('P'/'Y'/'K') remains server-only,
+           and the raw carrier cost plus the Mercenta shipping commission remain in
+           `_internal`, which a brand viewer never receives.
+           The name is resolved from the ONE policy owner, never retyped here. */
+        carrierName: carrierNameForRateId(ch.rateId),
+        serviceName: svc.name,
         transitDays: tDays,
         estimatedDeliveryDate: new Date(Date.now() + tDays * 86_400_000).toISOString().slice(0, 10),
         totalShippingGbp: totalSvc,

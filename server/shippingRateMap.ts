@@ -14,6 +14,7 @@
  * `rateId`; the server resolves it here and the code never travels to the brand.
  */
 import { MERCENTA_CHANNELS, type MercentaChannel } from '../src/config/shippingChannels.ts';
+import { carrierPolicyFor, type PolicyCarrierId } from '../src/config/carrierPolicy.ts';
 
 export type CarrierServiceCode = 'P' | 'Y' | 'K';
 
@@ -22,6 +23,29 @@ const RATE_TO_SERVICE: Record<string, CarrierServiceCode> = {
   'MR-EXP-9C1B47': 'Y',
   'MR-EXP-7D3E28': 'K',
 };
+
+/**
+ * §CORRECTION (2026-12-12) — WHICH CARRIER OPERATES A RATE.
+ *
+ * The owner corrected the concealment rule: a brand SHOULD see which carrier is
+ * shipping its goods (carrier name, service name, tracking number, waybill). Only the
+ * commercial back end stays hidden. So the rate payload now names the carrier.
+ *
+ * The LABEL IS NEVER RETYPED HERE — it is read from the ONE policy owner
+ * (`src/config/carrierPolicy.ts`), so a carrier rename moves every surface at once.
+ * This map holds the RELATIONSHIP (rate → carrier id), not the display string.
+ */
+const RATE_TO_CARRIER: Record<string, PolicyCarrierId> = {
+  'MR-EXP-4F2A91': 'dhl',
+  'MR-EXP-9C1B47': 'dhl',
+  'MR-EXP-7D3E28': 'dhl',
+};
+
+/** The brand-facing carrier name for a rate, resolved from the policy owner. */
+export function carrierNameForRateId(rateId: string | undefined): string {
+  const id = RATE_TO_CARRIER[rateId ?? ''] ?? 'dhl';
+  return carrierPolicyFor(id)?.label ?? id;
+}
 
 /**
  * Resolve the OPAQUE `rateId` a brand selected back to the INTERNAL carrier
