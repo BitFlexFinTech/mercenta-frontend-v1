@@ -46,6 +46,18 @@ That single result proves THREE things at once:
 
 **STILL TO DO:** deploy the SITE (SFTP key present at `~/.ssh/mercenta_demo_ed25519`), wire-verify the other four endpoints the same way, then run the **option-B Chromium click-through** from the homepage repo against the deployed demo — which is what finally lets P2, P3 and P4 be reported COMPLETE.
 
+### §P5 (2026-12-11) — WHITE-LABEL RATES: THE BRAND SEES A MERCENTA RATE, NEVER A CARRIER PRODUCT CODE
+
+**THE DEFECT (found and fixed this session).** The rate engine returned the CARRIER's own product code (`'P'` / `'Y'` / `'K'`) and the carrier's own product name (`"DHL Express Worldwide (Priority)"`) straight to a BRAND, and the preview reference read `DHL-…`. `validate-no-carrier-exposure` CANNOT see this class: the leak is a **RUNTIME VALUE**, not a literal in the JSX — the gate scans source text, and the JSX only ever names the variable `srv.productName`.
+
+**BUILT.** (1) NEW `src/config/shippingChannels.ts` — the PUBLIC, browser-safe white-label identity: an opaque `rateId` (`MR-EXP-4F2A91` / `9C1B47` / `7D3E28`), a Mercenta `channelCode` (`MER-EXPRESS-NETWORK[-NOON|-EARLY]`) and a `channelName`. It DELIBERATELY carries no carrier service code. (2) NEW `server/shippingRateMap.ts` — the **SERVER-ONLY** `rateId → service` map, so a browser bundle can never map a rateId back to a carrier product code. (3) The brand payload now carries a `rates` list, sorted **CHEAPEST FIRST**, with exactly one marked `bestRate`; `productCode` / `productName` / `quoteServices` are present **only** for a Mercenta staff viewer. (4) A brand BOOKS by the opaque `rateId`; the server resolves it. (5) The preview reference is now `MER-…`. (6) The Supabase twin (`_shared/dhlCalc.ts` + new `_shared/shippingChannels.ts`, homepage repo) is **FIXED, not mirrored**.
+
+**TESTED.** NEW GATE `scripts/validate-white-label-rates.mjs` (**12 assertions**), wired into `validate:all` (auto-discovered), **proved able to fail** (a planted `productName` in the brand payload → **FAIL (1)** → restored byte-identical sha256 `7c24716f`). **RUNTIME-PROVED** via `esbuild` + `node`: the brand payload has **3 rates, cheapest-first, exactly 1 `bestRate`, NO `productCode`/`productName`/`quoteServices`, NO carrier token**; staff keep `productCode: P` + `quoteServices: 3` + `_internal`. `npm run typecheck` clean · `npm run build` OK · **`validate:all` 31 of 31 gates pass** (was 30).
+
+**RESULT.** **VERIFIED LOCAL/COMMITTED CHECKPOINT — NOT COMPLETE.** Platform `22b1322` (pushed to `origin/feat/ai-studio-suite`); homepage `00dea3e` (pushed to `origin/main`). The demo deploy + live click-through are P12.
+
+**NEXT (P6).** The PO gate and customs pre-fill, with `poId` and `poNumber` on every booking.
+
 ### §DECISIONS AND TASKS (2026-12-10) — E2E VERIFICATION, AND A CORRECTION
 
 **CORRECTION — P2 AND P3 ARE NOT COMPLETE.** The owner rule `ui-phase-clickthrough-verification` requires a Playwright/Chromium click-through **against the actually-deployed bundle** before a UI phase may be called complete. P2 and P3 were UI phases and were reported COMPLETE on typecheck, build and source-grep gates alone — checks that cannot see a dead button, an invisible element, or a feature that never reached the built bundle. They are therefore recorded as **VERIFIED LOCAL/COMMITTED CHECKPOINT — NOT COMPLETE** until the deployed click-through has run. Nothing has been deployed since before P2, so there is currently nothing new to click through.
