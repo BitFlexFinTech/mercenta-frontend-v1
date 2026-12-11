@@ -16,7 +16,37 @@
  */
 import { DHL_ACCOUNTS, DHL_OUTBOUND_ACCOUNT } from "../../config/dhlAccounts";
 import { cartonsForUnits, DEFAULT_CARTON_DIMENSIONS_CM } from "../../config/shippingCommercial";
+import { COMPANY_TAX_REGISTRATION } from "../../config/company";
 import { isDhlProductAllowed, dhlProductsForDirection } from "./dhlProducts";
+
+/**
+ * §REGISTRATION NUMBERS — THE SINGLE COMPANY OWNER, NEVER A PLACEHOLDER (2026-12-10).
+ *
+ * WHY THIS FUNCTION EXISTS. The first draft of the booking payload sent no
+ * registration numbers at all, and the email describing the 8008 error showed
+ * invented placeholders (GB12345). A placeholder that reaches DHL is worse than a
+ * missing field: it looks like a real registration and can be accepted silently,
+ * attaching the consignment to a tax identity that is not ours.
+ *
+ * The values are READ from src/config/company.ts — the one owner of the VAT number
+ * and the EORI — so this file can never hold its own copy. The issuer country is
+ * DERIVED from the number's own country prefix, never typed a second time.
+ *
+ * GATED by scripts/validate-dhl-registration-numbers.mjs, which fails if a
+ * placeholder literal is reachable here.
+ */
+export function dhlShipperRegistrationNumbers(): Array<{ number: string; issuerCountryCode: string; typeCode: string }> {
+  const vat = COMPANY_TAX_REGISTRATION.vatNumber;
+  const eori = COMPANY_TAX_REGISTRATION.eoriNumber;
+  const countryOf = (value: string) => value.slice(0, 2).toUpperCase();
+  const out: Array<{ number: string; issuerCountryCode: string; typeCode: string }> = [];
+  if (vat) out.push({ number: vat, issuerCountryCode: countryOf(vat), typeCode: "VAT" });
+  if (eori) out.push({ number: eori, issuerCountryCode: countryOf(eori), typeCode: "EOR" });
+  return out;
+}
+
+/** A registration number that is obviously not a real one. Gated; never sent. */
+export const PLACEHOLDER_REGISTRATION_PATTERN = /^(GB12345|GB123456789|TEST|TBC|XXX+|123456|PLACEHOLDER)$/i;
 
 export interface DhlContact {
   fullName: string;
@@ -94,16 +124,30 @@ export function buildDhlShipmentPayload(input: DhlShipmentInput): DhlShipmentPay
   if (isCustomsDeclarable && !input.declaredValueCurrency) {
     return { ok: false, error: "DECLARED_VALUE_CURRENCY_REQUIRED — DHL requires the currency with a declared value." };
   }
+  const shipperRegs = dhlShipperRegistrationNumbers();
+  const placeholder = shipperRegs.find((r) => PLACEHOLDER_REGISTRATION_PATTERN.test(r.number));
+  if (placeholder) {
+    return {
+      ok: false,
+      error:
+        "REGISTRATION_NUMBER_IS_A_PLACEHOLDER — refusing to send \"" +
+        placeholder.number +
+        "\". The VAT number and the EORI are owned by src/config/company.ts and must never be invented.",
+    };
+  }
   const payload = {
     plannedShippingDateAndTime: input.plannedShippingDateAndTime,
     pickup: { isRequested: false },
     productCode: input.productCode,
     accounts: [{ typeCode: "shipper", number: account }],
     customerDetails: {
-      shipperDetails: {
-        postalAddress: { ...input.shipper.address },
-        contactInformation: { ...input.shipper.contact },
-      },
+      shipperDetails: Object.assign(
+        {
+          postalAddress: { ...input.shipper.address },
+          contactInformation: { ...input.shipper.contact },
+        },
+        shipperRegs.length ? { registrationNumbers: shipperRegs } : {}
+      ),
       receiverDetails: {
         postalAddress: { ...input.receiver.address },
         contactInformation: { ...input.receiver.contact },
