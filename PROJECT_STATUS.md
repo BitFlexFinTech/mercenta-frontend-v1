@@ -58,6 +58,20 @@ That single result proves THREE things at once:
 
 **NEXT (P6).** The PO gate and customs pre-fill, with `poId` and `poNumber` on every booking.
 
+### §P6 (2026-12-11) — THE PO GATE AND THE PRE-FILLED CUSTOMS DECLARATION
+
+**BUILT.** (1) **`poId` on every booking** — `BookedDhlShipment` now carries the PO's OWN id alongside its number, and the PO-backed `/api/dhl` booking routes pass `poId: po.id`. The PO gate is unchanged and now GATED: `/api/shipping/book` answers **400 `PO_REQUIRED`** without a `poNumber`. (2) **The customs declaration is PRE-FILLED, never retyped** — NEW `DhlCustomsDeclaration` on the booking record: `hsCode` (`null` = not yet classified), `description` (the PO's product title), `declaredValueGbp` (the PO's declared value), `originCountryCode` (the collection address), `incoterms` (the ONE owner) and `importerOfRecord` (the statutory company owner). The live payload's description is now the product, not a generic label.
+
+**TWO REAL DEFECTS FIXED AT SOURCE.**
+- **(a) TWO OWNERS OF THE INCOTERM.** `shippingCommercial.ts` declared `SHIPPING_INCOTERM = "DDP"` (the recorded owner decision **D3**) while `customs.ts` declared `DEFAULT_INCOTERMS = 'DAP'` — and `src/lib/customsDocs.ts` prints `DEFAULT_INCOTERMS` on the **customs invoice**, so the invoice stated a DIFFERENT Incoterm from the one the business had decided. `customs.ts` now **DERIVES** from the single owner.
+- **(b) A WHITELIST THAT HID THE FIX — found by the RUNTIME PROOF, not by a source check.** `sanitizeShipmentForViewer` is a whitelist, so it **STRIPPED `poId` and `customs`**: the record carried them and the **viewer received neither**. Fixed in the server **and** in the twin's `sanitizeForViewer`. This is the same class as P5's carrier leak — a source-level check cannot see it.
+
+**TESTED.** NEW GATE `scripts/validate-po-gate-and-customs.mjs` (**10 assertions**), wired into `validate:all` (auto-discovered), **proved able to fail** (the `'DAP'` literal planted back → **FAIL (1)** → restored byte-identical sha256 `802f2644`). **RUNTIME-PROVED** via `esbuild` + `node`: a booking returns `poId: upo-p6-probe`, `poNumber: PO-P6-PROBE` and a full customs block (`incoterms: DDP`, EORI `GB532445309000`). `npm run typecheck` clean · `npm run build` OK · **`validate:all` 32 of 32 gates pass** (was 31).
+
+**RESULT.** **VERIFIED LOCAL/COMMITTED CHECKPOINT — NOT COMPLETE.** Platform `e3bab02` (pushed to `origin/feat/ai-studio-suite`); homepage `25f36a2` (pushed to `origin/main`). The demo deploy + live click-through are P12.
+
+**NEXT (P7).** The duty engine (UK Global Tariff by HS code) and landed cost with Postponed VAT — every figure with its basis and source, an uncertain classification flagged.
+
 ### §DECISIONS AND TASKS (2026-12-10) — E2E VERIFICATION, AND A CORRECTION
 
 **CORRECTION — P2 AND P3 ARE NOT COMPLETE.** The owner rule `ui-phase-clickthrough-verification` requires a Playwright/Chromium click-through **against the actually-deployed bundle** before a UI phase may be called complete. P2 and P3 were UI phases and were reported COMPLETE on typecheck, build and source-grep gates alone — checks that cannot see a dead button, an invisible element, or a feature that never reached the built bundle. They are therefore recorded as **VERIFIED LOCAL/COMMITTED CHECKPOINT — NOT COMPLETE** until the deployed click-through has run. Nothing has been deployed since before P2, so there is currently nothing new to click through.
