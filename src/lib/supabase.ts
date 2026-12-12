@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { credentialsForHost } from '../config/supabaseProjects';
 
 /**
  * Supabase client.
@@ -12,8 +13,15 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
  * manage service-level secrets server-side; these vars are only the
  * browser-safe anon key for direct table reads/writes under RLS.
  */
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+/**
+ * §R38 — the credentials are chosen by ADDRESS through the ONE owner
+ * (`src/config/supabaseProjects.ts`), exactly as the data mode already is.
+ * The demo address reads the demo project; the app address reads its OWN project and FAILS CLOSED when
+ * that project is not configured — it never borrows the demo project, which would show sample data to a
+ * real brand. Only a PUBLIC (anon) key can ever be read here; the privileged service key lives in the
+ * server-side functions.
+ */
+const { url: supabaseUrl, publicKey: supabaseAnonKey } = credentialsForHost();
 
 export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey);
 

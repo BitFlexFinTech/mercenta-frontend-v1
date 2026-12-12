@@ -1,0 +1,13 @@
+{
+  "$owner": "§R38 — THE ONE OWNER of the `app` project's PLAN and of every release to app.mercenta.co.uk. Read by scripts/validate-app-release-plan.mjs, which FAILS any release that carries real brand data while the plan is not 'pro'. A second copy of this fact is NOT allowed.",
+  "appProject": {
+    "name": "Mercenta App",
+    "ref": null,
+    "region": "eu-central-1",
+    "plan": "free",
+    "blocker": "Upgrade `Mercenta App` to Pro before the first real brand is onboarded",
+    "createdAt": null,
+    "note": "Owner decision 2026-12-12: start on the Free plan (the account's second free project), create nothing paid yet. Free projects take NO backups and are paused after 7 days of low activity, so no real brand data may live here until this project is on Pro."
+  },
+  "releases": []
+}
