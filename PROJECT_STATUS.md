@@ -48,6 +48,29 @@
 
 **NEXT:** the readiness report's fix #2 — the **image upload write path**.
 
+### §R8-M3 — THE IMAGE UPLOAD WRITE PATH (2026-12-12, commit `2f879c7`)
+
+**STATUS: VERIFIED LOCAL/COMMITTED CHECKPOINT — NOT COMPLETE.** Committed and pushed; the deploy to `app.mercenta.co.uk` awaits the owner's per-milestone approval (R2), **and see the FINDING below: live persistence needs R10.**
+
+**THE DEFECT.** There was **no way to upload an image anywhere** in the platform. The only image path was the READ proxy `platform-cdn-img` (a passthrough to Printful's public CDN), and the sole "upload" helper in the app was a `FileReader` producing an in-memory data URL nothing stored. The brand catalog had **no image field and rendered no image at all**. "Upload SKUs and images" — part of the bare-basics loop — could not be done.
+
+**THE FIX — ONE owner, one durable store, tenant-scoped.**
+- **`src/lib/media/imageStore.ts`** (NEW) — the ONE owner: `storeProductImage(file, { tenantId, sku, slot })` and the fail-closed `validateImageFile`. It never invents a success: with no back-end on the address it returns `mode: 'unavailable'` and **no URL**.
+- **`supabase/functions/platform-media/`** (NEW, homepage) — the durable writer. It **verifies its own signature** (`sessionAuth.verifyToken`; the dead `operatorAuth` helper is NOT used), derives the tenant from the VERIFIED session, and refuses: no session (401), no tenant (403), a non-jpeg/png/webp type (415), empty/invalid base64 (400), oversize (413), no storage credentials (503), and any upstream write failure (502). The object key is **`<tenantId>/<sku>__<slot>.<ext>`** — the caller cannot escape its own prefix. It writes to **Supabase Storage** (bucket `brand-media`); **the browser never writes Storage directly**.
+- **`BrandCatalogView`** gained the upload control and stores the returned durable https URL; the existing `ProductThumb` renders it with no change.
+
+**THE GATE — `scripts/validate-image-upload.mjs`** (discovered by `validate:all`): **EXECUTED** (the REAL owner is bundled and RUN — a non-image type, an empty file, an oversize file and a missing SKU are each REFUSED, and a valid file with no back-end reports `unavailable` with **no URL**), plus **16 DISCOVERED** checks (one owner; the browser never builds a Storage URL; the function self-verifies, requires a tenant, caps type and size, files under the tenant prefix; the view and screen are wired; the deploy manifest declares it).
+
+**PROVED ABLE TO FAIL TWICE, files restored byte-identical:** the size cap removed → **FAIL (1)** (`imageStore.ts` sha256 `0db185ec…` before and after) · every `verifyToken` occurrence removed → **FAIL (1)** (`platform-media/index.ts` sha256 `d34d9581…` before and after).
+
+**MEASURED:** platform `npm run validate:all` → **`VALIDATE_ALL: 45 of 45 gate(s) passed`** (was 44; the new gate is discovered automatically). Homepage: the new function is a **protected path**, so it is **DECLARED** in `scripts/validate-data-preservation.mjs` (exact path + the function count 60 → 61) — the documented, reviewable act, not a weakening.
+
+**⚠ FINDING — THE PLATFORM'S DATA PATH IS DEMO-ONLY TODAY.** `src/lib/api/platformClient.ts → supabaseFunctionsBase()` returns `null` unless the address is DEMO, deliberately: **demo and app share ONE database**, so a function read on live would serve demo rows. Every domain write goes through that base, so **§R8-M1 (the onboarding save) and §R8-M3 (the image upload) work on `demo` and fail closed — honestly, with no fake success — on `app`** until **R10** (the demo/live row marker) is applied. This is the same root cause as the readiness verdict, and it is why R10 is now the top open item.
+
+**THE BUCKET IS PUBLIC, STATED PLAINLY (the trade-off).** `brand-media` is public so the returned URL is durable and `ProductThumb` renders it unchanged; the object key carries the tenant and is not enumerable, and catalogue imagery is the same class the platform already serves publicly through `platform-cdn-img`. **Upgrade path (recorded, not built): a private bucket with signed reads.**
+
+**NEXT:** the readiness report's fix #3 — the deal room. **Top open item overall: R10.**
+
 
 **LAST VERIFIED COMMIT:** `d574a88` (this change), pushed to `origin/feat/ai-studio-suite` with this close-out; the homepage commit is `997ac75` on `main`. DEPLOYED to demo.mercenta.co.uk and VERIFIED LIVE by the deployed click-through.
 **CURRENT TASK — THE AMAZON FREIGHT SHELL IS BUILT AND THE APPROVED CREDIT LIMIT IS NOW RECORDED (2026-12-12, the owner's Amazon Freight instruction — NOT one of the numbered STEP B items).** One config
