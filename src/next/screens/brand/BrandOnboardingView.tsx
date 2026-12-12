@@ -789,7 +789,14 @@ export function BrandOnboardingView({
                 })}
               </div>
               <div className="border border-zinc-200 bg-zinc-50 p-3 text-zinc-600">
-                Draft saved — certificates can be completed after onboarding. Live POs are gated until required documents are verified.
+                {/* §R8-M1 (2026-12-12) — THIS MESSAGE USED TO BE FALSE. It read "Draft saved", but
+                    nothing saved the answers: `onUpdateProfile` → `setBrandProfile` is an in-memory
+                    React state setter, and no writer for a brand profile exists in the data layer
+                    (`src/data/api.ts` has none). Only the SIGNED AGREEMENTS are recorded. The message
+                    now says what is true, and the persistence itself is milestone R8-M1. */}
+                Draft held for this session — the onboarding answers are <strong>not yet stored</strong>,
+                so they will not survive a reload. Your signed agreements <strong>are</strong> recorded.
+                Live POs are gated until the required documents are verified.
               </div>
             </>
           )}
