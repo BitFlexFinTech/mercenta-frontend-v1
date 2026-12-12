@@ -12,10 +12,13 @@
  *   5. BrandOnboardingView has exactly 8 steps with the plan's labels.
  *   6. InfoPopover is used in the onboarding surface.
  *   7. Trademark is NON-BLOCKING (step 1 never gates on it).
+ *   8. §R8-M2 — THERE IS ONE ONBOARDING FLOW: the leftover 6-step wizard
+ *      (`src/components/brand/OnboardingWizard.tsx`) is ABSENT, nothing references
+ *      it, and the ONE 8-step flow SAVES (it uses the R8-M1 persistence owner).
  *
  * Mutation-proved able to fail (rule 07).
  */
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -106,6 +109,47 @@ const wizardHsInit = wizard.split('\n').find((line) => line.includes('const [hsC
 if (!wizardHsInit || wizardHsInit.includes('2208.30.00'))
   fail('the hardcoded whisky HS default must never return');
 else pass('the hardcoded whisky HS default never returns');
+
+// ── 8. §R8-M2 — ONE ONBOARDING FLOW: the 6-step leftover is ABSENT (absence guard) ──
+//
+// WHY THIS IS AN ABSENCE GUARD, NOT A DELETED CHECK. Owner decision D-1 keeps the
+// 8-STEP flow and removes the leftover 6-step wizard. The checks that used to READ
+// that file are rewritten here to prove it is GONE — a deleted check would throw
+// away the only evidence the removal is complete, and a weakened one would hide the
+// next re-introduction (rule 08, REMOVAL COHERENCE).
+const LEFTOVER = 'src/components/brand/OnboardingWizard.tsx';
+if (existsSync(join(ROOT, LEFTOVER))) {
+  fail(`the 6-step leftover wizard must NOT exist — found ${LEFTOVER}`);
+} else {
+  pass('the 6-step leftover wizard is ABSENT (there is ONE onboarding flow)');
+}
+
+// Nothing in src/ may reference it — an import, a JSX tag or a string all count.
+const srcFiles = [];
+(function walk(dir) {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const p = join(dir, entry.name);
+    if (entry.isDirectory()) walk(p);
+    else if (/\.(ts|tsx)$/.test(entry.name)) srcFiles.push(p);
+  }
+})(join(ROOT, 'src'));
+const referrers = srcFiles.filter((f) => readFileSync(f, 'utf8').includes('OnboardingWizard'));
+if (referrers.length) {
+  fail(`no source may reference the removed wizard — found: ${referrers.map((f) => f.replace(ROOT + '/', '')).join(', ')}`);
+} else {
+  pass('no source references the removed wizard');
+}
+
+// The ONE flow is the 8-step view, and it SAVES (the R8-M1 owner is wired).
+const onboardingScreen = readFileSync(
+  join(ROOT, 'src/next/screens/brand/BrandOnboardingScreen.tsx'),
+  'utf8'
+);
+if (!onboardingScreen.includes('saveBrandOnboardingDraft') || !onboardingScreen.includes('loadBrandOnboardingDraft')) {
+  fail('the ONE onboarding flow must SAVE — it must use the R8-M1 owner (save/loadBrandOnboardingDraft)');
+} else {
+  pass('the ONE onboarding flow SAVES (the R8-M1 owner is wired)');
+}
 
 console.log(`\n8-STEP ONBOARDING: ${failures === 0 ? 'PASS' : `${failures} FAILURE(S)`}`);
 process.exit(failures === 0 ? 0 : 1);

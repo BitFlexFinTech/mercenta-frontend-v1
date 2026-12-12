@@ -1,3 +1,6 @@
+> **§REPOINTED 2026-12-12 (R8-M2).** `src/components/brand/OnboardingWizard.tsx` — the leftover **6-step** onboarding wizard — was **REMOVED** from the platform on 2026-12-12 (owner decision D-1: there is now ONE 8-step flow, and it saves). Every citation to that file below is a HISTORICAL record of this document's own audit; it no longer points at a live file.
+
+
 # AMAZON VENDOR TRUTH VALIDATION — PHASE 0A (RESEARCH / FORENSIC AUDIT ONLY)
 
 

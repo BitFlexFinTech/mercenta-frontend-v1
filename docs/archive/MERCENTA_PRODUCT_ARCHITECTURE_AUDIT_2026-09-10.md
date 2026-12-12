@@ -1,3 +1,6 @@
+> **§REPOINTED 2026-12-12 (R8-M2).** `src/components/brand/OnboardingWizard.tsx` — the leftover **6-step** onboarding wizard — was **REMOVED** from the platform on 2026-12-12 (owner decision D-1). This file is an ARCHIVED record of what was true when it was written; its citations no longer point at a live file.
+
+
 > ## ⚠ HISTORICAL DOCUMENT — NO AUTHORITY (marked 2026-09-21)
 >
 > This file is a **historical audit record** pinned to HEAD `9915656` (2026-09-10).
