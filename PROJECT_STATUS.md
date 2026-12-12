@@ -5,6 +5,9 @@
 > Read: this block → "THE PLAN" → the starting point it names. Do not ask the owner to re-explain.
 
 ## CURRENT RESUME STATE
+**§CORRECTED 2026-12-12 (memory repair — read this before the fields below).** The fields below still name the **STEP B5** batch as next and `d574a88` as the last commit, but the programme has moved on: the current plan is the **V1 stage ladder** in `MASTER_TRACKER.md` (identical in both repos), whose **§STAGE 0** (the WhatsApp share-preview fix) and **§STAGE 1.3** (the public Partner Login button) are DONE, deployed and verified live on `mercenta.co.uk`. The platform's own next item is **§STAGE 0.4 — the demo/live WRITE separation** (`docs/TENANT_SECURITY_AUDIT.md` §1.2), which is **waiting on the owner's decision** (a `mode` marker on the state tables — the minimum change, no new cost — or a second Supabase project — a second monthly bill). The STEP B5 line is kept as history, not as the current next task. The homepage repo's resume state carries the same correction.
+
+
 **LAST VERIFIED COMMIT:** `d574a88` (this change), pushed to `origin/feat/ai-studio-suite` with this close-out; the homepage commit is `997ac75` on `main`. DEPLOYED to demo.mercenta.co.uk and VERIFIED LIVE by the deployed click-through.
 **CURRENT TASK — THE AMAZON FREIGHT SHELL IS BUILT AND THE APPROVED CREDIT LIMIT IS NOW RECORDED (2026-12-12, the owner's Amazon Freight instruction — NOT one of the numbered STEP B items).** One config
 owner (`src/config/amazonFreight.ts`: identifiers only; the ACCOUNT NUMBER is still `null` — PENDING, and the owner has confirmed it is NOT shown in the Amazon Freight dashboard either — while the APPROVED CREDIT LIMIT is now SUPPLIED by the owner (GBP 2,000.00, from the 2026-12-11 approval e-mail) and REGISTERED in `numbers-register.json`, whose `pendingNumbers` list is now EMPTY), one mock-first adapter
