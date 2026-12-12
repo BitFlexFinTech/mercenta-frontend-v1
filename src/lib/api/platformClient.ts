@@ -561,9 +561,26 @@ export async function establishServerSessionWithResult(
   try {
     /* §Stage 0.3g — served by Supabase when configured (the static host runs no server). */
     const functions = supabaseFunctionsBase();
+    /* §A1 (2026-12-12) — SEND THE SIGNED-IN ACCOUNT'S TOKEN. This call used to carry NO credential at
+       all, so `platform-auth-session` could only trust the role it was handed — and anyone at all could
+       mint a Super Admin session (proved read-only on 2026-12-12). The Supabase access token is now
+       sent, and the function verifies it against Supabase Auth and DERIVES the role from the account
+       itself. The same pattern as `src/lib/catalog/csvImport.ts` and
+       `src/lib/integrations/connectClient.ts`. Fail-closed: with no session, no token is sent and the
+       function refuses honestly (it never falls back to the anon key for identity). */
+    let accessToken: string | null = null;
+    try {
+      const mod = await import('@/lib/supabase');
+      accessToken = (await mod.supabase?.auth.getSession())?.data.session?.access_token ?? null;
+    } catch {
+      accessToken = null;
+    }
     const res = await fetch(functions ? `${functions}/platform-auth-session` : '/api/auth/session', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+      },
       body: JSON.stringify({
         role,
         operatingVertical,
