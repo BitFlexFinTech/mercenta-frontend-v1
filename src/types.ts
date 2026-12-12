@@ -4735,6 +4735,20 @@ export interface BrandOnboarding {
   poRulesRuleText?: string;
   completedAt?: string;
   completedBy?: string;
+  /**
+   * §R8-M1 (2026-12-12) — THE BRAND'S OWN ONBOARDING ANSWERS.
+   *
+   * The 8-step brand onboarding flow (`src/next/screens/brand/BrandOnboardingView.tsx`)
+   * collects the brand's answers into the in-memory `BrandProfile`. Before R8-M1
+   * NOTHING wrote them anywhere, so they did not survive a reload — only the signed
+   * agreements persisted. This field is the ONE home for those answers on the
+   * canonical onboarding record: the record already owns the onboarding lifecycle,
+   * and its `payload jsonb` carries the whole artefact, so there is NO second table,
+   * NO second store and NO schema change. Written through the existing persistence
+   * port by `src/data/api.ts → saveBrandOnboardingDraft`, read back by
+   * `loadBrandOnboardingDraft`.
+   */
+  profileDraft?: BrandProfile;
 }
 
 /* ── §Phase D2 — canonical BI intelligence access (read-by-reference) ────── */

@@ -40,6 +40,12 @@ export interface BrandOnboardingViewProps {
   logisticsSlaAccepted: boolean;
   chargebackIndemnityAccepted: boolean;
   allGateDocsApproved: boolean;
+  /**
+   * §R8-M1 — the REAL save state of the onboarding answers, reported by the ONE
+   * persistence owner (`saveBrandOnboardingDraft`). The surface must never claim a
+   * save that did not happen.
+   */
+  draftStatus?: 'idle' | 'saving' | 'saved' | 'not-stored';
   onUpdateProfile: (patch: Partial<BrandProfile>) => void;
   onCompleteOnboarding: (opts: {
     poRulesAcknowledged: boolean;
@@ -78,6 +84,7 @@ export function BrandOnboardingView({
   logisticsSlaAccepted,
   chargebackIndemnityAccepted,
   allGateDocsApproved,
+  draftStatus = 'idle',
   onUpdateProfile,
   onCompleteOnboarding,
   onNavigateSettings,
@@ -789,13 +796,25 @@ export function BrandOnboardingView({
                 })}
               </div>
               <div className="border border-zinc-200 bg-zinc-50 p-3 text-zinc-600">
-                {/* §R8-M1 (2026-12-12) — THIS MESSAGE USED TO BE FALSE. It read "Draft saved", but
-                    nothing saved the answers: `onUpdateProfile` → `setBrandProfile` is an in-memory
-                    React state setter, and no writer for a brand profile exists in the data layer
-                    (`src/data/api.ts` has none). Only the SIGNED AGREEMENTS are recorded. The message
-                    now says what is true, and the persistence itself is milestone R8-M1. */}
-                Draft held for this session — the onboarding answers are <strong>not yet stored</strong>,
-                so they will not survive a reload. Your signed agreements <strong>are</strong> recorded.
+                {/* §R8-M1 (2026-12-12) — THIS MESSAGE MUST MATCH REALITY. It used to read
+                    "Draft saved" while NOTHING saved the answers (only the signed agreements
+                    were recorded). It now reports the REAL state returned by the ONE
+                    persistence owner (`src/data/api.ts → saveBrandOnboardingDraft`): the
+                    answers are written onto the brand's canonical onboarding record. */}
+                {draftStatus === 'saved' ? (
+                  <>
+                    Your answers are <strong>saved</strong> to your onboarding record, so they
+                    survive a reload. Your signed agreements are recorded too.
+                  </>
+                ) : draftStatus === 'saving' ? (
+                  <>Saving your answers…</>
+                ) : (
+                  <>
+                    Draft held for this session — the onboarding answers are{' '}
+                    <strong>not stored</strong> yet, so they will not survive a reload. Your
+                    signed agreements <strong>are</strong> recorded.
+                  </>
+                )}{' '}
                 Live POs are gated until the required documents are verified.
               </div>
             </>

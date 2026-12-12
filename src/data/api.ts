@@ -11,6 +11,8 @@
  */
 import { supabase } from'@/lib/supabase';
 import { apiRequest, supabaseFunctionsBase } from'@/lib/api/platformClient';
+/** §R8-M1 — the ONE persistence seam for the brand's onboarding answers. */
+import { getDomainRepository } from'./domainRepository';
 /**
  * §P1 — THE ONE SWITCH. The seed fallback is DEMO-ONLY: in `live` this returns
  * an empty array, so a live platform can never serve a fake row. The decision
@@ -187,6 +189,7 @@ import type {
   ShippingMargin,
   BrandAgreement,
   BrandAgreementType,
+  BrandProfile,
 } from'@/types';
 import {
   demoAuditLog,
@@ -377,6 +380,78 @@ export async function writeDomainTable(
        `DOMAIN_TENANT_FORBIDDEN`), which is exactly what the caller needs to report. */
     return { ok: false, error: err instanceof Error ? err.message : 'DOMAIN_WRITE_FAILED' };
   }
+}
+
+/* ── §R8-M1 — THE BRAND'S ONBOARDING ANSWERS: ONE PERSISTENCE OWNER ─────────
+ *
+ * THE DEFECT THIS CLOSES (measured 2026-12-12). The 8-step brand onboarding flow
+ * (`src/next/screens/brand/BrandOnboardingView.tsx`) collects the brand's answers
+ * through `onUpdateProfile` → `setBrandProfile`, a React state setter. NOTHING
+ * wrote them anywhere, so they did not survive a reload — only the signed
+ * agreements persisted (they go to `brand_agreements`). The screen claimed "Draft
+ * saved", which was false.
+ *
+ * THE ONE OWNER. `saveBrandOnboardingDraft` writes the answers onto the brand's
+ * CANONICAL onboarding record (the existing `brand_onboarding` table, through the
+ * existing persistence port `src/data/domainRepository.ts`) as
+ * `BrandOnboarding.profileDraft`. The record already owns the onboarding lifecycle
+ * and its `payload jsonb` carries the whole artefact, so there is NO second table,
+ * NO second store and NO schema change — a replayed save is an idempotent upsert
+ * on the record's canonical id.
+ *
+ * FAIL-CLOSED. A brand with no canonical onboarding record is REFUSED rather than
+ * given an invented one — the record's prospect/opportunity identity is real and
+ * must never be fabricated. The caller is told, so the surface can be honest.
+ */
+export interface BrandOnboardingDraftResult {
+  ok: boolean;
+  /** 'supabase' is durable across a reload; 'memory' is not. */
+  backend: 'supabase' | 'memory';
+  durable: boolean;
+  /** The canonical onboarding record the draft was written to. */
+  onboardingId?: string;
+  error?: string;
+}
+
+export async function saveBrandOnboardingDraft(
+  profile: BrandProfile,
+  tenantId: string
+): Promise<BrandOnboardingDraftResult> {
+  const repo = getDomainRepository();
+  if (!tenantId) {
+    return { ok: false, backend: repo.backend, durable: false, error: 'NO_TENANT' };
+  }
+  const store = await import('@/data/acquisitionStore');
+  const record = store.getOnboardingForBrand(tenantId);
+  if (!record) {
+    // No canonical onboarding record → nothing real to attach the answers to.
+    // Never fabricate one: its prospect/opportunity identity is genuine.
+    return { ok: false, backend: repo.backend, durable: false, error: 'NO_ONBOARDING_RECORD' };
+  }
+  store.updateOnboarding(record.id, { profileDraft: profile });
+  await store.flushAcquisitionPersistence();
+  const status = store.getPersistenceStatus();
+  return {
+    ok: status.state !== 'failed',
+    backend: status.backend,
+    durable: status.durable,
+    onboardingId: record.id,
+    error: status.error,
+  };
+}
+
+/**
+ * §R8-M1 — read the saved onboarding answers back (the reload half).
+ *
+ * Reads the DURABLE record through the persistence port, so it works on a COLD
+ * load — the in-memory acquisition store is not rehydrated on boot. Returns null
+ * when nothing has been saved (never a fabricated draft).
+ */
+export async function loadBrandOnboardingDraft(tenantId: string): Promise<BrandProfile | null> {
+  if (!tenantId) return null;
+  const hydrated = await getDomainRepository().hydrate({ kind: 'brand', tenantId });
+  const record = hydrated.brandOnboarding.find((o) => o.brandId === tenantId);
+  return record?.profileDraft ?? null;
 }
 
 async function queryOrSeed<T>(
