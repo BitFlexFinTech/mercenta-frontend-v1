@@ -14,6 +14,8 @@ import { NoticeBanner, SectionCard } from '@/next/components/ConsoleCharts';
 import { ProductThumb } from '@/components/shared/ProductThumb';
 import { ASIN_STATE_LABELS, deriveAsinState } from '@/lib/catalog/asin';
 import { SUBMISSION_STATUS_LABELS } from '@/lib/spapi/transform';
+/** §R8-M3 — the ONE owner of the image upload write path. */
+import { storeProductImage } from '@/lib/media/imageStore';
 import type { Product, ProductCompleteness, ProductIdentifier, ProductSubmission } from '@/types';
 
 export interface BrandCatalogRowMeta {
@@ -27,6 +29,8 @@ export interface BrandCatalogRowMeta {
 export interface BrandCatalogViewProps {
   loading: boolean;
   products: BrandCatalogRowMeta[];
+  /** §R8-M3 — the signed-in brand's OWN tenant id, so an uploaded image is filed under it. */
+  tenantId: string;
   gateCleared: boolean;
   gateStatusLabel: string;
   gateMissing: string[];
@@ -46,6 +50,7 @@ export interface BrandCatalogViewProps {
 export function BrandCatalogView({
   loading,
   products,
+  tenantId,
   gateCleared,
   gateStatusLabel,
   gateMissing,
@@ -69,6 +74,10 @@ export function BrandCatalogView({
   const [csvBusy, setCsvBusy] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [costDraft, setCostDraft] = useState('');
+  /* §R8-M3 — the uploaded product image: the durable https URL the ONE owner returned, or ''. */
+  const [imageUrl, setImageUrl] = useState('');
+  const [imageBusy, setImageBusy] = useState(false);
+  const [imageError, setImageError] = useState<string | null>(null);
 
   const [form, setForm] = useState({
     name: '',
@@ -282,7 +291,9 @@ export function BrandCatalogView({
       name: form.name.trim(),
       sku: form.sku.trim(),
       barcode: form.barcode.trim(),
-      image: '',
+      image: imageUrl,
+      /** §R8-M3 — the image set (`ProductThumb` reads `productImages[0].url` first). */
+      productImages: imageUrl ? [{ slot: 'main', url: imageUrl, compliant: false }] : undefined,
       exWorksPrice: parseFloat(form.exWorksPrice) || 0,
       ukRetailPrice: parseFloat(form.ukRetailPrice) || 0,
       commodityCode: form.commodityCode.trim(),
@@ -309,6 +320,8 @@ export function BrandCatalogView({
       height: '',
       weight: '',
     });
+    setImageUrl('');
+    setImageError(null);
   }
 
   return (
@@ -461,6 +474,53 @@ export function BrandCatalogView({
                 className="w-full px-2.5 py-1.5 border border-zinc-300 bg-white text-zinc-950"
               />
             </label>
+            {/* §R8-M3 — THE IMAGE UPLOAD WRITE PATH. The bytes go to Supabase Storage through
+                `platform-media` (the ONE owner, `@/lib/media/imageStore`), which scopes the object
+                to this brand's OWN tenant; the durable https URL it returns is what `ProductThumb`
+                renders. Nothing is stored until the upload reports success. */}
+            <div className="space-y-1">
+              <span className="text-zinc-600">Product image</span>
+              <div className="flex items-center gap-2">
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  disabled={imageBusy || !form.sku.trim()}
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = '';
+                    if (!file) return;
+                    setImageBusy(true);
+                    setImageError(null);
+                    const result = await storeProductImage(file, {
+                      tenantId,
+                      sku: form.sku.trim(),
+                      slot: 'main',
+                    });
+                    setImageBusy(false);
+                    if (!result.ok || !result.url) {
+                      setImageError(result.error ?? 'MEDIA_WRITE_FAILED');
+                      return;
+                    }
+                    setImageUrl(result.url);
+                  }}
+                  className="text-[12px]"
+                />
+                {imageBusy && <span className="text-zinc-500">Uploading…</span>}
+              </div>
+              {!form.sku.trim() && (
+                <span className="text-[11px] text-zinc-500">
+                  Add the SKU first — the image is filed under it.
+                </span>
+              )}
+              {imageUrl && (
+                <img
+                  src={imageUrl}
+                  alt="Product image preview"
+                  className="h-16 w-16 object-cover border border-zinc-200"
+                />
+              )}
+              {imageError && <span className="text-[11px] text-red-600">{imageError}</span>}
+            </div>
             <div className="grid grid-cols-2 gap-3">
               <label className="block space-y-1">
                 <span className="text-zinc-600">SKU</span>

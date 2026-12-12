@@ -160,6 +160,7 @@ export function BrandCatalogScreen() {
     <BrandCatalogView
       loading={submissionsQ.isPending}
       products={rows}
+      tenantId={brandId ?? ''}
       gateCleared={gate.cleared}
       gateStatusLabel={brandProfile.complianceGateStatus === 'in_review' ? 'In Review' : 'Blocked'}
       gateMissing={gate.missing}
