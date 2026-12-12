@@ -564,24 +564,24 @@ export function SuperAdminScreen({ onNavigateView }: { onNavigateView?: (viewId:
             name: app.companyName,
             category: app.category,
             country: app.country,
-            email: `${app.companyName.toLowerCase().replace(/\s+/g, '.')}@example.com`,
+            email: recipientOf(app),
             signatory: app.companyName,
             track: 'direct_fulfillment',
           });
           await mailClient.sendEmail({
-            to: `${app.companyName.toLowerCase().replace(/\s+/g, '.')}@example.com`,
+            to: recipientOf(app),
             ...applicationApprovedTemplate(app.companyName),
           });
           setApplicationMessage(`${app.companyName} approved and onboarding started.`);
         } else if (action === 'rejected') {
           await mailClient.sendEmail({
-            to: `${app.companyName.toLowerCase().replace(/\s+/g, '.')}@example.com`,
+            to: recipientOf(app),
             ...applicationRejectedTemplate(app.companyName),
           });
           setApplicationMessage(`${app.companyName} rejected.`);
         } else if (action === 'info_requested' && notes) {
           await mailClient.sendEmail({
-            to: `${app.companyName.toLowerCase().replace(/\s+/g, '.')}@example.com`,
+            to: recipientOf(app),
             ...applicationInfoRequestedTemplate(app.companyName, notes),
           });
           setApplicationMessage(`Information request logged for ${app.companyName}.`);
@@ -1065,4 +1065,19 @@ export function SuperAdminScreen({ onNavigateView }: { onNavigateView?: (viewId:
       onNavigateView={onNavigateView}
     />
   );
+}
+
+/**
+ * §EM-B1 (2026-12-12) — THE RECIPIENT IS NEVER FABRICATED.
+ *
+ * This used to be `${companyName}@example.com` — a RESERVED domain that can never receive mail — so
+ * an approved brand was NEVER told and the message was thrown away. The address now comes from the
+ * RECORD, and when the record carries none the send is REFUSED (an empty recipient is rejected by
+ * the mail client) rather than invented. `BrandApplication` does not declare `email`, so the field is
+ * read through an explicit, documented widening. Wiring these panels to the RECORDED submission (so
+ * every application always carries its address) is the remaining work — EM-B2.
+ */
+function recipientOf(app: unknown): string {
+  const value = (app as { email?: unknown }).email;
+  return typeof value === 'string' ? value.trim() : '';
 }
