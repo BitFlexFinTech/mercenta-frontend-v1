@@ -5,7 +5,7 @@
 > Read: this block → "THE PLAN" → the starting point it names. Do not ask the owner to re-explain.
 
 ## CURRENT RESUME STATE
-**LAST VERIFIED COMMIT:** `a8164c6` (this change), pushed to `origin/feat/ai-studio-suite` with this close-out; the homepage commit is `0b2280c` on `main`.
+**LAST VERIFIED COMMIT:** `d574a88` (this change), pushed to `origin/feat/ai-studio-suite` with this close-out; the homepage commit is `997ac75` on `main`. DEPLOYED to demo.mercenta.co.uk and VERIFIED LIVE by the deployed click-through.
 **CURRENT TASK — THE AMAZON FREIGHT SHELL IS BUILT AND THE APPROVED CREDIT LIMIT IS NOW RECORDED (2026-12-12, the owner's Amazon Freight instruction — NOT one of the numbered STEP B items).** One config
 owner (`src/config/amazonFreight.ts`: identifiers only; the ACCOUNT NUMBER is still `null` — PENDING, and the owner has confirmed it is NOT shown in the Amazon Freight dashboard either — while the APPROVED CREDIT LIMIT is now SUPPLIED by the owner (GBP 2,000.00, from the 2026-12-11 approval e-mail) and REGISTERED in `numbers-register.json`, whose `pendingNumbers` list is now EMPTY), one mock-first adapter
 (`src/lib/amazonFreight/` — **no `fetch` anywhere**; quotes are SIMULATED and labelled, booking REFUSES,
