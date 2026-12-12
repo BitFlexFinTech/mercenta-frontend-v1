@@ -7,6 +7,26 @@
 ## CURRENT RESUME STATE
 **§CORRECTED 2026-12-12 (memory repair — read this before the fields below).** The fields below still name the **STEP B5** batch as next and `d574a88` as the last commit, but the programme has moved on: the current plan is the **V1 stage ladder** in `MASTER_TRACKER.md` (identical in both repos), whose **§STAGE 0** (the WhatsApp share-preview fix) and **§STAGE 1.3** (the public Partner Login button) are DONE, deployed and verified live on `mercenta.co.uk`. The platform's own next item is **§STAGE 0.4 — the demo/live WRITE separation** (`docs/TENANT_SECURITY_AUDIT.md` §1.2), which is **waiting on the owner's decision** (a `mode` marker on the state tables — the minimum change, no new cost — or a second Supabase project — a second monthly bill). The STEP B5 line is kept as history, not as the current next task. The homepage repo's resume state carries the same correction.
 
+### §R8-M1 — THE BRAND'S ONBOARDING ANSWERS NOW SAVE (2026-12-12, commit `c320d9d`)
+
+**STATUS: VERIFIED LOCAL/COMMITTED CHECKPOINT — NOT COMPLETE.** The code, the gate and the typecheck are done and committed; **the deploy to `app.mercenta.co.uk` awaits the owner's per-milestone approval (R2)**, so the demo/live legs are PENDING.
+
+**THE DEFECT (measured).** The 8-step brand onboarding flow (`src/next/screens/brand/BrandOnboardingView.tsx`) collected the brand's answers through `onUpdateProfile` → `setBrandProfile` — a React state setter — and **NOTHING wrote them anywhere**, so a reload lost every answer. Only the SIGNED AGREEMENTS persisted (they go to `brand_agreements`), and the step-5 surface still claimed "Draft saved".
+
+**THE FIX — ONE persistence owner, no new table, no migration.**
+- `src/data/api.ts` gained **`saveBrandOnboardingDraft(profile, tenantId)`** and **`loadBrandOnboardingDraft(tenantId)`** — the ONE owner and reader.
+- The answers are stored as **`BrandOnboarding.profileDraft`** on the brand's CANONICAL onboarding record (the EXISTING `brand_onboarding` table) through the EXISTING persistence port (`src/data/domainRepository.ts`). Its `payload jsonb` carries the whole artefact, so there is **no schema change, no second table and no second store**; a replayed save is an idempotent upsert on the record's canonical id.
+- **FAIL-CLOSED:** a brand with NO canonical onboarding record is REFUSED (`NO_ONBOARDING_RECORD`) rather than given an invented one — the record's prospect/opportunity identity is real and must never be fabricated. An empty tenant is REFUSED too.
+- `src/next/screens/brand/BrandOnboardingScreen.tsx` loads the saved draft once for a brand session and saves as the answers change (debounced 700 ms); the surface renders the REAL state, so the false "Draft saved" claim is gone.
+
+**THE GATE — `scripts/validate-brand-onboarding-persistence.mjs`** (discovered by `validate:all`): **EXECUTED** (esbuild + node — the REAL owner is bundled and RUN against a durable adapter injected through the port): a draft SAVES and is reported durable; it LOADS back whole after a reload; a brand with no canonical record is REFUSED; an empty tenant is REFUSED. Plus **12 DISCOVERED** checks (one owner, the port, the type, the wiring, the honest surface, and the absence of the false claim).
+
+**PROVED ABLE TO FAIL TWICE, files restored byte-identical:** removing the `saveBrandOnboardingDraft` export → **FAIL (2)** (`api.ts` sha256 `7636ef47…` before and after) · putting the false claim back → **FAIL (1)** (`BrandOnboardingView.tsx` sha256 `b58bf3c0…` before and after).
+
+**MEASURED:** platform `npm run validate:all` → **`VALIDATE_ALL: 44 of 44 gate(s) passed`** (was 43; the new gate is discovered automatically) + `npm run typecheck` clean.
+
+**NEXT (R8-M2):** remove the leftover 6-step wizard (`src/components/brand/OnboardingWizard.tsx`) so there is ONE 8-step flow that saves.
+
 
 **LAST VERIFIED COMMIT:** `d574a88` (this change), pushed to `origin/feat/ai-studio-suite` with this close-out; the homepage commit is `997ac75` on `main`. DEPLOYED to demo.mercenta.co.uk and VERIFIED LIVE by the deployed click-through.
 **CURRENT TASK — THE AMAZON FREIGHT SHELL IS BUILT AND THE APPROVED CREDIT LIMIT IS NOW RECORDED (2026-12-12, the owner's Amazon Freight instruction — NOT one of the numbered STEP B items).** One config
