@@ -27,6 +27,27 @@
 
 **NEXT (R8-M2):** remove the leftover 6-step wizard (`src/components/brand/OnboardingWizard.tsx`) so there is ONE 8-step flow that saves.
 
+### §R8-M2 — ONE ONBOARDING FLOW: THE LEFTOVER 6-STEP WIZARD IS REMOVED (2026-12-12, commit `552a413`)
+
+**STATUS: VERIFIED LOCAL/COMMITTED CHECKPOINT — NOT COMPLETE.** Committed and pushed; **the deploy to `app.mercenta.co.uk` awaits the owner's per-milestone approval (R2)**.
+
+**WHAT WAS REMOVED, AND WHY IT WAS SAFE.** `src/components/brand/OnboardingWizard.tsx` (791 lines, the **6-step** wizard) was **DEAD CODE**: a repo-wide search found **no source file** importing, rendering or naming it — the only references were dated audit documents and the readiness report. Owner decision **D-1** keeps the **8-step** flow (`src/next/screens/brand/BrandOnboardingView.tsx`, which now saves — §R8-M1), so the leftover was deleted and the platform has **ONE** onboarding flow.
+
+**THE ABSENCE GUARD (rule 08 — REMOVAL COHERENCE).** The check that reads the wizard is not deleted; it is REWRITTEN into an **absence guard** inside the platform's standard corpus gate `scripts/validate-onboarding-8step.mjs`:
+- the leftover file must **NOT exist**;
+- **no** `src/**` file may reference `OnboardingWizard` (import, JSX or string);
+- the ONE flow must be the 8-step view **and must SAVE** (it must use the R8-M1 owner).
+
+**PROVED ABLE TO FAIL, files restored byte-identical:** the leftover recreated → **FAIL (2)**; a stray source reference appended → **FAIL (1)** (`BrandOnboardingScreen.tsx` sha256 `c0b80f81…` before and after).
+
+**EVERY DESCRIBER UPDATED IN THE SAME CHANGE (rule 10):** 8 platform docs gained a `§REPOINTED 2026-12-12 (R8-M2)` banner (`docs/AMAZON_VENDOR_DISCREPANCY_REGISTER_2026-09-20.md`, `docs/AMAZON_VENDOR_TRUTH_VALIDATION_2026-09-20.md`, and 6 in `docs/archive/`); the homepage's `ONBOARD_READINESS.md` row and fix list were corrected; and the v1 report gained a `§SUPERSEDED / §REPOINTED` banner.
+
+**NOT IN SCOPE (recorded so it is not lost).** The HOMEPAGE repo holds its **own duplicate copy** of `src/components/brand/OnboardingWizard.tsx` (37 KB) which 13 homepage validators read or render. That copy belongs to **R22 — "the duplicate app copy in the homepage repo"**, which is the **owner's deferred decision** (reduce, or keep). It was **not** touched.
+
+**MEASURED:** platform `npm run validate:all` → **`VALIDATE_ALL: 44 of 44 gate(s) passed`** (`8-STEP ONBOARDING: PASS`); homepage corpus → **`238 PASS / 0 FAIL`**.
+
+**NEXT:** the readiness report's fix #2 — the **image upload write path**.
+
 
 **LAST VERIFIED COMMIT:** `d574a88` (this change), pushed to `origin/feat/ai-studio-suite` with this close-out; the homepage commit is `997ac75` on `main`. DEPLOYED to demo.mercenta.co.uk and VERIFIED LIVE by the deployed click-through.
 **CURRENT TASK — THE AMAZON FREIGHT SHELL IS BUILT AND THE APPROVED CREDIT LIMIT IS NOW RECORDED (2026-12-12, the owner's Amazon Freight instruction — NOT one of the numbered STEP B items).** One config
