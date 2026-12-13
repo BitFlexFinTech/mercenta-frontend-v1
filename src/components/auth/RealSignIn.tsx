@@ -26,7 +26,7 @@ import { useApp } from '@/context/GlobalStateContext';
 import { THEMES } from '@/config/themes';
 import { CORPORATE_HOST } from '@/config/activeHost';
 import { BRAND_NAME } from '@/config/brand';
-import markWhite from '@/assets/mercenta-mark-dark-bg.svg';
+import lockupWhite from '@/assets/mercenta-logo-lockup-white.svg';
 
 /** §SIGN-IN REDESIGN — the ONE owner of the sign-in's picture and its alternative text. */
 const SIGN_IN_HERO = {
@@ -37,23 +37,19 @@ const SIGN_IN_HERO = {
 /** The public marketing site — the ONE owner of the address is `activeHost.ts`. */
 const MARKETING_ORIGIN = `https://${CORPORATE_HOST}`;
 
-/** §SIGN-IN REDESIGN — THE LOCKUP, built from the WHITE mark + the brand name.
+/** §R43 (2026-12-13, owner instruction) — THE APPROVED WHITE LOCKUP, USED UNALTERED.
  *
- * WHY NOT `mercenta-logo-lockup-light.svg`: measured on the rendered page, that asset fills
- * `#000000` — it is the wordmark for a LIGHT background, so on the brand's black page it painted
- * black-on-black (invisible; only its orange full stop showed). `mercenta-logo-lockup.svg` is no
- * better through an `<img>`: it uses `currentColor`, which resolves against the SVG's OWN root
- * (black) and never against the host page — the same defect `BrandMark` documents. The ONE asset
- * that is genuinely white is the mark (`mercenta-mark-dark-bg.svg`, fills #FFFFFF + #FF6A00). */
+ * The owner asked for the supplied WHITE/REVERSED lockup to be used if one exists, and explicitly NOT
+ * to recolour or redraw anything. It exists. In the brand pack, "dark" means artwork for a dark
+ * background: `Mercenta-Logo-Master-transparent-dark.svg` is the WHITE wordmark lockup (fills #FFFFFF
+ * + the orange full stop, transparent background). It is the SAME artwork as the app's existing
+ * `mercenta-logo-lockup-light.svg`, with only the fill inverted — proved byte-level: the pack's
+ * "light" master is byte-for-byte identical (46,560 B, identical path data) to the app's dark-on-light
+ * lockup, so geometry is unchanged. The white file is copied here VERBATIM (sha256 61738be2…,
+ * 59× #FFFFFF + 1× #FF6A00) and used as-is — nothing is recoloured; its own white fill does the work.
+ * The previous composed lockup (white MARK + typed brand name) is therefore retired. */
 function SignInLockup({ className }: { className?: string }) {
-  return (
-    <div className={`flex items-center gap-3 ${className ?? ''}`}>
-      <img src={markWhite} alt="" aria-hidden="true" className="h-9 w-auto" />
-      <span className="font-display text-base font-semibold uppercase tracking-[0.18em] text-white">
-        {BRAND_NAME}
-      </span>
-    </div>
-  );
+  return <img src={lockupWhite} alt={BRAND_NAME} className={`h-12 w-auto ${className ?? ''}`} />;
 }
 
 export function RealSignIn() {
