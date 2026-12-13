@@ -1,0 +1,6 @@
+{
+  "label": "M1",
+  "capturedAt": "2026-12-13T08:02:37.907307Z",
+  "previousBuildAsset": "index-DI7Aj9I-.js",
+  "howToRollBack": "restore /tmp/app-rollback-index.html over the remote index.html, with the matching assets/ files from the previous dist build; the bundle name above identifies it"
+}

@@ -1,154 +1,132 @@
 #!/bin/bash
-# §R38 step 5 / R36 — THE `app.mercenta.co.uk` RELEASE SCRIPT.
+# §R38 step 5 / R36 — THE `app.mercenta.co.uk` RELEASE SCRIPT (route (b): this account has NO shell).
 #
-# MODELLED ON `scripts/deploy-demo.sh` ON PURPOSE — every hazard it documents is a hazard here too:
-#   · SFTP with the KEY, not FTP: this host completes a small batch and stalls on a large one, and FTP
-#     silently lands 0-byte files.
-#   · UPLOAD IN CHUNKS of 40 files, each its own session, so one stalled batch costs one batch.
-#   · `index.html` LAST — it is the switch-over point that makes the release visible.
-#   · chmod 755 on every directory and 644 on every file: a 700 directory makes the server 404
-#     everything inside it (that is what once blanked the demo).
-#   · REFUSE TO RUN while another deploy is in progress — two writers on one tree corrupt each other.
-#   · AN AUDIT AFTERWARDS: every local file must exist remotely with the same byte size. The release is
-#     only reported as done when the mismatch count is 0.
+# ORDER OF SAFETY:
+#   1. SNAPSHOT THE CURRENT RELEASE FIRST — the remote `index.html` and the bundle name it points at are
+#      saved, so a rollback is a named record, not a guess.
+#   2. Upload EVERYTHING EXCEPT `index.html`. A stalled upload therefore leaves the OLD site fully working.
+#   3. `index.html` LAST, with retries and backoff — it is the switch-over point.
+#   4. chmod 755 on directories, 644 on files: a directory the web server cannot traverse answers 404 for
+#      everything inside it (that is what once blanked the demo).
+#   5. AUDIT to 0 mismatches, listing the remote tree DIRECTORY BY DIRECTORY (this server rejects `ls -lR`)
+#      and comparing every file by byte size; missing or wrong-size files are re-sent, up to 3 rounds.
 #
-# APP ONLY, BY CONSTRUCTION. The remote path is fixed to the app site's own directory. Nothing here
-# deletes anything, and no other domain in the hosting account is ever referenced.
+# WHY RECURSIVE `put -r`: the host accepts only a handful of SFTP sessions before refusing them, and 684
+# individual puts needed 18 sessions (9 were refused). One `put -r` per top-level folder is ~10 commands in
+# ONE session.
+#
+# APP ONLY, BY CONSTRUCTION: the remote path is fixed to the app site's own directory.
 set -e
 PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$PROJECT_ROOT"
 exec < /dev/null
 
-HOST="demo.mercenta.co.uk"           # the main account's SFTP endpoint (its home holds every site)
-PORT="21098"
-USER="bitfempm"
+HOST="demo.mercenta.co.uk"; PORT="21098"; USER="bitfempm"
 KEY="$HOME/.ssh/mercenta_demo_ed25519"
 REMOTE="/home/bitfempm/app.mercenta.co.uk"
 LABEL="${1:-app}"
-
-RUNNING="$(pgrep -fl 'deploy-demo\.sh|deploy-app\.sh|audit-deployed-files|restore-demo-files' | grep -v "$$" || true)"
-if [ -n "$RUNNING" ]; then
-  echo "REFUSING TO RELEASE — another deploy is already running:"; echo "$RUNNING" | sed 's/^/  /'
-  echo "One release at a time."; exit 1
-fi
+SSH_OPTS=(-i "$KEY" -P "$PORT" -o IdentitiesOnly=yes -o BatchMode=yes
+          -o ServerAliveInterval=15 -o ServerAliveCountMax=4 -o ConnectTimeout=25)
+RUNNING="$(pgrep -fl 'deploy-demo\.sh|deploy-app\.sh' | grep -v "$$" || true)"
+[ -n "$RUNNING" ] && { echo "REFUSING TO RELEASE — another deploy is running:"; echo "$RUNNING"; exit 1; }
 [ -f "$KEY" ] || { echo "MISSING the SFTP key: $KEY"; exit 1; }
 
-echo "[$LABEL] building the platform…"
+BATCH="$(mktemp)"; trap 'rm -f "$BATCH"' EXIT
+sftp_run() { sftp "${SSH_OPTS[@]}" -b "$1" "$USER@$HOST"; }
+
+echo "[$LABEL] 1/6 snapshotting the current release (the rollback record)…"
+printf 'get %s/index.html /tmp/app-rollback-index.html\n' "$REMOTE" > "$BATCH"
+sftp_run "$BATCH" > /tmp/mrc-app-snapshot.log 2>&1 || true
+OLD_ASSET="$(grep -oE 'index-[A-Za-z0-9_-]+\.js' /tmp/app-rollback-index.html 2>/dev/null | head -1 || true)"
+mkdir -p docs
+python3 - "$LABEL" "$OLD_ASSET" <<'PY'
+import json, pathlib, sys, datetime
+label, asset = sys.argv[1], sys.argv[2] or '(unknown)'
+path = pathlib.Path(f"docs/app-rollback-{label}.json")
+path.write_text(json.dumps({
+    "label": label, "capturedAt": datetime.datetime.utcnow().isoformat() + "Z",
+    "previousBuildAsset": asset,
+    "howToRollBack": ("restore /tmp/app-rollback-index.html over the remote index.html, with the matching "
+                      "assets/ files from the previous dist build; the bundle name above identifies it"),
+}, indent=2) + "\n")
+print(f"[rollback] previous build asset = {asset}  ·  record written to {path}")
+PY
+
+echo "[$LABEL] 2/6 building…"
 npm run build
 
-SSH_OPTS=(-i "$KEY" -P "$PORT" -o IdentitiesOnly=yes -o BatchMode=yes -o ServerAliveInterval=15 -o ServerAliveCountMax=4)
-CHUNK_FILES="${CHUNK_FILES:-40}"
-LIST="$(mktemp)"; WORK="$(mktemp -d)"; BATCH="$(mktemp)"
-trap 'rm -f "$LIST" "$BATCH"; rm -rf "$WORK"' EXIT
-
-find dist -type f | sed 's|^dist/||' | grep -v '^index.html$' | sort > "$LIST.expected"
-EXPECTED="$(wc -l < "$LIST.expected" | tr -d ' ')"
-
-# ── RESUME FIRST (defect fixed 2026-12-12) ───────────────────────────────────────────────────
-# The first attempt sent all 684 files in 18 sessions and the host began refusing after ~10:
-# "Timeout, server demo.mercenta.co.uk not responding" / "Connection closed". Re-running the whole
-# tree would hit the same wall. So the host is asked ONCE for the whole tree (`ls -lR` is a single
-# server-side walk, not 684 commands) and only files that are MISSING or the WRONG SIZE are sent.
-printf 'ls -lR %s\n' "$REMOTE" > "$BATCH"
-sftp "${SSH_OPTS[@]}" -b "$BATCH" "$USER@$HOST" > /tmp/mrc-app-tree.txt 2>&1 || true
-python3 - "$LIST.expected" "$LIST" "$REMOTE" <<'PY'
-import pathlib, re, sys
-expected, out, remote = sys.argv[1:4]
-local = {p: (pathlib.Path('dist') / p).stat().st_size for p in pathlib.Path(expected).read_text().split()}
-remote_size, cur = {}, ''
-for line in pathlib.Path('/tmp/mrc-app-tree.txt').read_text(errors='ignore').splitlines():
-    s = line.strip()
-    if s.endswith(':') and ' ' not in s:
-        cur = s.rstrip(':').replace(remote, '').strip('/')
-        continue
-    m = re.match(r"^.*?(\d+)\s+\S+\s+\S+\s+\S+\s+(.+)$", s)
-    if m:
-        rel = ((cur + '/' if cur else '') + m.group(2).strip().split('/')[-1]).lstrip('/')
-        remote_size[rel] = int(m.group(1))
-need = sorted(p for p in local if remote_size.get(p) != local[p])
-pathlib.Path(out).write_text('\n'.join(need) + ('\n' if need else ''))
-print(f"[resume] already correct remotely: {len(local) - len(need)} of {len(local)} · to upload now: {len(need)}")
-PY
-
-TOTAL="$(grep -c . "$LIST" || true)"
-echo "[$LABEL] uploading $TOTAL file(s) to $REMOTE in batches of $CHUNK_FILES…"
-if [ "$TOTAL" -eq 0 ]; then
-  echo "[$LABEL] nothing to upload — the tree is already in place."
-fi
-
+echo "[$LABEL] 3/6 ensuring the remote directories…"
 find dist -type d | sed 's|^dist||' | grep -v '^$' | while read -r d; do echo "mkdir $REMOTE$d"; done > "$BATCH"
-# ALLOWED TO FAIL, DELIBERATELY (the demo deploy's own note): on a re-release every directory already
-# exists and `mkdir` answers "Failure" for each one, so sftp exits NON-ZERO even though every command
-# ran. Treating that exit code as a failure was a defect in the first version of this script (it
-# retried five times and reported nothing). What actually matters is that the tree is there, so the
-# TOP-LEVEL directory is verified afterwards instead.
-sftp "${SSH_OPTS[@]}" -b "$BATCH" "$USER@$HOST" > "/tmp/mrc-app-mkdir.log" 2>&1 || true
-printf 'ls -l %s\n' "$REMOTE" > "$BATCH"
-DIR_OK=0
-for attempt in 1 2 3 4 5; do
-  if sftp "${SSH_OPTS[@]}" -b "$BATCH" "$USER@$HOST" 2>&1 | grep -q "assets"; then
-    echo "[$LABEL] remote tree reachable (attempt $attempt)"; DIR_OK=1; break
-  fi
-  echo "[$LABEL] remote tree not reachable yet — retrying in 15s"; sleep 15
-done
-[ "$DIR_OK" = "1" ] || { echo "[$LABEL] the remote directory could not be reached — stopping before any upload"; exit 1; }
+sftp_run "$BATCH" > /tmp/mrc-app-mkdir.log 2>&1 || true   # mkdir "Failure" on existing dirs is expected
 
-if [ "$TOTAL" -gt 0 ]; then
-  split -l "$CHUNK_FILES" "$LIST" "$WORK/part-"
-  CHUNK_NO=0; CHUNK_FAIL=0
-  for part in "$WORK"/part-*; do
-    CHUNK_NO=$((CHUNK_NO + 1))
-    awk -v R="$REMOTE" '{ print "put dist/" $0 " " R "/" $0 }' "$part" > "$part.batch"
-    if sftp "${SSH_OPTS[@]}" -b "$part.batch" "$USER@$HOST" > "/tmp/mrc-app-chunk-$CHUNK_NO.log" 2>&1; then
-      echo "[$LABEL]   batch $CHUNK_NO: $(grep -c . "$part") files OK"
-    else
-      CHUNK_FAIL=$((CHUNK_FAIL + 1)); echo "[$LABEL]   batch $CHUNK_NO: FAILED — /tmp/mrc-app-chunk-$CHUNK_NO.log"
-    fi
-    sleep "${BATCH_PAUSE:-3}"   # a short pause: the host refuses sessions after a long unbroken run
-  done
-  echo "[$LABEL] uploaded in $CHUNK_NO batches ($CHUNK_FAIL failed)."
+echo "[$LABEL] 4/6 uploading everything EXCEPT index.html (recursive, one command per top-level folder)…"
+{ for entry in $(ls dist | grep -v '^index.html$'); do echo "put -r dist/$entry $REMOTE/$entry"; done; } > "$BATCH"
+if sftp_run "$BATCH" > /tmp/mrc-app-putr.log 2>&1; then
+  echo "[$LABEL] recursive upload session completed"
+else
+  echo "[$LABEL] recursive upload session reported an error — the audit below decides what is missing"
 fi
 
-printf 'put dist/index.html %s/index.html\n' "$REMOTE" > "$BATCH"
-for attempt in 1 2 3 4 5; do
-  if sftp "${SSH_OPTS[@]}" -b "$BATCH" "$USER@$HOST" > /tmp/mrc-app-sftp.log 2>&1; then
-    echo "[$LABEL] index.html uploaded (attempt $attempt) — the release is now visible."
-    break
-  fi
-  echo "[$LABEL] index.html attempt $attempt failed — retrying in 20s"
-  sleep 20
-  [ "$attempt" = "5" ] && { echo "[$LABEL] index.html upload failed after 5 attempts — see /tmp/mrc-app-sftp.log"; exit 1; }
-done
-
-{
-  echo "chmod 755 $REMOTE"
+echo "[$LABEL] 5/6 chmod: 755 directories, 644 files…"
+{ echo "chmod 755 $REMOTE"
   find dist -type d | sed 's|^dist||' | grep -v '^$' | while read -r d; do echo "chmod 755 $REMOTE$d"; done
-  find dist -type f | sed 's|^dist/||' | while read -r f; do echo "chmod 644 $REMOTE/$f"; done
-} > "$BATCH"
-sftp "${SSH_OPTS[@]}" -b "$BATCH" "$USER@$HOST" > /tmp/mrc-app-chmod.log 2>&1 || true
+  find dist -type f | sed 's|^dist/||' | while read -r f; do echo "chmod 644 $REMOTE/$f"; done; } > "$BATCH"
+sftp_run "$BATCH" > /tmp/mrc-app-chmod.log 2>&1 || true
 
-# ── THE AUDIT: every local file must be remote with the SAME byte size ─────────────────────────
-echo "[$LABEL] auditing the deployed tree…"
-{ echo "ls -l $REMOTE"; } > "$BATCH"
-sftp "${SSH_OPTS[@]}" -b "$BATCH" "$USER@$HOST" > /tmp/mrc-app-audit-top.log 2>&1 || true
-python3 - "$LIST" "$REMOTE" "$USER" "$HOST" "$PORT" "$KEY" <<'PY' | tee /tmp/mrc-app-audit.txt
-import pathlib, subprocess, sys, re
-listing, remote, user, host, port, key = sys.argv[1:7]
-local = {p: (pathlib.Path('dist') / p).stat().st_size for p in pathlib.Path(listing).read_text().split()}
-batch = "ls -l " + remote + "\n" + "".join(f"ls -l {remote}/{p}\n" for p in local)
-out = subprocess.run(["sftp", "-i", key, "-P", port, "-o", "IdentitiesOnly=yes", "-o", "BatchMode=yes",
-                      "-b", "-", f"{user}@{host}"], input=batch, capture_output=True, text=True).stdout
-remote_size = {}
-for line in out.splitlines():
-    m = re.match(r"^.*?(\d+)\s+\S+\s+\S+\s+\S+\s+(.*)$", line.strip())
-    if m and m.group(2).strip().endswith(('.js', '.css', '.html', '.png', '.jpg', '.svg', '.ico', '.webp', '.json', '.txt', '.woff2')):
-        remote_size[m.group(2).strip().split(remote + "/")[-1]] = int(m.group(1))
-missing = [p for p in local if p not in remote_size]
-wrong = [p for p in local if p in remote_size and remote_size[p] != local[p]]
-print(f"local files      : {len(local)}")
-print(f"seen remotely    : {len(remote_size)}")
-print(f"MISSING remotely : {len(missing)} {missing[:5]}")
-print(f"WRONG SIZE       : {len(wrong)} {wrong[:5]}")
-print(f"MISMATCHES       : {len(missing) + len(wrong)}")
+echo "[$LABEL] 6/6 auditing, and re-sending anything missing or the wrong size (up to 3 rounds)…"
+python3 - "$REMOTE" "$USER" "$HOST" "$PORT" "$KEY" "$LABEL" <<'PY'
+import pathlib, re, subprocess, sys, time
+remote, user, host, port, key, label = sys.argv[1:7]
+SSH = ["sftp", "-i", key, "-P", port, "-o", "IdentitiesOnly=yes", "-o", "BatchMode=yes",
+       "-o", "ConnectTimeout=25", f"{user}@{host}"]
+files = subprocess.run(["bash", "-c", "find dist -type f | sed 's|^dist/||'"],
+                       capture_output=True, text=True).stdout.split()
+local = {p: (pathlib.Path('dist') / p).stat().st_size for p in files}
+
+def remote_sizes():
+    """List the remote tree ONE DIRECTORY AT A TIME (this server rejects `ls -lR`)."""
+    dirs = sorted({str(pathlib.Path(p).parent) for p in local})
+    batch = "".join("ls -l %s/%s\n" % (remote, '' if d == '.' else d + '/') for d in dirs)
+    out = subprocess.run(SSH + ["-b", "-"], input=batch, capture_output=True, text=True).stdout
+    sizes, cur = {}, None
+    for line in out.splitlines():
+        s = line.strip()
+        if s.startswith("sftp> ls -l "):
+            cur = s[len("sftp> ls -l "):].strip().rstrip('/').replace(remote, '').strip('/')
+            continue
+        m = re.match(r"^.*?(\d+)\s+\S+\s+\S+\s+\S+\s+(.+)$", s)
+        if m and cur is not None:
+            rel = ((cur + '/') if cur and cur != '.' else '') + m.group(2).strip().split('/')[-1]
+            sizes[rel.lstrip('/')] = int(m.group(1))
+    return sizes
+
+clean = False
+for round_no in range(1, 4):
+    sizes = remote_sizes()
+    need = sorted((p for p in local if sizes.get(p) != local[p]), key=lambda p: local[p])
+    print(f"[audit] round {round_no}: local {len(local)} · seen remotely {len(sizes)} · to fix {len(need)}")
+    if not need:
+        clean = True
+        print("[audit] MISMATCHES: 0 — every file is remote with the same byte size")
+        break
+    print("[audit] re-sending the smallest files first, e.g.", need[:4])
+    for i in range(0, len(need), 40):
+        batch = "".join(f"put dist/{p} {remote}/{p}\n" for p in need[i:i + 40])
+        subprocess.run(SSH + ["-b", "-"], input=batch, capture_output=True, text=True)
+        time.sleep(4)
+if not clean:
+    print("[audit] MISMATCHES REMAIN after 3 rounds — the release is NOT complete; index.html is NOT replaced")
+    raise SystemExit(3)
 PY
-echo "[$LABEL] release finished. Audit above; 0 mismatches = every file arrived."
+
+echo "[$LABEL] putting index.html in place LAST (the switch-over point)…"
+printf 'put dist/index.html %s/index.html\n' "$REMOTE" > "$BATCH"
+for attempt in 1 2 3 4 5 6; do
+  if sftp_run "$BATCH" > /tmp/mrc-app-sftp.log 2>&1; then
+    echo "[$LABEL] index.html uploaded (attempt $attempt) — the release is now visible"; break
+  fi
+  wait_s=$((attempt * 20)); echo "[$LABEL] attempt $attempt failed — backing off ${wait_s}s"; sleep "$wait_s"
+  [ "$attempt" = "6" ] && { echo "[$LABEL] index.html could NOT be replaced — the OLD build stays live"; exit 1; }
+done
+echo "[$LABEL] release finished."
+

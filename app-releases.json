@@ -9,5 +9,14 @@
     "createdAt": "2026-12-12T19:40:42Z",
     "note": "Owner decision 2026-12-12: start on the Free plan (the account's second free project), create nothing paid yet. Free projects take NO backups and are paused after 7 days of low activity, so no real brand data may live here until this project is on Pro."
   },
-  "releases": []
+  "releases": [
+    {
+      "id": "APP-M1-2026-12-12",
+      "milestone": "M1 — the onboarding application",
+      "date": "2026-12-12",
+      "carriesRealBrandData": false,
+      "rollback": "restore the previous index.html (kept at /tmp/app-rollback-index.html) and the matching assets/ files of the previous bundle; the previous build's bundle was assets/index-DI7Aj9I-.js. Record: docs/app-rollback-M1.json",
+      "verifiedOnApp": "the served bundle changed to assets/index-1DuCZgYf.js; that live bundle contains the app project ref twice and no service-key-shaped string; the marketing site's doors gate passes 13/13"
+    }
+  ]
 }
