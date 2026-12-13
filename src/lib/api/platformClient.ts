@@ -1,4 +1,6 @@
 import { isDemoEnvironment } from '@/config/environment';
+/** §R39 — the functions base comes from the ONE address→project owner, not a raw Supabase env name. */
+import { functionsBaseForHost } from '@/config/supabaseProjects';
 import { readPersistedSession } from '@/lib/runtime/sessionPersistence';
 import type { OperatingVertical } from '@/data/verticalData';
 import type { AgencyTeamRole } from '@/lib/auth/rbac';
@@ -723,21 +725,15 @@ export async function apiRequest<T>(path: string, init?: RequestInit): Promise<T
  * to the client. This is the "Supabase Functions host the server-side calls" §Stage 0 path.
  */
 export function supabaseFunctionsBase(): string | null {
-  /* §Stage 0.3j — THE ADDRESS DECIDES. §CORRECTED 2026-12-13 (rules 07/10 — this note was STALE).
-     It used to say "demo and app share ONE database", which is now FALSE: §R38 gave `app` its OWN
-     Supabase project (and §R10's row marker is SHELVED, never applied). The behaviour below is
-     therefore a KNOWN GAP, tracked as row R39: the function path is still DEMO-ONLY, so on `app`
-     it returns null and every function-backed read/write FAILS CLOSED (R8-M1's onboarding save,
-     R8-M3's image upload). R39 will make this derive from the ADDRESS-CHOSEN project
-     (`src/config/supabaseProjects.ts → credentialsForHost()`), not `VITE_SUPABASE_URL`, and drop
-     this demo-only gate. Until then, live keeps the honest fail-closed behaviour. */
-  if (!isDemoEnvironment()) return null;
-  const u =
-    typeof import.meta !== 'undefined' &&
-    (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_SUPABASE_URL
-      ? String((import.meta as unknown as { env: Record<string, string> }).env.VITE_SUPABASE_URL)
-      : '';
-  return u ? `${u.replace(/\/+$/, '')}/functions/v1` : null;
+  /* §R39 (2026-12-13) — THE ADDRESS DECIDES, THE SAME WAY EVERYWHERE. This was DEMO-ONLY (§Stage 0.3j):
+     it returned null unless the address was demo, because demo and app shared ONE database and the
+     functions served demo fixtures. §R38 gave `app` its OWN Supabase project, so that premise is FALSE —
+     the functions are per-project now — and the demo-only gate had become a DEFECT: on `app` the base was
+     null, so R8-M1's onboarding save and R8-M3's image upload failed closed. The base now comes from the
+     ONE address→project owner (`src/config/supabaseProjects.ts → functionsBaseForHost`), exactly as
+     `src/lib/supabase.ts` takes its credentials: demo → the demo project's functions, app → its OWN, and
+     a MISSING project still fails closed (null) — it never borrows the demo project. */
+  return functionsBaseForHost();
 }
 
 export function fetchAdminOverview(vertical: 'all' | OperatingVertical = 'all'): Promise<AdminOverviewResponse> {

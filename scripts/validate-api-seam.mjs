@@ -59,13 +59,24 @@ if (client === null) {
   if (client.includes('fetchAdminOverview') && !client.includes('platform-admin-overview')) {
     fails.push('fetchAdminOverview must route to the `platform-admin-overview` Supabase function when configured (§Stage 0.3b)');
   }
-  /* §Stage 0.3j — the functions serve DEMO fixtures, so routing must be DEMO-GATED: on the
-     live address a sample row must never appear. The check is confined to the function BODY
-     (`[^}]*`, which cannot cross the closing brace) so a later function's `isDemoEnvironment`
-     call cannot satisfy it. */
+  /* §R39 (2026-12-13) — REPOINTED from §Stage 0.3j. The OLD contract required supabaseFunctionsBase()
+     to be DEMO-GATED on isDemoEnvironment(), because demo and app shared ONE database and the functions
+     served demo fixtures. §R38 gave `app` its OWN Supabase project, so that premise is FALSE, and the old
+     check would now PIN A DEFECT: on `app` the base returned null, so R8-M1's onboarding save and R8-M3's
+     image upload failed closed. THE CURRENT CONTRACT: the base must come from the ONE address→project
+     owner (`src/config/supabaseProjects.ts → functionsBaseForHost`) so demo reads the demo project's
+     functions and `app` reads its OWN — and it must NOT be demo-gated. The check stays confined to the
+     function BODY (`[^}]*`) so a later function's `isDemoEnvironment` call cannot satisfy it. */
   const sfb = client.match(/function supabaseFunctionsBase\s*\([^)]*\)\s*:[^{]*\{([^}]*)\}/);
-  if (!sfb || !sfb[1].includes('isDemoEnvironment')) {
-    fails.push('supabaseFunctionsBase() must be DEMO-GATED on isDemoEnvironment() (§Stage 0.3j) — the functions serve demo fixtures');
+  if (!sfb) {
+    fails.push('supabaseFunctionsBase() is MISSING from platformClient.ts (§R39)');
+  } else {
+    if (!sfb[1].includes('functionsBaseForHost')) {
+      fails.push('supabaseFunctionsBase() must take its base from the ONE address→project owner (§R39 — functionsBaseForHost in src/config/supabaseProjects.ts)');
+    }
+    if (sfb[1].includes('isDemoEnvironment')) {
+      fails.push('supabaseFunctionsBase() must NOT be demo-gated (§R39 REPOINTED — the functions are per-project now, not demo-only)');
+    }
   }
   if (!body.includes('API_UNAVAILABLE')) {
     fails.push('apiRequest must FAIL CLOSED on a non-JSON reply (API_UNAVAILABLE) — the crash defect');

@@ -108,6 +108,21 @@ if (mod) {
     run('demo.mercenta.co.uk', withDemoOnly).url === DEMO.url);
   test('an entirely empty env yields no credentials for either address (never invented)',
     !run('demo.mercenta.co.uk', none).url && !run('app.mercenta.co.uk', none).url);
+
+  /* §R39 (2026-12-13) — THE FUNCTIONS BASE FOLLOWS THE SAME ADDRESS→PROJECT MAPPING, proved by execution.
+     The base used to be DEMO-ONLY; §R38 made the functions per-project, so it must follow the address. */
+  const fb = (host, read) => (typeof mod?.functionsBaseForHost === 'function' ? mod.functionsBaseForHost(host, read) : '?');
+  test('the ONE owner exposes the functions base (§R39)', typeof mod?.functionsBaseForHost === 'function');
+  test("the DEMO address gets the DEMO project's functions base",
+    fb('demo.mercenta.co.uk', withBoth) === `${DEMO.url}/functions/v1`, String(fb('demo.mercenta.co.uk', withBoth)));
+  test("the APP address gets the APP project's functions base (§R39 — it used to be null)",
+    fb('app.mercenta.co.uk', withBoth) === `${APP.url}/functions/v1`, String(fb('app.mercenta.co.uk', withBoth)));
+  test("THE RULE: the APP address's functions base is NOT the demo project's",
+    fb('app.mercenta.co.uk', withBoth) !== `${DEMO.url}/functions/v1`);
+  test("with NO app project configured, the APP functions base FAILS CLOSED (null, never the demo's)",
+    fb('app.mercenta.co.uk', withDemoOnly) === null, String(fb('app.mercenta.co.uk', withDemoOnly)));
+  test('an empty env yields no functions base for either address (never invented)',
+    fb('demo.mercenta.co.uk', none) === null && fb('app.mercenta.co.uk', none) === null);
 }
 
 /* ── B. THE BROWSER CAN NEVER REACH A PRIVILEGED KEY ────────────────────────── */
@@ -129,6 +144,17 @@ test('no privileged (service-role) key NAME is read anywhere under src/** (the b
 test('src/lib/supabase.ts takes its credentials from the ONE owner (not a raw Supabase env name)',
   existsSync(CLIENT) && readFileSync(CLIENT, 'utf8').includes('credentialsForHost'),
   existsSync(CLIENT) ? 'credentialsForHost not referenced' : 'client missing');
+
+/* §R39 (2026-12-13) — the CLIENT's function base must come from the SAME owner, and must no longer be
+   demo-gated. Both halves are checked, so a revert to the demo-only gate FAILS this gate. */
+const PLATFORM_CLIENT = join(ROOT, 'src/lib/api/platformClient.ts');
+const platformClient = existsSync(PLATFORM_CLIENT) ? readFileSync(PLATFORM_CLIENT, 'utf8') : '';
+test('src/lib/api/platformClient.ts was discovered (a scan of nothing is a FAILURE)', platformClient.length > 0);
+const sfb = (platformClient.match(/function supabaseFunctionsBase\s*\([^)]*\)\s*:[^{]*\{([^}]*)\}/) || [])[1] || '';
+test('§R39 — supabaseFunctionsBase() takes its base from the ONE owner (functionsBaseForHost)',
+  sfb.includes('functionsBaseForHost'), sfb ? 'body found' : 'supabaseFunctionsBase() not found');
+test('§R39 — supabaseFunctionsBase() is NO LONGER demo-gated (the old §Stage 0.3j contract)',
+  sfb.length > 0 && !sfb.includes('isDemoEnvironment'));
 
 console.log(`\n[separation] ${checks - failures}/${checks} checks pass`);
 console.log(`SEPARATION_${failures === 0 ? 'PASS' : `FAIL (${failures} of ${checks})`}`);

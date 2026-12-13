@@ -89,3 +89,30 @@ export function credentialsForProject(id: SupabaseProjectId, read: EnvReader = a
 export function credentialsForHost(hostname?: string, read: EnvReader = ambientEnv): ProjectCredentials {
   return credentialsForProject(projectIdForHost(hostname), read);
 }
+
+/**
+ * §R39 (2026-12-13) — THE SUPABASE FUNCTIONS BASE (`<project-url>/functions/v1`) FOR A PROJECT.
+ *
+ * WHY THIS LIVES HERE. Every function-backed read and write — the `platform-domain` data port, the
+ * `platform-media` image upload, the admin overview — is built from ONE base. Before §R39 that base was
+ * DEMO-ONLY: `src/lib/api/platformClient.ts → supabaseFunctionsBase()` returned null unless the address
+ * was demo, because demo and app shared ONE database and the functions served demo fixtures. §R38 gave
+ * `app` its OWN Supabase project, so that premise is FALSE — the functions are PER-PROJECT now — and the
+ * demo-only gate had become a DEFECT: on `app` the base was null, so R8-M1's onboarding save and R8-M3's
+ * image upload failed closed. The base therefore follows the ADDRESS exactly as the data client does.
+ *
+ * RULE 3 STILL HOLDS: a MISSING project FAILS CLOSED (null) and must NEVER fall back to the demo project,
+ * because that would point a real brand's app at the sample-data functions.
+ *
+ * Pure and injectable, so `scripts/validate-supabase-project-separation.mjs` EXECUTES it.
+ */
+export function functionsBaseForProject(id: SupabaseProjectId, read: EnvReader = ambientEnv): string | null {
+  const { url } = credentialsForProject(id, read);
+  const trimmed = String(url ?? '').replace(/\/+$/, '');
+  return trimmed ? `${trimmed}/functions/v1` : null;
+}
+
+/** §R39 — the functions base for the RUNNING address (demo → the demo project, app → its OWN, else null). */
+export function functionsBaseForHost(hostname?: string, read: EnvReader = ambientEnv): string | null {
+  return functionsBaseForProject(projectIdForHost(hostname), read);
+}
