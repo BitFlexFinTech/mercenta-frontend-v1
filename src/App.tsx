@@ -1,7 +1,8 @@
 import { ErrorBoundary } from '@/components/shared/ErrorBoundary';
 import { RouteMetadata } from '@/components/shared/RouteMetadata';
 import { Login } from '@/components/auth/Login';
-import HomeShell from '@/components/layout/HomeShell';
+/* §APP LANDING (2026-12-13) — `HomeShell` (the marketing homepage) is deliberately NO LONGER imported
+   or mounted: the app's landing is the sign-in, never the public homepage. */
 import { platformLinksGated } from '@/config/doors';
 import { CoreWorkspace } from '@/components/core/CoreWorkspace';
 import { BwsWorkspace } from '@/components/bws/BwsWorkspace';
@@ -12,14 +13,16 @@ import { AppearanceProvider } from '@/context/AppearanceContext';
 function AppContent() {
   const { session, operatingVertical, environment } = useApp();
 
-  /* §DEMO ENTRY — the marketing homepage is the public landing (`/` IS the
-     homepage per the runtime-parity contract), and it stays public even for a
-     signed-in tab; the platform is reached from its portal/login path. */
+  /* §APP LANDING (2026-12-13, OWNER INSTRUCTION) — THE APP NEVER SHOWS THE MARKETING HOMEPAGE.
+     The owner's own screenshot proved `app.mercenta.co.uk` could render the public homepage: that is
+     the `home` environment, reached when a stored session is reset because its brand is no longer
+     known (`setEnvironment('home')`). The marketing homepage belongs to `mercenta.co.uk`; the app's
+     landing is the SIGN-IN. `HomeShell` is deliberately NOT mounted here any more. */
   if (environment === 'home') {
     return (
       <>
         <RouteMetadata />
-        <HomeShell />
+        {platformLinksGated() ? null : <Login />}
       </>
     );
   }

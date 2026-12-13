@@ -1,19 +1,60 @@
 /**
- * §PHASE B (2026-10-13) — the REAL sign-in form.
+ * §SIGN-IN REDESIGN (2026-12-13, owner instruction) — THE REAL SIGN-IN PAGE.
  *
- * Rendered by `Login` ONLY when `authMode === 'real'` — i.e. a Supabase project
- * is configured AND the platform is in `live` mode (`isRealAuthAvailable`). In
- * `demo` this component is never mounted, so the investor sign-in path and its
- * browser specs are untouched.
+ * WHY THIS WAS REBUILT. The owner: *"why is it a plain boring design this is unacceptable… why is the
+ * image on top? come on, thats stupid."* The old surface was a bare grey panel with two inputs — never
+ * designed, and it hardcoded hex (`#F7F7F8`, `#FF6A00`) instead of reading the brand tokens.
  *
- * It reuses the platform's own primitives (`Button`, `Input`) rather than
- * introducing a second form language, and it never reveals whether an address
- * exists (one message for both failure cases).
+ * WHAT IT IS NOW — the STANDARD split sign-in, in the brand's DARK identity:
+ *   · LEFT  — the owner's own photograph (`public/imagery/signin-hero.png`) full-height with the brand
+ *             orange laid over it, so it blends into the dark page. Hidden below `lg`.
+ *   · RIGHT — the sign-in form on the brand's dark surface.
+ *   · bottom-right — a TINY LOCK (no words; labelled for screen readers) = the Admin login entrance.
+ *   · below the form — a VISIBLE link back to the marketing site (it is FOR users, so it is not hidden).
+ *
+ * EVERY COLOUR COMES FROM THE ONE THEME OWNER (`src/config/themes.ts → BRAND_PALETTE`), never a literal:
+ * the page applies the `brand-dark` theme's own CSS variables to its subtree, so the sign-in is always
+ * the brand's black/white/orange page while the rest of the app keeps the user's chosen appearance.
+ *
+ * The `data-testid` hooks (`real-sign-in`, `sign-in-email`, `sign-in-password`, `sign-in-submit`) are
+ * KEPT — the deployed click-through spec and the auth tests select on them.
  */
 import { useState } from 'react';
-import { Lock } from 'lucide-react';
+import { Lock, ArrowUpRight } from 'lucide-react';
 import { Button, Input } from '@/components/ui';
 import { useApp } from '@/context/GlobalStateContext';
+import { THEMES } from '@/config/themes';
+import { CORPORATE_HOST } from '@/config/activeHost';
+import { BRAND_NAME } from '@/config/brand';
+import markWhite from '@/assets/mercenta-mark-dark-bg.svg';
+
+/** §SIGN-IN REDESIGN — the ONE owner of the sign-in's picture and its alternative text. */
+const SIGN_IN_HERO = {
+  src: '/imagery/signin-hero.png',
+  alt: 'A pallet of Mercenta-labelled boxes being wrapped on a loading dock, with a Mercenta truck at the bay',
+};
+
+/** The public marketing site — the ONE owner of the address is `activeHost.ts`. */
+const MARKETING_ORIGIN = `https://${CORPORATE_HOST}`;
+
+/** §SIGN-IN REDESIGN — THE LOCKUP, built from the WHITE mark + the brand name.
+ *
+ * WHY NOT `mercenta-logo-lockup-light.svg`: measured on the rendered page, that asset fills
+ * `#000000` — it is the wordmark for a LIGHT background, so on the brand's black page it painted
+ * black-on-black (invisible; only its orange full stop showed). `mercenta-logo-lockup.svg` is no
+ * better through an `<img>`: it uses `currentColor`, which resolves against the SVG's OWN root
+ * (black) and never against the host page — the same defect `BrandMark` documents. The ONE asset
+ * that is genuinely white is the mark (`mercenta-mark-dark-bg.svg`, fills #FFFFFF + #FF6A00). */
+function SignInLockup({ className }: { className?: string }) {
+  return (
+    <div className={`flex items-center gap-3 ${className ?? ''}`}>
+      <img src={markWhite} alt="" aria-hidden="true" className="h-9 w-auto" />
+      <span className="font-display text-base font-semibold uppercase tracking-[0.18em] text-white">
+        {BRAND_NAME}
+      </span>
+    </div>
+  );
+}
 
 export function RealSignIn() {
   const { signInWithCredentials } = useApp();
@@ -37,23 +78,61 @@ export function RealSignIn() {
        an enabled state while the portal is mounting. */
   }
 
+  /** The Admin lock is a signpost to THIS form (the app derives the role from the account). */
+  function focusSignIn() {
+    document.querySelector<HTMLInputElement>('[data-testid="sign-in-email"]')?.focus();
+  }
+
+  const dark = THEMES['brand-dark'].vars;
+
   return (
-    <div className="mx-auto w-full max-w-md">
-      <div className="mb-6 flex items-center gap-2 text-xs">
-        <Lock className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
-        <span className="font-medium uppercase tracking-wider text-muted">
-          Secure sign-in
-        </span>
-      </div>
+    <div
+      className="min-h-screen font-display text-white"
+      style={{ ...dark, backgroundColor: dark['--mr-bg-deep'] }}
+    >
+      <div className="grid min-h-screen lg:grid-cols-2">
+        {/* ── LEFT — the owner's photograph, full height, with the brand orange over it ───────── */}
+        <div className="relative hidden overflow-hidden lg:block">
+          <img
+            src={SIGN_IN_HERO.src}
+            alt={SIGN_IN_HERO.alt}
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0"
+            style={{ backgroundColor: 'color-mix(in srgb, var(--mr-accent) 22%, transparent)' }}
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/40"
+          />
+          <div className="absolute inset-x-0 bottom-0 p-10">
+            <SignInLockup />
+            <p className="mt-5 max-w-md text-sm leading-relaxed text-white/80">
+              Global brands. UK distribution. One operational layer from origin to shelf.
+            </p>
+          </div>
+        </div>
 
-      <h1 className="font-display text-2xl font-semibold text-soft">
-        Sign in to Mercenta
-      </h1>
-      <p className="mt-1 text-sm text-muted">
-        Use the account Mercenta set up for you.
-      </p>
+        {/* ── RIGHT — the form on the brand's dark surface ────────────────────────────────────── */}
+        <div className="relative flex flex-col justify-center px-6 py-16 sm:px-12 lg:px-16">
+          <div className="relative mb-10 h-40 overflow-hidden rounded-xl lg:hidden">
+            <img src={SIGN_IN_HERO.src} alt={SIGN_IN_HERO.alt} className="h-full w-full object-cover" />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0"
+              style={{ backgroundColor: 'color-mix(in srgb, var(--mr-accent) 22%, transparent)' }}
+            />
+          </div>
 
-      <form onSubmit={submit} className="mt-6 space-y-4" data-testid="real-sign-in">
+          <div className="mx-auto w-full max-w-sm">
+            <SignInLockup className="mb-8 flex lg:hidden" />
+
+            <h1 className="text-3xl font-semibold tracking-tight text-white">Sign in</h1>
+            <p className="mt-2 text-sm text-white/70">Use the account Mercenta set up for you.</p>
+
+            <form onSubmit={submit} className="mt-8 space-y-5" data-testid="real-sign-in">
         {/* §PHASE B —`ariaLabel`is deliberately NOT passed.`Input`already
             renders a`<label htmlFor>`for its visible`label`, and an
             `aria-label`OVERRIDES that label as the accessible name — so passing
@@ -79,21 +158,12 @@ export function RealSignIn() {
           dataTestid="sign-in-password"
         />
 
-        {/* §PHASE B — the form-level error reuses the design system's own danger
-            token (`state.danger`→`var(--mr-state-critical)`, declared in
-            `tailwind.config.js`) rather than a bespoke colour, so it matches every
-            other error in the product AND follows the palette when the theme
-            changes.`role="alert"`announces it on appearance.
-            NOTE:`Input`computes its own`aria-describedby`internally and does
-            NOT forward one, so associating this block with the fields would be a
-            silent no-op — deliberately not attempted rather than left as dead
-            code that reads as if it worked. */}
         {error && (
           <p
             id="sign-in-error"
             role="alert"
             data-testid="sign-in-error"
-            className="border border-state-danger/40 bg-state-danger/10 px-3 py-2 text-ds-label text-state-danger"
+            className="border border-state-danger/40 bg-state-danger/10 px-3 py-2 text-sm text-state-danger"
           >
             {error}
           </p>
@@ -101,9 +171,13 @@ export function RealSignIn() {
 
         <Button
           type="submit"
-          variant="primary"
           size="lg"
-          className="w-full"
+          /* §SIGN-IN REDESIGN — the CTA is the brand's signal orange. The `accent` variant painted NO
+             background here (measured: `rgba(0,0,0,0)` — its `ds-btn-accent` utility is not in this
+             project's CSS), so the orange is applied from the theme's OWN variable. `text-black` is the
+             brand black: white on #FF6A00 fails WCAG contrast, which is why the palette declares black
+             as the on-accent colour. */
+          className="w-full bg-[var(--mr-accent)] text-black hover:bg-[var(--mr-accent-600)]"
           disabled={busy || !email.trim() || !password}
           loading={busy}
           data-testid="sign-in-submit"
@@ -111,6 +185,29 @@ export function RealSignIn() {
           {busy ? 'Signing in…' : 'Sign in'}
         </Button>
       </form>
+
+            {/* VISIBLE — this link is for users, so it is NOT hidden (owner instruction). */}
+            <a
+              href={MARKETING_ORIGIN}
+              className="mt-8 inline-flex items-center gap-1.5 rounded-sm text-sm text-white/70 underline-offset-4 transition-colors hover:text-white hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mr-accent)]"
+            >
+              Back to {CORPORATE_HOST}
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+          </div>
+
+          {/* The Admin entrance — a tiny lock, no words, labelled for assistive technology. */}
+          <button
+            type="button"
+            onClick={focusSignIn}
+            aria-label="Admin login"
+            title="Admin login"
+            className="absolute bottom-5 right-5 rounded-md p-2 text-white/30 transition-colors hover:text-[var(--mr-accent)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--mr-accent)]"
+          >
+            <Lock className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

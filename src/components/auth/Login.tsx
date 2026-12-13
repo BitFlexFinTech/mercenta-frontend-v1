@@ -2,6 +2,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { useApp } from '@/context/GlobalStateContext';
 import { useTheme } from '@/context/ThemeContext';
 import { BRAND_NAME } from '@/config/brand';
+/* §DEMO LOGINS ARE DEMO-ONLY (2026-12-13) — the one-click demo cards are gated on the demo MIRROR,
+   not merely on the mode, so a live host can never expose a role-picker. */
+import { isDemoHost } from '@/config/activeHost';
 import { COMPANY_LEGAL_NAME_UPPER } from '@/config/company';
 import { ALL_DEMO_BRANDS, DEMO_LOGIN_BRAND_IDS } from '@/data/demoData';
 import { approvedApplicationBrands } from '@/data/applicationStore';
@@ -320,12 +323,13 @@ export function Login() {
       })),
   ];
 
-  if (authMode === 'real') {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F7F7F8] dark:bg-black px-6 text-zinc-900 dark:text-zinc-100">
-        <RealSignIn />
-      </div>
-    );
+  /* §DEMO LOGINS ARE DEMO-ONLY (2026-12-13, OWNER INSTRUCTION) — the one-click demo cards include a
+     "Super Admin", so they must NEVER be reachable on the live hosts. They render only on the demo
+     mirror; on `app` (and any other address) the secure email + password form is shown, whatever the
+     mode says. This is belt-and-braces: `authMode` is already `real` on `app`, but a mode that ever
+     resolved differently must not be able to expose a role-picker. */
+  if (authMode === 'real' || !isDemoHost()) {
+    return <RealSignIn />;
   }
 
   if (appSubmitted) {
