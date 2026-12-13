@@ -1,0 +1,6 @@
+{
+  "label": "SIGNIN",
+  "capturedAt": "2026-12-13T21:44:58.468741Z",
+  "previousBuildAsset": "index-CYxWqRvV.js",
+  "howToRollBack": "restore /tmp/app-rollback-index.html over the remote index.html, with the matching assets/ files from the previous dist build; the bundle name above identifies it"
+}
