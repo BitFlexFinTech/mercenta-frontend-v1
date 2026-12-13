@@ -60,7 +60,14 @@ find dist -type d | sed 's|^dist||' | grep -v '^$' | while read -r d; do echo "m
 sftp_run "$BATCH" > /tmp/mrc-app-mkdir.log 2>&1 || true   # mkdir "Failure" on existing dirs is expected
 
 echo "[$LABEL] 4/6 uploading everything EXCEPT index.html (recursive, one command per top-level folder)…"
-{ for entry in $(ls dist | grep -v '^index.html$'); do echo "put -r dist/$entry $REMOTE/$entry"; done; } > "$BATCH"
+# §R41 (2026-12-13) — CONTENT COPY, NOT NESTING. `put -r dist/x $REMOTE/x` copies the source dir INTO
+# the existing target, so every re-release created `$REMOTE/x/x` (observed: `assets/assets/…`, one level
+# deeper per release). `put -r dist/x/. $REMOTE/x/` copies the CONTENTS instead — verified against this
+# server — so a re-release REPLACES the files and creates no nested duplicate.
+{ for entry in $(ls dist | grep -v '^index.html$'); do
+    if [ -d "dist/$entry" ]; then echo "put -r dist/$entry/. $REMOTE/$entry/";
+    else echo "put dist/$entry $REMOTE/$entry"; fi
+  done; } > "$BATCH"
 if sftp_run "$BATCH" > /tmp/mrc-app-putr.log 2>&1; then
   echo "[$LABEL] recursive upload session completed"
 else
@@ -77,27 +84,36 @@ echo "[$LABEL] 6/6 auditing, and re-sending anything missing or the wrong size (
 python3 - "$REMOTE" "$USER" "$HOST" "$PORT" "$KEY" "$LABEL" <<'PY'
 import pathlib, re, subprocess, sys, time
 remote, user, host, port, key, label = sys.argv[1:7]
+# §R41 (2026-12-13) — `-b -` MUST PRECEDE the host. Appended AFTER it, sftp treats `-b` as a remote
+# command and prints its USAGE (measured: stdout 0 lines, "usage: sftp …"), so the audit reported
+# "seen remotely 0" and refused EVERY release. This base holds the options only; each call appends
+# `-b - <host>` in the order sftp requires.
 SSH = ["sftp", "-i", key, "-P", port, "-o", "IdentitiesOnly=yes", "-o", "BatchMode=yes",
-       "-o", "ConnectTimeout=25", f"{user}@{host}"]
+       "-o", "ConnectTimeout=25"]
 files = subprocess.run(["bash", "-c", "find dist -type f | sed 's|^dist/||'"],
                        capture_output=True, text=True).stdout.split()
 local = {p: (pathlib.Path('dist') / p).stat().st_size for p in files}
+
+# §R41 (2026-12-13) — the SIZE is the 5th field, not the link count. The old pattern captured the
+# link count (`1`) for every file, so even a COMPLETE upload looked like 685 mismatches.
+LINE = re.compile(r"^([-d])\S*\s+\d+\s+\S+\s+\S+\s+(\d+)\s+\S+\s+\d+\s+\S+\s+(.+)$")
 
 def remote_sizes():
     """List the remote tree ONE DIRECTORY AT A TIME (this server rejects `ls -lR`)."""
     dirs = sorted({str(pathlib.Path(p).parent) for p in local})
     batch = "".join("ls -l %s/%s\n" % (remote, '' if d == '.' else d + '/') for d in dirs)
-    out = subprocess.run(SSH + ["-b", "-"], input=batch, capture_output=True, text=True).stdout
+    out = subprocess.run(SSH + ["-b", "-", f"{user}@{host}"], input=batch,
+                         capture_output=True, text=True).stdout
     sizes, cur = {}, None
     for line in out.splitlines():
         s = line.strip()
         if s.startswith("sftp> ls -l "):
             cur = s[len("sftp> ls -l "):].strip().rstrip('/').replace(remote, '').strip('/')
             continue
-        m = re.match(r"^.*?(\d+)\s+\S+\s+\S+\s+\S+\s+(.+)$", s)
-        if m and cur is not None:
-            rel = ((cur + '/') if cur and cur != '.' else '') + m.group(2).strip().split('/')[-1]
-            sizes[rel.lstrip('/')] = int(m.group(1))
+        m = LINE.match(s)
+        if m and m.group(1) == '-' and cur is not None:
+            rel = ((cur + '/') if cur and cur != '.' else '') + m.group(3).strip().split('/')[-1]
+            sizes[rel.lstrip('/')] = int(m.group(2))
     return sizes
 
 clean = False
@@ -112,7 +128,7 @@ for round_no in range(1, 4):
     print("[audit] re-sending the smallest files first, e.g.", need[:4])
     for i in range(0, len(need), 40):
         batch = "".join(f"put dist/{p} {remote}/{p}\n" for p in need[i:i + 40])
-        subprocess.run(SSH + ["-b", "-"], input=batch, capture_output=True, text=True)
+        subprocess.run(SSH + ["-b", "-", f"{user}@{host}"], input=batch, capture_output=True, text=True)
         time.sleep(4)
 if not clean:
     print("[audit] MISMATCHES REMAIN after 3 rounds — the release is NOT complete; index.html is NOT replaced")

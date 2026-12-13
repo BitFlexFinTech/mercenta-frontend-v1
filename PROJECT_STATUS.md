@@ -82,11 +82,11 @@ the path and the hash). **R38 is now at step 4: the project exists, is migrated,
 
 **THE BUCKET IS PUBLIC, STATED PLAINLY (the trade-off).** `brand-media` is public so the returned URL is durable and `ProductThumb` renders it unchanged; the object key carries the tenant and is not enumerable, and catalogue imagery is the same class the platform already serves publicly through `platform-cdn-img`. **Upgrade path (recorded, not built): a private bucket with signed reads.**
 
-**NEXT:** **row R39** — its **CODE AND GATE ARE DONE** (2026-12-13, commit `f94d8de`): the function base now follows the ADDRESS-CHOSEN project, so this SAVE and the image UPLOAD work on `app` as code. **What remains is the `app` DEPLOY and its live check** (the owner's go-ahead is needed), after fixing the deploy-script nesting defect (row R41). Then the readiness report's fix #3 — the deal room.
+**NEXT:** **row R39 is DONE** (released and verified live 2026-12-13). **What remains is row R41(c)** — the destructive cleanup of the accumulated stale remote copies (owner's approval). Then the readiness report's fix #3 — the deal room.
 
 ### §R39 — THE FUNCTION PATH NOW FOLLOWS THE ADDRESS (code + gate DONE, 2026-12-13, commit `f94d8de`)
 
-**STATUS: CODE + GATE DONE — VERIFIED LOCALLY; the `app` DEPLOY awaits the owner's go-ahead.** On `app`, `src/lib/api/platformClient.ts → supabaseFunctionsBase()` returned `null` (it was DEMO-ONLY, §Stage 0.3j), so every function-backed read/write failed closed there — R8-M1's onboarding SAVE and R8-M3's image UPLOAD among them.
+**STATUS: DONE — RELEASED AND VERIFIED LIVE (2026-12-13).** On `app`, `src/lib/api/platformClient.ts → supabaseFunctionsBase()` returned `null` (it was DEMO-ONLY, §Stage 0.3j), so every function-backed read/write failed closed there — R8-M1's onboarding SAVE and R8-M3's image UPLOAD among them.
 
 **THE FIX — one owner, no second mechanism.** `src/config/supabaseProjects.ts` (the ONE owner of "which project does this address use") gained `functionsBaseForHost()`, and `supabaseFunctionsBase()` now derives from it. So demo → the demo project's functions, `app` → its OWN, and a MISSING app project still **FAILS CLOSED (null)** — it never borrows the demo project, which would point a real brand's app at the sample-data functions. The demo-only gate is GONE.
 
@@ -94,7 +94,7 @@ the path and the hash). **R38 is now at step 4: the project exists, is migrated,
 
 **MEASURED:** `npm run validate:all` → **47 of 47 gates pass**; `npm run typecheck` → **0 errors**; the rebuilt bundle differs from the live one, so **the live `app` still serves the previous build** until R39 is deployed.
 
-**NEXT:** the `app` deploy (owner's go-ahead) after fixing the deploy-script nesting defect (row R41); then the live check (the served bundle's functions base = the app project; no service-key string).
+**VERIFIED LIVE (2026-12-13):** the served bundle `assets/index-DfMw0sFL.js` is **byte-for-byte identical** to a fresh build (sha256 `ccaaa161…`, both); the app project's `platform-domain` answers **401** without a session (reachable); a **Playwright/Chromium click-through** (`e2e/deployed-app-r39-function-path.spec.ts`) **PASSED** — signed in with an approved account and saw the app **call its own project's functions and succeed**. Rollback: `docs/app-rollback-R39.json`. **Two release-script defects were found and fixed to get it out** (R41 a/b: content-copy instead of nesting; the audit's `-b -` placement and its size pattern — the audit now reports `to fix: 0`). **NEXT:** R41(c) — the destructive cleanup of the accumulated stale remote copies (needs the owner's approval); then the owner's recorded order.
 
 ### §R8-M2 / §R8-M3 ARE LIVE ON `app` (2026-12-13)
 

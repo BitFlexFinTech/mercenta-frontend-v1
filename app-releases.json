@@ -35,6 +35,15 @@
       "deployedAs": "CARRIED BY THE M1 RELEASE BUILD — the same bundle as M2 (see APP-M2-2026-12-13). NO separate deploy was needed.",
       "rollback": "the same build as M1 — the M1 rollback applies (docs/app-rollback-M1.json)",
       "verifiedOnApp": "the upload CODE is live — the lazy chunk assets/BrandCatalogScreen-CrWp8HVP.js is served live (HTTP 200, 22,858 bytes) and carries platform-media. ⚠ It FAILS CLOSED on app until row R39 is done (the function-backed data path is demo-only, so storeProductImage returns mode:'unavailable' on app), so the upload is NOT yet functional on app."
+    },
+    {
+      "id": "APP-R39-2026-12-13",
+      "milestone": "R39 — the function-backed data path follows the ADDRESS (no longer demo-only)",
+      "date": "2026-12-13",
+      "carriesRealBrandData": false,
+      "deployedAs": "RELEASED 2026-12-13 via `scripts/deploy-app.sh R39` — the whole bundle was re-uploaded with the R41 fix (content-copy, not nesting) and the (repaired) audit reported 0 mismatches; index.html was replaced LAST.",
+      "rollback": "restore /tmp/app-rollback-index.html (the previous index.html, whose bundle was assets/index-1DuCZgYf.js) over the remote index.html with the matching assets/ files. Record: docs/app-rollback-R39.json",
+      "verifiedOnApp": "the live bundle is now assets/index-DfMw0sFL.js, BYTE-FOR-BYTE identical to a fresh build of the committed tree (sha256 ccaaa1612e1e950ceb157a65a0059a62f0330900c4d4a4edbbc34cba405197f4, both); it contains the app project ref (x3) and ZERO service-role strings; the app project's platform-domain function answers HTTP 401 without a session (reachable); and a Playwright/Chromium click-through on https://app.mercenta.co.uk SIGNED IN with an approved account and observed the app CALL ITS OWN project's functions and SUCCEED (before R39 the base was null on app, so no such call was made). Spec: e2e/deployed-app-r39-function-path.spec.ts (PASS, 20.9s)."
     }
   ]
 }
