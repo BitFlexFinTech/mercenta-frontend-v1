@@ -82,7 +82,19 @@ the path and the hash). **R38 is now at step 4: the project exists, is migrated,
 
 **THE BUCKET IS PUBLIC, STATED PLAINLY (the trade-off).** `brand-media` is public so the returned URL is durable and `ProductThumb` renders it unchanged; the object key carries the tenant and is not enumerable, and catalogue imagery is the same class the platform already serves publicly through `platform-cdn-img`. **Upgrade path (recorded, not built): a private bucket with signed reads.**
 
-**NEXT:** **row R39** (the function-backed data path — make it follow the ADDRESS-CHOSEN project, so this SAVE and the image UPLOAD actually work on `app`), then the readiness report's fix #3 — the deal room. **§CORRECTED 2026-12-13:** this line used to say *"Top open item overall: R10"* — that is **stale**: R10 (the row marker) is **SHELVED and will never be applied**; the separation it was written for is delivered by the separate `app` project (§R38), and the open item is now **R39**.
+**NEXT:** **row R39** — its **CODE AND GATE ARE DONE** (2026-12-13, commit `f94d8de`): the function base now follows the ADDRESS-CHOSEN project, so this SAVE and the image UPLOAD work on `app` as code. **What remains is the `app` DEPLOY and its live check** (the owner's go-ahead is needed), after fixing the deploy-script nesting defect (row R41). Then the readiness report's fix #3 — the deal room.
+
+### §R39 — THE FUNCTION PATH NOW FOLLOWS THE ADDRESS (code + gate DONE, 2026-12-13, commit `f94d8de`)
+
+**STATUS: CODE + GATE DONE — VERIFIED LOCALLY; the `app` DEPLOY awaits the owner's go-ahead.** On `app`, `src/lib/api/platformClient.ts → supabaseFunctionsBase()` returned `null` (it was DEMO-ONLY, §Stage 0.3j), so every function-backed read/write failed closed there — R8-M1's onboarding SAVE and R8-M3's image UPLOAD among them.
+
+**THE FIX — one owner, no second mechanism.** `src/config/supabaseProjects.ts` (the ONE owner of "which project does this address use") gained `functionsBaseForHost()`, and `supabaseFunctionsBase()` now derives from it. So demo → the demo project's functions, `app` → its OWN, and a MISSING app project still **FAILS CLOSED (null)** — it never borrows the demo project, which would point a real brand's app at the sample-data functions. The demo-only gate is GONE.
+
+**THE GATES.** `scripts/validate-supabase-project-separation.mjs` gained **7 EXECUTED checks** (the real resolver is bundled and run: demo → the demo base, app → the app base, app with no project → null, empty env → null) — now **26/26**, **proved able to fail** (a functions base that ignores the address → FAIL 4; file restored byte-identical, sha256 `bad77629…`). `scripts/validate-api-seam.mjs` was **REPOINTED, never weakened**: its old contract required the demo gate; the new one requires the address-chosen base and FORBIDS the demo gate — **proved able to fail** (the demo gate put back → FAIL; restored byte-identical, sha256 `29a7b564…`).
+
+**MEASURED:** `npm run validate:all` → **47 of 47 gates pass**; `npm run typecheck` → **0 errors**; the rebuilt bundle differs from the live one, so **the live `app` still serves the previous build** until R39 is deployed.
+
+**NEXT:** the `app` deploy (owner's go-ahead) after fixing the deploy-script nesting defect (row R41); then the live check (the served bundle's functions base = the app project; no service-key string).
 
 ### §R8-M2 / §R8-M3 ARE LIVE ON `app` (2026-12-13)
 
