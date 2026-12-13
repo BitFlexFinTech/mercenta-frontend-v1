@@ -1003,7 +1003,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (cancelled || !restored) return;
       const target: Environment = restored.tenantId ?'brand' :'admin';
       if (!canAccessEnvironment(restored.tier, target)) return;
-      setSession(restored);
+      /* §BATCH B DEFECT FIXED AT SOURCE (2026-12-13) — RESTORE THE VERTICAL TOO.
+         This effect set `session`, `role` and `environment` but NOT `operatingVertical`, while
+         `App.tsx` renders a workspace only when BOTH `session` and `operatingVertical` are set. So on
+         a RELOAD the restored session was immediately discarded and the sign-in was shown again — a
+         brand could never stay signed in (proved by the deployed click-through: after reload the page
+         was the sign-in). The vertical is now restored EXACTLY as the interactive sign-in sets it
+         (`signInWithCredentials` → `result.session.operatingVertical ?? 'core'`), so the two paths
+         cannot drift. */
+      const vertical: OperatingVertical = restored.operatingVertical ??'core';
+      setOperatingVertical(vertical);
+      setSession({ ...restored, operatingVertical: vertical });
       setRole(restored.role);
       setEnvironment(target);
     });
