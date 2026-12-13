@@ -1,5 +1,5 @@
 {
-  "$owner": "§R38 — THE ONE OWNER of the `app` project's PLAN and of every release to app.mercenta.co.uk. Read by scripts/validate-app-release-plan.mjs, which FAILS any release that carries real brand data while the plan is not 'pro'. A second copy of this fact is NOT allowed.",
+  "$owner": "\u00a7R38 \u2014 THE ONE OWNER of the `app` project's PLAN and of every release to app.mercenta.co.uk. Read by scripts/validate-app-release-plan.mjs, which FAILS any release that carries real brand data while the plan is not 'pro'. A second copy of this fact is NOT allowed.",
   "appProject": {
     "name": "Mercenta App",
     "ref": "gqzhgngicjzeeggmvijf",
@@ -12,7 +12,7 @@
   "releases": [
     {
       "id": "APP-M1-2026-12-12",
-      "milestone": "M1 — the onboarding application (R8-M1)",
+      "milestone": "M1 \u2014 the onboarding application (R8-M1)",
       "date": "2026-12-12",
       "carriesRealBrandData": false,
       "rollback": "restore the previous index.html (kept at /tmp/app-rollback-index.html) and the matching assets/ files of the previous bundle; the previous build's bundle was assets/index-DI7Aj9I-.js. Record: docs/app-rollback-M1.json",
@@ -20,28 +20,28 @@
     },
     {
       "id": "APP-M2-2026-12-13",
-      "milestone": "M2 — one onboarding flow (R8-M2: the dead 6-step leftover wizard removed)",
+      "milestone": "M2 \u2014 one onboarding flow (R8-M2: the dead 6-step leftover wizard removed)",
       "date": "2026-12-13",
       "carriesRealBrandData": false,
-      "deployedAs": "CARRIED BY THE M1 RELEASE BUILD — there was never a separate M2 build. R8-M1/M2/M3 are ONE front-end bundle, and the M1 release shipped it. Proved 2026-12-13: a fresh build of the current tree produces assets/index-1DuCZgYf.js, byte-for-byte identical to the file app serves (sha256 cc1b4e509eb39d57c205fc38460180812729e1aa2377d6f8d22d5635272d4903, both); validate:all passes 47/47. NO separate deploy was needed.",
-      "rollback": "the same build as M1 — the M1 rollback applies: restore /tmp/app-rollback-index.html over the remote index.html with the matching assets/ files of the previous bundle (assets/index-DI7Aj9I-.js). Record: docs/app-rollback-M1.json",
+      "deployedAs": "CARRIED BY THE M1 RELEASE BUILD \u2014 there was never a separate M2 build. R8-M1/M2/M3 are ONE front-end bundle, and the M1 release shipped it. Proved 2026-12-13: a fresh build of the current tree produces assets/index-1DuCZgYf.js, byte-for-byte identical to the file app serves (sha256 cc1b4e509eb39d57c205fc38460180812729e1aa2377d6f8d22d5635272d4903, both); validate:all passes 47/47. NO separate deploy was needed.",
+      "rollback": "the same build as M1 \u2014 the M1 rollback applies: restore /tmp/app-rollback-index.html over the remote index.html with the matching assets/ files of the previous bundle (assets/index-DI7Aj9I-.js). Record: docs/app-rollback-M1.json",
       "verifiedOnApp": "M2 is a pure front-end removal (no data path), so it works on app as soon as the bundle is served; the served bundle is byte-for-byte the R8-M1+M2+M3 build and contains no OnboardingWizard"
     },
     {
       "id": "APP-M3-2026-12-13",
-      "milestone": "M3 — the image upload write path (R8-M3)",
+      "milestone": "M3 \u2014 the image upload write path (R8-M3)",
       "date": "2026-12-13",
       "carriesRealBrandData": false,
-      "deployedAs": "CARRIED BY THE M1 RELEASE BUILD — the same bundle as M2 (see APP-M2-2026-12-13). NO separate deploy was needed.",
-      "rollback": "the same build as M1 — the M1 rollback applies (docs/app-rollback-M1.json)",
-      "verifiedOnApp": "the upload CODE is live — the lazy chunk assets/BrandCatalogScreen-CrWp8HVP.js is served live (HTTP 200, 22,858 bytes) and carries platform-media. ⚠ It FAILS CLOSED on app until row R39 is done (the function-backed data path is demo-only, so storeProductImage returns mode:'unavailable' on app), so the upload is NOT yet functional on app."
+      "deployedAs": "CARRIED BY THE M1 RELEASE BUILD \u2014 the same bundle as M2 (see APP-M2-2026-12-13). NO separate deploy was needed.",
+      "rollback": "the same build as M1 \u2014 the M1 rollback applies (docs/app-rollback-M1.json)",
+      "verifiedOnApp": "the upload CODE is live \u2014 the lazy chunk assets/BrandCatalogScreen-CrWp8HVP.js is served live (HTTP 200, 22,858 bytes) and carries platform-media. \u26a0 It FAILS CLOSED on app until row R39 is done (the function-backed data path is demo-only, so storeProductImage returns mode:'unavailable' on app), so the upload is NOT yet functional on app."
     },
     {
       "id": "APP-R39-2026-12-13",
-      "milestone": "R39 — the function-backed data path follows the ADDRESS (no longer demo-only)",
+      "milestone": "R39 \u2014 the function-backed data path follows the ADDRESS (no longer demo-only)",
       "date": "2026-12-13",
       "carriesRealBrandData": false,
-      "deployedAs": "RELEASED 2026-12-13 via `scripts/deploy-app.sh R39` — the whole bundle was re-uploaded with the R41 fix (content-copy, not nesting) and the (repaired) audit reported 0 mismatches; index.html was replaced LAST.",
+      "deployedAs": "RELEASED 2026-12-13 via `scripts/deploy-app.sh R39` \u2014 the whole bundle was re-uploaded with the R41 fix (content-copy, not nesting) and the (repaired) audit reported 0 mismatches; index.html was replaced LAST.",
       "rollback": "restore /tmp/app-rollback-index.html (the previous index.html, whose bundle was assets/index-1DuCZgYf.js) over the remote index.html with the matching assets/ files. Record: docs/app-rollback-R39.json",
       "verifiedOnApp": "the live bundle is now assets/index-DfMw0sFL.js, BYTE-FOR-BYTE identical to a fresh build of the committed tree (sha256 ccaaa1612e1e950ceb157a65a0059a62f0330900c4d4a4edbbc34cba405197f4, both); it contains the app project ref (x3) and ZERO service-role strings; the app project's platform-domain function answers HTTP 401 without a session (reachable); and a Playwright/Chromium click-through on https://app.mercenta.co.uk SIGNED IN with an approved account and observed the app CALL ITS OWN project's functions and SUCCEED (before R39 the base was null on app, so no such call was made). Spec: e2e/deployed-app-r39-function-path.spec.ts (PASS, 20.9s)."
     },
@@ -50,10 +50,18 @@
       "milestone": "the sign-in redesign (owner's photo + orange overlay, tiny admin lock, visible marketing link) + the app landing is the SIGN-IN + the one-click demo logins render ONLY on the demo host; this build also CARRIES M1/M2/M3 (R8) and R39",
       "date": "2026-12-13",
       "carriesRealBrandData": false,
-      "deployedAs": "RELEASED 2026-12-13 via `scripts/deploy-app.sh APP-SIGNIN` — snapshot taken first (previous bundle assets/index-DfMw0sFL.js, record docs/app-rollback-APP-SIGNIN.json); the whole bundle re-uploaded with the R41 content-copy fix in ONE recursive SFTP session; chmod 755/644; the audit reported `local 680 · seen remotely 3172 · to fix 0` and MISMATCHES: 0; index.html placed LAST (attempt 1).",
+      "deployedAs": "RELEASED 2026-12-13 via `scripts/deploy-app.sh APP-SIGNIN` \u2014 snapshot taken first (previous bundle assets/index-DfMw0sFL.js, record docs/app-rollback-APP-SIGNIN.json); the whole bundle re-uploaded with the R41 content-copy fix in ONE recursive SFTP session; chmod 755/644; the audit reported `local 680 \u00b7 seen remotely 3172 \u00b7 to fix 0` and MISMATCHES: 0; index.html placed LAST (attempt 1).",
       "rollback": "restore /tmp/app-rollback-index.html (the previous index.html, whose bundle was assets/index-DfMw0sFL.js) over the remote index.html with the matching assets/ files. Record: docs/app-rollback-APP-SIGNIN.json",
       "verifiedOnApp": "the live bundle is now assets/index-ByWQ2Kd-.js, BYTE-FOR-BYTE identical to a fresh build of the committed tree (sha256 f9efb835e4a5ff189db0cf02effbbeff88b752d6ce522a966a055ad023d581c3, both, 2,690,965 bytes); a Playwright/Chromium click-through on https://app.mercenta.co.uk (e2e/deployed-app-signin-verification.spec.ts, PASS 15.6s) proved a STRANGER sees ONLY the split sign-in with ZERO demo markers, a WRONG password is REFUSED with a visible error, and the APPROVED account signs in against the app's own database (workspace mounts), with no page errors."
+    },
+    {
+      "id": "APP-R43-BATCHB-2026-12-13",
+      "milestone": "R43 (the sign-in uses the SUPPLIED WHITE lockup, unaltered) + the \u00a7BATCH B session-restore fix (a restored session now survives a reload)",
+      "date": "2026-12-13",
+      "carriesRealBrandData": false,
+      "deployedAs": "RELEASED 2026-12-13 via `scripts/deploy-app.sh R43-BATCHB` \u2014 snapshot first, whole bundle re-uploaded with the R41 content-copy fix, index.html LAST.",
+      "rollback": "restore /tmp/app-rollback-index.html over the remote index.html with the matching assets/ files. Record: docs/app-rollback-R43-BATCHB.json",
+      "verifiedOnApp": "PENDING \u2014 verification recorded at the end of this session's deploy (bundle hash + the deployed click-through e2e/deployed-app-test-brand.spec.ts)."
     }
   ]
 }
-

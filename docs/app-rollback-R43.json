@@ -1,0 +1,6 @@
+{
+  "label": "R43",
+  "capturedAt": "2026-12-13T14:28:52.135424Z",
+  "previousBuildAsset": "index-ByWQ2Kd-.js",
+  "howToRollBack": "restore /tmp/app-rollback-index.html over the remote index.html, with the matching assets/ files from the previous dist build; the bundle name above identifies it"
+}
