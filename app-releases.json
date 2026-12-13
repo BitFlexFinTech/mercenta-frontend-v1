@@ -44,6 +44,15 @@
       "deployedAs": "RELEASED 2026-12-13 via `scripts/deploy-app.sh R39` — the whole bundle was re-uploaded with the R41 fix (content-copy, not nesting) and the (repaired) audit reported 0 mismatches; index.html was replaced LAST.",
       "rollback": "restore /tmp/app-rollback-index.html (the previous index.html, whose bundle was assets/index-1DuCZgYf.js) over the remote index.html with the matching assets/ files. Record: docs/app-rollback-R39.json",
       "verifiedOnApp": "the live bundle is now assets/index-DfMw0sFL.js, BYTE-FOR-BYTE identical to a fresh build of the committed tree (sha256 ccaaa1612e1e950ceb157a65a0059a62f0330900c4d4a4edbbc34cba405197f4, both); it contains the app project ref (x3) and ZERO service-role strings; the app project's platform-domain function answers HTTP 401 without a session (reachable); and a Playwright/Chromium click-through on https://app.mercenta.co.uk SIGNED IN with an approved account and observed the app CALL ITS OWN project's functions and SUCCEED (before R39 the base was null on app, so no such call was made). Spec: e2e/deployed-app-r39-function-path.spec.ts (PASS, 20.9s)."
+    },
+    {
+      "id": "APP-SIGNIN-2026-12-13",
+      "milestone": "the sign-in redesign (owner's photo + orange overlay, tiny admin lock, visible marketing link) + the app landing is the SIGN-IN + the one-click demo logins render ONLY on the demo host; this build also CARRIES M1/M2/M3 (R8) and R39",
+      "date": "2026-12-13",
+      "carriesRealBrandData": false,
+      "deployedAs": "RELEASED 2026-12-13 via `scripts/deploy-app.sh APP-SIGNIN` — snapshot taken first (previous bundle assets/index-DfMw0sFL.js, record docs/app-rollback-APP-SIGNIN.json); the whole bundle re-uploaded with the R41 content-copy fix in ONE recursive SFTP session; chmod 755/644; the audit reported `local 680 · seen remotely 3172 · to fix 0` and MISMATCHES: 0; index.html placed LAST (attempt 1).",
+      "rollback": "restore /tmp/app-rollback-index.html (the previous index.html, whose bundle was assets/index-DfMw0sFL.js) over the remote index.html with the matching assets/ files. Record: docs/app-rollback-APP-SIGNIN.json",
+      "verifiedOnApp": "the live bundle is now assets/index-ByWQ2Kd-.js, BYTE-FOR-BYTE identical to a fresh build of the committed tree (sha256 f9efb835e4a5ff189db0cf02effbbeff88b752d6ce522a966a055ad023d581c3, both, 2,690,965 bytes); a Playwright/Chromium click-through on https://app.mercenta.co.uk (e2e/deployed-app-signin-verification.spec.ts, PASS 15.6s) proved a STRANGER sees ONLY the split sign-in with ZERO demo markers, a WRONG password is REFUSED with a visible error, and the APPROVED account signs in against the app's own database (workspace mounts), with no page errors."
     }
   ]
 }

@@ -48,6 +48,12 @@ const REMOVED = [
   { file: 'src/components/layout/LegacySidebar.tsx', marker: 'LegacySidebar' },
   { file: 'src/components/layout/Header.tsx', marker: "components/layout/Header" },
   { file: 'src/next/navConfig.ts', marker: 'next/navConfig' },
+  /* §APP LANDING (2026-12-13) — the platform's landing became the SIGN-IN (the marketing homepage
+   * belongs to mercenta.co.uk). `HomeShell` was left in the tree but was DEAD CODE on the platform:
+   * `src/App.tsx` only mentioned it in comments and no source file imported or rendered it (verified by
+   * search). It was removed, and this gate keeps it gone. NOTE: the HOMEPAGE repo has its OWN, live
+   * `HomeShell` — this guard reads the PLATFORM's `src/` only, so it never touches that one. */
+  { file: 'src/components/layout/HomeShell.tsx', marker: 'HomeShell' },
 ];
 
 for (const { file } of REMOVED) {

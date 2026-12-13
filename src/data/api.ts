@@ -3175,7 +3175,7 @@ export function fetchCatalogSubmissions() {
 
 const homepageState: { draft: HomepageContent | null; live: HomepageContent | null } = { draft: null, live: null };
 
-/* §Phase 7E — demo-mode live-refresh bridge. The public Home surface (HomeShell)
+/* §Phase 7E — demo-mode live-refresh bridge. The public Home surface
  * subscribes to this version counter via the same module-level listener pattern
  * TourEngine uses for tour progress. Publishing bumps the version so any mounted
  * consumer re-fetches the live copy through the normal React Query path — no

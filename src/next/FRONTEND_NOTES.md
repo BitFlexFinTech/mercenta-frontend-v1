@@ -6,9 +6,15 @@
 >
 > **What changed on 2026-12-08 (Stage 4):**
 > - **`src/next/shell/NextShell.tsx` WAS REMOVED as dead code.** It was never mounted: `src/App.tsx`
->   renders `HomeShell` (public site), `Login`, and one of three workspaces chosen by
+>   renders `Login` and one of three workspaces chosen by
 >   `operatingVertical` — `CoreWorkspace`, `BwsWorkspace`, `TalentWorkspace`. No import of
 >   `NextShell` existed anywhere in `src/`, `e2e/` or `server/`.
+> - **§REPOINTED 2026-12-13 (APP LANDING) — `src/components/layout/HomeShell.tsx` WAS ALSO REMOVED as
+>   dead code.** The platform's landing became the SIGN-IN (the marketing homepage belongs to
+>   `mercenta.co.uk`), so `HomeShell` was no longer imported or rendered anywhere in `src/`. The
+>   sentences below that say `src/App.tsx` renders `HomeShell` are **false and corrected by this
+>   banner**; the removal is guarded by `scripts/validate-dead-code-absent.mjs`. (The HOMEPAGE repo has
+>   its own, live `HomeShell` — that one is untouched.)
 > - **Every operating channel now renders ONE shared shell:
 >   `src/components/layout/WorkspaceShell.tsx`** (Stage 4, Option 4). It replaced six duplicated
 >   copies of the same layout wiring. No view, menu, role or route changed.
@@ -191,7 +197,7 @@ Only required project build/entry configuration files outside `src/next/` were u
 - `package.json`: Added `@tanstack/react-query`, `@supabase/supabase-js`, `@sentry/react`, `recharts` dependencies.
 - `tsconfig.json` & `vite.config.ts`: Configured Vite React + Tailwind CSS v4 + `@/*` alias matching Mercenta.
 - `src/main.tsx`: Wrapped root `<App />` in `QueryClientProvider`, `ThemeProvider`, `src/index.css`, and `src/theme-alpha-shims.css`.
-- `src/App.tsx`: **CORRECTED 2026-12-08 — this statement was FALSE.** `src/App.tsx` never mounted `NextShell` or `PreviewHarness`. It mounts `AppProvider`, `AppearanceProvider`, `RouteMetadata`, and renders `HomeShell` (public site), `Login`, or one of three workspaces chosen by `operatingVertical` (`CoreWorkspace` / `BwsWorkspace` / `TalentWorkspace`). The `PreviewHarness` is an offline dev harness that was never wired in.
+- `src/App.tsx`: **CORRECTED 2026-12-08 — this statement was FALSE.** `src/App.tsx` never mounted `NextShell` or `PreviewHarness`. It mounts `AppProvider`, `AppearanceProvider`, `RouteMetadata`, and renders `Login` or one of three workspaces chosen by `operatingVertical` (`CoreWorkspace` / `BwsWorkspace` / `TalentWorkspace`). **§REPOINTED 2026-12-13:** the `HomeShell` this line used to name as the public site was REMOVED as dead code (the app landing is now the sign-in). The `PreviewHarness` is an offline dev harness that was never wired in.
 
 No existing file under `src/data/**`, `src/types.ts`, `src/config/**`, `src/lib/**`, `src/integrations/**`, `src/services/**`, `src/components/**`, or `src/index.css` was modified.
 

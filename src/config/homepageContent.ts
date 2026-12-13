@@ -237,7 +237,7 @@ export const DEFAULT_HOMEPAGE_CONTENT: HomepageContent = {
  *
  * REAL DEFECT FIXED. `fetchHomepageContent()` returned whatever the
  * `homepage_content` row held, and migration 001 seeds that row as
- * `'{}'::jsonb`. `HomeShell` then passed it straight into `<Home content=… />`,
+ * `'{}'::jsonb`. The public Home surface then passed it straight into `<Home content=… />`,
  * which reads `c.hero.eyebrow`, `c.visibility.heading`, `c.visibility.points`
  * etc. UNGUARDED — so a configured Supabase deployment rendered the public
  * homepage from `{}` and threw. The Homepage Editor had the same exposure

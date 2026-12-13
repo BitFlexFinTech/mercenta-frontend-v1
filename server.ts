@@ -37,7 +37,12 @@ import {
   type AiFeatureId,
 } from './server/aiRegistry.ts';
 
-const PORT = Number(process.env.PORT || 3000);
+/* §unique-dev-port-per-project (global rule) — THE PLATFORM STORE OWNS PORT 5184.
+ * Re-pinned 2026-12-13: this Express server used to default to 3000, a port that
+ * `latency-scalper` already owns (three copies share it — see `~/.cline/DEV_PORTS.md`),
+ * so `npm run dev` could show ANOTHER project's page. `vite.config.ts` already pins 5184
+ * for the middleware, but the LISTENING socket is THIS one, so the default must match. */
+const PORT = Number(process.env.PORT || 5184);
 const IS_PROD = process.env.NODE_ENV === 'production';
 
 const VALID_ROLES = new Set(['Brand Partner', 'Agency Admin', 'Mercenta Admin', 'Super Admin']);

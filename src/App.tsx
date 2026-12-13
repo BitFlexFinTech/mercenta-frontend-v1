@@ -1,8 +1,9 @@
 import { ErrorBoundary } from '@/components/shared/ErrorBoundary';
 import { RouteMetadata } from '@/components/shared/RouteMetadata';
 import { Login } from '@/components/auth/Login';
-/* §APP LANDING (2026-12-13) — `HomeShell` (the marketing homepage) is deliberately NO LONGER imported
-   or mounted: the app's landing is the sign-in, never the public homepage. */
+/* §APP LANDING (2026-12-13) — the app's landing is the SIGN-IN, never the public homepage. The old
+   `src/components/layout/HomeShell.tsx` (the marketing homepage shell) was DELETED in the same change
+   as dead code: nothing imported or rendered it here any more. Guarded by `validate-dead-code-absent`. */
 import { platformLinksGated } from '@/config/doors';
 import { CoreWorkspace } from '@/components/core/CoreWorkspace';
 import { BwsWorkspace } from '@/components/bws/BwsWorkspace';
@@ -17,7 +18,8 @@ function AppContent() {
      The owner's own screenshot proved `app.mercenta.co.uk` could render the public homepage: that is
      the `home` environment, reached when a stored session is reset because its brand is no longer
      known (`setEnvironment('home')`). The marketing homepage belongs to `mercenta.co.uk`; the app's
-     landing is the SIGN-IN. `HomeShell` is deliberately NOT mounted here any more. */
+     landing is the SIGN-IN. (The old `HomeShell` file was deleted in the same change; see the note at
+     the top of this file.) */
   if (environment === 'home') {
     return (
       <>
