@@ -61,7 +61,7 @@
       "carriesRealBrandData": false,
       "deployedAs": "RELEASED 2026-12-13 via `scripts/deploy-app.sh R43-BATCHB` \u2014 snapshot first, whole bundle re-uploaded with the R41 content-copy fix, index.html LAST.",
       "rollback": "restore /tmp/app-rollback-index.html over the remote index.html with the matching assets/ files. Record: docs/app-rollback-R43-BATCHB.json",
-      "verifiedOnApp": "PENDING \u2014 verification recorded at the end of this session's deploy (bundle hash + the deployed click-through e2e/deployed-app-test-brand.spec.ts)."
+      "verifiedOnApp": "VERIFIED LIVE 2026-12-13. The live bundle is assets/index-BdTAfglq.js, BYTE-FOR-BYTE identical to the committed build (sha256 464cf605... both, 2,690,883 bytes); the live white lockup assets/mercenta-logo-lockup-white-KtbLc-CC.svg is 46,559 B (59x #FFFFFF + #FF6A00); index.html, CSS and imagery all answer HTTP 200. The post-deploy audit reports to fix: 0 and missing: 0. A Playwright click-through (e2e/deployed-app-test-brand.spec.ts) PASSED for TEST Brand B; the TEST Proper Pecans reload step still FAILS (row R45, phase-1 fix deployed, restore incomplete)."
     }
   ]
 }
