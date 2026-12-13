@@ -232,9 +232,21 @@ function resolveInitialRuntime(): InitialRuntime {
     : null;
 
   if (!declared) {
-    return restored
-      ? { environment: restored.environment, session: restored.session, role: restored.role }
-      : { environment:'login', session: null, role: null };
+    /* §R47 — THE FRONT DOOR IS ALWAYS THE SIGN-IN (owner instruction, 2026-12-13).
+     *
+     * `app.mercenta.co.uk` is the platform's public entrance, reached from the marketing site's
+     * "Partner Login" button. A bare `/` must therefore ALWAYS show the sign-in and NEVER restore a
+     * workspace: the browser may still hold a staff (Super Admin) session from an earlier visit, and
+     * restoring it here silently opened the STAFF CONSOLE instead of a sign-in — exactly what the
+     * owner reported ("the Partner Login button is still open the super admin dashboard").
+     *
+     * This also makes the code obey the contract ALREADY WRITTEN ABOVE: "`/` IS the marketing
+     * homepage, and a signed-in tab must never turn it into a portal." The old code contradicted it.
+     *
+     * A PRODUCT address (`/admin/…`, `/brand/…`) still restores, so F5 keeps you in the product —
+     * `signIn` / `setEnvironment` writes that address (see `syncAddressForEnvironment`).
+     */
+    return { environment:'login', session: null, role: null };
   }
   if (restored && canAccessEnvironment(restored.session!.tier, declared.environment)) {
     return { ...restored, environment: declared.environment };
@@ -998,6 +1010,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
    */
   useEffect(() => {
     if (!isRealAuthAvailable()) return;
+    /* §R47 — THE FRONT DOOR STAYS THE SIGN-IN (owner instruction, 2026-12-13). The Supabase
+       session is ORIGIN-WIDE (`localStorage`), so a staff token left by an earlier visit would
+       otherwise flip a bare `/` into the Super Admin console — which is precisely the defect the
+       owner reported from the marketing site's "Partner Login" button. Only an address that
+       DECLARES a product environment (`/admin/…`, `/brand/…`) may restore a session here; the front
+       door never does. Nothing is lost: `signIn` / `setEnvironment` writes the product address, so a
+       refresh inside the product still restores. */
+    if (typeof window !== 'undefined' && parseProductPath(window.location.pathname) === null) return;
     let cancelled = false;
     void loadPlatformSession().then((restored) => {
       if (cancelled || !restored) return;
