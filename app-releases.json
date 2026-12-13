@@ -12,11 +12,30 @@
   "releases": [
     {
       "id": "APP-M1-2026-12-12",
-      "milestone": "M1 — the onboarding application",
+      "milestone": "M1 — the onboarding application (R8-M1)",
       "date": "2026-12-12",
       "carriesRealBrandData": false,
       "rollback": "restore the previous index.html (kept at /tmp/app-rollback-index.html) and the matching assets/ files of the previous bundle; the previous build's bundle was assets/index-DI7Aj9I-.js. Record: docs/app-rollback-M1.json",
       "verifiedOnApp": "the served bundle changed to assets/index-1DuCZgYf.js; that live bundle contains the app project ref twice and no service-key-shaped string; the marketing site's doors gate passes 13/13"
+    },
+    {
+      "id": "APP-M2-2026-12-13",
+      "milestone": "M2 — one onboarding flow (R8-M2: the dead 6-step leftover wizard removed)",
+      "date": "2026-12-13",
+      "carriesRealBrandData": false,
+      "deployedAs": "CARRIED BY THE M1 RELEASE BUILD — there was never a separate M2 build. R8-M1/M2/M3 are ONE front-end bundle, and the M1 release shipped it. Proved 2026-12-13: a fresh build of the current tree produces assets/index-1DuCZgYf.js, byte-for-byte identical to the file app serves (sha256 cc1b4e509eb39d57c205fc38460180812729e1aa2377d6f8d22d5635272d4903, both); validate:all passes 47/47. NO separate deploy was needed.",
+      "rollback": "the same build as M1 — the M1 rollback applies: restore /tmp/app-rollback-index.html over the remote index.html with the matching assets/ files of the previous bundle (assets/index-DI7Aj9I-.js). Record: docs/app-rollback-M1.json",
+      "verifiedOnApp": "M2 is a pure front-end removal (no data path), so it works on app as soon as the bundle is served; the served bundle is byte-for-byte the R8-M1+M2+M3 build and contains no OnboardingWizard"
+    },
+    {
+      "id": "APP-M3-2026-12-13",
+      "milestone": "M3 — the image upload write path (R8-M3)",
+      "date": "2026-12-13",
+      "carriesRealBrandData": false,
+      "deployedAs": "CARRIED BY THE M1 RELEASE BUILD — the same bundle as M2 (see APP-M2-2026-12-13). NO separate deploy was needed.",
+      "rollback": "the same build as M1 — the M1 rollback applies (docs/app-rollback-M1.json)",
+      "verifiedOnApp": "the upload CODE is live — the lazy chunk assets/BrandCatalogScreen-CrWp8HVP.js is served live (HTTP 200, 22,858 bytes) and carries platform-media. ⚠ It FAILS CLOSED on app until row R39 is done (the function-backed data path is demo-only, so storeProductImage returns mode:'unavailable' on app), so the upload is NOT yet functional on app."
     }
   ]
 }
+

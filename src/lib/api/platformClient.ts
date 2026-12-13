@@ -723,10 +723,14 @@ export async function apiRequest<T>(path: string, init?: RequestInit): Promise<T
  * to the client. This is the "Supabase Functions host the server-side calls" §Stage 0 path.
  */
 export function supabaseFunctionsBase(): string | null {
-  /* §Stage 0.3j — THE ADDRESS DECIDES. The platform functions serve the platform's DEMO
-     fixtures (seeded sample data). On the LIVE address a sample row must NEVER appear, so the
-     functions are used ONLY in demo mode; live falls back to the server path (which fails
-     closed when no server is present, rather than showing demo data). */
+  /* §Stage 0.3j — THE ADDRESS DECIDES. §CORRECTED 2026-12-13 (rules 07/10 — this note was STALE).
+     It used to say "demo and app share ONE database", which is now FALSE: §R38 gave `app` its OWN
+     Supabase project (and §R10's row marker is SHELVED, never applied). The behaviour below is
+     therefore a KNOWN GAP, tracked as row R39: the function path is still DEMO-ONLY, so on `app`
+     it returns null and every function-backed read/write FAILS CLOSED (R8-M1's onboarding save,
+     R8-M3's image upload). R39 will make this derive from the ADDRESS-CHOSEN project
+     (`src/config/supabaseProjects.ts → credentialsForHost()`), not `VITE_SUPABASE_URL`, and drop
+     this demo-only gate. Until then, live keeps the honest fail-closed behaviour. */
   if (!isDemoEnvironment()) return null;
   const u =
     typeof import.meta !== 'undefined' &&
