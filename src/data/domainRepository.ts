@@ -53,6 +53,12 @@ import type {
   PreAuditAssessment,
   WorkflowRoutingDecision,
 } from'@/types';
+import type {
+  VendorPoLine,
+  VendorPurchaseOrder,
+  VendorShipment,
+  VendorSyncRun,
+} from'@/lib/vendor/vendorTypes';
 
 /** Which persistence backend produced a result. */
 export type PersistenceBackend ='supabase' |'memory';
@@ -125,6 +131,17 @@ export const DOMAIN_TABLES = {
    * database, ONE port, no second store.
    */
   commercialReadinessRecords:'commercial_readiness_records',
+  /**
+   * §R51b — THE AMAZON VENDOR (1P) FEED. Four additive tables (migration 049,
+   * homepage repo) keyed by canonical TEXT ids, exactly like the commerce_* tables
+   * above: the vendor read and its derived rows are a DIFFERENT concern from the
+   * operational-simulation namespace, so they get their own tables and their own
+   * port methods. Still ONE database, ONE port, no second store.
+   */
+  vendorSyncRuns:'vendor_sync_runs',
+  vendorPurchaseOrders:'vendor_purchase_orders',
+  vendorPoLines:'vendor_po_lines',
+  vendorShipments:'vendor_shipments',
 } as const;
 
 export type DomainTable = (typeof DOMAIN_TABLES)[keyof typeof DOMAIN_TABLES];
@@ -176,6 +193,11 @@ export interface HydratedDomainState {
   routingDecisions: WorkflowRoutingDecision[];
   /** §Phase 2 — canonical commercial readiness records. */
   commercialReadinessRecords: CommercialReadinessRecord[];
+  /** §R51b — the Amazon vendor (1P) feed rows, scoped to the brand tenant. */
+  vendorSyncRuns: VendorSyncRun[];
+  vendorPurchaseOrders: VendorPurchaseOrder[];
+  vendorPoLines: VendorPoLine[];
+  vendorShipments: VendorShipment[];
 }
 
 export function emptyHydratedState(): HydratedDomainState {
@@ -197,6 +219,10 @@ export function emptyHydratedState(): HydratedDomainState {
     preAuditAssessments: [],
     routingDecisions: [],
     commercialReadinessRecords: [],
+    vendorSyncRuns: [],
+    vendorPurchaseOrders: [],
+    vendorPoLines: [],
+    vendorShipments: [],
   };
 }
 
@@ -263,6 +289,16 @@ export interface DomainRepository {
     record: CommercialReadinessRecord,
     tenantId: string
   ): Promise<PersistResult>;
+  /**
+   * §R51b — persist the Amazon vendor (1P) feed rows. Each write upserts on the
+   * record's CANONICAL text id (`vendor_*`, migration 049), so replaying the same
+   * channel read updates rows in place instead of duplicating them. The sync-run log
+   * is written once per pull.
+   */
+  persistVendorSyncRun(run: VendorSyncRun, tenantId: string): Promise<PersistResult>;
+  persistVendorPurchaseOrder(po: VendorPurchaseOrder, tenantId: string): Promise<PersistResult>;
+  persistVendorPoLine(line: VendorPoLine, tenantId: string): Promise<PersistResult>;
+  persistVendorShipment(shipment: VendorShipment, tenantId: string): Promise<PersistResult>;
   /** Load persisted state for a scope. A brand scope NEVER sees ops rows. */
   hydrate(scope: TenantScope): Promise<HydratedDomainState>;
   /** Await any in-flight writes (tests + the async send path). */
@@ -340,6 +376,19 @@ export class MemoryDomainRepository implements DomainRepository {
   }
   persistCommercialReadinessRecord(record: CommercialReadinessRecord): Promise<PersistResult> {
     return Promise.resolve(this.ok(DOMAIN_TABLES.commercialReadinessRecords, record.id));
+  }
+  /* §R51b — the vendor feed writes nothing durably here (this adapter is not durable). */
+  persistVendorSyncRun(run: VendorSyncRun): Promise<PersistResult> {
+    return Promise.resolve(this.ok(DOMAIN_TABLES.vendorSyncRuns, run.id));
+  }
+  persistVendorPurchaseOrder(po: VendorPurchaseOrder): Promise<PersistResult> {
+    return Promise.resolve(this.ok(DOMAIN_TABLES.vendorPurchaseOrders, po.id));
+  }
+  persistVendorPoLine(line: VendorPoLine): Promise<PersistResult> {
+    return Promise.resolve(this.ok(DOMAIN_TABLES.vendorPoLines, line.id));
+  }
+  persistVendorShipment(shipment: VendorShipment): Promise<PersistResult> {
+    return Promise.resolve(this.ok(DOMAIN_TABLES.vendorShipments, shipment.id));
   }
   hydrate(): Promise<HydratedDomainState> {
     // Nothing is durable here — an honest empty state, never a fabrication.
@@ -712,9 +761,91 @@ export class SupabaseDomainRepository implements DomainRepository {
     );
   }
 
+  /**
+   * §R51b — the vendor (1P) feed rows. Scoped to the brand tenant that owns them
+   * (`brand_id` = the session tenant; the run log scopes on `tenant_id`). Idempotent
+   * on the canonical id, exactly like every other write here.
+   */
+  persistVendorSyncRun(run: VendorSyncRun, tenantId: string): Promise<PersistResult> {
+    return this.track(
+      this.upsert(
+        DOMAIN_TABLES.vendorSyncRuns,
+        rowFor(run.id, tenantId, run, {
+          source: run.source,
+          status: run.status,
+          simulated: run.simulated,
+          started_at: run.startedAt,
+          finished_at: run.finishedAt ?? null,
+        })
+      )
+    );
+  }
+
+  persistVendorPurchaseOrder(po: VendorPurchaseOrder, tenantId: string): Promise<PersistResult> {
+    return this.track(
+      this.upsert(
+        DOMAIN_TABLES.vendorPurchaseOrders,
+        rowFor(po.id, tenantId, po, {
+          brand_id: po.brandId,
+          po_number: po.poNumber,
+          vendor_code: po.vendorCode ?? null,
+          status: po.status,
+          currency: po.currency ?? null,
+          ordered_amount: po.orderedAmount ?? null,
+          order_date: po.orderDate ?? null,
+          ship_window_start: po.shipWindowStart ?? null,
+          ship_window_end: po.shipWindowEnd ?? null,
+          delivery_window_start: po.deliveryWindowStart ?? null,
+          delivery_window_end: po.deliveryWindowEnd ?? null,
+          simulated: po.simulated,
+        })
+      )
+    );
+  }
+
+  persistVendorPoLine(line: VendorPoLine, tenantId: string): Promise<PersistResult> {
+    return this.track(
+      this.upsert(
+        DOMAIN_TABLES.vendorPoLines,
+        rowFor(line.id, tenantId, line, {
+          brand_id: line.brandId,
+          po_id: line.poId,
+          asin: line.asin ?? null,
+          ean: line.ean ?? null,
+          vendor_sku: line.vendorSku ?? null,
+          ordered_qty: line.orderedQty ?? null,
+          accepted_qty: line.acceptedQty ?? null,
+          unit_cost: line.unitCost ?? null,
+          currency: line.currency ?? null,
+          status: line.status ?? null,
+          simulated: line.simulated,
+        })
+      )
+    );
+  }
+
+  persistVendorShipment(shipment: VendorShipment, tenantId: string): Promise<PersistResult> {
+    return this.track(
+      this.upsert(
+        DOMAIN_TABLES.vendorShipments,
+        rowFor(shipment.id, tenantId, shipment, {
+          brand_id: shipment.brandId,
+          po_id: shipment.poId ?? null,
+          shipment_confirmation_id: shipment.shipmentConfirmationId ?? null,
+          ship_to_fc: shipment.shipToFc ?? null,
+          carrier: shipment.carrier ?? null,
+          tracking: shipment.tracking ?? null,
+          units: shipment.units ?? null,
+          status: shipment.status ?? null,
+          simulated: shipment.simulated,
+        })
+      )
+    );
+  }
+
   async hydrate(scope: TenantScope): Promise<HydratedDomainState> {
     if (!supabase) return emptyHydratedState();
-    const [outreach, responses, opportunities, events, prospects, runs, changes, snapshots, brandOnboarding, catalogSubmissions, commercePos, commerceInvoices, commercePayments, commerceActivities, preAuditAssessments, routingDecisions, commercialReadiness] =
+    const [outreach, responses, opportunities, events, prospects, runs, changes, snapshots, brandOnboarding, catalogSubmissions, commercePos, commerceInvoices, commercePayments, commerceActivities, preAuditAssessments, routingDecisions, commercialReadiness, vendorRuns, vendorPos, vendorLines, vendorShipments] =
       await Promise.all([
         this.select(DOMAIN_TABLES.outreach, scope),
         this.select(DOMAIN_TABLES.responses, scope),
@@ -733,6 +864,10 @@ export class SupabaseDomainRepository implements DomainRepository {
         this.select(DOMAIN_TABLES.preAuditAssessments, scope),
         this.select(DOMAIN_TABLES.routingDecisions, scope),
         this.select(DOMAIN_TABLES.commercialReadinessRecords, scope),
+        this.select(DOMAIN_TABLES.vendorSyncRuns, scope),
+        this.select(DOMAIN_TABLES.vendorPurchaseOrders, scope),
+        this.select(DOMAIN_TABLES.vendorPoLines, scope),
+        this.select(DOMAIN_TABLES.vendorShipments, scope),
       ]);
     const payloads = <T>(rows: Record<string, unknown>[]): T[] =>
       rows.map((r) => r.payload as T).filter(Boolean);
@@ -754,6 +889,10 @@ export class SupabaseDomainRepository implements DomainRepository {
       preAuditAssessments: payloads<PreAuditAssessment>(preAuditAssessments),
       routingDecisions: payloads<WorkflowRoutingDecision>(routingDecisions),
       commercialReadinessRecords: payloads<CommercialReadinessRecord>(commercialReadiness),
+      vendorSyncRuns: payloads<VendorSyncRun>(vendorRuns),
+      vendorPurchaseOrders: payloads<VendorPurchaseOrder>(vendorPos),
+      vendorPoLines: payloads<VendorPoLine>(vendorLines),
+      vendorShipments: payloads<VendorShipment>(vendorShipments),
     };
   }
 
