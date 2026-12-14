@@ -39,6 +39,12 @@ const BrandPurchaseOrdersScreen = lazy(() =>
     default: m.BrandPurchaseOrdersScreen,
   }))
 );
+/* §R55 — the brand's own Amazon (vendor 1P) orders: read from the four `vendor_*` tables (049). */
+const BrandVendorOrdersScreen = lazy(() =>
+  import('@/next/screens/brand/BrandVendorOrdersScreen').then((m) => ({
+    default: m.BrandVendorOrdersScreen,
+  }))
+);
 const BrandLogisticsScreen = lazy(() =>
   import('@/next/screens/brand/BrandLogisticsScreen').then((m) => ({
     default: m.BrandLogisticsScreen,
@@ -339,6 +345,9 @@ export const CoreWorkspace: React.FC = () => {
             }}
           />
         );
+      case'vendor_orders':
+        /* §R55 — the brand's own Amazon (vendor 1P) orders, read scope-bound to the signed-in brand. */
+        return <BrandVendorOrdersScreen />;
       case'dhl_hub':
         return <DhlHubView isSuperAdmin={false} />;
       case'logistics':

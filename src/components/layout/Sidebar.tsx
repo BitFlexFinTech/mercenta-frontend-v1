@@ -230,6 +230,8 @@ export function buildTalentNavItems(badges?: {
 const CORE_BRAND_NAV_ITEMS: UnifiedNavItem[] = [
   { id: 'overview', label: 'Dashboard', group: 'Overview', icon: LayoutDashboard, prominent: true },
   { id: 'purchase_orders', label: 'Purchase Orders', group: 'Operations', icon: ClipboardList, prominent: true },
+  /* §R55 — the brand's own Amazon (vendor 1P) orders, read from the four `vendor_*` tables. */
+  { id: 'vendor_orders', label: 'Amazon Orders', group: 'Operations', icon: ClipboardList },
   { id: 'dhl_hub', label: 'Shipping Portal', group: 'Operations', icon: Truck, prominent: true },
   { id: 'logistics', label: 'Logistics Hub', group: 'Operations', icon: Truck },
   { id: 'returns', label: 'Returns', group: 'Operations', icon: RotateCcw },

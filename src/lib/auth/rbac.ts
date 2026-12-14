@@ -67,7 +67,7 @@ export function canAccessEnvironment(tier: SessionTier, env: Environment): boole
  */
 export const VIEW_ALLOWLIST: Record<SessionTier, '*' | string[]> = {
   brand: [
-    'overview', 'onboarding', 'contracts', 'purchase_orders', 'catalog',
+    'overview', 'onboarding', 'contracts', 'purchase_orders', 'vendor_orders', 'catalog',
     'logistics', 'compliance', 'analytics', 'documents',
     'returns', 'reports', 'settings', 'work', 'calendar',
   ],

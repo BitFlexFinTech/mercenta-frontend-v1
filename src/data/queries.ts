@@ -20,6 +20,7 @@ import {
   fetchShippingMargins,
   fetchMessages,
   fetchPurchaseOrders,
+  fetchVendorOrdersForBrand,
   fetchShipmentsAll,
   fetchSubscriptions,
   fetchBrandAgreements,
@@ -90,6 +91,19 @@ export function useShipmentsAll() {
 
 export function usePurchaseOrders() {
   return useQuery({ queryKey: ['purchase-orders'], queryFn: fetchPurchaseOrders, staleTime: STALE_TIME });
+}
+
+/**
+ * §R55 — THE BRAND'S OWN AMAZON (VENDOR 1P) ORDERS, read through the ONE port and scoped to the
+ * signed-in brand. Disabled until a brand id is known, so it can never read unscoped.
+ */
+export function useVendorOrders(brandId: string | null | undefined) {
+  return useQuery({
+    queryKey: ['vendor-orders', brandId ?? 'none'],
+    queryFn: () => fetchVendorOrdersForBrand(brandId as string),
+    enabled: Boolean(brandId),
+    staleTime: STALE_TIME,
+  });
 }
 
 export function useDeductions() {

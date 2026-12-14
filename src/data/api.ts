@@ -13,6 +13,8 @@ import { supabase } from'@/lib/supabase';
 import { apiRequest, supabaseFunctionsBase } from'@/lib/api/platformClient';
 /** §R8-M1 — the ONE persistence seam for the brand's onboarding answers. */
 import { getDomainRepository } from'./domainRepository';
+/** §R55 — the Amazon vendor (1P) row shapes the brand portal reads (one owner). */
+import type { VendorPurchaseOrder, VendorPoLine, VendorShipment } from'@/lib/vendor/vendorTypes';
 /**
  * §P1 — THE ONE SWITCH. The seed fallback is DEMO-ONLY: in `live` this returns
  * an empty array, so a live platform can never serve a fake row. The decision
@@ -1098,6 +1100,31 @@ export function fetchPurchaseOrdersForBrand(brandId: string): PurchaseOrder[] {
 
 export function fetchPurchaseOrder(id: string): PurchaseOrder | null {
   return demoPurchaseOrders.find((p) => p.id === id) ?? null;
+}
+
+/**
+ * §R55 — THE BRAND'S OWN AMAZON (VENDOR 1P) PURCHASE ORDERS AND SHIPMENTS.
+ *
+ * The brand portal reads the four `vendor_*` tables (migration 049) through the EXISTING
+ * persistence port, scoped to the SIGNED-IN brand — never the legacy demo `purchase_orders`
+ * table. The scope is applied at the port (`hydrate({ kind: 'brand', tenantId })`), so a brand
+ * can only ever receive ITS OWN rows; there is no unscoped read available from here. That is
+ * the whole point of reading this way rather than querying a table directly.
+ *
+ * Every row carries `simulated`. A row that could not have come from a live channel call is
+ * stamped, so a demo row can never be presented as a live one (mock-first preserved).
+ */
+export async function fetchVendorOrdersForBrand(tenantId: string): Promise<{
+  purchaseOrders: VendorPurchaseOrder[];
+  lines: VendorPoLine[];
+  shipments: VendorShipment[];
+}> {
+  const hydrated = await getDomainRepository().hydrate({ kind: 'brand', tenantId });
+  return {
+    purchaseOrders: hydrated.vendorPurchaseOrders,
+    lines: hydrated.vendorPoLines,
+    shipments: hydrated.vendorShipments,
+  };
 }
 
 /**
