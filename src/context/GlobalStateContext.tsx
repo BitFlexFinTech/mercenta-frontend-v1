@@ -665,6 +665,33 @@ export function AppProvider({ children }: { children: ReactNode }) {
             activateDemoBrand(brandId);
             return;
           }
+          /**
+           * §R45 (2026-12-14) — FIXED AT SOURCE. A VERIFIED SIGN-IN IS NEVER DISCARDED BECAUSE A
+           * DEMO-SEED LOOKUP MISSED.
+           *
+           * The two lookups above rebuild a brand's workspace from the DEMO/SEED sources, which is
+           * correct on the demo host because there the seed IS the source of truth. But on `app` the
+           * brand's own database is the source of truth, so a brand that is not in the demo seed —
+           * EVERY real brand, and the two TEST brands — fell through to the branch below, which
+           * CLEARED the session and sent the user back to the front door.
+           *
+           * PROVED on the live app before this fix (`e2e/deployed-probe-r45.spec.ts`): after signing
+           * in the address was `/brand/overview` and the session was intact in storage, yet a reload
+           * returned to `/` with the sign-in showing — the session was being thrown away by THIS
+           * branch, not by the token.
+           *
+           * When real authentication is in force, the tenant came from a SIGNATURE-VERIFIED token
+           * (`app_metadata.tenant_id`), so it is authoritative for WHETHER the user is signed in; the
+           * brand record only decides WHAT they see. So the session is KEPT and the tenant-scoped
+           * screens load their own data. The demo behaviour below is deliberately unchanged, because
+           * there an unknown seed tenant really is an unknown tenant.
+           */
+          if (isRealAuthAvailable()) {
+            console.warn(
+              `[rbac] tenant"${brandId}" is not in the demo seed — keeping the VERIFIED session (real auth)`
+            );
+            return;
+          }
           console.warn(`[rbac] unknown restored tenant"${brandId}" — refused`);
           clearPersistedSession();
           setSession(null);

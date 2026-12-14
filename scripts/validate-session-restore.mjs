@@ -70,6 +70,57 @@ test(
   /setOperatingVertical\(lockedVertical\)/.test(signInBlock),
 );
 
+/* ── §R45 (2026-12-14) — A VERIFIED SIGN-IN IS NEVER DISCARDED BY A DEMO-SEED MISS ─────────────
+ *
+ * `restoreBrandState` rebuilds a brand's workspace from the DEMO/SEED sources and, when the tenant
+ * is not among them, used to CLEAR the session and send the user to the front door. That is right on
+ * the demo host, where the seed IS the source of truth. But on `app` the brand's own database is the
+ * source of truth, so EVERY real brand — and the two TEST brands — fell into that branch: proved on
+ * the LIVE app by `e2e/deployed-probe-r45.spec.ts`, which showed the address `/brand/overview` and an
+ * intact stored session BEFORE a reload, and `/` with the sign-in AFTER it.
+ *
+ * The branch must therefore be guarded by `isRealAuthAvailable()`: when the tenant came from a
+ * SIGNATURE-VERIFIED token it is authoritative for WHETHER the user is signed in, and the brand
+ * record only decides WHAT they see. The demo behaviour is deliberately unchanged.
+ *
+ * PROVE IT CAN FAIL: delete the guard, or move it AFTER `clearPersistedSession()` → FAIL; restore
+ * byte-identical. (Verified end to end on 2026-12-14: with the guard removed the local build under
+ * the real address failed the reload spec; with it restored, the same spec passed.)
+ */
+const restoreBrandBlock = CTX.slice(
+  CTX.indexOf('const restoreBrandState = useCallback'),
+  CTX.indexOf('Only a session that came from persistence is re-hydrated'),
+);
+test('the brand-state restore path exists', restoreBrandBlock.includes('restoreBrandState'));
+/**
+ * The CORE branch only. `restoreBrandState` also has a `talent_commerce` branch that legitimately
+ * clears the session, and it comes FIRST in the file — so anchoring on the whole block would match
+ * the wrong `clearPersistedSession()` and assert nothing about the branch this defect lives in.
+ */
+const coreBranch = restoreBrandBlock.slice(
+  restoreBrandBlock.indexOf('demoData.ALL_DEMO_BRANDS.some'),
+);
+test(
+  'the CORE (non-talent) brand branch was located (an anchor that matches nothing is a FAILURE)',
+  coreBranch.length > 0,
+);
+const guardAt = coreBranch.indexOf('if (isRealAuthAvailable()) {');
+const clearAt = coreBranch.indexOf('clearPersistedSession();');
+test(
+  'a VERIFIED session is NOT discarded when the tenant is missing from the demo seed',
+  guardAt > -1 && clearAt > -1 && guardAt < clearAt,
+  'the isRealAuthAvailable() guard must come BEFORE clearPersistedSession()',
+);
+test(
+  'the guard RETURNS, so it cannot fall through to the sign-out branch',
+  guardAt > -1 && /if \(isRealAuthAvailable\(\)\) \{[\s\S]{0,500}?return;/.test(coreBranch),
+);
+test(
+  'the DEMO behaviour is unchanged (an unknown SEED tenant still goes to the front door)',
+  /clearPersistedSession\(\);\s*\n\s*setSession\(null\);/.test(coreBranch) &&
+    /setEnvironment\('home'\)/.test(coreBranch),
+);
+
 console.log(
   `\n${failures === 0 ? 'SESSION_RESTORE_VALIDATION_PASS' : 'SESSION_RESTORE_VALIDATION_FAIL'} — ${checks - failures}/${checks} assertions`,
 );
