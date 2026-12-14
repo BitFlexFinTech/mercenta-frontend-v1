@@ -93,6 +93,19 @@ const complete = runGuard({ 'assets/index-NEW.js': jsSize, 'assets/index-NEW.css
 test('2.4 a COMPLETE upload is allowed (every referenced file present and the right size)',
   complete.status === 0, `exit=${complete.status} ${(complete.stderr || '').slice(0, 200)}`);
 
+/* ── 3. THE AUDIT MUST BE ABLE TO SEE EVERY FILE (the R55 release-blocking faults, 2026-12-14) ──
+ * TWO MEASURED FAULTS made `to fix 0` UNREACHABLE, so `index.html` was never replaced and a release
+ * could not complete at all:
+ *   (a) THIS HOST reports the link-count field as `?` (measured on `.htaccess`); a `\d+`-only pattern
+ *       never parsed such a line, so that file was reported missing FOREVER;
+ *   (b) THIS HOST's directory listing OCCLUDES dotfiles, so `.htaccess` was never seen in a listing.
+ * The audit must therefore accept a non-numeric link count AND probe a file the listing did not show
+ * by its EXPLICIT path before calling it missing. */
+test('3.1 the audit tolerates a non-numeric link count (`?`) in its size line',
+  /LINE\s*=\s*re\.compile\([^\n]*\((?:\?:\\d\+)|\\\?/.test(deploy));
+test('3.2 the audit PROBES a file the listing did not show, by explicit path',
+  /def probe_size\(/.test(deploy) && /sizes\.get\(p\) is None/.test(deploy));
+
 console.log('');
 if (failures === 0) console.log(`DEPLOY_INDEX_SAFETY_GATE: PASS (${checks} check(s))`);
 else console.log(`DEPLOY_INDEX_SAFETY_GATE: FAIL (${failures} of ${checks})`);

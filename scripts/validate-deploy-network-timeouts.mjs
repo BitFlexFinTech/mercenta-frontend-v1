@@ -66,6 +66,14 @@ test('E every audit SFTP call goes through the ONE bounded helper',
 test('E2 the bounded helper passes a `timeout=` to subprocess.run',
   /subprocess\.run\(\s*SSH[\s\S]{0,200}?timeout\s*=/.test(app));
 
+/* F — THE BULK UPLOAD SESSION MUST BE BOUNDED TOO (the R55 defect, 2026-12-14). The host accepted the
+ * upload session and then stopped answering mid-upload; with NO time bound the release HUNG — measured
+ * 8+ minutes with the session log frozen. The upload must go through a watchdog helper with an explicit
+ * timeout, so a stall becomes a FAILURE the bounded audit can recover from, never a silent hang. */
+test('F deploy-app.sh defines an UPLOAD_TIMEOUT for the bulk upload session', /\bUPLOAD_TIMEOUT=/.test(app));
+test('F2 the bulk upload session is time-bounded (not a bare sftp_run)',
+  /bounded\s+"\$UPLOAD_TIMEOUT"/.test(app) && !/sftp_run\s+"\$BATCH"\s*>\s*\/tmp\/mrc-app-putr\.log/.test(app));
+
 console.log('');
 if (failures === 0) console.log(`DEPLOY_NETWORK_TIMEOUTS_GATE: PASS (${checks} check(s))`);
 else console.log(`DEPLOY_NETWORK_TIMEOUTS_GATE: FAIL (${failures} of ${checks})`);

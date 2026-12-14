@@ -62,6 +62,24 @@
       "deployedAs": "RELEASED 2026-12-13 via `scripts/deploy-app.sh R43-BATCHB` \u2014 snapshot first, whole bundle re-uploaded with the R41 content-copy fix, index.html LAST.",
       "rollback": "restore /tmp/app-rollback-index.html over the remote index.html with the matching assets/ files. Record: docs/app-rollback-R43-BATCHB.json",
       "verifiedOnApp": "VERIFIED LIVE 2026-12-13. The live bundle is assets/index-BdTAfglq.js, BYTE-FOR-BYTE identical to the committed build (sha256 464cf605... both, 2,690,883 bytes); the live white lockup assets/mercenta-logo-lockup-white-KtbLc-CC.svg is 46,559 B (59x #FFFFFF + #FF6A00); index.html, CSS and imagery all answer HTTP 200. The post-deploy audit reports to fix: 0 and missing: 0. A Playwright click-through (e2e/deployed-app-test-brand.spec.ts) PASSED for TEST Brand B; the TEST Proper Pecans reload step still FAILS (row R45, phase-1 fix deployed, restore incomplete)."
+    },
+    {
+      "id": "APP-R45-2026-12-14",
+      "milestone": "R45 \u2014 a restored session SURVIVES a reload: the boot path no longer treats a real/TEST brand as an \"unknown tenant\" that clears the session (guard: isRealAuthAvailable(); a signature-verified tenant decides WHETHER you are signed in, the brand record only decides what you see)",
+      "date": "2026-12-14",
+      "carriesRealBrandData": false,
+      "deployedAs": "RELEASED 2026-12-14 via `scripts/deploy-app.sh R45` \u2014 snapshot first, whole bundle re-uploaded, index.html LAST. Rollback record: docs/app-rollback-R45.json (previous bundle assets/index-CYxWqRvV.js; the R45 build itself served assets/index--ieKG5pL.js). RULE-10 REPAIR: this entry was added on 2026-12-14 by a LATER session \u2014 the release was executed and verified 2026-12-14 (tracker row R45 + docs/app-rollback-R45.json) but this registry was not updated in the same change.",
+      "rollback": "restore /tmp/app-rollback-index.html over the remote index.html with the matching assets/ files. Record: docs/app-rollback-R45.json",
+      "verifiedOnApp": "VERIFIED LIVE 2026-12-14 (tracker row R45): e2e/deployed-app-test-brand.spec.ts 2/2 PASS (both TEST brands sign in, RELOAD PERSISTS, sign out, sign back in) and deployed-app-signin-verification PASS (a stranger sees only the sign-in; a wrong password is refused)."
+    },
+    {
+      "id": "APP-R55-2026-12-14",
+      "milestone": "R55 \u2014 the brand Amazon (vendor 1P) orders view, the owner's stated PRIORITY (a brand must see its own purchase orders): @tanstack/react-table@9.3.1 (MIT) as the ENGINE with Mercenta brand-token presentation; reads the four vendor_* tables scope-bound to the signed-in brand; DEMO banner for simulated rows; honest shipments-unavailable state",
+      "date": "2026-12-14",
+      "carriesRealBrandData": false,
+      "deployedAs": "RELEASED 2026-12-14 via `scripts/deploy-app.sh R55`. The release was executed by a session that was INTERRUPTED mid-close-out: the first attempt HUNG (the host accepted the SFTP session and then stopped answering mid-upload), and THREE release-tooling defects were fixed at source before it completed \u2014 (1) the bulk upload gained a watchdog (`bounded \"$UPLOAD_TIMEOUT\"`, default 900s) so a stall FAILS instead of hanging; (2) the remote audit gained a `?`-tolerant link-count pattern AND explicit-path probing (`probe_size`) because this host occludes dotfiles and reports `?` for the link count \u2014 without these the audit could never reach `to fix 0` and index.html could never be replaced; (3) the DEMO seed payloads were made RECORD-SHAPED (mirroring src/lib/vendor/vendorTypes.ts) so the view renders real fields. Gates F/F2 and 3.1/3.2 added and mutation-proved able to fail. The release was verified and recorded by the NEXT session. Rollback record: docs/app-rollback-R55.json (previous bundle assets/index--ieKG5pL.js).",
+      "rollback": "restore /tmp/app-rollback-index.html over the remote index.html with the matching assets/ files. Record: docs/app-rollback-R55.json",
+      "verifiedOnApp": "VERIFIED LIVE 2026-12-14: the live bundle assets/index-C0yx1o-9.js is BYTE-FOR-BYTE identical to a fresh build of the committed tree (sha256 998eafd50f8dc03a33a176d4005a76a08a5e93e620f491e643ec637c854b57ba, both, 2,698,039 bytes). The deployed click-through e2e/deployed-r55-brand-orders.spec.ts (homepage repo, DEPLOYED_BASE_URL=https://app.mercenta.co.uk) PASSES 2/2 \u2014 each TEST brand signs in, opens the Amazon Orders nav item, sees ONLY its own 2 seeded DEMO orders (DEMO banner shown; shipments honestly 'Unavailable, awaiting Amazon permission'), NEVER the other brand's orders (isolation visible in the UI), mobile width OK, no page errors; 3 screenshots taken (test-screenshots/r55-*.png). The LIVE two-brand probe scripts/verify-vendor-brand-isolation.mjs PASSES 18 assertions (own rows only; tampered id ignored; no-session 401)."
     }
   ]
 }

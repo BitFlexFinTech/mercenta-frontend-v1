@@ -35,6 +35,23 @@ BATCH="$(mktemp)"; SIZES="/tmp/mrc-app-remote-sizes.json"; trap 'rm -f "$BATCH"'
 rm -f "$SIZES"
 sftp_run() { sftp "${SSH_OPTS[@]}" -b "$1" "$USER@$HOST"; }
 
+# §R55 DEFECT FIX (2026-12-14) — A TIME BOUND ON THE BULK UPLOAD SESSION.
+# WHY: the first R55 release (2026-12-14) HUNG here. The host ACCEPTED the session and then stopped
+# answering mid-upload; the session log did not grow for 8+ minutes and the release sat idle forever,
+# because the bulk upload had NO time bound (the earlier R45/R61 fixes bounded only the Python AUDIT
+# calls). A time bound turns that stall into a FAILURE the script can act on: the upload returns
+# non-zero, the chmod and the (bounded) audit then run, and the audit RE-SENDS whatever is missing — so
+# a stalled release RECOVERS instead of hanging. macOS has no `timeout`(1), so this is a portable watchdog.
+UPLOAD_TIMEOUT="${UPLOAD_TIMEOUT:-900}"
+bounded() { # bounded <seconds> <logfile> <sftp-batch-file>
+  local secs="$1" log="$2" batch="$3" pid wd rc
+  sftp "${SSH_OPTS[@]}" -b "$batch" "$USER@$HOST" > "$log" 2>&1 & pid=$!
+  ( sleep "$secs"; kill -0 "$pid" 2>/dev/null && kill -TERM "$pid" 2>/dev/null ) & wd=$!
+  wait "$pid" && rc=0 || rc=$?
+  kill "$wd" 2>/dev/null || true
+  return "$rc"
+}
+
 echo "[$LABEL] 1/6 snapshotting the current release (the rollback record)…"
 printf 'get %s/index.html /tmp/app-rollback-index.html\n' "$REMOTE" > "$BATCH"
 sftp_run "$BATCH" > /tmp/mrc-app-snapshot.log 2>&1 || true
@@ -69,10 +86,10 @@ echo "[$LABEL] 4/6 uploading everything EXCEPT index.html (recursive, one comman
     if [ -d "dist/$entry" ]; then echo "put -r dist/$entry/. $REMOTE/$entry/";
     else echo "put dist/$entry $REMOTE/$entry"; fi
   done; } > "$BATCH"
-if sftp_run "$BATCH" > /tmp/mrc-app-putr.log 2>&1; then
+if bounded "$UPLOAD_TIMEOUT" /tmp/mrc-app-putr.log "$BATCH"; then
   echo "[$LABEL] recursive upload session completed"
 else
-  echo "[$LABEL] recursive upload session reported an error — the audit below decides what is missing"
+  echo "[$LABEL] recursive upload session FAILED or TIMED OUT (${UPLOAD_TIMEOUT}s) — the (bounded) audit below re-sends whatever is missing"
 fi
 
 echo "[$LABEL] 5/6 chmod: 755 directories, 644 files…"
@@ -114,7 +131,17 @@ local = {p: (pathlib.Path('dist') / p).stat().st_size for p in files}
 
 # §R41 (2026-12-13) — the SIZE is the 5th field, not the link count. The old pattern captured the
 # link count (`1`) for every file, so even a COMPLETE upload looked like 685 mismatches.
-LINE = re.compile(r"^([-d])\S*\s+\d+\s+\S+\s+\S+\s+(\d+)\s+\S+\s+\d+\s+\S+\s+(.+)$")
+# §R55 DEFECT FIX (2026-12-14) — TWO MEASURED FAULTS IN THIS AUDIT. Both were RELEASE-BLOCKING: with
+# them the audit could never reach `to fix 0`, so `index.html` was never replaced and a release could
+# not complete at all.
+#   (a) THE LINK-COUNT FIELD CAN BE `?`. This host answered, for `.htaccess`,
+#       `-rw-r--r--    ? 838      836          2838 Dec 14 16:48 …` — the old pattern demanded `\d+`
+#       in that position, so the line was NEVER parsed and the file was reported missing FOREVER.
+#   (b) THE DIRECTORY LISTING OCCLUDES DOTFILES. `.htaccess` was present at 2838 B but absent from
+#       `ls -l <dir>/`, so a directory listing could never show it.
+# FIX: accept a non-numeric link count, AND probe any file the listing did not show (or showed at the
+# wrong size) BY ITS EXPLICIT PATH before treating it as missing.
+LINE = re.compile(r"^([-d])\S*\s+(?:\d+|\?)\s+\S+\s+\S+\s+(\d+)\s+\S+\s+\d+\s+\S+\s+(.+)$")
 
 def remote_sizes():
     """List the remote tree ONE DIRECTORY AT A TIME (this server rejects `ls -lR`)."""
@@ -134,9 +161,31 @@ def remote_sizes():
     return sizes
 
 clean = False
+def probe_size(rel):
+    """ONE file, by its EXPLICIT path — because this host's directory listing occludes dotfiles.
+    Returns the remote byte size, or None when it cannot be read. Bounded like every other call."""
+    r = run_sftp("ls -l %s/%s\n" % (remote, rel))
+    want = rel.split('/')[-1]
+    for line in r.stdout.splitlines():
+        m = LINE.match(line.strip())
+        if m and m.group(1) == '-' and m.group(3).strip().split('/')[-1] == want:
+            return int(m.group(2))
+    return None
+
 for round_no in range(1, 4):
     sizes = remote_sizes()
     need = sorted((p for p in local if sizes.get(p) != local[p]), key=lambda p: local[p])
+    # §R55 DEFECT FIX — a file the listing NEVER SHOWED (a dotfile is occluded on this host) is probed
+    # by its explicit path before it is called missing; a file that WAS seen at the wrong size stays a
+    # genuine mismatch (and is re-sent). This keeps the extra probes to the (few) unseen files.
+    filtered = []
+    for p in need:
+        if sizes.get(p) is None:
+            if probe_size(p) != local[p]:
+                filtered.append(p)
+        else:
+            filtered.append(p)
+    need = filtered
     print(f"[audit] round {round_no}: local {len(local)} · seen remotely {len(sizes)} · to fix {len(need)}")
     if not need:
         clean = True
