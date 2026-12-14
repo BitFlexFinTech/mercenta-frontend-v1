@@ -31,7 +31,8 @@ RUNNING="$(pgrep -fl 'deploy-demo\.sh|deploy-app\.sh' | grep -v "$$" || true)"
 [ -n "$RUNNING" ] && { echo "REFUSING TO RELEASE — another deploy is running:"; echo "$RUNNING"; exit 1; }
 [ -f "$KEY" ] || { echo "MISSING the SFTP key: $KEY"; exit 1; }
 
-BATCH="$(mktemp)"; trap 'rm -f "$BATCH"' EXIT
+BATCH="$(mktemp)"; SIZES="/tmp/mrc-app-remote-sizes.json"; trap 'rm -f "$BATCH"' EXIT
+rm -f "$SIZES"
 sftp_run() { sftp "${SSH_OPTS[@]}" -b "$1" "$USER@$HOST"; }
 
 echo "[$LABEL] 1/6 snapshotting the current release (the rollback record)…"
@@ -80,10 +81,22 @@ echo "[$LABEL] 5/6 chmod: 755 directories, 644 files…"
   find dist -type f | sed 's|^dist/||' | while read -r f; do echo "chmod 644 $REMOTE/$f"; done; } > "$BATCH"
 sftp_run "$BATCH" > /tmp/mrc-app-chmod.log 2>&1 || true
 
-echo "[$LABEL] 6/6 auditing, and re-sending anything missing or the wrong size (up to 3 rounds)…"
-python3 - "$REMOTE" "$USER" "$HOST" "$PORT" "$KEY" "$LABEL" <<'PY'
-import pathlib, re, subprocess, sys, time
-remote, user, host, port, key, label = sys.argv[1:7]
+echo "[$LABEL] 6/7 auditing, and re-sending anything missing or the wrong size (up to 3 rounds)…"
+python3 - "$REMOTE" "$USER" "$HOST" "$PORT" "$KEY" "$LABEL" "$SIZES" <<'PY'
+import json, pathlib, re, subprocess, sys, time
+remote, user, host, port, key, label, sizes_path = sys.argv[1:8]
+# §RELEASE SAFETY (2026-12-14) — EVERY SFTP SUB-CALL IS TIME-BOUNDED. Without a timeout a host that
+# accepts the session and then stops answering makes the audit HANG INDEFINITELY (measured: an
+# 11-minute silent stall, killed by hand). A timeout turns the stall into a FAILED audit, which
+# aborts the run BEFORE index.html is replaced — so the OLD site stays live rather than a broken one.
+SFTP_TIMEOUT = 180
+def run_sftp(batch_input):
+    try:
+        return subprocess.run(SSH + ["-b", "-", f"{user}@{host}"], input=batch_input,
+                              capture_output=True, text=True, timeout=SFTP_TIMEOUT)
+    except subprocess.TimeoutExpired:
+        raise SystemExit(f"[audit] the remote SFTP session STALLED for more than {SFTP_TIMEOUT}s — "
+                         "the audit is FAILED; index.html is NOT replaced and the old site stays live")
 # §R41 (2026-12-13) — `-b -` MUST PRECEDE the host. Appended AFTER it, sftp treats `-b` as a remote
 # command and prints its USAGE (measured: stdout 0 lines, "usage: sftp …"), so the audit reported
 # "seen remotely 0" and refused EVERY release. This base holds the options only; each call appends
@@ -107,8 +120,7 @@ def remote_sizes():
     """List the remote tree ONE DIRECTORY AT A TIME (this server rejects `ls -lR`)."""
     dirs = sorted({str(pathlib.Path(p).parent) for p in local})
     batch = "".join("ls -l %s/%s\n" % (remote, '' if d == '.' else d + '/') for d in dirs)
-    out = subprocess.run(SSH + ["-b", "-", f"{user}@{host}"], input=batch,
-                         capture_output=True, text=True).stdout
+    out = run_sftp(batch).stdout
     sizes, cur = {}, None
     for line in out.splitlines():
         s = line.strip()
@@ -129,16 +141,36 @@ for round_no in range(1, 4):
     if not need:
         clean = True
         print("[audit] MISMATCHES: 0 — every file is remote with the same byte size")
+        # §RELEASE SAFETY — record the remote size map so the index.html REFERENCED-FILES guard can
+        # run against the SAME evidence, immediately before index.html is allowed to replace the old one.
+        try:
+            pathlib.Path(sizes_path).write_text(json.dumps(sizes))
+        except Exception as e:
+            print("[audit] could not write the remote size map:", e)
         break
     print("[audit] re-sending the smallest files first, e.g.", need[:4])
     for i in range(0, len(need), 40):
         batch = "".join(f"put dist/{p} {remote}/{p}\n" for p in need[i:i + 40])
-        subprocess.run(SSH + ["-b", "-", f"{user}@{host}"], input=batch, capture_output=True, text=True)
+        run_sftp(batch)
         time.sleep(4)
 if not clean:
     print("[audit] MISMATCHES REMAIN after 3 rounds — the release is NOT complete; index.html is NOT replaced")
     raise SystemExit(3)
 PY
+
+# §RELEASE SAFETY (2026-12-14) — THE REFERENCED-FILES GATE. Uploading `index.html` is the
+# switch-over: from that moment the browser is told to fetch the bundle it names. If ANY file
+# `index.html` references is not yet on the server (or is the wrong size), replacing it shows a
+# BROKEN site. This step reads the very map the audit just proved complete and refuses to go on
+# unless every referenced asset is present and the right size. It is the ONE thing that makes
+# "index.html can never go live before the files it references are on the server" true by
+# construction rather than by hope.
+echo "[$LABEL] 7/7 verifying every file index.html REFERENCES is present and complete (index.html stays LAST)…"
+node scripts/audit-index-refs.mjs dist "$SIZES" || {
+  echo "[$LABEL] REFUSING to replace index.html — a file it references is missing or the wrong size."
+  echo "[$LABEL] the OLD build stays live. Fix the upload and release again."
+  exit 1
+}
 
 echo "[$LABEL] putting index.html in place LAST (the switch-over point)…"
 printf 'put dist/index.html %s/index.html\n' "$REMOTE" > "$BATCH"

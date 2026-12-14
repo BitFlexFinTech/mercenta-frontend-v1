@@ -66,8 +66,11 @@ echo "Deploying over SFTP (key) to $DEMO_HOST:$DEMO_PATH ..."
 # The tree is now sent with ONE recursive `scp` — no generated command list to go wrong — and the
 # modes are set afterwards by a batch that is ALLOWED TO FAIL, because on a re-deploy the
 # directories already exist and a failed `mkdir`/`chmod` must never abort a good upload.
+# §RELEASE SAFETY (2026-12-14) — `ConnectTimeout` ADDED. Keep-alives alone do not bound the
+# CONNECT: a host that completes the TCP handshake but never finishes the SSH handshake would still
+# hang forever. Every deploy call is now bounded at connect time too.
 SSH_OPTS=(-i "$DEMO_KEY" -P "$DEMO_PORT" -o IdentitiesOnly=yes -o BatchMode=yes
-          -o ServerAliveInterval=15 -o ServerAliveCountMax=4)
+          -o ConnectTimeout=25 -o ServerAliveInterval=15 -o ServerAliveCountMax=4)
 
 # 1. UPLOAD IN SMALL CHUNKS — THIS IS THE FIX (measured 2026-12-10).
 # This host COMPLETES a small batch and STALLS on a large one. Measured on the real host:
@@ -105,6 +108,16 @@ for part in "$WORK"/part-*; do
   fi
 done
 echo "Uploaded in $CHUNK_NO batches ($CHUNK_FAIL failed)."
+
+# §RELEASE SAFETY (2026-12-14) — A FAILED BATCH MUST STOP THE SWITCH-OVER. Previously a failed
+# chunk was only COUNTED: the script printed "N failed" and then replaced index.html anyway, which
+# tells every browser to fetch files that are not on the server — a broken site. Now a single failed
+# batch aborts the release BEFORE index.html, so the OLD site stays live until the upload is complete.
+if [ "$CHUNK_FAIL" -gt 0 ]; then
+  echo "REFUSING to switch over — $CHUNK_FAIL upload batch(es) FAILED."
+  echo "index.html is NOT replaced; the OLD site stays live. Failed batches are logged in /tmp/mrc-platform-chunk-*.log."
+  exit 1
+fi
 
 # 2. index.html LAST — the atomic switch-over point. This is what makes the deploy visible.
 printf 'put dist/index.html %s/index.html\n' "$DEMO_PATH" > "$BATCH"
