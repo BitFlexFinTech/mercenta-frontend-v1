@@ -88,8 +88,13 @@ remote, user, host, port, key, label = sys.argv[1:7]
 # command and prints its USAGE (measured: stdout 0 lines, "usage: sftp …"), so the audit reported
 # "seen remotely 0" and refused EVERY release. This base holds the options only; each call appends
 # `-b - <host>` in the order sftp requires.
+# §R45 (2026-12-14) — KEEP-ALIVES ON THE AUDIT SESSION TOO. The upload session above already set
+# `ServerAliveInterval`/`ServerAliveCountMax`; the audit's own SFTP call did NOT, so when the host
+# accepted the session but stopped answering, the audit HUNG INDEFINITELY (measured: an 11-minute stall
+# with no round output, killed by hand). With keep-alives the same stall becomes a FAILED session the
+# audit can see and retry, instead of a silent hang.
 SSH = ["sftp", "-i", key, "-P", port, "-o", "IdentitiesOnly=yes", "-o", "BatchMode=yes",
-       "-o", "ConnectTimeout=25"]
+       "-o", "ConnectTimeout=25", "-o", "ServerAliveInterval=15", "-o", "ServerAliveCountMax=4"]
 files = subprocess.run(["bash", "-c", "find dist -type f | sed 's|^dist/||'"],
                        capture_output=True, text=True).stdout.split()
 local = {p: (pathlib.Path('dist') / p).stat().st_size for p in files}

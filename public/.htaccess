@@ -1,0 +1,62 @@
+# §app.mercenta.co.uk — Apache rules for the PLATFORM (SPA).
+#
+# WHY THIS FILE IS IN THE REPOSITORY. The app folder on the host already had a working `.htaccess`
+# (compression and far-future caching for hashed assets were measured live on 2026-12-14). It was NOT
+# under version control, so nothing could change it and nothing recorded what it said. It now ships with
+# the build (Vite copies `public/` into `dist/`), so every release re-applies exactly these rules.
+#
+# THE ONE CHANGE THE OWNER ASKED FOR (2026-12-14): the HTML is now `no-cache`, not `max-age=86400`.
+# The page itself is the switch-over point of a release, so it must always be re-checked — otherwise a
+# visitor keeps the old page (and the old asset names) for up to a day after a deploy. The hashed assets
+# under `/assets/` are unchanged: a hash in the filename means the content can never change, so they keep
+# `max-age=31536000, immutable`. That split is the whole point: immutable for hashed files, always-fresh
+# for the page that names them.
+
+RewriteEngine On
+
+# Don't rewrite existing files or directories
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# Serve index.html for all other paths (SPA routing — the app owns /brand/… and /admin/…)
+RewriteRule . /index.html [L,QSA]
+
+# ── Compression ──
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript application/json application/xml image/svg+xml
+</IfModule>
+<IfModule mod_brotli.c>
+  AddOutputFilterByType BROTLI text/html text/plain text/xml text/css text/javascript application/javascript application/json application/xml image/svg+xml
+</IfModule>
+
+# ── Far-future caching for HASHED assets (the hash IS the version) ──
+<FilesMatch "\.(js|css)$">
+  Header set Cache-Control "public, max-age=31536000, immutable"
+</FilesMatch>
+
+# ── The page itself: ALWAYS RE-CHECK (it names the hashed assets) ──
+<FilesMatch "\.html$">
+  Header set Cache-Control "no-cache, must-revalidate"
+</FilesMatch>
+
+# ── Medium caching for data, fonts and images ──
+<FilesMatch "\.(json|woff2?|png|svg|ico|webp)$">
+  Header set Cache-Control "public, max-age=86400"
+</FilesMatch>
+
+# ── Security headers ──
+<IfModule mod_headers.c>
+  Header always set Strict-Transport-Security "max-age=31536000"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Permissions-Policy "geolocation=(), microphone=(), camera=(), payment=()"
+</IfModule>
+
+# Security: Deny access to .env and internal files
+<FilesMatch "\.(env|env\.deploy|env\.example|md|log)$">
+  Require all denied
+</FilesMatch>
+
+# Security: Block directory listing
+Options -Indexes
