@@ -2362,3 +2362,64 @@ export async function invokeFeatureAiProxy(payload: {
   const { getFeatureAi } = await import('@/lib/ai/featureAi');
   return getFeatureAi().proxy(payload);
 }
+
+/* ── §R37 (2026-12-15) — THE APPROVED-ACCOUNTS ADMINISTRATION ────────────────────────────────────
+ *
+ * The screen that GRANTS the approval `R34`/`R35` enforce. The endpoint is ONE Super-Admin-only Edge
+ * Function (`supabase/functions/platform-admin-accounts`, homepage repo): it lists the accounts with the
+ * `approved` marker and sets it, with a reason and one audit row per change.
+ *
+ * THERE IS NO `/api` FALLBACK, DELIBERATELY. Every other function in this file falls back to a local
+ * Node route; this one has none, because no local route can reach the Supabase admin API (it needs the
+ * service key, which never leaves the server). A fallback would therefore be a route that cannot work —
+ * and a call that "succeeds" against nothing is exactly the class of lie this codebase refuses. With no
+ * functions base the caller gets a stated refusal instead, and the screen shows its honest error state.
+ */
+export interface PlatformAccountRow {
+  id: string;
+  email: string | null;
+  role: string;
+  tenantId: string | null;
+  approved: boolean;
+  createdAt: string | null;
+  lastSignInAt: string | null;
+}
+
+export interface PlatformAccountsResponse {
+  ok: boolean;
+  /** The Supabase project this call actually manages — shown on screen, never assumed. */
+  projectRef?: string | null;
+  rows: PlatformAccountRow[];
+  total?: number;
+}
+
+function accountsFunctionBase(): string {
+  const functions = functionsBaseForHost();
+  if (!functions) {
+    throw new Error(
+      'ACCOUNTS_UNAVAILABLE — the approved-accounts administration needs the deployed platform functions; this address has none configured.'
+    );
+  }
+  return `${functions}/platform-admin-accounts`;
+}
+
+export function fetchPlatformAccounts(): Promise<PlatformAccountsResponse> {
+  return apiRequest<PlatformAccountsResponse>(accountsFunctionBase());
+}
+
+export function setPlatformAccountApproval(
+  userId: string,
+  approved: boolean,
+  reason: string
+): Promise<{
+  ok: boolean;
+  action?: string;
+  auditRecorded?: boolean;
+  account?: PlatformAccountRow;
+}> {
+  return apiRequest(
+    `${accountsFunctionBase()}?action=${approved ? 'approve' : 'revoke'}`,
+    { method: 'POST', body: JSON.stringify({ userId, reason }) }
+  );
+}
+

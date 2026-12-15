@@ -233,6 +233,12 @@ const AdminAuditLogScreen = lazy(() =>
     default: m.AdminAuditLogScreen,
   }))
 );
+/* §R37 (2026-12-15) — the Super Admin screen that GRANTS the approval `R34`/`R35` enforce. */
+const AdminAccountsScreen = lazy(() =>
+  import('@/next/screens/admin/AdminAccountsScreen').then((m) => ({
+    default: m.AdminAccountsScreen,
+  }))
+);
 const AdminUsertourScreen = lazy(() =>
   import('@/next/screens/admin/AdminUsertourScreen').then((m) => ({
     default: m.AdminUsertourScreen,
@@ -495,6 +501,10 @@ export const CoreWorkspace: React.FC = () => {
         return <SuperAdminScreen onNavigateView={selectView} />;
       case'audit_log':
         return <AdminAuditLogScreen />;
+      case 'accounts_access':
+        /* §R37 — `superAdminOnly` above already refuses a non-Super-Admin session, and the FUNCTION
+           refuses it again on the server. */
+        return <AdminAccountsScreen />;
       case'usertour':
         return <AdminUsertourScreen />;
       case'integrations':

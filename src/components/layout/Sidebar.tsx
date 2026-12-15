@@ -288,6 +288,8 @@ const CORE_ADMIN_NAV_ITEMS: UnifiedNavItem[] = [
   { id: 'helpdesk', label: 'Core Helpdesk', group: 'Governance & Support', icon: HelpCircle },
   { id: 'monitoring', label: 'Monitoring', group: 'Governance & Support', icon: Activity },
   { id: 'super_admin', label: 'Super Admin & RBAC', group: 'Administration', icon: Crown, superAdminOnly: true },
+  /* §R37 (2026-12-15) — who may enter the platform: the approval `R34`/`R35` enforce at sign-in. */
+  { id: 'accounts_access', label: 'Accounts & Access', group: 'Administration', icon: ShieldCheck, superAdminOnly: true },
   { id: 'audit_log', label: 'Audit Log', group: 'Administration', icon: FileCheck2, superAdminOnly: true },
   { id: 'usertour', label: 'Onboarding Tours', group: 'Administration', icon: Compass },
   { id: 'integrations', label: 'Integration Settings', group: 'Administration', icon: Settings, superAdminOnly: true },
