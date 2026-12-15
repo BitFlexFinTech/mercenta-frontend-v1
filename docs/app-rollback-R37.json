@@ -1,0 +1,6 @@
+{
+  "label": "R37",
+  "capturedAt": "2026-12-15T13:52:12.121232Z",
+  "previousBuildAsset": "index-B5GUH9dh.js",
+  "howToRollBack": "restore /tmp/app-rollback-index.html over the remote index.html, with the matching assets/ files from the previous dist build; the bundle name above identifies it"
+}
