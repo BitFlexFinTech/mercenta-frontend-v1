@@ -1,3 +1,4 @@
+import { isLiveEnvironment } from '@/config/environment';
 /**
  * §RUNTIME PARITY (R1) — THE PRODUCT'S ADDRESS LAYER (single source of truth).
  *
@@ -46,6 +47,19 @@ export const PRODUCT_DEFAULT_VIEW: Record<ProductEnvironment, string> = {
   brand: 'overview',
 };
 
+/**
+ * §R55b — THE LANDING VIEW MUST BE A SCREEN THAT WORKS ON THE LIVE APP.
+ * The owner's rule (2026-12-15): app.mercenta.co.uk shows ONLY views that work
+ * end to end — never sample-driven ones. The dashboard (`overview`) is built on
+ * the sample scenario, so on the LIVE host a brand lands on Purchase Orders
+ * (real rows) instead. The demo host keeps the dashboard, where sample data is
+ * the point.
+ */
+export function productDefaultView(environment: ProductEnvironment): string {
+  if (environment === 'brand' && isLiveEnvironment()) return 'purchase_orders';
+  return PRODUCT_DEFAULT_VIEW[environment];
+}
+
 export interface ParsedProductPath {
   environment: ProductEnvironment;
   /**
@@ -92,7 +106,7 @@ export function buildProductPath(
   view?: string | null
 ): string {
   const prefix = PRODUCT_ENVIRONMENT_PREFIXES[environment];
-  const resolved = view && view.trim() ? view.trim() : PRODUCT_DEFAULT_VIEW[environment];
+  const resolved = view && view.trim() ? view.trim() : productDefaultView(environment);
   return `${prefix}/${resolved}`;
 }
 
@@ -108,7 +122,7 @@ export function buildProductPath(
 export function viewFromProductPath(environment: ProductEnvironment, pathname: string): string {
   const parsed = parseProductPath(pathname);
   if (parsed && parsed.environment === environment && parsed.view) return parsed.view;
-  return PRODUCT_DEFAULT_VIEW[environment];
+  return productDefaultView(environment);
 }
 
 /** As `viewFromProductPath`, but refusing any view the shell cannot render. */
@@ -118,7 +132,7 @@ export function resolveProductView(
   renderable: readonly string[]
 ): string {
   const declared = viewFromProductPath(environment, pathname);
-  return renderable.includes(declared) ? declared : PRODUCT_DEFAULT_VIEW[environment];
+  return renderable.includes(declared) ? declared : productDefaultView(environment);
 }
 
 /**

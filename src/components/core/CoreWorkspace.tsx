@@ -11,6 +11,7 @@ import {
   recordLinkQuery,
 } from '@/lib/runtime/productRoutes';
 import { EmptyStateBlock, LoadingRows } from '@/next/components/ConsolePrimitives';
+import { BrandViewStatusBanner } from '@/next/components/BrandViewStatus';
 import { getNavItemsForVertical } from '@/components/layout/Sidebar';
 import { WorkspaceShell } from '@/components/layout/WorkspaceShell';
 import { DhlHubView } from '@/next/screens/dhl/DhlHubView';
@@ -602,7 +603,14 @@ export const CoreWorkspace: React.FC = () => {
         }
       >
         <Suspense fallback={<LoadingRows rows={6} />}>
-          {isBrandSession ? renderCoreBrandScreen() : renderCoreAdminScreen()}
+          {isBrandSession ? (
+            <>
+              <BrandViewStatusBanner viewId={resolvedViewId} />
+              {renderCoreBrandScreen()}
+            </>
+          ) : (
+            renderCoreAdminScreen()
+          )}
         </Suspense>
       </WorkspaceShell>
     </IntegrationsProvider>

@@ -1,5 +1,8 @@
 import React from 'react';
 import { COMPANY_LEGAL_NAME_UPPER } from '@/config/company';
+import { BrandViewStatusChip } from '@/next/components/BrandViewStatus';
+import { brandViewStatusFor } from '@/next/screens/brand/brandViewStatus';
+import { isLiveEnvironment } from '@/config/environment';
 import {
   Activity,
   Award,
@@ -380,7 +383,12 @@ export const Sidebar: React.FC<{
   onReturnToCore,
   onSignOut,
 }) => {
-  const navItems = getNavItemsForVertical(vertical, sessionTier, talentBadges);
+  const navItems = getNavItemsForVertical(vertical, sessionTier, talentBadges).filter(
+    /* §R55b — ON THE LIVE APP, ONLY VIEWS THAT WORK END TO END APPEAR (owner rule, 2026-12-15).
+       The demo host keeps every view (sample data is the point there); a view returns here
+       automatically the moment its stage in `brandViewStatus.ts` becomes `live`. */
+    (item) => sessionTier !== 'brand' || !isLiveEnvironment() || brandViewStatusFor(item.id)?.stage === 'live'
+  );
   const groups = getGroupOrder(vertical, sessionTier, navItems);
   const verticalSuffix =
     vertical === 'bws'
@@ -514,6 +522,9 @@ export const Sidebar: React.FC<{
                             }`}
                           />
                           <span className="truncate">{item.label}</span>
+                          {sessionTier === 'brand' ? (
+                            <BrandViewStatusChip viewId={item.id} />
+                          ) : null}
                         </span>
                         {typeof item.badge === 'number' && item.badge > 0 ? (
                           <span
