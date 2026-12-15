@@ -1,0 +1,6 @@
+{
+  "label": "R67-demo-leak",
+  "capturedAt": "2026-12-15T10:03:35.143800Z",
+  "previousBuildAsset": "index-C0yx1o-9.js",
+  "howToRollBack": "restore /tmp/app-rollback-index.html over the remote index.html, with the matching assets/ files from the previous dist build; the bundle name above identifies it"
+}
