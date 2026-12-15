@@ -21,6 +21,9 @@ import type { VendorPurchaseOrder, VendorPoLine, VendorShipment } from'@/lib/ven
  * lives in `src/config/environment.ts`, not here.
  */
 import { seedFallback } from'@/config/environment';
+/* §DEMO-LEAK DEFENCE (2026-12-15) — the LIVE address must never be shown a simulated row, even if one
+   is somehow present in the database. See `fetchVendorOrdersForBrand` below. */
+import { isLiveEnvironment } from'@/config/environment';
 import { evaluateComplianceGate, latestDocumentsByType } from'@/lib/compliance';
 import { submitDocumentForVerification } from'@/lib/verification/documentVerification';
 import { validateCarrierForShipment } from'@/lib/shipping/carrierRouting';
@@ -1120,11 +1123,28 @@ export async function fetchVendorOrdersForBrand(tenantId: string): Promise<{
   shipments: VendorShipment[];
 }> {
   const hydrated = await getDomainRepository().hydrate({ kind: 'brand', tenantId });
-  return {
-    purchaseOrders: hydrated.vendorPurchaseOrders,
-    lines: hydrated.vendorPoLines,
-    shipments: hydrated.vendorShipments,
-  };
+  /**
+   * §DEMO-LEAK DEFENCE (2026-12-15) — A SIMULATED ROW IS NEVER SERVED ON THE LIVE ADDRESS.
+   *
+   * The owner reported (2026-12-15): "there is demo data leaking into the app.mercenta.co.uk
+   * platform. this is unacceptable." The root cause was the DATABASE (a demo seed had reached the
+   * live project) and it is fixed there; this is the SECOND, independent barrier, so that even if a
+   * simulated row were ever present again it could not reach a brand on the live address.
+   *
+   * In `live`, a row whose `simulated` flag is true is DROPPED here — it is not shown, and it is not
+   * shown "with a demo banner" either, because the live address shows real data only. On the
+   * demonstration address nothing is filtered, so the sample data remains fully reviewable there.
+   * Rows whose lines belong to a dropped order are dropped with it, so the table cannot count lines
+   * for an order that is not shown.
+   */
+  const live = isLiveEnvironment();
+  const purchaseOrders = live
+    ? hydrated.vendorPurchaseOrders.filter((po) => !po.simulated)
+    : hydrated.vendorPurchaseOrders;
+  const visiblePoIds = new Set(purchaseOrders.map((po) => po.id));
+  const lines = live ? hydrated.vendorPoLines.filter((l) => visiblePoIds.has(l.poId)) : hydrated.vendorPoLines;
+  const shipments = live ? hydrated.vendorShipments.filter((s) => !s.simulated) : hydrated.vendorShipments;
+  return { purchaseOrders, lines, shipments };
 }
 
 /**
