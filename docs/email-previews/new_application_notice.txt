@@ -1,0 +1,23 @@
+MercentaPartners
+
+A new application has arrived
+
+Company: Example Brand Ltd
+
+Contact: Preview Contact
+
+Email: preview@example.com
+
+Country: United Kingdom
+
+Category: Grocery
+
+Received: 2026-12-15
+
+Review it in the platform https://app.mercenta.co.uk/admin/applications
+
+----------------------------------------
+
+Mercenta Partners Ltd, 128 City Road, London, United Kingdom, EC1V 2NX
+
+You received this email because you applied to, or work with, Mercenta Partners. To stop receiving these emails, reply to this message with the word unsubscribe.

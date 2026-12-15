@@ -1,0 +1,23 @@
+MercentaPartners
+
+Good news — you're approved
+
+Hi Preview Contact,
+
+Good news — Example Brand Ltd has been approved.
+
+To get started, set your password using the button below. For your security the link expires in 24 hours.
+
+Set your password https://app.mercenta.co.uk/auth/activate?token=PREVIEW-TOKEN-NOT-REAL
+
+Once you're in, the platform will walk you through your onboarding step by step. If the link has expired, you can ask for a new one from the sign-in screen.
+
+Welcome aboard.
+
+— Mercenta Partners
+
+----------------------------------------
+
+Mercenta Partners Ltd, 128 City Road, London, United Kingdom, EC1V 2NX
+
+You received this email because you applied to, or work with, Mercenta Partners. To stop receiving these emails, reply to this message with the word unsubscribe.
